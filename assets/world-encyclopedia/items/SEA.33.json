@@ -1,0 +1,978 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "SEA",
+  "items": {
+    "SEA.33": {
+      "metric_id": "SEA.33",
+      "title_ja": "Niño 4 海面水温 月平均",
+      "title_en": "Niño 4 monthly mean sea surface temperature",
+      "unit": "℃",
+      "content_status": "作成中",
+      "revision": 2,
+      "updated_at": "2026-12-10",
+      "wikipedia": {
+        "summary": "エルニーニョ・南方振動は熱帯太平洋で海洋と大気の状態が相互作用する気候変動である。海面水温の分布、貿易風、気圧、降水などが変動し、その影響は熱帯域の外にも及ぶ。東部と西部の海洋状態の差や赤道付近の海洋力学が、現象の発達と衰退を理解する上で重要になる。海面水温の監視には複数の領域と統計指標があり、現象の定義は観測機関と集計方法によって異なる。海面水温の単独の値から世界各地の天候を決定できるわけではない。",
+        "scope": "ENSO上位概念。日英記事の目次を確認。本文詳細・独立校閲未完。",
+        "difference": "CPC Niño 4の絶対水温の月平均。ENSO公式判定とは異なる。",
+        "checked_at": "2026-12-10",
+        "ja": {
+          "title": "エルニーニョ・南方振動",
+          "url": "https://ja.wikipedia.org/wiki/エルニーニョ・南方振動"
+        },
+        "en": {
+          "title": "El Niño–Southern Oscillation",
+          "url": "https://en.wikipedia.org/wiki/El_Ni%C3%B1o%E2%80%93Southern_Oscillation"
+        },
+        "attribution": "Wikipedia contributors。逐語引用・図版転用なし。独立説明。"
+      },
+      "article": {
+        "version": 1,
+        "title": "Niño 4 海面水温 月平均",
+        "lead": "Niño 4は日付変更線をまたぐ赤道太平洋を対象とする。暖水が広がる西側と東側の冷水帯との対比を通じて、海洋が大気へ供給する熱と水蒸気の分布を理解できる。西部太平洋の暖水プール全体とNiño 4の矩形は同一ではなく、暖水域の境界は時期により移動する。領域の平均値から暖水域の面積や境界位置を一意に復元することはできない。温度場の分布を知るには格子データや地図が必要になる。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 中央・西部太平洋を測る理由",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Niño 4は日付変更線をまたぐ赤道太平洋を対象とする。暖水が広がる西側と東側の冷水帯との対比を通じて、海洋が大気へ供給する熱と水蒸気の分布を理解できる。西部太平洋の暖水プール全体とNiño 4の矩形は同一ではなく、暖水域の境界は時期により移動する。領域の平均値から暖水域の面積や境界位置を一意に復元することはできない。温度場の分布を知るには格子データや地図が必要になる。"
+                },
+                {
+                  "type": "figure",
+                  "id": "region"
+                }
+              ],
+              "refs": [
+                "CPC",
+                "PHYS"
+              ]
+            },
+            {
+              "title": "B02 指標の定義と経度",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "領域は南緯5度から北緯5度、東経160度から西経150度まで、東向きの経度幅は50度である。西経150度を東経210度と表現すれば、0～360度の座標系では160～210度の連続区間となる。±180度の座標系では二つの区間に分けて抽出する。これは海面付近の解析温度の月平均であって、海洋全層平均や現場の気温ではない。面積平均では海陸マスクや格子面積を考慮する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Delta\\lambda=210^\\circ-160^\\circ=50^\\circ",
+                  "note": "東向きの経度幅。度からラジアンへの変換はπ/180。"
+                },
+                {
+                  "type": "text",
+                  "text": "地理情報処理では経度180度の線と政治的に定められた国際日付変更線の形状を厳密には区別する。本指標の境界は地理座標で定義されるので、国や地域の標準時によって海域を分割しない。経度の範囲を変換する場合は元データの経度座標が昇順か降順か、端点のセル中心をどのように選択するかを確認する。180度と−180度が同じ位置であることにも注意する。"
+                }
+              ],
+              "refs": [
+                "CAT",
+                "CODE",
+                "CPC"
+              ]
+            },
+            {
+              "title": "B03 暖水と大気の対流",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "温暖な海面は下層大気の水蒸気供給を支えるが、海面水温が高いだけで深い積乱雲の発生が確定するわけではない。下層の湿度、大気の温度鉛直分布、収束、対流抑制、上空の風などが関係する。西側に暖水がたまる平常時の概念図を用いて海洋と大気の応答を考える。東西の温度差が変化すると対流の分布も変わり得るが、その応答は季節や背景場に依存する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "walker"
+                }
+              ],
+              "refs": [
+                "PHYS"
+              ]
+            },
+            {
+              "title": "B04 水温と熱量を区別する",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "暖かい海面が観測されても、海洋上層に蓄えられた熱の総量が同じとは限らない。表面水温が29℃の二つの海域で、一方の混合層が20m、他方が60mなら、同じ温度変化に必要な単位面積当たりの熱量は異なる。熱量の評価には混合層深度や水温の鉛直分布が必要である。水温の単位℃と熱量の単位J、熱流束のW/m²を分けて用いる。絶対温度から気候の異常の大きさも直ちには判断しない。"
+                }
+              ],
+              "refs": [
+                "OI",
+                "PHYS"
+              ]
+            },
+            {
+              "title": "B05 横断的な知識地図",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "海面温度の測定では放射計、現場温度計、データ融合が重要になる。熱力学では水蒸気の飽和と潜熱、流体力学では風応力と海流、気象力学では対流や東西循環を学ぶ。電気工学では温度センサーの校正、信号処理、熱設計に類似した考え方がある。海洋データは気候の背景を調べる材料となるが、自治体施設の設計外気条件や安全上の判定基準には地域と施設に適合した根拠が必要になる。"
+                }
+              ],
+              "refs": [
+                "OI",
+                "PHYS",
+                "JMA"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 飽和水蒸気圧の温度依存",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "温度が高くなると液体水と平衡にある飽和水蒸気圧が上昇する。クラウジウス・クラペイロンの関係を理想気体の水蒸気、液相体積無視、潜熱一定の近似で書くと、対数飽和水蒸気圧の温度微分が得られる。海面温度を絶対温度で入力する。これは飽和圧の関係であり、大気中の実際の水蒸気圧が必ず同じ率で増えるという意味ではない。実際の湿度は輸送や混合にも依存する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\frac{d\\ln e_s}{dT}\\approx\\frac{L_v}{R_vT^2}",
+                  "note": "es Pa、Lv J/kg、Rv J/(kg K)、T K。近似的な相平衡関係。"
+                },
+                {
+                  "type": "text",
+                  "text": "例えばT=300K、Lv=2.5×10⁶J/kg、Rv=461J/(kg K)を代入すると対数飽和水蒸気圧の温度感度は約0.060K⁻¹となる。1Kの微小な昇温に対して約6%という局所近似である。これは平衡時の飽和水蒸気圧についての関係であり、相対湿度や実際の降水量が6%増加すると結論するものではない。潜熱を一定にする近似も広い温度範囲には適用できない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\frac{2.5\\times10^6}{461\\times300^2}\\approx0.060\\ \\mathrm{K^{-1}}",
+                  "note": "飽和水蒸気圧の対数微分の仮想計算。"
+                }
+              ],
+              "refs": [
+                "PHYS"
+              ]
+            },
+            {
+              "title": "T02 潜熱フラックス",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "海面で蒸発が生じると海洋から大気へ潜熱が移動する。簡単なバルク式では蒸発に対応する潜熱フラックスは風速と海面付近の飽和比湿と大気比湿の差に比例する。実際には海水の塩分による飽和圧の変化、安定度、海面粗さなどが係数に影響する。上向きを正とすると蒸発は海洋の熱収支では熱損失である。SSTのみから潜熱フラックスを確定することはできない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "Q_L=\\rho_a L_v C_E U(q_s-q_a)",
+                  "note": "上向き正、QL W/m²、ρa kg/m³、U m/s、比湿q kg/kg、CE無次元。"
+                },
+                {
+                  "type": "figure",
+                  "id": "latent"
+                }
+              ],
+              "refs": [
+                "PHYS"
+              ]
+            },
+            {
+              "title": "T03 観測製品と日付変更線",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "NOAA NCEIの日次OISSTは複数のプラットフォームを用いた格子解析である。衛星や船舶の観測はブイを基準とする調整が行われ、観測のない格子を補間する。月次Niño 4指数はCPCが提供する値を採用し、日次格子を自分で集約した値と混同しない。領域の抽出では経度の表現形式を確認し、日付変更線の両側を重複計上しない。地理経度と時間の基準は別の概念であり、月次統計を各地点の現地日付へ勝手に再分類しない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "pipeline"
+                },
+                {
+                  "type": "text",
+                  "text": "観測製品の解像度と期間の関係を考える。格子間隔0.25度は赤道付近で約28kmに対応するが、温度分布を必ず28kmの精度で解像できるという意味ではない。観測密度、補間、誤差の相関、処理時間によって有効解像度は異なる。月平均値の利用目的に局所的な海洋前線の追跡が含まれるなら、原典の格子製品を追加取得し、その用途に適した時間分解能と不確かさを検討する。"
+                }
+              ],
+              "refs": [
+                "CPC",
+                "OI"
+              ]
+            },
+            {
+              "title": "T04 面積と不確かさ",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "等緯度経度格子のセル面積は緯度に依存する。領域平均では正規化した重みを用い、海域に対応するセルを集約する。隣接格子は解析の補間や海流によって相関を持ち得る。セル数を増やしただけで独立標本が増えたとはいえない。格子平均の標準誤差を推定する場合、共分散の扱いを明記する。月平均指数に格子ごとの品質や観測数が付随しない場合には、任意の精度を補わない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\sigma_{\\bar T}^2=\\sum_i\\sum_j w_iw_j\\Sigma_{ij}",
+                  "note": "重みの和1、Σijは温度誤差の共分散、結果K²。"
+                }
+              ],
+              "refs": [
+                "OI"
+              ]
+            },
+            {
+              "title": "T05 蒸発熱の仮想計算",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "空気密度を1.2kg/m³、蒸発潜熱を2.5×10⁶J/kg、交換係数を0.0012、風速を5m/s、比湿差を0.004kg/kgと仮定する。上向きの潜熱フラックスは72W/m²となる。これが一日一定なら熱損失は6.22MJ/m²である。短波放射など他の熱収支項が同時に存在するので、この値をそのまま海面冷却量とみなさない。使用した値は説明のための仮定であり、Niño 4の観測値ではない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "1.2\\times2.5\\times10^6\\times0.0012\\times5\\times0.004=72",
+                  "note": "W/m²。仮想バルク計算。"
+                },
+                {
+                  "type": "text",
+                  "text": "混合層厚さ30m、密度1025kg/m³、比熱4000J/(kg K)を仮定し、72W/m²の潜熱損失だけを考えると、1日当たりの温度変化は約−0.051Kとなる。温度変化は単位面積の熱容量で熱損失を割って求める。実海域では日射や海流などの熱輸送が相殺または増幅するので、この値は予報ではなく感度計算として扱う。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Delta T=-\\frac{72\\times86400}{1025\\times4000\\times30}\\approx-0.051\\ \\mathrm{K}",
+                  "note": "潜熱損失だけを仮定した一日分の混合層温度変化。"
+                }
+              ],
+              "refs": [
+                "PHYS"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 データ列と系列",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "原典sstoi.indicesのヘッダーは年、月、四海域のSSTとANOMの組で構成される。SEA.33の値は0始まり6番目のNINO4列から取得される。現行コードは終了した月、10列の構造、重複年月、値域などを検査する。系列種別はANALYSISであり、単独地点の直接測定や将来予報とは違う。取得記録と本番保存記録を別に確認し、欠測値を0℃と置換しない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "CODE"
+              ]
+            },
+            {
+              "title": "E02 経度をまたぐ面積の概算",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "半径6371kmの球形地球を仮定し、緯度範囲±5度、経度幅50度の球面矩形の面積を求める。計算結果は約617万km²である。陸地を含む幾何学的面積であり、公式集約に実際に使われる海洋セルの面積ではない。領域の大小を比較する際は、経度幅だけでなく緯度範囲を確認する。Niño 3.4と一部重複するため、両領域を単純に加えて太平洋全体の平均を作ることはできない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "A=R^2\\Delta\\lambda(\\sin\\phi_N-\\sin\\phi_S)",
+                  "note": "R km、Δλ=50π/180 rad、φは緯度。A km²。"
+                }
+              ],
+              "refs": [
+                "CPC"
+              ]
+            },
+            {
+              "title": "E03 1982～1983年原典例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "1982年6月のNiño 4水温は29.46℃、同年12月は28.81℃である。一方、Niño 3はそれぞれ27.10℃と28.07℃であり、Niño 4からNiño 3を引いた差は2.36℃から0.74℃へ縮小した。1983年4月にはNiño 4が28.49℃、Niño 3が28.76℃で差は−0.27℃となる。季節変化も含まれるため、これだけで海洋大気結合の原因を特定することはできない。同月偏差と風の資料を合わせて検討する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "history"
+                },
+                {
+                  "type": "text",
+                  "text": "公表値の比較で1982年6月から12月にかけてNiño 4の絶対水温は0.65℃下がり、Niño 3は0.97℃上がった。二つの変化を組み合わせると東西の領域平均温度差が1.62℃縮まったことになる。領域平均の差は単一点間の水平温度傾度ではなく、領域自体の季節性も含む。偏差の比較を別途行えば、季節からのずれの情報が得られる。"
+                }
+              ],
+              "refs": [
+                "DATA"
+              ]
+            },
+            {
+              "title": "E04 解析製品を比較する",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "NOAAのOISST日次製品とERSST月次製品は解像度や観測処理の方法などが異なる。製品が違えば同じ海域、同じ月でも値が完全に一致するとは限らない。CPCが提供する固定基準のOISST月次系列と、ERSSTv6に基づく相対季節指数は測定目的も異なる。製品を混ぜて連続時系列にする場合は、変換法や不連続の検討が必要になる。本教材ではそのような接続や公式値の上書きを行わない。"
+                },
+                {
+                  "type": "text",
+                  "text": "蒸発熱フラックスの大きさを比較するとき、海水温が同じでも風速や大気比湿が違えば値が変わる。たとえば他条件を一定にして風速を5m/sから10m/sへ増加させる仮想計算では、一定の交換係数を仮定した潜熱フラックスは2倍となる。風応力の単純二乗則とは異なる。係数や比湿差も風とともに変化する実際の状況では、比例関係が成立するとは限らない。"
+                }
+              ],
+              "refs": [
+                "OI",
+                "CPC",
+                "RONI"
+              ]
+            },
+            {
+              "title": "E05 判断のチェックリスト",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "海域の座標、月、SST列、単位、製品名、対象版、取得状況を確認する。季節周期を含んだ絶対温度を比較した後、平年差や他海域の情報を調べる。高い水温が続く場合も、対流、気圧、風、海洋貯熱量の資料がないと原因の定量評価は難しい。海域平均の値を局地値と取り違えず、実測・解析・予報を区別する。比較結果は期間と原典を記録して再現可能な形にする。"
+                }
+              ],
+              "refs": [
+                "CPC",
+                "DATA",
+                "CODE"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 社会・産業との関係",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "熱帯海洋の温度分布は大気の循環や降雨分布に関係し、季節的なリスクの背景となる。ただし個別の台風や豪雨を一つの海洋指数から決定することはできない。船舶運航、農業、電力需要などの計画では対象地域の公的予報や観測を用いる。広域の気候指標は単独で設計値を変更するための入力ではなく、複数のシナリオを検討する補助資料として位置付ける。"
+                }
+              ],
+              "refs": [
+                "PHYS",
+                "JMA"
+              ]
+            },
+            {
+              "title": "P02 仮想空調の潜熱負荷",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "空調設備の除湿負荷を簡略化して考える。乾燥空気基準の絶対湿度差を0.005kg/kg、乾燥空気流量を0.8kg/s、蒸発潜熱を2.45MJ/kgと仮定すると潜熱負荷は9.8kWである。実際には湿り空気のエンタルピー差、コイル条件、顕熱、外気導入量などが必要となる。この例は海洋蒸発と空調除湿に共通する相変化の熱量を学ぶためのもので、Niño 4のSSTから建築設備負荷を求める式ではない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "Q=\\dot m_{da}\\Delta w L_v=0.8\\times0.005\\times2450=9.8",
+                  "note": "kW。乾燥空気流量kg/s、湿度比kg/kg、Lv kJ/kg。"
+                },
+                {
+                  "type": "text",
+                  "text": "空調の潜熱負荷と電力入力を区別する。仮想の9.8kWは相変化に対応する熱量の時間率であり、コンプレッサの消費電力そのものではない。電力費の試算には装置の効率、顕熱処理、送風機などを別途考慮する。例えば9.8kWの熱負荷が一日6時間発生すると熱処理量は58.8kWh相当になるが、これは電力量の請求値ではない。"
+                }
+              ],
+              "refs": [
+                "PHYS"
+              ]
+            },
+            {
+              "title": "P03 公共施設の設計・点検",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "庁舎や学校の空調設備の改修では、地域の設計温湿度、換気量、室内発熱、運転時間、既存機器効率を調査する。空調機の能力選定では顕熱と潜熱を区別し、計算条件やメーカーの選定資料を記録する。受変電設備の保守では盤内温度や負荷電流を直接測定する。海洋の領域平均温度と機器の局所温度の差を理解することは、現地調査の測定点を適切に決めることにもつながる。"
+                },
+                {
+                  "type": "text",
+                  "text": "温度計測の実務では、計器の設置位置と集計期間が変われば同じ機器でも異なる値が得られ得る。例えば空調の吸込温度、吹出温度、屋外温度、盤内温度は異なる測定点であり、その差は目的に応じて評価する。台帳では計器番号、測定時刻、校正、測定条件を残し、異常値の調査では測器や記録の障害と実際の温度変化を切り分ける。"
+                }
+              ],
+              "refs": [
+                "JMA"
+              ]
+            },
+            {
+              "title": "P04 資格と次の学習",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "気象予報士では海洋と大気の熱交換、飽和水蒸気圧、気候変動、観測が関連する。技術士の基礎科目や環境分野では熱収支と不確かさの評価、電気設備では空調負荷と施設運転計画が関係する。個別試験の問題番号は照合していないので登録しない。次の月平年差の教材で背景状態からのずれを学び、絶対水温の高い海域が必ず最も大きな正偏差を示すわけではないことを確認する。"
+                }
+              ],
+              "refs": [
+                "OI",
+                "PHYS",
+                "CPC"
+              ]
+            },
+            {
+              "title": "P05 独自確認問題",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "quiz",
+                  "question": "経度範囲は？",
+                  "answer": "160°E～150°W。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "0～360度表現では？",
+                  "answer": "160～210°。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "経度幅は？",
+                  "answer": "50°。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "海域は暖水プール全体か。",
+                  "answer": "違う。固定矩形。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "SSTは全層平均か。",
+                  "answer": "違う。海面付近。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "温度を飽和圧微分式に入れる単位は？",
+                  "answer": "K。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "実際の湿度も飽和圧と同率で増えるか。",
+                  "answer": "必ずしも増えない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "潜熱フラックスの単位は？",
+                  "answer": "W/m²。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "上向き正の蒸発は海洋にとって？",
+                  "answer": "熱損失。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "仮想バルク計算の値は？",
+                  "answer": "72W/m²。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "1日熱損失は？",
+                  "answer": "6.22MJ/m²。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "30m層の温度変化は？",
+                  "answer": "約−0.051K/日。他項無視。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "OISSTは全セル直接実測か。",
+                  "answer": "違う。観測融合・補間。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "SEA.33の0始まり列番号は？",
+                  "answer": "6。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "1982年6月Niño 4水温は？",
+                  "answer": "29.46℃。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "同月のNiño 4−3水温差は？",
+                  "answer": "2.36℃。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "1983年4月同差は？",
+                  "answer": "−0.27℃。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "経度の重複は許されるか。",
+                  "answer": "不可。重複計上を防ぐ。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "仮想空調潜熱負荷は？",
+                  "answer": "9.8kW。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "SSTから施設負荷を直接算出できるか。",
+                  "answer": "不可。地域条件と建物負荷計算が必要。"
+                }
+              ],
+              "refs": [
+                "CPC",
+                "DATA",
+                "CODE",
+                "PHYS",
+                "JMA"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "region": {
+            "path": "figures/SEA.33/region.svg",
+            "alt": "Niño 4領域の経度図",
+            "caption": "自作概念図。実測図ではない。",
+            "source": "自作模式図"
+          },
+          "walker": {
+            "path": "figures/SEA.33/walker.svg",
+            "alt": "ウォーカー循環の平常時概念図",
+            "caption": "自作概念図。実測図ではない。",
+            "source": "自作模式図"
+          },
+          "latent": {
+            "path": "figures/SEA.33/latent.svg",
+            "alt": "上向き潜熱輸送",
+            "caption": "自作概念図。実測図ではない。",
+            "source": "自作模式図"
+          },
+          "pipeline": {
+            "path": "figures/SEA.33/pipeline.svg",
+            "alt": "観測から解析への工程",
+            "caption": "自作概念図。実測図ではない。",
+            "source": "自作模式図"
+          },
+          "history": {
+            "path": "figures/SEA.33/history.svg",
+            "alt": "1982～83年Niño 4・3比較",
+            "caption": "NOAA CPC原典の固定過去例を自作図に整理。",
+            "source": "NOAA CPC sstoi.indices"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "CAT",
+          "organization": "NEXUS",
+          "title": "700観測マスタ",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/56fd2e8d637c499078209a6088664f0febb6d2ab/world500_catalog.json",
+          "section": "正式ID・名称・単位",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "CODE",
+          "organization": "NEXUS",
+          "title": "extra515.py",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/56fd2e8d637c499078209a6088664f0febb6d2ab/world_backend/extra515.py",
+          "section": "月次列・期間・値域・系列",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "CPC",
+          "organization": "NOAA CPC",
+          "title": "Monthly Atmospheric & SST Indices",
+          "url": "https://www.cpc.ncep.noaa.gov/data/indices/index.shtml",
+          "section": "OISST v2.1月次、1991–2020、4海域、OLR、相対系列",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "DATA",
+          "organization": "NOAA CPC",
+          "title": "sstoi.indices",
+          "url": "https://www.cpc.ncep.noaa.gov/data/indices/sstoi.indices",
+          "section": "原典ヘッダー・1982～1983年24行",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "OI",
+          "organization": "NOAA NCEI",
+          "title": "Optimum Interpolation Sea Surface Temperature",
+          "url": "https://www.ncei.noaa.gov/products/optimum-interpolation-sst",
+          "section": "衛星・船舶・ブイ・Argo、補間、偏り補正",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "PHYS",
+          "organization": "NOAA",
+          "title": "Effects of ENSO in the Pacific",
+          "url": "https://www.noaa.gov/jetstream/tropical/enso/enso-patterns",
+          "section": "平常時の貿易風・東西温度分布・湧昇。数式は一般物理の近似例",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "JMA",
+          "organization": "気象庁",
+          "title": "エルニーニョ監視速報の図表の見方",
+          "url": "https://www.data.jma.go.jp/cpd/elnino/mikata/mikata3.html",
+          "section": "監視指数・5か月移動平均・持続条件",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "RONI",
+          "organization": "NOAA CPC",
+          "title": "CPC adopts Relative Oceanic Niño Index",
+          "url": "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso/roni/announcement.php",
+          "section": "2026年2月運用変更告知",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "RONIDATA",
+          "organization": "NOAA CPC",
+          "title": "Relative Oceanic Niño Index",
+          "url": "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso/roni/",
+          "section": "公式系列の検索抜粋、ERSSTv6・3か月・熱帯相対化",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "STUDY",
+          "organization": "Journal of Climate",
+          "title": "Weakening of Equatorial Zonal Wind Stress during the Mature Phase of ENSO Tied to the Meridional Structure of the Pacific Warm Pool",
+          "url": "https://journals.ametsoc.org/view/journals/clim/38/15/JCLI-D-24-0537.1.xml",
+          "section": "検索抜粋のみ、中央太平洋対流・風応力。全文アクセス失敗。定量係数は採用しない",
+          "checked_at": "2026-12-10"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 5,
+          "theme": "大気海洋相互作用・ENSO"
+        },
+        {
+          "id": "pe",
+          "name": "技術士・第一次",
+          "stars": 3,
+          "theme": "環境・データ評価"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "SEA.34",
+          "relation": "同海域の水温と偏差の区別"
+        },
+        {
+          "id": "SEA.31",
+          "relation": "東部太平洋との比較"
+        },
+        {
+          "id": "SEA.35",
+          "relation": "重複する中央東部海域との比較"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": true,
+        "description": "同一CPC OISST v2.1のNiño 4 SST列、月次ANALYSIS、1991–2020基準。対象終了月と版・欠測を区別。RONIで代用しない。"
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "Niño 4は日付変更線をまたぐ赤道太平洋の領域です。",
+            "月平均SSTは解析製品の海面付近の温度です。",
+            "暖水域、対流、潜熱輸送との関係を学びます。"
+          ],
+          "figures": [
+            "region"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 指標の定義と経度"
+            }
+          ],
+          "refs": [
+            "CPC",
+            "DATA"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "Niño 4は日付変更線をまたぐ赤道太平洋の領域です。",
+            "月平均SSTは解析製品の海面付近の温度です。",
+            "暖水域、対流、潜熱輸送との関係を学びます。",
+            "温度が高くなると液体水と平衡にある飽和水蒸気圧が上昇する。クラウジウス・クラペイロンの関係を理想気体の水蒸気、液相体積無視、潜熱一定の近似で書くと、対数飽和水蒸気圧の温度微分が得られる。海面温度を絶対温度で入力する。これは飽和圧の関係であり、大気中の実際の水蒸気圧が必ず同じ率で増えるという意味ではない。実際の湿度は輸送や混合にも依存する。",
+            "1982年6月のNiño 4水温は29.46℃、同年12月は28.81℃である。一方、Niño 3はそれぞれ27.10℃と28.07℃であり、Niño 4からNiño 3を引いた差は2.36℃から0.74℃へ縮小した。1983年4月にはNiño 4が28.49℃、Niño 3が28.76℃で差は−0.27℃となる。季節変化も含まれるため、これだけで海洋大気結合の原因を特定することはできない。同月偏差と風の資料を合わせて検討する。"
+          ],
+          "figures": [
+            "region",
+            "walker",
+            "history"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 指標の定義と経度"
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 飽和水蒸気圧の温度依存"
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 1982～1983年原典例"
+            }
+          ],
+          "refs": [
+            "CPC",
+            "DATA",
+            "PHYS"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 指標の定義と経度",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 飽和水蒸気圧の温度依存",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 潜熱フラックス",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 観測製品と日付変更線",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 蒸発熱の仮想計算",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 1982～1983年原典例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 仮想空調の潜熱負荷",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 独自確認問題",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "quiz"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                },
+                {
+                  "index": 7,
+                  "type": "quiz"
+                },
+                {
+                  "index": 8,
+                  "type": "quiz"
+                },
+                {
+                  "index": 9,
+                  "type": "quiz"
+                },
+                {
+                  "index": 10,
+                  "type": "quiz"
+                },
+                {
+                  "index": 11,
+                  "type": "quiz"
+                },
+                {
+                  "index": 12,
+                  "type": "quiz"
+                },
+                {
+                  "index": 13,
+                  "type": "quiz"
+                },
+                {
+                  "index": 14,
+                  "type": "quiz"
+                },
+                {
+                  "index": 15,
+                  "type": "quiz"
+                },
+                {
+                  "index": 16,
+                  "type": "quiz"
+                },
+                {
+                  "index": 17,
+                  "type": "quiz"
+                },
+                {
+                  "index": 18,
+                  "type": "quiz"
+                },
+                {
+                  "index": 19,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "emphasis": {
+        "principle": [
+          "飽和水蒸気圧",
+          "潜熱フラックス",
+          "格子解析",
+          "混合層"
+        ],
+        "definition": [
+          "月平均"
+        ],
+        "critical": [
+          "欠測",
+          "重複計上"
+        ],
+        "contrast": [
+          "絶対温度",
+          "平年差"
+        ]
+      }
+    }
+  }
+}
