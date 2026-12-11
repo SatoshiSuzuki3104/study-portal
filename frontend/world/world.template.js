@@ -2581,6 +2581,19 @@
       ? values
       : null;
   }
+  const AIR_FORECAST_INTERVAL_COUNT = 23;
+  function forecastObservationIntervals(values, day, fetchedAt, isValid) {
+    const midnight = Date.parse(day + 'T00:00:00+09:00');
+    const acquired = Date.parse(fetchedAt);
+    // Each interval uses two same-day instantaneous endpoints and a forecast already available at its start.
+    return Array.from({ length: AIR_FORECAST_INTERVAL_COUNT }, (_, index) => {
+      const start = values[index],
+        end = values[index + 1];
+      return acquired <= midnight + index * 3600000 && isValid(start) && isValid(end)
+        ? (start + end) / 2
+        : null;
+    });
+  }
   const airMean = (values) =>
     values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null;
   const airNumber = (value) => Number(value.toFixed(3)).toLocaleString('ja-JP');
@@ -2910,23 +2923,19 @@
       cmp.append(d);
     }
     if (pins.length >= 2) {
-      const xs = pins.map((x) => vals(x.r)),
-        kinds = new Set(pins.map((x) => x.r.data_type)),
-        mixed = kinds.size > 1;
+      const mixed = new Set(pins.map((x) => x.r.data_type)).size > 1;
       const isObs = pins.every((x) => x.r.data_type === 'OBS');
-      let aligned = [];
-      for (let i = 0; i < (mixed ? 23 : 24); i++) {
-        let a = xs.map((v, j) =>
-          mixed && pins[j].r.data_type === 'FCST'
-            ? good(v[i]) &&
-              good(v[i + 1]) &&
-              Date.parse(pins[j].r.payload.fetched_at) <=
-                Date.parse(c.day + 'T00:00:00+09:00') + i * 3600000
-              ? (v[i] + v[i + 1]) / 2
-              : null
-            : v[i],
-        );
-        if (a.every(good)) aligned.push([i, a]);
+      const limit = mixed ? AIR_FORECAST_INTERVAL_COUNT : 24;
+      const xs = pins.map(({ r }) => {
+        const values = vals(r);
+        return mixed && r.data_type === 'FCST'
+          ? forecastObservationIntervals(values, c.day, r.payload.fetched_at, good)
+          : values;
+      });
+      const aligned = [];
+      for (let i = 0; i < limit; i++) {
+        const values = xs.map((series) => series[i]);
+        if (values.every(good)) aligned.push([i, values]);
       }
       cmp.append(
         el(
@@ -2937,7 +2946,7 @@
               ? '実測同士：同一有効1時間区間の平均。'
               : '予報同士：同一有効瞬時時刻の平均。',
         ),
-        el('strong', '共通有効時間：' + aligned.length + ' / ' + (mixed ? 23 : 24)),
+        el('strong', '共通有効時間：' + aligned.length + ' / ' + limit),
       );
       if (aligned.length) {
         const base = airMean(aligned.map((x) => x[1][0]));
@@ -3380,19 +3389,13 @@
     )
       return [];
     // Only known instantaneous variables from the legacy expanded.py adapter and p4 CAMS; approximate hourly mean from endpoints.
-    const base = Date.parse(f.local_date + 'T00:00:00+09:00'),
-      fetch = Date.parse(p.fetched_at),
-      num = (x) => typeof x === 'number' && Number.isFinite(x);
-    let pairs = [];
-    for (let i = 0; i < 23; i++)
-      if (
-        num(ov[i]) &&
-        num(fv[i]) &&
-        num(fv[i + 1]) &&
-        Number.isFinite(fetch) &&
-        fetch <= base + i * 3600000
-      )
-        pairs.push([ov[i], (fv[i] + fv[i + 1]) / 2]);
+    const num = (x) => typeof x === 'number' && Number.isFinite(x);
+    const intervals = forecastObservationIntervals(fv, f.local_date, p.fetched_at, num);
+    const pairs = [];
+    intervals.forEach((prediction, i) => {
+      const observed = ov[i];
+      if (num(observed) && prediction !== null) pairs.push([observed, prediction]);
+    });
     return pairs;
   }
   function osakaAirHeader(c, root, refresh) {
@@ -5259,7 +5262,7 @@
           return;
         }
         body.append(snapshot);
-        let pairs = [];
+        const pairs = [];
         if (
           oe.hourly_time_convention === 'interval_end_1_to_24_JST' &&
           e.hourly_start_jst === day + 'T00:00' &&
@@ -5267,24 +5270,21 @@
           p.canonical_unit === 'μg/m³' &&
           Array.isArray(oe.hourly_values) &&
           Array.isArray(e.hourly_values)
-        )
-          for (let i = 0; i < 23; i++) {
-            let o = oe.hourly_values[i],
-              a = e.hourly_values[i],
-              b = e.hourly_values[i + 1];
-            if (
-              !good(o) ||
-              !good(a) ||
-              !good(b) ||
-              !(Date.parse(p.fetched_at) <= Date.parse(hour(day, i)))
-            )
-              continue;
-            let pred = (a + b) / 2;
-            pairs.push([i, o, pred, pred - o]);
-          }
+        ) {
+          const intervals = forecastObservationIntervals(e.hourly_values, day, p.fetched_at, good);
+          intervals.forEach((prediction, i) => {
+            const observed = oe.hourly_values[i];
+            if (good(observed) && prediction !== null)
+              pairs.push([i, observed, prediction, prediction - observed]);
+          });
+        }
         add(body, '取得スナップショット', fmt(p.fetched_at) + ' JST');
         add(body, '比較条件', '予報取得が観測区間開始以前、両端予報値・実測値あり、単位一致');
-        add(body, '対応時間数', pairs.length + ' / 23（24時は翌日境界のため除外）');
+        add(
+          body,
+          '対応時間数',
+          pairs.length + ' / ' + AIR_FORECAST_INTERVAL_COUNT + '（24時は翌日境界のため除外）',
+        );
         if (!pairs.length) {
           body.append(
             el('p', '比較可能な時間なし。過去の予報を選ぶか、次回の実測到着を待ってください。'),

@@ -101,7 +101,9 @@
         }
         catalogLoaded = true;
       }
-      await script('world500.js?v=6.0-regression-8-clock-axis-10-mobile-layout-audit-air-hourly');
+      await script(
+        'world500.js?v=6.0-regression-8-clock-axis-10-mobile-layout-audit-air-intervals',
+      );
     } catch (_) {
       state = 'failed';
       show('世界観測を読み込めませんでした。通信を確認してください。', true);
