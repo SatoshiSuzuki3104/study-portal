@@ -1,0 +1,1133 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "AIR",
+  "items": {
+    "AIR.23": {
+      "metric_id": "AIR.23",
+      "title_ja": "PM2.5／PM10 日平均濃度比",
+      "title_en": "Ratio of daily mean PM2.5 to PM10 mass concentrations",
+      "unit": "%",
+      "content_status": "作成中",
+      "revision": 3,
+      "updated_at": "2026-12-09",
+      "wikipedia": {
+        "summary": "大気中の粒子状物質は固体や液滴の集合であり、粒径による区分を用いて質量濃度を評価する。PM2.5はより小さな粒子の区分、PM10はより広い粒径範囲の区分である。両者の質量濃度の比は粒子の質量分布に関する情報を与えるが、粒子の個数や化学組成を直接示すものではない。小さい粒子は燃焼や大気化学反応などに関係し、比較的大きな粒子には土壌や海塩なども含まれる。濃度比を比較する際は同じ測定時刻、粒径選別特性、平均期間が必要であり、分母がゼロの場合には比を定義できない。",
+        "scope": "関連概念：粒子状物質",
+        "difference": "NEXUSはCAMS Globalのpm2_5・pm10を日平均濃度比として集計する。",
+        "checked_at": "2026-12-09",
+        "ja": {
+          "title": "粒子状物質",
+          "url": "https://ja.wikipedia.org/wiki/粒子状物質"
+        },
+        "en": {
+          "title": "Particulate matter",
+          "url": "https://en.wikipedia.org/wiki/Particulates"
+        },
+        "attribution": "日英Wikipedia関連ページの取得成功を確認。独自説明は専門資料に基づく。Wikipedia本文の詳細照合・独立校閲は未実施。逐語引用なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "PM2.5／PM10 日平均濃度比 — 粒径別質量比・加重平均・比の不確かさ",
+        "lead": "粒径別質量比・加重平均・比の不確かさを取得仕様・科学理論・環境評価・公共施設実務から学ぶ。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 このパラメータを学ぶ意味",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "PM2.5とPM10の比はより小さい粒子区分がPM10質量の中でどの程度を占めるかを考える指標である。細粒子の割合が変化する現象を調べる入口になるが、粒子の個数の比や人体への影響の割合を示さない。"
+                },
+                {
+                  "type": "text",
+                  "text": "地域の大気環境を把握する場合は、予報の格子値と測定局の観測値を区別する。局所的な発生源の近くと広域の平均的な状態では値が異なる可能性がある。対象の物理量と時間尺度を明示することが科学的な比較の出発点になる。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "CODE",
+                "PM"
+              ]
+            },
+            {
+              "title": "B02 定義・単位・測定対象",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "現行コードはpm2_5とpm10のJST24時刻の平均濃度の比を100倍する。各層ではなく二つの粒径区分の時間系列を用いる。全48入力が有効で、PM10の合計が正、PM2.5合計がPM10合計以下の場合だけ出力する。"
+                },
+                {
+                  "type": "text",
+                  "text": "現行extra514.pyはJSTの0時から23時の二変数全48入力を必要とする。分母合計が正で分子合計が分母以下の場合に100倍の合計比を出力する。欠測を0に置換せず、日最大値同士の比を代用しない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "R=100\\frac{\\overline C_{2.5}}{\\overline C_{10}}=100\\frac{\\sum_i C_{2.5,i}}{\\sum_i C_{10,i}}",
+                  "note": "24時刻完全・分母正・分子合計が分母合計以下。% 。"
+                }
+              ],
+              "refs": [
+                "API",
+                "CAT",
+                "CODE"
+              ]
+            },
+            {
+              "title": "B03 視覚的な理解",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の二状態を各12時刻とし、PM2.5が10と20、PM10が20と80μg/m³であれば日平均は15と50、比は30%となる。各時刻の比50%と25%の単純平均37.5%とは異なる。分母の濃度を重みにした比である。"
+                },
+                {
+                  "type": "text",
+                  "text": "図は学習用の仮想条件であり、塚本周辺の実際の予報値や観測値ではない。グラフの対象物理量、軸、単位、集約期間を確認する。仮想例は原理の理解のために用い、実測例の代わりとして報告しない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "definition"
+                },
+                {
+                  "type": "figure",
+                  "id": "series"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "CODE",
+                "PM"
+              ]
+            },
+            {
+              "title": "B04 よくある誤解・歴史的背景",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "濃度比80%が濃度比40%より絶対的にPM2.5が多いとは限らない。仮想PM10が10で比80%ならPM2.5は8、PM10が100で比40%なら40μg/m³である。比率と分子の絶対量を一緒に読む必要がある。"
+                },
+                {
+                  "type": "text",
+                  "text": "比率は同じ単位の濃度を除算した無次元量に100を掛けた百分率である。割合の差はパーセントポイントで表し、相対的な増減率とは区別する。比が高くても質量濃度が高いとは限らない。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "CODE",
+                "PM"
+              ]
+            },
+            {
+              "title": "B05 関連分野・知識地図",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "AIR.16と17は日最大であり、最大値同士を割ってもAIR.23にはならない。AIR.22のAODは光学量であり質量比との一意な関係はない。日本のSPMはPM10と粒径選別が違うため、分母にSPMを代入しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "関連指標を比較する場合は地点、対象日、モデル、取得時刻、濃度単位をそろえる。異なる物質の濃度は同じ単位でも化学的意味や環境評価の条件が異なる。比率を求める場合も分母と分子の意味を明確にする。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "CODE",
+                "PM"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 科学法則・基礎原理",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "同じ24標本の平均の比は、標本数が共通なのでPM2.5の合計をPM10の合計で割ることと等しい。時刻別比は分母が正の時刻でだけ定義し、粒径区分の物理的に整合する系列では分母を重みとした平均に変形できる。"
+                },
+                {
+                  "type": "text",
+                  "text": "比を計算するには分子と分母の物理的な範囲を確認する。二つの濃度は同じ場所、同じ時間、同じ基準状態に対応していなければならない。比の分母に選ぶ粒径範囲が変われば指標の定義も変わる。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "CODE",
+                "PM"
+              ]
+            },
+            {
+              "title": "T02 数式・理論の導出",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想時刻別の分母20と80に対応する細粒子10と20なら、濃度の合計比は30/100=0.30である。分母濃度が大きな状態の比がより強く反映される。分母ゼロの時刻の比を0%と置いて単純平均しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想計算では入力条件を記録し、数値結果だけではなくどの量が保存され、どの量を集約したか説明する。観測と異なるモデル化条件を適用する場合はその限界を明示する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "physics"
+                },
+                {
+                  "type": "math",
+                  "latex": "R=100(10+20)/(20+80)=30",
+                  "note": "各12標本の仮想比%。"
+                },
+                {
+                  "type": "text",
+                  "text": "比の加重平均は各時刻の分母濃度が正であり、分母ゼロの場合の分子もゼロという物理的に整合する条件で考える。時刻別の比をr_i=A_i/B_iと置けば、日比はΣB_i r_i/ΣB_iとなる。分母濃度が大きな時刻の寄与が大きい。現行コードは日合計だけを比較するため、時刻別整合性が保証されることとは別である。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "CODE",
+                "PM"
+              ]
+            },
+            {
+              "title": "T03 測定機器・データの取得原理",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "粒子の測定は分粒装置で対象径の捕集特性を定め、フィルタ質量や等価な自動測定方式を用いる。二つの測器の校正、採取流量、時刻、湿度による測定差を確認する。CAMSは予報値であり同時刻の公定測定ではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "Open-Meteo Air Quality APIでdomains=cams_global、timezone=Asia/Tokyoを指定する。CAMS Globalの予報を最大3日分取得し、座標、UTCオフセット、時刻列、μg/m³、0～100000の範囲を検査する。実通信と本番保存は未検証である。"
+                },
+                {
+                  "type": "figure",
+                  "id": "pipeline"
+                }
+              ],
+              "refs": [
+                "API",
+                "CAT",
+                "CODE"
+              ]
+            },
+            {
+              "title": "T04 測定誤差・精度・不確かさ",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "濃度比の不確かさは分子と分母の誤差、両者の共分散に依存する。仮に平均PM2.5が15、PM10が50で独立な標準不確かさが2、5μg/m³なら比の標準不確かさは約5ポイントとなる。これは仮想誤差伝播である。"
+                },
+                {
+                  "type": "text",
+                  "text": "両入力の0～100000μg/m³という範囲は数値検査であり健康の閾値ではない。日合計の物理範囲検査は各時刻の整合性や測定精度を保証しない。分母が小さいと比が不安定になり得る。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\sigma_R\\simeq100\\sqrt{(\\sigma_A/B)^2+(A\\sigma_B/B^2)^2}",
+                  "note": "独立・微小誤差、仮想A=15、B=50、σA=2、σB=5。"
+                },
+                {
+                  "type": "text",
+                  "text": "比の不確かさを計算する場合、共分散があるなら分散の一次近似に−2A Cov(A,B)/B³の項が加わる。共通の倍率誤差が両測器に同じように作用すれば比では打ち消される場合がある。一方、分粒の特性や異なる校正偏差は比に残り得る。独立誤差の仮定を無条件に使わない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "R=100\\frac{\\sum_{B_i>0}B_i r_i}{\\sum_i B_i}",
+                  "note": "r_i=A_i/B_i、分母ゼロ時は分子ゼロとする物理的に整合する系列。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\sigma_R^2\\simeq10^4(\\sigma_A^2/B^2+A^2\\sigma_B^2/B^4-2A\\operatorname{Cov}(A,B)/B^3)",
+                  "note": "微小誤差、共分散を含む一次近似。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "CODE",
+                "PM"
+              ]
+            },
+            {
+              "title": "T05 具体的な計算例・分析例",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の一日目の平均PM2.5=8、PM10=10、二日目が40、100なら日比は80%、40%である。両日の合計比は48/110≒43.64%であり、日比の単純平均60%ではない。期間全体の比を求めるときは重みを明示する。"
+                },
+                {
+                  "type": "text",
+                  "text": "日平均濃度比は各時刻比の単純平均ではない。同一の24時刻で平均値を作るため平均値の比は合計値の比と等しくなる。時刻別の系列が欠けているときは集計仕様を変更せず欠測として扱う。"
+                },
+                {
+                  "type": "figure",
+                  "id": "aggregate"
+                },
+                {
+                  "type": "math",
+                  "latex": "100(8+40)/(10+100)\\simeq43.64",
+                  "note": "仮想2日間の合計比%。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "CODE",
+                "PM"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 データを読む順序",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "読む順序はPM2.5とPM10という粒径区分、同一日・地点・モデル、日平均濃度、分母、比率である。濃度比だけで高濃度か否かを判断せず、絶対濃度も調べる。分母が小さい日の比は特に慎重に解釈する。"
+                },
+                {
+                  "type": "text",
+                  "text": "データの時刻はJSTであり、UTC日付の区間とは9時間異なる。予報を取得した時刻と濃度の予報対象時刻も別である。更新により同じ対象日の最大が変化しても、それだけで実際の大気の濃度変化を測ったことにはならない。"
+                }
+              ],
+              "refs": [
+                "ENV",
+                "EVAL",
+                "PM"
+              ]
+            },
+            {
+              "title": "E02 比較基準・評価方法",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "日本のPM2.5には日平均・年平均の環境基準があるが、PM2.5／PM10の日平均濃度比に対応する日本の公式合否区分は確認していない。PM10と日本のSPMは異なるため、SPM環境基準を分母の値へ適用しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "公的な基準を用いる場合は対象物質、単位、平均期間、測定法、地域、評価手順を照合する。環境基準と排出基準、警報、設備の運転設定は別の制度・条件である。本指標の値をそのまま法令上の適否判定に用いない。"
+                }
+              ],
+              "refs": [
+                "ENV",
+                "EVAL",
+                "PM"
+              ]
+            },
+            {
+              "title": "E03 実測例・具体的な事例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の日平均PM10=50μg/m³、比30%ならPM2.5=15μg/m³である。両者の差35μg/m³は対応する粒径選別条件の粗大成分の近似として解釈できるが、個別粒径や化学組成が35という意味ではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "今回の制作では実際のAPI応答や観測局の当日数値は取得していない。図表の数値は計算原理を学ぶための仮想値であり、予報の精度を実証するものではない。実測例の正式な追加には測定局、日時、取得元の確認が必要になる。"
+                },
+                {
+                  "type": "figure",
+                  "id": "comparison"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "CODE",
+                "PM"
+              ]
+            },
+            {
+              "title": "E04 解釈の限界・注意事項",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "比が高くなった原因は細粒子の増加だけでなく、粗大成分の減少でも説明できる。湿度、粒子の生成、風、沈降や湿性除去により両濃度は変動する。比一つで燃焼由来か黄砂由来かを決めない。"
+                },
+                {
+                  "type": "text",
+                  "text": "広域モデルの格子には道路沿道、屋内、地表の微地形や局所排出源の濃度差が十分表現されない場合がある。モデルの濃度と個別の現場の濃度を同一視せず、観測場所とモデルの空間解像度を確認する。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想の二日でPM2.5がともに20μg/m³、PM10が25と50μg/m³なら比は80%と40%である。細粒子の濃度が同じでも分母の変化で比が変わることが分かる。PM10の増加をすべて特定の粒子発生源に帰属することもできないため、粒子組成や同時刻の気象資料を確認する。"
+                },
+                {
+                  "type": "text",
+                  "text": "例えば日平均PM10がゼロでPM2.5もゼロの場合、両濃度は有効なゼロであっても比は未定義である。比を0%と表示しない。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "CODE",
+                "PM"
+              ]
+            },
+            {
+              "title": "E05 科学的判断のチェックリスト",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "現行コードでは各時刻のPM2.5がPM10以下かを個別に検査するのではなく、合計の大小を検査する。日合計が整合しても各時刻で逆転が存在する可能性があるため、科学的品質監査では時刻別の整合性も別に調べる。負値や欠測を勝手に補正しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "検証記録には変数名、座標、JST対象日、予報取得日時、全48入力の完全性、単位、集約式を残す。欠測と有効なゼロを区別し、観測との比較条件を記録する。"
+                }
+              ],
+              "refs": [
+                "API",
+                "CAT",
+                "CODE"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 社会・産業における活用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "空調フィルタの評価では粒径別の捕集効率と入射する粒子の質量分布が重要である。PM2.5／PM10比は二つの区分に関する粗い情報であり、完全な粒径分布や粒子個数分布を表さない。現地の差圧・風量・製品仕様を確認する。"
+                },
+                {
+                  "type": "text",
+                  "text": "施設の環境管理では外気の濃度、建物の換気方式、内部発生源、設備の状態を別々に把握する。予報値は点検や測定を検討する補助資料であり、施設の安全性や個人の健康状態を直接判断するものではない。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "CODE",
+                "PM"
+              ]
+            },
+            {
+              "title": "P02 具体的な実務事例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想のPM10質量の30%を細粒子、70%を粗粒子と近似し、捕集効率をそれぞれ0.5と0.9と仮定すると全体の質量捕集効率は0.78である。実際の選別曲線や粒径ごとの効率を二群に簡略化した学習例である。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想設備計算では入力の物理量、単位、対象の測定条件を揃える。機器の性能や施設の設計値にはメーカー資料、現地計測、所管部署の手順が必要である。教材の例をそのまま実施設の設定値にしない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\eta=0.3\\times0.5+0.7\\times0.9=0.78",
+                  "note": "仮想2群の捕集効率。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "CODE",
+                "PM"
+              ]
+            },
+            {
+              "title": "P03 公共施設・自治体業務への応用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "自治体電気職は外気濃度と空調機のフィルタ差圧、送風機電流、風量、交換記録、室内環境測定を照合する。濃度比が高いだけで高性能フィルタへの交換を決定せず、必要換気量や既存機器の許容圧力損失を確認する。"
+                },
+                {
+                  "type": "text",
+                  "text": "自治体の施設管理では設備台帳と点検記録、環境計測の時刻を照合する。計測器の故障、電源や通信の異常、環境の実際の変化は別の事象である。所管部署と現地調査の条件を共有し、根拠を記録する。"
+                },
+                {
+                  "type": "text",
+                  "text": "フィルタ性能の粒径別表示を用いる場合、試験粒子と実際の大気粒子の違いを考慮する。二つの粒径区分の濃度比を使った単純な効率計算は学習用であり、製品の規格試験を再現するものではない。交換計画は差圧・風量・運転記録・施設仕様を根拠に検討する。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "CODE",
+                "PM"
+              ]
+            },
+            {
+              "title": "P04 関連国家資格・学習分野",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "技術士一次の統計・環境、気象予報士の粒子輸送、電験二種一次の計装・送風機、建築士の空気環境と関連する。比の平均と平均の比、分母がゼロの処理、独立誤差と相関誤差を区別する。"
+                },
+                {
+                  "type": "text",
+                  "text": "関連資格のID・名称は直近の資格マスター照合結果を使用する。個別過去問の年度や出題実績は未照合である。関連分野の説明は学習のためのものであり、法的な資格要件や実際の試験出題を保証しない。"
+                }
+              ],
+              "refs": [
+                "CAT"
+              ]
+            },
+            {
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "発展課題は仮想の二系列から時間比の単純平均、平均濃度の比、複数日の合計比を求めることである。さらに分母ゼロ、分子が分母を超える日、欠測日を与え、出力不可の理由と科学的な整合性検査を説明する。"
+                },
+                {
+                  "type": "text",
+                  "text": "確認問題では単位、粒径または物質の定義、集計、欠測、環境基準との違い、設備への応用と限界を確認する。計算結果だけではなく、成立する条件と追加で必要な情報を説明できるようにする。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "取得変数は",
+                  "answer": "pm2_5・pm10。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "単位は",
+                  "answer": "%。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "モデルは",
+                  "answer": "CAMS Global。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "種別は",
+                  "answer": "FCST。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日界は",
+                  "answer": "JST。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "対象時刻は",
+                  "answer": "0時～23時。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "入力欠測時は",
+                  "answer": "当該日を出力しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "欠測を0で補うか",
+                  "answer": "補わない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "実測か",
+                  "answer": "モデル予報。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "地点条件を揃えるか",
+                  "answer": "揃える。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "取得時刻と対象時刻は同じか",
+                  "answer": "異なる。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "入力範囲は安全基準か",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "仮想例は実予報か",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日単位値から時系列を復元できるか",
+                  "answer": "できない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "環境基準の直接判定に使うか",
+                  "answer": "使わない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "施設設定を予報だけで決めるか",
+                  "answer": "決めない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "公定測定と取得コードの定義を区別するか",
+                  "answer": "区別する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "独立した観測確認が必要か",
+                  "answer": "必要。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "必要入力数は",
+                  "answer": "48。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "分母合計ゼロなら",
+                  "answer": "出力しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "分子合計が分母より大きいなら",
+                  "answer": "出力しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日最大同士の比か",
+                  "answer": "違う。日平均同士の比。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "仮想15÷50の比は",
+                  "answer": "30%。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "比50%と25%の単純平均は",
+                  "answer": "37.5%。日比とは別。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "比だけで発生源を特定できるか",
+                  "answer": "できない。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "CODE",
+                "PM"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "definition": {
+            "path": "figures/AIR.23/definition.svg",
+            "alt": "粒子の質量比",
+            "caption": "自作の概念図または仮想数値を表示。",
+            "source": "自作模式図・仮想条件"
+          },
+          "series": {
+            "path": "figures/AIR.23/series.svg",
+            "alt": "仮想時別値",
+            "caption": "自作の概念図または仮想数値を表示。",
+            "source": "自作模式図・仮想条件"
+          },
+          "physics": {
+            "path": "figures/AIR.23/physics.svg",
+            "alt": "仮想比率 %",
+            "caption": "自作の概念図または仮想数値を表示。",
+            "source": "自作模式図・仮想条件"
+          },
+          "pipeline": {
+            "path": "figures/AIR.23/pipeline.svg",
+            "alt": "現行取得仕様",
+            "caption": "現行extra514.pyの取得処理の模式図。",
+            "source": "NEXUS extra514.py"
+          },
+          "aggregate": {
+            "path": "figures/AIR.23/aggregate.svg",
+            "alt": "仮想集計",
+            "caption": "自作の概念図または仮想数値を表示。",
+            "source": "自作模式図・仮想条件"
+          },
+          "comparison": {
+            "path": "figures/AIR.23/comparison.svg",
+            "alt": "評価対象の区別",
+            "caption": "物理量と公定評価を区別する模式図。",
+            "source": "環境省告示・NEXUS定義"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "API",
+          "organization": "Open-Meteo",
+          "title": "Air Quality API",
+          "url": "https://open-meteo.com/en/docs/air-quality-api",
+          "section": "CAMS Global・時別変数",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "ENV",
+          "organization": "環境省",
+          "title": "大気の汚染に係る環境基準について",
+          "url": "https://www.env.go.jp/kijun/taiki1.html",
+          "section": "現行基準と測定法",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "SCI",
+          "organization": "US EPA",
+          "title": "What is Particle Pollution?",
+          "url": "https://www.epa.gov/pmcourse/what-particle-pollution",
+          "section": "対象物質・科学概念",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "EVAL",
+          "organization": "国立環境研究所",
+          "title": "環境基準等の設定に関する資料集",
+          "url": "https://www.nies.go.jp/eqsbasis/air.html",
+          "section": "環境基準と評価方法",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "CAT",
+          "organization": "NEXUS",
+          "title": "観測マスター",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/51f7834161179ef1358b6d0e492a41657a99dfe6/world500_catalog.json",
+          "section": "AIR.19–23",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "CODE",
+          "organization": "NEXUS",
+          "title": "extra514.py",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/51f7834161179ef1358b6d0e492a41657a99dfe6/world_backend/extra514.py",
+          "section": "ROUTES、parse、day_values、rec、run",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "PM",
+          "organization": "US EPA",
+          "title": "Particulate Matter (PM) Basics",
+          "url": "https://www.epa.gov/pm-pollution/particulate-matter-pm-basics",
+          "section": "粒子区分",
+          "checked_at": "2026-12-09"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 2,
+          "theme": "大気化学・放射・拡散"
+        },
+        {
+          "id": "den",
+          "name": "電験二種・一次",
+          "stars": 2,
+          "theme": "環境計装・設備維持管理"
+        },
+        {
+          "id": "pe",
+          "name": "技術士・第一次",
+          "stars": 3,
+          "theme": "粒径別質量比・加重平均・比の不確かさ"
+        },
+        {
+          "id": "arch",
+          "name": "一級建築士",
+          "stars": 2,
+          "theme": "空気環境・日射・換気"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "AIR.16",
+          "relation": "大気化学・粒径区分・光学または集約方法の比較"
+        },
+        {
+          "id": "AIR.17",
+          "relation": "大気化学・粒径区分・光学または集約方法の比較"
+        },
+        {
+          "id": "AIR.18",
+          "relation": "大気化学・粒径区分・光学または集約方法の比較"
+        },
+        {
+          "id": "AIR.19",
+          "relation": "大気化学・粒径区分・光学または集約方法の比較"
+        },
+        {
+          "id": "AIR.20",
+          "relation": "大気化学・粒径区分・光学または集約方法の比較"
+        },
+        {
+          "id": "AIR.21",
+          "relation": "大気化学・粒径区分・光学または集約方法の比較"
+        },
+        {
+          "id": "AIR.22",
+          "relation": "大気化学・粒径区分・光学または集約方法の比較"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": true,
+        "description": "全48入力有効、PM10合計が正、PM2.5合計がPM10合計以下。日平均濃度比。公定基準の直接判定ではない。"
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "PM2.5／PM10 日平均濃度比です。",
+            "同一24時刻の日平均濃度比を計算します。",
+            "現地実測・公定環境基準の直接判定とは異なります。"
+          ],
+          "figures": [
+            "definition"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            }
+          ],
+          "refs": [
+            "API",
+            "CODE"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "現行コードはpm2_5とpm10のJST24時刻の平均濃度の比を100倍する。各層ではなく二つの粒径区分の時間系列を用いる。全48入力が有効で、PM10の合計が正、PM2.5合計がPM10合計以下の場合だけ出力する。",
+            "仮想の二状態を各12時刻とし、PM2.5が10と20、PM10が20と80μg/m³であれば日平均は15と50、比は30%となる。各時刻の比50%と25%の単純平均37.5%とは異なる。分母の濃度を重みにした比である。",
+            "濃度比80%が濃度比40%より絶対的にPM2.5が多いとは限らない。仮想PM10が10で比80%ならPM2.5は8、PM10が100で比40%なら40μg/m³である。比率と分子の絶対量を一緒に読む必要がある。",
+            "欠測をゼロにしません。",
+            "現地計測とモデル値の違いを確認します。"
+          ],
+          "figures": [
+            "definition",
+            "series",
+            "physics"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出"
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用"
+            }
+          ],
+          "refs": [
+            "API",
+            "SCI",
+            "CODE"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 科学法則・基礎原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定機器・データの取得原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 測定誤差・精度・不確かさ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "text"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                },
+                {
+                  "index": 5,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 実測例・具体的な事例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                },
+                {
+                  "index": 7,
+                  "type": "quiz"
+                },
+                {
+                  "index": 8,
+                  "type": "quiz"
+                },
+                {
+                  "index": 9,
+                  "type": "quiz"
+                },
+                {
+                  "index": 10,
+                  "type": "quiz"
+                },
+                {
+                  "index": 11,
+                  "type": "quiz"
+                },
+                {
+                  "index": 12,
+                  "type": "quiz"
+                },
+                {
+                  "index": 13,
+                  "type": "quiz"
+                },
+                {
+                  "index": 14,
+                  "type": "quiz"
+                },
+                {
+                  "index": 15,
+                  "type": "quiz"
+                },
+                {
+                  "index": 16,
+                  "type": "quiz"
+                },
+                {
+                  "index": 17,
+                  "type": "quiz"
+                },
+                {
+                  "index": 18,
+                  "type": "quiz"
+                },
+                {
+                  "index": 19,
+                  "type": "quiz"
+                },
+                {
+                  "index": 20,
+                  "type": "quiz"
+                },
+                {
+                  "index": 21,
+                  "type": "quiz"
+                },
+                {
+                  "index": 22,
+                  "type": "quiz"
+                },
+                {
+                  "index": 23,
+                  "type": "quiz"
+                },
+                {
+                  "index": 24,
+                  "type": "quiz"
+                },
+                {
+                  "index": 25,
+                  "type": "quiz"
+                },
+                {
+                  "index": 26,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "emphasis": {
+        "principle": [
+          "粒径区分",
+          "日平均濃度比"
+        ],
+        "definition": [
+          "平均濃度比"
+        ],
+        "contrast": [
+          "日平均"
+        ],
+        "practice": [
+          "自治体電気職"
+        ],
+        "critical": [
+          "欠測"
+        ]
+      }
+    }
+  }
+}

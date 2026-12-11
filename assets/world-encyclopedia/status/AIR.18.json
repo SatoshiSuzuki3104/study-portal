@@ -1,0 +1,8 @@
+{
+  "contract_version": 1,
+  "metric_id": "AIR.18",
+  "title_ja": "NO₂ 日最大（時別モデル値）",
+  "unit": "μg/m³",
+  "revision": 2,
+  "status": "作成中"
+}

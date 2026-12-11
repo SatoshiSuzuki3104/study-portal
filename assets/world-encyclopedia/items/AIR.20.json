@@ -1,0 +1,1127 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "AIR",
+  "items": {
+    "AIR.20": {
+      "metric_id": "AIR.20",
+      "title_ja": "CO 日最大（時別モデル値）",
+      "title_en": "Daily maximum hourly model carbon monoxide concentration",
+      "unit": "μg/m³",
+      "content_status": "作成中",
+      "revision": 3,
+      "updated_at": "2026-12-09",
+      "wikipedia": {
+        "summary": "一酸化炭素は炭素と酸素からなる化合物で、化学式はCOである。無色で臭いによる検知が困難な気体であり、炭素を含む燃料の燃焼に伴って生じることがある。体内で血液の酸素運搬に影響を与えるため、燃焼設備の換気と適切な検知が重要になる。二酸化炭素CO₂とは化学的にも人体への作用も異なる。濃度の測定には赤外線吸収を利用する方式などがある。広域の大気濃度、室内濃度、燃焼設備の排ガス濃度は測定条件が違い、時間平均と短時間の最大値も区別して評価する。",
+        "scope": "関連概念：一酸化炭素",
+        "difference": "NEXUSはCAMS Globalのcarbon_monoxideを時別モデル日最大として集計する。",
+        "checked_at": "2026-12-09",
+        "ja": {
+          "title": "一酸化炭素",
+          "url": "https://ja.wikipedia.org/wiki/一酸化炭素"
+        },
+        "en": {
+          "title": "Carbon monoxide",
+          "url": "https://en.wikipedia.org/wiki/Carbon_monoxide"
+        },
+        "attribution": "日英Wikipedia関連ページの取得成功を確認。独自説明は専門資料に基づく。Wikipedia本文の詳細照合・独立校閲は未実施。逐語引用なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "CO 日最大（時別モデル値） — 燃焼工学・非分散赤外分析・時間平均",
+        "lead": "燃焼工学・非分散赤外分析・時間平均を取得仕様・科学理論・環境評価・公共施設実務から学ぶ。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 このパラメータを学ぶ意味",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "一酸化炭素は炭素を含む燃料の燃焼に伴う大気化学の指標である。特に不完全燃焼と関連するが、地域の外気濃度を見ただけで特定の装置が不完全燃焼しているとは判断できない。輸送、背景濃度、複数の排出源を考慮する。"
+                },
+                {
+                  "type": "text",
+                  "text": "地域の大気環境を把握する場合は、予報の格子値と測定局の観測値を区別する。局所的な発生源の近くと広域の平均的な状態では値が異なる可能性がある。対象の物理量と時間尺度を明示することが科学的な比較の出発点になる。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "CODE"
+              ]
+            },
+            {
+              "title": "B02 定義・単位・測定対象",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "carbon_monoxideはCOの質量濃度であり、CO₂とは別の化学種である。COのモル質量は約28.01g/molである。NEXUSの日最大はCAMS Globalの時別モデル濃度から計算され、屋内のCO警報器や燃焼装置の排ガス測定値ではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "現行extra514.pyはJSTの0時から23時の24時刻から最大を選ぶ。前1時間平均の翌00時ラベルを使う日射指標とは異なる。24時刻がすべて有効な日だけ出力し、欠測をゼロにしない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "X_{max}=\\max_{0\\leq i\\leq23}X_i",
+                  "note": "JST24時刻完全時のみ。単位μg/m³。"
+                }
+              ],
+              "refs": [
+                "API",
+                "CAT",
+                "CODE"
+              ]
+            },
+            {
+              "title": "B03 視覚的な理解",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想24標本の23個が200、残り1個が600μg/m³なら日最大600、平均216.67μg/m³となる。最高値を24時間継続したと仮定しない。8時間平均も最大一つからは分からず、時系列の並びを用いて別に計算する。"
+                },
+                {
+                  "type": "text",
+                  "text": "図は学習用の仮想条件であり、塚本周辺の実際の予報値や観測値ではない。グラフの対象物理量、軸、単位、集約期間を確認する。仮想例は原理の理解のために用い、実測例の代わりとして報告しない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "definition"
+                },
+                {
+                  "type": "figure",
+                  "id": "series"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "CODE"
+              ]
+            },
+            {
+              "title": "B04 よくある誤解・歴史的背景",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "COは無色で臭いでの検知ができない危険なガスである。外気モデルの濃度が低いことは個別建物の安全を保証しない。専用の検知・警報、機器の適切な点検が必要であり、異常時は施設の安全手順に従う。"
+                },
+                {
+                  "type": "text",
+                  "text": "1μgは10⁻⁶g、1mgは1000μgである。濃度は空気の体積当たりの質量であり、空気を何時間吸入したかを含む量ではない。曝露評価には時間や活動等の別の条件が必要であり、濃度単独で個人の健康状態を推定しない。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "CODE"
+              ]
+            },
+            {
+              "title": "B05 関連分野・知識地図",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "NO₂、SO₂は異なる燃焼由来のガスに関係する。CO₂は炭素の完全酸化との関連があるがCOとは別の測定対象である。大気中のCOはOHラジカル等との反応にも関係し、排出源の比較には気象条件を追加する。"
+                },
+                {
+                  "type": "text",
+                  "text": "関連指標を比較する場合は地点、対象日、モデル、取得時刻、濃度単位をそろえる。異なる物質の濃度は同じ単位でも化学的意味や環境評価の条件が異なる。比率を求める場合も分母と分子の意味を明確にする。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "CODE"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 科学法則・基礎原理",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "理想気体の式からCOの混合比x ppmを質量濃度に変換するにはxMp/(RT)を用いる。25℃、101325Paなら1ppmは約1145μg/m³である。CO₂やNO₂とモル質量が異なるので同じ換算値を使用しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "濃度変化を調べる基本的な考え方は物質収支である。ある領域への流入、内部での生成、流出、除去によって蓄積量が変わる。現実の大気では風や乱流、化学反応、沈着が組み合わさるため、単一の過程に原因を固定しない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "C=xMp/(RT)",
+                  "note": "M=28.01g/mol、理想気体、pはPa、TはK。"
+                },
+                {
+                  "type": "math",
+                  "latex": "C_{1ppm}\\simeq1145",
+                  "note": "25℃・101325Pa、仮想μg/m³。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "CODE"
+              ]
+            },
+            {
+              "title": "T02 数式・理論の導出",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "赤外線吸収の簡略モデルは透過率I/I₀=exp(−κCL)と表せる。κは濃度の単位と光路長に対応する吸収係数である。仮想透過率0.9に対する自然対数の光学的厚さは約0.105であり、濃度を求めるには校正が必要である。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想の定常濃度Cを持つ空気が流量Qで通過するとき、質量の通過率はCQで求められる。Cがμg/m³、Qがm³/hなら結果はμg/hとなる。濃度や流量が変化する場合は時間積分が必要であり、日最大濃度を24時間一定と仮定しない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "physics"
+                },
+                {
+                  "type": "math",
+                  "latex": "I/I_0=e^{-\\kappa CL}",
+                  "note": "単色近似の吸収、κCLは無次元。"
+                },
+                {
+                  "type": "text",
+                  "text": "非分散型赤外分析では波長を連続的に分光する方式とは異なり、対象ガスに対応する赤外波長帯を選択して検出する。測定セルを通過した光の変化を電気信号に変換するため、光源の劣化や検出器のドリフトによる変化も校正で確認する。吸光量の単純な理論式と実測装置の検量線を分けて理解する。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "CODE"
+              ]
+            },
+            {
+              "title": "T03 測定機器・データの取得原理",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "環境省の公定測定法は非分散型赤外分析法である。対象ガスが特定波長帯の赤外線を吸収する性質を利用する。光学フィルタ、検出器、ゼロ・スパン校正、干渉ガス、試料温湿度と流量の確認が重要となる。"
+                },
+                {
+                  "type": "text",
+                  "text": "Open-Meteo Air Quality APIでdomains=cams_global、timezone=Asia/Tokyoを指定する。CAMS Globalの予報を最大3日分取得し、座標、UTCオフセット、時刻列、μg/m³、0～100000の範囲を検査する。実通信と本番保存は未検証である。"
+                },
+                {
+                  "type": "figure",
+                  "id": "pipeline"
+                }
+              ],
+              "refs": [
+                "API",
+                "CAT",
+                "CODE"
+              ]
+            },
+            {
+              "title": "T04 測定誤差・精度・不確かさ",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "赤外線測定の吸収が濃度と単純に比例するのは一定の条件に限られる。実際の装置は波長帯の吸収や温度圧力の影響、検量線を扱う。光量の変化だけから濃度を確定せず、測定レンジや校正履歴を調べる。"
+                },
+                {
+                  "type": "text",
+                  "text": "コードの受入範囲0～100000μg/m³は入力の妥当性検査であり、人の健康や施設の安全を判断する閾値ではない。時別モデル値は提供元の時間補間を含む可能性があり、連続時間の真の最大や測定局の1時間平均とは限らない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "-\\ln(0.9)\\simeq0.105",
+                  "note": "仮想光学的厚さ。"
+                },
+                {
+                  "type": "text",
+                  "text": "校正ガスの濃度表示が体積混合比の場合と質量濃度の場合では確認する基準条件が違う。温度の誤差が理想気体換算の質量濃度へ伝わる一次近似は、圧力と混合比を固定すると相対誤差−ΔT/Tとなる。仮に298Kで温度誤差1Kなら約0.34%の大きさになる。これは換算条件の説明であり計測器全体の保証精度ではない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Delta C/C\\simeq-\\Delta T/T",
+                  "note": "圧力・混合比固定、微小誤差近似。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "CODE"
+              ]
+            },
+            {
+              "title": "T05 具体的な計算例・分析例",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想のCO濃度600μg/m³は25℃、101.325kPaなら約0.524ppmとなる。標本平均216.67μg/m³は約0.189ppmとなる。提供元の体積基準条件を別途確認する必要があり、この換算例は公定測定の評価結果ではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "日最大は最大が起きた時刻や継続時間を保持しない。平均値が同じでも最大が異なる場合があり、逆も成り立つ。仮想の24時刻を用いて算術平均と最大を別々に求め、異なる集約操作を比較する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "aggregate"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\overline X=\\sum_i X_i/24",
+                  "note": "仮想24標本の算術平均。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "CODE"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 データを読む順序",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "対象物質、測定場所、日界、平均期間、単位、取得時刻を順に読む。室内安全や排ガスの評価には外気のモデル値ではなく対象場所に適した計測が必要である。屋内と屋外の濃度差を一律に仮定しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "データの時刻はJSTであり、UTC日付の区間とは9時間異なる。予報を取得した時刻と濃度の予報対象時刻も別である。更新により同じ対象日の最大が変化しても、それだけで実際の大気の濃度変化を測ったことにはならない。"
+                }
+              ],
+              "refs": [
+                "ENV",
+                "EVAL"
+              ]
+            },
+            {
+              "title": "E02 比較基準・評価方法",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "日本の外気CO環境基準は1時間値の日平均10ppm以下かつ8時間平均20ppm以下である。これは外気の環境上の条件であり、作業環境の基準や警報器の作動値ではない。日最大のモデル濃度から正式な達成判定はできない。"
+                },
+                {
+                  "type": "text",
+                  "text": "公的な基準を用いる場合は対象物質、単位、平均期間、測定法、地域、評価手順を照合する。環境基準と排出基準、警報、設備の運転設定は別の制度・条件である。本指標の値をそのまま法令上の適否判定に用いない。"
+                }
+              ],
+              "refs": [
+                "ENV",
+                "EVAL"
+              ]
+            },
+            {
+              "title": "E03 実測例・具体的な事例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の日内8標本で最初の1個が600、残る7個が200μg/m³なら算術平均は250μg/m³である。これは時別標本による8標本平均の例で、公定の1時間測定値から作る正式な8時間値とは異なる。元系列が必要になる。"
+                },
+                {
+                  "type": "text",
+                  "text": "今回の制作では実際のAPI応答や観測局の当日数値は取得していない。図表の数値は計算原理を学ぶための仮想値であり、予報の精度を実証するものではない。実測例の正式な追加には測定局、日時、取得元の確認が必要になる。"
+                },
+                {
+                  "type": "figure",
+                  "id": "comparison"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\overline X=(23X_b+X_p)/24",
+                  "note": "仮想216.6667μg/m³。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "CODE"
+              ]
+            },
+            {
+              "title": "E04 解釈の限界・注意事項",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "日最大が同じ二日でも燃焼起源の排出、風による拡散、化学的消失が違う可能性がある。最高濃度の値一つで発生時刻、発生源、人体への曝露を決めない。必要な環境測定と施設の安全管理を独立に実施する。"
+                },
+                {
+                  "type": "text",
+                  "text": "広域モデルの格子には道路沿道、屋内、地表の微地形や局所排出源の濃度差が十分表現されない場合がある。モデルの濃度と個別の現場の濃度を同一視せず、観測場所とモデルの空間解像度を確認する。"
+                },
+                {
+                  "type": "text",
+                  "text": "8時間平均を計算する場合には8時間区間の起点・終点、日境界、欠測処理を確認する。日内の8標本を単純に組み合わせる教育用例と、公定測定の1時間値を使う公式評価は区別する。日最大モデル値から年間の環境基準達成率や屋内の曝露を求めない。"
+                },
+                {
+                  "type": "text",
+                  "text": "例えば公定の8時間値に対する10ppmという日平均の基準を誤って適用しない。評価期間によって異なる基準値が設けられている。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "CODE"
+              ]
+            },
+            {
+              "title": "E05 科学的判断のチェックリスト",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "観測比較では道路沿道の測定局と一般環境局を区別し、観測器の測定時間、単位、校正を確認する。モデルの空間代表性や時刻の一致も検査する。室内の専用警報器の記録は外気の観測とは分ける。"
+                },
+                {
+                  "type": "text",
+                  "text": "検証記録には変数名、座標、JST対象日、予報取得日時、全24入力の完全性、単位、集約式を残す。欠測と有効なゼロを区別し、観測との比較条件を記録する。"
+                }
+              ],
+              "refs": [
+                "API",
+                "CAT",
+                "CODE"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 社会・産業における活用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "公共施設の非常用発電機やボイラーの保守では燃焼設備の排気経路、給排気、点検記録、専用の検知設備が重要となる。燃焼装置の安全は予報モデルの屋外濃度に依存させず、定められた点検と安全手順に従う。"
+                },
+                {
+                  "type": "text",
+                  "text": "施設の環境管理では外気の濃度、建物の換気方式、内部発生源、設備の状態を別々に把握する。予報値は点検や測定を検討する補助資料であり、施設の安全性や個人の健康状態を直接判断するものではない。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "CODE"
+              ]
+            },
+            {
+              "title": "P02 具体的な実務事例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の計測記録で透過光強度の比が0.9と0.8であれば、自然対数吸光量は約0.105と0.223である。吸光量の差を濃度差として求めるには機器の校正条件が必要であり、この例は燃焼条件の調整を指示するものではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想設備計算では入力の物理量、単位、対象の測定条件を揃える。機器の性能や施設の設計値にはメーカー資料、現地計測、所管部署の手順が必要である。教材の例をそのまま実施設の設定値にしない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "C_{8s}=(600+7\\times200)/8=250",
+                  "note": "8標本の仮想平均μg/m³、公定8時間値とは別。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "CODE"
+              ]
+            },
+            {
+              "title": "P03 公共施設・自治体業務への応用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "自治体電気職はガス検知設備の電源、故障監視、試験・校正記録、警報の伝送、非常時の対応手順を確認する。外気データは参考情報として扱い、専用の警報器や換気設備の安全機能を予報で代替しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "自治体の施設管理では設備台帳と点検記録、環境計測の時刻を照合する。計測器の故障、電源や通信の異常、環境の実際の変化は別の事象である。所管部署と現地調査の条件を共有し、根拠を記録する。"
+                },
+                {
+                  "type": "text",
+                  "text": "警報設備の点検では現場の取扱説明書に従い、適切な試験手段によって検知、表示、伝送と故障監視を確認する。予報データの通信途絶があっても独立した安全機能は維持される必要がある。実際の警報値や運用条件は法令・施設仕様・専門部署の手順で確認する。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "CODE"
+              ]
+            },
+            {
+              "title": "P04 関連国家資格・学習分野",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "電験二種一次の計測と制御、技術士一次の化学・環境、気象予報士の大気拡散、建築士の換気・空気環境と関連する。濃度、質量流量、光の透過率、電気信号は異なる単位の情報として整理する。"
+                },
+                {
+                  "type": "text",
+                  "text": "関連資格のID・名称は直近の資格マスター照合結果を使用する。個別過去問の年度や出題実績は未照合である。関連分野の説明は学習のためのものであり、法的な資格要件や実際の試験出題を保証しない。"
+                }
+              ],
+              "refs": [
+                "CAT"
+              ]
+            },
+            {
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "発展課題は仮想の時別濃度系列から最大、日平均、8標本平均を独立に計算することである。異なる集計方法で答えが変わる理由を説明し、屋外予報が屋内の安全性を保証しないことを確認する。"
+                },
+                {
+                  "type": "text",
+                  "text": "確認問題では単位、粒径または物質の定義、集計、欠測、環境基準との違い、設備への応用と限界を確認する。計算結果だけではなく、成立する条件と追加で必要な情報を説明できるようにする。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "取得変数は",
+                  "answer": "carbon_monoxide。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "単位は",
+                  "answer": "μg/m³。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "モデルは",
+                  "answer": "CAMS Global。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "種別は",
+                  "answer": "FCST。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日界は",
+                  "answer": "JST。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "対象時刻は",
+                  "answer": "0時～23時。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "入力欠測時は",
+                  "answer": "当該日を出力しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "欠測を0で補うか",
+                  "answer": "補わない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "実測か",
+                  "answer": "モデル予報。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "地点条件を揃えるか",
+                  "answer": "揃える。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "取得時刻と対象時刻は同じか",
+                  "answer": "異なる。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "入力範囲は安全基準か",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "仮想例は実予報か",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日単位値から時系列を復元できるか",
+                  "answer": "できない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "環境基準の直接判定に使うか",
+                  "answer": "使わない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "施設設定を予報だけで決めるか",
+                  "answer": "決めない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "公定測定と取得コードの定義を区別するか",
+                  "answer": "区別する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "独立した観測確認が必要か",
+                  "answer": "必要。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "COとCO₂は同一か",
+                  "answer": "異なる化学種。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "COのモル質量は",
+                  "answer": "約28.01g/mol。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "25℃101325Paで1ppmは",
+                  "answer": "約1145μg/m³。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "外気CO日平均基準は",
+                  "answer": "10ppm以下。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "外気CO8時間平均基準は",
+                  "answer": "20ppm以下。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "公定測定方式は",
+                  "answer": "非分散型赤外分析法。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "外気モデル値で室内安全を保証できるか",
+                  "answer": "できない。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "CODE"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "definition": {
+            "path": "figures/AIR.20/definition.svg",
+            "alt": "非分散赤外分析の概念",
+            "caption": "自作の概念図または仮想数値を表示。",
+            "source": "自作模式図・仮想条件"
+          },
+          "series": {
+            "path": "figures/AIR.20/series.svg",
+            "alt": "仮想時別値",
+            "caption": "自作の概念図または仮想数値を表示。",
+            "source": "自作模式図・仮想条件"
+          },
+          "physics": {
+            "path": "figures/AIR.20/physics.svg",
+            "alt": "仮想の自然対数吸光量",
+            "caption": "自作の概念図または仮想数値を表示。",
+            "source": "自作模式図・仮想条件"
+          },
+          "pipeline": {
+            "path": "figures/AIR.20/pipeline.svg",
+            "alt": "現行取得仕様",
+            "caption": "現行extra514.pyの取得処理の模式図。",
+            "source": "NEXUS extra514.py"
+          },
+          "aggregate": {
+            "path": "figures/AIR.20/aggregate.svg",
+            "alt": "仮想集計",
+            "caption": "自作の概念図または仮想数値を表示。",
+            "source": "自作模式図・仮想条件"
+          },
+          "comparison": {
+            "path": "figures/AIR.20/comparison.svg",
+            "alt": "評価対象の区別",
+            "caption": "物理量と公定評価を区別する模式図。",
+            "source": "環境省告示・NEXUS定義"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "API",
+          "organization": "Open-Meteo",
+          "title": "Air Quality API",
+          "url": "https://open-meteo.com/en/docs/air-quality-api",
+          "section": "CAMS Global・時別変数",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "ENV",
+          "organization": "環境省",
+          "title": "大気の汚染に係る環境基準について",
+          "url": "https://www.env.go.jp/kijun/taiki1.html",
+          "section": "現行基準と測定法",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "SCI",
+          "organization": "US EPA",
+          "title": "Basic Information about Carbon Monoxide (CO) Outdoor Air Pollution",
+          "url": "https://www.epa.gov/co-pollution/basic-information-about-carbon-monoxide-co-outdoor-air-pollution",
+          "section": "対象物質・科学概念",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "EVAL",
+          "organization": "国立環境研究所",
+          "title": "環境基準等の設定に関する資料集",
+          "url": "https://www.nies.go.jp/eqsbasis/air.html",
+          "section": "環境基準と評価方法",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "CAT",
+          "organization": "NEXUS",
+          "title": "観測マスター",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/51f7834161179ef1358b6d0e492a41657a99dfe6/world500_catalog.json",
+          "section": "AIR.19–23",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "CODE",
+          "organization": "NEXUS",
+          "title": "extra514.py",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/51f7834161179ef1358b6d0e492a41657a99dfe6/world_backend/extra514.py",
+          "section": "ROUTES、parse、day_values、rec、run",
+          "checked_at": "2026-12-09"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 2,
+          "theme": "大気化学・放射・拡散"
+        },
+        {
+          "id": "den",
+          "name": "電験二種・一次",
+          "stars": 2,
+          "theme": "環境計装・設備維持管理"
+        },
+        {
+          "id": "pe",
+          "name": "技術士・第一次",
+          "stars": 3,
+          "theme": "燃焼工学・非分散赤外分析・時間平均"
+        },
+        {
+          "id": "arch",
+          "name": "一級建築士",
+          "stars": 2,
+          "theme": "空気環境・日射・換気"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "AIR.16",
+          "relation": "大気化学・粒径区分・光学または集約方法の比較"
+        },
+        {
+          "id": "AIR.17",
+          "relation": "大気化学・粒径区分・光学または集約方法の比較"
+        },
+        {
+          "id": "AIR.18",
+          "relation": "大気化学・粒径区分・光学または集約方法の比較"
+        },
+        {
+          "id": "AIR.19",
+          "relation": "大気化学・粒径区分・光学または集約方法の比較"
+        },
+        {
+          "id": "AIR.21",
+          "relation": "大気化学・粒径区分・光学または集約方法の比較"
+        },
+        {
+          "id": "AIR.22",
+          "relation": "大気化学・粒径区分・光学または集約方法の比較"
+        },
+        {
+          "id": "AIR.23",
+          "relation": "大気化学・粒径区分・光学または集約方法の比較"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": true,
+        "description": "JST24時刻のモデル最大。全時刻有効時のみ。公定観測・環境基準の直接判定ではない。"
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "CO 日最大（時別モデル値）です。",
+            "JST24時刻のモデル値の最大です。",
+            "現地実測・公定環境基準の直接判定とは異なります。"
+          ],
+          "figures": [
+            "definition"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            }
+          ],
+          "refs": [
+            "API",
+            "CODE"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "carbon_monoxideはCOの質量濃度であり、CO₂とは別の化学種である。COのモル質量は約28.01g/molである。NEXUSの日最大はCAMS Globalの時別モデル濃度から計算され、屋内のCO警報器や燃焼装置の排ガス測定値ではない。",
+            "仮想24標本の23個が200、残り1個が600μg/m³なら日最大600、平均216.67μg/m³となる。最高値を24時間継続したと仮定しない。8時間平均も最大一つからは分からず、時系列の並びを用いて別に計算する。",
+            "COは無色で臭いでの検知ができない危険なガスである。外気モデルの濃度が低いことは個別建物の安全を保証しない。専用の検知・警報、機器の適切な点検が必要であり、異常時は施設の安全手順に従う。",
+            "欠測をゼロにしません。",
+            "現地計測とモデル値の違いを確認します。"
+          ],
+          "figures": [
+            "definition",
+            "series",
+            "physics"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出"
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用"
+            }
+          ],
+          "refs": [
+            "API",
+            "SCI",
+            "CODE"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 科学法則・基礎原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定機器・データの取得原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 測定誤差・精度・不確かさ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "text"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 実測例・具体的な事例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                },
+                {
+                  "index": 7,
+                  "type": "quiz"
+                },
+                {
+                  "index": 8,
+                  "type": "quiz"
+                },
+                {
+                  "index": 9,
+                  "type": "quiz"
+                },
+                {
+                  "index": 10,
+                  "type": "quiz"
+                },
+                {
+                  "index": 11,
+                  "type": "quiz"
+                },
+                {
+                  "index": 12,
+                  "type": "quiz"
+                },
+                {
+                  "index": 13,
+                  "type": "quiz"
+                },
+                {
+                  "index": 14,
+                  "type": "quiz"
+                },
+                {
+                  "index": 15,
+                  "type": "quiz"
+                },
+                {
+                  "index": 16,
+                  "type": "quiz"
+                },
+                {
+                  "index": 17,
+                  "type": "quiz"
+                },
+                {
+                  "index": 18,
+                  "type": "quiz"
+                },
+                {
+                  "index": 19,
+                  "type": "quiz"
+                },
+                {
+                  "index": 20,
+                  "type": "quiz"
+                },
+                {
+                  "index": 21,
+                  "type": "quiz"
+                },
+                {
+                  "index": 22,
+                  "type": "quiz"
+                },
+                {
+                  "index": 23,
+                  "type": "quiz"
+                },
+                {
+                  "index": 24,
+                  "type": "quiz"
+                },
+                {
+                  "index": 25,
+                  "type": "quiz"
+                },
+                {
+                  "index": 26,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "emphasis": {
+        "principle": [
+          "化学反応",
+          "質量濃度"
+        ],
+        "definition": [
+          "日最大"
+        ],
+        "contrast": [
+          "日平均"
+        ],
+        "practice": [
+          "自治体電気職"
+        ],
+        "critical": [
+          "欠測"
+        ]
+      }
+    }
+  }
+}
