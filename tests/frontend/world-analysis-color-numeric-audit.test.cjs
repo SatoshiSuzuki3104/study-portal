@@ -2,7 +2,10 @@ const test = require('node:test'),
   assert = require('node:assert/strict'),
   fs = require('node:fs'),
   vm = require('node:vm');
-const source = fs.readFileSync('frontend/world/observation-dashboard.js', 'utf8');
+const source =
+  fs.readFileSync('frontend/shared/utc-day.js', 'utf8') +
+  '\n' +
+  fs.readFileSync('frontend/world/observation-dashboard.js', 'utf8');
 const factory = vm.runInNewContext(source + '\ncreateObservationDashboard');
 const dashboard = factory({ catalog: [], groups: {} });
 
