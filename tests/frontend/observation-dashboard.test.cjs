@@ -55,6 +55,86 @@ test('different model identities, missing and partial excluded; zero retained', 
   assert.equal(s.length, 2);
   assert.equal(s.find((x) => x.values.has('2026-01-01')).values.get('2026-01-01'), 0);
 });
+test('water fill requires a compatible, known datum and quantity', () => {
+  const card = { period: 'day', metrics: ['SEA.08', 'SEA.09'].map((id) => ({ id })) };
+  const level = (model, datum, id = 'SEA.08', metadata = {}) =>
+    row(id, 0, '2026-01-01', { model, datum, ...metadata }, { canonical_unit: 'cm' });
+  const comparable = (...rows) => d.sameWaterBasis(d.collectSeries(rows, card, 'OBS'));
+  // Synthetic labels represent Osaka's observation and tide-table datums, 281.4 cm apart.
+  assert.equal(comparable(level('a', '大阪OS観測基準面'), level('b', '潮位表基準面')), false);
+  assert.equal(comparable(level('a', '大阪OS観測基準面'), level('b', '不明')), false);
+  assert.equal(comparable(level('a'), level('b')), false);
+  assert.equal(comparable(level('a', '大阪OS観測基準面'), level('b', '大阪OS観測基準面')), true);
+  assert.equal(
+    comparable(level('a', '大阪OS観測基準面'), level('b', '大阪OS観測基準面', 'SEA.09')),
+    false,
+  );
+  const normalized = (model, sourceDatum, offset, verified) =>
+    level(model, '共通標高基準', 'SEA.08', {
+      observation_representation: '毎時値の24時間平均',
+      datum_conversion: {
+        source_datum_id: sourceDatum,
+        target_datum_id: '共通標高基準',
+        offset,
+        applied: true,
+        verified,
+        method: '公表零点補正',
+        source_url: 'https://fixture.test/datum',
+        version: 'synthetic',
+      },
+    });
+  const a = normalized('a', '観測基準面', -362.1, true);
+  assert.equal(comparable(a, normalized('b', '潮位表基準面', -80.7, true)), true);
+  assert.equal(comparable(a, normalized('b', '潮位表基準面', -80.7, false)), false);
+});
+
+test('month and year gaps require explicit missing evidence for the same series', () => {
+  for (const [period, limits] of [
+    ['month', ['2024-01-01', '2024-02-01', '2024-03-01', '2024-04-01']],
+    ['year', ['2023-01-01', '2024-01-01', '2025-01-01', '2026-01-01']],
+  ]) {
+    const card = { period, metrics: [{ id: 'WX.01', period_type: period }] };
+    const record = (index, value, status) =>
+      row(
+        'WX.01',
+        value,
+        new Date(Date.parse(limits[index + 1]) - 86400000).toISOString().slice(0, 10),
+        {
+          period_type: period,
+          period_start: limits[index],
+          period_end_exclusive: limits[index + 1],
+        },
+        { status, dataset_id: 'fixture', adapter_version: 'v1' },
+      );
+    const a = record(0, 0, 'OK');
+    const b = record(2, 2, 'OK');
+    const missing = record(1, null, 'MISSING');
+    const bridge = (...observations) => {
+      const [series] = d.collectSeries([a, ...observations, b], card, 'OBS');
+      assert.equal(series.values.get(a.local_date), 0);
+      return d.missingBridge(series, card)(
+        d.calendarStep(a.local_date, period),
+        d.calendarStep(b.local_date, period),
+      );
+    };
+    assert.equal(bridge(missing), true, period);
+    assert.equal(bridge(), false, period);
+    for (const status of ['NOT_APPLICABLE', 'NOT_PUBLISHED', 'FETCH_FAILED', 'NOT_FETCHED']) {
+      const blocked = record(1, null, status);
+      assert.equal(bridge(blocked), false, status);
+      assert.equal(bridge(missing, blocked), false, status);
+    }
+    assert.equal(bridge({ ...missing, source_id: 'other' }), false);
+    for (const [key, value] of [
+      ['dataset_id', 'other'],
+      ['adapter_version', 'v2'],
+      ['extra', { ...missing.payload.extra, period_start: limits[0] }],
+    ]) {
+      assert.equal(bridge({ ...missing, payload: { ...missing.payload, [key]: value } }), false);
+    }
+  }
+});
+
 test('fixed bounds flag overflow instead of discarding value', () => {
   const b = d.bounds(
     [
@@ -934,5 +1014,8 @@ test('distribution retains finite bin positions and all counts across the binary
   assert.equal(stats.whiskerHigh, max);
   assert.equal(stats.outside, 0);
   assert.ok(stats.bins.every(({ start, end }) => Number.isFinite(start) && Number.isFinite(end)));
-  assert.equal(stats.bins.reduce((sum, bin) => sum + bin.n, 0), 5);
+  assert.equal(
+    stats.bins.reduce((sum, bin) => sum + bin.n, 0),
+    5,
+  );
 });

@@ -740,7 +740,10 @@ def check_balanced_study(browser, document):
 def check_activity_chart_readout(browser, document):
     page = browser.new_page(viewport={"width": 900, "height": 900})
     page.route("**/*", lambda route: route.abort())
-    markup = '<div id="activityChart"></div><input id="activityDate" value="2026-12-08">'
+    markup = (
+        '<div id="activityChart"></div><div id="dailyChart"></div>'
+        '<input id="activityDate" value="2026-12-08">'
+    )
     page.set_content(markup)
     page.add_style_tag(content=(ROOT / "portal4.css").read_text(encoding="utf-8"))
     script = (ROOT / "portal4.js").read_text(encoding="utf-8")
@@ -766,12 +769,18 @@ def check_activity_chart_readout(browser, document):
             window.selectedDay = '';
         }"""
     )
+    page.add_script_tag(content=(ROOT / "chart-layers.js").read_text(encoding="utf-8"))
     page.add_script_tag(content=script[start:end])
     draw = "sp40Draw($('activityChart'), dates, series, d => {window.selectedDay = d})"
     page.evaluate(draw)
     assert page.locator("#activityChart .g40legend label").count() == 2
     assert "閲覧" not in page.locator("#activityChart .g40legend").inner_text()
     assert page.locator("#activityChart polyline").count() == 2
+    assert page.locator("#activityChart .nexus-chart-between").count() == 1
+    page.evaluate("sp40Draw($('dailyChart'), dates, series, () => {})")
+    assert page.locator("#dailyChart polyline").count() == 3
+    assert page.locator("#dailyChart .nexus-chart-between").count() == 0
+    page.locator("#dailyChart").evaluate("node => node.remove()")
     labels = page.locator("#activityChart svg text").all_text_contents()
     assert "11/25" not in labels and "12/02" not in labels and "12/06" not in labels
     assert {"12/05", "12/07", "12/08"}.issubset(labels)
@@ -2002,7 +2011,7 @@ def check_lazy_world_loader(browser, panes):
     catalog_url = fixture_url.replace("lazy-world.html", "world500-catalog.js?v=6.0")
     bundle_url = fixture_url.replace(
         "lazy-world.html",
-        "world500.js?v=6.0-regression-8-clock-axis-10-mobile-layout-audit-analysis",
+        "world500.js?v=6.0-obs-c-shared-analysis-layers",
     )
 
     def serve_script(route):
@@ -2089,6 +2098,9 @@ def check_extreme_chart_geometry(page):
         const line = [series('PWR.01', [-max, 0, max])];
         api.draw(root('extreme-line'), line, {title: '極端値', style: 'line', period: 'day'},
             dates[0], dates[2], true);
+        const layers = [...line, series('PWR.02', [max, 0, -max])];
+        api.draw(root('extreme-layers'), layers, {title: '系列間の極端値', style: 'line', period: 'day'},
+            dates[0], dates[2], true);
         for (const [id, value] of [['finite-stack', max / 2], ['overflow-stack', max]]) {
             const items = [series('PWR.01', [value, value, value]),
                 series('PWR.02', [value, value, value])];
@@ -2101,6 +2113,7 @@ def check_extreme_chart_geometry(page):
     extreme_line = page.locator("#extreme-line svg path[stroke-linejoin='round']")
     coordinates = extreme_line.get_attribute("d").split()
     assert [float(coordinates[i]) for i in (1, 3, 5)] == [250, 152, 54]
+    assert page.locator("#extreme-layers svg path.nexus-chart-between").count() == 2
     assert page.locator("#finite-stack svg > polygon").count() == 2
     assert page.locator("#overflow-stack svg > polygon").count() == 0
     assert page.locator("#overflow-stack svg path[stroke-linejoin='round']").count() == 2
@@ -2108,7 +2121,7 @@ def check_extreme_chart_geometry(page):
     assert page.locator("#extreme-scatter svg circle").count() == 3
     assert page.locator("#extreme-scatter svg line[stroke-dasharray]").count() == 1
     assert not page.locator(
-        "#extreme-line svg, #finite-stack svg, #overflow-stack svg, #extreme-scatter svg"
+        "#extreme-line svg, #extreme-layers svg, #finite-stack svg, #overflow-stack svg, #extreme-scatter svg"
     ).evaluate_all("""plots => plots.some(svg => /NaN|Infinity/.test(svg.outerHTML))""")
     page.locator("#extreme-chart-fixtures").evaluate("element => element.remove()")
 
@@ -2116,10 +2129,12 @@ def check_extreme_chart_geometry(page):
 def main():
     document = BeautifulSoup(HTML.read_text(encoding="utf-8"), "html.parser")
     scripts = [tag.get("src", "") for tag in document.find_all("script", src=True)]
-    assert scripts.count("world-loader.js?v=11") == 1
+    assert scripts.count("world-loader.js?v=16-obs-c-layers") == 1
     assert not any(src.split("?")[0] in ("world500.js", "world500-catalog.js") for src in scripts)
-    assert scripts.index("world-loader.js?v=11") < scripts.index("portal4.js?v=6.0-shared-ui-final")
-    assert document.find("script", src="world-loader.js?v=11").has_attr("defer")
+    assert scripts.index("world-loader.js?v=16-obs-c-layers") < scripts.index(
+        "portal4.js?v=6.0-shared-ui-final"
+    )
+    assert document.find("script", src="world-loader.js?v=16-obs-c-layers").has_attr("defer")
     pane_ids = ("diary418Pane", "world527LogPane", "world527StatsPane")
     panes = [document.find(id=pid) for pid in pane_ids]
     assert all(pane is not None for pane in panes), "Required world panes missing"
@@ -2161,7 +2176,7 @@ def main():
             Object.defineProperty(window,'localStorage',{value:{getItem:key=>key==='techStudyPortal.v2.config'?(window.__mockConfig||null):key==='techStudyPortal.v2.session'?(window.__mockAiSession||null):null}});
             Object.defineProperty(window,'indexedDB',{value:{open:()=>{throw Error('fixture storage disabled')}}});
         }""")
-        for filename in ("world500-catalog.js", "world500.js"):
+        for filename in ("chart-layers.js", "world500-catalog.js", "world500.js"):
             content = (ROOT / filename).read_text(encoding="utf-8")
             if filename == "world500.js":
                 # Expose the actual private renderer only in this isolated fixture.
@@ -2745,10 +2760,17 @@ def main():
         assert page.get_by_text("R² =", exact=False).is_visible()
         assert page.get_by_text("Spearman ρ =", exact=False).is_visible()
         page.get_by_role("button", name="時間差相関グラフを計算").click()
-        assert page.get_by_role("img", name="時間差別Pearson相関").is_visible()
-        b_options = page.get_by_label("比較系列B", exact=True).locator("option")
-        assert b_options.filter(has_text="同一系列").first.is_disabled()
-        assert b_options.filter(has_text="比較可能").count() >= 1
+        page.get_by_role("img", name="時間差別Pearson相関").wait_for(state="visible")
+        selected_a = page.get_by_label("比較系列A", exact=True).input_value()
+        select_b = page.get_by_label("比較系列B", exact=True)
+        options = select_b.evaluate("""select => Array.from(select.options, option => ({
+            value: option.value, disabled: option.disabled, label: option.textContent
+        }))""")
+        self_option = next(option for option in options if option["value"] == selected_a)
+        assert self_option["disabled"] and "【同一系列】" in self_option["label"], options
+        assert any(
+            not option["disabled"] and "【比較可能・n=" in option["label"] for option in options
+        )
         lag = page.get_by_label("時間差（Bの日付－Aの日付）", exact=True)
         lag.select_option("30")
         assert page.locator(".world500-analysis-warning").is_visible()
@@ -2760,7 +2782,7 @@ def main():
         page.get_by_text("分野横断・時間差相関（読み込み済み系列）", exact=True).click()
         first.get_by_text("基礎統計・系列条件・相関", exact=True).click()
         first.get_by_text("分布・箱ひげ図・ヒストグラム", exact=True).click()
-        assert first.get_by_role("img", name="箱ひげ図とヒストグラム").is_visible()
+        first.get_by_role("img", name="箱ひげ図とヒストグラム").wait_for(state="visible")
         first.get_by_text("基礎統計・系列条件・相関", exact=True).click()
         plot.evaluate("(node) => { node.dataset.layoutTest = 'preserved'; }")
         for width, height in [(320, 844), (390, 844), (768, 1024), (1024, 768)]:
@@ -2824,6 +2846,9 @@ def main():
             assert spacing["gap"] >= 8 and spacing["labelsFit"], (width, spacing)
         page.set_viewport_size({"width": 1200, "height": 900})
         picker = page.locator(".world500-chart-picker")
+        selected = picker.locator("input[data-chart-choice]:checked").evaluate_all(
+            "inputs => inputs.map(input => input.dataset.chartChoice)"
+        )
         picker.get_by_role("button", name="表示候補を全解除", exact=True).click()
         for label in (
             "単一グラフのみチェック",
@@ -2838,6 +2863,16 @@ def main():
             toggle.click()
             assert toggle.get_attribute("aria-pressed") == "false"
             assert picker.locator("input[data-chart-choice]:checked").count() == 0
+        picker.evaluate(
+            """(picker, selected) => {
+            const ids = new Set(selected);
+            for (const input of picker.querySelectorAll('input[data-chart-choice]')) {
+                if (ids.has(input.dataset.chartChoice) && !input.checked) input.click();
+            }
+        }""",
+            selected,
+        )
+        assert picker.locator("input[data-chart-choice]:checked").count() == len(selected)
         check_analysis_category_audit(page)
         check_analysis_detail_layout_audit(page)
         check_catalog_event_ledgers(page)
