@@ -2254,17 +2254,106 @@ function createObservationDashboard({
     }
     return [...out.values()];
   }
+  function averageAccumulator(count, exact) {
+    if (exact) {
+      // Each finite binary64 value is an integer multiple of 2^-1074. Use integer
+      // units when the running sum can overflow or span widely separated scales.
+      const bits = new DataView(new ArrayBuffer(8));
+      const divisor = BigInt(count);
+      const zero = BigInt(0);
+      const one = BigInt(1);
+      const two = BigInt(2);
+      const fractionBits = BigInt(52);
+      const exponentMask = BigInt(0x7ff);
+      const fractionMask = BigInt(0xfffffffffffff);
+      const implicitBit = one << fractionBits;
+      let sum = zero;
+      return {
+        add(value) {
+          bits.setFloat64(0, value);
+          const word = bits.getBigUint64(0);
+          const exponent = (word >> fractionBits) & exponentMask;
+          const fraction = word & fractionMask;
+          const units = exponent ? (fraction | implicitBit) << (exponent - one) : fraction;
+          sum += value < 0 ? -units : units;
+        },
+        mean() {
+          const negative = sum < zero;
+          const magnitude = negative ? -sum : sum;
+          const shift = Math.max(0, (magnitude / divisor).toString(2).length - 53);
+          const quantum = divisor << BigInt(shift);
+          const significand = magnitude / quantum;
+          const remainder = two * (magnitude % quantum);
+          const roundUp = remainder > quantum || (remainder === quantum && significand % two);
+          const result = Number(significand + (roundUp ? one : zero)) * 2 ** (shift - 1074);
+          return negative ? -result : result;
+        },
+        reset() {
+          sum = zero;
+        },
+      };
+    }
+    const abs = Math.abs;
+    let sum = 0;
+    let correction = 0;
+    return {
+      add(value) {
+        const next = sum + value;
+        // Neumaier compensation works for both entering and leaving samples.
+        correction += abs(sum) >= abs(value) ? sum - next + value : value - next + sum;
+        sum = next;
+      },
+      mean() {
+        return (sum + correction) / count;
+      },
+      reset() {
+        sum = 0;
+        correction = 0;
+      },
+    };
+  }
+  function centeredSample(values, magnitude) {
+    // Power-of-two scaling preserves nearby values and keeps products in range.
+    const scale = magnitude ? 2 ** Math.min(1023, Math.floor(Math.log2(magnitude))) : 1;
+    const origin = values[0];
+    const shifted = values.map((value) => {
+      const delta = value - origin;
+      return Number.isFinite(delta) ? delta / scale : value / scale - origin / scale;
+    });
+    const mean = shifted.reduce((sum, value) => sum + value, 0) / shifted.length;
+    return { scale, centered: shifted.map((value) => value - mean) };
+  }
+  function sampleMagnitude(values) {
+    return values.reduce((max, value) => Math.max(max, Math.abs(value)), 0);
+  }
+  function sampleMean(values, magnitude) {
+    const small = (magnitude * Number.EPSILON) / 2;
+    const sum = averageAccumulator(
+      values.length,
+      magnitude > Number.MAX_VALUE / (values.length + 1) ||
+        values.some((value) => value && Math.abs(value) < small),
+    );
+    for (const value of values) sum.add(value);
+    return sum.mean();
+  }
   function summary(values) {
     const a = [...values].filter(Number.isFinite).sort((x, y) => x - y);
     if (!a.length) return null;
-    const mean = a.reduce((x, y) => x + y, 0) / a.length;
+    const min = a[0];
+    const max = a.at(-1);
+    const magnitude = Math.max(-min, max);
+    const { scale, centered } = centeredSample(a, magnitude);
+    const lower = a[(a.length - 1) >> 1];
+    const upper = a[a.length >> 1];
+    const middle = lower + upper;
+    const sd = Math.sqrt(centered.reduce((sum, value) => sum + value ** 2, 0) / a.length);
     return {
       n: a.length,
-      min: a[0],
-      max: a.at(-1),
-      mean,
-      median: (a[(a.length - 1) >> 1] + a[a.length >> 1]) / 2,
-      sd: Math.sqrt(a.reduce((x, y) => x + (y - mean) ** 2, 0) / a.length),
+      min,
+      max,
+      mean: sampleMean(a, magnitude),
+      median: Number.isFinite(middle) ? middle / 2 : lower / 2 + upper / 2,
+      sd: Math.min(magnitude, sd * scale),
     };
   }
   function heatmapRows(series, start, end) {
@@ -2315,8 +2404,7 @@ function createObservationDashboard({
           const label = date + '：' + display;
           cell.title = label;
           cell.setAttribute('aria-label', label);
-          const span = stats ? stats.max - stats.min : 0;
-          const ratio = span ? (value - stats.min) / span : 0.5;
+          const ratio = value !== null && stats ? rangeFraction(value, stats.min, stats.max) : 0.5;
           const colorIndex = Math.min(4, Math.floor(ratio * 5));
           const color = value === null ? '#929292' : palette[colorIndex];
           cell.style.cssText = 'width:16px;height:16px;min-width:16px;padding:0;border:0';
@@ -2339,39 +2427,50 @@ function createObservationDashboard({
   function correlation(a, b) {
     const pairs = [...a]
       .filter(([d, x]) => Number.isFinite(x) && Number.isFinite(b.get(d)))
-      .map(([d, x]) => [x, b.get(d)]);
-    if (pairs.length < 3) return null;
-    const sx = summary(pairs.map((p) => p[0])),
-      sy = summary(pairs.map((p) => p[1]));
-    if (!sx.sd || !sy.sd) return null;
-    return {
-      n: pairs.length,
-      r:
-        pairs.reduce((s, [x, y]) => s + (x - sx.mean) * (y - sy.mean), 0) /
-        (pairs.length * sx.sd * sy.sd),
-    };
+      .map(([d, x]) => ({ x, y: b.get(d) }));
+    const moments = pairedMoments(pairs);
+    return moments ? { n: pairs.length, r: moments.r } : null;
   }
   function dailyPoints(values) {
-    return [...values]
-      .map(([date, value]) => ({ date, day: utcDayNumber(date), value }))
-      .filter((p) => Number.isFinite(p.day) && Number.isFinite(p.value))
-      .sort((a, b) => a.day - b.day);
+    const points = [];
+    let previousDay = -Infinity;
+    let sorted = true;
+    for (const [date, value] of values) {
+      if (!Number.isFinite(value)) continue;
+      const day = utcDayNumber(date);
+      if (!Number.isFinite(day)) continue;
+      if (day < previousDay) sorted = false;
+      points.push({ date, day, value });
+      previousDay = day;
+    }
+    return sorted ? points : points.sort((a, b) => a.day - b.day);
   }
   function movingAverage(values, window) {
     const result = new Map();
     if (!Number.isInteger(window) || window < 2 || window > 365) return result;
     const points = dailyPoints(values);
-    let sum = 0;
+    const limit = Number.MAX_VALUE / (window + 1);
+    let smallest = Infinity;
+    let largest = 0;
+    for (const { value } of points) {
+      const magnitude = value < 0 ? -value : value;
+      if (magnitude > largest) largest = magnitude;
+      if (magnitude && magnitude < smallest) smallest = magnitude;
+    }
+    const sum = averageAccumulator(
+      window,
+      largest > limit || smallest < (largest * Number.EPSILON) / 2,
+    );
     let first = 0;
     for (let i = 0; i < points.length; i++) {
       const point = points[i];
       if (i && point.day - points[i - 1].day !== 1) {
         first = i;
-        sum = 0;
+        sum.reset();
       }
-      sum += point.value;
-      if (i - first + 1 > window) sum -= points[first++].value;
-      if (i - first + 1 === window) result.set(point.date, sum / window);
+      if (i - first + 1 > window) sum.add(-points[first++].value);
+      sum.add(point.value);
+      if (i - first + 1 === window) result.set(point.date, sum.mean());
     }
     return result;
   }
@@ -2382,26 +2481,38 @@ function createObservationDashboard({
     const days = points.map((p) => p.day - origin);
     const span = days.at(-1);
     const meanX = days.reduce((a, b) => a + b, 0) / days.length;
-    const meanY = points.reduce((a, p) => a + p.value, 0) / points.length;
+    const readings = points.map((p) => p.value);
+    const { scale, centered } = centeredSample(readings, sampleMagnitude(readings));
     let xx = 0;
     let xy = 0;
     let largest = null;
+    let largestMagnitude = -1;
     for (let i = 0; i < points.length; i++) {
       const dx = days[i] - meanX;
       xx += dx * dx;
-      xy += dx * (points[i].value - meanY);
+      xy += dx * centered[i];
       if (i && days[i] - days[i - 1] === 1) {
-        const delta = points[i].value - points[i - 1].value;
-        if (!largest || Math.abs(delta) > Math.abs(largest.delta)) {
-          largest = { date: points[i].date, delta };
+        const delta = readings[i] - readings[i - 1];
+        const overflow = !Number.isFinite(delta);
+        const magnitude = overflow
+          ? Math.abs(readings[i] / 2 - readings[i - 1] / 2)
+          : Math.abs(delta);
+        const previousOverflow = largest?.delta === null;
+        if (
+          (overflow && !previousOverflow) ||
+          (overflow === previousOverflow && magnitude > largestMagnitude)
+        ) {
+          largestMagnitude = magnitude;
+          largest = { date: points[i].date, delta: overflow ? null : delta };
         }
       }
     }
+    const slope = (xy / xx) * scale;
     return {
       n: points.length,
       span,
       coverage: points.length / (span + 1),
-      slope: xy / xx,
+      slope: Number.isFinite(slope) ? slope : null,
       largest,
     };
   }
@@ -2413,43 +2524,68 @@ function createObservationDashboard({
       return q ? [{ dateA: p.date, dateB: q.date, x: p.value, y: q.value }] : [];
     });
   }
-  function pairRegression(pairs) {
+  function pairedMoments(pairs) {
     if (pairs.length < 3) return null;
-    const a = summary(pairs.map((p) => p.x));
-    const b = summary(pairs.map((p) => p.y));
-    if (!a?.sd || !b?.sd) return null;
+    const xs = pairs.map((p) => p.x);
+    const ys = pairs.map((p) => p.y);
+    const a = centeredSample(xs, sampleMagnitude(xs));
+    const b = centeredSample(ys, sampleMagnitude(ys));
     let xx = 0;
     let xy = 0;
     let yy = 0;
-    for (const p of pairs) {
-      const dx = p.x - a.mean;
-      const dy = p.y - b.mean;
+    for (let i = 0; i < pairs.length; i++) {
+      const dx = a.centered[i];
+      const dy = b.centered[i];
       xx += dx * dx;
       xy += dx * dy;
       yy += dy * dy;
     }
-    const slope = xy / xx;
-    const intercept = b.mean - slope * a.mean;
+    if (!(xx > 0 && yy > 0)) return null;
     const r = Math.max(-1, Math.min(1, xy / Math.sqrt(xx * yy)));
-    const rmse = Math.sqrt(
-      pairs.reduce((sum, p) => sum + (p.y - (intercept + slope * p.x)) ** 2, 0) / pairs.length,
-    );
+    return { a, b, xs, ys, scaledSlope: xy / xx, r };
+  }
+  function pairRegression(pairs) {
+    const moments = pairedMoments(pairs);
+    if (!moments) return null;
+    const { a, b, xs, ys, scaledSlope, r } = moments;
+    const ratio = b.scale / a.scale;
+    const slope =
+      Number.isFinite(ratio) && ratio > 0 ? scaledSlope * ratio : (scaledSlope / a.scale) * b.scale;
+    const meanX = sampleMean(xs, sampleMagnitude(xs));
+    const meanY = sampleMean(ys, sampleMagnitude(ys));
+    let intercept = meanY - slope * meanX;
+    if (!Number.isFinite(intercept)) intercept = (meanY / 2 - (slope / 2) * meanX) * 2;
+    const rmse =
+      Math.sqrt(
+        b.centered.reduce((sum, dy, i) => sum + (dy - scaledSlope * a.centered[i]) ** 2, 0) /
+          pairs.length,
+      ) * b.scale;
     if (![slope, intercept, r, rmse].every(Number.isFinite)) return null;
     return { n: pairs.length, slope, intercept, r, r2: r * r, rmse };
   }
   function lagCorrelation(a, b, lag) {
-    const result = pairRegression(pairedDays(a, b, lag));
-    return result ? { n: result.n, r: result.r } : null;
+    const pairs = pairedDays(a, b, lag);
+    const moments = pairedMoments(pairs);
+    return moments ? { n: pairs.length, r: moments.r } : null;
   }
   function madCandidates(values, threshold = 3.5) {
     const points = dailyPoints(values);
     if (points.length < 10 || !Number.isFinite(threshold) || threshold <= 0) return null;
     const center = summary(points.map((p) => p.value)).median;
-    const mad = summary(points.map((p) => Math.abs(p.value - center))).median;
+    const divisor = points.some((p) => !Number.isFinite(p.value - center)) ? 2 : 1;
+    const deviations = points.map((p) => p.value / divisor - center / divisor);
+    const scaledMad = summary(deviations.map(Math.abs)).median;
+    const mad = scaledMad * divisor;
     if (!(mad > 0) || !Number.isFinite(mad)) return null;
     const candidates = points
-      .map((p) => ({ ...p, score: (0.67448975 * (p.value - center)) / mad }))
-      .filter((p) => Number.isFinite(p.score) && Math.abs(p.score) > threshold)
+      .map((p, i) => {
+        const ratio = deviations[i] / scaledMad;
+        const score = Number.isFinite(ratio)
+          ? 0.67448975 * ratio
+          : (0.67448975 * deviations[i]) / scaledMad;
+        return { ...p, score };
+      })
+      .filter((p) => Math.abs(p.score) > threshold)
       .sort((a, b) => Math.abs(b.score) - Math.abs(a.score) || a.day - b.day);
     return { n: points.length, center, mad, threshold, candidates };
   }
@@ -2478,7 +2614,8 @@ function createObservationDashboard({
         );
         for (const p of result.candidates.slice(0, 20)) {
           const value = p.date + ' ｜ ' + fmtNumber(p.value) + ' ' + item.unit;
-          section.append(el('small', value + ' ｜ 修正Z=' + fmtNumber(p.score)));
+          const score = Number.isFinite(p.score) ? fmtNumber(p.score) : '数値の表現範囲外';
+          section.append(el('small', value + ' ｜ 修正Z=' + score));
         }
       }
     });
@@ -2488,11 +2625,19 @@ function createObservationDashboard({
     if (!fit) return;
     const xs = summary(pairs.map((p) => p.x));
     const ys = summary(pairs.map((p) => p.y));
-    const yAt = (x) => fit.intercept + fit.slope * x;
-    const lo = Math.min(ys.min, yAt(xs.min), yAt(xs.max));
-    const hi = Math.max(ys.max, yAt(xs.min), yAt(xs.max));
-    const x = (v) => 80 + (580 * (v - xs.min)) / (xs.max - xs.min);
-    const y = (v) => 248 - (210 * (v - lo)) / (hi - lo);
+    const yAt = (value) => {
+      const estimate = fit.intercept + fit.slope * value;
+      return Number.isFinite(estimate)
+        ? estimate
+        : (fit.intercept / 2 + (fit.slope / 2) * value) * 2;
+    };
+    const first = yAt(xs.min);
+    const last = yAt(xs.max);
+    const showFit = Number.isFinite(first) && Number.isFinite(last);
+    const lo = showFit ? Math.min(ys.min, first, last) : ys.min;
+    const hi = showFit ? Math.max(ys.max, first, last) : ys.max;
+    const x = (v) => 80 + 580 * rangeFraction(v, xs.min, xs.max);
+    const y = (v) => 248 - 210 * rangeFraction(v, lo, hi);
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('viewBox', '0 0 740 300');
     svg.setAttribute('role', 'img');
@@ -2500,8 +2645,8 @@ function createObservationDashboard({
     svg.style.cssText = 'width:100%;height:auto;display:block';
     const put = (tag, attrs, value) => svgNode(svg, tag, attrs, value);
     for (let i = 0; i <= 4; i++) {
-      const xv = xs.min + ((xs.max - xs.min) * i) / 4;
-      const yv = lo + ((hi - lo) * i) / 4;
+      const xv = rangeValue(xs.min, xs.max, i / 4);
+      const yv = rangeValue(lo, hi, i / 4);
       const grid = { stroke: 'currentColor', opacity: 0.15 };
       put('line', { x1: x(xv), x2: x(xv), y1: 38, y2: 248, ...grid });
       put('line', { x1: 80, x2: 660, y1: y(yv), y2: y(yv), ...grid });
@@ -2516,18 +2661,20 @@ function createObservationDashboard({
       const point = put('circle', { cx: x(p.x), cy: y(p.y), r: 3, fill: colors[0], opacity: 0.7 });
       svgNode(point, 'title', {}, p.dateA + ' / ' + p.dateB + ' ｜ ' + p.x + ' / ' + p.y);
     }
-    put('line', {
-      x1: x(xs.min),
-      x2: x(xs.max),
-      y1: y(yAt(xs.min)),
-      y2: y(yAt(xs.max)),
-      stroke: 'currentColor',
-      'stroke-dasharray': '6 3',
-      'stroke-width': 2,
-    });
+    if (showFit)
+      put('line', {
+        x1: x(xs.min),
+        x2: x(xs.max),
+        y1: y(first),
+        y2: y(last),
+        stroke: 'currentColor',
+        'stroke-dasharray': '6 3',
+        'stroke-width': 2,
+      });
     put('text', { x: 80, y: 20, fill: 'currentColor' }, 'B：' + b.unit);
     put('text', { x: 660, y: 289, 'text-anchor': 'end', fill: 'currentColor' }, 'A：' + a.unit);
     root.append(svg);
+    if (!showFit) root.append(el('small', '回帰直線の端点が数値の表現範囲外です。', 'muted'));
     if (step > 1) root.append(el('small', '点のみ間引き。計算は全対応日を使用。', 'muted'));
   }
   function isDailyScalar(series, card) {
@@ -2555,23 +2702,17 @@ function createObservationDashboard({
           section.append(el('p', '有効な3日分の値が必要です。', 'muted'));
           continue;
         }
-        const slope = fmtNumber(result.slope);
+        const slope = result.slope === null ? '数値の表現範囲外' : fmtNumber(result.slope);
         const coverage = fmtNumber(result.coverage * 100);
         section.append(
           el('p', '傾き ' + slope + ' ' + item.unit + '/日 ｜ 有効日 ' + result.n),
           el('small', '最初～最後の観測日：' + (result.span + 1) + '日・充足率 ' + coverage + '%'),
         );
         if (result.largest) {
+          const delta =
+            result.largest.delta === null ? '数値の表現範囲外' : fmtNumber(result.largest.delta);
           section.append(
-            el(
-              'p',
-              '最大前日変化：' +
-                result.largest.date +
-                ' ｜ ' +
-                fmtNumber(result.largest.delta) +
-                ' ' +
-                item.unit,
-            ),
+            el('p', '最大前日変化：' + result.largest.date + ' ｜ ' + delta + ' ' + item.unit),
           );
         }
       }
@@ -2622,7 +2763,9 @@ function createObservationDashboard({
         }
         const pairs = pairedDays(a.values, b.values, Number(lag));
         const fit = pairRegression(pairs);
-        const text = fit ? 'r = ' + fit.r.toFixed(3) : '算出不可（定数系列または標本不足）';
+        const text = fit
+          ? 'r = ' + fit.r.toFixed(3)
+          : '算出不可（定数系列・標本不足・数値の表現範囲外）';
         output.textContent =
           text + ' ｜ n = ' + pairs.length + ' ｜ ' + kindA + ' ｜ 相関は因果関係を示しません。';
         if (!fit) return;
@@ -2740,6 +2883,7 @@ function createObservationDashboard({
   // Readable numeric ticks, preserving all finite values and zero for magnitude bars.
   function niceAxisStep(span, integerCounts) {
     const target = span / 4;
+    if (target === 0 && span > 0 && !integerCounts) return Number.MIN_VALUE;
     if (!Number.isFinite(target) || target <= 0) return 1;
     const power = 10 ** Math.floor(Math.log10(target));
     const scale = target / power;
@@ -2747,8 +2891,20 @@ function createObservationDashboard({
     const step = factor * power;
     return integerCounts ? Math.max(1, Math.ceil(step)) : step || target;
   }
+  function seriesExtent(series) {
+    let min = Infinity;
+    let max = -Infinity;
+    for (const item of series) {
+      for (const value of item.values.values()) {
+        if (!Number.isFinite(value)) continue;
+        min = Math.min(min, value);
+        max = Math.max(max, value);
+      }
+    }
+    return min <= max ? { min, max } : null;
+  }
   function bounds(series, fixed, style) {
-    const a = summary(series.flatMap((s) => [...s.values.values()]));
+    const a = seriesExtent(series);
     if (!a) return { lo: 0, hi: 1, overflow: false };
     const integerCounts = series.some((item) => item.unit === '件');
     const zeroBase = style === 'bar' || style === 'stack' || integerCounts;
@@ -2757,21 +2913,22 @@ function createObservationDashboard({
     if (fixed) return { lo: fixed[0], hi: fixed[1], overflow: min < fixed[0] || max > fixed[1] };
     if (min === 0 && max === 0 && zeroBase)
       return { lo: 0, hi: 1, step: integerCounts ? 1 : 0.25, overflow: false };
-    const span = max - min || Math.abs(max) * 0.02 || 1;
-    const pad = span * 0.08;
-    if (!zeroBase || min < 0) min -= pad;
-    if (!zeroBase || max > 0) max += pad;
+    const span = max - min || (max === 0 ? 1 : Math.max(Math.abs(max) * 0.02, Number.MIN_VALUE));
+    if (!Number.isFinite(span)) return { lo: min, hi: max, overflow: false };
+    const pad = Math.max(Number.MIN_VALUE, span * 0.08);
+    if (!zeroBase || min < 0) min = Math.max(-Number.MAX_VALUE, min - pad);
+    if (!zeroBase || max > 0) max = Math.min(Number.MAX_VALUE, max + pad);
     const step = niceAxisStep(max - min, integerCounts);
     const lo = Math.floor(min / step) * step;
     const hi = Math.ceil(max / step) * step;
     // Degenerate floating-point ranges must not produce a zero-width or nonfinite axis.
-    if (!Number.isFinite(lo) || !Number.isFinite(hi) || hi <= lo)
+    if (!Number.isFinite(lo) || !Number.isFinite(hi) || lo > min || hi < max || hi <= lo)
       return { lo: min, hi: max, overflow: false };
     return { lo: lo || 0, hi: hi || 0, step, overflow: false };
   }
   function clockBounds(series, fixed) {
     if (fixed) return bounds(series, fixed, 'line');
-    const a = summary(series.flatMap((item) => [...item.values.values()]));
+    const a = seriesExtent(series);
     if (!a) return { lo: 0, hi: 24, step: 6, overflow: false };
     const min = Math.round(a.min * 60);
     const max = Math.round(a.max * 60);
@@ -2790,27 +2947,48 @@ function createObservationDashboard({
     return hours + ':' + remainder;
   }
   function axisTickLabel(value, step) {
-    if (Math.abs(value) >= 1e9 || (Math.abs(value) > 0 && Math.abs(step) < 1e-6))
-      return Number(value.toPrecision(12)).toExponential().replace(/\.0+e/, 'e');
+    if (Math.abs(value) >= 1e9 || (Math.abs(value) > 0 && Math.abs(step) < 1e-6)) {
+      const rounded = Number(value.toPrecision(12));
+      return (Number.isFinite(rounded) ? rounded : value).toExponential();
+    }
     const decimals = Math.max(0, Math.min(12, Math.ceil(-Math.log10(Math.abs(step))) + 1));
     return value.toLocaleString('ja-JP', { maximumFractionDigits: decimals });
   }
+  function rangeFraction(value, lo, hi) {
+    if (hi === lo) return 0.5;
+    const span = hi - lo;
+    return Number.isFinite(span) ? (value - lo) / span : (value / 2 - lo / 2) / (hi / 2 - lo / 2);
+  }
+  function rangeValue(lo, hi, fraction) {
+    if (fraction === 0) return lo;
+    if (fraction === 1) return hi;
+    const span = hi - lo;
+    return Number.isFinite(span) ? lo + span * fraction : lo * (1 - fraction) + hi * fraction;
+  }
+  function axisStep({ lo, hi }, count) {
+    const span = hi - lo;
+    return Number.isFinite(span) ? span / count : hi / count - lo / count;
+  }
   function chartAxisTicks(axis, clock = false) {
-    const count = axis.step
-      ? Math.max(1, Math.min(10, Math.round((axis.hi - axis.lo) / axis.step)))
-      : 4;
-    const step = (axis.hi - axis.lo) / count;
+    const count = axis.step ? Math.max(1, Math.min(10, Math.round(axisStep(axis, axis.step)))) : 4;
+    const step = axisStep(axis, count);
     const hasZero = !clock && axis.lo <= 0 && axis.hi >= 0;
-    return Array.from({ length: count + 1 }, (_, index) => {
-      const raw = axis.lo + step * index;
-      const zero = hasZero && Math.abs(raw) <= Math.abs(step) * 1e-10;
+    const ticks = [];
+    for (let index = 0; index <= count; index++) {
+      const raw = rangeValue(axis.lo, axis.hi, index / count);
+      const zero =
+        hasZero && (raw === 0 || (index > 0 && index < count && Math.abs(raw) <= step * 1e-10));
       const value = zero ? 0 : raw;
-      return {
+      if (ticks.length && value <= ticks.at(-1).value) continue;
+      ticks.push({
         value,
         zero,
         label: clock ? clockTickLabel(value) : axisTickLabel(value, step),
-      };
-    });
+      });
+    }
+    if (!clock && new Set(ticks.map((tick) => tick.label)).size !== ticks.length)
+      for (const tick of ticks) tick.label = tick.zero ? '0' : tick.value.toExponential();
+    return ticks;
   }
   function chartAxisLeft(ticks) {
     // Allow for the largest axis font (16 SVG units) without a DOM measurement.
@@ -2834,9 +3012,21 @@ function createObservationDashboard({
       series.every(
         (s) =>
           s.values.size === dates.length &&
-          dates.every((d) => s.values.has(d) && s.values.get(d) >= 0),
+          dates.every((d) => {
+            const value = s.values.get(d);
+            return Number.isFinite(value) && value >= 0;
+          }),
       )
     );
+  }
+  function stackTotals(series) {
+    const totals = new Map();
+    for (const date of series[0].values.keys()) {
+      const total = series.reduce((sum, item) => sum + item.values.get(date), 0);
+      if (!Number.isFinite(total)) return null;
+      totals.set(date, total);
+    }
+    return totals;
   }
   const cache = new Map(),
     axisMemory = new Map(),
@@ -2971,6 +3161,7 @@ function createObservationDashboard({
     );
   }
   function fmtNumber(n) {
+    if (!Number.isFinite(n)) return '数値の表現範囲外';
     return Math.abs(n) >= 100000 || (Math.abs(n) > 0 && Math.abs(n) < 0.001)
       ? n.toExponential(2)
       : Number(n.toPrecision(5)).toLocaleString('ja-JP');
@@ -3202,7 +3393,7 @@ function createObservationDashboard({
       ' ' +
       unit +
       '（差 ' +
-      (change > 0 ? '+' : '') +
+      (change > 0 && Number.isFinite(change) ? '+' : '') +
       fmtNumber(change) +
       '、最大 ' +
       fmtNumber(max[1]) +
@@ -3383,6 +3574,7 @@ function createObservationDashboard({
     }
     const delta = b[1] - a[1],
       unit = s.unit || '';
+    const change = (delta > 0 && Number.isFinite(delta) ? '+' : '') + fmtNumber(delta);
     const location = s.locationName || s.location || '地点不明';
     const provenance = sources?.[s.source]?.[0] || s.source || '出典不明';
     const limited = best.points.length < 5 || incomplete ? '（記録・判定条件に制約あり）' : '';
@@ -3403,8 +3595,7 @@ function createObservationDashboard({
       ' ' +
       unit +
       '（' +
-      (delta > 0 ? '+' : '') +
-      fmtNumber(delta) +
+      change +
       '）' +
       limited +
       '。';
@@ -3433,20 +3624,10 @@ function createObservationDashboard({
         ' ' +
         unit +
         '（' +
-        (delta > 0 ? '+' : '') +
-        fmtNumber(delta) +
+        change +
         '）',
       changeLabel,
-      changeText:
-        fmtNumber(a[1]) +
-        '→' +
-        fmtNumber(b[1]) +
-        ' ' +
-        unit +
-        '（' +
-        (delta > 0 ? '+' : '') +
-        fmtNumber(delta) +
-        '）',
+      changeText: fmtNumber(a[1]) + '→' + fmtNumber(b[1]) + ' ' + unit + '（' + change + '）',
       limitation: limited,
       hypothesis,
       followUp,
@@ -4352,16 +4533,11 @@ function createObservationDashboard({
         hi = maximum.valueAsNumber;
       const span = hi - lo;
       const clock = card.style === 'clock';
+      const ticks = Number.isFinite(span) && span > 0 ? chartAxisTicks({ lo, hi }, clock) : [];
       if (
-        !Number.isFinite(span) ||
-        span <= 0 ||
+        ticks.length !== 5 ||
         (clock && (lo < 0 || hi > 24)) ||
-        !chartAxisTicks({ lo, hi }, clock).every(
-          (tick, index, ticks) =>
-            Number.isFinite(tick.value) &&
-            (!index ||
-              (tick.value > ticks[index - 1].value && tick.label !== ticks[index - 1].label)),
-        )
+        new Set(ticks.map((tick) => tick.label)).size !== ticks.length
       ) {
         hint.textContent = clock
           ? '0～24時の範囲で、区別できる目盛を指定してください。'
@@ -4949,17 +5125,22 @@ function createObservationDashboard({
       appendObservationComment(root, observationComment(series, card, start, end, true));
       return;
     }
+    const stackEligible =
+      card.style === 'stack' && series.length === card.metrics.length && canStack(series);
+    const sums = stackEligible ? stackTotals(series) : null;
     const style =
       card.style === 'index' || card.style === 'clock' || card.style === 'convert'
         ? 'line'
-        : card.style === 'stack' && (series.length !== card.metrics.length || !canStack(series))
+        : card.style === 'stack' && !sums
           ? 'line'
           : card.style;
     if (card.style === 'stack' && style !== 'stack')
       root.append(
         el(
           'small',
-          '電源別の全項目・連続した共通日・共通提供元・集計条件・非負値が揃わないため、積み上げせず折れ線で表示します。',
+          stackEligible
+            ? '積み上げの合計が数値の表現範囲外のため、各系列を折れ線で表示します。'
+            : '電源別の全項目・連続した共通日・共通提供元・集計条件・非負値が揃わないため、積み上げせず折れ線で表示します。',
           'muted',
         ),
       );
@@ -5048,15 +5229,6 @@ function createObservationDashboard({
       return;
     }
     const axisKey = JSON.stringify([card.id, series[0].unit]);
-    const sums =
-      style === 'stack'
-        ? new Map(
-            [...series[0].values.keys()].map((d) => [
-              d,
-              series.reduce((a, s) => a + s.values.get(d), 0),
-            ]),
-          )
-        : null;
     const domainSeries = sums ? [{ values: sums }, ...series] : [...series];
     if (averageWindow && style !== 'stack') {
       for (const item of series) {
@@ -5076,7 +5248,7 @@ function createObservationDashboard({
     const formatAxis = (value) =>
       card.style === 'clock'
         ? clockTickLabel(value)
-        : axisTickLabel(value, b.step || (b.hi - b.lo) / 4);
+        : axisTickLabel(value, b.step || axisStep(b, 4));
     if (b.overflow) {
       const warn = el(
         'p',
@@ -5138,7 +5310,7 @@ function createObservationDashboard({
         dateLeft +
         (dateRight - dateLeft) *
           Math.max(0, Math.min(1, (Date.parse(d) - startTime) / UTC_DAY_MS / days)),
-      y = (v) => y1 - (y1 - y0) * ((Math.max(b.lo, Math.min(b.hi, v)) - b.lo) / (b.hi - b.lo));
+      y = (v) => y1 - (y1 - y0) * rangeFraction(Math.max(b.lo, Math.min(b.hi, v)), b.lo, b.hi);
     const drawGridLine = (value, zero) =>
       put('line', {
         x1: x0,

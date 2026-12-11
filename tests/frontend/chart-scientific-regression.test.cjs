@@ -38,6 +38,12 @@ test('scientific automatic axes contain finite observations across numeric scale
     [-1e100, 1e100],
     [0, 1, 2],
     [1, 1, 1],
+    [-1e308, 1e308],
+    [-Number.MAX_VALUE, Number.MAX_VALUE],
+    [Number.MAX_VALUE],
+    [-Number.MAX_VALUE],
+    [Number.MIN_VALUE],
+    [-Number.MIN_VALUE],
   ]) {
     for (const style of ['line', 'bar', 'stack']) {
       for (const unit of ['℃', '件']) {
@@ -46,7 +52,12 @@ test('scientific automatic axes contain finite observations across numeric scale
         assert.ok(Number.isFinite(axis.lo) && Number.isFinite(axis.hi));
         assert.ok(axis.hi > axis.lo);
         assert.ok(axis.lo <= Math.min(...values) && axis.hi >= Math.max(...values));
-        assert.ok(dashboard.chartAxisTicks(axis).every((tick) => Number.isFinite(tick.value)));
+        const ticks = dashboard.chartAxisTicks(axis);
+        assert.equal(ticks[0].value, axis.lo);
+        assert.equal(ticks.at(-1).value, axis.hi);
+        assert.ok(ticks.every((tick, i) => !i || tick.value > ticks[i - 1].value));
+        assert.ok(ticks.every((tick) => Number.isFinite(Number(tick.label.replaceAll(',', '')))));
+        assert.equal(new Set(ticks.map((tick) => tick.label)).size, ticks.length);
         if (style !== 'line' || unit === '件') assert.ok(axis.lo <= 0 && axis.hi >= 0);
       }
     }
