@@ -1002,6 +1002,236 @@
     // Allow only verified image providers and individually reviewed supplementary photos.
     if (!photo || typeof photo.credit !== 'string' || !photo.credit) return;
     reviewedPhotos ??= {
+      P09: [
+        'https://commons.wikimedia.org/wiki/File:Perseid_Meteor_Shower_(201508130003HQ).jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Perseid_Meteor_Shower_%28201508130003HQ%29.jpg/960px-Perseid_Meteor_Shower_%28201508130003HQ%29.jpg',
+        'Public Domain',
+      ],
+      P100: [
+        'https://commons.wikimedia.org/wiki/File:Ice_on_a_branch_in_Bois-de-Coulonge.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Ice_on_a_branch_in_Bois-de-Coulonge.jpg/330px-Ice_on_a_branch_in_Bois-de-Coulonge.jpg',
+        'CC0 1.0',
+      ],
+      P19: [
+        'https://commons.wikimedia.org/wiki/File:Great_red_spot_juno_20170712.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Great_red_spot_juno_20170712.jpg/330px-Great_red_spot_juno_20170712.jpg',
+        'Public Domain',
+      ],
+      P29: [
+        'https://commons.wikimedia.org/wiki/File:Severn_Bore_looking_W_from_Garden_Cliff.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Severn_Bore_looking_W_from_Garden_Cliff.jpg/330px-Severn_Bore_looking_W_from_Garden_Cliff.jpg',
+        'CC BY-SA 4.0',
+      ],
+      P32: [
+        'https://commons.wikimedia.org/wiki/File:Sea_foam_at_beach.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Sea_foam_at_beach.jpg/330px-Sea_foam_at_beach.jpg',
+        'CC BY 4.0',
+      ],
+      P38: [
+        'https://commons.wikimedia.org/wiki/File:CoralBleaching.jpg',
+        'https://upload.wikimedia.org/wikipedia/commons/6/6a/CoralBleaching.jpg',
+        'Public Domain',
+      ],
+      P42: [
+        'https://commons.wikimedia.org/wiki/File:YellowstoneMudpit.jpg',
+        'https://upload.wikimedia.org/wikipedia/commons/0/09/YellowstoneMudpit.jpg',
+        'CC BY-SA 3.0',
+      ],
+      P43: [
+        'https://commons.wikimedia.org/wiki/File:Yellowstone_Fumarole.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Yellowstone_Fumarole.jpg/330px-Yellowstone_Fumarole.jpg',
+        'Public Domain',
+      ],
+      P44: [
+        'https://commons.wikimedia.org/wiki/File:Mammoth_Terraces.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Mammoth_Terraces.jpg/330px-Mammoth_Terraces.jpg',
+        'CC BY-SA 4.0',
+      ],
+      P46: [
+        'https://commons.wikimedia.org/wiki/File:Thurston_Lava_Tube.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Thurston_Lava_Tube.jpg/330px-Thurston_Lava_Tube.jpg',
+        'Public Domain',
+      ],
+      P49: [
+        'https://commons.wikimedia.org/wiki/File:%E2%80%98A%E2%80%98a_Lava.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/%E2%80%98A%E2%80%98a_Lava.jpg/330px-%E2%80%98A%E2%80%98a_Lava.jpg',
+        'Public Domain',
+      ],
+      P50: [
+        'https://commons.wikimedia.org/wiki/File:Tarumae_Lava_Dome_and_Fumaroles.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Tarumae_Lava_Dome_and_Fumaroles.jpg/330px-Tarumae_Lava_Dome_and_Fumaroles.jpg',
+        'CC BY-SA 4.0',
+      ],
+      P51: [
+        'https://commons.wikimedia.org/wiki/File:A_lahar_on_the_east_side_of_Pinatubo_volcano.jpg',
+        'https://upload.wikimedia.org/wikipedia/commons/6/6a/A_lahar_on_the_east_side_of_Pinatubo_volcano.jpg',
+        'Public Domain',
+      ],
+      P52: [
+        'https://commons.wikimedia.org/wiki/File:Mayon_pyroclastic_flow.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Mayon_pyroclastic_flow.jpg/330px-Mayon_pyroclastic_flow.jpg',
+        'Public Domain',
+      ],
+      P54: [
+        'https://commons.wikimedia.org/wiki/File:Pinatubo92pinatubo_caldera_crater_lake.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Pinatubo92pinatubo_caldera_crater_lake.jpg/330px-Pinatubo92pinatubo_caldera_crater_lake.jpg',
+        'Public Domain',
+      ],
+      P58: [
+        'https://commons.wikimedia.org/wiki/File:Haboob_(dust_storm)_in_suburbs_of_Phoenix_Arizona.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Haboob_%28dust_storm%29_in_suburbs_of_Phoenix_Arizona.jpg/330px-Haboob_%28dust_storm%29_in_suburbs_of_Phoenix_Arizona.jpg',
+        'CC BY-SA 4.0',
+      ],
+      P61: [
+        'https://commons.wikimedia.org/wiki/File:Snow_Roller.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/Snow_Roller.jpg/330px-Snow_Roller.jpg',
+        'CC BY-SA 4.0',
+      ],
+      P63: [
+        'https://commons.wikimedia.org/wiki/File:Penitentes_Agua_Negra.JPG',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Penitentes_Agua_Negra.JPG/330px-Penitentes_Agua_Negra.JPG',
+        'CC BY-SA 4.0',
+      ],
+      P64: [
+        'https://commons.wikimedia.org/wiki/File:Gloria_around_plane_shadow.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Gloria_around_plane_shadow.jpg/330px-Gloria_around_plane_shadow.jpg',
+        'CC BY-SA 3.0',
+      ],
+      P65: [
+        'https://commons.wikimedia.org/wiki/File:Cloud_and_crepuscular_rays.jpg',
+        'https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/Cloud_and_crepuscular_rays.jpg/250px-Cloud_and_crepuscular_rays.jpg',
+        'CC BY-SA 4.0',
+      ],
+      P66: [
+        'https://commons.wikimedia.org/wiki/File:Glacier_Landforms_Lateral_Moraine,_Root_Glacier_(32239101190).jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/Glacier_Landforms_Lateral_Moraine%2C_Root_Glacier_%2832239101190%29.jpg/330px-Glacier_Landforms_Lateral_Moraine%2C_Root_Glacier_%2832239101190%29.jpg',
+        'Public Domain',
+      ],
+      P67: [
+        'https://commons.wikimedia.org/wiki/File:Kettle_Lake_GLSP.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Kettle_Lake_GLSP.jpg/330px-Kettle_Lake_GLSP.jpg',
+        'CC BY-SA 4.0',
+      ],
+      P68: [
+        'https://commons.wikimedia.org/wiki/File:Drumlin_landscape_-_geograph.org.uk_-_1327989.jpg',
+        'https://upload.wikimedia.org/wikipedia/commons/3/37/Drumlin_landscape_-_geograph.org.uk_-_1327989.jpg',
+        'CC BY-SA 2.0',
+      ],
+      P69: [
+        'https://commons.wikimedia.org/wiki/File:HarjuOsEsker.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/HarjuOsEsker.jpg/330px-HarjuOsEsker.jpg',
+        'CC BY-SA 4.0',
+      ],
+      P70: [
+        'https://commons.wikimedia.org/wiki/File:Barrier_Lake.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Barrier_Lake.jpg/330px-Barrier_Lake.jpg',
+        'CC BY-SA 2.0',
+      ],
+      P71: [
+        'https://commons.wikimedia.org/wiki/File:U-Shaped_valley,_Glen_Clova_-_geograph.org.uk_-_477230.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/U-Shaped_valley%2C_Glen_Clova_-_geograph.org.uk_-_477230.jpg/330px-U-Shaped_valley%2C_Glen_Clova_-_geograph.org.uk_-_477230.jpg',
+        'CC BY-SA 2.0',
+      ],
+      P72: [
+        'https://commons.wikimedia.org/wiki/File:Norwegian_Fjord.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Norwegian_Fjord.jpg/330px-Norwegian_Fjord.jpg',
+        'CC BY-SA 2.5',
+      ],
+      P73: [
+        'https://commons.wikimedia.org/wiki/File:Hanging_valley_-_geograph.org.uk_-_2701802.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Hanging_valley_-_geograph.org.uk_-_2701802.jpg/330px-Hanging_valley_-_geograph.org.uk_-_2701802.jpg',
+        'CC BY-SA 2.0',
+      ],
+      P74: [
+        'https://commons.wikimedia.org/wiki/File:Glacial_Cirque_Rocky_Mountain_National_Park_2024.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Glacial_Cirque_Rocky_Mountain_National_Park_2024.jpg/330px-Glacial_Cirque_Rocky_Mountain_National_Park_2024.jpg',
+        'CC BY 4.0',
+      ],
+      P75: [
+        'https://commons.wikimedia.org/wiki/File:Auriga_Nunataks_from_TO.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Auriga_Nunataks_from_TO.jpg/330px-Auriga_Nunataks_from_TO.jpg',
+        'CC BY-SA 2.0',
+      ],
+      P76: [
+        'https://commons.wikimedia.org/wiki/File:Glacier_Landforms_Ar%C3%AAte,_Garden_Wall_(32238845140).jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Glacier_Landforms_Ar%C3%AAte%2C_Garden_Wall_%2832238845140%29.jpg/330px-Glacier_Landforms_Ar%C3%AAte%2C_Garden_Wall_%2832238845140%29.jpg',
+        'Public Domain',
+      ],
+      P77: [
+        'https://commons.wikimedia.org/wiki/File:Matterhorn,_Zermatt.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/Matterhorn%2C_Zermatt.jpg/330px-Matterhorn%2C_Zermatt.jpg',
+        'CC BY-SA 4.0',
+      ],
+      P78: [
+        'https://commons.wikimedia.org/wiki/File:Erratic.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/Erratic.jpg/330px-Erratic.jpg',
+        'CC BY-SA 4.0',
+      ],
+      P79: [
+        'https://commons.wikimedia.org/wiki/File:Glacial_striations.JPG',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Glacial_striations.JPG/330px-Glacial_striations.JPG',
+        'Public Domain',
+      ],
+      P81: [
+        'https://commons.wikimedia.org/wiki/File:Seacaving.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Seacaving.jpg/330px-Seacaving.jpg',
+        'CC BY-SA 2.5',
+      ],
+      P82: [
+        'https://commons.wikimedia.org/wiki/File:High_Stacks_Flamborough_Head.jpg',
+        'https://upload.wikimedia.org/wikipedia/commons/3/38/High_Stacks_Flamborough_Head.jpg',
+        'CC BY-SA 2.0',
+      ],
+      P83: [
+        'https://commons.wikimedia.org/wiki/File:Bako_Sea_stack.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Bako_Sea_stack.jpg/250px-Bako_Sea_stack.jpg',
+        'CC BY-SA 4.0',
+      ],
+      P84: [
+        'https://commons.wikimedia.org/wiki/File:Chalk_sea_cliff,_west_of_Handfast_Point_-_geograph.org.uk_-_767179.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Chalk_sea_cliff%2C_west_of_Handfast_Point_-_geograph.org.uk_-_767179.jpg/250px-Chalk_sea_cliff%2C_west_of_Handfast_Point_-_geograph.org.uk_-_767179.jpg',
+        'CC BY-SA 2.0',
+      ],
+      P85: [
+        'https://commons.wikimedia.org/wiki/File:The_sand_spit,_Ringabella,_at_high_tide_-_geograph.org.uk_-_6301131.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/The_sand_spit%2C_Ringabella%2C_at_high_tide_-_geograph.org.uk_-_6301131.jpg/330px-The_sand_spit%2C_Ringabella%2C_at_high_tide_-_geograph.org.uk_-_6301131.jpg',
+        'CC BY-SA 2.0',
+      ],
+      P86: [
+        'https://commons.wikimedia.org/wiki/File:St_Ninian%27s_Isle_Tombolo_(2).jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/St_Ninian%27s_Isle_Tombolo_%282%29.jpg/330px-St_Ninian%27s_Isle_Tombolo_%282%29.jpg',
+        'CC BY-SA 2.0',
+      ],
+      P87: [
+        'https://commons.wikimedia.org/wiki/File:Assateague_Island_aerial_view.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Assateague_Island_aerial_view.jpg/330px-Assateague_Island_aerial_view.jpg',
+        'Public Domain',
+      ],
+      P88: [
+        'https://commons.wikimedia.org/wiki/File:Coastal_Dunes_(26763585902).jpg',
+        'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Coastal_Dunes_%2826763585902%29.jpg/330px-Coastal_Dunes_%2826763585902%29.jpg',
+        'Public Domain',
+      ],
+      P92: [
+        'https://commons.wikimedia.org/wiki/File:Seenebel_auf_Spiekeroog.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Seenebel_auf_Spiekeroog.jpg/960px-Seenebel_auf_Spiekeroog.jpg',
+        'CC BY 4.0',
+      ],
+      P93: [
+        'https://commons.wikimedia.org/wiki/File:Steamfog.JPG',
+        'https://upload.wikimedia.org/wikipedia/commons/0/08/Steamfog.JPG',
+        'CC BY-SA 3.0',
+      ],
+      P97: [
+        'https://commons.wikimedia.org/wiki/File:Wall_cloud12_-_NOAA.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Wall_cloud12_-_NOAA.jpg/330px-Wall_cloud12_-_NOAA.jpg',
+        'Public Domain',
+      ],
+      P99: [
+        'https://commons.wikimedia.org/wiki/File:Graupel.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Graupel.jpg/330px-Graupel.jpg',
+        'CC BY-SA 4.0',
+      ],
       P34: [
         'https://commons.wikimedia.org/wiki/File:Main_Endeavour_black_smoker.jpg',
         'https://upload.wikimedia.org/wikipedia/commons/6/63/Main_Endeavour_black_smoker.jpg',
@@ -2671,7 +2901,7 @@
     if (catalog) return;
     if (!pending) {
       pending = (async () => {
-        const response = await fetch('./nexus-discovery-catalog.json?v=23', {
+        const response = await fetch('./nexus-discovery-catalog.json?v=24', {
           credentials: 'same-origin',
         });
         if (!response.ok) throw new Error('catalog unavailable');
