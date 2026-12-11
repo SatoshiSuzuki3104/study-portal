@@ -1560,6 +1560,14 @@ function sp40Draw(root, days, series, onDay) {
       'stroke-opacity': '.5',
       'stroke-dasharray': '4 4',
     });
+  globalThis.nexusChartLayers?.(
+    add,
+    active.map((v) => ({
+      color: v.color,
+      points: v.nums.map((n, i) => ({ x: x(i), y: y(n), step: i })),
+    })),
+    { fill: true },
+  );
   for (let v of active) {
     let color = v.color;
     add('polyline', {
@@ -1580,8 +1588,7 @@ function sp40Draw(root, days, series, onDay) {
         cy: y(n),
         r: i === si ? 4 : 2.8,
         fill: color,
-        stroke: 'var(--field)',
-        'stroke-width': 1,
+        class: 'nexus-chart-marker',
       });
       let t = document.createElementNS(ns, 'title');
       t.textContent = days[i] + ' ' + v.label + ' ' + n;

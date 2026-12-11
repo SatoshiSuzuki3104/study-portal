@@ -16,6 +16,75 @@ CHANNEL_TOLERANCE = 16
 PIXEL_RATIO_LIMIT = 0.001
 
 
+def capture_chart_layers(page, output, theme):
+    """Exercise the real chart renderer with synthetic, aligned observations."""
+    geometry = page.evaluate("""() => {
+        const api = window.__chartLayerFixture;
+        const card = api.makeCards().find(card => card.id === 'WX.01');
+        const metric = card.metrics[0];
+        const dates = Array.from({length: 6}, (_, i) => '2024-02-' + (21 + i));
+        const source_id = 'om_archive', data_type = 'ANALYSIS';
+        const record = (local_date, value, location, status, unit) => {
+            const ids = { metric_id: metric.id, source_id, local_date, data_type,
+                location_id: 'tsukamoto-grid:' + location };
+            const valid_from = new Date(local_date + 'T00:00:00Z');
+            return {...ids, revision: 1, payload: {...ids, canonical_unit: unit,
+                value_numeric: value, fetched_at: '2024-02-27T00:00:00Z',
+                status, location: {name: '模擬地点 ' + location},
+                valid_from: valid_from.toISOString(),
+                valid_to: new Date(+valid_from + 864e5).toISOString(), extra: {}}};
+        };
+        const specs = [
+            [0, 12, null, 3, null, 11],
+            [10, 3, 8, 6, 6, 4],
+            [6, 6, 6, 6, 6, 6]
+        ];
+        const rows = specs.flatMap((series, i) => series.map((value, j) =>
+            record(dates[j], value, i, value === null
+                ? (j === 4 ? 'NOT_APPLICABLE' : 'MISSING') : 'OK', metric.unit)));
+        for (const row of rows) {
+            if (row.payload.value_numeric === null) row.payload.value_text = '—';
+        }
+        const result = document.createElement('section');
+        result.id = 'chart-layer-visual';
+        result.className = 'world500-chart-card';
+        document.getElementById('world500Chart').append(result);
+        const layers = (data, node) => api.draw(node,
+            api.collectSeries(data, card, data_type), card, dates[0], dates.at(-1), true, () => {});
+        layers(rows, result);
+        const mismatch = document.createElement('section');
+        const mixedUnits = rows.map(row => row.location_id.endsWith(':2')
+            ? {...row, payload: {...row.payload, canonical_unit: 'm'}} : row);
+        layers(mixedUnits, mismatch);
+        const fills = [...result.querySelectorAll('.nexus-chart-between')];
+        const gaps = [...result.querySelectorAll('.nexus-chart-missing')];
+        return {
+            fillCount: fills.length,
+            gapCount: gaps.length,
+            gapMoves: (gaps[0]?.getAttribute('d').match(/M/g) || []).length,
+            gapLegend: result.textContent.includes('灰色の破線'),
+            protected: fills.every(fill => getComputedStyle(fill).pointerEvents === 'none'
+                && getComputedStyle(fill).fillOpacity === '0.14'),
+            mismatch: mismatch.querySelectorAll('.nexus-chart-between').length,
+            background: getComputedStyle(result.querySelector('svg')).backgroundImage,
+        };
+    }""")
+    assert geometry["fillCount"] >= 2, geometry
+    assert geometry["gapCount"] == geometry["gapMoves"] == 1, geometry
+    assert geometry["gapLegend"] and geometry["protected"], geometry
+    assert geometry["mismatch"] == 0 and "linear-gradient" in geometry["background"], geometry
+    card = page.locator("#chart-layer-visual")
+    evidence = output.parent / "chart-layers"
+    evidence.mkdir(parents=True, exist_ok=True)
+    for width, height in VIEWPORTS:
+        page.set_viewport_size({"width": width, "height": height})
+        assert card.evaluate("node => node.scrollWidth <= node.clientWidth + 1")
+        card.screenshot(
+            path=str(evidence / f"{theme}-chart-layers-{width}.png"), animations="disabled"
+        )
+    card.evaluate("node => node.remove()")
+
+
 def capture(browser, root, output, theme):
     output.mkdir(parents=True, exist_ok=True)
     html = root / "技術資格 Study Portal Ver.2.6.html"
@@ -72,8 +141,21 @@ def capture(browser, root, output, theme):
             return {ok:true,json:async()=>data};
         };
     }""")
-    for name in ("world500-catalog.js", "world500.js"):
-        page.add_script_tag(content=(root / name).read_text(encoding="utf-8"))
+    for name in ("chart-layers.js", "world500-catalog.js", "world500.js"):
+        script = root / name
+        if script.is_file() or name != "chart-layers.js":
+            content = script.read_text(encoding="utf-8")
+            if name == "world500.js" and (root / "chart-layers.js").is_file():
+                anchor = "  return {\n    makeCards,\n"
+                assert content.count(anchor) == 1
+                content = content.replace(
+                    anchor, "  return {\n    draw,\n    makeCards,\n"
+                ).replace(
+                    "  function chart() {",
+                    "  window.__chartLayerFixture = observationDashboard;\n  function chart() {",
+                    1,
+                )
+            page.add_script_tag(content=content)
     page.add_style_tag(content=(root / "portal4.css").read_text(encoding="utf-8"))
     page.evaluate("""() => {
         document.body.classList.add('world527-stats-mode');
@@ -119,6 +201,8 @@ def capture(browser, root, output, theme):
     }""")
     card.locator("svg.world500-interactive-plot").wait_for(state="visible")
     save(card, "WX-populated")
+    if (root / "chart-layers.js").is_file():
+        capture_chart_layers(page, output, theme)
     assert not errors, errors
     page.close()
     return {"palette": palette, "overflow": overflow, "categories": sorted(categories)}

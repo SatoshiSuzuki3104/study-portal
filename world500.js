@@ -2127,23 +2127,34 @@ function createObservationDashboard({
   }
   function collectSeries(rows, card, kind) {
     const ids = new Set(card.metrics.map((m) => m.id)),
-      map = new Map();
+      map = new Map(),
+      outsideSchedule = new Map();
     for (const r of rows) {
       if (
         !r?.payload ||
         !ids.has(r.metric_id) ||
         r.data_type !== kind ||
         !validate([r], r.local_date).length ||
-        !numeric(r) ||
-        partialRecord(r) ||
         nonnumeric.has(r.payload.canonical_unit)
       )
         continue;
-      if (/欠測|INVALID|MISSING|REJECTED/i.test(String(r.payload.quality_flag || ''))) continue;
-      const p = r.payload,
-        key = identity(r);
+      const p = r.payload;
+      if (p.status === 'NOT_APPLICABLE') {
+        const key = identity(r);
+        if (!outsideSchedule.has(key)) outsideSchedule.set(key, new Set());
+        outsideSchedule.get(key).add(utcDayNumber(r.local_date));
+        continue;
+      }
+      if (
+        !numeric(r) ||
+        partialRecord(r) ||
+        /欠測|INVALID|MISSING|REJECTED/i.test(String(p.quality_flag || ''))
+      )
+        continue;
+      const key = identity(r);
       let s = map.get(key);
       if (!s) {
+        const window = JSON.parse(key).at(-2);
         s = {
           key,
           id: r.metric_id,
@@ -2153,6 +2164,8 @@ function createObservationDashboard({
           unit: p.canonical_unit || '',
           snapshot: kind === 'FCST' ? snapshot(r) : null,
           model: p.extra?.model || '',
+          kind,
+          window,
           context: JSON.stringify([
             p.dataset_id || '',
             p.adapter_version || '',
@@ -2162,7 +2175,7 @@ function createObservationDashboard({
             p.extra?.aggregation_method || '',
             p.extra?.aggregation_window || '',
             p.extra?.time_basis || '',
-            JSON.parse(key).at(-2),
+            window,
           ]),
           dateMap: new Map(),
         };
@@ -2180,6 +2193,7 @@ function createObservationDashboard({
     return [...map.values()]
       .map((s) => ({
         ...s,
+        outsideSchedule: outsideSchedule.get(s.key),
         values: new Map([...s.dateMap].map(([d, r]) => [d, r.payload.value_numeric])),
       }))
       .sort(
@@ -2513,7 +2527,14 @@ function createObservationDashboard({
     const step = Math.max(1, Math.ceil(pairs.length / 1000));
     for (let i = 0; i < pairs.length; i += step) {
       const p = pairs[i];
-      const point = put('circle', { cx: x(p.x), cy: y(p.y), r: 3, fill: colors[0], opacity: 0.7 });
+      const point = put('circle', {
+        cx: x(p.x),
+        cy: y(p.y),
+        r: 3,
+        fill: colors[0],
+        opacity: 0.7,
+        class: 'nexus-chart-marker',
+      });
       svgNode(point, 'title', {}, p.dateA + ' / ' + p.dateB + ' ｜ ' + p.x + ' / ' + p.y);
     }
     put('line', {
@@ -5139,6 +5160,47 @@ function createObservationDashboard({
         (dateRight - dateLeft) *
           Math.max(0, Math.min(1, (Date.parse(d) - startTime) / UTC_DAY_MS / days)),
       y = (v) => y1 - (y1 - y0) * ((Math.max(b.lo, Math.min(b.hi, v)) - b.lo) / (b.hi - b.lo));
+    const sorted = series.map((s) => [...s.values].sort((a, b) => a[0].localeCompare(b[0])));
+    const bands = style === 'line' && card.period === 'day' ? rangeBands(series) : [];
+    if (globalThis.nexusChartLayers && style === 'line' && card.style !== 'stack') {
+      const calendarStep = (date) => {
+        if (card.period === 'year') return Number(date.slice(0, 4));
+        if (card.period === 'month')
+          return Number(date.slice(0, 4)) * 12 + Number(date.slice(5, 7));
+        return utcDayNumber(date);
+      };
+      const first = series[0];
+      const scalarCard = { ...card, period: 'day' };
+      const comparable =
+        Boolean(first.unit) &&
+        series.every(
+          (s) =>
+            !s.rawUnit &&
+            isDailyScalar(s, scalarCard) &&
+            s.unit === first.unit &&
+            s.kind === first.kind &&
+            s.context === first.context,
+        );
+      const hasGap = globalThis.nexusChartLayers(
+        put,
+        series.map((s, i) => ({
+          color: s.plotColor || colors[i % colors.length],
+          points: sorted[i]
+            .filter(([, value]) => Number.isFinite(value))
+            .map(([date, value]) => ({ x: x(date), y: y(value), step: calendarStep(date) })),
+          canBridge:
+            isDailyScalar(s, card) && !s.rawUnit && s.dateMap && s.window?.[1] === UTC_DAY_MS
+              ? (a, b) => {
+                  for (let day = a + 1; day < b; day++)
+                    if (s.outsideSchedule?.has(day)) return false;
+                  return true;
+                }
+              : null,
+        })),
+        { fill: comparable && !bands.some((band) => band.runs.some((run) => run.length > 1)) },
+      );
+      if (hasGap) root.append(el('small', '灰色の破線：欠測区間（値の補間はしません）', 'muted'));
+    }
     const drawGridLine = (value, zero) =>
       put('line', {
         x1: x0,
@@ -5203,8 +5265,7 @@ function createObservationDashboard({
       { x: 12, y: 28, fill: 'currentColor', 'font-size': 14, class: 'world500-axis-unit' },
       series[0].unit || '単位なし',
     );
-    if (style === 'line' && card.period === 'day') {
-      const bands = rangeBands(series);
+    if (bands.length) {
       for (const band of bands) {
         for (const run of band.runs) {
           if (run.length < 2) continue;
@@ -5233,7 +5294,7 @@ function createObservationDashboard({
     let lower = new Map();
     series.forEach((s, i) => {
       const c = s.plotColor || colors[i % colors.length],
-        points = [...s.values].sort((a, b) => a[0].localeCompare(b[0]));
+        points = sorted[i];
       let prev = null,
         path = '',
         stackUpper = [],
@@ -7577,7 +7638,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     if (!encScript) {
       encScript = new Promise((resolve, reject) => {
         let sc = el('script');
-        sc.src = './world-encyclopedia.js?v=6.0';
+        sc.src = './world-encyclopedia.js?v=6.0-chart-layers';
         sc.onload = () =>
           window.WorldEncyclopedia
             ? resolve(window.WorldEncyclopedia)
@@ -10100,6 +10161,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     };
     const graph = node('svg', {
       viewBox: '0 0 320 190',
+      class: 'nexus-chart-surface',
       width: '100%',
       role: 'img',
       'aria-label': label + 'の気圧高度別実測値',
@@ -10141,7 +10203,13 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           }),
         );
       }
-      const point = node('circle', { cx: horizontal, cy: vertical, r: 3, fill: 'currentColor' });
+      const point = node('circle', {
+        cx: horizontal,
+        cy: vertical,
+        r: 3,
+        fill: 'currentColor',
+        class: 'nexus-chart-marker',
+      });
       point.append(node('title', {}, level.pressure + ' hPa：' + value + ' ' + unit));
       graph.append(point);
       previous = { x: horizontal, y: vertical };
