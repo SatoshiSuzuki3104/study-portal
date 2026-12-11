@@ -1,0 +1,8 @@
+{
+  "contract_version": 1,
+  "metric_id": "AST.05",
+  "title_ja": "日の出方位",
+  "unit": "°",
+  "revision": 1,
+  "status": "作成中"
+}
