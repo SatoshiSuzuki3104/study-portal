@@ -2568,6 +2568,204 @@ function createObservationDashboard({
     const moments = pairedMoments(pairs);
     return moments ? { n: pairs.length, r: moments.r } : null;
   }
+  function averageRanks(values) {
+    const ordered = values.map((value, index) => ({ value, index }));
+    ordered.sort((a, b) => a.value - b.value);
+    const ranks = new Array(values.length);
+    for (let i = 0; i < ordered.length;) {
+      let j = i + 1;
+      while (j < ordered.length && ordered[j].value === ordered[i].value) j++;
+      for (let k = i; k < j; k++) ranks[ordered[k].index] = (i + j + 1) / 2;
+      i = j;
+    }
+    return ranks;
+  }
+  function rankCorrelation(pairs) {
+    if (pairs.length < 3) return null;
+    const xs = averageRanks(pairs.map((p) => p.x));
+    const ys = averageRanks(pairs.map((p) => p.y));
+    const ranked = xs.map((x, i) => ({ x, y: ys[i] }));
+    const result = pairedMoments(ranked);
+    return result ? { n: result.n, r: result.r } : null;
+  }
+  function lagProfile(a, b, maxLag = 30) {
+    if (!Number.isInteger(maxLag) || maxLag < 0 || maxLag > 90) return [];
+    return Array.from({ length: maxLag * 2 + 1 }, (_, i) => {
+      const lag = i - maxLag;
+      const pairs = pairedDays(a, b, lag);
+      const moments = pairedMoments(pairs);
+      return { lag, n: pairs.length, r: moments?.r ?? null };
+    });
+  }
+  function appendLagProfile(root, profile) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 740 270');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', '時間差別Pearson相関');
+    svg.style.cssText = 'width:100%;height:auto;display:block';
+    const put = (tag, attrs, value) => svgNode(svg, tag, attrs, value);
+    const x = (lag) => 55 + ((lag + 30) * 650) / 60;
+    const y = (r) => 120 - r * 90;
+    for (const r of [-1, -0.5, 0, 0.5, 1]) {
+      const grid = { stroke: 'currentColor', opacity: 0.2 };
+      put('line', { x1: 48, x2: 712, y1: y(r), y2: y(r), ...grid });
+      const label = { x: 42, y: y(r) + 4, fill: 'currentColor', 'text-anchor': 'end' };
+      put('text', label, String(r));
+    }
+    for (const point of profile) {
+      const title = point.lag + '日 ｜ n=' + point.n;
+      if (point.r === null) {
+        const marker = put('text', { x: x(point.lag), y: 229, fill: 'currentColor' }, '×');
+        svgNode(marker, 'title', {}, title + ' ｜ 算出不可');
+        continue;
+      }
+      const bar = put('rect', {
+        x: x(point.lag) - 4,
+        y: Math.min(y(0), y(point.r)),
+        width: 8,
+        height: Math.max(1, Math.abs(y(point.r) - y(0))),
+        fill: point.r < 0 ? colors[0] : colors[1],
+      });
+      svgNode(bar, 'title', {}, title + ' ｜ r=' + point.r.toFixed(3));
+    }
+    for (const lag of [-30, -15, 0, 15, 30]) {
+      const label = { x: x(lag), y: 252, fill: 'currentColor', 'text-anchor': 'middle' };
+      put('text', label, String(lag) + '日');
+    }
+    root.append(svg);
+    const table = el('details');
+    table.append(el('summary', '全時間差の標本数と相関係数'));
+    for (const point of profile) {
+      const r = point.r === null ? '算出不可' : point.r.toFixed(3);
+      table.append(el('p', point.lag + '日 ｜ n=' + point.n + ' ｜ r=' + r));
+    }
+    root.append(table);
+  }
+  function distributionSummary(values) {
+    const sorted = [...values].filter(Number.isFinite).sort((a, b) => a - b);
+    if (!sorted.length) return null;
+    const quantile = (p) => {
+      const i = (sorted.length - 1) * p;
+      const lo = Math.floor(i);
+      return rangeValue(sorted[lo], sorted[Math.ceil(i)], i - lo);
+    };
+    const min = sorted[0];
+    const max = sorted.at(-1);
+    const q1 = quantile(0.25);
+    const median = quantile(0.5);
+    const q3 = quantile(0.75);
+    const iqr = q3 - q1;
+    const divisor = Number.isFinite(1.5 * iqr) ? 1 : 4;
+    const padding = 1.5 * (q3 / divisor - q1 / divisor);
+    const lowFence = q1 / divisor - padding;
+    const highFence = q3 / divisor + padding;
+    const inliers = sorted.filter((v) => v / divisor >= lowFence && v / divisor <= highFence);
+    const count = min === max ? 1 : Math.min(30, Math.ceil(Math.sqrt(sorted.length)));
+    const bins = Array.from({ length: count }, (_, i) => ({
+      start: rangeValue(min, max, i / count),
+      end: rangeValue(min, max, (i + 1) / count),
+      n: 0,
+    }));
+    for (const value of sorted) {
+      const index = Math.min(count - 1, Math.floor(rangeFraction(value, min, max) * count));
+      bins[index].n++;
+    }
+    return {
+      n: sorted.length,
+      min,
+      max,
+      q1,
+      median,
+      q3,
+      iqr,
+      whiskerLow: inliers[0],
+      whiskerHigh: inliers.at(-1),
+      outside: sorted.length - inliers.length,
+      bins,
+    };
+  }
+  function appendDistribution(details, series, card) {
+    const eligible = series.filter((item) => isDailyScalar(item, card));
+    if (!eligible.length) return;
+    const section = el('details');
+    section.append(el('summary', '分布・箱ひげ図・ヒストグラム'));
+    section.addEventListener('toggle', () => {
+      if (!section.open || section.childElementCount > 1) return;
+      const method = '四分位数は線形補間。ひげは1.5 IQR以内の実値。階級数は√nの切上げ（最大30）。';
+      section.append(el('p', method, 'muted'));
+      const output = el('div');
+      function paint(index) {
+        output.replaceChildren();
+        const item = eligible[Number(index)];
+        const stat = distributionSummary(item.values.values());
+        if (!stat) {
+          output.append(el('p', '有効値なし', 'muted'));
+          return;
+        }
+        output.append(el('p', labelSeries(item)), el('p', 'n=' + stat.n + ' ｜ 単位 ' + item.unit));
+        for (const [name, value] of [
+          ['最小', stat.min],
+          ['第1四分位', stat.q1],
+          ['中央値', stat.median],
+          ['第3四分位', stat.q3],
+          ['最大', stat.max],
+          ['IQR', stat.iqr],
+        ]) {
+          output.append(el('small', name + '：' + fmtNumber(value)));
+        }
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('viewBox', '0 0 740 280');
+        svg.setAttribute('role', 'img');
+        svg.setAttribute('aria-label', '箱ひげ図とヒストグラム');
+        svg.style.cssText = 'width:100%;height:auto;display:block';
+        const put = (tag, attrs, value) => svgNode(svg, tag, attrs, value);
+        const x = (v) => 65 + 610 * rangeFraction(v, stat.min, stat.max);
+        const stroke = { stroke: 'currentColor', 'stroke-width': 2 };
+        const low = x(stat.whiskerLow);
+        const high = x(stat.whiskerHigh);
+        put('line', { x1: low, x2: high, y1: 32, y2: 32, ...stroke });
+        for (const v of [stat.whiskerLow, stat.whiskerHigh]) {
+          put('line', { x1: x(v), x2: x(v), y1: 18, y2: 46, ...stroke });
+        }
+        put('rect', {
+          x: x(stat.q1),
+          y: 12,
+          width: Math.max(1, x(stat.q3) - x(stat.q1)),
+          height: 40,
+          fill: colors[0],
+          'fill-opacity': 0.3,
+          ...stroke,
+        });
+        put('line', { x1: x(stat.median), x2: x(stat.median), y1: 12, y2: 52, ...stroke });
+        const maxN = Math.max(...stat.bins.map((bin) => bin.n));
+        const barW = 610 / stat.bins.length;
+        stat.bins.forEach((bin, i) => {
+          const h = (135 * bin.n) / maxN;
+          const bar = put('rect', {
+            x: 65 + i * barW,
+            y: 215 - h,
+            width: Math.max(1, barW - 1),
+            height: h,
+            fill: colors[0],
+          });
+          const interval = fmtNumber(bin.start) + ' ～ ' + fmtNumber(bin.end);
+          svgNode(bar, 'title', {}, interval + ' ｜ ' + bin.n + '件');
+        });
+        put('text', { x: 65, y: 240, fill: 'currentColor' }, fmtNumber(stat.min));
+        const end = { x: 675, y: 240, fill: 'currentColor', 'text-anchor': 'end' };
+        put('text', end, fmtNumber(stat.max));
+        put('text', { x: 65, y: 72, fill: 'currentColor' }, '頻度（件数）');
+        put('text', { x: 65, y: 95, fill: 'currentColor' }, '最大 ' + maxN);
+        output.append(svg);
+        output.append(el('p', 'ひげ範囲外 ' + stat.outside + '件（元値は除外しません）'));
+      }
+      const choices = eligible.map((item, i) => [String(i), labelSeries(item)]);
+      addSelect(section, '分布の対象系列', choices, '0', paint);
+      section.append(output);
+      paint('0');
+    });
+    details.append(section);
+  }
   function madCandidates(values, threshold = 3.5) {
     const points = dailyPoints(values);
     if (points.length < 10 || !Number.isFinite(threshold) || threshold <= 0) return null;
@@ -2751,8 +2949,13 @@ function createObservationDashboard({
       let lag = '0';
       const output = el('p');
       const scatter = el('div');
+      const lagGraph = el('div');
+      const lagButton = el('button', '時間差相関グラフを計算');
+      lagButton.type = 'button';
       function calculate() {
         scatter.replaceChildren();
+        lagGraph.replaceChildren();
+        lagButton.disabled = true;
         const a = list[Number(ai)];
         const b = list[Number(bi)];
         const kindA = JSON.parse(a.key)[3];
@@ -2763,11 +2966,15 @@ function createObservationDashboard({
         }
         const pairs = pairedDays(a.values, b.values, Number(lag));
         const fit = pairRegression(pairs);
+        const rank = rankCorrelation(pairs);
+        lagButton.disabled = false;
         const text = fit
           ? 'r = ' + fit.r.toFixed(3)
           : '算出不可（定数系列・標本不足・数値の表現範囲外）';
         output.textContent =
           text + ' ｜ n = ' + pairs.length + ' ｜ ' + kindA + ' ｜ 相関は因果関係を示しません。';
+        const rho = rank ? rank.r.toFixed(3) : '算出不可';
+        scatter.append(el('p', 'Spearman ρ = ' + rho + '（同順位は平均順位）'));
         if (!fit) return;
         const sign = fit.slope < 0 ? ' − ' : ' + ';
         const coefficient = fmtNumber(Math.abs(fit.slope));
@@ -2794,7 +3001,16 @@ function createObservationDashboard({
         calculate();
       });
       const note = el('small', '最大200系列。欠測補完なし・対応日3日以上。', 'muted');
-      area.append(output, scatter, note);
+      lagButton.onclick = () => {
+        lagGraph.replaceChildren();
+        const a = list[Number(ai)];
+        const b = list[Number(bi)];
+        if (ai === bi || JSON.parse(a.key)[3] !== JSON.parse(b.key)[3]) return;
+        const warning = '時間差ごとに標本数が異なります。最大相関を因果と解釈しないでください。';
+        lagGraph.append(el('p', warning, 'muted'));
+        appendLagProfile(lagGraph, lagProfile(a.values, b.values));
+      };
+      area.append(output, scatter, lagButton, lagGraph, note);
       calculate();
     }
     refresh.onclick = populate;
@@ -5654,6 +5870,7 @@ function createObservationDashboard({
     };
     appendDailyAnalysis(details, series, card);
     appendMadAnalysis(details, series, card);
+    appendDistribution(details, series, card);
     appendHeatmap(details, series, card, start, end);
     appendCorrelationMatrix(details, series, card);
     details.append(csv);
@@ -6700,6 +6917,10 @@ function createObservationDashboard({
     pairedDays,
     pairRegression,
     madCandidates,
+    averageRanks,
+    rankCorrelation,
+    lagProfile,
+    distributionSummary,
     heatmapRows,
     bounds,
     clockBounds,

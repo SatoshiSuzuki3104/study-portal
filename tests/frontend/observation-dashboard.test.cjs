@@ -879,3 +879,60 @@ test('insight selects only aligned related metrics and excludes incompatible or 
   assert.equal(select([{ ...b, values: new Map([['2026-01-01', 1]]) }]).length, 0);
   assert.equal(select([make('WX.08', 'OBS', 'l', '')]).length, 0);
 });
+
+test('Spearman uses average ranks for ties and detects monotone nonlinear relations', () => {
+  const pairs = [
+    { x: 1, y: 1 },
+    { x: 1, y: 1 },
+    { x: 2, y: 4 },
+    { x: 3, y: 9 },
+  ];
+  const ranks = d.averageRanks([1, 1, 2, 3]);
+  assert.equal(JSON.stringify(ranks), '[1.5,1.5,3,4]');
+  assert.ok(Math.abs(d.rankCorrelation(pairs).r - 1) < 1e-12);
+  assert.equal(d.rankCorrelation(pairs.map((p) => ({ ...p, x: 1 }))), null);
+});
+
+test('lag profile reports paired sample count even when undefined', () => {
+  const a = new Map([
+    ['2024-01-01', 1],
+    ['2024-01-02', 2],
+    ['2024-01-03', 3],
+  ]);
+  const profile = d.lagProfile(a, a, 1);
+  assert.equal(profile.length, 3);
+  assert.equal(profile[0].n, 2);
+  assert.equal(profile[0].r, null);
+  assert.equal(profile[1].n, 3);
+  assert.ok(Math.abs(profile[1].r - 1) < 1e-12);
+});
+
+test('distribution retains all values, interpolates quartiles and handles constants', () => {
+  const data = d.distributionSummary([1, 2, 3, 4, 100, NaN]);
+  assert.equal(data.n, 5);
+  assert.equal(data.q1, 2);
+  assert.equal(data.q3, 4);
+  assert.equal(data.whiskerHigh, 4);
+  assert.equal(data.outside, 1);
+  assert.equal(
+    data.bins.reduce((sum, bin) => sum + bin.n, 0),
+    5,
+  );
+  const constant = d.distributionSummary([0, 0, 0]);
+  assert.equal(constant.bins.length, 1);
+  assert.equal(constant.bins[0].n, 3);
+  assert.equal(d.distributionSummary([]), null);
+});
+
+test('distribution retains finite bin positions and all counts across the binary64 limits', () => {
+  const max = Number.MAX_VALUE;
+  const stats = d.distributionSummary([-max, -max, 0, max, max]);
+  assert.equal(stats.q1, -max);
+  assert.equal(stats.median, 0);
+  assert.equal(stats.q3, max);
+  assert.equal(stats.whiskerLow, -max);
+  assert.equal(stats.whiskerHigh, max);
+  assert.equal(stats.outside, 0);
+  assert.ok(stats.bins.every(({ start, end }) => Number.isFinite(start) && Number.isFinite(end)));
+  assert.equal(stats.bins.reduce((sum, bin) => sum + bin.n, 0), 5);
+});
