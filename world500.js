@@ -2948,34 +2948,80 @@ function createObservationDashboard({
       let bi = '1';
       let lag = '0';
       const output = el('p');
+      output.setAttribute('role', 'status');
+      const availability = el('p', '', 'muted');
       const scatter = el('div');
       const lagGraph = el('div');
       const lagButton = el('button', '時間差相関グラフを計算');
       lagButton.type = 'button';
+      let results = [];
+      function assess(a, b) {
+        if (a.key === b.key) return { reason: '同一系列' };
+        if (JSON.parse(a.key)[3] !== JSON.parse(b.key)[3]) return { reason: '保存種別が異なる' };
+        const pairs = pairedDays(a.values, b.values, Number(lag));
+        const n = pairs.length;
+        if (n < 3) return { reason: '共通標本不足', n };
+        if (pairs.every((p) => p.x === pairs[0].x) || pairs.every((p) => p.y === pairs[0].y)) {
+          return { reason: '定数系列', n };
+        }
+        const fit = pairRegression(pairs);
+        return fit ? { fit, n } : { reason: '数値計算条件を満たさない', n };
+      }
+      function updateCandidates() {
+        const a = list[Number(ai)];
+        results = list.map((b) => assess(a, b));
+        selectB.querySelector('[data-empty-candidate]')?.remove();
+        let valid = 0;
+        for (const [i, option] of Array.from(selectB.options).entries()) {
+          const result = results[i];
+          option.disabled = !result.fit;
+          if (result.fit) valid++;
+          option.textContent =
+            items[i][1] +
+            (result.fit
+              ? '【比較可能・n=' + result.n + '】'
+              : '【' + result.reason + (result.n === undefined ? '' : '・n=' + result.n) + '】');
+        }
+        if (bi === '' || !results[Number(bi)]?.fit) {
+          const index = results.findIndex((result) => result.fit);
+          bi = index < 0 ? '' : String(index);
+        }
+        if (!valid) {
+          const placeholder = new Option('比較可能な系列なし', '');
+          placeholder.dataset.emptyCandidate = 'true';
+          selectB.prepend(placeholder);
+        }
+        selectB.value = bi;
+        const total = list.length - 1;
+        availability.textContent = `現在のA系列・時間差で比較可能：${valid} / ${total}系列（Aを除く）`;
+        calculate();
+      }
       function calculate() {
         scatter.replaceChildren();
         lagGraph.replaceChildren();
         lagButton.disabled = true;
-        const a = list[Number(ai)];
-        const b = list[Number(bi)];
-        const kindA = JSON.parse(a.key)[3];
-        const kindB = JSON.parse(b.key)[3];
-        if (ai === bi || kindA !== kindB) {
-          output.textContent = '異なる系列かつ同じ保存種別を選択してください。';
+        const result = bi === '' ? null : results[Number(bi)];
+        output.classList.toggle('world500-analysis-warning', !result?.fit);
+        if (!result?.fit) {
+          const reasons = [...new Set(results.map((item) => item.reason))].filter(
+            (reason) => reason && reason !== '同一系列',
+          );
+          const reason = reasons.join('・');
+          output.textContent = `算出不可：${reason}。A系列・時間差を変更してください。`;
           return;
         }
+        const a = list[Number(ai)];
+        const b = list[Number(bi)];
+        const { fit } = result;
         const pairs = pairedDays(a.values, b.values, Number(lag));
-        const fit = pairRegression(pairs);
-        const rank = rankCorrelation(pairs);
+        const kindA = JSON.parse(a.key)[3];
+        const coefficientText = fit.r.toFixed(3);
+        const sampleText = `r = ${coefficientText} ｜ n = ${pairs.length} ｜ ${kindA}`;
+        output.textContent = sampleText + ' ｜ 相関は因果関係を示しません。';
         lagButton.disabled = false;
-        const text = fit
-          ? 'r = ' + fit.r.toFixed(3)
-          : '算出不可（定数系列・標本不足・数値の表現範囲外）';
-        output.textContent =
-          text + ' ｜ n = ' + pairs.length + ' ｜ ' + kindA + ' ｜ 相関は因果関係を示しません。';
+        const rank = rankCorrelation(pairs);
         const rho = rank ? rank.r.toFixed(3) : '算出不可';
         scatter.append(el('p', 'Spearman ρ = ' + rho + '（同順位は平均順位）'));
-        if (!fit) return;
         const sign = fit.slope < 0 ? ' − ' : ' + ';
         const coefficient = fmtNumber(Math.abs(fit.slope));
         const formula = 'B = ' + fmtNumber(fit.intercept) + sign + coefficient + ' × A';
@@ -2989,20 +3035,21 @@ function createObservationDashboard({
       }
       addSelect(area, '比較系列A', items, ai, (value) => {
         ai = value;
-        calculate();
+        updateCandidates();
       });
-      addSelect(area, '比較系列B', items, bi, (value) => {
+      const selectB = addSelect(area, '比較系列B', items, bi, (value) => {
         bi = value;
         calculate();
       });
       const offsets = Array.from({ length: 61 }, (_, i) => [String(i - 30), String(i - 30) + '日']);
       addSelect(area, '時間差（Bの日付－Aの日付）', offsets, lag, (value) => {
         lag = value;
-        calculate();
+        updateCandidates();
       });
       const note = el('small', '最大200系列。欠測補完なし・対応日3日以上。', 'muted');
       lagButton.onclick = () => {
         lagGraph.replaceChildren();
+        if (bi === '' || !results[Number(bi)]?.fit) return;
         const a = list[Number(ai)];
         const b = list[Number(bi)];
         if (ai === bi || JSON.parse(a.key)[3] !== JSON.parse(b.key)[3]) return;
@@ -3010,8 +3057,8 @@ function createObservationDashboard({
         lagGraph.append(el('p', warning, 'muted'));
         appendLagProfile(lagGraph, lagProfile(a.values, b.values));
       };
-      area.append(output, scatter, lagButton, lagGraph, note);
-      calculate();
+      area.append(availability, output, scatter, lagButton, lagGraph, note);
+      updateCandidates();
     }
     refresh.onclick = populate;
     section.addEventListener('toggle', () => {
@@ -3891,6 +3938,9 @@ function createObservationDashboard({
     #world500Chart .world500-picker-row[hidden] { display:none; }
     #world500Chart .world500-picker-row input { margin:3px 0 0; width:16px; height:16px; }
     #world500Chart .world500-picker-tools { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; }
+    #world500Chart .world500-picker-toggles { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0; }
+    #world500Chart .world500-picker-toggles button[aria-pressed='true'] { outline:2px solid currentColor; outline-offset:-3px; font-weight:700; }
+    #world500Chart .world500-analysis-warning { background:#fef3c7; color:#78350f; border:1px solid #d97706; border-radius:8px; padding:8px 10px; overflow-wrap:anywhere; }
     #world500Chart .world500-picker-search { box-sizing:border-box; width:100%; min-width:0; }
     @media (min-width:1280px) {
       #world500Chart .world500-analysis-workspace { grid-template-columns:230px minmax(0,1fr); }
@@ -6142,14 +6192,33 @@ function createObservationDashboard({
     search.setAttribute('aria-label', 'グラフ検索');
     const tools = el('div', '', 'world500-picker-tools');
     const list = el('div', '', 'world500-picker-list');
-    picker.append(el('h3', 'グラフ一覧'), selectedCount, search, tools, list);
+    const toggles = el('div', '', 'world500-picker-toggles');
+    picker.append(el('h3', 'グラフ一覧'), selectedCount, search, tools, toggles, list);
     const slots = [];
     const mountedByFamily = new Map();
     let mountedCount = 0;
     const pickerGroups = new Map();
     const categoryGroups = new Map();
     let typeFilter = 'all';
+    const toggleButtons = new Map();
+    function toggleTargets(choice) {
+      return slots.filter((slot) => {
+        const single = slot.card.metrics.length === 1;
+        return matches(slot) && (choice === 'all' || (choice === 'single' ? single : !single));
+      });
+    }
+    function syncToggleButtons() {
+      for (const [choice, button] of toggleButtons) {
+        const targets = toggleTargets(choice);
+        button.disabled = targets.length === 0;
+        button.setAttribute(
+          'aria-pressed',
+          String(targets.length > 0 && targets.every((slot) => slot.checkbox.checked)),
+        );
+      }
+    }
     function updateStatus() {
+      syncToggleButtons();
       selectedCount.textContent = '表示 ' + mountedCount + ' / ' + slots.length + ' グラフ';
       for (const group of categoryGroups.values()) {
         group.heading.hidden = group.families.every((family) => family.hidden);
@@ -6165,6 +6234,7 @@ function createObservationDashboard({
     }
     function updatePicker() {
       for (const slot of slots) slot.row.hidden = !matches(slot);
+      syncToggleButtons();
       for (const group of pickerGroups.values()) {
         group.detail.hidden = group.slots.every((slot) => slot.row.hidden);
         if (search.value.trim()) group.detail.open = !group.detail.hidden;
@@ -6225,6 +6295,25 @@ function createObservationDashboard({
         updateStatus();
       };
       tools.append(button);
+    }
+    for (const [label, choice] of [
+      ['単一グラフのみチェック', 'single'],
+      ['複合グラフのみチェック', 'multi'],
+      ['すべての項目をチェック', 'all'],
+    ]) {
+      const button = el('button', label);
+      button.type = 'button';
+      button.setAttribute('aria-pressed', 'false');
+      button.title = '現在の表示候補だけを一括選択・解除';
+      toggleButtons.set(choice, button);
+      button.onclick = () => {
+        const targets = toggleTargets(choice);
+        const show = !targets.every((slot) => slot.checkbox.checked);
+        for (const slot of targets) setSlot(slot, show);
+        saveChartSelection();
+        updateStatus();
+      };
+      toggles.append(button);
     }
     if (typeof IntersectionObserver === 'function') {
       observer = new IntersectionObserver(
