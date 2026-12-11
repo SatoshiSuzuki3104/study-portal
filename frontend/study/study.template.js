@@ -1087,6 +1087,26 @@ for (let name of flow40) {
   let r = PRACTICE_SEEDS.find((x) => x.name === name);
   if (r) flow.append(answerAction(name, () => workChoose(r.id)));
 }
+function sp40ActivitySeries(events, days, cumulative, kinds) {
+  const counts = new Map(kinds.map((kind) => [kind, { byDay: new Map(), prior: 0 }]));
+  for (const event of events) {
+    const series = counts.get(event.kind);
+    if (!series) continue;
+    const date = event.date;
+    if (cumulative && date < days[0]) series.prior++;
+    series.byDay.set(date, (series.byDay.get(date) || 0) + 1);
+  }
+  return new Map(
+    [...counts].map(([kind, { byDay, prior }]) => {
+      let total = prior;
+      const nums = days.map((day) => {
+        const count = byDay.get(day) || 0;
+        return cumulative ? (total += count) : count;
+      });
+      return [kind, nums];
+    }),
+  );
+}
 function workProgress() {
   let rows = workRows(),
     events = Object.values(workData().events),
@@ -1118,21 +1138,20 @@ function workProgress() {
       ['審査演習実施', 'reviewDone'],
     ];
   let cum = $('workCumulative').value === 'cumulative';
+  const workSeries = sp40ActivitySeries(
+    events,
+    days,
+    cum,
+    defs.map(([, kind]) => kind),
+  );
   sp40Draw(
     $('workChart'),
     days,
-    defs.map(([label, kind], i) => {
-      let es = events.filter((e) => e.kind === kind),
-        n = cum ? es.filter((e) => e.date < days[0]).length : 0;
-      return {
-        label,
-        color: sp40Colors[i],
-        nums: days.map((d) => {
-          let a = es.filter((e) => e.date === d).length;
-          return cum ? (n += a) : a;
-        }),
-      };
-    }),
+    defs.map(([label, kind], i) => ({
+      label,
+      color: sp40Colors[i],
+      nums: workSeries.get(kind),
+    })),
     (d) => {
       date.value = d;
       workProgress();
@@ -1541,6 +1560,20 @@ function sp40Draw(root, days, series, onDay) {
       'stroke-opacity': '.5',
       'stroke-dasharray': '4 4',
     });
+  const comparable =
+    root.id === 'activityChart' ||
+    root.id === 'workChart' ||
+    (root.id === 'paperActivityChart' && $('paperActivityScope')?.value !== 'combined');
+  if (comparable && active.length > 1) {
+    globalThis.nexusChartLayers?.(
+      add,
+      active.map((v) => ({
+        color: v.color,
+        points: v.nums.map((n, i) => ({ x: x(i), y: y(n), step: i })),
+      })),
+      { fill: true },
+    );
+  }
   for (let v of active) {
     let color = v.color;
     add('polyline', {
@@ -1561,8 +1594,7 @@ function sp40Draw(root, days, series, onDay) {
         cy: y(n),
         r: i === si ? 4 : 2.8,
         fill: color,
-        stroke: 'var(--field)',
-        'stroke-width': 1,
+        class: 'nexus-chart-marker',
       });
       let t = document.createElementNS(ns, 'title');
       t.textContent = days[i] + ' ' + v.label + ' ' + n;
@@ -1937,26 +1969,23 @@ function paperProgress40() {
         }),
       });
     }
+    const workEvents = Object.values(workData().events);
+    const workSeries = sp40ActivitySeries(workEvents, days, cum, ['register', 'view']);
     for (let [i, k, label] of [
       [5, 'register', '実務教材登録'],
       [6, 'view', '実務閲覧'],
     ]) {
-      let ev = Object.values(workData().events).filter((e) => e.kind === k),
-        n = cum ? ev.filter((e) => e.date < days[0]).length : 0;
       series.push({
         label,
         color: sp40Colors[i],
-        nums: days.map((d) => {
-          let a = ev.filter((e) => e.date === d).length;
-          return cum ? (n += a) : a;
-        }),
+        nums: workSeries.get(k),
       });
     }
     let q = qdays.get(date.value);
     detail.append(
       el(
         'p',
-        `同日の資格：新規 ${q?.registered.size || 0}問・閲覧 ${q?.opened.size || 0}問｜実務：${Object.values(workData().events).filter((e) => e.date === date.value).length}活動`,
+        `同日の資格：新規 ${q?.registered.size || 0}問・閲覧 ${q?.opened.size || 0}問｜実務：${workEvents.filter((e) => e.date === date.value).length}活動`,
         'muted',
       ),
     );

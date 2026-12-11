@@ -239,6 +239,21 @@ with sync_playwright() as p:
     d.get_by_text("確認終了。本文は開いた項目だけ取得します。", exact=False).wait_for(timeout=15000)
     assert "件未確認" in d.inner_text()
     assert_counts()
+    close()
+    mode["offline"] = False
+    pairs = ("WX.28", "AIR.26")
+    page.evaluate("metrics=>bridge.catalog.push(...metrics)", [mm[mid] for mid in pairs])
+    for mid in pairs:
+        openid(mid)
+        panel = d.locator('.official-hero[data-display-type="threshold_comparison"]')
+        panel.wait_for()
+        assert mm[mid]["name"] in panel.locator("h3").inner_text()
+        assert panel.locator(".official-compare-row > b").all_text_contents() == [
+            "3 UV指数",
+            "8 UV指数",
+        ]
+        assert not panel.locator(".official-pointer").count()
+        close()
     assert not errors, errors
     browser.close()
 print(
