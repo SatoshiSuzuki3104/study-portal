@@ -192,6 +192,40 @@ def noaa(now, days):
     return noaa_space_weather.noaa(sys.modules[__name__], now, days)
 
 
+PUBLIC_RUN_CODES = frozenset(
+    {"TIMEOUT", "NETWORK_ERROR", "INVALID_DATA", "COLLECTION_ERROR", "PARTIAL_COVERAGE"}
+)
+
+
+def public_error_code(error):
+    """Classify an exception without using its message, URL, or response body."""
+    if isinstance(error, urllib.error.HTTPError):
+        status = error.code
+        if type(status) is int and 100 <= status <= 599:
+            return f"HTTP_{status}"
+    if isinstance(error, urllib.error.URLError):
+        return "TIMEOUT" if isinstance(error.reason, TimeoutError) else "NETWORK_ERROR"
+    if isinstance(error, TimeoutError):
+        return "TIMEOUT"
+    if isinstance(error, OSError):
+        return "NETWORK_ERROR"
+    if isinstance(error, ValueError):
+        return "INVALID_DATA"
+    return "COLLECTION_ERROR"
+
+
+def public_run_payload(payload):
+    run = payload["p_run"]
+    error = run.get("error")
+    if error is None or (
+        isinstance(error, str)
+        and (error in PUBLIC_RUN_CODES or re.fullmatch(r"HTTP_[1-5][0-9]{2}", error))
+    ):
+        return payload
+    code = "PARTIAL_COVERAGE" if run.get("status") == "partial" else "COLLECTION_ERROR"
+    return {**payload, "p_run": {**run, "error": code}}
+
+
 def db_request(path, payload):
     root = os.environ.get("WORLD_SUPABASE_URL", "").rstrip("/")
     key = os.environ.get("WORLD_SUPABASE_SECRET", "")
@@ -200,6 +234,8 @@ def db_request(path, payload):
     headers = {"apikey": key, "Content-Type": "application/json", "Accept": "application/json"}
     if not key.startswith("sb_secret_"):
         headers["Authorization"] = "Bearer " + key
+    if path == "rpc/world500_log":
+        payload = public_run_payload(payload)
     req = urllib.request.Request(
         root + "/rest/v1/" + path,
         data=json.dumps(payload, allow_nan=False).encode(),
@@ -219,21 +255,25 @@ def ingest_batches(rows, *, count_response=False):
 
 
 def log_extension(source, now, mode, version, status, accepted, error):
-    db_request(
-        "rpc/world500_log",
-        {
-            "p_run": {
-                "run_id": sha([source, iso(now), mode]),
-                "source_id": source,
-                "start_at": iso(now),
-                "end_at": iso(dt.datetime.now(UTC)),
-                "status": status,
-                "accepted": accepted,
-                "error": error,
-                "adapter_version": version,
-            }
-        },
-    )
+    try:
+        db_request(
+            "rpc/world500_log",
+            {
+                "p_run": {
+                    "run_id": sha([source, iso(now), mode]),
+                    "source_id": source,
+                    "start_at": iso(now),
+                    "end_at": iso(dt.datetime.now(UTC)),
+                    "status": status,
+                    "accepted": accepted,
+                    "error": error,
+                    "adapter_version": version,
+                }
+            },
+        )
+    except Exception as exc:
+        print(source, "log failed", public_error_code(exc), file=sys.stderr)
+        sys.exit(1)
 
 
 def group_metric_rows(rows):
@@ -256,7 +296,7 @@ def collect_recent(
     count_response=False,
     readback=None,
 ):
-    """Run the extensions that report the latest record and fail on an empty window."""
+    """Run recent extensions. The legacy error limit is retained for callers."""
     source, mode = options.source, options.mode
     now = dt.datetime.now(UTC)
     error = None
@@ -287,7 +327,7 @@ def collect_recent(
             if readback:
                 readback(rows)
     except Exception as exc:
-        error = type(exc).__name__ + ": " + str(exc)[:error_limit]
+        error = public_error_code(exc)
         print(error, file=sys.stderr)
     if mode == "collect":
         log_extension(source, now, mode, version, "failed" if error else "success", accepted, error)
@@ -345,10 +385,11 @@ def collect_coverage(
             if readback:
                 readback(rows)
     except Exception as exc:
-        error = type(exc).__name__ + ": " + str(exc)[:500]
+        error = public_error_code(exc)
         print(error, file=sys.stderr)
-    for warning in warnings[:warn_limit]:
-        print("::warning::" + warning)
+    warning_count = len(warnings[:warn_limit])
+    if warning_count:
+        print(f"::warning::PARTIAL_COVERAGE ({warning_count} warnings)")
     if mode == "collect":
         log_extension(
             source,
@@ -357,7 +398,7 @@ def collect_coverage(
             version,
             "failed" if error else "partial" if warnings else "success",
             accepted,
-            error or ("; ".join(warnings)[:500] if warnings else None),
+            error or ("PARTIAL_COVERAGE" if warnings else None),
         )
     if error:
         sys.exit(1)
@@ -426,7 +467,7 @@ def main():
                 max(r["local_date"] for r in rows),
             )
         except Exception as e:
-            err = type(e).__name__ + ": " + str(e)[:180]
+            err = public_error_code(e)
             print(s, "FAILED", err, file=sys.stderr)
         if args.mode != "probe":
             try:
@@ -446,7 +487,7 @@ def main():
                     },
                 )
             except Exception as e:
-                print(s, "log failed", type(e).__name__, file=sys.stderr)
+                print(s, "log failed", public_error_code(e), file=sys.stderr)
         if err:
             globals()["_failed"] = True
     if globals().get("_failed"):
