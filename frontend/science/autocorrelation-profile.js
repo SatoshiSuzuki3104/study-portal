@@ -1,15 +1,7 @@
 /* Pairwise lag Pearson profile for daily scalar observations, not a classical ACF estimator. */
 function scienceAutocorrelationProfile(values, start, end, maxLag = 30, minPairs = 10) {
-  const dayMs = 86400000;
-  function day(value) {
-    if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return NaN;
-    const ms = Date.parse(value + 'T00:00:00Z');
-    return Number.isFinite(ms) && new Date(ms).toISOString().slice(0, 10) === value
-      ? ms / dayMs
-      : NaN;
-  }
-  const first = day(start);
-  const last = day(end);
+  const first = utcDayNumber(start);
+  const last = utcDayNumber(end);
   if (!Number.isFinite(first) || !Number.isFinite(last) || last < first) {
     throw new RangeError('invalid period');
   }
@@ -20,7 +12,7 @@ function scienceAutocorrelationProfile(values, start, end, maxLag = 30, minPairs
   const span = last - first + 1;
   const observed = new Map();
   for (const [date, value] of values) {
-    const t = day(date);
+    const t = utcDayNumber(date);
     if (Number.isFinite(value) && t >= first && t <= last) observed.set(t, value);
   }
   const profile = [];
@@ -36,16 +28,8 @@ function scienceAutocorrelationProfile(values, start, end, maxLag = 30, minPairs
       profile.push({ ...info, status: 'insufficient_data' });
       continue;
     }
-    const columns = [0, 1].map((i) => {
-      const scale = pairs.reduce((m, p) => Math.max(m, Math.abs(p[i])), 0) || 1;
-      const a = pairs.map((p) => p[i] / scale);
-      const mean = a.reduce((sum, v) => sum + v, 0) / n;
-      return a.map((v) => v - mean);
-    });
-    const [x, y] = columns;
-    const dot = (a, b) => a.reduce((sum, v, i) => sum + v * b[i], 0);
-    const denom = Math.sqrt(dot(x, x)) * Math.sqrt(dot(y, y));
-    const r = denom > 0 ? Math.max(-1, Math.min(1, dot(x, y) / denom)) : null;
+    const [x, y] = [0, 1].map((index) => centerScaledSamples(pairs.map((pair) => pair[index])));
+    const r = centeredPearson(x, y);
     profile.push({ ...info, r, status: r === null ? 'constant_series' : 'descriptive_only' });
   }
   return { start, end, validDays: observed.size, expectedDays: span, profile };

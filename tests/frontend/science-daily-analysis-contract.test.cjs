@@ -2,7 +2,10 @@ const test = require('node:test'),
   assert = require('node:assert/strict'),
   fs = require('node:fs'),
   vm = require('node:vm');
-const code = fs.readFileSync('frontend/science/daily-analysis-contract.js', 'utf8');
+const code =
+  fs.readFileSync('frontend/shared/utc-day.js', 'utf8') +
+  '\n' +
+  fs.readFileSync('frontend/science/daily-analysis-contract.js', 'utf8');
 const prepare = vm.runInNewContext(code + '\nprepareScienceDailyInput');
 const start = '2024-02-28';
 const end = '2024-03-02';

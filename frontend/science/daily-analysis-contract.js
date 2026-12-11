@@ -1,15 +1,9 @@
 /* Shared daily-analysis input contract. Source eligibility is verified by the caller. */
 function prepareScienceDailyInput(series, start, end) {
-  const dayMs = 86400000;
   function day(date) {
-    if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-      throw new RangeError('invalid date');
-    }
-    const ms = Date.parse(date + 'T00:00:00Z');
-    if (!Number.isFinite(ms) || new Date(ms).toISOString().slice(0, 10) !== date) {
-      throw new RangeError('invalid date');
-    }
-    return ms / dayMs;
+    const number = utcDayNumber(date);
+    if (!Number.isFinite(number)) throw new RangeError('invalid date');
+    return number;
   }
   const first = day(start);
   const last = day(end);
@@ -60,13 +54,13 @@ function prepareScienceDailyInput(series, start, end) {
   const rows = [];
   for (let t = first; t <= last; t++) {
     if (!prepared.every((s) => s.values.has(t))) continue;
-    dates.push(new Date(t * dayMs).toISOString().slice(0, 10));
+    dates.push(new Date(t * UTC_DAY_MS).toISOString().slice(0, 10));
     rows.push(prepared.map((s) => s.values.get(t)));
   }
   const metadata = prepared.map(({ values, ...info }) => info);
   const dailySeries = prepared.map((s) => {
     const entries = Array.from(s.values, ([t, value]) => {
-      return [new Date(t * dayMs).toISOString().slice(0, 10), value];
+      return [new Date(t * UTC_DAY_MS).toISOString().slice(0, 10), value];
     });
     return entries.sort((a, b) => a[0].localeCompare(b[0]));
   });

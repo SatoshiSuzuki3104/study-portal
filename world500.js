@@ -563,6 +563,15 @@
   const periodicSources = new Set(
     WORLD500_CATALOG.filter((m) => m.period_type).map((m) => m.candidate_source),
   );
+  /* A date-only key, independent of observation timezone and source timestamps. */
+const UTC_DAY_MS = 86400000;
+
+function utcDayNumber(date) {
+  if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return NaN;
+  const time = Date.parse(date + 'T00:00:00Z');
+  if (!Number.isFinite(time) || new Date(time).toISOString().slice(0, 10) !== date) return NaN;
+  return time / UTC_DAY_MS;
+}
   /* Pure observation comparison and formatting. No DOM, storage or network. */
 function createObservationStatistics(metricMap, periodicIds) {
   const today = () =>
@@ -581,10 +590,7 @@ function createObservationStatistics(metricMap, periodicIds) {
     t
       ? new Date(t).toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo', hour12: false })
       : '原典未提供';
-  const validDate = (s) =>
-    /^\d{4}-\d{2}-\d{2}$/.test(s) &&
-    !isNaN(Date.parse(s)) &&
-    new Date(s + 'T00:00:00Z').toISOString().slice(0, 10) === s;
+  const validDate = (date) => Number.isFinite(utcDayNumber(date));
   function referenceDateLabel(date, selectedDate, periodLabel = '') {
     if (!periodLabel && selectedDate === today() && date === shift(selectedDate, -1))
       return date + '（昨日のデータ）';
@@ -2345,16 +2351,9 @@ function createObservationDashboard({
         (pairs.length * sx.sd * sy.sd),
     };
   }
-  const DAY_MS = 86400000;
-  function dayNumber(date) {
-    if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return NaN;
-    const time = Date.parse(date + 'T00:00:00Z');
-    if (!Number.isFinite(time) || new Date(time).toISOString().slice(0, 10) !== date) return NaN;
-    return time / DAY_MS;
-  }
   function dailyPoints(values) {
     return [...values]
-      .map(([date, value]) => ({ date, day: dayNumber(date), value }))
+      .map(([date, value]) => ({ date, day: utcDayNumber(date), value }))
       .filter((p) => Number.isFinite(p.day) && Number.isFinite(p.value))
       .sort((a, b) => a.day - b.day);
   }
@@ -4577,7 +4576,7 @@ function createObservationDashboard({
   async function fetchInsightRelated(primary, loaded, card, start, end, token) {
     if (!primary.length || card.period !== 'day') return [];
     if (['index', 'convert', 'clock', 'event'].includes(card.style)) return [];
-    if (Date.parse(end) - Date.parse(start) > 30 * DAY_MS) return [];
+    if (Date.parse(end) - Date.parse(start) > 30 * UTC_DAY_MS) return [];
     const location = primary[0].location;
     const kind = JSON.parse(primary[0].key)[3];
     if (!location || !['OBS', 'ANALYSIS', 'DERIVED', 'CALC', 'FCST'].includes(kind)) return [];
@@ -5128,7 +5127,8 @@ function createObservationDashboard({
       x1 = 715,
       y0 = 54, // Reserve room for taller fallback-font glyphs in narrow SVGs.
       y1 = 250,
-      days = Math.max(1, Math.round((Date.parse(end) - Date.parse(start)) / 86400000));
+      startTime = Date.parse(start),
+      days = Math.max(1, Math.round((Date.parse(end) - startTime) / UTC_DAY_MS));
     const barW = chartBarWidth(x1 - x0, days, series.length);
     // Keep complete grouped bars inside the plot, including the first and last dates.
     const barInset = style === 'bar' ? (barW * series.length) / 2 : 0;
@@ -5137,7 +5137,7 @@ function createObservationDashboard({
       x = (d) =>
         dateLeft +
         (dateRight - dateLeft) *
-          Math.max(0, Math.min(1, (Date.parse(d) - Date.parse(start)) / 86400000 / days)),
+          Math.max(0, Math.min(1, (Date.parse(d) - startTime) / UTC_DAY_MS / days)),
       y = (v) => y1 - (y1 - y0) * ((Math.max(b.lo, Math.min(b.hi, v)) - b.lo) / (b.hi - b.lo));
     const drawGridLine = (value, zero) =>
       put('line', {
@@ -5312,7 +5312,7 @@ function createObservationDashboard({
         let path = '';
         let previous = null;
         for (const [date, value] of averaged) {
-          const consecutive = previous && dayNumber(date) - dayNumber(previous) === 1;
+          const consecutive = previous && utcDayNumber(date) - utcDayNumber(previous) === 1;
           path += (consecutive ? 'L' : 'M') + x(date) + ' ' + y(value) + ' ';
           previous = date;
           count++;
@@ -5328,9 +5328,9 @@ function createObservationDashboard({
             'data-moving-average': averageWindow,
           });
           for (const [date, value] of averaged) {
-            const day = dayNumber(date);
-            const before = new Date((day - 1) * DAY_MS).toISOString().slice(0, 10);
-            const after = new Date((day + 1) * DAY_MS).toISOString().slice(0, 10);
+            const day = utcDayNumber(date);
+            const before = new Date((day - 1) * UTC_DAY_MS).toISOString().slice(0, 10);
+            const after = new Date((day + 1) * UTC_DAY_MS).toISOString().slice(0, 10);
             if (!averaged.has(before) && !averaged.has(after)) {
               put('circle', { cx: x(date), cy: y(value), r: 4, fill: color });
             }

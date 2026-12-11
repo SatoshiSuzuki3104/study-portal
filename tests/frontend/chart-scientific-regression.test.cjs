@@ -9,7 +9,9 @@ const source = fs.readFileSync(
   'utf8',
 );
 const dashboard = vm.runInNewContext(
-  source +
+  fs.readFileSync(path.join(__dirname, '../../frontend/shared/utc-day.js'), 'utf8') +
+    '\n' +
+    source +
     '\ncreateObservationDashboard({catalog: [], groups: {}, validate: rows => rows, ' +
     'numeric: row => Number.isFinite(row.payload.value_numeric), partialRecord: () => false})',
 );
