@@ -2,7 +2,12 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const code = fs.readFileSync('frontend/science/autocorrelation-profile.js', 'utf8');
+const code =
+  fs.readFileSync('frontend/shared/utc-day.js', 'utf8') +
+  '\n' +
+  fs.readFileSync('frontend/science/pearson-samples.js', 'utf8') +
+  '\n' +
+  fs.readFileSync('frontend/science/autocorrelation-profile.js', 'utf8');
 const profile = vm.runInNewContext(code + '\nscienceAutocorrelationProfile');
 function date(i) {
   const time = Date.UTC(2024, 1, 20 + i);

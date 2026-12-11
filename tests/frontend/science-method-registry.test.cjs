@@ -151,6 +151,7 @@ test('valid parameter boundaries and documented defaults are forwarded', () => {
 
 function realPeriodicFixture() {
   const source = [
+    'frontend/shared/utc-day.js',
     'frontend/science/daily-analysis-contract.js',
     'frontend/science/analysis-engine.js',
     'frontend/science/periodic-analysis.js',

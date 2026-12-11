@@ -562,6 +562,7 @@
   const periodicSources = new Set(
     WORLD500_CATALOG.filter((m) => m.period_type).map((m) => m.candidate_source),
   );
+  /* @NEXUS_UTC_DAY@ */
   /* @NEXUS_STATISTICS@ */
   const {
     savedCoverage,

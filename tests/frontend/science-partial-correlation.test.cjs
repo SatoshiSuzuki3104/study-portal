@@ -2,7 +2,10 @@ const test = require('node:test'),
   assert = require('node:assert/strict'),
   fs = require('node:fs'),
   vm = require('node:vm');
-const code = fs.readFileSync('frontend/science/partial-correlation.js', 'utf8');
+const code =
+  fs.readFileSync('frontend/science/pearson-samples.js', 'utf8') +
+  '\n' +
+  fs.readFileSync('frontend/science/partial-correlation.js', 'utf8');
 const partial = vm.runInNewContext(code + '\nsciencePartialCorrelation');
 
 test('common control can produce high marginal correlation but zero partial correlation', () => {

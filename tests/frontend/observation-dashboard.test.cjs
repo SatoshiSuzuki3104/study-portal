@@ -2,7 +2,10 @@ const test = require('node:test'),
   assert = require('node:assert/strict'),
   fs = require('node:fs'),
   vm = require('node:vm');
-const code = fs.readFileSync('frontend/world/observation-dashboard.js', 'utf8');
+const code =
+  fs.readFileSync('frontend/shared/utc-day.js', 'utf8') +
+  '\n' +
+  fs.readFileSync('frontend/world/observation-dashboard.js', 'utf8');
 const factory = vm.runInNewContext(code + '\ncreateObservationDashboard');
 const catalog = [
   { id: 'WX.01', name: '最高気温', category: 'WX', unit: '℃', supported: true },
