@@ -18,6 +18,9 @@ CLOUD = (ROOT / "cloud.js").read_text(encoding="utf-8")
 START = CLOUD.index("  window.portalDiscoveryContext = () => {")
 END = CLOUD.index("\n  };", START) + len("\n  };")
 BRIDGE = CLOUD[START:END]
+RESTORE_GUARD_START = CLOUD.index("  function restorePending()")
+RESTORE_GUARD_END = CLOUD.index("  function restoreBlocked(", RESTORE_GUARD_START)
+RESTORE_GUARD = CLOUD[RESTORE_GUARD_START:RESTORE_GUARD_END]
 
 
 def setup_page(browser, width, successful_photo_urls, automatic=True):
@@ -85,7 +88,9 @@ def setup_page(browser, width, successful_photo_urls, automatic=True):
             const session = fixture.account ? {} : null;
             const accountKey = fixture.account;
             const transition = fixture.transition;
+            const meta = {revision: accountKey ? 1 : null};
             """
+        + RESTORE_GUARD
         + BRIDGE
         + """
         };
