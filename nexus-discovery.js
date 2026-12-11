@@ -1,9 +1,10 @@
-/* NEXUS Discovery: optional daily science reading, no tracking or external fetch. */
+/* NEXUS Discovery: optional daily science reading, lazy attributed external images. */
 (function (doc) {
   'use strict';
   const button = doc.getElementById('nx-discovery-open');
   if (!button) return;
   const key = 'nexus.discovery.v1';
+  const recordKey = 'nexus.discovery.records.v1';
   const types = ['V', 'T', 'P'];
   const labels = {
     V: '今日の科学の絶景',
@@ -28,161 +29,191 @@
     const index = (((day + offset) % list.length) + list.length) % list.length;
     return list[index];
   }
-  function validCatalog(value) {
-    if (!Array.isArray(value) || value.length < 3 || value.length > 930) return false;
+  function indexCatalog(value) {
+    if (!Array.isArray(value) || value.length < 3 || value.length > 930) return null;
     const ids = new Set();
+    const byType = Object.fromEntries(types.map((type) => [type, []]));
     for (const item of value) {
-      if (!item || typeof item.id !== 'string' || !/^[VTP][0-9]{2,3}$/.test(item.id)) return false;
-      if (ids.has(item.id)) return false;
+      if (!item || typeof item.id !== 'string' || !/^[VTP][0-9]{2,3}$/.test(item.id)) return null;
+      if (ids.has(item.id)) return null;
       if (
         item.summary !== undefined &&
         (typeof item.summary !== 'string' || !item.summary.trim() || item.summary.length > 500)
       )
-        return false;
+        return null;
       ids.add(item.id);
       if (
         !['title', 'category', 'body', 'credit', 'url'].every(
           (k) => typeof item[k] === 'string' && item[k].length > 0 && item[k].length < 2000,
         )
       )
-        return false;
+        return null;
       try {
         const url = new URL(item.url);
-        if (url.protocol !== 'https:' || url.username || url.password) return false;
+        if (url.protocol !== 'https:' || url.username || url.password) return null;
       } catch (_) {
-        return false;
+        return null;
       }
+      byType[item.id[0]].push(item);
     }
-    return types.every((type) => value.some((item) => item.id.startsWith(type)));
+    return types.every((type) => byType[type].length) ? { ids, byType } : null;
   }
+  // ID, title, threshold metric, minimum, optional icon and condition wording.
   const equipment = [
-    ['desk', '研究机', '▤', 'いつでも使える場所', () => true],
-    ['globe', '地球儀', '◎', '自然現象を1件発見', (x) => x.seen >= 1],
-    ['telescope', '望遠鏡', '◉', '自然現象を5件発見', (x) => x.seen >= 5],
-    ['library', '専門書棚', '▥', '学習完了を1問記録', (x) => x.completed >= 1],
-    ['meter', '計測器', '▧', '学習完了を10問記録', (x) => x.completed >= 10],
-    ['microscope', '顕微鏡', '✧', '学習完了を30問記録', (x) => x.completed >= 30],
-    ['map', '技術探訪地図', '◇', '訪ねたい施設を1件保存', (x) => x.saved >= 1],
-    ['monitor', '観測モニター', '▣', '観測CSVから比較可能な変動を確認', (x) => x.compared],
-    ['oscilloscope', 'オシロスコープ', '∿', '学習完了50問', (x) => x.completed >= 50],
-    ['transformer', '変圧器模型', '▧', '学習完了75問', (x) => x.completed >= 75],
-    ['circuit', '回路実験ボード', '▥', '学習完了100問', (x) => x.completed >= 100],
-    ['rainGauge', '雨量計模型', '☂', '現象を7件発見', (x) => x.seen >= 7],
-    ['weatherShelter', '百葉箱模型', '▤', '現象を10件発見', (x) => x.seen >= 10],
-    ['spectroscope', '分光器模型', '✧', '現象を15件発見', (x) => x.seen >= 15],
-    ['radioDish', '電波望遠鏡模型', '◉', '現象を20件発見', (x) => x.seen >= 20],
-    ['bridgeModel', '橋梁模型', '⌒', '施設を3件保存', (x) => x.saved >= 3],
-    ['waterTank', '水理実験水槽', '≈', '施設を5件保存', (x) => x.saved >= 5],
-    ['seismograph', '地震計模型', '∿', '学習完了150問', (x) => x.completed >= 150],
-    ['rockCase', '岩石標本棚', '◇', '施設を8件保存', (x) => x.saved >= 8],
-    ['serverRack', '計算機ラック', '▣', '学習完了200問', (x) => x.completed >= 200],
-    ['motor', '電動機模型', '◇', '学習完了250問', (x) => x.completed >= 250],
-    ['generator', '発電機模型', '◇', '学習完了300問', (x) => x.completed >= 300],
-    ['solarPanel', '太陽電池パネル', '◇', '学習完了350問', (x) => x.completed >= 350],
-    ['windTurbine', '風力発電機模型', '◇', '学習完了400問', (x) => x.completed >= 400],
-    ['batteryCell', '蓄電池模型', '◇', '学習完了450問', (x) => x.completed >= 450],
-    ['switchgear', '受配電盤模型', '◇', '学習完了500問', (x) => x.completed >= 500],
-    ['relay', '保護継電器模型', '◇', '学習完了550問', (x) => x.completed >= 550],
-    ['inverter', 'インバータ模型', '◇', '学習完了600問', (x) => x.completed >= 600],
-    ['powerMeter', '電力量計模型', '◇', '学習完了650問', (x) => x.completed >= 650],
-    ['fuelCell', '燃料電池模型', '◇', '学習完了700問', (x) => x.completed >= 700],
-    ['barometer', '気圧計模型', '◇', '学習完了750問', (x) => x.completed >= 750],
-    ['anemometer', '風速計模型', '◇', '学習完了800問', (x) => x.completed >= 800],
-    ['radiosonde', 'ラジオゾンデ模型', '◇', '学習完了850問', (x) => x.completed >= 850],
-    ['weatherRadar', '気象レーダー模型', '◇', '学習完了900問', (x) => x.completed >= 900],
-    ['satelliteModel', '人工衛星模型', '◇', '学習完了950問', (x) => x.completed >= 950],
-    ['magnetometer', '磁力計模型', '◇', '学習完了1000問', (x) => x.completed >= 1000],
-    ['lunarGlobe', '月球儀', '◇', '学習完了1050問', (x) => x.completed >= 1050],
-    ['oceanBuoy', '海洋観測ブイ模型', '◇', '学習完了1100問', (x) => x.completed >= 1100],
-    ['tideGauge', '潮位計模型', '◇', '学習完了1150問', (x) => x.completed >= 1150],
-    ['solarSystem', '太陽系模型', '◇', '学習完了1200問', (x) => x.completed >= 1200],
-    ['damModel', 'ダム模型', '◇', '施設を9件保存', (x) => x.saved >= 9],
-    ['pumpModel', '遠心ポンプ模型', '◇', '施設を10件保存', (x) => x.saved >= 10],
-    ['filterModel', 'ろ過装置模型', '◇', '施設を11件保存', (x) => x.saved >= 11],
-    ['treatmentTank', '沈殿池模型', '◇', '施設を12件保存', (x) => x.saved >= 12],
-    ['tunnelModel', 'トンネル断面模型', '◇', '施設を13件保存', (x) => x.saved >= 13],
-    ['buildingFrame', '建築構造模型', '◇', '施設を14件保存', (x) => x.saved >= 14],
-    ['craneModel', 'クレーン模型', '◇', '施設を15件保存', (x) => x.saved >= 15],
-    ['centrifuge', '遠心分離機模型', '◇', '学習完了1250問', (x) => x.completed >= 1250],
-    ['tensileTester', '材料引張試験機模型', '◇', '学習完了1300問', (x) => x.completed >= 1300],
-    ['robotArm', '産業用ロボット模型', '◇', '学習完了1350問', (x) => x.completed >= 1350],
-    ['prism', '光学プリズム', '◇', '学習完了35問', (x) => x.completed >= 35],
-    ['laserBench', '光学実験台', '◇', '学習完了45問', (x) => x.completed >= 45],
-    ['interferometer', '干渉計模型', '◇', '学習完了55問', (x) => x.completed >= 55],
-    ['polarizer', '偏光観察器', '◇', '学習完了65問', (x) => x.completed >= 65],
-    ['diffraction', '回折格子模型', '◇', '学習完了85問', (x) => x.completed >= 85],
-    ['crystalModel', '結晶格子模型', '◇', '学習完了95問', (x) => x.completed >= 95],
-    ['hardnessTester', '硬さ試験機模型', '◇', '学習完了115問', (x) => x.completed >= 115],
-    ['thermalCamera', '熱画像カメラ模型', '◇', '学習完了125問', (x) => x.completed >= 125],
-    ['metallograph', '金属組織標本', '◇', '学習完了140問', (x) => x.completed >= 140],
-    ['vacuumChamber', '真空チャンバー模型', '◇', '学習完了160問', (x) => x.completed >= 160],
-    ['gearTrain', '歯車機構模型', '◇', '学習完了175問', (x) => x.completed >= 175],
-    ['bearing', '軸受模型', '◇', '学習完了190問', (x) => x.completed >= 190],
-    ['hydraulicJack', '油圧シリンダ模型', '◇', '学習完了210問', (x) => x.completed >= 210],
-    ['venturi', 'ベンチュリ管模型', '◇', '学習完了225問', (x) => x.completed >= 225],
-    ['flowMeter', '流量計模型', '◇', '学習完了240問', (x) => x.completed >= 240],
-    ['windTunnel', '風洞模型', '◇', '学習完了260問', (x) => x.completed >= 260],
-    ['turbineRunner', '水車ランナ模型', '◇', '学習完了280問', (x) => x.completed >= 280],
-    ['heatExchanger', '熱交換器模型', '◇', '学習完了320問', (x) => x.completed >= 320],
-    ['refrigeration', '冷凍サイクル模型', '◇', '学習完了340問', (x) => x.completed >= 340],
-    ['vibrationRig', '振動実験装置模型', '◇', '学習完了360問', (x) => x.completed >= 360],
-    ['testTubes', '試験管ラック', '◇', '学習完了12問', (x) => x.completed >= 12],
-    ['phMeter', 'pH計模型', '◇', '学習完了22問', (x) => x.completed >= 22],
-    ['pipette', 'マイクロピペット模型', '◇', '学習完了32問', (x) => x.completed >= 32],
-    ['petriDish', '培養皿標本', '◇', '学習完了42問', (x) => x.completed >= 42],
-    ['dnaModel', 'DNA模型', '◇', '学習完了52問', (x) => x.completed >= 52],
-    ['cellModel', '細胞模型', '◇', '学習完了62問', (x) => x.completed >= 62],
-    ['chromatograph', 'クロマトグラフ模型', '◇', '学習完了72問', (x) => x.completed >= 72],
-    ['spectrometer', '吸光光度計模型', '◇', '学習完了82問', (x) => x.completed >= 82],
-    ['bioreactor', 'バイオリアクター模型', '◇', '学習完了92問', (x) => x.completed >= 92],
-    ['moleculeModel', '分子構造模型', '◇', '学習完了102問', (x) => x.completed >= 102],
-    ['logicGate', '論理回路模型', '◇', '学習完了380問', (x) => x.completed >= 380],
-    ['microcontroller', 'マイコンボード', '◇', '学習完了420問', (x) => x.completed >= 420],
-    ['networkSwitch', 'ネットワークスイッチ模型', '◇', '学習完了460問', (x) => x.completed >= 460],
-    ['fiberLink', '光ファイバー模型', '◇', '学習完了480問', (x) => x.completed >= 480],
-    ['antennaArray', 'アンテナアレイ模型', '◇', '学習完了520問', (x) => x.completed >= 520],
-    [
-      'spectrumAnalyzer',
-      'スペクトラムアナライザ模型',
-      '◇',
-      '学習完了560問',
-      (x) => x.completed >= 560,
-    ],
-    ['gpuBoard', 'GPU基板模型', '◇', '学習完了580問', (x) => x.completed >= 580],
-    ['storageArray', 'ストレージ装置模型', '◇', '学習完了620問', (x) => x.completed >= 620],
-    ['sensorNode', 'IoTセンサーノード模型', '◇', '学習完了640問', (x) => x.completed >= 640],
-    ['dataTerminal', 'データ解析端末模型', '◇', '学習完了680問', (x) => x.completed >= 680],
-    ['digitalCaliper', 'ノギス模型', '◇', '学習完了710問', (x) => x.completed >= 710],
-    ['micrometer', 'マイクロメータ模型', '◇', '学習完了730問', (x) => x.completed >= 730],
-    ['precisionBalance', '精密天びん模型', '◇', '学習完了770問', (x) => x.completed >= 770],
-    ['thermalProbe', '熱電対模型', '◇', '学習完了810問', (x) => x.completed >= 810],
-    ['soundMeter', '騒音計模型', '◇', '学習完了830問', (x) => x.completed >= 830],
-    ['lightMeter', '照度計模型', '◇', '学習完了870問', (x) => x.completed >= 870],
-    ['particleCounter', '粒子計数器模型', '◇', '学習完了910問', (x) => x.completed >= 910],
-    ['waterProbe', '水質計測プローブ模型', '◇', '学習完了930問', (x) => x.completed >= 930],
-    ['radiationMeter', '放射線測定器模型', '◇', '学習完了970問', (x) => x.completed >= 970],
-    ['calibrationBench', '校正実験台模型', '◇', '学習完了990問', (x) => x.completed >= 990],
+    ['desk', '研究机', 'always', 1, '▤', 'いつでも使える場所'],
+    ['globe', '地球儀', 'seen', 1, '◎', '自然現象を1件発見'],
+    ['telescope', '望遠鏡', 'seen', 5, '◉', '自然現象を5件発見'],
+    ['library', '専門書棚', 'completed', 1, '▥', '学習完了を1問記録'],
+    ['meter', '計測器', 'completed', 10, '▧', '学習完了を10問記録'],
+    ['microscope', '顕微鏡', 'completed', 30, '✧', '学習完了を30問記録'],
+    ['map', '技術探訪地図', 'saved', 1, '◇', '訪ねたい施設を1件保存'],
+    ['monitor', '観測モニター', 'compared', 1, '▣', '観測CSVから比較可能な変動を確認'],
+    ['oscilloscope', 'オシロスコープ', 'completed', 50, '∿'],
+    ['transformer', '変圧器模型', 'completed', 75, '▧'],
+    ['circuit', '回路実験ボード', 'completed', 100, '▥'],
+    ['rainGauge', '雨量計模型', 'seen', 7, '☂'],
+    ['weatherShelter', '百葉箱模型', 'seen', 10, '▤'],
+    ['spectroscope', '分光器模型', 'seen', 15, '✧'],
+    ['radioDish', '電波望遠鏡模型', 'seen', 20, '◉'],
+    ['bridgeModel', '橋梁模型', 'saved', 3, '⌒'],
+    ['waterTank', '水理実験水槽', 'saved', 5, '≈'],
+    ['seismograph', '地震計模型', 'completed', 150, '∿'],
+    ['rockCase', '岩石標本棚', 'saved', 8],
+    ['serverRack', '計算機ラック', 'completed', 200, '▣'],
+    ['motor', '電動機模型', 'completed', 250],
+    ['generator', '発電機模型', 'completed', 300],
+    ['solarPanel', '太陽電池パネル', 'completed', 350],
+    ['windTurbine', '風力発電機模型', 'completed', 400],
+    ['batteryCell', '蓄電池模型', 'completed', 450],
+    ['switchgear', '受配電盤模型', 'completed', 500],
+    ['relay', '保護継電器模型', 'completed', 550],
+    ['inverter', 'インバータ模型', 'completed', 600],
+    ['powerMeter', '電力量計模型', 'completed', 650],
+    ['fuelCell', '燃料電池模型', 'completed', 700],
+    ['barometer', '気圧計模型', 'completed', 750],
+    ['anemometer', '風速計模型', 'completed', 800],
+    ['radiosonde', 'ラジオゾンデ模型', 'completed', 850],
+    ['weatherRadar', '気象レーダー模型', 'completed', 900],
+    ['satelliteModel', '人工衛星模型', 'completed', 950],
+    ['magnetometer', '磁力計模型', 'completed', 1000],
+    ['lunarGlobe', '月球儀', 'completed', 1050],
+    ['oceanBuoy', '海洋観測ブイ模型', 'completed', 1100],
+    ['tideGauge', '潮位計模型', 'completed', 1150],
+    ['solarSystem', '太陽系模型', 'completed', 1200],
+    ['damModel', 'ダム模型', 'saved', 9],
+    ['pumpModel', '遠心ポンプ模型', 'saved', 10],
+    ['filterModel', 'ろ過装置模型', 'saved', 11],
+    ['treatmentTank', '沈殿池模型', 'saved', 12],
+    ['tunnelModel', 'トンネル断面模型', 'saved', 13],
+    ['buildingFrame', '建築構造模型', 'saved', 14],
+    ['craneModel', 'クレーン模型', 'saved', 15],
+    ['centrifuge', '遠心分離機模型', 'completed', 1250],
+    ['tensileTester', '材料引張試験機模型', 'completed', 1300],
+    ['robotArm', '産業用ロボット模型', 'completed', 1350],
+    ['prism', '光学プリズム', 'completed', 35],
+    ['laserBench', '光学実験台', 'completed', 45],
+    ['interferometer', '干渉計模型', 'completed', 55],
+    ['polarizer', '偏光観察器', 'completed', 65],
+    ['diffraction', '回折格子模型', 'completed', 85],
+    ['crystalModel', '結晶格子模型', 'completed', 95],
+    ['hardnessTester', '硬さ試験機模型', 'completed', 115],
+    ['thermalCamera', '熱画像カメラ模型', 'completed', 125],
+    ['metallograph', '金属組織標本', 'completed', 140],
+    ['vacuumChamber', '真空チャンバー模型', 'completed', 160],
+    ['gearTrain', '歯車機構模型', 'completed', 175],
+    ['bearing', '軸受模型', 'completed', 190],
+    ['hydraulicJack', '油圧シリンダ模型', 'completed', 210],
+    ['venturi', 'ベンチュリ管模型', 'completed', 225],
+    ['flowMeter', '流量計模型', 'completed', 240],
+    ['windTunnel', '風洞模型', 'completed', 260],
+    ['turbineRunner', '水車ランナ模型', 'completed', 280],
+    ['heatExchanger', '熱交換器模型', 'completed', 320],
+    ['refrigeration', '冷凍サイクル模型', 'completed', 340],
+    ['vibrationRig', '振動実験装置模型', 'completed', 360],
+    ['testTubes', '試験管ラック', 'completed', 12],
+    ['phMeter', 'pH計模型', 'completed', 22],
+    ['pipette', 'マイクロピペット模型', 'completed', 32],
+    ['petriDish', '培養皿標本', 'completed', 42],
+    ['dnaModel', 'DNA模型', 'completed', 52],
+    ['cellModel', '細胞模型', 'completed', 62],
+    ['chromatograph', 'クロマトグラフ模型', 'completed', 72],
+    ['spectrometer', '吸光光度計模型', 'completed', 82],
+    ['bioreactor', 'バイオリアクター模型', 'completed', 92],
+    ['moleculeModel', '分子構造模型', 'completed', 102],
+    ['logicGate', '論理回路模型', 'completed', 380],
+    ['microcontroller', 'マイコンボード', 'completed', 420],
+    ['networkSwitch', 'ネットワークスイッチ模型', 'completed', 460],
+    ['fiberLink', '光ファイバー模型', 'completed', 480],
+    ['antennaArray', 'アンテナアレイ模型', 'completed', 520],
+    ['spectrumAnalyzer', 'スペクトラムアナライザ模型', 'completed', 560],
+    ['gpuBoard', 'GPU基板模型', 'completed', 580],
+    ['storageArray', 'ストレージ装置模型', 'completed', 620],
+    ['sensorNode', 'IoTセンサーノード模型', 'completed', 640],
+    ['dataTerminal', 'データ解析端末模型', 'completed', 680],
+    ['digitalCaliper', 'ノギス模型', 'completed', 710],
+    ['micrometer', 'マイクロメータ模型', 'completed', 730],
+    ['precisionBalance', '精密天びん模型', 'completed', 770],
+    ['thermalProbe', '熱電対模型', 'completed', 810],
+    ['soundMeter', '騒音計模型', 'completed', 830],
+    ['lightMeter', '照度計模型', 'completed', 870],
+    ['particleCounter', '粒子計数器模型', 'completed', 910],
+    ['waterProbe', '水質計測プローブ模型', 'completed', 930],
+    ['radiationMeter', '放射線測定器模型', 'completed', 970],
+    ['calibrationBench', '校正実験台模型', 'completed', 990],
   ];
-  function cleanState(value, ids) {
+  const equipmentIds = new Set(equipment.map(([id]) => id));
+  const thresholdLabels = {
+    completed: (minimum) => `学習完了${minimum}問`,
+    saved: (minimum) => `施設を${minimum}件保存`,
+    seen: (minimum) => `現象を${minimum}件発見`,
+  };
+  function cleanState(value) {
     const clean = (list, type) =>
       Array.isArray(list)
         ? [
             ...new Set(
-              list.filter((id) => typeof id === 'string' && id.startsWith(type) && ids.has(id)),
+              list.filter(
+                (id) => typeof id === 'string' && id.startsWith(type) && catalog.ids.has(id),
+              ),
             ),
           ]
         : [];
-    const allowed = new Set(equipment.map((item) => item[0]));
     const unlocked = Array.isArray(value?.unlocked)
-      ? [...new Set(value.unlocked.filter((id) => allowed.has(id)))]
+      ? [...new Set(value.unlocked.filter((id) => equipmentIds.has(id)))]
       : [];
     return { saved: clean(value?.saved, 'T'), seen: clean(value?.seen, 'P'), unlocked };
+  }
+  function cleanRecords(value, seen) {
+    const records = Object.create(null);
+    if (value && typeof value === 'object') {
+      for (const [id, entry] of Object.entries(value)) {
+        const planetId = /^planet:[^\x00-\x1f]{1,1000}$/.test(id);
+        const earthId = /^earth:[a-f0-9]{64}$/.test(id);
+        const laboratoryId = id.startsWith('lab:') && equipmentIds.has(id.slice(4));
+        if (!catalog.ids.has(id) && !planetId && !earthId && !laboratoryId) continue;
+        if (!entry || typeof entry !== 'object') continue;
+        const count = Number.isSafeInteger(entry.count) && entry.count >= 0 ? entry.count : 0;
+        const last = validDay(entry.last) ? entry.last : '';
+        const today =
+          last && Number.isSafeInteger(entry.today) && entry.today >= 0 && entry.today <= count
+            ? entry.today
+            : 0;
+        if (count || entry.found === true)
+          records[id] = { count, last, today, found: entry.found === true };
+      }
+    }
+    // Old discoveries remain discoveries; unknown historical views are never invented.
+    for (const id of seen) {
+      if (!records[id]) records[id] = { count: 0, last: '', today: 0, found: true };
+      else records[id].found = true;
+    }
+    return records;
   }
   let catalog;
   let pending;
   let dialog;
   let style;
-  let state = { saved: [], seen: [], unlocked: [] };
+  let state = { saved: [], seen: [], unlocked: [], records: Object.create(null) };
   let comparison = null;
   let comparisonStatus = '';
   let comparisonDay = '';
@@ -204,22 +235,38 @@
       ? context.completed
       : null;
   }
-  function storageKey(scope) {
-    return scope === 'guest' ? key : key + '.account.' + encodeURIComponent(scope);
+  function storageKey(scope, namespace = key) {
+    return scope === 'guest' ? namespace : namespace + '.account.' + encodeURIComponent(scope);
   }
   function scopeMatches() {
     return activeScope !== null && currentContext()?.scope === activeScope;
   }
   function loadState(scope) {
-    const ids = new Set(catalog.map((item) => item.id));
     activeScope = scope;
     persistent = true;
+    const memory = memoryStates.get(scope);
+    const progress = cleanState(readStored(storageKey(scope), memory));
+    const records = cleanRecords(
+      readStored(storageKey(scope, recordKey), memory?.records),
+      progress.seen,
+    );
+    progress.seen = [
+      ...new Set([
+        ...progress.seen,
+        ...Object.keys(records).filter(
+          (id) => id.startsWith('P') && catalog.ids.has(id) && records[id].found,
+        ),
+      ]),
+    ];
+    state = { ...progress, records };
+  }
+  function readStored(storageId, fallback) {
     try {
-      const raw = doc.defaultView.localStorage.getItem(storageKey(scope));
-      state = cleanState(raw === null ? memoryStates.get(scope) : JSON.parse(raw), ids);
+      const raw = doc.defaultView.localStorage.getItem(storageId);
+      return raw === null ? fallback : JSON.parse(raw);
     } catch (_) {
       persistent = false;
-      state = cleanState(memoryStates.get(scope), ids);
+      return fallback;
     }
   }
   function unlockEquipment() {
@@ -228,9 +275,12 @@
       saved: state.saved.length,
       seen: state.seen.length,
       completed: completedStudyCount() ?? 0,
-      compared: Boolean(comparison?.changes.length),
+      always: 1,
+      compared: Number(Boolean(comparison?.changes.length)),
     };
-    const next = equipment.filter((e) => e[4](stats)).map((e) => e[0]);
+    const next = equipment
+      .filter(([, , metric, minimum]) => stats[metric] >= minimum)
+      .map(([id]) => id);
     const unlocked = [...new Set([...state.unlocked, ...next])];
     if (unlocked.length !== state.unlocked.length) {
       state.unlocked = unlocked;
@@ -374,7 +424,7 @@
       }
     }
     const changes = [];
-    for (const days of groups.values()) {
+    for (const [series, days] of groups) {
       const latest = days.get(today);
       if (!latest) continue;
       const before = [...days.values()].filter(
@@ -389,6 +439,7 @@
       const max = values[values.length - 1];
       if (latest.value <= max && latest.value >= min) continue;
       changes.push({
+        series,
         metric: latest.metric_id,
         location: latest.location_id,
         source: latest.source_id,
@@ -408,31 +459,45 @@
     }
     return { today, changes: changes.slice(0, 30), total: changes.length, accepted, excluded };
   }
+  async function sha256Hex(text) {
+    const bytes = new TextEncoder().encode(text);
+    const digest = await doc.defaultView.crypto.subtle.digest('SHA-256', bytes);
+    return Array.from(new Uint8Array(digest), (n) => n.toString(16).padStart(2, '0')).join('');
+  }
+  let importRevision = 0;
   async function importObservations(files) {
     const activeDialog = dialog;
-    const scope = activeScope;
+    const selectedDay = comparisonDay;
+    const revision = ++importRevision;
+    const isCurrent = () =>
+      dialog === activeDialog &&
+      selectedDay === comparisonDay &&
+      revision === importRevision &&
+      scopeMatches();
     try {
       if (!files.length || files.length > 31 || files.reduce((n, f) => n + f.size, 0) > 8000000)
         throw Error('CSVを1〜31件、合計8MB以内で選択してください');
-      const selectedDay = comparisonDay;
       const texts = await Promise.all(files.map((f) => f.text()));
-      if (
-        dialog !== activeDialog ||
-        !dialog ||
-        selectedDay !== comparisonDay ||
-        scope !== activeScope ||
-        !scopeMatches()
-      )
-        return;
-      comparison = analyzeExports(texts, selectedDay);
+      if (!isCurrent()) return;
+      const result = analyzeExports(texts, selectedDay);
+      if (doc.defaultView.crypto?.subtle) {
+        await Promise.allSettled(
+          result.changes.map(async (change) => {
+            const identity = JSON.stringify([selectedDay, change.series]);
+            change.recordId = 'earth:' + (await sha256Hex(identity));
+          }),
+        );
+      }
+      if (!isCurrent()) return;
+      comparison = result;
       comparisonStatus = 'CSVを読み取りました。観測の真正性は出力元に依存します。';
       unlockEquipment();
     } catch (e) {
-      if (dialog !== activeDialog || !dialog || scope !== activeScope || !scopeMatches()) return;
+      if (!isCurrent()) return;
       comparison = null;
       comparisonStatus = e.message || 'CSV読取失敗';
     }
-    if (dialog && tab === 'earth') render();
+    if (tab === 'earth') render();
   }
   // Static, dependency-free vector room. All markup is authored locally; only known equipment IDs select layers.
   let labView = 'room';
@@ -510,13 +575,14 @@
           : '保存済み資格学習完了：' + count + '問。',
       ),
     );
+    showRecordSummary(equipment.map(([id]) => 'lab:' + id));
     const visibleEquipment =
       labView === 'room'
         ? equipment.slice(0, 8)
         : labView === 'shelf'
           ? equipment.slice(8, 20)
           : equipment.filter(([id]) => Object.hasOwn(specialistRooms[labView].layers, id));
-    for (const [id, title, icon, condition] of visibleEquipment) {
+    for (const [id, title, metric, minimum, icon = '◇', condition] of visibleEquipment) {
       const owned = state.unlocked.includes(id);
       const item = node('article', 'nx-discovery-card');
       const art = node('div', 'nx-discovery-art', owned ? icon : '·');
@@ -524,8 +590,15 @@
       item.append(
         art,
         node('h3', '', title),
-        node('p', '', owned ? '研究室に設置済み' : '解放条件：' + condition),
+        node(
+          'p',
+          '',
+          owned
+            ? '研究室に設置済み'
+            : '解放条件：' + (condition ?? thresholdLabels[metric](minimum)),
+        ),
       );
+      addRecordControls(item, 'lab:' + id);
       list.append(item);
     }
   }
@@ -561,6 +634,7 @@
       node('p', 'nx-discovery-sub', comparisonStatus || '未読込：発見を作りません。追加通信なし。'),
     );
     if (!comparison) return;
+    showRecordSummary(comparison.changes.map((change) => change.recordId).filter(Boolean));
     content.append(
       node(
         'p',
@@ -617,6 +691,7 @@
             change.fetched,
         ),
       );
+      if (change.recordId) addRecordControls(item, change.recordId);
       list.append(item);
     }
   }
@@ -631,6 +706,18 @@
     if (message !== undefined) el.textContent = message;
     return el;
   }
+  function disclosure(label, ...children) {
+    const details = node('details');
+    details.append(node('summary', '', label), ...children);
+    return details;
+  }
+  function externalLink(label, href) {
+    const link = node('a', '', label);
+    link.href = href;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    return link;
+  }
   function action(label, fn) {
     const el = node('button', '', label);
     el.type = 'button';
@@ -643,37 +730,178 @@
     });
     return el;
   }
-  function persist() {
+  function persist({ progress = true, records = false } = {}) {
     if (!scopeMatches()) return;
+    const { saved, seen, unlocked, records: history } = state;
     memoryStates.clear();
-    memoryStates.set(activeScope, cleanState(state, new Set(catalog.map((item) => item.id))));
-    try {
-      doc.defaultView.localStorage.setItem(storageKey(activeScope), JSON.stringify(state));
-    } catch (_) {
-      persistent = false;
-    }
+    memoryStates.set(activeScope, state);
+    const storage = doc.defaultView;
+    // Keep history outside the legacy key, which older versions replace on every save.
+    if (records) writeStored(storageKey(activeScope, recordKey), history);
+    if (progress) writeStored(storageKey(activeScope), { saved, seen, unlocked });
     updateNotice();
+    function writeStored(storageId, value) {
+      try {
+        storage.localStorage.setItem(storageId, JSON.stringify(value));
+      } catch (_) {
+        persistent = false;
+      }
+    }
   }
   function updateNotice() {
     if (!notice) return;
     notice.textContent = persistent
-      ? '保存・発見履歴はこの端末内のみ。発見は図鑑を閲覧した記録で、実際の観測ではありません。'
+      ? '発見・閲覧履歴はこの端末内のみ。閲覧は各項目につき画面を開くたびに1回まで。発見は実際の観測ではありません。'
       : '端末保存が利用できません。この画面では引き続き閲覧できますが、保存内容は再起動時に失われることがあります。';
+  }
+  // One account-scoped record per stable item ID, regardless of the originating tab.
+  // A title entering the dialog viewport counts once per dialog opening.
+  const viewedThisOpening = new Set();
+  let viewObserver;
+  let recordSummary;
+  let totalSummary;
+  let summaryIds = [];
+  function todayKey() {
+    return new Date(dayNumber(new Date()) * 86400000).toISOString().slice(0, 10);
+  }
+  function itemRecord(id) {
+    return (state.records[id] ||= { count: 0, last: '', today: 0, found: false });
+  }
+  function summarizeRecords(ids, today) {
+    let found = 0;
+    let viewed = 0;
+    let count = 0;
+    let dailyCount = 0;
+    for (const id of ids) {
+      const entry = state.records[id];
+      if (!entry) continue;
+      found += Number(entry.found);
+      viewed += Number(entry.count > 0);
+      count += entry.count;
+      if (entry.last === today) dailyCount += entry.today;
+    }
+    return { found, viewed, count, dailyCount };
+  }
+  function updateRecordSummary() {
+    if (!totalSummary) return;
+    const today = todayKey();
+    const current = summarizeRecords(summaryIds, today);
+    const overall = summarizeRecords(Object.keys(state.records), today);
+    if (recordSummary) {
+      recordSummary.textContent = [
+        `発見済み ${current.found} / ${summaryIds.length}`,
+        `閲覧済み ${current.viewed} / ${summaryIds.length}`,
+        `累積閲覧 ${current.count}回`,
+        `本日 ${current.dailyCount}回`,
+        'いつでも自由に閲覧できます',
+      ].join('｜');
+    }
+    totalSummary.textContent = [
+      `全体：発見 ${overall.found}件`,
+      `閲覧済み ${overall.viewed}件`,
+      `累積閲覧 ${overall.count}回`,
+      `本日 ${overall.dailyCount}回`,
+    ].join('｜');
+  }
+  function showRecordSummary(ids) {
+    summaryIds = [...new Set(ids)];
+    if (!recordSummary) {
+      recordSummary = node('p', 'nx-discovery-sub nx-discovery-record-summary');
+      content.append(recordSummary);
+    }
+    updateRecordSummary();
+  }
+  function recordView(id) {
+    if (!scopeMatches() || viewedThisOpening.has(id)) return false;
+    viewedThisOpening.add(id);
+    const entry = itemRecord(id);
+    const today = todayKey();
+    if (entry.last !== today) entry.today = 0;
+    entry.last = today;
+    if (entry.count < Number.MAX_SAFE_INTEGER) {
+      entry.count += 1;
+      entry.today += 1;
+    }
+    return true;
+  }
+  function updateCardRecord(label, id) {
+    const entry = state.records[id];
+    const last = entry?.last ? '｜最終閲覧 ' + entry.last : '';
+    label.textContent = '累積閲覧 ' + (entry?.count || 0) + '回' + last;
+  }
+  function clearViewObserver() {
+    viewObserver?.disconnect();
+    viewObserver = null;
+  }
+  function addRecordControls(article, id) {
+    const label = node('small', 'nx-discovery-view-count');
+    const discover = action(state.records[id]?.found ? '発見済み' : '発見として記録', () => {
+      const viewed = recordView(id);
+      if (state.records[id]?.found && !viewed) return;
+      itemRecord(id).found = true;
+      // Research-room rewards continue to depend only on natural-phenomenon discoveries.
+      const natural = id.startsWith('P');
+      if (natural && !state.seen.includes(id)) state.seen.push(id);
+      persist({ progress: natural, records: true });
+      updateCardRecord(label, id);
+      updateRecordSummary();
+      discover.textContent = '発見済み';
+      discover.setAttribute('aria-pressed', 'true');
+    });
+    discover.setAttribute('aria-pressed', String(Boolean(state.records[id]?.found)));
+    article.append(label, discover);
+    updateCardRecord(label, id);
+    const title = article.querySelector('h3');
+    if (!title || !doc.defaultView.IntersectionObserver) return;
+    if (!viewObserver) {
+      viewObserver = new doc.defaultView.IntersectionObserver(
+        (entries, observer) => {
+          if (observer !== viewObserver || !dialog?.open || !scopeMatches() || doc.hidden) return;
+          let changed = false;
+          for (const entry of entries) {
+            if (!entry.isIntersecting || entry.intersectionRatio < 0.5) continue;
+            if (!entry.target.isConnected) continue;
+            const card = entry.target.closest('article');
+            const itemId = card?.dataset.recordId;
+            const countLabel = card?.querySelector('.nx-discovery-view-count');
+            if (!itemId || !countLabel) continue;
+            changed = recordView(itemId) || changed;
+            updateCardRecord(countLabel, itemId);
+            observer.unobserve(entry.target);
+          }
+          if (changed) {
+            persist({ progress: false, records: true });
+            updateRecordSummary();
+          }
+        },
+        { root: dialog, threshold: 0.5 },
+      );
+    }
+    article.dataset.recordId = id;
+    viewObserver.observe(title);
+  }
+  function schematic(viewBox, label) {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = doc.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', viewBox);
+    if (label) {
+      svg.setAttribute('role', 'img');
+      svg.setAttribute('aria-label', label);
+    } else svg.setAttribute('aria-hidden', 'true');
+    function shape(tag, attrs, text) {
+      const element = doc.createElementNS(ns, tag);
+      for (const [key, value] of Object.entries(attrs)) element.setAttribute(key, value);
+      if (text) element.textContent = text;
+      svg.append(element);
+    }
+    return { svg, shape };
   }
   // Original schematic thumbnails, not photographs or measured data.
   function thumbnail(item) {
     const subject = item.title + ' ' + item.category;
     const type = item.id[0];
     const art = node('div', 'nx-discovery-art');
-    const ns = 'http://www.w3.org/2000/svg';
-    const svg = doc.createElementNS(ns, 'svg');
-    svg.setAttribute('viewBox', '0 0 320 160');
-    svg.setAttribute('aria-hidden', 'true');
-    function shape(tag, attrs) {
-      const element = doc.createElementNS(ns, tag);
-      for (const [key, value] of Object.entries(attrs)) element.setAttribute(key, value);
-      svg.append(element);
-    }
+    const { svg, shape } = schematic('0 0 320 160');
     const path = (d, fill, stroke = 'none') =>
       shape('path', { d, fill, stroke, 'stroke-width': 3, 'stroke-linecap': 'round' });
     const circle = (cx, cy, r, fill) => shape('circle', { cx, cy, r, fill });
@@ -761,17 +989,637 @@
     art.append(svg, node('span', 'nx-discovery-art-label', '模式図・イメージ'));
     return art;
   }
+  const pendingPhotos = new Map();
+  let photoObserver;
+  let reviewedPhotos, reviewedNasaSources, hubbleImages;
+  function clearPhotoObserver() {
+    photoObserver?.disconnect();
+    photoObserver = null;
+    pendingPhotos.clear();
+  }
   function addPhoto(article, art, item) {
     const photo = item.photo;
-    // Allow only official image providers, with separate reuse terms.
+    // Allow only verified image providers and individually reviewed supplementary photos.
     if (!photo || typeof photo.credit !== 'string' || !photo.credit) return;
+    reviewedPhotos ??= {
+      P09: [
+        'https://commons.wikimedia.org/wiki/File:Perseid_Meteor_Shower_(201508130003HQ).jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Perseid_Meteor_Shower_%28201508130003HQ%29.jpg/960px-Perseid_Meteor_Shower_%28201508130003HQ%29.jpg',
+        'Public Domain',
+      ],
+      P100: [
+        'https://commons.wikimedia.org/wiki/File:Ice_on_a_branch_in_Bois-de-Coulonge.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Ice_on_a_branch_in_Bois-de-Coulonge.jpg/330px-Ice_on_a_branch_in_Bois-de-Coulonge.jpg',
+        'CC0 1.0',
+      ],
+      P19: [
+        'https://commons.wikimedia.org/wiki/File:Great_red_spot_juno_20170712.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Great_red_spot_juno_20170712.jpg/330px-Great_red_spot_juno_20170712.jpg',
+        'Public Domain',
+      ],
+      P29: [
+        'https://commons.wikimedia.org/wiki/File:Severn_Bore_looking_W_from_Garden_Cliff.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Severn_Bore_looking_W_from_Garden_Cliff.jpg/330px-Severn_Bore_looking_W_from_Garden_Cliff.jpg',
+        'CC BY-SA 4.0',
+      ],
+      P32: [
+        'https://commons.wikimedia.org/wiki/File:Sea_foam_at_beach.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Sea_foam_at_beach.jpg/330px-Sea_foam_at_beach.jpg',
+        'CC BY 4.0',
+      ],
+      P38: [
+        'https://commons.wikimedia.org/wiki/File:CoralBleaching.jpg',
+        'https://upload.wikimedia.org/wikipedia/commons/6/6a/CoralBleaching.jpg',
+        'Public Domain',
+      ],
+      P42: [
+        'https://commons.wikimedia.org/wiki/File:YellowstoneMudpit.jpg',
+        'https://upload.wikimedia.org/wikipedia/commons/0/09/YellowstoneMudpit.jpg',
+        'CC BY-SA 3.0',
+      ],
+      P43: [
+        'https://commons.wikimedia.org/wiki/File:Yellowstone_Fumarole.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Yellowstone_Fumarole.jpg/330px-Yellowstone_Fumarole.jpg',
+        'Public Domain',
+      ],
+      P44: [
+        'https://commons.wikimedia.org/wiki/File:Mammoth_Terraces.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Mammoth_Terraces.jpg/330px-Mammoth_Terraces.jpg',
+        'CC BY-SA 4.0',
+      ],
+      P46: [
+        'https://commons.wikimedia.org/wiki/File:Thurston_Lava_Tube.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Thurston_Lava_Tube.jpg/330px-Thurston_Lava_Tube.jpg',
+        'Public Domain',
+      ],
+      P49: [
+        'https://commons.wikimedia.org/wiki/File:%E2%80%98A%E2%80%98a_Lava.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/%E2%80%98A%E2%80%98a_Lava.jpg/330px-%E2%80%98A%E2%80%98a_Lava.jpg',
+        'Public Domain',
+      ],
+      P50: [
+        'https://commons.wikimedia.org/wiki/File:Tarumae_Lava_Dome_and_Fumaroles.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Tarumae_Lava_Dome_and_Fumaroles.jpg/330px-Tarumae_Lava_Dome_and_Fumaroles.jpg',
+        'CC BY-SA 4.0',
+      ],
+      P51: [
+        'https://commons.wikimedia.org/wiki/File:A_lahar_on_the_east_side_of_Pinatubo_volcano.jpg',
+        'https://upload.wikimedia.org/wikipedia/commons/6/6a/A_lahar_on_the_east_side_of_Pinatubo_volcano.jpg',
+        'Public Domain',
+      ],
+      P52: [
+        'https://commons.wikimedia.org/wiki/File:Mayon_pyroclastic_flow.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Mayon_pyroclastic_flow.jpg/330px-Mayon_pyroclastic_flow.jpg',
+        'Public Domain',
+      ],
+      P54: [
+        'https://commons.wikimedia.org/wiki/File:Pinatubo92pinatubo_caldera_crater_lake.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Pinatubo92pinatubo_caldera_crater_lake.jpg/330px-Pinatubo92pinatubo_caldera_crater_lake.jpg',
+        'Public Domain',
+      ],
+      P58: [
+        'https://commons.wikimedia.org/wiki/File:Haboob_(dust_storm)_in_suburbs_of_Phoenix_Arizona.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Haboob_%28dust_storm%29_in_suburbs_of_Phoenix_Arizona.jpg/330px-Haboob_%28dust_storm%29_in_suburbs_of_Phoenix_Arizona.jpg',
+        'CC BY-SA 4.0',
+      ],
+      P61: [
+        'https://commons.wikimedia.org/wiki/File:Snow_Roller.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/Snow_Roller.jpg/330px-Snow_Roller.jpg',
+        'CC BY-SA 4.0',
+      ],
+      P63: [
+        'https://commons.wikimedia.org/wiki/File:Penitentes_Agua_Negra.JPG',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Penitentes_Agua_Negra.JPG/330px-Penitentes_Agua_Negra.JPG',
+        'CC BY-SA 4.0',
+      ],
+      P64: [
+        'https://commons.wikimedia.org/wiki/File:Gloria_around_plane_shadow.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Gloria_around_plane_shadow.jpg/330px-Gloria_around_plane_shadow.jpg',
+        'CC BY-SA 3.0',
+      ],
+      P65: [
+        'https://commons.wikimedia.org/wiki/File:Cloud_and_crepuscular_rays.jpg',
+        'https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/Cloud_and_crepuscular_rays.jpg/250px-Cloud_and_crepuscular_rays.jpg',
+        'CC BY-SA 4.0',
+      ],
+      P66: [
+        'https://commons.wikimedia.org/wiki/File:Glacier_Landforms_Lateral_Moraine,_Root_Glacier_(32239101190).jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/Glacier_Landforms_Lateral_Moraine%2C_Root_Glacier_%2832239101190%29.jpg/330px-Glacier_Landforms_Lateral_Moraine%2C_Root_Glacier_%2832239101190%29.jpg',
+        'Public Domain',
+      ],
+      P67: [
+        'https://commons.wikimedia.org/wiki/File:Kettle_Lake_GLSP.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Kettle_Lake_GLSP.jpg/330px-Kettle_Lake_GLSP.jpg',
+        'CC BY-SA 4.0',
+      ],
+      P68: [
+        'https://commons.wikimedia.org/wiki/File:Drumlin_landscape_-_geograph.org.uk_-_1327989.jpg',
+        'https://upload.wikimedia.org/wikipedia/commons/3/37/Drumlin_landscape_-_geograph.org.uk_-_1327989.jpg',
+        'CC BY-SA 2.0',
+      ],
+      P69: [
+        'https://commons.wikimedia.org/wiki/File:HarjuOsEsker.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/HarjuOsEsker.jpg/330px-HarjuOsEsker.jpg',
+        'CC BY-SA 4.0',
+      ],
+      P70: [
+        'https://commons.wikimedia.org/wiki/File:Barrier_Lake.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Barrier_Lake.jpg/330px-Barrier_Lake.jpg',
+        'CC BY-SA 2.0',
+      ],
+      P71: [
+        'https://commons.wikimedia.org/wiki/File:U-Shaped_valley,_Glen_Clova_-_geograph.org.uk_-_477230.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/U-Shaped_valley%2C_Glen_Clova_-_geograph.org.uk_-_477230.jpg/330px-U-Shaped_valley%2C_Glen_Clova_-_geograph.org.uk_-_477230.jpg',
+        'CC BY-SA 2.0',
+      ],
+      P72: [
+        'https://commons.wikimedia.org/wiki/File:Norwegian_Fjord.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Norwegian_Fjord.jpg/330px-Norwegian_Fjord.jpg',
+        'CC BY-SA 2.5',
+      ],
+      P73: [
+        'https://commons.wikimedia.org/wiki/File:Hanging_valley_-_geograph.org.uk_-_2701802.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Hanging_valley_-_geograph.org.uk_-_2701802.jpg/330px-Hanging_valley_-_geograph.org.uk_-_2701802.jpg',
+        'CC BY-SA 2.0',
+      ],
+      P74: [
+        'https://commons.wikimedia.org/wiki/File:Glacial_Cirque_Rocky_Mountain_National_Park_2024.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Glacial_Cirque_Rocky_Mountain_National_Park_2024.jpg/330px-Glacial_Cirque_Rocky_Mountain_National_Park_2024.jpg',
+        'CC BY 4.0',
+      ],
+      P75: [
+        'https://commons.wikimedia.org/wiki/File:Auriga_Nunataks_from_TO.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Auriga_Nunataks_from_TO.jpg/330px-Auriga_Nunataks_from_TO.jpg',
+        'CC BY-SA 2.0',
+      ],
+      P76: [
+        'https://commons.wikimedia.org/wiki/File:Glacier_Landforms_Ar%C3%AAte,_Garden_Wall_(32238845140).jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Glacier_Landforms_Ar%C3%AAte%2C_Garden_Wall_%2832238845140%29.jpg/330px-Glacier_Landforms_Ar%C3%AAte%2C_Garden_Wall_%2832238845140%29.jpg',
+        'Public Domain',
+      ],
+      P77: [
+        'https://commons.wikimedia.org/wiki/File:Matterhorn,_Zermatt.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/Matterhorn%2C_Zermatt.jpg/330px-Matterhorn%2C_Zermatt.jpg',
+        'CC BY-SA 4.0',
+      ],
+      P78: [
+        'https://commons.wikimedia.org/wiki/File:Erratic.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/Erratic.jpg/330px-Erratic.jpg',
+        'CC BY-SA 4.0',
+      ],
+      P79: [
+        'https://commons.wikimedia.org/wiki/File:Glacial_striations.JPG',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Glacial_striations.JPG/330px-Glacial_striations.JPG',
+        'Public Domain',
+      ],
+      P81: [
+        'https://commons.wikimedia.org/wiki/File:Seacaving.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Seacaving.jpg/330px-Seacaving.jpg',
+        'CC BY-SA 2.5',
+      ],
+      P82: [
+        'https://commons.wikimedia.org/wiki/File:High_Stacks_Flamborough_Head.jpg',
+        'https://upload.wikimedia.org/wikipedia/commons/3/38/High_Stacks_Flamborough_Head.jpg',
+        'CC BY-SA 2.0',
+      ],
+      P83: [
+        'https://commons.wikimedia.org/wiki/File:Bako_Sea_stack.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Bako_Sea_stack.jpg/250px-Bako_Sea_stack.jpg',
+        'CC BY-SA 4.0',
+      ],
+      P84: [
+        'https://commons.wikimedia.org/wiki/File:Chalk_sea_cliff,_west_of_Handfast_Point_-_geograph.org.uk_-_767179.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Chalk_sea_cliff%2C_west_of_Handfast_Point_-_geograph.org.uk_-_767179.jpg/250px-Chalk_sea_cliff%2C_west_of_Handfast_Point_-_geograph.org.uk_-_767179.jpg',
+        'CC BY-SA 2.0',
+      ],
+      P85: [
+        'https://commons.wikimedia.org/wiki/File:The_sand_spit,_Ringabella,_at_high_tide_-_geograph.org.uk_-_6301131.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/The_sand_spit%2C_Ringabella%2C_at_high_tide_-_geograph.org.uk_-_6301131.jpg/330px-The_sand_spit%2C_Ringabella%2C_at_high_tide_-_geograph.org.uk_-_6301131.jpg',
+        'CC BY-SA 2.0',
+      ],
+      P86: [
+        'https://commons.wikimedia.org/wiki/File:St_Ninian%27s_Isle_Tombolo_(2).jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/St_Ninian%27s_Isle_Tombolo_%282%29.jpg/330px-St_Ninian%27s_Isle_Tombolo_%282%29.jpg',
+        'CC BY-SA 2.0',
+      ],
+      P87: [
+        'https://commons.wikimedia.org/wiki/File:Assateague_Island_aerial_view.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Assateague_Island_aerial_view.jpg/330px-Assateague_Island_aerial_view.jpg',
+        'Public Domain',
+      ],
+      P88: [
+        'https://commons.wikimedia.org/wiki/File:Coastal_Dunes_(26763585902).jpg',
+        'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Coastal_Dunes_%2826763585902%29.jpg/330px-Coastal_Dunes_%2826763585902%29.jpg',
+        'Public Domain',
+      ],
+      P92: [
+        'https://commons.wikimedia.org/wiki/File:Seenebel_auf_Spiekeroog.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Seenebel_auf_Spiekeroog.jpg/960px-Seenebel_auf_Spiekeroog.jpg',
+        'CC BY 4.0',
+      ],
+      P93: [
+        'https://commons.wikimedia.org/wiki/File:Steamfog.JPG',
+        'https://upload.wikimedia.org/wikipedia/commons/0/08/Steamfog.JPG',
+        'CC BY-SA 3.0',
+      ],
+      P97: [
+        'https://commons.wikimedia.org/wiki/File:Wall_cloud12_-_NOAA.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Wall_cloud12_-_NOAA.jpg/330px-Wall_cloud12_-_NOAA.jpg',
+        'Public Domain',
+      ],
+      P99: [
+        'https://commons.wikimedia.org/wiki/File:Graupel.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Graupel.jpg/330px-Graupel.jpg',
+        'CC BY-SA 4.0',
+      ],
+      P34: [
+        'https://commons.wikimedia.org/wiki/File:Main_Endeavour_black_smoker.jpg',
+        'https://upload.wikimedia.org/wikipedia/commons/6/63/Main_Endeavour_black_smoker.jpg',
+        'Public Domain',
+      ],
+      P35: [
+        'https://commons.wikimedia.org/wiki/File:Anta0071_-_Flickr_-_NOAA_Photo_Library.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Anta0071_-_Flickr_-_NOAA_Photo_Library.jpg/330px-Anta0071_-_Flickr_-_NOAA_Photo_Library.jpg',
+        'CC BY 2.0',
+      ],
+      P04: [
+        'https://commons.wikimedia.org/wiki/File:050207diamond_dust1_Tsukuba_Japan.png',
+        'https://upload.wikimedia.org/wikipedia/commons/8/8c/050207diamond_dust1_Tsukuba_Japan.png',
+        'CC BY-SA 3.0',
+      ],
+      P22: [
+        'https://commons.wikimedia.org/wiki/File:Red_sprite_lightning_seen_from_ISS_(ISS031-E-010712).jpg',
+        'https://upload.wikimedia.org/wikipedia/commons/f/f7/Red_sprite_lightning_seen_from_ISS_(ISS031-E-010712).jpg',
+        'Public Domain',
+      ],
+      P41: [
+        'https://commons.wikimedia.org/wiki/File:OldFaithfulPhilKonstantin.jpg',
+        'https://upload.wikimedia.org/wikipedia/commons/9/91/OldFaithfulPhilKonstantin.jpg',
+        'Public Domain',
+      ],
+      P45: [
+        'https://commons.wikimedia.org/wiki/File:Columnar_basalt_King_George_Island.JPG',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Columnar_basalt_King_George_Island.JPG/330px-Columnar_basalt_King_George_Island.JPG',
+        'CC BY-SA 3.0',
+      ],
+      P47: [
+        'https://commons.wikimedia.org/wiki/File:Pillow_lava.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Pillow_lava.jpg/330px-Pillow_lava.jpg',
+        'CC BY 4.0',
+      ],
+      P48: [
+        'https://commons.wikimedia.org/wiki/File:PahoehoeLava.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/PahoehoeLava.jpg/250px-PahoehoeLava.jpg',
+        'Public Domain',
+      ],
+      P39: [
+        'https://commons.wikimedia.org/wiki/File:Pancake_ice.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Pancake_ice.jpg/330px-Pancake_ice.jpg',
+        'CC BY-SA 4.0',
+      ],
+      P25: [
+        'https://commons.wikimedia.org/wiki/File:Roll-cloud.JPG',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Roll-cloud.JPG/330px-Roll-cloud.JPG',
+        'CC BY-SA 3.0',
+      ],
+      P08: [
+        'https://commons.wikimedia.org/wiki/File:Copy_of_zodiacal_light.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Copy_of_zodiacal_light.jpg/330px-Copy_of_zodiacal_light.jpg',
+        'CC BY 3.0',
+      ],
+      P62: [
+        'https://commons.wikimedia.org/wiki/File:Cheveux_de_glace,_Hair_ice.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Cheveux_de_glace%2C_Hair_ice.jpg/330px-Cheveux_de_glace%2C_Hair_ice.jpg',
+        'CC BY-SA 4.0',
+      ],
+      P31: [
+        'https://commons.wikimedia.org/wiki/File:Waterspout_S_Florida.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Waterspout_S_Florida.jpg/250px-Waterspout_S_Florida.jpg',
+        'CC BY 4.0',
+      ],
+      P26: [
+        'https://commons.wikimedia.org/wiki/File:Shelf_cloud_1.jpg',
+        'https://upload.wikimedia.org/wikipedia/commons/b/bf/Shelf_cloud_1.jpg',
+        'CC BY 2.5',
+      ],
+      P12: [
+        'https://commons.wikimedia.org/wiki/File:Lenticular.cloud.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Lenticular.cloud.jpg/250px-Lenticular.cloud.jpg',
+        'CC BY-SA 4.0',
+      ],
+      P23: [
+        'https://commons.wikimedia.org/wiki/File:Mammatus_clouds.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Mammatus_clouds.jpg/330px-Mammatus_clouds.jpg',
+        'CC BY-SA 3.0',
+      ],
+      P21: [
+        'https://commons.wikimedia.org/wiki/File:SunPillar-Osaka-20080706.jpg',
+        'https://upload.wikimedia.org/wikipedia/commons/0/01/SunPillar-Osaka-20080706.jpg',
+        'CC BY-SA 3.0',
+      ],
+      P24: [
+        'https://commons.wikimedia.org/wiki/File:Cb_virga_1.JPG',
+        'https://upload.wikimedia.org/wikipedia/commons/c/c6/Cb_virga_1.JPG',
+        'CC BY-SA 3.0',
+      ],
+      T42: [
+        'https://commons.wikimedia.org/wiki/File:Yomikaki_power_station.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Yomikaki_power_station.jpg/330px-Yomikaki_power_station.jpg',
+        'CC BY-SA 3.0',
+      ],
+      T36: [
+        'https://commons.wikimedia.org/wiki/File:Building_of_the_headquarters_of_Japan_Agency_for_Marine-Earth_Science_and_Technology(JAMSTEC)_(Yokosuka,_Japan).JPG',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Building_of_the_headquarters_of_Japan_Agency_for_Marine-Earth_Science_and_Technology%28JAMSTEC%29_%28Yokosuka%2C_Japan%29.JPG/330px-Building_of_the_headquarters_of_Japan_Agency_for_Marine-Earth_Science_and_Technology%28JAMSTEC%29_%28Yokosuka%2C_Japan%29.JPG',
+        'CC0 1.0',
+      ],
+      T37: [
+        'https://commons.wikimedia.org/wiki/File:Earth_Simulator_3_PB111946.jpg',
+        'https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Earth_Simulator_3_PB111946.jpg/330px-Earth_Simulator_3_PB111946.jpg',
+        'CC BY-SA 4.0',
+      ],
+      T94: [
+        'https://commons.wikimedia.org/wiki/File:Shingu-2267-r1.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Shingu-2267-r1.jpg/330px-Shingu-2267-r1.jpg',
+        'Public Domain',
+      ],
+      T41: [
+        'https://commons.wikimedia.org/wiki/File:Okutataragi_power_station_substation.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Okutataragi_power_station_substation.jpg/330px-Okutataragi_power_station_substation.jpg',
+        'CC BY-SA 3.0',
+      ],
+      T67: [
+        'https://commons.wikimedia.org/wiki/File:Water_diversion_facility_of_Tone_weir.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Water_diversion_facility_of_Tone_weir.jpg/330px-Water_diversion_facility_of_Tone_weir.jpg',
+        'CC BY-SA 4.0',
+      ],
+      T70: [
+        'https://commons.wikimedia.org/wiki/File:Tone_River_Estuary_Weir_05.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Tone_River_Estuary_Weir_05.jpg/330px-Tone_River_Estuary_Weir_05.jpg',
+        'CC BY 3.0',
+      ],
+      T85: [
+        'https://commons.wikimedia.org/wiki/File:Nagaragawa_Mouth_of_River_Floodgate-1.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Nagaragawa_Mouth_of_River_Floodgate-1.jpg/330px-Nagaragawa_Mouth_of_River_Floodgate-1.jpg',
+        'CC BY 3.0',
+      ],
+      T09: [
+        'https://commons.wikimedia.org/wiki/File:Kurobe_Dam_intake.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Kurobe_Dam_intake.jpg/330px-Kurobe_Dam_intake.jpg',
+        'CC BY-SA 3.0',
+      ],
+      T22: [
+        'https://commons.wikimedia.org/wiki/File:NAOJ_Mizusawa_Campus_3.3m_Parabolic_Antenna.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/NAOJ_Mizusawa_Campus_3.3m_Parabolic_Antenna.jpg/330px-NAOJ_Mizusawa_Campus_3.3m_Parabolic_Antenna.jpg',
+        'CC BY 4.0',
+      ],
+      T32: [
+        'https://commons.wikimedia.org/wiki/File:Kawakami_dam_in_Iga_city.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Kawakami_dam_in_Iga_city.jpg/330px-Kawakami_dam_in_Iga_city.jpg',
+        'CC BY 4.0',
+      ],
+      T35: [
+        'https://commons.wikimedia.org/wiki/File:Sarutani_Dam_left_view.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Sarutani_Dam_left_view.jpg/250px-Sarutani_Dam_left_view.jpg',
+        'CC BY-SA 3.0',
+      ],
+      T25: [
+        'https://commons.wikimedia.org/wiki/File:14_antennas_at_the_ALMA_AOS_(alma-14-ants-aos-3).jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/14_antennas_at_the_ALMA_AOS_%28alma-14-ants-aos-3%29.jpg/330px-14_antennas_at_the_ALMA_AOS_%28alma-14-ants-aos-3%29.jpg',
+        'CC BY 4.0',
+      ],
+      T98: [
+        'https://commons.wikimedia.org/wiki/File:Egawa-2424-r1.JPG',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Egawa-2424-r1.JPG/330px-Egawa-2424-r1.JPG',
+        'Public Domain',
+      ],
+      T48: [
+        'https://commons.wikimedia.org/wiki/File:The_Lake_Biwa_Canal_Ebisugawa_Lock_Gate.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/The_Lake_Biwa_Canal_Ebisugawa_Lock_Gate.jpg/330px-The_Lake_Biwa_Canal_Ebisugawa_Lock_Gate.jpg',
+        'CC0 1.0',
+      ],
+      T86: [
+        'https://commons.wikimedia.org/wiki/File:%E5%91%B3%E5%99%8C%E5%B7%9D%E3%83%80%E3%83%A0IMG_20220918_154857_HDR_01.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/%E5%91%B3%E5%99%8C%E5%B7%9D%E3%83%80%E3%83%A0IMG_20220918_154857_HDR_01.jpg/250px-%E5%91%B3%E5%99%8C%E5%B7%9D%E3%83%80%E3%83%A0IMG_20220918_154857_HDR_01.jpg',
+        'CC BY-SA 4.0',
+      ],
+      T24: [
+        'https://commons.wikimedia.org/wiki/File:Subaru_mk_summit_light.jpg',
+        'https://upload.wikimedia.org/wikipedia/commons/7/74/Subaru_mk_summit_light.jpg',
+        'CC BY-SA 3.0',
+      ],
+      T17: [
+        'https://commons.wikimedia.org/wiki/File:UchinouraSpaceCenterFromHoshigaoka.JPG',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/UchinouraSpaceCenterFromHoshigaoka.JPG/330px-UchinouraSpaceCenterFromHoshigaoka.JPG',
+        'CC BY 3.0',
+      ],
+      T69: [
+        'https://commons.wikimedia.org/wiki/File:Shimokubo_Dam.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Shimokubo_Dam.jpg/250px-Shimokubo_Dam.jpg',
+        'CC BY-SA 3.0',
+      ],
+      T72: [
+        'https://commons.wikimedia.org/wiki/File:Naramata-623-r1-2.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Naramata-623-r1-2.jpg/330px-Naramata-623-r1-2.jpg',
+        'Public Domain',
+      ],
+      T88: [
+        'https://commons.wikimedia.org/wiki/File:Ure_Dam.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Ure_Dam.jpg/330px-Ure_Dam.jpg',
+        'CC BY-SA 4.0',
+      ],
+      T92: [
+        'https://commons.wikimedia.org/wiki/File:Ikeda_Dam.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Ikeda_Dam.jpg/330px-Ikeda_Dam.jpg',
+        'CC BY-SA 4.0',
+      ],
+      T99: [
+        'https://commons.wikimedia.org/wiki/File:Terauchi-2430-r1.JPG',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Terauchi-2430-r1.JPG/330px-Terauchi-2430-r1.JPG',
+        'Public Domain',
+      ],
+      T50: [
+        'https://commons.wikimedia.org/wiki/File:Lake_biwa_Canal_Museum.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Lake_biwa_Canal_Museum.jpg/330px-Lake_biwa_Canal_Museum.jpg',
+        'CC BY-SA 4.0',
+      ],
+      T49: [
+        'https://commons.wikimedia.org/wiki/File:Keage_Incline_20161116.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Keage_Incline_20161116.jpg/330px-Keage_Incline_20161116.jpg',
+        'CC BY-SA 4.0',
+      ],
+      T66: [
+        'https://commons.wikimedia.org/wiki/File:Yagisawa-1.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Yagisawa-1.jpg/330px-Yagisawa-1.jpg',
+        'Public Domain',
+      ],
+      T71: [
+        'https://commons.wikimedia.org/wiki/File:Kusaki_Dam_spillway.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Kusaki_Dam_spillway.jpg/330px-Kusaki_Dam_spillway.jpg',
+        'CC BY-SA 3.0',
+      ],
+      T13: [
+        'https://commons.wikimedia.org/wiki/File:Tanegashima_Space_Center_H2ALP1.jpg',
+        'https://upload.wikimedia.org/wikipedia/commons/d/d8/Tanegashima_Space_Center_H2ALP1.jpg',
+        'CC BY-SA 3.0',
+      ],
+      T29: [
+        'https://commons.wikimedia.org/wiki/File:Nunome-1580-r1.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Nunome-1580-r1.jpg/330px-Nunome-1580-r1.jpg',
+        'Public Domain',
+      ],
+      T34: [
+        'https://commons.wikimedia.org/wiki/File:Otaki_Dam.JPG',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Otaki_Dam.JPG/330px-Otaki_Dam.JPG',
+        'CC BY-SA 3.0',
+      ],
+      T26: [
+        'https://commons.wikimedia.org/wiki/File:Takayama-1405-r1.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Takayama-1405-r1.jpg/330px-Takayama-1405-r1.jpg',
+        'Public Domain',
+      ],
+      T31: [
+        'https://commons.wikimedia.org/wiki/File:Hitokura-1511-r1.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Hitokura-1511-r1.jpg/330px-Hitokura-1511-r1.jpg',
+        'CC BY-SA 3.0',
+      ],
+      T33: [
+        'https://commons.wikimedia.org/wiki/File:Amagase_Dam.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/Amagase_Dam.jpg/330px-Amagase_Dam.jpg',
+        'CC BY-SA 3.0',
+      ],
+      T87: [
+        'https://commons.wikimedia.org/wiki/File:Tokuyama_Dam.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Tokuyama_Dam.jpg/250px-Tokuyama_Dam.jpg',
+        'CC BY-SA 3.0',
+      ],
+      T91: [
+        'https://commons.wikimedia.org/wiki/File:Sameura_Dam.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Sameura_Dam.jpg/330px-Sameura_Dam.jpg',
+        'CC BY-SA 3.0',
+      ],
+      T06: [
+        'https://commons.wikimedia.org/wiki/File:%E6%9F%B4%E5%B3%B6%E6%B5%84%E6%B0%B4%E5%A0%B4_%E9%80%9A%E7%94%A8%E9%96%80_Kunijima_water_purification_plant_-_panoramio.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/%E6%9F%B4%E5%B3%B6%E6%B5%84%E6%B0%B4%E5%A0%B4_%E9%80%9A%E7%94%A8%E9%96%80_Kunijima_water_purification_plant_-_panoramio.jpg/330px-%E6%9F%B4%E5%B3%B6%E6%B5%84%E6%B0%B4%E5%A0%B4_%E9%80%9A%E7%94%A8%E9%96%80_Kunijima_water_purification_plant_-_panoramio.jpg',
+        'CC BY 3.0',
+      ],
+      T10: [
+        'https://commons.wikimedia.org/wiki/File:The_20-cm_Telescope_Dome_in_NAOJ_Mitaka_Campus-1.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/The_20-cm_Telescope_Dome_in_NAOJ_Mitaka_Campus-1.jpg/330px-The_20-cm_Telescope_Dome_in_NAOJ_Mitaka_Campus-1.jpg',
+        'CC0 1.0',
+      ],
+      T12: [
+        'https://commons.wikimedia.org/wiki/File:Tsukuba_Space_Center_01.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Tsukuba_Space_Center_01.jpg/330px-Tsukuba_Space_Center_01.jpg',
+        'CC BY 4.0',
+      ],
+      T14: [
+        'https://commons.wikimedia.org/wiki/File:The_64_m_antenna_at_Usuda_Deep_Space_Center.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/The_64_m_antenna_at_Usuda_Deep_Space_Center.jpg/330px-The_64_m_antenna_at_Usuda_Deep_Space_Center.jpg',
+        'CC BY-SA 2.0',
+      ],
+      T15: [
+        'https://commons.wikimedia.org/wiki/File:SPring-8.JPG',
+        'https://upload.wikimedia.org/wikipedia/commons/5/51/SPring-8.JPG',
+        'CC BY 3.0',
+      ],
+      T43: [
+        'https://commons.wikimedia.org/wiki/File:Keage_Power_Station_-_IMG_5702.JPG',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Keage_Power_Station_-_IMG_5702.JPG/330px-Keage_Power_Station_-_IMG_5702.JPG',
+        'Public Domain',
+      ],
+      T73: [
+        'https://commons.wikimedia.org/wiki/File:Urayama_Dam.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Urayama_Dam.jpg/330px-Urayama_Dam.jpg',
+        'CC BY-SA 3.0',
+      ],
+      T74: [
+        'https://commons.wikimedia.org/wiki/File:Nagara_Dam_(Chiba_Pref.).jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Nagara_Dam_(Chiba_Pref.).jpg/330px-Nagara_Dam_(Chiba_Pref.).jpg',
+        'CC BY-SA 3.0',
+      ],
+      T76: [
+        'https://commons.wikimedia.org/wiki/File:Takizawa_Dam_01.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Takizawa_Dam_01.jpg/330px-Takizawa_Dam_01.jpg',
+        'CC BY 3.0',
+      ],
+      T77: [
+        'https://commons.wikimedia.org/wiki/File:Makio_Dam.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Makio_Dam.jpg/330px-Makio_Dam.jpg',
+        'CC BY-SA 3.0',
+      ],
+      T78: [
+        'https://commons.wikimedia.org/wiki/File:Aichi-ike.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Aichi-ike.jpg/330px-Aichi-ike.jpg',
+        'CC BY-SA 2.5',
+      ],
+      T79: [
+        'https://commons.wikimedia.org/wiki/File:Iwaya_Dam.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Iwaya_Dam.jpg/330px-Iwaya_Dam.jpg',
+        'CC BY-SA 3.0',
+      ],
+      T80: [
+        'https://commons.wikimedia.org/wiki/File:Agigawa_ko-and-agigawa_damu.jpg',
+        'https://upload.wikimedia.org/wikipedia/commons/0/0e/Agigawa_ko-and-agigawa_damu.jpg',
+        'CC BY-SA 3.0',
+      ],
+      T81: [
+        'https://commons.wikimedia.org/wiki/File:Nakazato_Dam_and_Yoro_Mountains.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Nakazato_Dam_and_Yoro_Mountains.jpg/330px-Nakazato_Dam_and_Yoro_Mountains.jpg',
+        'CC BY-SA 3.0',
+      ],
+      T01: [
+        'https://commons.wikimedia.org/wiki/File:Hiyoshi_Dam_(Nantan,_Kyoto),_zenkei-1.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Hiyoshi_Dam_(Nantan,_Kyoto),_zenkei-1.jpg/330px-Hiyoshi_Dam_(Nantan,_Kyoto),_zenkei-1.jpg',
+        'CC0 1.0',
+      ],
+      T08: [
+        'https://commons.wikimedia.org/wiki/File:Metropolitan_Area_Outer_Underground_Discharge_Channel.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Metropolitan_Area_Outer_Underground_Discharge_Channel.jpg/330px-Metropolitan_Area_Outer_Underground_Discharge_Channel.jpg',
+        'CC0 1.0',
+      ],
+      T11: [
+        'https://commons.wikimedia.org/wiki/File:Nobeyama_45m_radiotelescope.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/Nobeyama_45m_radiotelescope.jpg/330px-Nobeyama_45m_radiotelescope.jpg',
+        'CC BY 4.0',
+      ],
+      P01: [
+        'https://www.fws.gov/media/arctic-tundra-sundog',
+        'https://www.fws.gov/sites/default/files/styles/max_650x650/public/2021-07/A-1_n5hJgatryZK8nwZW8MolDA.jpeg?itok=oyHc6X9a',
+        'Public Domain',
+      ],
+      P02: [
+        'https://commons.wikimedia.org/wiki/File:Cloud_iridescence_or_irisation.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/Cloud_iridescence_or_irisation.jpg/250px-Cloud_iridescence_or_irisation.jpg',
+        'CC BY 4.0',
+      ],
+      P03: [
+        'https://commons.wikimedia.org/wiki/File:Halo_and_sun_dog_-_NOAA.jpg',
+        'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Halo_and_sun_dog_-_NOAA.jpg/330px-Halo_and_sun_dog_-_NOAA.jpg',
+        'Public Domain',
+      ],
+    };
+    const reviewed = Object.hasOwn(reviewedPhotos, item.id) ? reviewedPhotos[item.id] : null;
+    const supplemental =
+      reviewed &&
+      photo.source === reviewed[0] &&
+      photo.url === reviewed[1] &&
+      photo.license === reviewed[2];
     const sourcePattern = /^https:\/\/(esawebb|esahubble)\.org\/images\/([a-z0-9-]+)\/$/;
     const match = typeof photo.source === 'string' && photo.source.match(sourcePattern);
     const nasaSource = /^https:\/\/science\.nasa\.gov\/earth\/earth-observatory\/[a-z0-9-]+\/$/;
     const nasaRoot = 'https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/';
     const nasaPath = /^(iotd|imagerecords)\/[a-zA-Z0-9_/-]+\.jpg\?fit=clip&h=150&w=150$/;
+    reviewedNasaSources ??= {
+      P06: 'https://science.nasa.gov/earth/earth-observatory/noctilucent-clouds-8366/',
+      P07: 'https://science.nasa.gov/earth/earth-observatory/purple-haze-aurora/',
+      P11: 'https://science.nasa.gov/earth/earth-observatory/a-sea-of-spinning-clouds/',
+      P14: 'https://science.nasa.gov/earth/earth-observatory/phytoplankton-bloom-near-japan-5473/',
+      P53: 'https://science.nasa.gov/earth/earth-observatory/lava-lake-discovered-on-mount-michael-145328/',
+    };
     const nasa =
-      photo.source === item.url &&
+      (photo.source === item.url ||
+        (Object.hasOwn(reviewedNasaSources, item.id) &&
+          photo.source === reviewedNasaSources[item.id])) &&
       nasaSource.test(photo.source) &&
       typeof photo.url === 'string' &&
       photo.url.startsWith(nasaRoot) &&
@@ -803,48 +1651,74 @@
       item.id === 'V47' &&
       photo.source === 'https://www.usgs.gov/media/images/grand-prismatic-spring-0' &&
       photo.source === item.url &&
-      photo.url === 'https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/styles/thumbnail/public/media/images/IMG_6320.jpg?itok=FkGaDi0U' &&
+      photo.url ===
+        'https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/styles/thumbnail/public/media/images/IMG_6320.jpg?itok=FkGaDi0U' &&
       photo.license === 'Public Domain';
-    const hubbleImages = {
-      V95: ['https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-48/', 'https://science.nasa.gov/wp-content/uploads/2024/08/hubble-m48-1-flat-final-2.jpg'],
-      V79: ['https://science.nasa.gov/image-detail/hubble_m19_wfc3_str_gapfilled_flat_cont_final/', 'https://science.nasa.gov/wp-content/uploads/2023/04/hubble_m19_wfc3_str_gapfilled_flat_cont_final-jpg.webp'],
-      V92: ['https://science.nasa.gov/image-detail/m44-wfc3-ok-flat-final/', 'https://science.nasa.gov/wp-content/uploads/2024/02/m44-wfc3-ok-flat-final.jpg'],
+    hubbleImages ??= {
+      V95: [
+        'https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-48/',
+        'https://science.nasa.gov/wp-content/uploads/2024/08/hubble-m48-1-flat-final-2.jpg',
+      ],
+      V79: [
+        'https://science.nasa.gov/image-detail/hubble_m19_wfc3_str_gapfilled_flat_cont_final/',
+        'https://science.nasa.gov/wp-content/uploads/2023/04/hubble_m19_wfc3_str_gapfilled_flat_cont_final-jpg.webp',
+      ],
+      V92: [
+        'https://science.nasa.gov/image-detail/m44-wfc3-ok-flat-final/',
+        'https://science.nasa.gov/wp-content/uploads/2024/02/m44-wfc3-ok-flat-final.jpg',
+      ],
     };
     const hubbleEntry = Object.hasOwn(hubbleImages, item.id) ? hubbleImages[item.id] : null;
-    const hubble = hubbleEntry && photo.source === hubbleEntry[0] &&
-      photo.url === hubbleEntry[1] && photo.license === 'NASA media usage guidelines';
-    const junoNC = item.id === 'V14' && photo.source === item.url &&
+    const hubble =
+      hubbleEntry &&
+      photo.source === hubbleEntry[0] &&
+      photo.url === hubbleEntry[1] &&
+      photo.license === 'NASA media usage guidelines';
+    const junoNC =
+      item.id === 'V14' &&
+      photo.source === item.url &&
       photo.source === 'https://science.nasa.gov/photojournal/clouds-up-close/' &&
-      photo.url === 'https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia23/pia23442/PIA23442.jpg?fit=clip&h=150&w=150' &&
+      photo.url ===
+        'https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia23/pia23442/PIA23442.jpg?fit=clip&h=150&w=150' &&
       photo.license === 'CC NC SA (version unspecified)';
-    if (!nasa && !esa && !planet && !eso && !usgs && !hubble && !junoNC) return;
+    if (!nasa && !esa && !planet && !eso && !usgs && !hubble && !junoNC && !supplemental) return;
     let provider = 'NASA Photojournal';
-    if (nasa) provider = 'NASA Earth Observatory';
+    if (supplemental) provider = item.id === 'P01' ? 'USFWS' : 'Wikimedia Commons';
+    else if (nasa) provider = 'NASA Earth Observatory';
     else if (esa) provider = match[1] === 'esawebb' ? 'ESA/Webb' : 'ESA/Hubble';
     else if (eso) provider = 'ESO';
     else if (usgs) provider = 'USGS';
     else if (hubble) provider = 'NASA/Hubble';
     const caption = node('div', 'nx-discovery-photo-credit');
-    const source = node('a', '', '画像原典・クレジット');
-    source.href = photo.source;
-    source.target = '_blank';
-    source.rel = 'noopener noreferrer';
-    const license = node('a', '', photo.license);
-    license.href = 'https://creativecommons.org/licenses/by/4.0/';
-    if (nasa) license.href = 'https://science.nasa.gov/earth/faq/';
-    if (usgs || junoNC) license.href = photo.source;
-    if (planet || hubble) license.href = 'https://www.nasa.gov/nasa-brand-center/images-and-media/';
-    license.target = '_blank';
-    license.rel = 'noopener noreferrer';
+    const source = externalLink('画像原典・クレジット', photo.source);
+    let licenseUrl = 'https://creativecommons.org/licenses/by/4.0/';
+    if (supplemental) {
+      const cc = /^CC (BY(?:-SA)?) (2\.[05]|[34]\.0)$/.exec(photo.license);
+      if (cc) licenseUrl = `https://creativecommons.org/licenses/${cc[1].toLowerCase()}/${cc[2]}/`;
+      else if (photo.license === 'CC0 1.0')
+        licenseUrl = 'https://creativecommons.org/publicdomain/zero/1.0/';
+      else if (photo.license === 'Public Domain') licenseUrl = photo.source;
+    }
+    if (nasa) licenseUrl = 'https://science.nasa.gov/earth/faq/';
+    if (usgs || junoNC) licenseUrl = photo.source;
+    if (planet || hubble) licenseUrl = 'https://www.nasa.gov/nasa-brand-center/images-and-media/';
+    const license = externalLink(photo.license, licenseUrl);
     const credit = node('span', '', photo.credit + ' ／ ');
     const separator = node('span', '', ' ／ ');
     caption.append(credit, source, separator, license);
-    const show = action('実際の観測画像を表示（外部通信）', () => {
-      show.disabled = true;
-      const image = node('img', 'nx-discovery-photo');
-      image.alt = item.title + ' の公式観測画像';
-      image.referrerPolicy = 'no-referrer';
-      image.decoding = 'async';
+    const show = action('画像取得失敗・再試行', loadPhoto);
+    show.hidden = true;
+    let loading = false;
+    function loadPhoto() {
+      if (loading || !art.isConnected) return;
+      loading = true;
+      show.hidden = true;
+      const image = discoveryPhoto(
+        item.title + (item.id[0] === 'T' ? ' の実写真' : ' の観測画像'),
+        {
+          referrerPolicy: 'no-referrer',
+        },
+      );
       image.addEventListener(
         'load',
         () => {
@@ -858,18 +1732,39 @@
       image.addEventListener(
         'error',
         () => {
+          loading = false;
           if (!art.isConnected) return;
-          show.disabled = false;
           show.textContent = '画像取得失敗・再試行';
+          show.hidden = false;
         },
         { once: true },
       );
       image.src = photo.url;
-    });
-    const summarySource = node('a', '', '原典の解説（' + provider + '）');
-    summarySource.href = photo.source;
-    summarySource.target = '_blank';
-    summarySource.rel = 'noopener noreferrer';
+    }
+    // Observe only visible artwork; do not download the entire catalog on entry.
+    if (typeof IntersectionObserver === 'function') {
+      photoObserver ??= new IntersectionObserver(
+        (entries, observer) => {
+          if (observer !== photoObserver) return;
+          for (const { target, isIntersecting } of entries) {
+            if (!isIntersecting) continue;
+            observer.unobserve(target);
+            pendingPhotos.get(target)?.();
+            pendingPhotos.delete(target);
+          }
+        },
+        { root: dialog },
+      );
+      pendingPhotos.set(art, loadPhoto);
+      photoObserver.observe(art);
+    } else {
+      show.hidden = false;
+      show.textContent = '観測画像を表示';
+    }
+    const summarySource = externalLink(
+      (supplemental ? '写真の原典（' : '原典の解説（') + provider + '）',
+      photo.source,
+    );
     caption.hidden = true;
     article.append(summarySource, show, caption);
   }
@@ -885,16 +1780,12 @@
       node('small', 'nx-discovery-summary-label', item.summary ? '原典の要約' : '紹介・見どころ'),
       node('p', 'nx-discovery-summary', item.summary || item.body),
     );
-    if (item.summary) {
-      const details = node('details');
-      details.append(node('summary', '', '従来の紹介文'), node('p', '', item.body));
-      article.append(details);
-    }
+    if (item.summary) article.append(disclosure('従来の紹介文', node('p', '', item.body)));
     addPhoto(article, art, item);
-    const link = node('a', '', type === 'V' ? '公式の観測画像・解説を見る' : '公式資料を見る');
-    link.href = item.url;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
+    const link = externalLink(
+      type === 'V' ? '公式の観測画像・解説を見る' : '公式資料・画像を見る',
+      item.url,
+    );
     article.append(link, node('small', '', '出典：' + item.credit));
     if (type === 'V')
       article.append(
@@ -923,54 +1814,1048 @@
       save.setAttribute('aria-pressed', String(state.saved.includes(item.id)));
       article.append(save);
     }
-    if (type === 'P') {
-      const discover = action(state.seen.includes(item.id) ? '発見済み' : '発見として記録', () => {
-        if (!state.seen.includes(item.id)) state.seen.push(item.id);
-        persist();
-        discover.textContent = '発見済み';
-        discover.setAttribute('aria-pressed', 'true');
-      });
-      discover.setAttribute('aria-pressed', String(state.seen.includes(item.id)));
-      article.append(discover);
-    }
+    addRecordControls(article, item.id);
     return article;
   }
-  function render() {
-    if (!dialog) return;
-    nav.replaceChildren();
-    const options = [
+  // Confirmed-planets starter snapshot; no simulated physical measurements.
+  const planetSeed = [
+    {
+      pl_name: 'TRAPPIST-1 b',
+      hostname: 'TRAPPIST-1',
+      disc_year: 2016,
+      discoverymethod: 'Transit',
+      pl_orbper: 1.51,
+      pl_rade: 1.12,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/TRAPPIST-1',
+    },
+    {
+      pl_name: 'TRAPPIST-1 c',
+      hostname: 'TRAPPIST-1',
+      disc_year: 2016,
+      discoverymethod: 'Transit',
+      pl_orbper: 2.42,
+      pl_rade: 1.1,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/TRAPPIST-1',
+    },
+    {
+      pl_name: 'TRAPPIST-1 d',
+      hostname: 'TRAPPIST-1',
+      disc_year: 2016,
+      discoverymethod: 'Transit',
+      pl_orbper: 4.05,
+      pl_rade: 0.79,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/TRAPPIST-1',
+    },
+    {
+      pl_name: 'TRAPPIST-1 e',
+      hostname: 'TRAPPIST-1',
+      disc_year: 2017,
+      discoverymethod: 'Transit',
+      pl_orbper: 6.1,
+      pl_rade: 0.92,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/TRAPPIST-1',
+    },
+    {
+      pl_name: 'TRAPPIST-1 f',
+      hostname: 'TRAPPIST-1',
+      disc_year: 2017,
+      discoverymethod: 'Transit',
+      pl_orbper: 9.21,
+      pl_rade: 1.05,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/TRAPPIST-1',
+    },
+    {
+      pl_name: 'TRAPPIST-1 g',
+      hostname: 'TRAPPIST-1',
+      disc_year: 2017,
+      discoverymethod: 'Transit',
+      pl_orbper: 12.35,
+      pl_rade: 1.13,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/TRAPPIST-1',
+    },
+    {
+      pl_name: 'TRAPPIST-1 h',
+      hostname: 'TRAPPIST-1',
+      disc_year: 2017,
+      discoverymethod: 'Transit',
+      pl_orbper: 18.77,
+      pl_rade: 0.76,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/TRAPPIST-1',
+    },
+    {
+      pl_name: 'KOI-351 b',
+      hostname: 'KOI-351',
+      disc_year: 2013,
+      discoverymethod: 'Transit',
+      pl_orbper: 7.01,
+      pl_rade: 1.31,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-90',
+    },
+    {
+      pl_name: 'KOI-351 c',
+      hostname: 'KOI-351',
+      disc_year: 2013,
+      discoverymethod: 'Transit',
+      pl_orbper: 8.72,
+      pl_rade: 1.19,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-90',
+    },
+    {
+      pl_name: 'Kepler-90 i',
+      hostname: 'KOI-351',
+      disc_year: 2017,
+      discoverymethod: 'Transit',
+      pl_orbper: 14.45,
+      pl_rade: 1.32,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-90',
+    },
+    {
+      pl_name: 'KOI-351 d',
+      hostname: 'KOI-351',
+      disc_year: 2013,
+      discoverymethod: 'Transit',
+      pl_orbper: 59.74,
+      pl_rade: 2.87,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-90',
+    },
+    {
+      pl_name: 'KOI-351 e',
+      hostname: 'KOI-351',
+      disc_year: 2013,
+      discoverymethod: 'Transit',
+      pl_orbper: 91.94,
+      pl_rade: 2.66,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-90',
+    },
+    {
+      pl_name: 'KOI-351 f',
+      hostname: 'KOI-351',
+      disc_year: 2013,
+      discoverymethod: 'Transit',
+      pl_orbper: 124.91,
+      pl_rade: 2.88,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-90',
+    },
+    {
+      pl_name: 'KOI-351 g',
+      hostname: 'KOI-351',
+      disc_year: 2013,
+      discoverymethod: 'Transit',
+      pl_orbper: 210.74,
+      pl_rade: null,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-90',
+    },
+    {
+      pl_name: 'KOI-351 h',
+      hostname: 'KOI-351',
+      disc_year: 2013,
+      discoverymethod: 'Transit',
+      pl_orbper: 331.6,
+      pl_rade: null,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-90',
+    },
+    {
+      pl_name: 'Kepler-11 b',
+      hostname: 'Kepler-11',
+      disc_year: 2010,
+      discoverymethod: 'Transit',
+      pl_orbper: 10.3,
+      pl_rade: 1.8,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-11',
+    },
+    {
+      pl_name: 'Kepler-11 c',
+      hostname: 'Kepler-11',
+      disc_year: 2010,
+      discoverymethod: 'Transit',
+      pl_orbper: 13.02,
+      pl_rade: 2.87,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-11',
+    },
+    {
+      pl_name: 'Kepler-11 d',
+      hostname: 'Kepler-11',
+      disc_year: 2010,
+      discoverymethod: 'Transit',
+      pl_orbper: 22.68,
+      pl_rade: 3.12,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-11',
+    },
+    {
+      pl_name: 'Kepler-11 e',
+      hostname: 'Kepler-11',
+      disc_year: 2010,
+      discoverymethod: 'Transit',
+      pl_orbper: 32,
+      pl_rade: 4.19,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-11',
+    },
+    {
+      pl_name: 'Kepler-11 f',
+      hostname: 'Kepler-11',
+      disc_year: 2010,
+      discoverymethod: 'Transit',
+      pl_orbper: 46.69,
+      pl_rade: 2.49,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-11',
+    },
+    {
+      pl_name: 'Kepler-11 g',
+      hostname: 'Kepler-11',
+      disc_year: 2010,
+      discoverymethod: 'Transit',
+      pl_orbper: 118.38,
+      pl_rade: 3.33,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-11',
+    },
+    {
+      pl_name: 'Kepler-20 b',
+      hostname: 'Kepler-20',
+      disc_year: 2011,
+      discoverymethod: 'Transit',
+      pl_orbper: 3.7,
+      pl_rade: 1.77,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-20',
+    },
+    {
+      pl_name: 'Kepler-20 e',
+      hostname: 'Kepler-20',
+      disc_year: 2011,
+      discoverymethod: 'Transit',
+      pl_orbper: 6.1,
+      pl_rade: 0.82,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-20',
+    },
+    {
+      pl_name: 'Kepler-20 c',
+      hostname: 'Kepler-20',
+      disc_year: 2011,
+      discoverymethod: 'Transit',
+      pl_orbper: 10.85,
+      pl_rade: 2.89,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-20',
+    },
+    {
+      pl_name: 'Kepler-20 f',
+      hostname: 'Kepler-20',
+      disc_year: 2011,
+      discoverymethod: 'Transit',
+      pl_orbper: 19.58,
+      pl_rade: 0.95,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-20',
+    },
+    {
+      pl_name: 'Kepler-20 g',
+      hostname: 'Kepler-20',
+      disc_year: 2016,
+      discoverymethod: 'Radial Velocity',
+      pl_orbper: 34.94,
+      pl_rade: null,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-20',
+    },
+    {
+      pl_name: 'Kepler-20 d',
+      hostname: 'Kepler-20',
+      disc_year: 2011,
+      discoverymethod: 'Transit',
+      pl_orbper: 77.61,
+      pl_rade: 2.61,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-20',
+    },
+    {
+      pl_name: 'TOI-178 b',
+      hostname: 'TOI-178',
+      disc_year: 2021,
+      discoverymethod: 'Transit',
+      pl_orbper: 1.91,
+      pl_rade: 1.2,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/TOI-178',
+    },
+    {
+      pl_name: 'TOI-178 c',
+      hostname: 'TOI-178',
+      disc_year: 2021,
+      discoverymethod: 'Transit',
+      pl_orbper: 3.24,
+      pl_rade: 1.75,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/TOI-178',
+    },
+    {
+      pl_name: 'TOI-178 d',
+      hostname: 'TOI-178',
+      disc_year: 2021,
+      discoverymethod: 'Transit',
+      pl_orbper: 6.56,
+      pl_rade: 2.7,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/TOI-178',
+    },
+    {
+      pl_name: 'TOI-178 e',
+      hostname: 'TOI-178',
+      disc_year: 2021,
+      discoverymethod: 'Transit',
+      pl_orbper: 9.96,
+      pl_rade: 2.3,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/TOI-178',
+    },
+    {
+      pl_name: 'TOI-178 f',
+      hostname: 'TOI-178',
+      disc_year: 2021,
+      discoverymethod: 'Transit',
+      pl_orbper: 15.23,
+      pl_rade: 2.42,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/TOI-178',
+    },
+    {
+      pl_name: 'TOI-178 g',
+      hostname: 'TOI-178',
+      disc_year: 2021,
+      discoverymethod: 'Transit',
+      pl_orbper: 20.72,
+      pl_rade: 2.94,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/TOI-178',
+    },
+    {
+      pl_name: 'HD 10180 c',
+      hostname: 'HD 10180',
+      disc_year: 2010,
+      discoverymethod: 'Radial Velocity',
+      pl_orbper: 5.76,
+      pl_rade: null,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/HD-10180',
+    },
+    {
+      pl_name: 'HD 10180 d',
+      hostname: 'HD 10180',
+      disc_year: 2010,
+      discoverymethod: 'Radial Velocity',
+      pl_orbper: 16.36,
+      pl_rade: null,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/HD-10180',
+    },
+    {
+      pl_name: 'HD 10180 e',
+      hostname: 'HD 10180',
+      disc_year: 2010,
+      discoverymethod: 'Radial Velocity',
+      pl_orbper: 49.75,
+      pl_rade: null,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/HD-10180',
+    },
+    {
+      pl_name: 'HD 10180 f',
+      hostname: 'HD 10180',
+      disc_year: 2010,
+      discoverymethod: 'Radial Velocity',
+      pl_orbper: 122.74,
+      pl_rade: null,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/HD-10180',
+    },
+    {
+      pl_name: 'HD 10180 g',
+      hostname: 'HD 10180',
+      disc_year: 2010,
+      discoverymethod: 'Radial Velocity',
+      pl_orbper: 604.67,
+      pl_rade: null,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/HD-10180',
+    },
+    {
+      pl_name: 'HD 10180 h',
+      hostname: 'HD 10180',
+      disc_year: 2010,
+      discoverymethod: 'Radial Velocity',
+      pl_orbper: 2205,
+      pl_rade: null,
+      source: 'https://exoplanetarchive.ipac.caltech.edu/overview/HD-10180',
+    },
+    {
+      pl_name: 'HD 112987 b',
+      disc_year: 2026,
+      sy_dist: 222.328,
+      source: 'https://science.nasa.gov/exoplanets/exoplanet-catalog/',
+    },
+    {
+      pl_name: 'HIP 88962 b',
+      disc_year: 2026,
+      sy_dist: 27.2796,
+      source: 'https://science.nasa.gov/exoplanets/exoplanet-catalog/',
+    },
+    {
+      pl_name: 'TOI-6981 b',
+      disc_year: 2026,
+      sy_dist: 25.4675,
+      source: 'https://science.nasa.gov/exoplanets/exoplanet-catalog/',
+    },
+    {
+      pl_name: 'OGLE-2015-BLG-1395L b',
+      disc_year: 2026,
+      sy_dist: 2500,
+      source: 'https://science.nasa.gov/exoplanets/exoplanet-catalog/',
+    },
+    {
+      pl_name: 'RX J0534.0-0221 b',
+      disc_year: 2026,
+      sy_dist: 34.3535,
+      source: 'https://science.nasa.gov/exoplanets/exoplanet-catalog/',
+    },
+    {
+      pl_name: 'TOI-2535 b',
+      disc_year: 2026,
+      sy_dist: 343.587,
+      source: 'https://science.nasa.gov/exoplanets/exoplanet-catalog/',
+    },
+    {
+      pl_name: 'OGLE-2013-BLG-1125L b',
+      disc_year: 2026,
+      sy_dist: 1000,
+      source: 'https://science.nasa.gov/exoplanets/exoplanet-catalog/',
+    },
+    {
+      pl_name: 'TYC 4998-437-1 b',
+      disc_year: 2026,
+      sy_dist: 134.019,
+      source: 'https://science.nasa.gov/exoplanets/exoplanet-catalog/',
+    },
+    {
+      pl_name: 'HIP 105707 b',
+      disc_year: 2026,
+      sy_dist: 49.8418,
+      source: 'https://science.nasa.gov/exoplanets/exoplanet-catalog/',
+    },
+    {
+      pl_name: 'KMT-2026-BLG-0083L c',
+      disc_year: 2026,
+      sy_dist: 6770,
+      source: 'https://science.nasa.gov/exoplanets/exoplanet-catalog/',
+    },
+    {
+      pl_name: 'KMT-2026-BLG-0083L b',
+      disc_year: 2026,
+      sy_dist: 6770,
+      source: 'https://science.nasa.gov/exoplanets/exoplanet-catalog/',
+    },
+    {
+      pl_name: 'TIC 220432308 b',
+      disc_year: 2026,
+      sy_dist: 349.883,
+      source: 'https://science.nasa.gov/exoplanets/exoplanet-catalog/',
+    },
+    {
+      pl_name: 'TOI-4596 b',
+      disc_year: 2026,
+      sy_dist: 93.4913,
+      source: 'https://science.nasa.gov/exoplanets/exoplanet-catalog/',
+    },
+    {
+      pl_name: 'TOI-5217 A b',
+      disc_year: 2026,
+      sy_dist: 517.506,
+      source: 'https://science.nasa.gov/exoplanets/exoplanet-catalog/',
+    },
+    {
+      pl_name: 'TOI-7176 b',
+      disc_year: 2026,
+      sy_dist: 69.3535,
+      source: 'https://science.nasa.gov/exoplanets/exoplanet-catalog/',
+    },
+  ];
+  const planetQuery =
+    'select pl_name,hostname,disc_year,discoverymethod,pl_rade,pl_orbper,sy_dist,pl_bmasse,pl_bmassprov,pl_eqt from pscomppars order by pl_name';
+  const planetURL =
+    'https://exoplanetarchive.ipac.caltech.edu/TAP/sync?format=json&query=' +
+    encodeURIComponent(planetQuery);
+  const planetCountURL =
+    'https://exoplanetarchive.ipac.caltech.edu/TAP/sync?format=json&query=' +
+    encodeURIComponent('select count(pl_name) as planet_count from pscomppars');
+  const snapshotPath = './assets/exoplanets/nasa-20261209.json';
+  const snapshotHash = '534bccefc8d7b1eff4df9497ae64df155af55585619a0ed86b08c4c0582fa9a9';
+  let snapshotPending;
+  let snapshotRows;
+  let snapshotFailed = false;
+  let planetRows = planetSeed;
+  function loadPlanetSnapshot() {
+    if (snapshotRows) return Promise.resolve(snapshotRows);
+    if (!snapshotPending) {
+      snapshotPending = (async () => {
+        const response = await fetch(snapshotPath, { credentials: 'same-origin' });
+        if (!response.ok) throw new Error('snapshot unavailable');
+        const packet = await response.json();
+        const columns = [
+          'pl_name',
+          'hostname',
+          'disc_year',
+          'discoverymethod',
+          'pl_rade',
+          'pl_orbper',
+          'sy_dist',
+          'pl_bmasse',
+          'pl_bmassprov',
+          'pl_eqt',
+        ];
+        if (
+          packet.count !== 6476 ||
+          packet.sha256 !== snapshotHash ||
+          JSON.stringify(packet.columns) !== JSON.stringify(columns) ||
+          !Array.isArray(packet.rows) ||
+          packet.rows.length !== packet.count ||
+          packet.rows.some((row) => !Array.isArray(row) || row.length !== columns.length)
+        )
+          throw new Error('invalid snapshot');
+        const raw = packet.rows.map((row) =>
+          Object.fromEntries(columns.map((key, i) => [key, row[i]])),
+        );
+        const hex = await sha256Hex(JSON.stringify(raw) + '\n');
+        if (hex !== snapshotHash) throw new Error('snapshot checksum mismatch');
+        snapshotRows = normalizePlanets(raw);
+        return snapshotRows;
+      })().catch((error) => {
+        snapshotPending = null;
+        throw error;
+      });
+    }
+    return snapshotPending;
+  }
+  let planetStatus = '初期収録（暫定値・原典で要確認）';
+  const planetDefaults = { search: '', method: '', radius: '', sort: 'gallery', page: 0 };
+  const planetView = { ...planetDefaults };
+  const radiusBands = [
+    ['small', '半径：地球以下', 0, 1],
+    ['earth2', '半径：地球の1倍超～2倍', 1, 2],
+    ['earth4', '半径：地球の2倍超～4倍', 2, 4],
+    ['earth10', '半径：地球の4倍超～10倍', 4, 10],
+    ['giant', '半径：地球の10倍超', 10, Infinity],
+  ];
+  function radiusBand(planet) {
+    const radius = planet.pl_rade;
+    if (!Number.isFinite(radius) || radius <= 0) return 'unknown';
+    return radiusBands.find(([, , lower, upper]) => radius > lower && radius <= upper)[0];
+  }
+  const planetImages = new Map();
+  for (const [name, file, kind, credit] of [
+    ['PDS 70 b', 'eso1821a', '観測画像', 'ESO/A. Müller et al.'],
+    ['AB Pic b', 'eso0515d', '観測画像', 'ESO'],
+    ['2MASS J12073346-3932539 b', 'eso0515a', '観測画像', 'ESO'],
+    ['bet Pic b', 'eso1024b', '想像図', 'ESO/L. Calçada'],
+  ]) {
+    planetImages.set(name, {
+      file,
+      kind,
+      credit,
+      source: 'https://www.eso.org/public/images/' + file + '/',
+      license: 'https://creativecommons.org/licenses/by/4.0/',
+    });
+  }
+  function galleryRank(planet) {
+    const image = planetImages.get(planet.pl_name);
+    if (!image) return 3;
+    if (image.kind === '観測画像') return 0;
+    return 1;
+  }
+  function discoveryPhoto(alt, attributes) {
+    return Object.assign(node('img', 'nx-discovery-photo'), { alt }, attributes, {
+      decoding: 'async',
+    });
+  }
+  function planetImageCard(planet, image) {
+    const art = node('div', 'nx-discovery-art');
+    const photo = discoveryPhoto(planet.pl_name + '：' + image.kind, { loading: 'lazy' });
+    photo.addEventListener(
+      'error',
+      () => {
+        art.replaceChildren(
+          node('span', '', '画像を読み込めませんでした'),
+          ...planetSizeDiagram(planet).childNodes,
+        );
+      },
+      { once: true },
+    );
+    photo.src = './assets/exoplanets/gallery/' + image.file + '.webp';
+    art.append(photo, node('span', 'nx-discovery-art-label', image.kind));
+    return art;
+  }
+  function selectPlanets(data, keyword, method, radius, sort) {
+    const result = data.filter(
+      (p) =>
+        [p.pl_name, p.hostname, p.discoverymethod].some((v) =>
+          String(v || '')
+            .toLowerCase()
+            .includes(keyword),
+        ) &&
+        (!method || (method === 'unknown' ? !p.discoverymethod : p.discoverymethod === method)) &&
+        (!radius || radiusBand(p) === radius),
+    );
+    if (sort === 'gallery') return result.sort((a, b) => galleryRank(a) - galleryRank(b));
+    if (!sort) return result;
+    const [field, direction] = sort.split(':');
+    return result.sort((a, b) => {
+      const x = a[field];
+      const y = b[field];
+      if (!Number.isFinite(x) && !Number.isFinite(y)) return 0;
+      if (!Number.isFinite(x)) return 1;
+      if (!Number.isFinite(y)) return -1;
+      return direction === 'asc' ? x - y : y - x;
+    });
+  }
+  function normalizePlanets(data) {
+    if (!Array.isArray(data) || !data.length || data.length > 20000)
+      throw new Error('invalid catalog');
+    const names = new Set();
+    const numbers = ['disc_year', 'pl_rade', 'pl_orbper', 'sy_dist', 'pl_bmasse', 'pl_eqt'];
+    return data.map((row) => {
+      if (
+        !row ||
+        typeof row.pl_name !== 'string' ||
+        !row.pl_name.trim() ||
+        row.pl_name.length > 160 ||
+        names.has(row.pl_name) ||
+        /^(Mercury|Venus|Earth|Mars|Jupiter|Saturn|Uranus|Neptune)$/i.test(row.pl_name.trim())
+      )
+        throw new Error('invalid planet');
+      names.add(row.pl_name);
+      const value = { pl_name: row.pl_name };
+      for (const field of ['hostname', 'discoverymethod', 'pl_bmassprov']) {
+        if (typeof row[field] === 'string' && row[field].length <= 200) value[field] = row[field];
+      }
+      for (const field of numbers) {
+        value[field] =
+          typeof row[field] === 'number' && Number.isFinite(row[field]) && row[field] > 0
+            ? row[field]
+            : null;
+      }
+      return value;
+    });
+  }
+  function radiusScale(radius) {
+    if (!Number.isFinite(radius) || radius <= 0) return null;
+    const factor = 44 / Math.max(1, radius);
+    return [factor, factor * radius];
+  }
+  // Same linear radius scale within each pair; colours are schematic only.
+  function planetSizeDiagram(p) {
+    const radii = radiusScale(p.pl_rade);
+    const art = node('div', 'nx-discovery-art');
+    if (!radii) {
+      art.append(node('span', '', '半径不明・比較図なし'));
+      return art;
+    }
+    const { svg, shape } = schematic('0 0 280 144', '地球と対象惑星の同一縮尺半径比較');
+    for (const [i, cx, fill, label] of [
+      [0, 72, '#74b9e8', '地球 1 R⊕'],
+      [1, 208, '#e4bc81', p.pl_rade.toPrecision(3) + ' R⊕'],
+    ]) {
+      shape('circle', { cx, cy: 57, r: radii[i], fill });
+      shape(
+        'text',
+        { x: cx, y: 116, 'text-anchor': 'middle', fill: '#fff', 'font-size': 12 },
+        label,
+      );
+    }
+    art.append(svg, node('span', 'nx-discovery-art-label', '半径比較模式図・外観非再現'));
+    return art;
+  }
+  function planetPhysics(p) {
+    const m = p.pl_bmasse;
+    const r = p.pl_rade;
+    if (p.pl_bmassprov !== 'Mass' || !Number.isFinite(m) || m <= 0 || !Number.isFinite(r) || r <= 0)
+      return null;
+    const density = (5.514 * m) / r ** 3;
+    const gravity = m / r ** 2;
+    const escape = 11.186 * Math.sqrt(m / r);
+    return [density, gravity, escape].every(Number.isFinite) ? { density, gravity, escape } : null;
+  }
+  function physicsDetails(p) {
+    const details = disclosure('物理量の計算・専門解説');
+    const values = planetPhysics(p);
+    if (values) {
+      details.append(
+        node('p', '', '平均密度（計算値）：' + values.density.toPrecision(3) + ' g/cm³'),
+        node('p', '', '重力加速度（計算値）：地球の' + values.gravity.toPrecision(3) + '倍'),
+        node('p', '', '脱出速度（計算値）：' + values.escape.toPrecision(3) + ' km/s'),
+        node(
+          'small',
+          '',
+          '球形・非回転近似。巨大惑星では公表半径位置での値。質量・半径は別文献や推定値の場合があり、誤差は未伝播。',
+        ),
+      );
+    } else {
+      details.append(
+        node(
+          'p',
+          '',
+          '質量由来がMassでない、または必要値が欠測のため、密度・重力・脱出速度の計算は保留。',
+        ),
+      );
+    }
+    details.append(
+      node('small', '', 'M：地球質量比、R：地球半径比。'),
+      node('small', '', '平均密度：ρ = 5.514 × M / R³ [g/cm³]'),
+      node('small', '', '重力加速度：g / g⊕ = M / R²'),
+      node('small', '', '脱出速度：v = 11.186 × √(M / R) [km/s]'),
+      node(
+        'small',
+        '',
+        '半径や平均密度だけでは大気・内部組成・液体の海・生命の有無は確定できません。',
+      ),
+      externalLink(
+        'NASA公式データの計算方法',
+        'https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html',
+      ),
+    );
+    return details;
+  }
+  function renderPlanets(list) {
+    if (planetRows === planetSeed && snapshotRows) {
+      planetRows = snapshotRows;
+      planetStatus = 'NASA公式収録・2026/12/10 JST・SHA-256検証済み';
+    } else if (planetRows === planetSeed && !snapshotFailed) {
+      const active = dialog;
+      loadPlanetSnapshot()
+        .then(() => {
+          if (dialog === active && tab === 'planets' && scopeMatches() && planetRows === planetSeed)
+            render();
+        })
+        .catch(() => {
+          if (dialog !== active || !scopeMatches() || planetRows !== planetSeed) return;
+          snapshotFailed = true;
+          planetStatus = '公式収録を読み込めません。暫定データを表示しています。';
+          if (tab === 'planets') render();
+        });
+    }
+    const summary = node('p', 'nx-discovery-sub');
+    summary.setAttribute('role', 'status');
+    content.append(
+      node('p', '', '太陽系外の確認済み惑星を探索。太陽系の8惑星は対象外です。'),
+      node(
+        'p',
+        'nx-discovery-notice',
+        '半径・質量・周期・距離は公開値。欠測は未収録と表示します。平衡温度は表面温度ではなく、質量には最小質量・推定値を含みます。図鑑の閲覧に学習完了は不要です。',
+      ),
+      summary,
+    );
+    const controls = node('div', 'nx-discovery-lab-nav');
+    const search = node('input');
+    search.type = 'search';
+    search.placeholder = '惑星名・恒星名・発見方法';
+    search.setAttribute('aria-label', '太陽系外惑星を検索');
+    search.value = planetView.search;
+    function setOptions(select, options) {
+      select.replaceChildren(
+        ...options.map(([value, title]) => {
+          const option = node('option', '', title);
+          option.value = value;
+          return option;
+        }),
+      );
+    }
+    function makeSelect(label, options, field) {
+      const select = node('select');
+      select.setAttribute('aria-label', label);
+      setOptions(select, options);
+      select.value = planetView[field];
+      select.addEventListener('change', () => {
+        planetView[field] = select.value;
+        planetView.page = 0;
+        draw();
+      });
+      return select;
+    }
+    const method = makeSelect('発見方法で絞り込む', [], 'method');
+    const radius = makeSelect(
+      '半径で絞り込む',
+      [
+        ['', '半径：すべて'],
+        ...radiusBands.map(([id, label]) => [id, label]),
+        ['unknown', '半径不明'],
+      ],
+      'radius',
+    );
+    const sort = makeSelect(
+      '惑星を並べ替える',
+      [
+        ['gallery', '画像のある惑星から'],
+        ['', '収録順'],
+        ['sy_dist:asc', '地球に近い順'],
+        ['pl_rade:asc', '半径が小さい順'],
+        ['pl_rade:desc', '半径が大きい順'],
+        ['pl_orbper:asc', '公転周期が短い順'],
+        ['pl_orbper:desc', '公転周期が長い順'],
+        ['pl_eqt:asc', '平衡温度が低い順'],
+        ['pl_eqt:desc', '平衡温度が高い順'],
+        ['pl_bmasse:desc', '質量が大きい順（推定含む）'],
+        ['disc_year:desc', '発見年が新しい順'],
+      ],
+      'sort',
+    );
+    const reset = action('絞り込みを解除', () => {
+      Object.assign(planetView, planetDefaults);
+      render();
+      content.querySelector('input[type=search]')?.focus();
+    });
+    const prev = action('前のページ', () => {
+      planetView.page--;
+      draw();
+    });
+    const next = action('次のページ', () => {
+      planetView.page++;
+      draw();
+    });
+    const refresh = action('NASA全件データを取得', async () => {
+      const active = dialog;
+      const scope = activeScope;
+      refresh.disabled = true;
+      planetStatus = 'NASAへ問い合わせ中…';
+      draw();
+      try {
+        const options = {
+          credentials: 'omit',
+          cache: 'no-store',
+          signal: AbortSignal.timeout(60000),
+        };
+        async function fetchCount() {
+          const response = await fetch(planetCountURL, options);
+          if (!response.ok) throw new Error('count unavailable');
+          const data = await response.json();
+          const count = data?.[0]?.planet_count;
+          if (!Number.isInteger(count) || count < 1000 || count > 20000)
+            throw new Error('invalid count');
+          return count;
+        }
+        const before = await fetchCount();
+        const response = await fetch(planetURL, options);
+        if (!response.ok) throw new Error('archive unavailable');
+        const rows = normalizePlanets(await response.json());
+        const after = await fetchCount();
+        if (rows.length !== before || before !== after) throw new Error('incomplete archive');
+        if (dialog !== active || activeScope !== scope || !scopeMatches()) return;
+        planetRows = rows;
+        planetView.page = 0;
+        planetStatus = 'NASA PSCompPars取得日 ' + dateFormatter.format(new Date());
+      } catch (_) {
+        if (dialog !== active || activeScope !== scope || !scopeMatches()) return;
+        planetStatus =
+          '取得できませんでした。現在の収録を維持します。公式JSONを開いて保存し、下から取り込めます。';
+      } finally {
+        if (dialog === active && activeScope === scope && scopeMatches() && tab === 'planets') {
+          refresh.disabled = false;
+          draw();
+        }
+      }
+    });
+    controls.append(search, method, radius, sort, reset, refresh, prev, next);
+    if (snapshotFailed && planetRows === planetSeed) {
+      controls.append(
+        action('公式収録を再読み込み', () => {
+          snapshotFailed = false;
+          render();
+        }),
+      );
+    }
+    const importLabel = node('label', '', '公式JSONを取り込む（端末内・未保存）');
+    const file = node('input');
+    file.type = 'file';
+    file.accept = '.json,application/json';
+    importLabel.append(file);
+    file.addEventListener('change', async () => {
+      const active = dialog;
+      const scope = activeScope;
+      try {
+        const selected = file.files?.[0];
+        if (!selected || selected.size > 20000000) throw new Error('invalid file');
+        const rows = normalizePlanets(JSON.parse(await selected.text()));
+        if (dialog !== active || activeScope !== scope || !scopeMatches()) return;
+        planetRows = rows;
+        planetView.page = 0;
+        planetStatus = '端末から読み込んだデータ（真正性は利用者が原典で確認）';
+      } catch (_) {
+        if (dialog !== active || activeScope !== scope || !scopeMatches()) return;
+        planetStatus = 'JSONを読み込めませんでした。現在の収録を維持します。';
+      }
+      if (tab === 'planets') draw();
+    });
+    content.append(
+      controls,
+      importLabel,
+      externalLink('NASA公式JSONを開く', planetURL),
+      externalLink(
+        '全件JSON生成・検査結果（GitHub Actions）',
+        'https://github.com/SatoshiSuzuki3104/study-portal/actions/workflows/exoplanet-snapshot.yml',
+      ),
+      externalLink('NASA Exoplanet Archive', 'https://exoplanetarchive.ipac.caltech.edu/'),
+      externalLink(
+        'NASA 惑星3Dカタログ（想像図）',
+        'https://science.nasa.gov/exoplanets/exoplanet-catalog/',
+      ),
+    );
+    search.addEventListener('input', () => {
+      planetView.search = search.value;
+      planetView.page = 0;
+      draw();
+    });
+    const fields = [
+      ['発見年', 'disc_year', '年'],
+      ['地球からの距離', 'sy_dist', ' pc'],
+      ['公転周期', 'pl_orbper', ' 日'],
+      ['半径（地球比）', 'pl_rade', ' R⊕'],
+      ['質量（地球比・推定含む）', 'pl_bmasse', ' M⊕'],
+      ['平衡温度', 'pl_eqt', ' K'],
+    ];
+    let methodSource;
+    let planetRecordIds;
+    function draw() {
+      const keyword = planetView.search.trim().toLowerCase();
+      if (methodSource !== planetRows) {
+        methodSource = planetRows;
+        planetRecordIds = planetRows.map((p) => 'planet:' + p.pl_name);
+        const methods = [
+          ...new Set(planetRows.map((p) => p.discoverymethod).filter(Boolean)),
+        ].sort();
+        setOptions(method, [
+          ['', '発見方法：すべて'],
+          ...methods.map((value) => [value, value]),
+          ['unknown', '発見方法不明'],
+        ]);
+        if (
+          planetView.method &&
+          planetView.method !== 'unknown' &&
+          !methods.includes(planetView.method)
+        )
+          planetView.method = '';
+        method.value = planetView.method;
+      }
+      const rows = selectPlanets(
+        planetRows,
+        keyword,
+        planetView.method,
+        planetView.radius,
+        planetView.sort,
+      );
+      const pages = Math.max(1, Math.ceil(rows.length / 24));
+      planetView.page = Math.max(0, Math.min(planetView.page, pages - 1));
+      summary.textContent =
+        planetStatus +
+        '｜全 ' +
+        planetRows.length +
+        ' 件・該当 ' +
+        rows.length +
+        ' 件｜' +
+        (planetView.page + 1) +
+        ' / ' +
+        pages +
+        ' ページ';
+      prev.disabled = planetView.page === 0;
+      next.disabled = planetView.page >= pages - 1;
+      clearViewObserver();
+      showRecordSummary(planetRecordIds);
+      list.replaceChildren();
+      for (const p of rows.slice(planetView.page * 24, (planetView.page + 1) * 24)) {
+        const article = node('article', 'nx-discovery-card');
+        const image = planetImages.get(p.pl_name);
+        article.append(image ? planetImageCard(p, image) : planetSizeDiagram(p));
+        if (image) {
+          article.append(
+            externalLink(image.kind + '・' + image.credit + '（原典）', image.source),
+            externalLink('CC BY 4.0', image.license),
+            node('small', '', '掲載用WebP変換画像'),
+          );
+        }
+        article.append(
+          node('small', 'nx-discovery-category', '太陽系外惑星'),
+          node('h3', '', p.pl_name),
+          node('p', 'nx-discovery-summary', '恒星：' + (p.hostname || '未収録')),
+          node('small', '', '発見方法：' + (p.discoverymethod || '未収録')),
+        );
+        for (const [label, field, unit] of fields) {
+          const value = p[field];
+          article.append(
+            node(
+              'small',
+              '',
+              label + '：' + (value == null ? '未収録' : value.toLocaleString('ja-JP') + unit),
+            ),
+          );
+        }
+        const band = radiusBands.find(([id]) => id === radiusBand(p));
+        article.append(node('small', '', band ? band[1] + '（大きさ区分）' : '半径区分：不明'));
+        if (Number.isFinite(p.sy_dist))
+          article.append(
+            node('small', '', '距離：約' + (p.sy_dist * 3.26156).toFixed(2) + ' 光年'),
+          );
+        if (p.pl_bmassprov) article.append(node('small', '', '質量の由来：' + p.pl_bmassprov));
+        if (image) article.append(disclosure('地球との大きさ比較', planetSizeDiagram(p)));
+        article.append(physicsDetails(p));
+        article.append(
+          externalLink(
+            '公式原典・詳細を見る',
+            p.source ||
+              'https://exoplanetarchive.ipac.caltech.edu/overview/' + encodeURIComponent(p.pl_name),
+          ),
+        );
+        addRecordControls(article, 'planet:' + p.pl_name);
+        list.append(article);
+      }
+      if (!rows.length) list.append(node('p', '', '一致する惑星はありません。'));
+    }
+    draw();
+  }
+  function buildNavigation() {
+    const navigation = node('nav');
+    navigation.setAttribute('aria-label', '発見のカテゴリ');
+    for (const [id, title] of [
       ['today', '今日の3つ'],
       ['V', '絶景一覧'],
       ['T', '技術探訪'],
       ['P', '現象図鑑'],
+      ['planets', '太陽系外惑星図鑑'],
       ['saved', '行きたいリスト'],
       ['lab', '自分だけの研究室'],
       ['earth', '地球の変化'],
-    ];
-    for (const [id, title] of options) {
+    ]) {
       const control = action(title, () => {
         tab = id;
         render();
-        nav.querySelector('[data-active="true"]')?.focus();
+        control.focus();
       });
-      control.dataset.active = String(tab === id);
-      control.setAttribute('aria-pressed', String(tab === id));
-      nav.append(control);
+      control.value = id;
+      navigation.append(control);
+    }
+    return navigation;
+  }
+  function render() {
+    if (!dialog) return;
+    clearPhotoObserver();
+    clearViewObserver();
+    recordSummary = null;
+    summaryIds = [];
+    for (const control of nav.children) {
+      const active = String(tab === control.value);
+      if (control.dataset.active === active) continue;
+      control.dataset.active = active;
+      control.setAttribute('aria-pressed', active);
     }
     content.replaceChildren();
+    totalSummary = node('p', 'nx-discovery-sub nx-discovery-total-summary');
+    content.append(totalSummary);
+    updateRecordSummary();
     const list = node('div', 'nx-discovery-grid');
     if (tab === 'today') {
       const now = new Date();
       content.append(
         node('p', 'nx-discovery-sub', dateFormatter.format(now) + ' JST｜毎日3つの出会い'),
       );
-      types.forEach((type, index) => {
-        const items = catalog.filter((item) => item.id[0] === type);
-        const item = daily(items, dayNumber(now), index * 7);
+      const dailyItems = types.map((type, index) =>
+        daily(catalog.byType[type], dayNumber(now), index * 7),
+      );
+      showRecordSummary(dailyItems.map((item) => item.id));
+      dailyItems.forEach((item, index) => {
+        const type = types[index];
         const section = node('section', 'nx-discovery-section');
         section.append(node('h2', '', labels[type]), card(item));
         list.append(section);
       });
+    } else if (tab === 'planets') {
+      renderPlanets(list);
     } else if (tab === 'lab') {
       renderLab(list);
     } else if (tab === 'earth') {
@@ -978,11 +2863,9 @@
     } else {
       const items =
         tab === 'saved'
-          ? catalog.filter((item) => state.saved.includes(item.id))
-          : catalog.filter((item) => item.id[0] === tab);
-      const status =
-        tab === 'P' ? '発見済み ' + state.seen.length + ' / ' + items.length : items.length + '件';
-      content.append(node('p', 'nx-discovery-sub', status + '｜いつでも自由に閲覧できます'));
+          ? catalog.byType.T.filter((item) => state.saved.includes(item.id))
+          : catalog.byType[tab];
+      showRecordSummary(items.map((item) => item.id));
       items.forEach((item) => list.append(card(item)));
       if (!items.length)
         list.append(node('p', '', '気になる施設を見つけたら、ここに保存できます。'));
@@ -991,14 +2874,24 @@
     updateNotice();
   }
   function close() {
+    clearPhotoObserver();
+    clearViewObserver();
+    viewedThisOpening.clear();
+    recordSummary = null;
+    totalSummary = null;
+    summaryIds = [];
     const current = dialog;
     dialog = null;
     comparison = null;
     comparisonStatus = '';
     comparisonDay = '';
     labView = 'room';
+    planetRows = planetSeed;
+    snapshotFailed = false;
+    Object.assign(planetView, planetDefaults);
+    planetStatus = '初期収録（暫定値・原典で要確認）';
     activeScope = null;
-    state = { saved: [], seen: [], unlocked: [] };
+    state = { saved: [], seen: [], unlocked: [], records: Object.create(null) };
     if (current) current.remove();
     if (style) style.remove();
     style = null;
@@ -1008,13 +2901,13 @@
     if (catalog) return;
     if (!pending) {
       pending = (async () => {
-        const response = await fetch('./nexus-discovery-catalog.json?v=19', {
+        const response = await fetch('./nexus-discovery-catalog.json?v=24', {
           credentials: 'same-origin',
         });
         if (!response.ok) throw new Error('catalog unavailable');
-        const value = await response.json();
-        if (!validCatalog(value)) throw new Error('invalid catalog');
-        catalog = value;
+        const indexed = indexCatalog(await response.json());
+        if (!indexed) throw new Error('invalid catalog');
+        catalog = indexed;
       })();
     }
     try {
@@ -1045,27 +2938,28 @@
     loadState(context.scope);
     style = node('style');
     style.textContent = `
-#nx-discovery{box-sizing:border-box;width:min(1040px,calc(100% - 20px));max-height:calc(100% - 20px);padding:clamp(12px,3vw,28px);border:1px solid #416672;border-radius:18px;background:#10232c;color:#eef7f7;color-scheme:dark;overflow:auto;overscroll-behavior:contain;text-align:left}
-#nx-discovery::backdrop{background:#071219c9}
+#nx-discovery{box-sizing:border-box;width:min(1040px,calc(100% - 20px));max-height:calc(100% - 20px);padding:clamp(12px,3vw,28px);border:1px solid var(--line, #416672);border-radius:18px;background:var(--bg, #10232c);color:var(--txt, #eef7f7);color-scheme:inherit;overflow:auto;overscroll-behavior:contain;text-align:left}
+#nx-discovery::backdrop{background:color-mix(in srgb,var(--bg, #10232c) 55%,#000 45%);opacity:.78}
 #nx-discovery .nx-discovery-head{display:flex;gap:12px;align-items:center;justify-content:space-between}
-#nx-discovery .nx-discovery-head h1{font-size:clamp(20px,4vw,30px);margin:0;color:#fff}
-#nx-discovery p{font-size:14px;line-height:1.7;color:#e0eeee;margin:8px 0}
+#nx-discovery .nx-discovery-head h1{font-size:clamp(20px,4vw,30px);margin:0;color:var(--txt, #fff)}
+#nx-discovery p{font-size:14px;line-height:1.7;color:var(--txt, #e0eeee);margin:8px 0}
 #nx-discovery nav{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0}
-#nx-discovery button{border:1px solid #557e87;border-radius:8px;background:#1d3944;color:#fff;padding:8px 10px;white-space:normal;cursor:pointer}
-#nx-discovery button[aria-pressed=true]{background:#286758;border-color:#9ed8bf}
-#nx-discovery button:focus-visible,#nx-discovery a:focus-visible{outline:2px solid #cde9ab;outline-offset:3px}
+#nx-discovery button{border:1px solid var(--line, #557e87);border-radius:8px;background:var(--field, #1d3944);color:var(--txt, #fff);padding:8px 10px;white-space:normal;cursor:pointer}
+#nx-discovery button:hover{border-color:var(--accent, #9ed8bf)}
+#nx-discovery button[aria-pressed=true]{background:var(--active-bg, #286758);border-color:var(--active-border, #9ed8bf);color:var(--done-ink, #fff)}
+#nx-discovery button:focus-visible,#nx-discovery a:focus-visible{outline:2px solid var(--blue, #cde9ab);outline-offset:3px}
 #nx-discovery .nx-discovery-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;align-items:start}
-#nx-discovery .nx-discovery-section h2{font-size:15px;color:#c4e5df;margin:6px 0 9px}
-#nx-discovery .nx-discovery-card{display:flex;flex-direction:column;gap:8px;border:1px solid #3c5a64;border-radius:14px;background:#1b3540;padding:12px;min-width:0;overflow-wrap:anywhere}
-#nx-discovery .nx-discovery-card h3{font-size:18px;color:#fff;margin:0}
+#nx-discovery .nx-discovery-section h2{font-size:15px;color:var(--mut, #c4e5df);margin:6px 0 9px}
+#nx-discovery .nx-discovery-card{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line, #3c5a64);border-radius:14px;background:var(--panel, #1b3540);padding:12px;min-width:0;overflow-wrap:anywhere}
+#nx-discovery .nx-discovery-card h3{font-size:18px;color:var(--txt, #fff);margin:0}
 #nx-discovery .nx-discovery-card p{margin:0}
-#nx-discovery .nx-discovery-card a{color:#b5efd9;text-decoration:underline}
-#nx-discovery .nx-discovery-card small{display:block;color:#bcd8dd;font-size:12px;line-height:1.5;margin:0;overflow-wrap:anywhere}\n#nx-discovery .nx-discovery-card .nx-discovery-category{align-self:flex-start;background:#0e2933;color:#d3f0e9;border:1px solid #527783;border-radius:999px;padding:3px 9px}\n#nx-discovery .nx-discovery-card .nx-discovery-summary-label{color:#94cfc7;font-weight:700}\n#nx-discovery .nx-discovery-card .nx-discovery-summary{color:#f0f7f7;font-size:14px;line-height:1.75;white-space:normal}\n#nx-discovery .nx-discovery-sub{color:#c5dce0}\n#nx-discovery .nx-discovery-room{width:100%;max-width:660px;margin:12px auto;background:#0d2028;border-radius:14px;overflow:hidden}\n#nx-discovery .nx-discovery-room svg{display:block;width:100%;height:auto;max-height:430px}\n#nx-discovery .nx-discovery-notice{color:#bfd5d7;font-size:12px;line-height:1.6}
-#nx-discovery .nx-discovery-art{position:relative;aspect-ratio:2/1;display:grid;place-items:center;overflow:hidden;border-radius:10px;background:radial-gradient(ellipse at 65% 25%,#456f82,#10212f 75%)}\n#nx-discovery .nx-discovery-art svg,#nx-discovery .nx-discovery-photo{display:block;width:100%;height:100%;object-fit:contain;max-height:220px}\n#nx-discovery .nx-discovery-art-label{position:absolute;right:6px;bottom:6px;background:#10212fe8;color:#fff;border-radius:5px;padding:3px 6px;font-size:10px}\n#nx-discovery .nx-discovery-photo-credit{font-size:12px;line-height:1.5;color:#d3e8e8}
+#nx-discovery a{color:var(--blue, #b5efd9);text-decoration:underline}
+#nx-discovery .nx-discovery-card small{display:block;color:var(--mut, #bcd8dd);font-size:12px;line-height:1.5;margin:0;overflow-wrap:anywhere}\n#nx-discovery .nx-discovery-card .nx-discovery-category{align-self:flex-start;background:var(--tag-bg, #0e2933);color:var(--txt, #d3f0e9);border:1px solid var(--line, #527783);border-radius:999px;padding:3px 9px}\n#nx-discovery .nx-discovery-card .nx-discovery-summary-label{color:var(--accent, #94cfc7);font-weight:700}\n#nx-discovery .nx-discovery-card .nx-discovery-summary{color:var(--txt, #f0f7f7);font-size:14px;line-height:1.75;white-space:normal}\n#nx-discovery .nx-discovery-sub{color:var(--mut, #c5dce0)}\n#nx-discovery .nx-discovery-room{width:100%;max-width:660px;margin:12px auto;background:var(--inset, #0d2028);border-radius:14px;overflow:hidden}\n#nx-discovery .nx-discovery-room svg{display:block;width:100%;height:auto;max-height:430px}\n#nx-discovery .nx-discovery-notice{color:var(--mut, #bfd5d7);font-size:12px;line-height:1.6}
+#nx-discovery .nx-discovery-art{position:relative;aspect-ratio:2/1;display:grid;place-items:center;overflow:hidden;border-radius:10px;background:radial-gradient(ellipse at 65% 25%,#456f82,#10212f 75%)}\n#nx-discovery .nx-discovery-art svg,#nx-discovery .nx-discovery-photo{display:block;width:100%;height:100%;object-fit:contain;max-height:220px}\n#nx-discovery .nx-discovery-art-label{position:absolute;right:6px;bottom:6px;background:#10212fe8;color:#fff;border-radius:5px;padding:3px 6px;font-size:10px}\n#nx-discovery .nx-discovery-photo-credit{font-size:12px;line-height:1.5;color:var(--mut, #d3e8e8)}
 #nx-discovery [data-kind=T] .nx-discovery-art{background:linear-gradient(135deg,#1d5660,#102732);color:#a9e7dc}
 #nx-discovery [data-kind=P] .nx-discovery-art{background:radial-gradient(ellipse,#655782,#15243a 75%);color:#e3d1fc}
 #nx-discovery .nx-discovery-notice{margin-top:18px}
-#nx-discovery .nx-discovery-future{border-top:1px solid #416672;padding-top:12px;margin-top:18px}
+#nx-discovery .nx-discovery-future{border-top:1px solid var(--line, #416672);padding-top:12px;margin-top:18px}
 `;
     doc.head.append(style);
     dialog = node('dialog');
@@ -1076,8 +2970,7 @@
     heading.id = 'nx-discovery-title';
     const dismiss = action('閉じる', () => dialog.close());
     header.append(heading, dismiss);
-    nav = node('nav');
-    nav.setAttribute('aria-label', '発見のカテゴリ');
+    nav = buildNavigation();
     content = node('div');
     notice = node('p', 'nx-discovery-notice');
     dialog.append(
@@ -1091,7 +2984,7 @@
       node(
         'p',
         'nx-discovery-future',
-        '科学を自由に楽しむ場所。記録は端末内、観測CSVの比較結果は画面内だけで扱います。',
+        '科学を自由に楽しむ場所。記録は端末内のみ。観測CSVの数値・比較結果は保存せず、項目識別子と閲覧・発見記録だけを保存します。',
       ),
     );
     dialog.addEventListener('close', close, { once: true });

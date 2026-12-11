@@ -33,12 +33,17 @@ FIELDS = (
 )
 
 
+class NoDoctypeTreeBuilder(ET.TreeBuilder):
+    def doctype(self, name, pubid, system):
+        raise ValueError("DTD is not allowed")
+
+
 def parse(raw, day, now):
     if not dt.date(2020, 11, 24) <= day <= now.astimezone(JST).date():
         raise ValueError("unsupported update date")
     if not raw or len(raw) > MAX_BYTES or re.search(rb"<!DOCTYPE|<!ENTITY", raw, re.I):
         raise ValueError("unsafe or invalid response")
-    root = ET.fromstring(raw)
+    root = ET.fromstring(raw, parser=ET.XMLParser(target=NoDoctypeTreeBuilder()))
     if root.tag != "DataRoot" or root.findtext("Result/Code") != "0":
         raise ValueError("provider did not confirm a successful response")
     data = root.find("ApplData")
