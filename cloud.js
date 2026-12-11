@@ -941,6 +941,29 @@
     )
       throw Error('学習記録JSONの形式が不正です。');
     const incoming = normalize(o);
+    const { cards, cardReviews } = incoming.v15?.sp32 || {};
+    if (
+      (cards !== undefined &&
+        (!plain(cards) ||
+          Object.values(cards).some(
+            (card) =>
+              !plain(card) ||
+              ![card.key, card.q, card.a].every(
+                (value) => typeof value === 'string' && value.trim(),
+              ),
+          ))) ||
+      (cardReviews !== undefined &&
+        (!plain(cardReviews) ||
+          Object.values(cardReviews).some(
+            (review) =>
+              !plain(review) ||
+              typeof review.correct !== 'boolean' ||
+              ![review.key, review.date, review.time].every(
+                (value) => typeof value === 'string' && value.trim(),
+              ),
+          )))
+    )
+      throw Error('暗記カードまたは復習記録の形式が不正です。');
     const hasContent = (value) =>
       plain(value) || Array.isArray(value)
         ? Object.values(value).some(hasContent)
@@ -963,6 +986,8 @@
         incoming.v15?.learning,
         incoming.v15?.dictionary,
         incoming.v15?.sp32?.plans,
+        cards,
+        cardReviews,
       ].some(hasContent)
     )
       throw Error('復元できる学習記録がありません。');
