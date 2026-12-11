@@ -35,8 +35,14 @@ class PublicSnapshotTests(unittest.TestCase):
         for layout in export.LAYOUTS:
             url = daily.source_url(self.day, layout)
             expected.extend(daily.parse(self.pages[url], self.day, self.now, layout))
+        self.assertEqual(len(expected), 20)
+        self.assertEqual(
+            {row["metric_id"] for row in expected} - export.PILOT_V1, {"WX.01", "WX.02"}
+        )
+        expected = [row for row in expected if row["metric_id"] in export.PILOT_V1]
         self.assertEqual(data["records"], sorted(expected, key=lambda row: row["metric_id"]))
         self.assertEqual(len(data["records"]), 18)
+        self.assertEqual(data["schema_version"], 1)
         self.assertEqual(sum(row["data_type"] == "DERIVED" for row in data["records"]), 3)
 
     def test_missing_is_not_zero(self):
