@@ -1,5 +1,5 @@
 const CACHE =
-  'study-portal-v6.0-shared-ui-final-3-statistics-6-range-integrity-7-regression-8-clock-axis-5-startup-gallery-6-layout433-watercolor-logo-20261209-discovery-39-eso-gallery-planets-size-lazy-memory1-lazy-world6-axis10-etag1-restore512-backup521-restore521-mobile-layout-discovery40-audit-v91-css-air-intervals-discovery-history';
+  'study-portal-v6.0-shared-ui-final-3-statistics-6-range-integrity-7-regression-8-clock-axis-5-startup-gallery-6-layout433-watercolor-logo-20261209-discovery-39-eso-gallery-planets-size-lazy-memory1-lazy-world6-axis10-etag1-restore512-backup521-restore521-mobile-layout-discovery40-audit-v92-css-air-intervals-discovery-history-chart-surface';
 const ICON_CACHE = 'nexus-world-icons-v1';
 const ENTRY = './%E6%8A%80%E8%A1%93%E8%B3%87%E6%A0%BC%20Study%20Portal%20Ver.2.6.html';
 const ASSETS = [
@@ -23,7 +23,7 @@ const ASSETS = [
   './direct414.js',
   './register414.html',
   './practice-data.js',
-  './portal4.css?v=6.0-shared-ui-final-v91',
+  './portal4.css?v=6.0-shared-ui-final-v92-chart-surface',
   './manifest.webmanifest?v=6.0-watercolor-20261209',
   './icon-192.png?v=20261209-watercolor',
   './icon-512.png?v=20261209-watercolor',
