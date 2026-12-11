@@ -210,6 +210,159 @@ def db_request(path, payload):
         return r.read()
 
 
+def ingest_batches(rows, *, count_response=False):
+    """Yield accepted counts for successful batches, including partial runs."""
+    for offset in range(0, len(rows), 100):
+        batch = rows[offset : offset + 100]
+        response = db_request("rpc/world500_ingest", {"p_rows": batch})
+        yield int(response) if count_response else len(batch)
+
+
+def log_extension(source, now, mode, version, status, accepted, error):
+    db_request(
+        "rpc/world500_log",
+        {
+            "p_run": {
+                "run_id": sha([source, iso(now), mode]),
+                "source_id": source,
+                "start_at": iso(now),
+                "end_at": iso(dt.datetime.now(UTC)),
+                "status": status,
+                "accepted": accepted,
+                "error": error,
+                "adapter_version": version,
+            }
+        },
+    )
+
+
+def group_metric_rows(rows):
+    """Group in one pass while preserving record order within each metric."""
+    grouped = defaultdict(list)
+    for row in rows:
+        grouped[row["metric_id"]].append(row)
+    return grouped
+
+
+def collect_recent(
+    options,
+    run,
+    routes,
+    version,
+    *,
+    empty_error,
+    error_limit=500,
+    numeric_only=False,
+    count_response=False,
+    readback=None,
+):
+    """Run the extensions that report the latest record and fail on an empty window."""
+    source, mode = options.source, options.mode
+    now = dt.datetime.now(UTC)
+    error = None
+    accepted = 0
+    try:
+        rows = run(source, now, options.days)
+        if not rows:
+            raise ValueError(empty_error)
+        metrics = group_metric_rows(rows)
+        print(
+            source,
+            "validated records",
+            len(rows),
+            "metrics",
+            sorted(metrics),
+            "missing metrics",
+            sorted(set(routes[source]) - metrics.keys()),
+        )
+        for metric, group in sorted(metrics.items()):
+            row = max(group, key=lambda item: item["local_date"])
+            value = row["value_numeric"]
+            if not numeric_only and value is None:
+                value = row["value_text"]
+            print(metric, row["local_date"], value, row["canonical_unit"])
+        if mode == "collect":
+            for count in ingest_batches(rows, count_response=count_response):
+                accepted += count
+            if readback:
+                readback(rows)
+    except Exception as exc:
+        error = type(exc).__name__ + ": " + str(exc)[:error_limit]
+        print(error, file=sys.stderr)
+    if mode == "collect":
+        log_extension(source, now, mode, version, "failed" if error else "success", accepted, error)
+    if error:
+        sys.exit(1)
+
+
+def collect_coverage(
+    options,
+    run,
+    routes,
+    version,
+    *,
+    empty_error,
+    warn_limit=None,
+    count_response=False,
+    readback=None,
+):
+    """Run daily extensions that log incomplete metric coverage as partial."""
+    source, mode = options.source, options.mode
+    now = dt.datetime.now(UTC)
+    error = None
+    warnings = []
+    accepted = 0
+    try:
+        rows, warnings = run(source, now, options.days)
+        metrics = group_metric_rows(rows)
+        print(
+            source,
+            "validated",
+            len(rows),
+            "records; metric coverage",
+            len(metrics),
+            "/",
+            len(routes[source]),
+        )
+        for metric, group in sorted(metrics.items()):
+            row = max(group, key=lambda item: item["local_date"])
+            print(
+                metric,
+                len(group),
+                "dates; latest",
+                row["local_date"],
+                row["value_numeric"],
+                row["canonical_unit"],
+            )
+        missing = set(routes[source]) - metrics.keys()
+        if missing:
+            warnings.append("no values in window: " + ",".join(sorted(missing)))
+        if not rows:
+            raise ValueError(empty_error(warnings))
+        if mode == "collect":
+            for count in ingest_batches(rows, count_response=count_response):
+                accepted += count
+            if readback:
+                readback(rows)
+    except Exception as exc:
+        error = type(exc).__name__ + ": " + str(exc)[:500]
+        print(error, file=sys.stderr)
+    for warning in warnings[:warn_limit]:
+        print("::warning::" + warning)
+    if mode == "collect":
+        log_extension(
+            source,
+            now,
+            mode,
+            version,
+            "failed" if error else "partial" if warnings else "success",
+            accepted,
+            error or ("; ".join(warnings)[:500] if warnings else None),
+        )
+    if error:
+        sys.exit(1)
+
+
 _expanded_adapter = None
 
 
@@ -261,10 +414,8 @@ def main():
             if not rows:
                 raise ValueError("no valid records")
             if args.mode != "probe":
-                for i in range(0, len(rows), 100):
-                    batch = rows[i : i + 100]
-                    response = db_request("rpc/world500_ingest", {"p_rows": batch})
-                    accepted += int(response) if s == "om_marine" else len(batch)
+                for count in ingest_batches(rows, count_response=s == "om_marine"):
+                    accepted += count
                 audit_marine_rows(rows, lambda marine: readback(marine, OPENER))
             print(
                 s,

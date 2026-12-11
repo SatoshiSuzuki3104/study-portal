@@ -5,7 +5,7 @@ from pathlib import Path
 from bundle_common import compose, write_if_changed
 
 ROOT = Path(__file__).resolve().parents[1]
-SRC = ROOT / "frontend" / "world"
+SRC = ROOT / "frontend"
 TARGET = ROOT / "world500.js"
 HEADER = (
     "/* GENERATED: edit frontend/world sources; run python scripts/build_world.py --write. */\n"
@@ -15,13 +15,14 @@ HEADER = (
 def build():
     return compose(
         SRC,
-        "world.template.js",
+        "world/world.template.js",
         HEADER,
         (
-            ("/* @NEXUS_STATISTICS@ */", "observation-statistics.js"),
-            ("/* @NEXUS_REPOSITORY@ */", "observation-repository.js"),
-            ("/* @NEXUS_DASHBOARD@ */", "observation-dashboard.js"),
-            ("/* @NEXUS_OSAKA_REPRESENTATIVES@ */", "osaka-representatives.js"),
+            ("/* @NEXUS_UTC_DAY@ */", "shared/utc-day.js"),
+            ("/* @NEXUS_STATISTICS@ */", "world/observation-statistics.js"),
+            ("/* @NEXUS_REPOSITORY@ */", "world/observation-repository.js"),
+            ("/* @NEXUS_DASHBOARD@ */", "world/observation-dashboard.js"),
+            ("/* @NEXUS_OSAKA_REPRESENTATIVES@ */", "world/osaka-representatives.js"),
         ),
     )
 

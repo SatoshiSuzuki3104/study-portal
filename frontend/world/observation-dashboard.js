@@ -19,6 +19,18 @@ function createObservationDashboard({
   onRefresh = () => {},
 }) {
   const byId = new Map(catalog.map((m) => [m.id, m]));
+  const waterQuantities = new Map([
+    ['RIV.01', 'level'],
+    ['RIV.06', 'level'],
+    ['RIV.02', 'daily-change'],
+    ['RIV.07', 'daily-change'],
+    ['SEA.02', 'high-tide'],
+    ['SEA.04', 'low-tide'],
+    ['SEA.05', 'daily-range'],
+    ['SEA.07', 'level'],
+    ['SEA.08', 'level'],
+    ['SEA.09', 'departure'],
+  ]);
   const specs = [
     [
       '気温・体感・露点・湿球温度',
@@ -718,25 +730,139 @@ function createObservationDashboard({
         .join(' ｜ ') || '時刻不明'
     );
   }
+  function calendarStep(date, period) {
+    if (period === 'year') return Number(date.slice(0, 4));
+    if (period === 'month') return Number(date.slice(0, 4)) * 12 + Number(date.slice(5, 7));
+    return utcDayNumber(date);
+  }
+  function fullCalendarPeriod(row, period) {
+    const extra = row.payload.extra;
+    if (extra?.period_type !== period) return false;
+    const { period_start: start, period_end_exclusive: end } = extra;
+    const boundary = period === 'month' ? /^\d{4}-(0[1-9]|1[0-2])-01$/ : /^\d{4}-01-01$/;
+    return (
+      typeof start === 'string' &&
+      typeof end === 'string' &&
+      boundary.test(start) &&
+      boundary.test(end) &&
+      calendarStep(end, period) === calendarStep(start, period) + 1 &&
+      utcDayNumber(end) === utcDayNumber(row.local_date) + 1
+    );
+  }
+  function knownDatum(value) {
+    return (
+      typeof value === 'string' &&
+      value.trim() !== '' &&
+      !/^(?:unknown|unspecified|unverified|none|null|n\/?a|[-—–]+)$|不明|未確認|不詳/i.test(
+        value.trim(),
+      )
+    );
+  }
+  function waterBasis(row) {
+    const extra = row.payload.extra || {};
+    const location = row.payload.location || {};
+    const quantity = waterQuantities.get(row.metric_id);
+    if (extra.datum != null && location.datum != null && extra.datum !== location.datum)
+      return null;
+    const datum =
+      extra.vertical_datum_id ?? location.vertical_datum_id ?? extra.datum ?? location.datum;
+    if (!knownDatum(datum)) return null;
+    const conversion = extra.datum_conversion;
+    if (conversion) {
+      const representation = extra.observation_representation || extra.definition || extra.formula;
+      const verified =
+        conversion.verified === true &&
+        conversion.applied === true &&
+        conversion.target_datum_id === datum &&
+        knownDatum(conversion.source_datum_id) &&
+        Number.isFinite(conversion.offset) &&
+        knownDatum(conversion.method) &&
+        /^https:\/\/[^/\s]+/.test(conversion.source_url || '') &&
+        knownDatum(conversion.version) &&
+        knownDatum(representation);
+      // Values in a documented common datum must already be converted upstream.
+      return verified ? JSON.stringify([quantity, row.location_id, representation, datum]) : null;
+    }
+    const zero = extra.gauge_zero_id ?? location.gauge_zero_id ?? extra.gauge_zero_elevation_m;
+    if (zero != null && !knownDatum(zero) && !Number.isFinite(zero)) return null;
+    if (zero == null && !knownDatum(extra.datum ?? location.datum)) return null;
+    // Existing provider datum names are local to a source and station.
+    return JSON.stringify([
+      quantity,
+      row.metric_id,
+      row.source_id,
+      row.location_id,
+      datum,
+      zero ?? null,
+    ]);
+  }
+  function seriesWaterBasis(series) {
+    const basis = waterBasis(series.dateMap.values().next().value);
+    if (!basis) return null;
+    for (const row of series.dateMap.values()) if (waterBasis(row) !== basis) return null;
+    return basis;
+  }
   function collectSeries(rows, card, kind) {
     const ids = new Set(card.metrics.map((m) => m.id)),
-      map = new Map();
+      map = new Map(),
+      outsideSchedule = new Map(),
+      periodEvidence = new Map();
+    const periodic = card.period === 'month' || card.period === 'year';
+    const scheduledIds = new Set(
+      periodic ? card.metrics.filter((m) => m.period_type === card.period).map((m) => m.id) : [],
+    );
     for (const r of rows) {
       if (
         !r?.payload ||
         !ids.has(r.metric_id) ||
         r.data_type !== kind ||
-        !validate([r], r.local_date).length ||
-        !numeric(r) ||
-        partialRecord(r) ||
+        !validate([r], r.local_date, scheduledIds.has(r.metric_id)).length ||
         nonnumeric.has(r.payload.canonical_unit)
       )
         continue;
-      if (/欠測|INVALID|MISSING|REJECTED/i.test(String(r.payload.quality_flag || ''))) continue;
-      const p = r.payload,
-        key = identity(r);
+      const p = r.payload;
+      const scheduled = scheduledIds.has(r.metric_id);
+      const hasValue = numeric(r);
+      const isPartial = partialRecord(r);
+      const validValue =
+        hasValue &&
+        !isPartial &&
+        !/欠測|INVALID|MISSING|REJECTED/i.test(String(p.quality_flag || ''));
+      if (!scheduled && !validValue && p.status !== 'NOT_APPLICABLE') continue;
+      const key = identity(r);
+      if (scheduled) {
+        const step = calendarStep(r.local_date, card.period);
+        const evidence = periodEvidence.get(key) || new Map();
+        let state = 'blocked';
+        if (fullCalendarPeriod(r, card.period)) {
+          if (['MISSING', 'OFFICIAL_MISSING'].includes(p.status)) {
+            const disqualified =
+              /NOT_APPLICABLE|NOT_PUBLISHED|FETCH_FAILED|NOT_FETCHED|未公表|取得失敗/i.test(
+                String(p.quality_flag || ''),
+              );
+            if (!hasValue && !isPartial && !disqualified) state = 'missing';
+          } else if (
+            validValue &&
+            !['NOT_APPLICABLE', 'NOT_PUBLISHED', 'FETCH_FAILED', 'NOT_FETCHED'].includes(p.status)
+          ) {
+            state = 'value';
+          }
+        }
+        if (!evidence.has(step)) evidence.set(step, state);
+        else if (state !== evidence.get(step)) evidence.set(step, 'blocked');
+        periodEvidence.set(key, evidence);
+      }
+      if (p.status === 'NOT_APPLICABLE') {
+        if (!periodic) {
+          if (!outsideSchedule.has(key)) outsideSchedule.set(key, new Set());
+          outsideSchedule.get(key).add(utcDayNumber(r.local_date));
+        }
+        continue;
+      }
+      if (!validValue) continue;
       let s = map.get(key);
       if (!s) {
+        const window = JSON.parse(key).at(-2);
         s = {
           key,
           id: r.metric_id,
@@ -746,6 +872,8 @@ function createObservationDashboard({
           unit: p.canonical_unit || '',
           snapshot: kind === 'FCST' ? snapshot(r) : null,
           model: p.extra?.model || '',
+          kind,
+          window,
           context: JSON.stringify([
             p.dataset_id || '',
             p.adapter_version || '',
@@ -755,7 +883,7 @@ function createObservationDashboard({
             p.extra?.aggregation_method || '',
             p.extra?.aggregation_window || '',
             p.extra?.time_basis || '',
-            JSON.parse(key).at(-2),
+            window,
           ]),
           dateMap: new Map(),
         };
@@ -773,6 +901,9 @@ function createObservationDashboard({
     return [...map.values()]
       .map((s) => ({
         ...s,
+        outsideSchedule: outsideSchedule.get(s.key),
+        periodEvidence: periodEvidence.get(s.key),
+        waterBasis: waterQuantities.has(s.id) ? seriesWaterBasis(s) : undefined,
         values: new Map([...s.dateMap].map(([d, r]) => [d, r.payload.value_numeric])),
       }))
       .sort(
@@ -780,6 +911,31 @@ function createObservationDashboard({
           card.metrics.findIndex((m) => m.id === a.id) -
             card.metrics.findIndex((m) => m.id === b.id) || a.key.localeCompare(b.key),
       );
+  }
+  function missingBridge(series, card) {
+    if (series.rawUnit) return null;
+    if (card.period !== 'day') {
+      const evidence = series.periodEvidence;
+      if (!evidence) return null;
+      return (start, end) => {
+        if (evidence.get(start) !== 'value' || evidence.get(end) !== 'value') return false;
+        for (let step = start + 1; step < end; step++)
+          if (evidence.get(step) !== 'missing') return false;
+        return true;
+      };
+    }
+    if (!isDailyScalar(series, card) || !series.dateMap || series.window?.[1] !== UTC_DAY_MS)
+      return null;
+    return (start, end) => {
+      for (let step = start + 1; step < end; step++)
+        if (series.outsideSchedule?.has(step)) return false;
+      return true;
+    };
+  }
+  function sameWaterBasis(series) {
+    if (!series.some((s) => waterQuantities.has(s.id))) return true;
+    const first = series[0].waterBasis;
+    return Boolean(first) && series.every((s) => s.waterBasis === first);
   }
   function indexSeries(series) {
     // One actual common reference date for all positive-valued selected series.
@@ -944,16 +1100,9 @@ function createObservationDashboard({
         (pairs.length * sx.sd * sy.sd),
     };
   }
-  const DAY_MS = 86400000;
-  function dayNumber(date) {
-    if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return NaN;
-    const time = Date.parse(date + 'T00:00:00Z');
-    if (!Number.isFinite(time) || new Date(time).toISOString().slice(0, 10) !== date) return NaN;
-    return time / DAY_MS;
-  }
   function dailyPoints(values) {
     return [...values]
-      .map(([date, value]) => ({ date, day: dayNumber(date), value }))
+      .map(([date, value]) => ({ date, day: utcDayNumber(date), value }))
       .filter((p) => Number.isFinite(p.day) && Number.isFinite(p.value))
       .sort((a, b) => a.day - b.day);
   }
@@ -1113,7 +1262,14 @@ function createObservationDashboard({
     const step = Math.max(1, Math.ceil(pairs.length / 1000));
     for (let i = 0; i < pairs.length; i += step) {
       const p = pairs[i];
-      const point = put('circle', { cx: x(p.x), cy: y(p.y), r: 3, fill: colors[0], opacity: 0.7 });
+      const point = put('circle', {
+        cx: x(p.x),
+        cy: y(p.y),
+        r: 3,
+        fill: colors[0],
+        opacity: 0.7,
+        class: 'nexus-chart-marker',
+      });
       svgNode(point, 'title', {}, p.dateA + ' / ' + p.dateB + ' ｜ ' + p.x + ' / ' + p.y);
     }
     put('line', {
@@ -2100,53 +2256,48 @@ function createObservationDashboard({
       #world500Chart .world500-chart-picker { position:sticky; top:12px; }
       #world500Chart .world500-picker-list { max-height:65vh; }
     }
-    #world500Chart .world500-theme { container-type:inline-size; }
     #world500Chart .world500-theme-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:20px; align-items:start; }
-    @container (min-width:900px) {
-      #world500Chart[data-chart-layout='two'] .world500-theme-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
-      #world500Chart[data-chart-layout='two'] .world500-theme-grid > .world500-chart-card { padding:12px; }
-      #world500Chart[data-chart-layout='two'] .world500-theme-grid > .world500-chart-card:only-child { grid-column:1 / -1; }
-      #world500Chart[data-chart-layout='two'] .world500-axis-label { font-size:16px; }
-    }
+    #world500Chart[data-chart-layout='two'] .world500-theme-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+    #world500Chart[data-chart-layout='two'] .world500-chart-card { padding:12px; }
     #world500Chart .world500-scientific-insight { min-width:0; max-width:100%; }
-    #world500Chart .world500-scientific-insight input, #world500Chart .world500-scientific-insight button { box-sizing:border-box; min-width:0; max-width:100%; }
+    #world500Chart :is(.world500-chart-card,.world500-scientific-insight) :is(input,select,button) { box-sizing:border-box; min-width:0; max-width:100%; }
+    #world500Chart .world500-chart-card button { white-space:normal; overflow-wrap:anywhere; }
     #world500Chart .world500-scientific-insight [hidden] { display:none !important; }
-    #world500Chart .world500-theme-grid > .world500-chart-card[data-expanded='true'] { grid-column:1 / -1; }
+    #world500Chart .world500-theme-grid > .world500-chart-card:is(:only-child,[data-expanded='true']) { grid-column:1 / -1; }
     #world500Chart .world500-chart-card:fullscreen { overflow:auto; background:Canvas; color:CanvasText; padding:24px; }
-    #world500Chart .world500-chart-card { min-width:0; padding:20px; border:1px solid rgba(127,127,127,.24); border-radius:12px; overflow-wrap:anywhere; }
+    #world500Chart .world500-chart-card { container-type:inline-size; min-width:0; padding:20px; border:1px solid rgba(127,127,127,.24); border-radius:12px; overflow-wrap:anywhere; }
     #world500Chart .world500-chart-actions { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0; }
     #world500Chart .world500-chart-card h4 { margin:0 0 10px; font-size:15px; line-height:1.55; }
     #world500Chart .world500-chart-card details { margin:10px 0; }
     #world500Chart .world500-chart-card summary { cursor:pointer; font-size:12px; }
     #world500Chart .world500-card-controls { display:grid; gap:8px; margin:10px 0; min-width:0; }
-    #world500Chart .world500-chart-card .world500-select-field { display:grid; grid-template-columns: 10em minmax(0, 1fr); gap:8px; align-items:center; margin:0 0 8px; font-size:12px; min-width:0; width:100%; }
+    #world500Chart .world500-chart-card .world500-select-field { display:grid; grid-template-columns: 10em minmax(0, 1fr); gap:8px; align-items:center; margin:0 0 8px; font-size:12px; min-width:0; width:100%; overflow:hidden; }
     #world500Chart .world500-card-controls .world500-select-field { margin:0; }
-    #world500Chart .world500-chart-card .world500-select-field select { box-sizing:border-box; width:100%; min-width:0; max-width:100%; font-size:12px; }
+    #world500Chart .world500-chart-card .world500-select-field select { width:100%; font-size:12px; overflow:hidden; text-overflow:ellipsis; }
+    #world500Chart .world500-chart-card .world500-select-field select:focus-visible { outline-offset:-2px; }
     #world500Chart .world500-chart-card .world500-card-advanced { margin:0; }
     #world500Chart .world500-advanced-controls { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:8px; }
-    #world500Chart .world500-advanced-controls input { max-width:100%; min-width:0; }
     #world500Chart .world500-card-status { font-size:12px; line-height:1.6; margin:8px 0 12px; overflow-wrap:anywhere; }
     #world500Chart .world500-chart-legend { display:flex; flex-wrap:wrap; gap:6px 12px; font-size:12px; line-height:1.6; overflow-wrap:anywhere; }
     #world500Chart .world500-chart-legend > span, #world500Chart .world500-chart-readout-values > span { min-width:0; max-width:100%; overflow-wrap:anywhere; }
     #world500Chart .world500-chart-statistics { font-size:12px; line-height:1.65; overflow-wrap:anywhere; }
     #world500Chart .world500-chart-statistics > p { margin:8px 0; }
     #world500Chart .world500-chart-statistics > small { display:block; margin:6px 0; }
-    @media (max-width:400px) { #world500Chart .world500-chart-card .world500-select-field { grid-template-columns:minmax(0,1fr); gap:4px; } }
+    @container (max-width:270px) { #world500Chart .world500-chart-card .world500-select-field { grid-template-columns:minmax(0,1fr); gap:4px; } }
     #world500Chart .world500-chart-readout { padding:10px 12px; margin:6px 0 14px; border:1px solid rgba(127,127,127,.22); border-radius:8px; font-size:12px; line-height:1.65; }
     #world500Chart .world500-chart-readout-values { display:flex; flex-wrap:wrap; gap:4px 14px; }
     #world500Chart .world500-interactive-plot { touch-action:pan-y; cursor:crosshair; }
     #world500Chart .world500-plot-wrap { position:relative; min-width:0; }
     #world500Chart .world500-axis-label { font-size:14px; font-weight:500; }
+    #world500Chart[data-chart-layout='two'] .world500-axis-label { font-size:16px; }
     #world500Chart .world500-axis-year { font-size:14px; opacity:.78; }
     @media (max-width:600px) { #world500Chart .world500-axis-label { font-size:16px; } }
     .world500-ai-button { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:40px; padding:8px 13px; border:1px solid #a86b13; border-radius:9px; background:#f4c46b; color:#362400; font-size:13px; font-weight:650; cursor:pointer; }
-    .world500-ai-button:hover:not(:disabled) { background:#ffda92; color:#362400; }
-    .world500-ai-button:focus-visible { outline:2px solid #b77716; outline-offset:3px; }
     .world500-ai-button:disabled { opacity:.6; cursor:wait; }
     .world500-ai-button-icon { font-size:16px; line-height:1; }
     button.world500-cross-ai-button { background:#f4c46b; color:#362400; border-color:#a86b13; }
-    button.world500-cross-ai-button:hover:not(:disabled) { background:#ffda92; color:#362400; }
-    button.world500-cross-ai-button:focus-visible { outline:2px solid #b77716; outline-offset:3px; }
+    .world500-ai-button:hover:not(:disabled), button.world500-cross-ai-button:hover:not(:disabled) { background:#ffda92; color:#362400; }
+    .world500-ai-button:focus-visible, button.world500-cross-ai-button:focus-visible { outline:2px solid #b77716; outline-offset:3px; }
     #world500Chart .world500-interactive-plot { user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
     #world500Chart .world500-interactive-plot:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
     @media (max-width:600px) { #world500Chart .world500-chart-card { padding:12px; } #world500Chart .world500-theme-grid { gap:14px; } }
@@ -3181,7 +3332,7 @@ function createObservationDashboard({
   async function fetchInsightRelated(primary, loaded, card, start, end, token) {
     if (!primary.length || card.period !== 'day') return [];
     if (['index', 'convert', 'clock', 'event'].includes(card.style)) return [];
-    if (Date.parse(end) - Date.parse(start) > 30 * DAY_MS) return [];
+    if (Date.parse(end) - Date.parse(start) > 30 * UTC_DAY_MS) return [];
     const location = primary[0].location;
     const kind = JSON.parse(primary[0].key)[3];
     if (!location || !['OBS', 'ANALYSIS', 'DERIVED', 'CALC', 'FCST'].includes(kind)) return [];
@@ -3730,9 +3881,10 @@ function createObservationDashboard({
     const ticks = chartAxisTicks(b, card.style === 'clock');
     const x0 = chartAxisLeft(ticks),
       x1 = 715,
-      y0 = 36, // Separate unit text from the top numeric tick, including long compound units.
+      y0 = 54, // Reserve room for taller fallback-font glyphs in narrow SVGs.
       y1 = 250,
-      days = Math.max(1, Math.round((Date.parse(end) - Date.parse(start)) / 86400000));
+      startTime = Date.parse(start),
+      days = Math.max(1, Math.round((Date.parse(end) - startTime) / UTC_DAY_MS));
     const barW = chartBarWidth(x1 - x0, days, series.length);
     // Keep complete grouped bars inside the plot, including the first and last dates.
     const barInset = style === 'bar' ? (barW * series.length) / 2 : 0;
@@ -3741,8 +3893,50 @@ function createObservationDashboard({
       x = (d) =>
         dateLeft +
         (dateRight - dateLeft) *
-          Math.max(0, Math.min(1, (Date.parse(d) - Date.parse(start)) / 86400000 / days)),
+          Math.max(0, Math.min(1, (Date.parse(d) - startTime) / UTC_DAY_MS / days)),
       y = (v) => y1 - (y1 - y0) * ((Math.max(b.lo, Math.min(b.hi, v)) - b.lo) / (b.hi - b.lo));
+    const sorted = series.map((s) => [...s.values].sort((a, b) => a[0].localeCompare(b[0])));
+    const bands = style === 'line' && card.period === 'day' ? rangeBands(series) : [];
+    if (globalThis.nexusChartLayers && style === 'line' && card.style !== 'stack') {
+      const first = series[0];
+      const scalarCard = { ...card, period: 'day' };
+      const comparableDatum = sameWaterBasis(series);
+      const comparable =
+        Boolean(first.unit) &&
+        series.every(
+          (s) =>
+            !s.rawUnit &&
+            isDailyScalar(s, scalarCard) &&
+            s.unit === first.unit &&
+            s.kind === first.kind &&
+            s.context === first.context,
+        );
+      const hasGap = globalThis.nexusChartLayers(
+        put,
+        series.map((s, i) => ({
+          color: s.plotColor || colors[i % colors.length],
+          points: sorted[i]
+            .filter(([, value]) => Number.isFinite(value))
+            .map(([date, value]) => ({
+              x: x(date),
+              y: y(value),
+              step: calendarStep(date, card.period),
+            })),
+          canBridge: isDailyScalar(s, scalarCard) ? missingBridge(s, card) : null,
+        })),
+        {
+          fill:
+            comparable &&
+            comparableDatum &&
+            !bands.some((band) => band.runs.some((run) => run.length > 1)),
+        },
+      );
+      if (hasGap) root.append(el('small', '灰色の破線：欠測区間（値の補間はしません）', 'muted'));
+      if (series.length > 1 && !comparableDatum)
+        root.append(
+          el('small', '水位の基準面や観測条件を揃えられないため、系列間の着色なし', 'muted'),
+        );
+    }
     const drawGridLine = (value, zero) =>
       put('line', {
         x1: x0,
@@ -3804,11 +3998,10 @@ function createObservationDashboard({
     }
     put(
       'text',
-      { x: 4, y: 16, fill: 'currentColor', 'font-size': 14, class: 'world500-axis-unit' },
+      { x: 12, y: 28, fill: 'currentColor', 'font-size': 14, class: 'world500-axis-unit' },
       series[0].unit || '単位なし',
     );
-    if (style === 'line' && card.period === 'day') {
-      const bands = rangeBands(series);
+    if (bands.length) {
       for (const band of bands) {
         for (const run of band.runs) {
           if (run.length < 2) continue;
@@ -3837,7 +4030,7 @@ function createObservationDashboard({
     let lower = new Map();
     series.forEach((s, i) => {
       const c = s.plotColor || colors[i % colors.length],
-        points = [...s.values].sort((a, b) => a[0].localeCompare(b[0]));
+        points = sorted[i];
       let prev = null,
         path = '',
         stackUpper = [],
@@ -3869,8 +4062,7 @@ function createObservationDashboard({
             c,
           );
         } else {
-          const expected = card.period === 'year' ? 370 : card.period === 'month' ? 32 : 1;
-          const gap = !prev || (Date.parse(d) - Date.parse(prev)) / 86400000 > expected;
+          const gap = !prev || calendarStep(d, card.period) - calendarStep(prev, card.period) > 1;
           path += (gap ? 'M' : 'L') + xx + ' ' + yy + ' ';
           prev = d;
           if (points.length <= 120 || style === 'point' || gap)
@@ -3916,7 +4108,7 @@ function createObservationDashboard({
         let path = '';
         let previous = null;
         for (const [date, value] of averaged) {
-          const consecutive = previous && dayNumber(date) - dayNumber(previous) === 1;
+          const consecutive = previous && utcDayNumber(date) - utcDayNumber(previous) === 1;
           path += (consecutive ? 'L' : 'M') + x(date) + ' ' + y(value) + ' ';
           previous = date;
           count++;
@@ -3932,9 +4124,9 @@ function createObservationDashboard({
             'data-moving-average': averageWindow,
           });
           for (const [date, value] of averaged) {
-            const day = dayNumber(date);
-            const before = new Date((day - 1) * DAY_MS).toISOString().slice(0, 10);
-            const after = new Date((day + 1) * DAY_MS).toISOString().slice(0, 10);
+            const day = utcDayNumber(date);
+            const before = new Date((day - 1) * UTC_DAY_MS).toISOString().slice(0, 10);
+            const after = new Date((day + 1) * UTC_DAY_MS).toISOString().slice(0, 10);
             if (!averaged.has(before) && !averaged.has(after)) {
               put('circle', { cx: x(date), cy: y(value), r: 4, fill: color });
             }
@@ -5094,6 +5286,9 @@ function createObservationDashboard({
     auditClassification,
     collectEvents,
     collectSeries,
+    calendarStep,
+    missingBridge,
+    sameWaterBasis,
     indexSeries,
     convertGasGrowth,
     clockSeries,

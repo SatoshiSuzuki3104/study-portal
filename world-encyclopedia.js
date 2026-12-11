@@ -3263,21 +3263,24 @@ const figures525 = {
     }
     return map;
   }
-  function graph(parent, points, end, start) {
+  function svgElement(tag, attributes, value) {
+    const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [key, val] of Object.entries(attributes)) node.setAttribute(key, val);
+    if (value != null) node.textContent = value;
+    return node;
+  }
+  function svgAppender(svg) {
+    return (tag, attributes, value) => svg.appendChild(svgElement(tag, attributes, value));
+  }
+  function graph(parent, points, end, start, missing) {
     if (!points.length) return;
-    let ns = 'http://www.w3.org/2000/svg',
-      svg = document.createElementNS(ns, 'svg');
-    svg.setAttribute('viewBox', '0 0 620 200');
-    svg.setAttribute('class', 'world523-chart');
-    svg.setAttribute('role', 'img');
-    svg.setAttribute('aria-label', '同一系列の保存値時系列、欠測区間は線を結ばない');
-    let put = (tag, a, t) => {
-      let e = document.createElementNS(ns, tag);
-      for (let [k, v] of Object.entries(a)) e.setAttribute(k, v);
-      if (t != null) e.textContent = t;
-      svg.append(e);
-      return e;
-    };
+    const svg = svgElement('svg', {
+      viewBox: '0 0 620 200',
+      class: 'world523-chart',
+      role: 'img',
+      'aria-label': '同一系列の保存値時系列',
+    });
+    const put = svgAppender(svg);
     let vs = points.map((x) => x[1]),
       lo = Math.min(...vs),
       hi = Math.max(...vs),
@@ -3301,6 +3304,15 @@ const figures525 = {
         fmt(v),
       );
     }
+    const hasGap = globalThis.nexusChartLayers?.(put, [
+      {
+        points: points.map(([d, v]) => ({ x: xx(d), y: yy(v), step: Date.parse(d) / 864e5 })),
+        canBridge: (a, b) => {
+          for (let day = a + 1; day < b; day++) if (!missing.has(day)) return false;
+          return true;
+        },
+      },
+    ]);
     let prev;
     for (let [d, v] of points) {
       if (prev && Date.parse(d) - Date.parse(prev[0]) === 864e5)
@@ -3312,10 +3324,14 @@ const figures525 = {
           stroke: '#239786',
           'stroke-width': 2,
         });
-      let p = put('circle', { cx: xx(d), cy: yy(v), r: 3, fill: '#239786' });
-      let t = document.createElementNS(ns, 'title');
-      t.textContent = d + ' ' + fmt(v);
-      p.append(t);
+      let p = put('circle', {
+        cx: xx(d),
+        cy: yy(v),
+        r: 3,
+        fill: '#239786',
+        class: 'nexus-chart-marker',
+      });
+      p.append(svgElement('title', {}, d + ' ' + fmt(v)));
       prev = [d, v];
     }
     put('text', { x: 55, y: 185, 'font-size': '11', fill: 'currentColor' }, start);
@@ -3325,6 +3341,7 @@ const figures525 = {
       end,
     );
     parent.append(svg);
+    if (hasGap) parent.append(E('small', '灰色の破線：欠測区間（補間なし）'));
   }
   function summaryStats(a) {
     let x = [...a].sort((a, b) => a - b),
@@ -3341,7 +3358,7 @@ const figures525 = {
   function hourly525(c) {
     const target = E('div');
     body.append(target);
-    import(new URL('count-detail.mjs?v=3', BASE).href)
+    import(new URL('count-detail.mjs?v=4', BASE).href)
       .then(({ hourly525: render }) => {
         if (target.isConnected) render(c, { body: target, E, table, fmt });
       })
@@ -3363,7 +3380,7 @@ const figures525 = {
     }
     const loading = E('p', '件数詳細を読み込み中…');
     body.append(loading);
-    import(new URL('count-detail.mjs?v=3', BASE).href)
+    import(new URL('count-detail.mjs?v=4', BASE).href)
       .then(({ countDetail: render }) => {
         countDetailModule = render;
         if (loading.isConnected) draw(c);
@@ -3528,6 +3545,11 @@ const figures525 = {
       ),
     );
     let start = c.b.shift(r.local_date, -c.days);
+    const missing = new Set(
+      [...map]
+        .filter(([, row]) => row.payload.status === 'MISSING')
+        .map(([date]) => Date.parse(date) / 864e5),
+    );
     graph(
       body,
       valid
@@ -3536,6 +3558,7 @@ const figures525 = {
         .map(([d, x]) => [d, x.payload.value_numeric]),
       r.local_date,
       start,
+      missing,
     );
   }
   let math526Promise;
@@ -3682,17 +3705,12 @@ const figures525 = {
           lag = phi / w,
           amp = F / Math.sqrt(1 + (w * tau) ** 2);
         result.append(E('strong', '温度の振幅：' + fmt(amp) + ' K ／ 遅れ：' + fmt(lag) + ' 時間'));
-        let ns = 'http://www.w3.org/2000/svg',
-          svg = document.createElementNS(ns, 'svg');
-        svg.setAttribute('viewBox', '0 0 500 200');
-        svg.setAttribute('role', 'img');
-        svg.setAttribute('aria-label', '正弦波強制と温度応答の計算曲線');
-        function put(tag, attrs, t) {
-          let n = document.createElementNS(ns, tag);
-          for (let [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
-          if (t) n.textContent = t;
-          svg.append(n);
-        }
+        const svg = svgElement('svg', {
+          viewBox: '0 0 500 200',
+          role: 'img',
+          'aria-label': '正弦波強制と温度応答の計算曲線',
+        });
+        const put = svgAppender(svg);
         for (let t of [0, 6, 12, 18, 24]) {
           let x = 34 + 18 * t;
           put('line', { x1: x, x2: x, y1: 12, y2: 164, stroke: 'currentColor', opacity: 0.15 });
@@ -3824,18 +3842,13 @@ const figures525 = {
       E('h4', '過去30暦日の有効保存値と現在値'),
       E('small', prior.length + '/30暦日。同一系列。現在日を平均から除外。正常範囲ではない。'),
     );
-    let ns = 'http://www.w3.org/2000/svg',
-      svg = document.createElementNS(ns, 'svg');
-    svg.setAttribute('viewBox', '0 0 500 150');
-    svg.setAttribute('role', 'img');
-    svg.setAttribute('aria-label', '過去保存値の範囲・平均・選択値');
-    let x = (n) => 50 + ((n - lo) / span) * 400;
-    function put(tag, attrs, t) {
-      let n = document.createElementNS(ns, tag);
-      for (let [k, z] of Object.entries(attrs)) n.setAttribute(k, z);
-      if (t) n.textContent = t;
-      svg.append(n);
-    }
+    const svg = svgElement('svg', {
+      viewBox: '0 0 500 150',
+      role: 'img',
+      'aria-label': '過去保存値の範囲・平均・選択値',
+    });
+    const x = (n) => 50 + ((n - lo) / span) * 400;
+    const put = svgAppender(svg);
     put('line', {
       x1: x(st.min),
       x2: x(st.max),
@@ -3982,8 +3995,11 @@ const figures525 = {
       value: numeric ? p.value_numeric : null,
     };
   }
+  function sharedIndicatorComparison(ids, definition) {
+    return Object.fromEntries(ids.map((id) => [id, definition]));
+  }
   const indicatorComparisons = {
-    'WX.15': {
+    ...sharedIndicatorComparison(['WX.15', 'WX.16'], {
       unit: 'm/s',
       rows: [
         ['やや強い風', 10],
@@ -3991,46 +4007,22 @@ const figures525 = {
         ['非常に強い風', 20],
         ['猛烈な風', 30],
       ],
-    },
-    'WX.16': {
-      unit: 'm/s',
-      rows: [
-        ['やや強い風', 10],
-        ['強い風', 15],
-        ['非常に強い風', 20],
-        ['猛烈な風', 30],
-      ],
-    },
-    'WX.33': {
+    }),
+    ...sharedIndicatorComparison(['WX.33', 'WX.57'], {
       unit: 'm',
       rows: [
         ['陸上濃霧の目安', 100],
         ['海上濃霧の目安', 500],
         ['霧の視程境界（未満）', 1000],
       ],
-    },
-    'WX.57': {
-      unit: 'm',
-      rows: [
-        ['陸上濃霧の目安', 100],
-        ['海上濃霧の目安', 500],
-        ['霧の視程境界（未満）', 1000],
-      ],
-    },
-    'WX.28': {
+    }),
+    ...sharedIndicatorComparison(['WX.28', 'AIR.26'], {
       unit: 'UV指数',
       rows: [
         ['紫外線対策の目安', 3],
         ['強い対策の目安', 8],
       ],
-    },
-    'AIR.26': {
-      unit: 'UV指数',
-      rows: [
-        ['紫外線対策の目安', 3],
-        ['強い対策の目安', 8],
-      ],
-    },
+    }),
     'AIR.14': {
       unit: 'AQI',
       rows: [
@@ -4048,22 +4040,28 @@ const figures525 = {
         ['農業用利水点・上限', 7.5],
       ],
     },
-    'RIV.15': {
+    ...sharedIndicatorComparison(['RIV.15', 'RIV.01'], {
       unit: 'm',
       rows: [
         ['氾濫注意水位', 4.5],
         ['避難判断水位', 5.4],
         ['氾濫危険水位', 5.5],
       ],
-    },
+    }),
     'WX.44': { unit: '℃', rows: [['NEXUS暖房度日・基準気温', 18]] },
     'WX.45': { unit: '℃', rows: [['NEXUS冷房度日・基準気温', 24]] },
-    'AST.09': { unit: '°', rows: [['常用薄明・太陽伏角', 6]] },
-    'AST.10': { unit: '°', rows: [['常用薄明・太陽伏角', 6]] },
-    'AST.11': { unit: '°', rows: [['航海薄明・太陽伏角', 12]] },
-    'AST.12': { unit: '°', rows: [['航海薄明・太陽伏角', 12]] },
-    'AST.13': { unit: '°', rows: [['天文薄明・太陽伏角', 18]] },
-    'AST.14': { unit: '°', rows: [['天文薄明・太陽伏角', 18]] },
+    ...sharedIndicatorComparison(['AST.09', 'AST.10'], {
+      unit: '°',
+      rows: [['常用薄明・太陽伏角', 6]],
+    }),
+    ...sharedIndicatorComparison(['AST.11', 'AST.12'], {
+      unit: '°',
+      rows: [['航海薄明・太陽伏角', 12]],
+    }),
+    ...sharedIndicatorComparison(['AST.13', 'AST.14'], {
+      unit: '°',
+      rows: [['天文薄明・太陽伏角', 18]],
+    }),
     'AST.15': { unit: '日', rows: [['朔望月の平均（概数）', 29.5]] },
     'AIR.03': {
       unit: 'mg/m³',
@@ -4072,49 +4070,28 @@ const figures525 = {
         ['1時間値・上限', 0.2],
       ],
     },
-    'AIR.04': {
+    ...sharedIndicatorComparison(['AIR.04', 'AIR.18'], {
       unit: 'ppm',
       rows: [
         ['日平均・ゾーン下端', 0.04],
         ['日平均・ゾーン上端', 0.06],
       ],
-    },
-    'AIR.18': {
-      unit: 'ppm',
-      rows: [
-        ['日平均・ゾーン下端', 0.04],
-        ['日平均・ゾーン上端', 0.06],
-      ],
-    },
-    'AIR.07': {
+    }),
+    ...sharedIndicatorComparison(['AIR.07', 'AIR.19'], {
       unit: 'ppm',
       rows: [
         ['日平均・上限', 0.04],
         ['1時間値・上限', 0.1],
       ],
-    },
-    'AIR.19': {
-      unit: 'ppm',
-      rows: [
-        ['日平均・上限', 0.04],
-        ['1時間値・上限', 0.1],
-      ],
-    },
-    'AIR.08': {
+    }),
+    ...sharedIndicatorComparison(['AIR.08', 'AIR.20'], {
       unit: 'ppm',
       rows: [
         ['日平均・上限', 10],
         ['8時間平均・上限', 20],
       ],
-    },
-    'AIR.20': {
-      unit: 'ppm',
-      rows: [
-        ['日平均・上限', 10],
-        ['8時間平均・上限', 20],
-      ],
-    },
-    'SW.12': {
+    }),
+    ...sharedIndicatorComparison(['SW.12', 'SW.13', 'SW.15'], {
       unit: 'Kp',
       rows: [
         ['G1', 5],
@@ -4123,28 +4100,8 @@ const figures525 = {
         ['G4（9-を含む）', 8],
         ['G5', 9],
       ],
-    },
-    'SW.13': {
-      unit: 'Kp',
-      rows: [
-        ['G1', 5],
-        ['G2', 6],
-        ['G3', 7],
-        ['G4（9-を含む）', 8],
-        ['G5', 9],
-      ],
-    },
-    'SW.15': {
-      unit: 'Kp',
-      rows: [
-        ['G1', 5],
-        ['G2', 6],
-        ['G3', 7],
-        ['G4（9-を含む）', 8],
-        ['G5', 9],
-      ],
-    },
-    'SW.16': {
+    }),
+    ...sharedIndicatorComparison(['SW.16', 'SW.18'], {
       unit: 'pfu',
       rows: [
         ['S1', 10],
@@ -4153,18 +4110,8 @@ const figures525 = {
         ['S4', 10000],
         ['S5', 100000],
       ],
-    },
-    'SW.18': {
-      unit: 'pfu',
-      rows: [
-        ['S1', 10],
-        ['S2', 100],
-        ['S3', 1000],
-        ['S4', 10000],
-        ['S5', 100000],
-      ],
-    },
-    'SW.03': {
+    }),
+    ...sharedIndicatorComparison(['SW.03', 'SW.04', 'SW.17'], {
       unit: 'μW/m²',
       rows: [
         ['R1（M1）', 10],
@@ -4173,27 +4120,7 @@ const figures525 = {
         ['R4（X10）', 1000],
         ['R5（X20）', 2000],
       ],
-    },
-    'SW.04': {
-      unit: 'μW/m²',
-      rows: [
-        ['R1（M1）', 10],
-        ['R2（M5）', 50],
-        ['R3（X1）', 100],
-        ['R4（X10）', 1000],
-        ['R5（X20）', 2000],
-      ],
-    },
-    'SW.17': {
-      unit: 'μW/m²',
-      rows: [
-        ['R1（M1）', 10],
-        ['R2（M5）', 50],
-        ['R3（X1）', 100],
-        ['R4（X10）', 1000],
-        ['R5（X20）', 2000],
-      ],
-    },
+    }),
     'WX.29': {
       unit: '%',
       rows: [
@@ -4203,7 +4130,7 @@ const figures525 = {
         ['曇り・下限', 90],
       ],
     },
-    'AIR.01': {
+    ...sharedIndicatorComparison(['AIR.01', 'AIR.16'], {
       unit: 'μg/m³',
       rows: [
         ['日本・日平均', 35],
@@ -4211,66 +4138,21 @@ const figures525 = {
         ['WHO・24時間平均', 15],
         ['WHO・年平均', 5],
       ],
-    },
-    'AIR.16': {
-      unit: 'μg/m³',
-      rows: [
-        ['日本・日平均', 35],
-        ['日本・年平均', 15],
-        ['WHO・24時間平均', 15],
-        ['WHO・年平均', 5],
-      ],
-    },
-    'AIR.02': {
+    }),
+    ...sharedIndicatorComparison(['AIR.02', 'AIR.17'], {
       unit: 'μg/m³',
       rows: [
         ['WHO・24時間平均', 45],
         ['WHO・年平均', 15],
       ],
-    },
-    'AIR.17': {
-      unit: 'μg/m³',
-      rows: [
-        ['WHO・24時間平均', 45],
-        ['WHO・年平均', 15],
-      ],
-    },
-    'AIR.09': {
+    }),
+    ...sharedIndicatorComparison(['AIR.09', 'AIR.10', 'AIR.21', 'AIR.29'], {
       unit: 'ppm',
       rows: [
         ['8時間値', 0.07],
         ['日最高8時間値の年平均', 0.04],
       ],
-    },
-    'AIR.10': {
-      unit: 'ppm',
-      rows: [
-        ['8時間値', 0.07],
-        ['日最高8時間値の年平均', 0.04],
-      ],
-    },
-    'AIR.21': {
-      unit: 'ppm',
-      rows: [
-        ['8時間値', 0.07],
-        ['日最高8時間値の年平均', 0.04],
-      ],
-    },
-    'AIR.29': {
-      unit: 'ppm',
-      rows: [
-        ['8時間値', 0.07],
-        ['日最高8時間値の年平均', 0.04],
-      ],
-    },
-    'RIV.01': {
-      unit: 'm',
-      rows: [
-        ['氾濫注意水位', 4.5],
-        ['避難判断水位', 5.4],
-        ['氾濫危険水位', 5.5],
-      ],
-    },
+    }),
     'PWR.07': {
       unit: '%',
       rows: [
@@ -4342,19 +4224,7 @@ const figures525 = {
   function renderIndicatorAngle(panel, c) {
     panel.dataset.displayType = 'angular_reference';
     const altitude = ['AST.04', 'AST.20'].includes(c.id);
-    const ns = 'http://www.w3.org/2000/svg';
-    const svg = document.createElementNS(ns, 'svg');
-    svg.setAttribute('viewBox', '0 0 280 180');
-    svg.setAttribute('width', '100%');
-    svg.setAttribute('height', '180');
-    svg.setAttribute('role', 'img');
-    svg.setAttribute('aria-label', altitude ? '高度の基準図' : '方位の基準図');
-    const add = (tag, attrs, label) => {
-      const el = document.createElementNS(ns, tag);
-      for (const [key, value] of Object.entries(attrs)) el.setAttribute(key, String(value));
-      if (label) el.textContent = label;
-      svg.append(el);
-    };
+    const add = indicatorConceptSvg(panel, altitude ? '高度の基準図' : '方位の基準図', 180);
     const line = (x1, y1, x2, y2) =>
       add('line', { x1, y1, x2, y2, stroke: 'currentColor', 'stroke-width': 1.5 });
     const label = (x, y, value) => {
@@ -4388,7 +4258,6 @@ const figures525 = {
       label(140, 166, '南 180°');
       label(52, 94, '西 270°');
     }
-    panel.append(svg);
     const note = '角度の定義図。観測地点・時刻・角度規約の照合前は現在位置を表示しません。';
     panel.append(E('small', note, 'official-meta'));
   }
@@ -4433,20 +4302,11 @@ const figures525 = {
     const [kind, lo, hi] = definition;
     const unit = kind === 'wind' ? 'm' : kind === 'quake' ? 'km' : 'cm';
     const titles = { wind: '地上高', quake: '震源深さの分類', soil: '地表からの深さ' };
-    const title = titles[kind];
-    const ns = 'http://www.w3.org/2000/svg';
-    const svg = document.createElementNS(ns, 'svg');
-    svg.setAttribute('viewBox', '0 0 280 220');
-    svg.setAttribute('width', '100%');
-    svg.setAttribute('height', '220');
-    svg.setAttribute('role', 'img');
-    svg.setAttribute('aria-label', title);
-    const add = (tag, attrs, label) => {
-      const node = document.createElementNS(ns, tag);
-      for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, String(value));
-      if (label) node.textContent = label;
-      svg.append(node);
-    };
+    let range = lo === hi ? String(lo) : lo + '–' + hi;
+    if (kind === 'quake') range = lo === 300 ? '300以上' : lo + '以上 ' + hi + '未満';
+    const title = titles[kind] + '：' + range + ' ' + unit;
+    panel.append(E('strong', title));
+    const add = indicatorConceptSvg(panel, title, 220);
     const y = (v) => 20 + indicatorReferencePosition(kind, v) * 180;
     const ground = kind === 'wind' ? 200 : 20;
     add('rect', {
@@ -4499,12 +4359,28 @@ const figures525 = {
         opacity: 0.65,
       });
     }
-    let range = lo === hi ? String(lo) : lo + '–' + hi;
-    if (kind === 'quake') range = lo === 300 ? '300以上' : lo + '以上 ' + hi + '未満';
-    svg.setAttribute('aria-label', title + '：' + range + ' ' + unit);
-    panel.append(E('strong', title + '：' + range + ' ' + unit), svg);
     const note = '観測・モデルの対象位置を示す定義図。現在値の適否を示すものではありません。';
     panel.append(E('small', note, 'official-meta'));
+  }
+  function indicatorTrack(width = null, left = null) {
+    const track = E('div', null, 'official-compare-track');
+    if (width !== null) {
+      const fill = E('span');
+      if (left !== null) fill.style.marginLeft = left + '%';
+      fill.style.width = width + '%';
+      track.append(fill);
+    }
+    return track;
+  }
+  function indicatorLabels(labels) {
+    const row = E('div', null, 'official-deviation-labels');
+    row.append(...labels.map((label) => E('span', label)));
+    return row;
+  }
+  function indicatorFlow(...labels) {
+    const row = E('div', null, 'official-flow');
+    row.append(...labels.map((label) => E('span', label)));
+    return row;
   }
   function renderIndicatorPower(panel) {
     panel.dataset.displayType = 'physical_relation';
@@ -4513,11 +4389,7 @@ const figures525 = {
       const factor = speed ** 3;
       const row = E('div', null, 'official-compare-row');
       row.append(E('strong', '風速 ' + speed + '倍'), E('b', '風力密度 ' + factor + '倍'));
-      const track = E('div', null, 'official-compare-track');
-      const fill = E('span');
-      fill.style.width = (factor / 27) * 100 + '%';
-      track.append(fill);
-      row.append(track);
+      row.append(indicatorTrack((factor / 27) * 100));
       graph.append(row);
     }
     panel.append(graph);
@@ -4530,16 +4402,11 @@ const figures525 = {
     const max = moon ? 100 : 86400;
     const unit = moon ? '%' : 's';
     const graph = E('div', null, 'official-deviation');
-    const labels = E('div', null, 'official-deviation-labels');
-    for (const tick of [0, max / 2, max]) labels.append(E('span', tick + ' ' + unit));
-    const track = E('div', null, 'official-compare-track');
     const valid = indicatorBoundedValue(rec, max);
-    if (valid) {
-      const fill = E('span');
-      fill.style.width = (rec.value / max) * 100 + '%';
-      track.append(fill);
-    }
-    graph.append(labels, track);
+    graph.append(
+      indicatorLabels([0, max / 2, max].map((tick) => tick + ' ' + unit)),
+      indicatorTrack(valid ? (rec.value / max) * 100 : null),
+    );
     panel.append(graph);
     panel.append(
       E(
@@ -4580,13 +4447,7 @@ const figures525 = {
     const name = kind === 'real' ? '実質パー利回り' : '名目パー利回り';
     const graph = E('div', null, 'official-deviation');
     graph.append(E('strong', name + '：固定満期 ' + duration + unit));
-    const labels = E('div', null, 'official-deviation-labels');
-    for (const tick of [0, 15, 30]) labels.append(E('span', tick + '年'));
-    const track = E('div', null, 'official-compare-track');
-    const fill = E('span');
-    fill.style.width = (months / 360) * 100 + '%';
-    track.append(fill);
-    graph.append(labels, track);
+    graph.append(indicatorLabels(['0年', '15年', '30年']), indicatorTrack((months / 360) * 100));
     panel.append(graph);
     const note = '満期の位置図。利回りの大小や投資成果を示すものではありません。';
     panel.append(E('small', note, 'official-meta'));
@@ -4659,7 +4520,7 @@ const figures525 = {
     const result = value * amount;
     return Number.isFinite(result) ? result : null;
   }
-  function renderIndicatorCrossRate(panel, rec, currency) {
+  function renderIndicatorCrossRate(panel, currency, rec) {
     panel.dataset.displayType = 'cross_rate_reference';
     const flow = E('div', null, 'official-flow');
     flow.append(
@@ -4694,14 +4555,10 @@ const figures525 = {
     panel.dataset.displayType = 'magnitude_filter';
     const graph = E('div', null, 'official-deviation');
     graph.append(E('strong', '抽出対象：M ' + threshold + ' 以上'));
-    const labels = E('div', null, 'official-deviation-labels');
-    labels.append(E('span', 'M 0'), E('span', 'M 8'));
-    const track = E('div', null, 'official-compare-track');
-    const fill = E('span');
-    fill.style.marginLeft = (threshold / 8) * 100 + '%';
-    fill.style.width = ((8 - threshold) / 8) * 100 + '%';
-    track.append(fill);
-    graph.append(labels, track);
+    graph.append(
+      indicatorLabels(['M 0', 'M 8']),
+      indicatorTrack(((8 - threshold) / 8) * 100, (threshold / 8) * 100),
+    );
     panel.append(graph);
     const note = '抽出条件の模式図。0～8は図示範囲であり、地震規模の限界ではありません。';
     panel.append(E('small', note, 'official-meta'));
@@ -4768,19 +4625,8 @@ const figures525 = {
     panel.dataset.displayType = 'pressure_reference';
     const [first, second] = definition;
     const label = first === second ? first + ' hPa面' : first + '–' + second + ' hPa層';
-    const ns = 'http://www.w3.org/2000/svg';
-    const svg = document.createElementNS(ns, 'svg');
-    svg.setAttribute('viewBox', '0 0 280 250');
-    svg.setAttribute('width', '100%');
-    svg.setAttribute('height', '250');
-    svg.setAttribute('role', 'img');
-    svg.setAttribute('aria-label', label + 'の気圧座標');
-    const add = (tag, attrs, value) => {
-      const node = document.createElementNS(ns, tag);
-      for (const [key, val] of Object.entries(attrs)) node.setAttribute(key, String(val));
-      if (value) node.textContent = value;
-      svg.append(node);
-    };
+    panel.append(E('strong', label));
+    const add = indicatorConceptSvg(panel, label + 'の気圧座標', 250);
     add('rect', { x: 95, y: 20, width: 140, height: 210, fill: '#83b9dd', opacity: 0.15 });
     const y = indicatorPressurePosition;
     const top = Math.min(y(first), y(second));
@@ -4803,7 +4649,6 @@ const figures525 = {
       const attrs = { x: 85, y: y(tick) + 4, fill: 'currentColor', 'text-anchor': 'end' };
       add('text', { ...attrs, 'font-size': 12 }, tick + ' hPa');
     }
-    panel.append(E('strong', label), svg);
     const note = '気圧座標の定義図。実際の高度は気温・気圧分布で変化します。';
     panel.append(E('small', note, 'official-meta'));
     const caution = '地表より下になる気圧面もあります。現在値の適否は判定しません。';
@@ -4843,20 +4688,31 @@ const figures525 = {
     'RIV.23': 'median',
     'RIV.24': 'iqr',
   };
-  function indicatorConceptSvg(panel, label) {
-    const ns = 'http://www.w3.org/2000/svg';
-    const svg = document.createElementNS(ns, 'svg');
-    svg.setAttribute('viewBox', '0 0 280 150');
-    svg.setAttribute('width', '100%');
-    svg.setAttribute('height', '150');
-    svg.setAttribute('role', 'img');
-    svg.setAttribute('aria-label', label);
+  function indicatorConceptSvg(panel, label, height = 150) {
+    const svg = svgElement('svg', {
+      viewBox: `0 0 280 ${height}`,
+      width: '100%',
+      height,
+      role: 'img',
+      'aria-label': label,
+    });
     panel.append(svg);
-    return (tag, attrs, value) => {
-      const node = document.createElementNS(ns, tag);
-      for (const [key, val] of Object.entries(attrs)) node.setAttribute(key, String(val));
-      if (value) node.textContent = value;
-      svg.append(node);
+    return svgAppender(svg);
+  }
+  function indicatorShapeSvg(panel, title) {
+    const add = indicatorConceptSvg(panel, title);
+    return {
+      add,
+      line: (d, color = 'currentColor') =>
+        add('path', { d, stroke: color, fill: 'none', 'stroke-width': 2 }),
+      dot: (cx, cy, r, fill) => add('circle', { cx, cy, r, fill }),
+      label: (x, y, value) =>
+        add(
+          'text',
+          { x, y, fill: 'currentColor', 'font-size': 11, 'text-anchor': 'middle' },
+          value,
+        ),
+      rect: (x, y, width, height, fill) => add('rect', { x, y, width, height, fill, opacity: 0.7 }),
     };
   }
   function renderIndicatorWave(panel, kind) {
@@ -4911,14 +4767,10 @@ const figures525 = {
   function renderIndicatorQuantile(panel, kind) {
     panel.dataset.displayType = 'quantile_reference';
     const graph = E('div', null, 'official-deviation');
-    const labels = E('div', null, 'official-deviation-labels');
-    for (const p of [0, 25, 50, 75, 100]) labels.append(E('span', p + '%'));
-    const track = E('div', null, 'official-compare-track');
-    const fill = E('span');
-    fill.style.marginLeft = kind === 'median' ? '49.5%' : '25%';
-    fill.style.width = kind === 'median' ? '1%' : '50%';
-    track.append(fill);
-    graph.append(labels, track);
+    graph.append(
+      indicatorLabels(['0%', '25%', '50%', '75%', '100%']),
+      indicatorTrack(kind === 'median' ? 1 : 50, kind === 'median' ? 49.5 : 25),
+    );
     const title = kind === 'median' ? '中央値 Q50' : '四分位範囲 Q75 − Q25';
     panel.append(E('strong', title), graph);
     const note = '順位の模式図。流量軸ではなく、予報の確率・実測値・信頼区間でもない。';
@@ -5095,22 +4947,12 @@ const figures525 = {
       rec.value <= max
     );
   }
-  function renderIndicatorShare(panel, rec, definition) {
+  function renderIndicatorShare(panel, definition, rec) {
     panel.dataset.displayType = 'share_reference';
     const [part, total] = definition;
-    const flow = E('div', null, 'official-flow');
-    flow.append(E('span', part), E('span', '÷ ' + total), E('span', '× 100'));
-    panel.append(flow);
+    panel.append(indicatorFlow(part, '÷ ' + total, '× 100'));
     const valid = indicatorBoundedValue(rec, 100);
-    const track = E('div', null, 'official-compare-track');
-    if (valid) {
-      const fill = E('span');
-      fill.style.width = rec.value + '%';
-      track.append(fill);
-    }
-    const labels = E('div', null, 'official-deviation-labels');
-    labels.append(E('span', '0%'), E('span', '50%'), E('span', '100%'));
-    panel.append(track, labels);
+    panel.append(indicatorTrack(valid ? rec.value : null), indicatorLabels(['0%', '50%', '100%']));
     const note = valid
       ? '選択値の割合表示。原典の対象範囲・分母の一致は未監査。'
       : '単位・品質・範囲を確認できないため値の位置表示なし。';
@@ -5119,8 +4961,7 @@ const figures525 = {
   function renderIndicatorRatio(panel, definition) {
     panel.dataset.displayType = 'ratio_reference';
     const [numerator, denominator, unit] = definition;
-    const flow = E('div', null, 'official-flow');
-    flow.append(E('span', numerator), E('span', '÷ ' + denominator));
+    const flow = indicatorFlow(numerator, '÷ ' + denominator);
     if (unit === '%') flow.append(E('span', '× 100'));
     panel.append(flow, E('strong', '単位：' + unit));
     const note = '算出構造の図。分母ゼロ・対象期間・単位換算を確認。上限100%とは限りません。';
@@ -5129,42 +4970,26 @@ const figures525 = {
   function renderIndicatorBase(panel, definition) {
     panel.dataset.displayType = 'index_reference';
     const [period, base] = definition;
-    const flow = E('div', null, 'official-flow');
-    flow.append(
-      E('span', '基準期間：' + period),
-      E('span', '基準指数：' + base),
-      E('span', '選択期間の指数'),
-    );
-    panel.append(flow);
+    panel.append(indicatorFlow('基準期間：' + period, '基準指数：' + base, '選択期間の指数'));
     const note = '基準100の定義図。実額・実数量や増減率と同一ではありません。';
     panel.append(E('small', note, 'official-meta'));
   }
   function renderIndicatorGas(panel, definition) {
     panel.dataset.displayType = 'concentration_reference';
     const [gas, unit, exponent] = definition;
-    const flow = E('div', null, 'official-flow');
-    flow.append(
-      E('span', gas + 'の混合比'),
-      E('span', '1 ' + unit),
-      E('span', '1 / 10^' + exponent),
-    );
-    panel.append(flow);
+    panel.append(indicatorFlow(gas + 'の混合比', '1 ' + unit, '1 / 10^' + exponent));
     const note = 'モル分率の単位の関係。質量濃度や排出量とは異なります。';
     panel.append(E('small', note, 'official-meta'));
   }
-  function renderIndicatorDuration(panel, rec, definition) {
+  function renderIndicatorDuration(panel, definition, rec) {
     panel.dataset.displayType = 'duration_reference';
     const [condition, max] = definition;
     panel.append(E('strong', '抽出条件：' + condition));
-    const labels = E('div', null, 'official-deviation-labels');
-    labels.append(E('span', '0 h'), E('span', '12 h'), E('span', '24 h'));
-    const track = E('div', null, 'official-compare-track');
-    if (indicatorBoundedValue(rec, max)) {
-      const fill = E('span');
-      fill.style.width = (rec.value / max) * 100 + '%';
-      track.append(fill);
-    }
-    panel.append(track, labels);
+    const valid = indicatorBoundedValue(rec, max);
+    panel.append(
+      indicatorTrack(valid ? (rec.value / max) * 100 : null),
+      indicatorLabels(['0 h', '12 h', '24 h']),
+    );
     const note = '対象時刻数の参照尺度。実際の連続継続時間とは区別します。';
     panel.append(E('small', note, 'official-meta'));
   }
@@ -5412,14 +5237,9 @@ const figures525 = {
   function renderIndicatorScience(panel, kind) {
     panel.dataset.displayType = 'science_reference';
     const [first, second, note] = indicatorScienceDefinitions[kind];
-    const add = indicatorConceptSvg(panel, first + '・' + second + 'の模式図');
+    const { add, line, dot, label } = indicatorShapeSvg(panel, first + '・' + second + 'の模式図');
     const blue = '#638ebb';
     const gold = '#d9a343';
-    const line = (d, color = 'currentColor') =>
-      add('path', { d, stroke: color, fill: 'none', 'stroke-width': 2 });
-    const dot = (cx, cy, r, fill) => add('circle', { cx, cy, r, fill });
-    const label = (x, y, value) =>
-      add('text', { x, y, fill: 'currentColor', 'font-size': 11, 'text-anchor': 'middle' }, value);
     if (['dew', 'vpd', 'wet', 'range', 'seaRange'].includes(kind)) {
       line('M 45 120 H 235');
       line('M 75 105 V 80 H 205 V 105', blue);
@@ -5554,8 +5374,7 @@ const figures525 = {
       else line('M 20 76 H 260', gold);
       label(140, 140, '同一地点の時間系列（模式）');
     }
-    const flow = E('div', null, 'official-flow');
-    flow.append(E('span', first), E('span', second));
+    const flow = indicatorFlow(first, second);
     panel.append(flow, E('small', note + ' 図は説明用で、実測・予測値ではない。', 'official-meta'));
   }
   const indicatorProcessRefs = {
@@ -5647,16 +5466,12 @@ const figures525 = {
   function renderIndicatorProcess(panel, definition) {
     panel.dataset.displayType = 'process_reference';
     const [kind, name, detail] = definition;
-    const add = indicatorConceptSvg(panel, name + '・' + detail + 'の模式図');
+    const { add, line, dot, label, rect } = indicatorShapeSvg(
+      panel,
+      name + '・' + detail + 'の模式図',
+    );
     const blue = '#638ebb';
     const gold = '#d9a343';
-    const line = (d, color = 'currentColor') =>
-      add('path', { d, stroke: color, fill: 'none', 'stroke-width': 2 });
-    const dot = (cx, cy, r, fill) => add('circle', { cx, cy, r, fill });
-    const label = (x, y, value) =>
-      add('text', { x, y, fill: 'currentColor', 'font-size': 11, 'text-anchor': 'middle' }, value);
-    const rect = (x, y, width, height, fill) =>
-      add('rect', { x, y, width, height, fill, opacity: 0.7 });
     if (kind === 'normal') {
       for (let i = 0; i < 30; i += 1) {
         rect(14 + i * 8.4, 58, 6, 22, blue);
@@ -5846,8 +5661,7 @@ const figures525 = {
       label(212, 74, right);
       line('M 119 70 H 160 L 153 64 M 160 70 L 153 76');
     }
-    const flow = E('div', null, 'official-flow');
-    flow.append(E('span', name), E('span', detail));
+    const flow = indicatorFlow(name, detail);
     panel.append(flow, E('small', '定義・集計の模式図。実測・予測値ではない。', 'official-meta'));
   }
   const indicatorFinalRefs = {
@@ -6031,17 +5845,10 @@ const figures525 = {
   function renderIndicatorFinal(panel, definition) {
     const [kind, name, subject, note] = definition;
     panel.dataset.displayType = kind === 'memo' ? 'personal_observation' : 'specific_reference';
-    const add = indicatorConceptSvg(panel, name + 'の定義模式図');
+    const { add, line, dot, label, rect } = indicatorShapeSvg(panel, name + 'の定義模式図');
     const blue = '#638ebb';
     const gold = '#d9a343';
     const green = '#659d75';
-    const line = (d, color = 'currentColor') =>
-      add('path', { d, stroke: color, fill: 'none', 'stroke-width': 2 });
-    const dot = (cx, cy, r, fill) => add('circle', { cx, cy, r, fill });
-    const label = (x, y, value) =>
-      add('text', { x, y, fill: 'currentColor', 'font-size': 11, 'text-anchor': 'middle' }, value);
-    const rect = (x, y, width, height, fill) =>
-      add('rect', { x, y, width, height, fill, opacity: 0.7 });
     const arrow = (x, y) => line('M ' + x + ' ' + y + ' h 40 l -7 -6 m 7 6 l -7 6', blue);
     if (kind === 'tree' || kind === 'pollen' || kind === 'field') {
       line('M 140 125 V 40 M 140 85 L 75 50 M 140 80 L 205 45', green);
@@ -6219,8 +6026,7 @@ const figures525 = {
       dot(140, 112, 7, blue);
       label(140, 40, kind === 'travel' ? '対象便・輸送区間' : '供給・運行の対象範囲');
     }
-    const flow = E('div', null, 'official-flow');
-    flow.append(E('span', name), E('span', subject));
+    const flow = indicatorFlow(name, subject);
     panel.append(flow, E('small', note + ' 図は説明用で実測値ではない。', 'official-meta'));
   }
   function indicatorDeviationPosition(value) {
@@ -6235,11 +6041,7 @@ const figures525 = {
     for (const [label, value] of definition.rows) {
       const row = E('div', null, 'official-compare-row');
       row.append(E('strong', label), E('b', value + ' ' + definition.unit));
-      const track = E('div', null, 'official-compare-track');
-      const fill = E('span');
-      fill.style.width = (value / largest) * 100 + '%';
-      track.append(fill);
-      row.append(track);
+      row.append(indicatorTrack((value / largest) * 100));
       graph.append(row);
     }
     panel.append(graph);
@@ -6251,12 +6053,12 @@ const figures525 = {
       ),
     );
     if (definition.policy && rec.numeric && rec.unitMatch && rec.periodMatch && !rec.partial) {
-      const pair = E('div', null, 'official-flow');
-      pair.append(
-        E('span', '選択値：' + rec.value + ' ' + definition.unit),
-        E('span', '政策目標：' + definition.rows[0][1] + ' ' + definition.unit),
+      panel.append(
+        indicatorFlow(
+          '選択値：' + rec.value + ' ' + definition.unit,
+          '政策目標：' + definition.rows[0][1] + ' ' + definition.unit,
+        ),
       );
-      panel.append(pair);
       panel.append(E('small', '参考並列表示。政策達成率ではありません。', 'official-meta'));
     }
   }
@@ -6343,6 +6145,54 @@ const figures525 = {
     return valid
       ? '桜島の取得時点記録：' + extra.status_as_of + '（現時点の警報は原典を確認）'
       : '桜島の公式発表由来・取得時点を未確認。現在の警報として扱わない。';
+  }
+
+  // Preserve first-match precedence where an indicator has several reference definitions.
+  const indicatorReferenceRenderers = [
+    [indicatorMaturityRefs, renderIndicatorMaturity],
+    [indicatorCrossRates, renderIndicatorCrossRate],
+    [indicatorMagnitudeFilters, renderIndicatorMagnitudeFilter],
+    [indicatorPressureRefs, renderIndicatorPressure],
+    [indicatorWaveRefs, renderIndicatorWave],
+    [indicatorTideRefs, renderIndicatorTide],
+    [indicatorQuantileRefs, renderIndicatorQuantile],
+    [indicatorShareRefs, renderIndicatorShare],
+    [indicatorRatioRefs, renderIndicatorRatio],
+    [indicatorBaseRefs, renderIndicatorBase],
+    [indicatorGasRefs, renderIndicatorGas],
+    [indicatorDurationRefs, renderIndicatorDuration],
+    [indicatorSolarRefs, renderIndicatorSolar],
+    [indicatorDirectionRefs, renderIndicatorDirection],
+    [indicatorGridPowerRefs, renderIndicatorGridPower],
+    [indicatorScienceRefs, renderIndicatorScience],
+    [indicatorProcessRefs, renderIndicatorProcess],
+    [indicatorFinalRefs, renderIndicatorFinal],
+  ];
+  function renderIndicatorDefinition(panel, id, rec, rule, isPersonalMemo) {
+    if (rule) {
+      for (const [definitions, render] of indicatorReferenceRenderers) {
+        if (Object.prototype.hasOwnProperty.call(definitions, id)) {
+          render(panel, definitions[id], rec);
+          return;
+        }
+      }
+    } else if (isPersonalMemo && Object.prototype.hasOwnProperty.call(indicatorFinalRefs, id)) {
+      renderIndicatorFinal(panel, indicatorFinalRefs[id]);
+      return;
+    }
+    if (isPersonalMemo) {
+      panel.dataset.displayType = 'personal_observation';
+      panel.append(E('span', '観察記録の定義を確認中'));
+      return;
+    }
+    panel.dataset.displayType = rule ? 'reference_definition' : 'pending';
+    panel.append(
+      indicatorFlow(
+        '① 選択値',
+        '② ' + (rule ? '公式定義・条件' : '原典照合中'),
+        '③ ' + (rule ? '適用条件の確認' : '評価保留'),
+      ),
+    );
   }
 
   // Lossless SVG tag dictionary. Only the selected background is expanded.
@@ -7510,57 +7360,8 @@ URB.04|~1~0^1I^1J^1K^1H^18<path d='M510 205q40-10 80 0t80 0t80 0t80 0' stroke='#
       renderIndicatorPower(panel);
     } else if (rule && indicatorFractionIds.includes(c.id)) {
       renderIndicatorFraction(panel, c, rec);
-    } else if (rule && Object.prototype.hasOwnProperty.call(indicatorMaturityRefs, c.id)) {
-      renderIndicatorMaturity(panel, indicatorMaturityRefs[c.id]);
-    } else if (rule && Object.prototype.hasOwnProperty.call(indicatorCrossRates, c.id)) {
-      renderIndicatorCrossRate(panel, rec, indicatorCrossRates[c.id]);
-    } else if (rule && Object.prototype.hasOwnProperty.call(indicatorMagnitudeFilters, c.id)) {
-      renderIndicatorMagnitudeFilter(panel, indicatorMagnitudeFilters[c.id]);
-    } else if (rule && Object.prototype.hasOwnProperty.call(indicatorPressureRefs, c.id)) {
-      renderIndicatorPressure(panel, indicatorPressureRefs[c.id]);
-    } else if (rule && Object.prototype.hasOwnProperty.call(indicatorWaveRefs, c.id)) {
-      renderIndicatorWave(panel, indicatorWaveRefs[c.id]);
-    } else if (rule && Object.prototype.hasOwnProperty.call(indicatorTideRefs, c.id)) {
-      renderIndicatorTide(panel, indicatorTideRefs[c.id]);
-    } else if (rule && Object.prototype.hasOwnProperty.call(indicatorQuantileRefs, c.id)) {
-      renderIndicatorQuantile(panel, indicatorQuantileRefs[c.id]);
-    } else if (rule && Object.prototype.hasOwnProperty.call(indicatorShareRefs, c.id)) {
-      renderIndicatorShare(panel, rec, indicatorShareRefs[c.id]);
-    } else if (rule && Object.prototype.hasOwnProperty.call(indicatorRatioRefs, c.id)) {
-      renderIndicatorRatio(panel, indicatorRatioRefs[c.id]);
-    } else if (rule && Object.prototype.hasOwnProperty.call(indicatorBaseRefs, c.id)) {
-      renderIndicatorBase(panel, indicatorBaseRefs[c.id]);
-    } else if (rule && Object.prototype.hasOwnProperty.call(indicatorGasRefs, c.id)) {
-      renderIndicatorGas(panel, indicatorGasRefs[c.id]);
-    } else if (rule && Object.prototype.hasOwnProperty.call(indicatorDurationRefs, c.id)) {
-      renderIndicatorDuration(panel, rec, indicatorDurationRefs[c.id]);
-    } else if (rule && Object.prototype.hasOwnProperty.call(indicatorSolarRefs, c.id)) {
-      renderIndicatorSolar(panel, indicatorSolarRefs[c.id]);
-    } else if (rule && Object.prototype.hasOwnProperty.call(indicatorDirectionRefs, c.id)) {
-      renderIndicatorDirection(panel, indicatorDirectionRefs[c.id]);
-    } else if (rule && Object.prototype.hasOwnProperty.call(indicatorGridPowerRefs, c.id)) {
-      renderIndicatorGridPower(panel, indicatorGridPowerRefs[c.id]);
-    } else if (rule && Object.prototype.hasOwnProperty.call(indicatorScienceRefs, c.id)) {
-      renderIndicatorScience(panel, indicatorScienceRefs[c.id]);
-    } else if (rule && Object.prototype.hasOwnProperty.call(indicatorProcessRefs, c.id)) {
-      renderIndicatorProcess(panel, indicatorProcessRefs[c.id]);
-    } else if (
-      Object.prototype.hasOwnProperty.call(indicatorFinalRefs, c.id) &&
-      (rule || isPersonalMemo)
-    ) {
-      renderIndicatorFinal(panel, indicatorFinalRefs[c.id]);
-    } else if (isPersonalMemo) {
-      panel.dataset.displayType = 'personal_observation';
-      panel.append(E('span', '観察記録の定義を確認中'));
     } else {
-      panel.dataset.displayType = rule ? 'reference_definition' : 'pending';
-      const flow = E('div', null, 'official-flow');
-      flow.append(
-        E('span', '① 選択値'),
-        E('span', '② ' + (rule ? '公式定義・条件' : '原典照合中')),
-        E('span', '③ ' + (rule ? '適用条件の確認' : '評価保留')),
-      );
-      panel.append(flow);
+      renderIndicatorDefinition(panel, c.id, rec, rule, isPersonalMemo);
     }
     if (isPersonalMemo) {
       panel.append(

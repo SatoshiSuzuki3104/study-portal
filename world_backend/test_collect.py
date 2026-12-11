@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 
@@ -44,6 +45,48 @@ class Test(unittest.TestCase):
             check=True,
         )
         self.assertIn("No enabled sources.", result.stdout)
+
+    def test_extension_logs_accepted_rows_before_a_later_batch_fails(self):
+        options = SimpleNamespace(source="fixture", mode="collect", days=7)
+        row = {
+            "metric_id": "SEA.01",
+            "local_date": "2026-12-07",
+            "value_numeric": 1,
+            "canonical_unit": "m",
+        }
+        rows = [row] * 101
+        readback = Mock()
+        with (
+            patch.object(
+                c, "db_request", side_effect=[b"97", ValueError("fixture batch failure"), b""]
+            ) as db,
+            patch.object(sys, "stdout", io.StringIO()),
+            patch.object(sys, "stderr", io.StringIO()),
+            self.assertRaises(SystemExit) as exit_context,
+        ):
+            c.collect_recent(
+                options,
+                Mock(return_value=rows),
+                {"fixture": {"SEA.01": {}}},
+                "fixture-version",
+                empty_error="no valid rows",
+                count_response=True,
+                readback=readback,
+            )
+        self.assertEqual(exit_context.exception.code, 1)
+        self.assertEqual(
+            [call.args for call in db.call_args_list[:2]],
+            [
+                ("rpc/world500_ingest", {"p_rows": rows[:100]}),
+                ("rpc/world500_ingest", {"p_rows": rows[100:]}),
+            ],
+        )
+        self.assertEqual(db.call_args.args[0], "rpc/world500_log")
+        run_log = db.call_args.args[1]["p_run"]
+        self.assertEqual(run_log["status"], "failed")
+        self.assertEqual(run_log["accepted"], 97)
+        self.assertEqual(run_log["error"], "ValueError: fixture batch failure")
+        readback.assert_not_called()
 
     def test_marine_readback_compatibility_and_filter(self):
         import nexus_marine_readback as marine

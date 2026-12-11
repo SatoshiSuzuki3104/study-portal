@@ -27,6 +27,15 @@ def setup_page(browser, width, successful_photo_urls, automatic=True):
 
     def route_request(route):
         url = route.request.url
+        if url.startswith("https://fixture.test/assets/exoplanets/gallery/"):
+            name = url.rsplit("/", 1)[1]
+            if name in {"eso1821a.webp", "eso0515d.webp", "eso0515a.webp", "eso1024b.webp"}:
+                route.fulfill(
+                    path=ROOT / "assets/exoplanets/gallery" / name, content_type="image/webp"
+                )
+            else:
+                route.abort()
+            return
         requests.append(url)
         if url == "https://fixture.test/":
             route.fulfill(
@@ -50,13 +59,13 @@ def setup_page(browser, width, successful_photo_urls, automatic=True):
     page.route("**/*", route_request)
     page.goto("https://fixture.test/")
     page.evaluate("""() => {
-        window.fixture = {account: null, pending: 0, transition: false};
+        window.fixture = {account: null, pending: 0, transition: false, completed: null};
         window.portalDB = {
             ready: true, fault: null,
             stats: () => ({pending: fixture.pending}),
             read: key => {
-                const n = key === 'techStudyPortal.v1' ? 1 :
-                    key === 'account-A' ? 30 : 0;
+                const n = fixture.completed ?? (key === 'techStudyPortal.v1' ? 1 :
+                    key === 'account-A' ? 30 : 0);
                 const state = {v15: {learning: Object.fromEntries(
                     Array.from({length: n}, (_, i) => [i, {
                         completed: true, completedDate: '2026-11-01'
@@ -97,6 +106,48 @@ def setup_page(browser, width, successful_photo_urls, automatic=True):
     return page, launch, panel, requests
 
 
+def verify_planet_gallery(page, panel):
+    expected_gallery = {
+        "PDS 70 b": ("eso1821a", "観測画像", "ESO/A. Müller et al."),
+        "AB Pic b": ("eso0515d", "観測画像", "ESO"),
+        "2MASS J12073346-3932539 b": ("eso0515a", "観測画像", "ESO"),
+        "bet Pic b": ("eso1024b", "想像図", "ESO/L. Calçada"),
+    }
+    assert panel.locator("article img").count() == 4
+    assert panel.locator("article").first.locator("img").get_attribute("alt").endswith("観測画像")
+    for name, (file, kind, credit) in expected_gallery.items():
+        card = panel.locator("article").filter(
+            has=page.get_by_role("heading", name=name, exact=True)
+        )
+        photo = card.locator("img")
+        photo.scroll_into_view_if_needed()
+        photo.evaluate("el => el.decode()")
+        assert photo.evaluate(
+            "el => el.naturalWidth > 0 && el.clientWidth <= el.parentElement.clientWidth"
+        )
+        assert photo.get_attribute("alt") == name + "：" + kind
+        assert photo.get_attribute("src") == "./assets/exoplanets/gallery/" + file + ".webp"
+        source = card.get_by_role("link", name=kind + "・" + credit + "（原典）", exact=True)
+        assert source.get_attribute("href") == "https://www.eso.org/public/images/" + file + "/"
+        license_link = card.get_by_role("link", name="CC BY 4.0", exact=True)
+        assert license_link.get_attribute("href") == "https://creativecommons.org/licenses/by/4.0/"
+        assert card.get_by_text("掲載用WebP変換画像", exact=True).is_visible()
+        card.get_by_text("地球との大きさ比較", exact=True).click()
+        assert card.locator("details .nx-discovery-art").is_visible()
+    first_art = panel.locator("article").first.locator(".nx-discovery-art").first
+    first_art.locator("img").evaluate(
+        "el => { el.src = './assets/exoplanets/gallery/invalid.webp'; }"
+    )
+    first_art.get_by_text("画像を読み込めませんでした", exact=True).wait_for()
+    assert first_art.get_by_role("img", name="地球と対象惑星の同一縮尺半径比較").is_visible()
+    assert first_art.locator("img").count() == 0
+    sort = panel.get_by_role("combobox", name="惑星を並べ替える")
+    sort.select_option("")
+    first = panel.locator("article").first
+    assert first.get_by_role("heading", name="11 Com b", exact=True).count() == 1
+    sort.select_option("gallery")
+
+
 def run(browser, width):
     page, launch, panel, requests = setup_page(
         browser,
@@ -108,6 +159,8 @@ def run(browser, width):
     launch.click()
     panel.wait_for(state="visible")
     assert panel.locator("article").count() == 3
+    nav_buttons = panel.locator("nav button")
+    nav_buttons.evaluate_all("buttons => { fixture.navButtons = buttons; }")
     # The dialog must follow the actual application palette without reopening.
     theme_css = (ROOT / "技術資格 Study Portal Ver.2.6.html").read_text(encoding="utf-8")
     palette_rules = re.findall(
@@ -159,10 +212,14 @@ def run(browser, width):
     panel.get_by_text("全 6476 件・該当 6476 件", exact=False).wait_for()
     assert panel.locator("article").count() == 24
     assert len(requests) == 3, requests
-    assert panel.get_by_role("heading", name="11 Com b", exact=True).count() == 1
+    verify_planet_gallery(page, panel)
     search = panel.get_by_role("searchbox", name="太陽系外惑星を検索")
+    method = panel.get_by_role("combobox", name="発見方法で絞り込む")
+    method.evaluate("el => { el.options[0].dataset.fixtureOption = 'retained'; }")
     search.fill("TRAPPIST-1")
     assert panel.locator("article").count() == 7
+    assert method.locator('option[data-fixture-option="retained"]').count() == 1
+    assert panel.locator("article img").count() == 0
     earthlike = panel.locator("article").filter(
         has=page.get_by_role("heading", name="TRAPPIST-1 e", exact=True)
     )
@@ -177,7 +234,6 @@ def run(browser, width):
     panel.get_by_text("物理量の計算・専門解説").click()
     assert panel.get_by_text("密度・重力・脱出速度の計算は保留。", exact=False).is_visible()
     search.fill("")
-    method = panel.get_by_role("combobox", name="発見方法で絞り込む")
     method.select_option("Transit")
     panel.get_by_text("該当 4801 件", exact=False).wait_for()
     method.select_option("")
@@ -194,8 +250,14 @@ def run(browser, width):
     assert nearest.get_by_role("heading", name="Proxima Cen b", exact=True).count() == 1
     panel.get_by_role("button", name="絞り込みを解除").click()
     panel.get_by_text("該当 6476 件", exact=False).wait_for()
+    method.select_option("Transit")
     payload = [
-        {"pl_name": f"Fixture {i:04d} b", "hostname": f"Fixture {i:04d}"} for i in range(6476)
+        {
+            "pl_name": f"Fixture {i:04d} b",
+            "hostname": f"Fixture {i:04d}",
+            "discoverymethod": "Synthetic method" if i == 0 else None,
+        }
+        for i in range(6476)
     ]
     file_input = panel.locator("input[type=file]")
     file_input.set_input_files(
@@ -206,6 +268,9 @@ def run(browser, width):
         }
     )
     panel.get_by_text("端末から読み込んだデータ", exact=False).wait_for()
+    assert method.input_value() == ""
+    assert method.locator('option[value="Transit"]').count() == 0
+    assert method.locator('option[value="Synthetic method"]').count() == 1
     assert panel.locator("article").count() == 24
     panel.get_by_role("button", name="次のページ", exact=True).click()
     assert panel.get_by_role("heading", name="Fixture 0024 b", exact=True).count() == 1
@@ -238,7 +303,7 @@ def run(browser, width):
             )
     panel.get_by_role("button", name="今日の3つ", exact=True).click()
     panel.get_by_role("button", name="行きたいリストに保存").click()
-    panel.get_by_role("button", name="発見として記録").click()
+    panel.locator('article[data-kind="P"]').get_by_role("button", name="発見として記録").click()
     panel.get_by_role("button", name="自分だけの研究室").click()
     panel.locator(".nx-discovery-room svg").wait_for(state="visible")
     assert panel.locator("svg [data-equipment=library]").count() == 1
@@ -264,6 +329,9 @@ def run(browser, width):
         assert panel.locator(".nx-discovery-room svg").count() == 1
         assert panel.evaluate("el => el.scrollWidth <= el.clientWidth + 1")
     panel.get_by_role("button", name="基本研究室").click()
+    assert nav_buttons.evaluate_all(
+        "buttons => buttons.length === 8 && buttons.every((el, i) => el === fixture.navButtons[i])"
+    )
     assert panel.evaluate("el => el.scrollWidth <= el.clientWidth + 1")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     # A change of account dismisses the old dialog and isolates its local data.
@@ -300,7 +368,12 @@ def run(browser, width):
         assert page.locator(".nx-discovery-room").count() == 0
     assert len(requests) == 4, requests
     keys = page.evaluate("Object.keys(localStorage).filter(k => k.startsWith('nexus.discovery'))")
-    assert len(keys) == 3, keys
+    assert set(keys) == {
+        "nexus.discovery.v1",
+        "nexus.discovery.v1.account.account-A",
+        "nexus.discovery.v1.account.account-B",
+        "nexus.discovery.records.v1",
+    }, keys
     print(
         json.dumps(
             {
@@ -436,8 +509,25 @@ def run(browser, width):
             added = [item for item in items if item["id"].startswith(kind) and item.get("photo")]
             urls = {item["photo"]["url"] for item in added} if success else set()
             page, launch, panel, requests = setup_page(browser, width, urls)
+            page.evaluate("""() => {
+                fixture.photoObservers = new Set();
+                fixture.historyObservers = new Set();
+                const Observe = window.IntersectionObserver;
+                window.IntersectionObserver = class extends Observe {
+                    observe(target) {
+                        const observers = target.matches('h3')
+                            ? fixture.historyObservers : fixture.photoObservers;
+                        observers.add(this);
+                        super.observe(target);
+                    }
+                };
+            }""")
             launch.click()
+            panel.wait_for(state="visible")
+            counts = "[fixture.photoObservers.size, fixture.historyObservers.size]"
+            before = page.evaluate(counts)
             panel.get_by_role("button", name=name, exact=True).click()
+            assert page.evaluate(counts) == [count + 1 for count in before]
             for item in added:
                 card = panel.locator("article").filter(
                     has=page.get_by_role("heading", name=item["title"], exact=True)
@@ -466,6 +556,128 @@ def run(browser, width):
             page.close()
 
 
+def verify_equipment_milestone(browser):
+    page, launch, panel, _requests = setup_page(browser, 390, set(), automatic=False)
+    page.evaluate("fixture.completed = 249")
+    launch.click()
+    panel.get_by_role("button", name="自分だけの研究室").click()
+    room = panel.get_by_role("button", name="電気・エネルギー", exact=True)
+    room.click()
+    motor = panel.locator("article").filter(
+        has=page.get_by_role("heading", name="電動機模型", exact=True)
+    )
+    assert motor.get_by_text("解放条件：学習完了250問", exact=True).is_visible()
+    assert panel.locator("svg [data-equipment=motor]").count() == 0
+    page.evaluate("fixture.completed = 250")
+    room.click()
+    assert motor.get_by_text("研究室に設置済み", exact=True).is_visible()
+    assert panel.locator("svg [data-equipment=motor]").count() == 1
+    page.evaluate("fixture.completed = 0")
+    room.click()
+    assert panel.locator("svg [data-equipment=motor]").count() == 1
+    page.close()
+
+
+def verify_cross_tab_history_totals(browser):
+    page, launch, panel, _ = setup_page(browser, 390, set(), automatic=False)
+    launch.click()
+    panel.get_by_role("button", name="今日の3つ", exact=True).click()
+    facility = panel.locator('article[data-kind="T"]')
+    facility.get_by_role("button", name="行きたいリストに保存").click()
+    for kind in ("P", "T"):
+        card = panel.locator(f'article[data-kind="{kind}"]')
+        card.get_by_role("button", name="発見として記録").click()
+        assert card.get_by_role("button", name="発見済み").is_visible()
+
+    panel.get_by_role("button", name="行きたいリスト", exact=True).click()
+    saved = panel.locator("article")
+    saved.get_by_role("button", name="発見済み").click()
+    assert "累積閲覧 1回" in saved.locator(".nx-discovery-view-count").inner_text()
+    summary = panel.locator(".nx-discovery-record-summary").inner_text()
+    assert "発見済み 1 / 1" in summary
+    assert "累積閲覧 1回" in summary
+    total = panel.locator(".nx-discovery-total-summary").inner_text()
+    assert "発見 2件" in total
+    assert "閲覧済み 2件" in total
+    assert "累積閲覧 2回" in total
+    page.close()
+
+
+def verify_history_rollback(browser):
+    page, launch, panel, _ = setup_page(browser, 390, set())
+    page.evaluate("""() => localStorage.setItem('nexus.discovery.v1',
+        JSON.stringify({saved: [], seen: ['P01'], unlocked: []}))""")
+    launch.click()
+    panel.get_by_role("button", name="現象図鑑", exact=True).click()
+    first = panel.locator("article").first
+    first.locator("h3").scroll_into_view_if_needed()
+    page.wait_for_function("""() => {
+        const entry = JSON.parse(localStorage.getItem('nexus.discovery.records.v1'))?.P01;
+        return entry?.found && entry.count === 1;
+    }""")
+    assert first.get_by_role("button", name="発見済み").count() == 1
+    first.get_by_role("button", name="発見済み").click()
+    assert "累積閲覧 1回" in first.locator(".nx-discovery-view-count").inner_text()
+    panel.get_by_role("button", name="閉じる").click()
+    panel.wait_for(state="detached")
+    # Simulate the previous release replacing its entire progress object on save.
+    page.evaluate("""() => {
+        const k = 'nexus.discovery.v1';
+        const {saved, seen, unlocked} = JSON.parse(localStorage.getItem(k));
+        localStorage.setItem(k, JSON.stringify({saved, seen, unlocked}));
+    }""")
+    launch.click()
+    panel.get_by_role("button", name="現象図鑑", exact=True).click()
+    first.locator("h3").scroll_into_view_if_needed()
+    page.wait_for_function("""() =>
+        JSON.parse(localStorage.getItem('nexus.discovery.records.v1'))?.P01?.count === 2
+    """)
+    page.evaluate("switchFixture('account-A')")
+    panel.wait_for(state="detached")
+    launch.click()
+    panel.get_by_role("button", name="現象図鑑", exact=True).click()
+    first.get_by_role("button", name="発見として記録").click()
+    histories = page.evaluate("""() => {
+        const key = 'nexus.discovery.records.v1';
+        return [JSON.parse(localStorage.getItem(key)).P01,
+                JSON.parse(localStorage.getItem(key + '.account.account-A')).P01];
+    }""")
+    assert [entry["count"] for entry in histories] == [2, 1]
+    assert all(entry["found"] for entry in histories)
+    page.close()
+
+
+def verify_earth_history_privacy(browser):
+    page, launch, panel, _ = setup_page(browser, 390, set(), automatic=False)
+    launch.click()
+    panel.get_by_role("button", name="地球の変化", exact=True).click()
+    panel.get_by_label("比較対象日").fill("2026-11-08")
+    csv = [
+        "metric_id,local_date,data_type,source_id,location_id,value_numeric,canonical_unit,"
+        "valid_from,valid_to,status,quality_flag,source_url"
+    ]
+    for day in range(1, 9):
+        value = 29 if day == 8 else 11
+        csv.append(
+            f"WX.01,2026-11-{day:02},OBS,fixture-source,fixture-private-location,{value},C,"
+            f"2026-11-{day:02}T00:00:00Z,2026-11-{day + 1:02}T00:00:00Z,OK,,https://fixture.test/raw"
+        )
+    panel.get_by_label("NEXUS観測CSVを選択").set_input_files(
+        {
+            "name": "fixture.csv",
+            "mimeType": "text/csv",
+            "buffer": "\n".join(csv).encode(),
+        }
+    )
+    panel.locator("article").get_by_role("button", name="発見として記録").click()
+    raw = page.evaluate("localStorage.getItem('nexus.discovery.records.v1')")
+    [(key, entry)] = json.loads(raw).items()
+    assert re.fullmatch(r"earth:[a-f0-9]{64}", key)
+    assert "fixture-private-location" not in raw and "https://fixture.test/raw" not in raw
+    assert entry["found"] and entry["count"] == 1
+    page.close()
+
+
 if __name__ == "__main__":
     with sync_playwright() as playwright:
         for engine in ("chromium", "webkit"):
@@ -473,4 +685,28 @@ if __name__ == "__main__":
             for width in (390, 1200):
                 print(engine)
                 run(browser, width)
+            verify_equipment_milestone(browser)
+            verify_cross_tab_history_totals(browser)
+            verify_history_rollback(browser)
+            verify_earth_history_privacy(browser)
+            page, launch, panel, _requests = setup_page(browser, 768, set())
+            launch.click()
+            panel.get_by_role("button", name="太陽系外惑星図鑑", exact=True).click()
+            panel.get_by_text("全 6476 件・該当 6476 件", exact=False).wait_for()
+            verify_planet_gallery(page, panel)
+            page.close()
+            page, launch, panel, _requests = setup_page(browser, 390, set())
+            page.route("**/nasa-20261209.json", lambda route: route.abort())
+            launch.click()
+            panel.get_by_role("button", name="太陽系外惑星図鑑", exact=True).click()
+            status = panel.get_by_text(
+                "公式収録を読み込めません。暫定データを表示しています。", exact=False
+            )
+            status.wait_for()
+            totals = re.search(r"全 (\d+) 件・該当 (\d+) 件", status.inner_text())
+            assert totals and totals.group(1) == totals.group(2)
+            panel.get_by_role("searchbox", name="太陽系外惑星を検索").fill("TRAPPIST-1")
+            assert status.inner_text().count(f"全 {totals.group(1)} 件") == 1
+            assert "該当 7 件" in status.inner_text()
+            page.close()
             browser.close()
