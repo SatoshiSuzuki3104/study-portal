@@ -262,14 +262,6 @@ export function hourly525(c, { body, E, table, fmt }) {
         fmt(x),
       );
     }
-    const hasGap = globalThis.nexusChartLayers?.(put, [
-      {
-        points: v.flatMap((value, i) =>
-          Number.isFinite(value) ? [{ x: xx(i), y: yy(value), step: i }] : [],
-        ),
-        canBridge: () => true,
-      },
-    ]);
     for (let i = 0; i < 24; i++) {
       if (!Number.isFinite(v[i])) continue;
       if (i > 0 && Number.isFinite(v[i - 1]))
@@ -281,13 +273,7 @@ export function hourly525(c, { body, E, table, fmt }) {
           stroke: '#239786',
           'stroke-width': 2,
         });
-      put('circle', {
-        cx: xx(i),
-        cy: yy(v[i]),
-        r: 3,
-        fill: '#239786',
-        class: 'nexus-chart-marker',
-      });
+      put('circle', { cx: xx(i), cy: yy(v[i]), r: 3, fill: '#239786' });
     }
     for (let i of [0, 6, 12, 18, 23])
       put(
@@ -296,7 +282,6 @@ export function hourly525(c, { body, E, table, fmt }) {
         i + '時',
       );
     body.append(svg);
-    if (hasGap) body.append(E('small', '灰色の破線：欠測時刻（補間なし）'));
   }
   table(
     body,

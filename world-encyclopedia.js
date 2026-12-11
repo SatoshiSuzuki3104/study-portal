@@ -3272,13 +3272,13 @@ const figures525 = {
   function svgAppender(svg) {
     return (tag, attributes, value) => svg.appendChild(svgElement(tag, attributes, value));
   }
-  function graph(parent, points, end, start, missing) {
+  function graph(parent, points, end, start) {
     if (!points.length) return;
     const svg = svgElement('svg', {
       viewBox: '0 0 620 200',
       class: 'world523-chart',
       role: 'img',
-      'aria-label': '同一系列の保存値時系列',
+      'aria-label': '同一系列の保存値時系列、欠測区間は線を結ばない',
     });
     const put = svgAppender(svg);
     let vs = points.map((x) => x[1]),
@@ -3304,15 +3304,6 @@ const figures525 = {
         fmt(v),
       );
     }
-    const hasGap = globalThis.nexusChartLayers?.(put, [
-      {
-        points: points.map(([d, v]) => ({ x: xx(d), y: yy(v), step: Date.parse(d) / 864e5 })),
-        canBridge: (a, b) => {
-          for (let day = a + 1; day < b; day++) if (!missing.has(day)) return false;
-          return true;
-        },
-      },
-    ]);
     let prev;
     for (let [d, v] of points) {
       if (prev && Date.parse(d) - Date.parse(prev[0]) === 864e5)
@@ -3324,13 +3315,7 @@ const figures525 = {
           stroke: '#239786',
           'stroke-width': 2,
         });
-      let p = put('circle', {
-        cx: xx(d),
-        cy: yy(v),
-        r: 3,
-        fill: '#239786',
-        class: 'nexus-chart-marker',
-      });
+      let p = put('circle', { cx: xx(d), cy: yy(v), r: 3, fill: '#239786' });
       p.append(svgElement('title', {}, d + ' ' + fmt(v)));
       prev = [d, v];
     }
@@ -3341,7 +3326,6 @@ const figures525 = {
       end,
     );
     parent.append(svg);
-    if (hasGap) parent.append(E('small', '灰色の破線：欠測区間（補間なし）'));
   }
   function summaryStats(a) {
     let x = [...a].sort((a, b) => a - b),
@@ -3358,7 +3342,7 @@ const figures525 = {
   function hourly525(c) {
     const target = E('div');
     body.append(target);
-    import(new URL('count-detail.mjs?v=4', BASE).href)
+    import(new URL('count-detail.mjs?v=3', BASE).href)
       .then(({ hourly525: render }) => {
         if (target.isConnected) render(c, { body: target, E, table, fmt });
       })
@@ -3380,7 +3364,7 @@ const figures525 = {
     }
     const loading = E('p', '件数詳細を読み込み中…');
     body.append(loading);
-    import(new URL('count-detail.mjs?v=4', BASE).href)
+    import(new URL('count-detail.mjs?v=3', BASE).href)
       .then(({ countDetail: render }) => {
         countDetailModule = render;
         if (loading.isConnected) draw(c);
@@ -3545,11 +3529,6 @@ const figures525 = {
       ),
     );
     let start = c.b.shift(r.local_date, -c.days);
-    const missing = new Set(
-      [...map]
-        .filter(([, row]) => row.payload.status === 'MISSING')
-        .map(([date]) => Date.parse(date) / 864e5),
-    );
     graph(
       body,
       valid
@@ -3558,7 +3537,6 @@ const figures525 = {
         .map(([d, x]) => [d, x.payload.value_numeric]),
       r.local_date,
       start,
-      missing,
     );
   }
   let math526Promise;

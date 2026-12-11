@@ -1622,16 +1622,6 @@ function paperActivityLines(events, qdays) {
       );
   });
   let legend = el('div', '', 'row');
-  if ($('paperActivityScope').value !== 'combined') {
-    globalThis.nexusChartLayers?.(
-      add,
-      values.map((v) => ({
-        color: v.color,
-        points: v.nums.map((n, i) => ({ x: x(i), y: y(n), step: i })),
-      })),
-      { fill: true },
-    );
-  }
   for (let v of values) {
     let l = el('span', '━ ' + v.label);
     l.style.color = v.color;
@@ -1643,13 +1633,7 @@ function paperActivityLines(events, qdays) {
       fill: 'none',
     });
     v.nums.forEach((a, i) => {
-      let c = add('circle', {
-        cx: x(i),
-        cy: y(a),
-        r: 3,
-        fill: v.color,
-        class: 'nexus-chart-marker',
-      });
+      let c = add('circle', { cx: x(i), cy: y(a), r: 3, fill: v.color });
       let t = document.createElementNS(ns, 'title');
       t.textContent = days[i] + ' ' + v.label + ' ' + a;
       c.append(t);

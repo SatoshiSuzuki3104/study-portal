@@ -848,6 +848,8 @@ body.practice-mode main {
   flex: 1 1 170px;
 }
 .sp41chart .g40chartscroll {
+  background: var(--nexus-chart-surface);
+  border-radius: 10px;
   padding: 6px 4px;
 }
 .sp41chart .g40legend input {
@@ -2318,17 +2320,13 @@ body:is(
 .world500-item a {
   overflow-wrap: anywhere;
 }
-/* Shared chart surface: retain the original #532 theme-relative gradient. */
+/* Shared chart surface, preserving the theme-relative gradient from #532. */
 :root {
   --nexus-chart-surface: linear-gradient(
     180deg,
     rgba(81, 151, 192, 0.09),
     rgba(82, 163, 148, 0.035)
   );
-  --nexus-chart-radius: 8px;
-  --nexus-chart-fill-opacity: 0.14;
-  --nexus-chart-gap-color: #8796a5;
-  --nexus-chart-marker-edge: #fff;
 }
 #world500Chart svg,
 .world523-chart,
@@ -2341,23 +2339,10 @@ body:is(
 #paperActivityChart:not(.sp41chart),
 #workChart:not(.sp41chart),
 #diary418Chart svg,
-#paperMap svg {
+#paperMap svg,
+#cognitiveLab svg {
   background: var(--nexus-chart-surface);
-  border-radius: var(--nexus-chart-radius);
-}
-.nexus-chart-between {
-  fill-opacity: var(--nexus-chart-fill-opacity);
-}
-.nexus-chart-missing {
-  fill: none;
-  stroke: var(--nexus-chart-gap-color);
-  stroke-width: 1.25;
-  stroke-dasharray: 4 4;
-}
-.nexus-chart-marker,
-[data-point-marker] {
-  stroke: var(--nexus-chart-marker-edge);
-  stroke-width: 0.8;
+  border-radius: 8px;
 }
 #world500Chart svg {
   display: block;
