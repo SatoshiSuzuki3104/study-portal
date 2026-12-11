@@ -1,0 +1,37 @@
+name: JMA dew point estimation verification
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'world_backend/jma_osaka_dewpoint_probe.py'
+      - 'world_backend/test_jma_osaka_dewpoint_probe.py'
+      - 'world_backend/jma_osaka_dewpoint_climatology.py'
+      - 'world_backend/test_jma_osaka_dewpoint_climatology.py'
+      - '.github/workflows/jma-dewpoint-verification.yml'
+  workflow_dispatch:
+    inputs:
+      annual_audit:
+        description: 'Run read-only 365-day evaluation for 2025'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check estimation and rejection rules
+        run: |
+          python3 -m unittest discover -s world_backend -p test_jma_osaka_dewpoint_probe.py -v
+          python3 -m unittest discover -s world_backend -p test_jma_osaka_dewpoint_climatology.py -v
+      - name: Compare historical estimated and published dew point
+        run: python3 world_backend/jma_osaka_dewpoint_probe.py --date 2025-11-02
+      - name: Compare latest completed day without database writes
+        run: python3 world_backend/jma_osaka_dewpoint_probe.py
+      - name: Compare four seasonal sample days
+        run: python3 world_backend/jma_osaka_dewpoint_climatology.py --seasonal-sample
+      - name: Optional annual evaluation (read-only, rate-limited)
+        if: github.event_name == 'workflow_dispatch' && inputs.annual_audit
+        run: python3 world_backend/jma_osaka_dewpoint_climatology.py --end 2025-12-31 --days 365
