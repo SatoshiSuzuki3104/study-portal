@@ -1,0 +1,8 @@
+{
+  "contract_version": 1,
+  "metric_id": "UP.44",
+  "title_ja": "700–500hPa気温減率",
+  "unit": "℃/km",
+  "revision": 1,
+  "status": "作成中"
+}

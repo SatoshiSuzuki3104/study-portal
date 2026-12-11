@@ -1,0 +1,1179 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "UP",
+  "items": {
+    "UP.44": {
+      "metric_id": "UP.44",
+      "title_ja": "700–500hPa気温減率",
+      "title_en": "Mean environmental temperature lapse rate between 700 and 500 hPa",
+      "unit": "℃/km",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-09",
+      "wikipedia": {
+        "summary": "気温減率は高度の増加に対する気温の低下率を表す。環境の気温分布から求める環境気温減率と、空気塊が断熱的に変位するときの温度変化率は異なる。乾燥断熱減率は比熱を一定とする近似では重力加速度を定圧比熱で割った値となる。飽和空気塊の上昇では凝結に伴う潜熱の影響があり、湿潤断熱減率は温度や圧力などに依存する。両者を比較すると大気の安定度を理解できるが、有限の高度範囲の平均減率だけではその内部の温度分布や対流の発生を決定できない。",
+        "scope": "関連概念：気温減率・大気安定度",
+        "difference": "NEXUSは700–500hPaの各時刻の環境減率を平均するモデル予報指標。",
+        "checked_at": "2026-12-09",
+        "ja": {
+          "title": "気温減率",
+          "url": "https://ja.wikipedia.org/wiki/気温減率"
+        },
+        "en": {
+          "title": "Lapse rate",
+          "url": "https://en.wikipedia.org/wiki/Lapse_rate"
+        },
+        "attribution": "専門資料による独自説明。日英Wikipediaリンク候補、本文直接照合未実施。"
+      },
+      "article": {
+        "version": 1,
+        "title": "700–500hPa気温減率 — 中層寒気・条件付き不安定・浮力とCAPE",
+        "lead": "中層寒気・条件付き不安定・浮力とCAPEを取得仕様・熱力学・施設実務から学ぶ。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 このパラメータを学ぶ意味",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "700–500hPa気温減率は対流圏中層の二気圧面間で気温が高度とともにどれだけ低下しているかを示す。上空寒気の流入と中層の温度構造を理解する参考になる。大気の対流不安定や雷雨の発生を考える際には下層の水蒸気、持ち上げの機構、抑制層も必要である。"
+                },
+                {
+                  "type": "text",
+                  "text": "気圧面は空気の圧力が指定値となる面であり、固定した幾何学高度の面ではない。地形や気象の変化によって地上からの距離も変わる。気象庁の高層天気図と数値予報の格子値を比較するときには観測・解析・予報の違いを明示する。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "IND",
+                "JMA",
+                "FAQ"
+              ]
+            },
+            {
+              "title": "B02 定義・単位・測定対象",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "700hPaと500hPaの温度、両面のジオポテンシャル高度、地表気圧の5変数各24時刻を用いる。各時刻の下側気温から上側気温を引き、高度差をkm換算して除算する。得られる24個の減率を算術平均する。単位は℃/kmで温度差のK/kmと数値が等しい。"
+                },
+                {
+                  "type": "text",
+                  "text": "extra514.pyのom_stability514はJST0～23時の5変数各24標本、計120入力を検査する。地表気圧が全時刻700hPa以上で、上側と下側のジオポテンシャル高度の差が全時刻100m以上の日だけを出力する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Gamma_i=1000\\frac{T_{\\rm lower,i}-T_{\\rm upper,i}}{Z_{\\rm upper,i}-Z_{\\rm lower,i}}",
+                  "note": "温度差K、高度差m、結果K/km。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\overline\\Gamma=\\frac1{24}\\sum_{i=0}^{23}\\Gamma_i",
+                  "note": "全時刻の層厚≥100m、地表気圧条件と全入力検査成立時。"
+                }
+              ],
+              "refs": [
+                "API",
+                "CAT",
+                "CODE"
+              ]
+            },
+            {
+              "title": "B03 視覚的な理解",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想700hPaの気温0℃、高度3000m、500hPaの気温−20℃、高度5600mなら温度差20K、層厚2.6kmで減率約7.69K/kmとなる。20℃という温度差だけでは減率は分からない。両面が固定高度でないことを意識する。"
+                },
+                {
+                  "type": "text",
+                  "text": "図表の数値は学習用に設定した仮想条件であり、実際の塚本周辺の予報や観測を示すものではない。気圧の単位hPaとPa、高さの単位m、温度の単位Kと℃、湿度の百分率を区別し、計算の前提を記録する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "definition"
+                },
+                {
+                  "type": "figure",
+                  "id": "series"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "IND",
+                "JMA",
+                "FAQ"
+              ]
+            },
+            {
+              "title": "B04 よくある誤解・歴史的背景",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "大きな環境気温減率は上層が相対的に冷たいことを示すが、それだけで積乱雲の発生や雷雨を確定しない。気塊が上昇するときの乾燥・湿潤断熱減率は周囲の環境気温減率とは異なる物理量である。日平均値を瞬間の安定度と同一視しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "高層の気象要素を地上の要素に直接置き換えることはできない。地表面との熱や水蒸気の交換、地形、局所的な風によって異なる値になり得る。指定気圧面の物理量と施設の現地計測の代表範囲を分けて扱う。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "IND",
+                "JMA",
+                "FAQ"
+              ]
+            },
+            {
+              "title": "B05 関連分野・知識地図",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "UP.45は850–700hPaの下側の層の減率である。両者の層厚は異なるので、二つの減率を単純平均して850–500hPa減率としない。UP.43の温位、UP.39の上層湿度、同時刻の気圧面高度と合わせて解析する。"
+                },
+                {
+                  "type": "text",
+                  "text": "関連する気象指標を調べる際は同じ地点、対象時刻、モデル、取得日時で揃える。異なる日や時刻の平均値を組み合わせて瞬時の鉛直構造を復元しない。各変数の平均期間と気圧面、単位の確認が必要である。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "IND",
+                "JMA",
+                "FAQ"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 科学法則・基礎原理",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "静力学平衡ではdp/dz=−ρgである。気塊が周囲と圧力平衡を保ちながら可逆乾燥断熱的に変位し、比熱一定とすれば第一法則からcp dT=dp/ρとなり、dT/dz=−g/cpを得る。標準重力では乾燥断熱減率は約9.77K/kmである。"
+                },
+                {
+                  "type": "text",
+                  "text": "大気の熱力学では乾燥空気、水蒸気、凝結した水の扱いに応じて状態方程式や保存量を選ぶ。仮温度を用いる近似や静力学平衡の成立条件を明示し、説明用の単純化されたモデルを実際の数値予報内部の計算と同一視しない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Gamma_d=\\frac{g}{c_p}\\simeq9.77\\ \\mathrm{K/km}",
+                  "note": "乾燥断熱、比熱一定。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\theta=T(p_0/p)^{R_d/c_p}",
+                  "note": "温位K、絶対温度。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "IND",
+                "JMA",
+                "FAQ"
+              ]
+            },
+            {
+              "title": "T02 数式・理論の導出",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "飽和気塊が上昇し凝結する場合、潜熱放出により冷却の程度が小さくなる。湿潤断熱減率は温度、圧力、水分などに依存するため一定ではない。仮に湿潤断熱減率を5K/kmとする局所条件で、環境減率7.69K/kmは乾燥断熱減率9.77K/kmより小さく湿潤断熱減率より大きい。これは条件付き不安定を説明する理想例である。"
+                },
+                {
+                  "type": "text",
+                  "text": "計算例の数値を再現するためには入力条件、定数、単位、丸め方を明記する。絶対温度で扱う式に摂氏温度を代入しない。気圧比の対数を取るときは分子と分母の単位を揃え、相対湿度は百分率と小数を区別する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "physics"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Gamma_m<\\Gamma_e<\\Gamma_d",
+                  "note": "局所の条件付き不安定、飽和・未飽和気塊の比較。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "IND",
+                "JMA",
+                "FAQ"
+              ]
+            },
+            {
+              "title": "T03 測定機器・データの取得原理",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "ラジオゾンデは上昇しながら温度、湿度、気圧、位置を記録する。500hPaと700hPaの観測値から層平均減率を計算できるが、指定時刻の固定格子モデルと観測位置、代表時間、補間方式が異なる。モデル値を実測へ置き換えない。"
+                },
+                {
+                  "type": "text",
+                  "text": "取得コードでは返却座標、UTCオフセット、時刻列、各変数の単位と値域を検査する。地表気圧は300～1100hPaの入力範囲で、予報は最大3日分である。モデル指定はicon_global、陸上格子選択を行う。実通信は今回検証していない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "pipeline"
+                }
+              ],
+              "refs": [
+                "API",
+                "CAT",
+                "CODE"
+              ]
+            },
+            {
+              "title": "T04 測定誤差・精度・不確かさ",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の温度差20K、高度差2600mにおいて各温度の独立標準不確かさ0.5K、各高度の独立標準不確かさ20mとすれば、一次誤差伝播で減率の標準不確かさは約0.28K/kmになる。温度と高度の誤差の相関はここでは無視した。実モデルの精度を保証する数値ではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "入力範囲の検査は科学的品質の全てを保証するものではない。観測機器の誤差、モデルの鉛直分解能、気圧面への補間、予報の更新によって差が生じ得る。数値検査の上限や下限は設備や気象の安全基準ではない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\sigma_\\Gamma^2\\simeq10^6\\left(\\frac{\\sigma_{\\Delta T}^2}{\\Delta Z^2}+\\frac{\\Delta T^2\\sigma_{\\Delta Z}^2}{\\Delta Z^4}\\right)",
+                  "note": "温度差と層厚の独立な微小不確かさの一次伝播。"
+                },
+                {
+                  "type": "text",
+                  "text": "層内の温度分布が直線的である必要はない。仮想の下側3000mで0℃、中間4300mで−5℃、上側5600mで−20℃なら、前半の減率は約3.85、後半は約11.54K/kmである。全層では約7.69K/kmとなるが、後半の局所層は乾燥断熱減率より大きい。この例は端点だけから層内の安定度分布を決定できない理由を示す。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "IND",
+                "JMA",
+                "FAQ"
+              ]
+            },
+            {
+              "title": "T05 具体的な計算例・分析例",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想二状態が各12時刻で、温度差20Kと12K、層厚2500mと3000mなら各減率8と4K/km、日平均6K/kmである。平均温度差16Kを平均層厚2.75kmで割ると約5.82K/kmになる。現行コードは前者を採用する。"
+                },
+                {
+                  "type": "text",
+                  "text": "日平均は時刻別に温度差と高度差の比を求めてから平均する。平均温度差と平均高度差の比ではない。日平均は極値・順序・継続時間を保持しない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "aggregate"
+                },
+                {
+                  "type": "math",
+                  "latex": "(8+4)/2=6",
+                  "note": "各12時刻の仮想日平均K/km。"
+                },
+                {
+                  "type": "text",
+                  "text": "浮力は気塊と環境の密度差から生じる。圧力平衡で凝結物の負荷を無視する場合には仮温度を用いて近似できるが、湿度差があると実温度差だけでは浮力を正確に評価できない。上昇開始時の気塊の温湿度と経路、混合、凝結による水の移動を考える必要がある。乾燥・湿潤断熱の比較は過程を理想化した安定度の学習であり、個別雷雨の発生確率を示すものではない。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "IND",
+                "JMA",
+                "FAQ"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 データを読む順序",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "読む順序は下側700hPa、上側500hPa、温度差、ジオポテンシャル高度差、対象日と取得時刻、24個の比の平均である。負の減率は上側が暖かいことを示す場合があるためゼロに補正しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "データを読むときは観測量名、気圧面、単位、対象日、取得日時、モデル名、全標本の有効性を確認する。記録種別はFCSTであり、高層実況図やラジオゾンデの測定結果ではない。予報更新で同じ日付の値も変わり得る。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "IND",
+                "JMA",
+                "FAQ"
+              ]
+            },
+            {
+              "title": "E02 比較基準・評価方法",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "局所的な乾燥静的安定度は温位の鉛直勾配で評価できる。層平均減率が乾燥断熱減率未満でも途中に急な減率の層が存在し得る。湿潤条件では飽和の有無、潜熱、気塊の水蒸気量を調べる。日平均を用いた全国共通の雷雨判定閾値は設けない。"
+                },
+                {
+                  "type": "text",
+                  "text": "公的な気象判断に利用する場合は気象庁などの観測や発表資料を確認する。この指標のみで天候、警報、作業可否を決定しない。特定の時刻に関する解析と日平均の予報指標の違いを理解する。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "IND",
+                "JMA",
+                "FAQ"
+              ]
+            },
+            {
+              "title": "E03 実測例・具体的な事例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想で環境気温減率8K/km、飽和上昇気塊の減率5K/kmが1kmの範囲で一定なら、同じ初期温度から出発した気塊は環境より3K暖かくなる。実際の浮力には仮温度や凝結物の負荷が関係し、気塊の出発条件と持ち上げの有無も必要になる。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想計算例は実際の予報精度の証拠ではない。正式な観測との比較を行う場合は観測所、放球時刻、観測位置、気圧面、測器の方式、欠測、データの時刻を記録する。数値が一致するかだけでなく代表性の違いも確認する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "comparison"
+                },
+                {
+                  "type": "math",
+                  "latex": "B\\simeq g\\frac{T_{v,p}-T_{v,e}}{T_{v,e}}",
+                  "note": "圧力平衡、凝結物負荷無視の浮力近似。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "IND",
+                "JMA",
+                "FAQ"
+              ]
+            },
+            {
+              "title": "E04 解釈の限界・注意事項",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "対流有効位置エネルギーCAPEは正の浮力を高さ方向に積分する量である。700–500hPaの平均減率だけでは気塊の温度・湿度・自由対流高度・平衡高度が分からず、CAPEを算出できない。対流抑制エネルギーCINも別に検討する。"
+                },
+                {
+                  "type": "text",
+                  "text": "単一気圧面の値から大気柱全体の鉛直分布を求めることはできない。複数の気圧面の温度、湿度、風、高度を適切な時刻で揃えて解析する。地形によって対象面が地下になる場合の扱いも別に検討する。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "IND",
+                "JMA",
+                "FAQ"
+              ]
+            },
+            {
+              "title": "E05 科学的判断のチェックリスト",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "全120入力の有効性を確認し、地表気圧が全時刻700hPa以上であること、上側高度から下側高度を引いた差が全時刻100m以上であることを検査する。99.9mが一度でもあれば日全体が欠測となる。100mは数値上の受入条件であり自然現象の閾値ではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "検証記録に2気圧面の温度と高度、地表気圧、元時刻列、取得時刻、対象日、集約式、欠測理由を残す。地表気圧と層厚の等号境界は受理するが、他の入力検査にも合格する必要がある。"
+                },
+                {
+                  "type": "text",
+                  "text": "二層を結合して減率を比較する場合は、同じ時刻の各層の高度差を重みとする。例えば層Aの減率6K/km・厚さ1km、層Bの減率8K/km・厚さ2kmなら全層の減率は(6×1+8×2)/3≒7.33K/kmとなる。日平均同士の結合では時間ごとの層厚変化が失われるため、同じ計算が正確にできるとは限らない。"
+                }
+              ],
+              "refs": [
+                "API",
+                "CAT",
+                "CODE"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 社会・産業における活用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "中層の気温減率は広域の雷雨や対流性降水を理解する補助資料になる。公共施設の雷害対策や作業安全は気象庁の警報・注意報、雷情報、施設の安全手順と設備の現地条件を用いる。予報の減率だけで設備を停止・再起動しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "気象データを施設管理に活用する場合には広域予報と現地の計測条件を区別する。空調や電気設備の設計、保守、安全管理は施設仕様、所管部署の基準、現場の計測によって行う。気圧面の値は背景理解に利用する。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "IND",
+                "JMA",
+                "FAQ"
+              ]
+            },
+            {
+              "title": "P02 具体的な実務事例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の仮温度差2K、環境仮温度280K、重力加速度9.81m/s²で浮力近似は約0.070m/s²となる。これが仮想500m区間で一定なら正の浮力の仕事は約35J/kgである。層平均減率から直接求めたCAPEではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "設備に関する計算例では入力条件と対象機器の境界を明示し、物理量の次元を確認する。学習上の仮定による値を実機の保証値や保護設定として扱わない。機器ごとの仕様や現地測定が必要になる。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\mathrm{CAPE}=\\int_{z_{LFC}}^{z_{EL}}B\\,dz",
+                  "note": "正の浮力の区間を積分する気塊法の概念、J/kg。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "IND",
+                "JMA",
+                "FAQ"
+              ]
+            },
+            {
+              "title": "P03 公共施設・自治体業務への応用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "自治体電気職は雷保護設備や受変電設備の点検時に避雷器、接地、警報伝送、気象情報の受信経路、停電時の記録を確認する。雷雨の背景となる上空気象を学ぶことと実施設の雷保護設計や安全判断は別である。"
+                },
+                {
+                  "type": "text",
+                  "text": "自治体の計測設備ではセンサの電源、校正、測定範囲、通信、記録周期、時刻同期を確認する。通信断と物理現象による変動を分けて記録する。予報データの利用は独立した保護機能や点検の代替ではない。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "IND",
+                "JMA",
+                "FAQ"
+              ]
+            },
+            {
+              "title": "P04 関連国家資格・学習分野",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "気象予報士の乾燥・湿潤断熱変化、大気安定度、CAPE、高層天気図に関連する。技術士一次の熱力学、電験二種一次の設備保全、建築士の温熱環境にも関連するが、個別過去問との対応は未確認である。"
+                },
+                {
+                  "type": "text",
+                  "text": "関連資格の名称とIDは直近のマスター照合結果を用いるが、個別試験問題の出題実績は今回照合していない。気象学の原理を電気設備や建築環境へつなげる学習例であり、法定資格要件を述べるものではない。"
+                }
+              ],
+              "refs": [
+                "CAT"
+              ]
+            },
+            {
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "発展課題は二気圧面の温度差と層厚を変えて減率を求め、湿潤断熱減率を仮定して安定度を比較することである。日平均、比の平均、浮力積分を区別し、途中の逆転層を含む鉛直分布でも同じ層平均が得られる例を構成する。"
+                },
+                {
+                  "type": "text",
+                  "text": "確認問題では指定気圧面と地表気圧、単位、集約順序、物理法則、適用範囲、設備応用を確認する。正答の数値だけでなく、仮定と必要な追加資料を説明する。仮想例を実測の結果として報告しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "対象気圧面は",
+                  "answer": "700–500hPa。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "単位は",
+                  "answer": "℃/km。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "取得変数数は",
+                  "answer": "5。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "必要入力数は",
+                  "answer": "120。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "モデルは",
+                  "answer": "ICON Global。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "種別は",
+                  "answer": "FCST。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日界は",
+                  "answer": "JST。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "時刻は",
+                  "answer": "0～23時。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "集約は",
+                  "answer": "各時刻の比を算術平均。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "欠測1件なら",
+                  "answer": "日全体を除外。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "地表気圧が下側気圧面未満なら",
+                  "answer": "日全体を除外。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "層厚100mちょうどなら",
+                  "answer": "他条件が成立すれば受理。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "海面更正気圧で代用するか",
+                  "answer": "しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "実測か",
+                  "answer": "モデル予報からの派生値。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日平均でピーク時刻を復元できるか",
+                  "answer": "できない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "気圧面は固定高度か",
+                  "answer": "固定でない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "数値受入条件は安全基準か",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "設備の安全を単独判定できるか",
+                  "answer": "できない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "0℃と−20℃、層厚2.6kmなら",
+                  "answer": "約7.69K/km。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "各12標本8と4K/kmの平均は",
+                  "answer": "6K/km。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "乾燥断熱減率は",
+                  "answer": "約9.77K/km。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "湿潤断熱減率は一定か",
+                  "answer": "一定でない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "負の減率を0にするか",
+                  "answer": "しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "中層減率だけでCAPEが計算できるか",
+                  "answer": "できない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "100m未満の層厚が1時刻あれば",
+                  "answer": "当該日を除外。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "IND",
+                "JMA",
+                "FAQ"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "definition": {
+            "path": "figures/UP.44/definition.svg",
+            "alt": "二気圧面の定義",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図・仮想値"
+          },
+          "series": {
+            "path": "figures/UP.44/series.svg",
+            "alt": "仮想24標本",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図・仮想値"
+          },
+          "physics": {
+            "path": "figures/UP.44/physics.svg",
+            "alt": "環境と断熱減率",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図・仮想値"
+          },
+          "pipeline": {
+            "path": "figures/UP.44/pipeline.svg",
+            "alt": "取得条件",
+            "caption": "自作模式図・仮想条件。",
+            "source": "現行extra514.py"
+          },
+          "aggregate": {
+            "path": "figures/UP.44/aggregate.svg",
+            "alt": "集約順序",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図・仮想値"
+          },
+          "comparison": {
+            "path": "figures/UP.44/comparison.svg",
+            "alt": "層内部の違い",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図・仮想値"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "API",
+          "organization": "Open-Meteo",
+          "title": "DWD ICON API",
+          "url": "https://open-meteo.com/en/docs/dwd-api",
+          "section": "気圧面変数・単位",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "JMA",
+          "organization": "気象庁",
+          "title": "高層天気図について",
+          "url": "https://www.jma.go.jp/jma/kishou/know/kurashi/upper_map.html",
+          "section": "指定気圧面の天気図",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "CAT",
+          "organization": "NEXUS",
+          "title": "観測マスター",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/2d8256e07dc3b61b3968cf97fae7d3b1ab6bb8f9/world500_catalog.json",
+          "section": "UP.44–45",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "CODE",
+          "organization": "NEXUS",
+          "title": "extra514.py",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/2d8256e07dc3b61b3968cf97fae7d3b1ab6bb8f9/world_backend/extra514.py",
+          "section": "om_stability514、day_values、parse、run",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "SCI",
+          "organization": "NOAA / National Weather Service",
+          "title": "Glossary: Lapse Rate",
+          "url": "https://forecast.weather.gov/glossary.php?word=Lapse+Rate",
+          "section": "環境・乾燥・湿潤断熱減率",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "ADV",
+          "organization": "Stull / LibreTexts",
+          "title": "5.8: Flow Stability",
+          "url": "https://geo.libretexts.org/Bookshelves/Meteorology_and_Climate_Science/Practical_Meteorology_%28Stull%29/05%3A_Atmospheric_Stability/5.08%3A_Flow_Stability",
+          "section": "乾燥静的安定度・条件付き不安定",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "IND",
+          "organization": "NOAA / National Weather Service",
+          "title": "Env Parameters and Indices",
+          "url": "https://www.weather.gov/lmk/indices",
+          "section": "安定度・CAPE・対流指標",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "FAQ",
+          "organization": "気象庁",
+          "title": "天気予報・天気図について",
+          "url": "https://www.jma.go.jp/jma/kishou/know/faq/faq4.html",
+          "section": "850・700・500hPaの高層実況図",
+          "checked_at": "2026-12-09"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 2,
+          "theme": "中層寒気・条件付き不安定・浮力とCAPE"
+        },
+        {
+          "id": "den",
+          "name": "電験二種・一次",
+          "stars": 2,
+          "theme": "環境計測・設備保全"
+        },
+        {
+          "id": "pe",
+          "name": "技術士・第一次",
+          "stars": 3,
+          "theme": "熱力学・流体"
+        },
+        {
+          "id": "arch",
+          "name": "一級建築士",
+          "stars": 2,
+          "theme": "温熱環境・換気"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "UP.38",
+          "relation": "気圧面・成層・熱力学の比較"
+        },
+        {
+          "id": "UP.39",
+          "relation": "気圧面・成層・熱力学の比較"
+        },
+        {
+          "id": "UP.40",
+          "relation": "気圧面・成層・熱力学の比較"
+        },
+        {
+          "id": "UP.41",
+          "relation": "気圧面・成層・熱力学の比較"
+        },
+        {
+          "id": "UP.42",
+          "relation": "気圧面・成層・熱力学の比較"
+        },
+        {
+          "id": "UP.43",
+          "relation": "気圧面・成層・熱力学の比較"
+        },
+        {
+          "id": "UP.45",
+          "relation": "気圧面・成層・熱力学の比較"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": true,
+        "description": "全120入力有効、全地表気圧≥700hPa、全層厚≥100m。時刻別環境減率の算術平均、負値も有効。FCST。"
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "700–500hPa気温減率です。",
+            "各時刻の気温差を高度差で割り、24時刻を平均します。",
+            "環境減率であり気塊の断熱減率や実測ではありません。"
+          ],
+          "figures": [
+            "definition"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            }
+          ],
+          "refs": [
+            "API",
+            "CODE"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "700hPaと500hPaの温度、両面のジオポテンシャル高度、地表気圧の5変数各24時刻を用いる。各時刻の下側気温から上側気温を引き、高度差をkm換算して除算する。得られる24個の減率を算術平均する。単位は℃/kmで温度差のK/kmと数値が等しい。",
+            "仮想700hPaの気温0℃、高度3000m、500hPaの気温−20℃、高度5600mなら温度差20K、層厚2.6kmで減率約7.69K/kmとなる。20℃という温度差だけでは減率は分からない。両面が固定高度でないことを意識する。",
+            "大きな環境気温減率は上層が相対的に冷たいことを示すが、それだけで積乱雲の発生や雷雨を確定しない。気塊が上昇するときの乾燥・湿潤断熱減率は周囲の環境気温減率とは異なる物理量である。日平均値を瞬間の安定度と同一視しない。",
+            "全層厚100m以上、地下気圧面除外。",
+            "湿度と鉛直分布を併用して安定度を考えます。"
+          ],
+          "figures": [
+            "definition",
+            "series",
+            "physics"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出"
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用"
+            }
+          ],
+          "refs": [
+            "API",
+            "SCI",
+            "CODE"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 科学法則・基礎原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定機器・データの取得原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 測定誤差・精度・不確かさ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 実測例・具体的な事例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                },
+                {
+                  "index": 7,
+                  "type": "quiz"
+                },
+                {
+                  "index": 8,
+                  "type": "quiz"
+                },
+                {
+                  "index": 9,
+                  "type": "quiz"
+                },
+                {
+                  "index": 10,
+                  "type": "quiz"
+                },
+                {
+                  "index": 11,
+                  "type": "quiz"
+                },
+                {
+                  "index": 12,
+                  "type": "quiz"
+                },
+                {
+                  "index": 13,
+                  "type": "quiz"
+                },
+                {
+                  "index": 14,
+                  "type": "quiz"
+                },
+                {
+                  "index": 15,
+                  "type": "quiz"
+                },
+                {
+                  "index": 16,
+                  "type": "quiz"
+                },
+                {
+                  "index": 17,
+                  "type": "quiz"
+                },
+                {
+                  "index": 18,
+                  "type": "quiz"
+                },
+                {
+                  "index": 19,
+                  "type": "quiz"
+                },
+                {
+                  "index": 20,
+                  "type": "quiz"
+                },
+                {
+                  "index": 21,
+                  "type": "quiz"
+                },
+                {
+                  "index": 22,
+                  "type": "quiz"
+                },
+                {
+                  "index": 23,
+                  "type": "quiz"
+                },
+                {
+                  "index": 24,
+                  "type": "quiz"
+                },
+                {
+                  "index": 25,
+                  "type": "quiz"
+                },
+                {
+                  "index": 26,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "emphasis": {
+        "principle": [
+          "環境気温減率",
+          "乾燥断熱減率"
+        ],
+        "definition": [
+          "層厚",
+          "日平均"
+        ],
+        "contrast": [
+          "地表気圧",
+          "湿潤断熱減率"
+        ],
+        "practice": [
+          "自治体電気職",
+          "現地測定"
+        ],
+        "critical": [
+          "欠測",
+          "実測"
+        ]
+      }
+    }
+  }
+}

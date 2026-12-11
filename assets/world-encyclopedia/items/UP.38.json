@@ -1,0 +1,1154 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "UP",
+  "items": {
+    "UP.38": {
+      "metric_id": "UP.38",
+      "title_ja": "925hPa相対湿度 日平均",
+      "title_en": "Daily mean relative humidity at 925 hPa",
+      "unit": "%",
+      "content_status": "作成中",
+      "revision": 2,
+      "updated_at": "2026-12-09",
+      "wikipedia": {
+        "summary": "相対湿度は空気中の水蒸気圧が同温度の飽和水蒸気圧に対してどの程度の割合であるかを示す量である。温度によって飽和水蒸気圧が変わるため、水蒸気量が一定でも湿度は変化する。氷点下では液体の水と氷に対する飽和状態が異なることがあり、相対湿度の基準を確認する必要がある。大気の鉛直構造を調べる際には指定気圧面の温度、湿度、風、高度などを組み合わせる。時間平均した相対湿度は水蒸気の絶対量や雲量を表さず、観測とモデルの推定値も区別する。",
+        "scope": "関連概念：湿度",
+        "difference": "NEXUSはrelative_humidity_925hPaとsurface_pressureのJST24時刻を検査し日平均を求める予報指標。現地実測ではない。",
+        "checked_at": "2026-12-09",
+        "ja": {
+          "title": "湿度",
+          "url": "https://ja.wikipedia.org/wiki/湿度"
+        },
+        "en": {
+          "title": "Relative humidity",
+          "url": "https://en.wikipedia.org/wiki/Relative_humidity"
+        },
+        "attribution": "専門資料に基づく独自説明。日英Wikipediaリンク候補、本文未照合。逐語引用なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "925hPa相対湿度 日平均 — 下層水蒸気・露点・水蒸気輸送",
+        "lead": "下層水蒸気・露点・水蒸気輸送を取得仕様・科学理論・施設実務から学ぶ。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 このパラメータを学ぶ意味",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "925hPa面の相対湿度は低地付近の大気下層が飽和にどの程度近いかを調べる指標である。地表の相対湿度とは異なり、低層雲や前線に伴う湿潤域、水蒸気の輸送を考える際の資料となる。気圧面の高度は気象条件によって変化する。"
+                },
+                {
+                  "type": "text",
+                  "text": "気圧面は空気の圧力が指定値となる面であり、固定した幾何学高度の面ではない。地形や気象の変化によって地上からの距離も変わる。気象庁の高層天気図と数値予報の格子値を比較するときには観測・解析・予報の違いを明示する。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV"
+              ]
+            },
+            {
+              "title": "B02 定義・単位・測定対象",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "relative_humidity_925hPaの24個の時刻別モデル値を平均する。単位は%であり、水蒸気の質量や空気の絶対湿度ではない。地表気圧の24値も検査し、925hPa未満の時刻があれば当該日を出力しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "extra514.pyのom_stability514はICON Globalの予報を用い、対象変数とsurface_pressureをJST0時から23時まで各24標本取得する。全48入力が有効であり、地表気圧がすべて対象気圧以上の場合にのみ出力する。欠測をゼロに置換しない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\bar X=\\frac1{24}\\sum_{i=0}^{23}X_i",
+                  "note": "JST24時刻、全入力有効、全地表気圧≥925hPa。"
+                }
+              ],
+              "refs": [
+                "API",
+                "CAT",
+                "CODE"
+              ]
+            },
+            {
+              "title": "B03 視覚的な理解",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の12時刻が50%、残る12時刻が90%なら日平均は70%となる。90%が一日のどの時間に現れたか、雲がどの高さに存在したかは平均だけでは分からない。時刻別の湿潤層と温度分布を追加して解釈する。"
+                },
+                {
+                  "type": "text",
+                  "text": "図表の数値は学習用に設定した仮想条件であり、実際の塚本周辺の予報や観測を示すものではない。気圧の単位hPaとPa、高さの単位m、温度の単位Kと℃、湿度の百分率を区別し、計算の前提を記録する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "definition"
+                },
+                {
+                  "type": "figure",
+                  "id": "series"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV"
+              ]
+            },
+            {
+              "title": "B04 よくある誤解・歴史的背景",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "相対湿度が増加するのは水蒸気が増えた場合だけではない。水蒸気圧が一定でも冷却により飽和水蒸気圧が低下すれば相対湿度は上昇する。湿度の上昇を直ちに水蒸気流入と判断しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "高層の気象要素を地上の要素に直接置き換えることはできない。地表面との熱や水蒸気の交換、地形、局所的な風によって異なる値になり得る。指定気圧面の物理量と施設の現地計測の代表範囲を分けて扱う。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV"
+              ]
+            },
+            {
+              "title": "B05 関連分野・知識地図",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "UP.39は300hPaの相対湿度、UP.40は925hPa面の高さである。UP.43の温位と組み合わせると下層の熱的な性質を調べる手掛かりになる。地上の湿度、可降水量、雲量はそれぞれ別の観測量である。"
+                },
+                {
+                  "type": "text",
+                  "text": "関連する気象指標を調べる際は同じ地点、対象時刻、モデル、取得日時で揃える。異なる日や時刻の平均値を組み合わせて瞬時の鉛直構造を復元しない。各変数の平均期間と気圧面、単位の確認が必要である。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 科学法則・基礎原理",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "水面に対する相対湿度の理想近似は水蒸気圧eを同じ温度の飽和水蒸気圧esで割って100倍した値である。飽和水蒸気圧は温度に強く依存する。低温での水面・氷面の区別とモデルの定義も確認する。"
+                },
+                {
+                  "type": "text",
+                  "text": "大気の熱力学では乾燥空気、水蒸気、凝結した水の扱いに応じて状態方程式や保存量を選ぶ。仮温度を用いる近似や静力学平衡の成立条件を明示し、説明用の単純化されたモデルを実際の数値予報内部の計算と同一視しない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "RH=100e/e_s(T)",
+                  "note": "水面に対する理想近似。"
+                },
+                {
+                  "type": "math",
+                  "latex": "r=0.622e/(p-e)",
+                  "note": "混合比kg/kg、気圧と水蒸気圧を同じ単位にする。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV"
+              ]
+            },
+            {
+              "title": "T02 数式・理論の導出",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の気温15℃では水面飽和水蒸気圧は約17.0hPaであり、相対湿度80%なら水蒸気圧は約13.6hPaとなる。水蒸気混合比は0.622e/(p−e)で近似でき、p=925hPaなら約9.3g/kgである。混合比と比湿を区別する。"
+                },
+                {
+                  "type": "text",
+                  "text": "計算例の数値を再現するためには入力条件、定数、単位、丸め方を明記する。絶対温度で扱う式に摂氏温度を代入しない。気圧比の対数を取るときは分子と分母の単位を揃え、相対湿度は百分率と小数を区別する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "physics"
+                },
+                {
+                  "type": "math",
+                  "latex": "q=r/(1+r)",
+                  "note": "比湿kg/kg。"
+                },
+                {
+                  "type": "math",
+                  "latex": "e_s(T_c)\\simeq6.112\\exp(17.67T_c/(T_c+243.5))",
+                  "note": "水面飽和水蒸気圧hPaの経験近似、適用温度に注意。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想の925hPaにおいて混合比9.3g/kg、水平風速10m/sとすれば、比湿は約9.21g/kgである。風向に沿った比湿と速度の積は約0.0921m/sとなる。これは単位質量の湿潤空気に対する輸送の指標であり、面積当たりの水蒸気質量流束を求めるには密度を、気圧層全体で積分するには鉛直分布を追加する必要がある。"
+                },
+                {
+                  "type": "math",
+                  "latex": "e=rp/(0.622+r)",
+                  "note": "混合比から水蒸気圧へ。同単位の気圧。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV"
+              ]
+            },
+            {
+              "title": "T03 測定機器・データの取得原理",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "高層気象観測ではラジオゾンデにより気圧、温度、湿度、風などを取得する。気球は風で流され、指定気圧面の観測位置も地上の放球点とは異なる。予報格子の固定地点の24時刻平均とは異なる資料である。"
+                },
+                {
+                  "type": "text",
+                  "text": "取得コードでは返却座標、UTCオフセット、時刻列、各変数の単位と値域を検査する。地表気圧は300～1100hPaの入力範囲で、予報は最大3日分である。モデル指定はicon_global、陸上格子選択を行う。実通信は今回検証していない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "pipeline"
+                }
+              ],
+              "refs": [
+                "API",
+                "CAT",
+                "CODE"
+              ]
+            },
+            {
+              "title": "T04 測定誤差・精度・不確かさ",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の水蒸気圧13.6hPaを一定として温度が15℃から10℃へ下がると、水面飽和水蒸気圧は約12.3hPaに下がる。凝結を無視した計算では相対湿度は100%を超える。実際の雲の形成や凝結による水蒸気の変化は別に考慮する。"
+                },
+                {
+                  "type": "text",
+                  "text": "入力範囲の検査は科学的品質の全てを保証するものではない。観測機器の誤差、モデルの鉛直分解能、気圧面への補間、予報の更新によって差が生じ得る。数値検査の上限や下限は設備や気象の安全基準ではない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "r\\simeq0.622\\times13.6/(925-13.6)\\simeq0.00928",
+                  "note": "仮想kg/kg。"
+                },
+                {
+                  "type": "text",
+                  "text": "水蒸気混合比が一定であると仮定しても、気圧が変化すれば水蒸気圧は変化する。混合比の定義r=εe/(p−e)をeについて解くとe=rp/(ε+r)となる。空気塊が上昇する場合には気圧低下と断熱冷却が同時に起こるため、単に温度だけを固定して湿度変化を推定しない。凝結開始後は水蒸気の保存についても仮定が変わる。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV"
+              ]
+            },
+            {
+              "title": "T05 具体的な計算例・分析例",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の気温20℃・相対湿度50%と、気温10℃・相対湿度90%では水蒸気圧はそれぞれ約11.7と11.0hPaである。相対湿度が高い側の水蒸気圧が必ず高いとは限らない。温度を併せて評価する理由である。"
+                },
+                {
+                  "type": "text",
+                  "text": "日平均は24時刻の標本を等しい重みで平均した値である。時刻別のピーク、継続時間、変化の順序は保持しない。非線形な物理式では平均を先に取る場合と各時刻の計算値を平均する場合で結果が異なる可能性がある。"
+                },
+                {
+                  "type": "figure",
+                  "id": "aggregate"
+                },
+                {
+                  "type": "math",
+                  "latex": "e=0.8\\times17.0=13.6",
+                  "note": "仮想水蒸気圧hPa。"
+                },
+                {
+                  "type": "text",
+                  "text": "925hPa面のデータを下層の水蒸気輸送へ応用するときは、比湿と水平風を同時刻に揃える。層全体の輸送量では気圧方向の積分も必要になる。日平均湿度と日平均風速を掛けても水蒸気フラックスの平均とはならない。湿度と風の変動が相関している場合に積の平均と平均の積が異なるためである。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 データを読む順序",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "925hPaの湿潤域を読むときは、気圧面の高さ、気温、風向風速、上昇流、雲域との対応を調べる。日平均は前線通過などの短時間変化を平滑化するため、実技試験の特定時刻の天気図を代替しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "データを読むときは観測量名、気圧面、単位、対象日、取得日時、モデル名、全標本の有効性を確認する。記録種別はFCSTであり、高層実況図やラジオゾンデの測定結果ではない。予報更新で同じ日付の値も変わり得る。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV"
+              ]
+            },
+            {
+              "title": "E02 比較基準・評価方法",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "相対湿度の高低について全国共通の降雨発生閾値は設定しない。飽和に近い層があっても上昇流や雲の厚さ、降水粒子の成長によって降水の有無は変わる。地上の雨量との関係を時系列で検討する。"
+                },
+                {
+                  "type": "text",
+                  "text": "公的な気象判断に利用する場合は気象庁などの観測や発表資料を確認する。この指標のみで天候、警報、作業可否を決定しない。特定の時刻に関する解析と日平均の予報指標の違いを理解する。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV"
+              ]
+            },
+            {
+              "title": "E03 実測例・具体的な事例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想925hPa面で気温15℃、露点温度約11.6℃なら露点差は約3.4℃である。水面に対する相対湿度80%の計算例と概ね整合する。露点差と相対湿度の対応は気温によって異なる。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想計算例は実際の予報精度の証拠ではない。正式な観測との比較を行う場合は観測所、放球時刻、観測位置、気圧面、測器の方式、欠測、データの時刻を記録する。数値が一致するかだけでなく代表性の違いも確認する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "comparison"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV"
+              ]
+            },
+            {
+              "title": "E04 解釈の限界・注意事項",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "相対湿度の水平分布から水蒸気輸送量を直接求められない。比湿と風ベクトル、気圧層の厚さが必要である。湿潤空気の流入、冷却、混合など複数の過程が相対湿度に影響する。"
+                },
+                {
+                  "type": "text",
+                  "text": "単一気圧面の値から大気柱全体の鉛直分布を求めることはできない。複数の気圧面の温度、湿度、風、高度を適切な時刻で揃えて解析する。地形によって対象面が地下になる場合の扱いも別に検討する。"
+                },
+                {
+                  "type": "text",
+                  "text": "同じ相対湿度の空気でも、温度の高い気塊は飽和水蒸気圧が大きい。仮に20℃で飽和水蒸気圧23.4hPa、10℃で12.3hPaとして双方RH70%なら水蒸気圧は16.38と8.61hPaになる。この差から湿度の割合と実際の水蒸気圧を区別できる。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV"
+              ]
+            },
+            {
+              "title": "E05 科学的判断のチェックリスト",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "検証では925hPaの湿度と地表気圧の24時刻を揃え、%の単位と0～100の範囲を確認する。地表気圧が対象面未満なら地下気圧面として除外する。地上湿度や海面更正気圧を代用しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "検証記録には元の24標本、対応する地表気圧、欠測理由、集約式、対象日時、地点座標、モデル版を残す。地表気圧が基準に等しい場合は現行コードでは除外しないが、地形との物理的な関係は別途確認する。"
+                },
+                {
+                  "type": "text",
+                  "text": "データ比較では元の時刻列を保存して、予報更新による値の変化と実際の観測による変化を区別する。地表気圧の条件を満たさない日を平均対象から除く現行仕様では、有効日だけを使った長期統計が地形や気象条件による選択偏差を持つ可能性がある。欠測日数とその理由を記録し、欠測をゼロと解釈せず比較対象の期間を統一する。"
+                }
+              ],
+              "refs": [
+                "API",
+                "CAT",
+                "CODE"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 社会・産業における活用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "下層の湿潤域は低層雲や降水に関する気象学習に役立つが、公共施設の室内結露を判定する指標ではない。結露を調べるには室内外の温湿度、表面温度、換気や断熱の条件を確認する。"
+                },
+                {
+                  "type": "text",
+                  "text": "気象データを施設管理に活用する場合には広域予報と現地の計測条件を区別する。空調や電気設備の設計、保守、安全管理は施設仕様、所管部署の基準、現場の計測によって行う。気圧面の値は背景理解に利用する。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV"
+              ]
+            },
+            {
+              "title": "P02 具体的な実務事例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の室内気温20℃、相対湿度60%なら露点は約12℃である。表面温度がこれを下回ると結露の可能性がある。これは室内の熱湿気計算であって925hPa湿度から室内露点を算出したものではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "設備に関する計算例では入力条件と対象機器の境界を明示し、物理量の次元を確認する。学習上の仮定による値を実機の保証値や保護設定として扱わない。機器ごとの仕様や現地測定が必要になる。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV"
+              ]
+            },
+            {
+              "title": "P03 公共施設・自治体業務への応用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "自治体電気職は屋外盤の結露対策、換気、ヒータ、温湿度センサ、排水や絶縁状態を現場で確認する。下層湿度予報は気象状況の参考であり、盤内の相対湿度や安全性を直接保証しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "自治体の計測設備ではセンサの電源、校正、測定範囲、通信、記録周期、時刻同期を確認する。通信断と物理現象による変動を分けて記録する。予報データの利用は独立した保護機能や点検の代替ではない。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV"
+              ]
+            },
+            {
+              "title": "P04 関連国家資格・学習分野",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "気象予報士の水蒸気・雲・高層天気図、技術士一次の熱力学、電験二種一次の絶縁と設備維持管理、建築士の結露と空気環境に関連する。混合比、比湿、相対湿度の単位を区別する。"
+                },
+                {
+                  "type": "text",
+                  "text": "関連資格の名称とIDは直近のマスター照合結果を用いるが、個別試験問題の出題実績は今回照合していない。気象学の原理を電気設備や建築環境へつなげる学習例であり、法定資格要件を述べるものではない。"
+                }
+              ],
+              "refs": [
+                "CAT"
+              ]
+            },
+            {
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "発展課題は同じ水蒸気圧で異なる温度を与えて相対湿度を比較し、さらに同じ相対湿度で温度の異なる二気塊の混合比を計算することである。降水や結露の判断に必要な追加資料を説明する。"
+                },
+                {
+                  "type": "text",
+                  "text": "確認問題では指定気圧面と地表気圧、単位、集約順序、物理法則、適用範囲、設備応用を確認する。正答の数値だけでなく、仮定と必要な追加資料を説明する。仮想例を実測の結果として報告しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "対象変数は",
+                  "answer": "relative_humidity_925hPa。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "単位は",
+                  "answer": "%。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "対象気圧面は",
+                  "answer": "925hPa。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "モデルは",
+                  "answer": "ICON Global。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "種別は",
+                  "answer": "FCST。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日界は",
+                  "answer": "JST。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "入力数は",
+                  "answer": "2変数各24、計48。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "対象時刻は",
+                  "answer": "0～23時。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "集約は",
+                  "answer": "算術平均。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "欠測1件なら",
+                  "answer": "当該日を出力しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "地表気圧が対象面未満なら",
+                  "answer": "当該日を出力しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "地表気圧が対象面に等しい場合は",
+                  "answer": "現行コードでは他条件が有効なら受理。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "海面更正気圧で代用するか",
+                  "answer": "しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "現地実測か",
+                  "answer": "モデル予報。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日平均から極値時刻が分かるか",
+                  "answer": "分からない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "気圧面は固定高度か",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "入力値域は安全基準か",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "施設の安全を単独判定できるか",
+                  "answer": "できない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "相対湿度は水蒸気の質量そのものか",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "15℃・飽和水蒸気圧17hPa・RH80%のeは",
+                  "answer": "13.6hPa。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "925hPaでe=13.6hPaの混合比は",
+                  "answer": "約9.3g/kg。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "冷却のみで相対湿度は上がり得るか",
+                  "answer": "上がり得る。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "地表気圧924hPaの時刻があれば",
+                  "answer": "その日全体を除外。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "相対湿度だけで水蒸気輸送量が求まるか",
+                  "answer": "求まらない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "50%と90%が各半日の平均は",
+                  "answer": "70%。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "definition": {
+            "path": "figures/UP.38/definition.svg",
+            "alt": "気圧面と地形",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図・仮想値"
+          },
+          "series": {
+            "path": "figures/UP.38/series.svg",
+            "alt": "仮想24標本",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図・仮想値"
+          },
+          "physics": {
+            "path": "figures/UP.38/physics.svg",
+            "alt": "下層水蒸気・露点・水蒸気輸送",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図・仮想値"
+          },
+          "pipeline": {
+            "path": "figures/UP.38/pipeline.svg",
+            "alt": "地下気圧面除外",
+            "caption": "自作模式図・仮想条件。",
+            "source": "現行extra514.py"
+          },
+          "aggregate": {
+            "path": "figures/UP.38/aggregate.svg",
+            "alt": "仮想集約",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図・仮想値"
+          },
+          "comparison": {
+            "path": "figures/UP.38/comparison.svg",
+            "alt": "比較条件",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図・仮想値"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "API",
+          "organization": "Open-Meteo",
+          "title": "DWD ICON API",
+          "url": "https://open-meteo.com/en/docs/dwd-api",
+          "section": "気圧面変数・単位",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "JMA",
+          "organization": "気象庁",
+          "title": "高層天気図について",
+          "url": "https://www.jma.go.jp/jma/kishou/know/kurashi/upper_map.html",
+          "section": "指定気圧面の天気図",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "OBS",
+          "organization": "気象庁",
+          "title": "高層気象情報カタログ",
+          "url": "https://www.data.jma.go.jp/suishin/cgi-bin/catalogue/make_product_page.cgi?id=KosoKish",
+          "section": "指定気圧面・高層気象要素",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "SCI",
+          "organization": "NOAA/NWS",
+          "title": "Dew and Frost Development",
+          "url": "https://www.weather.gov/source/zhu/ZHU_Training_Page/fog_stuff/Dew_Frost/Dew_Frost.htm",
+          "section": "飽和基準または層厚",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "ADV",
+          "organization": "ECMWF",
+          "title": "Relative humidity (pressure level) – UERRA",
+          "url": "https://confluence.ecmwf.int/spaces/UER/pages/51711725/Relative%2Bhumidity%2Bpressure%2Blevel",
+          "section": "別モデルの混合相基準例。ICONの定義とは未照合",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "CAT",
+          "organization": "NEXUS",
+          "title": "観測マスター",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/2d8256e07dc3b61b3968cf97fae7d3b1ab6bb8f9/world500_catalog.json",
+          "section": "UP.38–40",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "CODE",
+          "organization": "NEXUS",
+          "title": "extra514.py",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/2d8256e07dc3b61b3968cf97fae7d3b1ab6bb8f9/world_backend/extra514.py",
+          "section": "om_stability514、day_values、parse、run",
+          "checked_at": "2026-12-09"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 2,
+          "theme": "下層水蒸気・露点・水蒸気輸送"
+        },
+        {
+          "id": "den",
+          "name": "電験二種・一次",
+          "stars": 2,
+          "theme": "環境計測・設備保守"
+        },
+        {
+          "id": "pe",
+          "name": "技術士・第一次",
+          "stars": 3,
+          "theme": "大気熱力学・流体"
+        },
+        {
+          "id": "arch",
+          "name": "一級建築士",
+          "stars": 2,
+          "theme": "熱湿気・環境工学"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "UP.39",
+          "relation": "気圧面・熱力学・鉛直構造の比較"
+        },
+        {
+          "id": "UP.40",
+          "relation": "気圧面・熱力学・鉛直構造の比較"
+        },
+        {
+          "id": "UP.43",
+          "relation": "気圧面・熱力学・鉛直構造の比較"
+        },
+        {
+          "id": "UP.44",
+          "relation": "気圧面・熱力学・鉛直構造の比較"
+        },
+        {
+          "id": "UP.45",
+          "relation": "気圧面・熱力学・鉛直構造の比較"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": true,
+        "description": "JST全24時刻の2変数が有効で、地表気圧が全て925hPa以上のICON Global予報のみ。算術平均。実測ではない。"
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "925hPa相対湿度 日平均です。",
+            "対象気圧面の24時刻のモデル値を平均します。",
+            "地表気圧が対象気圧未満の時刻があれば日全体を除外します。"
+          ],
+          "figures": [
+            "definition"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            }
+          ],
+          "refs": [
+            "API",
+            "CODE"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "relative_humidity_925hPaの24個の時刻別モデル値を平均する。単位は%であり、水蒸気の質量や空気の絶対湿度ではない。地表気圧の24値も検査し、925hPa未満の時刻があれば当該日を出力しない。",
+            "仮想の12時刻が50%、残る12時刻が90%なら日平均は70%となる。90%が一日のどの時間に現れたか、雲がどの高さに存在したかは平均だけでは分からない。時刻別の湿潤層と温度分布を追加して解釈する。",
+            "相対湿度が増加するのは水蒸気が増えた場合だけではない。水蒸気圧が一定でも冷却により飽和水蒸気圧が低下すれば相対湿度は上昇する。湿度の上昇を直ちに水蒸気流入と判断しない。",
+            "現地実測・固定高度の値ではありません。",
+            "物理量の比較には同時刻の気温や他の気圧面が必要です。"
+          ],
+          "figures": [
+            "definition",
+            "series",
+            "physics"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出"
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用"
+            }
+          ],
+          "refs": [
+            "API",
+            "SCI",
+            "CODE"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 科学法則・基礎原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                },
+                {
+                  "index": 5,
+                  "type": "text"
+                },
+                {
+                  "index": 6,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定機器・データの取得原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 測定誤差・精度・不確かさ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 実測例・具体的な事例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                },
+                {
+                  "index": 7,
+                  "type": "quiz"
+                },
+                {
+                  "index": 8,
+                  "type": "quiz"
+                },
+                {
+                  "index": 9,
+                  "type": "quiz"
+                },
+                {
+                  "index": 10,
+                  "type": "quiz"
+                },
+                {
+                  "index": 11,
+                  "type": "quiz"
+                },
+                {
+                  "index": 12,
+                  "type": "quiz"
+                },
+                {
+                  "index": 13,
+                  "type": "quiz"
+                },
+                {
+                  "index": 14,
+                  "type": "quiz"
+                },
+                {
+                  "index": 15,
+                  "type": "quiz"
+                },
+                {
+                  "index": 16,
+                  "type": "quiz"
+                },
+                {
+                  "index": 17,
+                  "type": "quiz"
+                },
+                {
+                  "index": 18,
+                  "type": "quiz"
+                },
+                {
+                  "index": 19,
+                  "type": "quiz"
+                },
+                {
+                  "index": 20,
+                  "type": "quiz"
+                },
+                {
+                  "index": 21,
+                  "type": "quiz"
+                },
+                {
+                  "index": 22,
+                  "type": "quiz"
+                },
+                {
+                  "index": 23,
+                  "type": "quiz"
+                },
+                {
+                  "index": 24,
+                  "type": "quiz"
+                },
+                {
+                  "index": 25,
+                  "type": "quiz"
+                },
+                {
+                  "index": 26,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "emphasis": {
+        "principle": [
+          "飽和水蒸気圧",
+          "相対湿度"
+        ],
+        "definition": [
+          "気圧面",
+          "日平均"
+        ],
+        "contrast": [
+          "地表気圧",
+          "海面更正気圧"
+        ],
+        "practice": [
+          "自治体電気職",
+          "現地計測"
+        ],
+        "critical": [
+          "欠測",
+          "実測"
+        ]
+      }
+    }
+  }
+}

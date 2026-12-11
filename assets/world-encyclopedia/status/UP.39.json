@@ -1,0 +1,8 @@
+{
+  "contract_version": 1,
+  "metric_id": "UP.39",
+  "title_ja": "300hPa相対湿度 日平均",
+  "unit": "%",
+  "revision": 2,
+  "status": "作成中"
+}
