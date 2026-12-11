@@ -1,0 +1,33 @@
+name: AIR official archive probe
+on:
+  pull_request:
+    paths:
+      - 'world_backend/air_archive_probe.py'
+      - 'world_backend/air_station_coordinates.py'
+      - '.github/workflows/air-archive-probe.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: air-archive-probe
+  cancel-in-progress: false
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install ruff==0.11.13 playwright==1.51.0
+      - run: ruff format --diff world_backend/air_archive_probe.py
+      - run: python -m playwright install --with-deps chromium
+      - run: python world_backend/air_archive_probe.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: air-official-archive-evidence
+          path: air_archive_evidence/
+          if-no-files-found: warn
+          retention-days: 30
