@@ -48,7 +48,36 @@ def main():
             };
             window.webkitSpeechRecognition = window.SpeechRecognition;
         }""")
-        page.add_script_tag(content=(ROOT / "memory.js").read_text(encoding="utf-8"))
+        # Real loader, real cognitive script, synthetic network failure on first request.
+        memory_url = url.replace("memory.html", "memory.js?v=6.0-voice11")
+        requests = []
+
+        def serve_memory(route):
+            requests.append(route.request.url)
+            if len(requests) == 1:
+                route.abort()
+            else:
+                route.fulfill(
+                    content_type="application/javascript",
+                    body=(ROOT / "memory.js").read_text(encoding="utf-8"),
+                )
+
+        page.route(memory_url, serve_memory)
+        page.locator("#memoryPane").evaluate("pane => pane.hidden = true")
+        page.add_script_tag(content=(ROOT / "memory-loader.js").read_text(encoding="utf-8"))
+        assert requests == []
+        assert page.locator("#cognitiveLab").count() == 0
+        page.locator("#memoryPane").evaluate("pane => pane.hidden = false")
+        retry = page.locator("#memoryPane").get_by_role("button", name="再試行", exact=True)
+        retry.wait_for(state="visible")
+        assert len(requests) == 1
+        retry.click()
+        page.locator("#cognitiveLab").wait_for(state="visible")
+        page.wait_for_function("!document.getElementById('memoryPane').hasAttribute('aria-busy')")
+        assert len(requests) == 2
+        page.locator("#memoryPane").evaluate("pane => pane.hidden = true")
+        page.locator("#memoryPane").evaluate("pane => pane.hidden = false")
+        assert len(requests) == 2
         assert not errors, errors
         assert page.locator("#memResponseBox").is_hidden()
         assert page.locator("#memVoiceQuickRemote").is_visible()
