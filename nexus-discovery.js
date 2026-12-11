@@ -191,15 +191,8 @@
         const earthId = /^earth:[a-f0-9]{64}$/.test(id);
         const laboratoryId = id.startsWith('lab:') && equipmentIds.has(id.slice(4));
         if (!catalog.ids.has(id) && !planetId && !earthId && !laboratoryId) continue;
-        if (!entry || typeof entry !== 'object') continue;
-        const count = Number.isSafeInteger(entry.count) && entry.count >= 0 ? entry.count : 0;
-        const last = validDay(entry.last) ? entry.last : '';
-        const today =
-          last && Number.isSafeInteger(entry.today) && entry.today >= 0 && entry.today <= count
-            ? entry.today
-            : 0;
-        if (count || entry.found === true)
-          records[id] = { count, last, today, found: entry.found === true };
+        const record = cleanRecord(entry);
+        if (record.count || record.found) records[id] = record;
       }
     }
     // Old discoveries remain discoveries; unknown historical views are never invented.
@@ -208,6 +201,15 @@
       else records[id].found = true;
     }
     return records;
+  }
+  function cleanRecord(entry) {
+    const count = Number.isSafeInteger(entry?.count) && entry.count >= 0 ? entry.count : 0;
+    const last = validDay(entry?.last) ? entry.last : '';
+    const today =
+      last && Number.isSafeInteger(entry?.today) && entry.today >= 0 && entry.today <= count
+        ? entry.today
+        : 0;
+    return { count, last, today, found: entry?.found === true };
   }
   let catalog;
   let pending;
@@ -218,7 +220,7 @@
   let comparisonStatus = '';
   let comparisonDay = '';
   let activeScope = null;
-  const memoryStates = new Map();
+  const pendingWrites = new Map();
   function currentContext() {
     try {
       const context = doc.defaultView.portalDiscoveryContext?.();
@@ -244,12 +246,8 @@
   function loadState(scope) {
     activeScope = scope;
     persistent = true;
-    const memory = memoryStates.get(scope);
-    const progress = cleanState(readStored(storageKey(scope), memory));
-    const records = cleanRecords(
-      readStored(storageKey(scope, recordKey), memory?.records),
-      progress.seen,
-    );
+    const progress = cleanState(readStored(storageKey(scope)));
+    const records = cleanRecords(readStored(storageKey(scope, recordKey)), progress.seen);
     progress.seen = [
       ...new Set([
         ...progress.seen,
@@ -260,14 +258,30 @@
     ];
     state = { ...progress, records };
   }
-  function readStored(storageId, fallback) {
+  function readSnapshot(storageId) {
+    const raw = doc.defaultView.localStorage.getItem(storageId);
+    const snapshot = raw === null ? {} : JSON.parse(raw);
+    if (!snapshot || typeof snapshot !== 'object' || Array.isArray(snapshot))
+      throw new Error('Invalid saved Discovery data');
+    return snapshot;
+  }
+  function readStored(storageId) {
+    let snapshot = {};
     try {
-      const raw = doc.defaultView.localStorage.getItem(storageId);
-      return raw === null ? fallback : JSON.parse(raw);
+      snapshot = readSnapshot(storageId);
     } catch (_) {
       persistent = false;
-      return fallback;
     }
+    const updates = pendingWrites.get(storageId) || [];
+    if (updates.length) persistent = false;
+    for (const update of updates) update(snapshot);
+    return snapshot;
+  }
+  function updateList(snapshot, field, ids, include = true) {
+    const list = Array.isArray(snapshot[field]) ? snapshot[field] : [];
+    snapshot[field] = include
+      ? [...list, ...ids.filter((id) => !list.includes(id))]
+      : list.filter((id) => !ids.includes(id));
   }
   function unlockEquipment() {
     if (!scopeMatches()) return;
@@ -281,10 +295,10 @@
     const next = equipment
       .filter(([, , metric, minimum]) => stats[metric] >= minimum)
       .map(([id]) => id);
-    const unlocked = [...new Set([...state.unlocked, ...next])];
-    if (unlocked.length !== state.unlocked.length) {
-      state.unlocked = unlocked;
-      persist();
+    const unlocked = next.filter((id) => !state.unlocked.includes(id));
+    if (unlocked.length) {
+      state.unlocked.push(...unlocked);
+      persist({ progress: (snapshot) => updateList(snapshot, 'unlocked', unlocked) });
     }
   }
   function readCsv(text) {
@@ -730,29 +744,55 @@
     });
     return el;
   }
-  function persist({ progress = true, records = false } = {}) {
-    if (!scopeMatches()) return;
-    const { saved, seen, unlocked, records: history } = state;
-    memoryStates.clear();
-    memoryStates.set(activeScope, state);
-    const storage = doc.defaultView;
-    // Keep history outside the legacy key, which older versions replace on every save.
-    if (records) writeStored(storageKey(activeScope, recordKey), history);
-    if (progress) writeStored(storageKey(activeScope), { saved, seen, unlocked });
-    updateNotice();
-    function writeStored(storageId, value) {
-      try {
-        storage.localStorage.setItem(storageId, JSON.stringify(value));
-      } catch (_) {
+  async function persist({ progress, records }) {
+    if (!scopeMatches()) return false;
+    const scope = activeScope;
+    const progressId = storageKey(scope);
+    const historyId = storageKey(scope, recordKey);
+    const view = doc.defaultView;
+    const commit = () => {
+      if (currentContext()?.scope !== scope) return false;
+      // Older versions replace the progress key. Keep their compatible shape and the separate history key.
+      const seen = records ? new Set(cleanState(readStored(progressId)).seen) : null;
+      writeStored(historyId, records && ((snapshot) => records(snapshot, seen)));
+      writeStored(progressId, progress);
+      if (!scopeMatches() || activeScope !== scope) return false;
+      loadState(scope);
+      updateNotice();
+      return true;
+    };
+    try {
+      // Serialize the read/modify/write across browser tabs sharing this account's keys.
+      return view.navigator.locks
+        ? await view.navigator.locks.request(progressId, commit)
+        : commit();
+    } catch (_) {
+      if (activeScope === scope) {
         persistent = false;
+        updateNotice();
       }
+      return false;
+    }
+  }
+  function writeStored(storageId, update) {
+    const updates = pendingWrites.get(storageId) || [];
+    if (update) updates.push(update);
+    if (!updates.length) return;
+    try {
+      const snapshot = readSnapshot(storageId);
+      for (const apply of updates) apply(snapshot);
+      doc.defaultView.localStorage.setItem(storageId, JSON.stringify(snapshot));
+      pendingWrites.delete(storageId);
+    } catch (_) {
+      // Keep unsaved changes available for retry. Never replace unreadable stored data.
+      pendingWrites.set(storageId, updates);
     }
   }
   function updateNotice() {
     if (!notice) return;
     notice.textContent = persistent
       ? '発見・閲覧履歴はこの端末内のみ。閲覧は各項目につき画面を開くたびに1回まで。発見は実際の観測ではありません。'
-      : '端末保存が利用できません。この画面では引き続き閲覧できますが、保存内容は再起動時に失われることがあります。';
+      : '端末への保存が完了していません。この画面では閲覧できますが、未保存の変更は再起動時に失われることがあります。';
   }
   // One account-scoped record per stable item ID, regardless of the originating tab.
   // A title entering the dialog viewport counts once per dialog opening.
@@ -763,9 +803,6 @@
   let summaryIds = [];
   function todayKey() {
     return new Date(dayNumber(new Date()) * 86400000).toISOString().slice(0, 10);
-  }
-  function itemRecord(id) {
-    return (state.records[id] ||= { count: 0, last: '', today: 0, found: false });
   }
   function summarizeRecords(ids, today) {
     let found = 0;
@@ -811,18 +848,27 @@
     }
     updateRecordSummary();
   }
-  function recordView(id) {
-    if (!scopeMatches() || viewedThisOpening.has(id)) return false;
+  function markViewed(id) {
+    if (viewedThisOpening.has(id)) return false;
     viewedThisOpening.add(id);
-    const entry = itemRecord(id);
-    const today = todayKey();
-    if (entry.last !== today) entry.today = 0;
-    entry.last = today;
-    if (entry.count < Number.MAX_SAFE_INTEGER) {
-      entry.count += 1;
-      entry.today += 1;
-    }
     return true;
+  }
+  function updateRecords(snapshot, seen, views, day, found) {
+    const ids = new Set(views);
+    if (found) ids.add(found);
+    for (const id of ids) {
+      const entry = cleanRecord(snapshot[id]);
+      if (views.has(id) && entry.count < Number.MAX_SAFE_INTEGER) {
+        entry.count += 1;
+        if (day > entry.last) {
+          entry.last = day;
+          entry.today = 0;
+        }
+        if (day === entry.last) entry.today += 1;
+      }
+      entry.found ||= id === found || seen.has(id);
+      snapshot[id] = { ...snapshot[id], ...entry };
+    }
   }
   function updateCardRecord(label, id) {
     const entry = state.records[id];
@@ -835,14 +881,20 @@
   }
   function addRecordControls(article, id) {
     const label = node('small', 'nx-discovery-view-count');
-    const discover = action(state.records[id]?.found ? '発見済み' : '発見として記録', () => {
-      const viewed = recordView(id);
+    const discover = action(state.records[id]?.found ? '発見済み' : '発見として記録', async () => {
+      const viewed = markViewed(id);
       if (state.records[id]?.found && !viewed) return;
-      itemRecord(id).found = true;
+      const views = new Set(viewed ? [id] : []);
+      const day = todayKey();
       // Research-room rewards continue to depend only on natural-phenomenon discoveries.
-      const natural = id.startsWith('P');
-      if (natural && !state.seen.includes(id)) state.seen.push(id);
-      persist({ progress: natural, records: true });
+      const progress = id.startsWith('P') ? (snapshot) => updateList(snapshot, 'seen', [id]) : null;
+      if (
+        !(await persist({
+          progress,
+          records: (snapshot, seen) => updateRecords(snapshot, seen, views, day, id),
+        }))
+      )
+        return;
       updateCardRecord(label, id);
       updateRecordSummary();
       discover.textContent = '発見済み';
@@ -855,9 +907,10 @@
     if (!title || !doc.defaultView.IntersectionObserver) return;
     if (!viewObserver) {
       viewObserver = new doc.defaultView.IntersectionObserver(
-        (entries, observer) => {
+        async (entries, observer) => {
           if (observer !== viewObserver || !dialog?.open || !scopeMatches() || doc.hidden) return;
-          let changed = false;
+          const views = new Set();
+          const labels = [];
           for (const entry of entries) {
             if (!entry.isIntersecting || entry.intersectionRatio < 0.5) continue;
             if (!entry.target.isConnected) continue;
@@ -865,14 +918,20 @@
             const itemId = card?.dataset.recordId;
             const countLabel = card?.querySelector('.nx-discovery-view-count');
             if (!itemId || !countLabel) continue;
-            changed = recordView(itemId) || changed;
-            updateCardRecord(countLabel, itemId);
+            if (markViewed(itemId)) views.add(itemId);
+            labels.push([countLabel, itemId]);
             observer.unobserve(entry.target);
           }
-          if (changed) {
-            persist({ progress: false, records: true });
-            updateRecordSummary();
-          }
+          const day = todayKey();
+          if (
+            views.size &&
+            !(await persist({
+              records: (snapshot, seen) => updateRecords(snapshot, seen, views, day),
+            }))
+          )
+            return;
+          for (const [label, id] of labels) updateCardRecord(label, id);
+          updateRecordSummary();
         },
         { root: dialog, threshold: 0.5 },
       );
@@ -1795,11 +1854,15 @@
       article.append(node('small', '', '訪問・見学の可否は公式案内を確認してください。'));
       const save = action(
         state.saved.includes(item.id) ? '保存済み・解除' : '行きたいリストに保存',
-        () => {
-          if (state.saved.includes(item.id))
-            state.saved = state.saved.filter((id) => id !== item.id);
-          else state.saved.push(item.id);
-          persist();
+        async () => {
+          const include = save.getAttribute('aria-pressed') !== 'true';
+          if (
+            !(await persist({
+              progress: (snapshot) => updateList(snapshot, 'saved', [item.id], include),
+            }))
+          )
+            return;
+          if (!save.isConnected) return;
           if (tab === 'saved') {
             render();
             nav.querySelector('[data-active="true"]')?.focus();

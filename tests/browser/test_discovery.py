@@ -18,11 +18,18 @@ CLOUD = (ROOT / "cloud.js").read_text(encoding="utf-8")
 START = CLOUD.index("  window.portalDiscoveryContext = () => {")
 END = CLOUD.index("\n  };", START) + len("\n  };")
 BRIDGE = CLOUD[START:END]
+RESTORE_START = CLOUD.index("  function restorePending()")
+RESTORE_END = CLOUD.index("\n  }", RESTORE_START) + len("\n  }")
+RESTORE_PENDING = CLOUD[RESTORE_START:RESTORE_END]
 
 
-def setup_page(browser, width, successful_photo_urls, automatic=True):
+def setup_page(browser, width, successful_photo_urls, automatic=True, *, context=None):
     # A fresh browser context isolates WebKit decoded-image memory caches.
-    page = browser.new_page(viewport={"width": width, "height": 850})
+    page = (
+        browser.new_page(viewport={"width": width, "height": 850})
+        if context is None
+        else context.new_page()
+    )
     requests = []
 
     def route_request(route):
@@ -59,7 +66,7 @@ def setup_page(browser, width, successful_photo_urls, automatic=True):
     page.route("**/*", route_request)
     page.goto("https://fixture.test/")
     page.evaluate("""() => {
-        window.fixture = {account: null, pending: 0, transition: false, completed: null};
+        window.fixture = {account: null, pending: 0, transition: false, completed: null, revision: 0};
         window.portalDB = {
             ready: true, fault: null,
             stats: () => ({pending: fixture.pending}),
@@ -85,7 +92,9 @@ def setup_page(browser, width, successful_photo_urls, automatic=True):
             const session = fixture.account ? {} : null;
             const accountKey = fixture.account;
             const transition = fixture.transition;
+            const meta = { get revision() { return fixture.revision; } };
             """
+        + RESTORE_PENDING
         + BRIDGE
         + """
         };
@@ -603,6 +612,127 @@ def verify_cross_tab_history_totals(browser):
     page.close()
 
 
+def verify_shared_browser_storage(browser):
+    context = browser.new_context(viewport={"width": 390, "height": 850})
+    first, launch_first, panel_first, _ = setup_page(browser, 390, set(), False, context=context)
+    second, launch_second, panel_second, _ = setup_page(browser, 390, set(), False, context=context)
+    progress_key = "nexus.discovery.v1.account.account-A"
+    history_key = "nexus.discovery.records.v1.account.account-A"
+    unknown = {
+        "count": 4,
+        "last": "2026-12-01",
+        "today": 1,
+        "found": True,
+        "laterField": "preserve",
+    }
+    first.evaluate(
+        """([progressKey, historyKey, unknown]) => {
+            localStorage.setItem(progressKey, JSON.stringify({
+                saved: ['T999'], seen: ['P999'], unlocked: ['futureLab']
+            }));
+            localStorage.setItem(historyKey, JSON.stringify({'P999': unknown, 'lab:futureLab': unknown}));
+        }""",
+        [progress_key, history_key, unknown],
+    )
+    for page, launch, panel in (
+        (first, launch_first, panel_first),
+        (second, launch_second, panel_second),
+    ):
+        page.evaluate("switchFixture('account-A')")
+        launch.click()
+        panel.get_by_role("button", name="現象図鑑", exact=True).click()
+        assert "全体：発見 0件" in panel.locator(".nx-discovery-total-summary").inner_text()
+
+    # Both tabs have loaded the same old state. Commit independent actions, including
+    # the same item once per dialog opening, while the browser is offline.
+    context.set_offline(True)
+    first_card = panel_first.locator("article").nth(0)
+    second_card = panel_second.locator("article").nth(0)
+    other_card = panel_second.locator("article").nth(1)
+    for card in (first_card, other_card, second_card):
+        card.get_by_role("button", name="発見として記録").click()
+        card.get_by_role("button", name="発見済み", exact=True).wait_for()
+    second_card.get_by_role("button", name="発見済み", exact=True).click()
+    context.set_offline(False)
+
+    # Removing a known saved item from an already-open tab keeps other IDs.
+    for panel in (panel_first, panel_second):
+        panel.get_by_role("button", name="技術探訪", exact=True).click()
+    for panel, index in ((panel_first, 0), (panel_second, 1)):
+        panel.locator("article").nth(index).get_by_role(
+            "button", name="行きたいリストに保存"
+        ).click()
+        panel.locator("article").nth(index).get_by_role("button", name="保存済み・解除").wait_for()
+    first_save = panel_first.locator("article").nth(0)
+    first_save.get_by_role("button", name="保存済み・解除").click()
+    first_save.get_by_role("button", name="行きたいリストに保存").wait_for()
+
+    first.close()
+    second.close()
+    third, launch, panel, _ = setup_page(browser, 390, set(), False, context=context)
+    third.evaluate("switchFixture('account-A')")
+    launch.click()
+    panel.get_by_role("button", name="現象図鑑", exact=True).click()
+    assert "累積閲覧 2回" in panel.locator("article").nth(0).inner_text()
+    assert "累積閲覧 1回" in panel.locator("article").nth(1).inner_text()
+    assert "累積閲覧 3回" in panel.locator(".nx-discovery-total-summary").inner_text()
+    progress, history, guest = third.evaluate(
+        """keys => keys.map(key => JSON.parse(localStorage.getItem(key)))""",
+        [progress_key, history_key, "nexus.discovery.records.v1"],
+    )
+    assert set(progress["seen"]) == {"P999", "P01", "P02"}
+    assert set(progress["saved"]) == {"T999", "T02"}
+    assert progress["unlocked"] == ["futureLab"]
+    assert history["P999"] == history["lab:futureLab"] == unknown
+    assert history["P01"]["today"] == 2 and history["P02"]["today"] == 1
+    assert guest is None
+    context.close()
+
+
+def verify_storage_write_retry(browser):
+    page, launch, panel, _ = setup_page(browser, 390, set(), automatic=False)
+    page.evaluate("""() => {
+        const set = Storage.prototype.setItem;
+        Storage.prototype.setItem = function (key, value) {
+            if (key === 'nexus.discovery.records.v1' && window.failHistoryWrite)
+                throw new DOMException('fixture quota error', 'QuotaExceededError');
+            return set.call(this, key, value);
+        };
+        localStorage.setItem('nexus.discovery.records.v1',
+            JSON.stringify({ P02: {count: 4, last: '2026-12-01', today: 1, found: true} }));
+        window.failHistoryWrite = true;
+    }""")
+    launch.click()
+    panel.get_by_role("button", name="現象図鑑", exact=True).click()
+    panel.locator("article").nth(0).get_by_role("button", name="発見として記録").click()
+    panel.get_by_text("端末への保存が完了していません", exact=False).wait_for()
+    assert page.evaluate("""() => {
+        const history = JSON.parse(localStorage.getItem('nexus.discovery.records.v1'));
+        return history.P02.count === 4 && !history.P01;
+    }""")
+    page.evaluate("window.failHistoryWrite = false")
+    panel.locator("article").nth(2).get_by_role("button", name="発見として記録").click()
+    panel.get_by_text("端末への保存が完了していません", exact=False).wait_for(state="detached")
+    assert page.evaluate("""() => {
+        const history = JSON.parse(localStorage.getItem('nexus.discovery.records.v1'));
+        return history.P02.count === 4 && history.P01.count === 1 && history.P03.count === 1;
+    }""")
+    page.close()
+
+
+def verify_discovery_restore_context(browser):
+    page, _, _, _ = setup_page(browser, 390, set(), automatic=False)
+    page.evaluate("switchFixture('account-B'); fixture.revision = null")
+    assert page.evaluate("portalDiscoveryContext()") == {"scope": "account-B", "completed": None}
+    page.evaluate("fixture.revision = 2")
+    assert page.evaluate("portalDiscoveryContext().completed") == 0
+    page.evaluate("fixture.completed = 1")
+    assert page.evaluate("portalDiscoveryContext().completed") == 1
+    page.evaluate("fixture.pending = 1")
+    assert page.evaluate("portalDiscoveryContext().completed") is None
+    page.close()
+
+
 def verify_history_rollback(browser):
     page, launch, panel, _ = setup_page(browser, 390, set())
     page.evaluate("""() => localStorage.setItem('nexus.discovery.v1',
@@ -687,6 +817,9 @@ if __name__ == "__main__":
                 run(browser, width)
             verify_equipment_milestone(browser)
             verify_cross_tab_history_totals(browser)
+            verify_shared_browser_storage(browser)
+            verify_storage_write_retry(browser)
+            verify_discovery_restore_context(browser)
             verify_history_rollback(browser)
             verify_earth_history_privacy(browser)
             page, launch, panel, _requests = setup_page(browser, 768, set())

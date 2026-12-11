@@ -307,7 +307,7 @@
     if (session && (!accountKey || accountKey !== account())) return null;
     const scope = accountKey || 'guest';
     let completed = null;
-    if (!db.stats().pending) {
+    if (!restorePending() && !db.stats().pending) {
       const record = accountKey
         ? db.read(accountKey, null)?.state
         : db.read('techStudyPortal.v1', null);
