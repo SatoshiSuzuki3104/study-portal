@@ -104,6 +104,34 @@ class TestEqEventRevisionEvidence(unittest.TestCase):
         self.assertEqual(result["provider_update_to_detection_seconds"]["n"], 0)
         self.assertEqual(result["detection_window_seconds"]["mean"], 3600)
 
+    def test_reappearing_event_cannot_regress_update_time(self):
+        snapshots = [
+            snapshot([row(updated="2026-12-08T00:50:00Z")], 1),
+            snapshot([], 2),
+            snapshot([row()], 3),
+        ]
+        for analyze in (summarize, stratify):
+            with self.subTest(analyze=analyze.__name__):
+                with self.assertRaisesRegex(ValueError, "event update timestamp regressed"):
+                    analyze(snapshots)
+
+    def test_reappearance_preserves_adjacent_denominators(self):
+        first_update = "2026-12-08T00:50:00Z"
+        for update in (first_update, "2026-12-08T02:50:00Z"):
+            with self.subTest(update=update):
+                snapshots = [
+                    snapshot([row(updated=first_update)], 1),
+                    snapshot([], 2),
+                    snapshot([row(mag="5.2", updated=update)], 3),
+                ]
+                summary = summarize(snapshots)
+                stratum = stratify(snapshots)["strata"]["magnitude"]["5_to_6"]
+                self.assertEqual(summary["reappearance_transitions"], 1)
+                self.assertEqual(summary["adjacent_comparable_event_pairs"], 0)
+                self.assertIsNone(summary["observed_changed_pair_fraction"])
+                self.assertEqual(stratum["comparable_pairs"], 0)
+                self.assertIsNone(stratum["observed_fraction"])
+
     def test_stratify_uses_earlier_values_at_boundaries(self):
         earlier = snapshot([row(mag="4.9", depth="69"), row("b", mag="7", depth="300")], 1)
         later = snapshot([row(mag="5.1", depth="70"), row("b", mag="7", depth="300")], 2)

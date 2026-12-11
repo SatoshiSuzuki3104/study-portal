@@ -143,6 +143,14 @@ def distribution(values):
     }
 
 
+def _track_event_updates(last_updates, events):
+    for event_id, event in events.items():
+        updated = event["updated"]
+        if updated < last_updates.get(event_id, updated):
+            raise ValueError("event update timestamp regressed")
+        last_updates[event_id] = updated
+
+
 def summarize(snapshots):
     """Count observed transitions, not an unobservable true revision process."""
     if not snapshots:
@@ -150,6 +158,8 @@ def summarize(snapshots):
     first = snapshots[0]
     old_snapshot = first
     old = parse(first)
+    last_updates = {}
+    _track_event_updates(last_updates, old)
     ever_seen = set(old)
     first_seen = dict.fromkeys(old, first.fetched_at)
     previously_absent = set()
@@ -164,6 +174,7 @@ def summarize(snapshots):
         new = parse(current)
         if current.fetched_at <= old_snapshot.fetched_at:
             raise ValueError("snapshots must be chronological")
+        _track_event_updates(last_updates, new)
         result = compare_parsed(old_snapshot, current, old, new)
         comparisons += len(old.keys() & new.keys())
         appearances += len(result["appeared"])
@@ -260,6 +271,8 @@ def stratify(snapshots, minimum_pairs=30):
     first = snapshots[0]
     earlier = first
     old = parse(first)
+    last_updates = {}
+    _track_event_updates(last_updates, old)
     labels = {
         "magnitude": MAG_GROUPS,
         "depth": DEPTH_GROUPS,
@@ -275,6 +288,7 @@ def stratify(snapshots, minimum_pairs=30):
         if current.day != first.day or current.fetched_at <= earlier.fetched_at:
             raise ValueError("incompatible snapshot sequence")
         new = parse(current)
+        _track_event_updates(last_updates, new)
         difference = compare_parsed(earlier, current, old, new)["field_changes"]
         for eid in old.keys() & new.keys():
             changes = difference.get(eid, {})
