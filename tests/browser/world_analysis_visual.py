@@ -90,6 +90,74 @@ def capture_chart_layers(page, output, theme, expect_layers):
     card.evaluate("node => node.remove()")
 
 
+def verify_observation_layers(page):
+    """Check the candidate's real validation, chart rendering and viewport layout."""
+    result = page.evaluate("""() => {
+        const api = window.__chartLayerFixture;
+        const source_id = 'om_archive', location_id = 'synthetic-station', data_type = 'ANALYSIS';
+        const node = document.createElement('section');
+        node.id = 'observation-layer-contract';
+        node.className = 'world500-chart-card';
+        document.getElementById('world500Chart').append(node);
+        const record = (metric, local_date, value_numeric, extra, status = 'OK') => {
+            const ids = {metric_id: metric.id, source_id, location_id, data_type, local_date};
+            return {...ids, payload: {...ids, extra, status, value_numeric,
+                canonical_unit: metric.unit, fetched_at: '2025-01-01T00:00:00Z'}};
+        };
+        const draw = (card, rows) => {
+            node.replaceChildren();
+            const series = api.collectSeries(rows, card, data_type);
+            api.draw(node, series, card, rows[0].local_date, rows.at(-1).local_date, true, () => {});
+            return {
+                fill: node.querySelectorAll('.nexus-chart-between').length,
+                gap: node.querySelectorAll('.nexus-chart-missing').length,
+                markers: node.querySelectorAll('svg title').length,
+                values: series.flatMap(s => [...s.values.values()]),
+                legend: node.textContent.includes('系列間の着色なし'),
+            };
+        };
+        const water = api.makeCards().find(c => c.id === 'RIV.01');
+        const metric = water.metrics[0];
+        const waterRows = (datum) => ['2024-02-28', '2024-02-29'].flatMap((date, i) => [
+            record(metric, date, i, {model: 'a', datum: '模擬観測零点'}),
+            record(metric, date, i + 3, {model: 'b', datum}),
+        ]);
+        const waterResults = ['模擬観測零点', '別の零点', undefined]
+            .map(datum => draw(water, waterRows(datum)));
+        const periodResults = [];
+        for (const [period, dates] of [
+            ['month', ['2024-01-01','2024-02-01','2024-03-01','2024-04-01']],
+            ['year', ['2022-01-01','2023-01-01','2024-01-01','2025-01-01']],
+        ]) {
+            const card = api.makeCards().find(c => c.period === period && c.style === 'line');
+            const m = card.metrics[0];
+            const row = (i, value, status) => record(m,
+                new Date(Date.parse(dates[i + 1]) - 864e5).toISOString().slice(0, 10), value, {
+                    period_type: period, period_start: dates[i], period_end_exclusive: dates[i + 1]
+                }, status);
+            const a = row(0, 0, 'OK'), b = row(2, 5, 'OK');
+            const blocked = ['NOT_APPLICABLE','NOT_PUBLISHED','FETCH_FAILED'].map(
+                status => draw(card, [a, row(1, null, status), b]).gap);
+            blocked.push(draw(card, [a, b]).gap);
+            periodResults.push({period, blocked, missing: draw(card, [a, row(1, null, 'MISSING'), b])});
+        }
+        return {waterResults, periodResults};
+    }""")
+    same, different, unknown = result["waterResults"]
+    assert same["fill"] == 1, result
+    for blocked in (different, unknown):
+        assert blocked["fill"] == 0 and blocked["legend"], result
+        assert blocked["values"] == same["values"] and blocked["markers"] == same["markers"], result
+    for period in result["periodResults"]:
+        assert period["blocked"] == [0, 0, 0, 0] and period["missing"]["gap"] == 1, period
+        assert period["missing"]["values"] == [0, 5], period
+    card = page.locator("#observation-layer-contract")
+    for width, height in VIEWPORTS:
+        page.set_viewport_size({"width": width, "height": height})
+        assert card.evaluate("node => node.scrollWidth <= node.clientWidth + 1"), width
+    card.evaluate("node => node.remove()")
+
+
 def capture(browser, root, output, theme):
     output.mkdir(parents=True, exist_ok=True)
     html = root / "技術資格 Study Portal Ver.2.6.html"
@@ -207,6 +275,8 @@ def capture(browser, root, output, theme):
     card.locator("svg.world500-interactive-plot").wait_for(state="visible")
     save(card, "WX-populated")
     capture_chart_layers(page, output, theme, (root / "chart-layers.js").is_file())
+    if output.name == "head" and theme == "light":
+        verify_observation_layers(page)
     assert not errors, errors
     page.close()
     return {"palette": palette, "overflow": overflow, "categories": sorted(categories)}

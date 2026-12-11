@@ -2011,7 +2011,7 @@ def check_lazy_world_loader(browser, panes):
     catalog_url = fixture_url.replace("lazy-world.html", "world500-catalog.js?v=6.0")
     bundle_url = fixture_url.replace(
         "lazy-world.html",
-        "world500.js?v=6.0-regression-8-clock-axis-10-mobile-layout-audit-analysis-chart-layers",
+        "world500.js?v=6.0-regression-8-clock-axis-10-mobile-layout-audit-analysis-chart-datum-gaps",
     )
 
     def serve_script(route):
@@ -2079,10 +2079,10 @@ def check_lazy_world_loader(browser, panes):
 def main():
     document = BeautifulSoup(HTML.read_text(encoding="utf-8"), "html.parser")
     scripts = [tag.get("src", "") for tag in document.find_all("script", src=True)]
-    assert scripts.count("world-loader.js?v=12") == 1
+    assert scripts.count("world-loader.js?v=13") == 1
     assert not any(src.split("?")[0] in ("world500.js", "world500-catalog.js") for src in scripts)
-    assert scripts.index("world-loader.js?v=12") < scripts.index("portal4.js?v=6.0-shared-ui-final")
-    assert document.find("script", src="world-loader.js?v=12").has_attr("defer")
+    assert scripts.index("world-loader.js?v=13") < scripts.index("portal4.js?v=6.0-shared-ui-final")
+    assert document.find("script", src="world-loader.js?v=13").has_attr("defer")
     pane_ids = ("diary418Pane", "world527LogPane", "world527StatsPane")
     panes = [document.find(id=pid) for pid in pane_ids]
     assert all(pane is not None for pane in panes), "Required world panes missing"

@@ -578,6 +578,31 @@ def verify_equipment_milestone(browser):
     page.close()
 
 
+def verify_cross_tab_history_totals(browser):
+    page, launch, panel, _ = setup_page(browser, 390, set(), automatic=False)
+    launch.click()
+    panel.get_by_role("button", name="今日の3つ", exact=True).click()
+    facility = panel.locator('article[data-kind="T"]')
+    facility.get_by_role("button", name="行きたいリストに保存").click()
+    for kind in ("P", "T"):
+        card = panel.locator(f'article[data-kind="{kind}"]')
+        card.get_by_role("button", name="発見として記録").click()
+        assert card.get_by_role("button", name="発見済み").is_visible()
+
+    panel.get_by_role("button", name="行きたいリスト", exact=True).click()
+    saved = panel.locator("article")
+    saved.get_by_role("button", name="発見済み").click()
+    assert "累積閲覧 1回" in saved.locator(".nx-discovery-view-count").inner_text()
+    summary = panel.locator(".nx-discovery-record-summary").inner_text()
+    assert "発見済み 1 / 1" in summary
+    assert "累積閲覧 1回" in summary
+    total = panel.locator(".nx-discovery-total-summary").inner_text()
+    assert "発見 2件" in total
+    assert "閲覧済み 2件" in total
+    assert "累積閲覧 2回" in total
+    page.close()
+
+
 def verify_history_rollback(browser):
     page, launch, panel, _ = setup_page(browser, 390, set())
     page.evaluate("""() => localStorage.setItem('nexus.discovery.v1',
@@ -661,6 +686,7 @@ if __name__ == "__main__":
                 print(engine)
                 run(browser, width)
             verify_equipment_milestone(browser)
+            verify_cross_tab_history_totals(browser)
             verify_history_rollback(browser)
             verify_earth_history_privacy(browser)
             page, launch, panel, _requests = setup_page(browser, 768, set())

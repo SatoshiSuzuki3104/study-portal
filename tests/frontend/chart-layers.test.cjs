@@ -52,6 +52,18 @@ test('fills only adjacent series and skips the zero area between coincident line
   );
 });
 
+test('an unrelated crossing does not subdivide a continuous adjacent band', () => {
+  const { paths } = draw([
+    { color: 'blue', points: [point(0, 0), point(1, 0)] },
+    { color: 'orange', points: [point(0, 2), point(1, 2)] },
+    { color: 'green', points: [point(0, 4), point(1, 6)] },
+    { color: 'purple', points: [point(0, 6), point(1, 4)] },
+  ]);
+  assert.equal(paths.find(({ fill }) => fill === 'blue').d, 'M0 0L10 0L10 2L0 2Z');
+  assert.equal(paths.find(({ fill }) => fill === 'green').d, 'M0 4L5 5L5 5L0 6Z');
+  assert.equal(paths.find(({ fill }) => fill === 'purple').d, 'M5 5L10 4L10 6L5 5Z');
+});
+
 test('draws only bounded missing intervals and never fills through an absent series', () => {
   const { paths, hasGap } = draw([
     {

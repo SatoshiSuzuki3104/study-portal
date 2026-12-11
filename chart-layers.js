@@ -64,19 +64,29 @@
       const cuts = [...breaks].sort((a, b) => a - b);
       const y = (line, t) => line.a + line.dy * t;
       const x = (t) => first.x + (last.x - first.x) * t;
+      let active = new Map();
+      const emit = (upper, { lower, start }, end) => {
+        const polygon = `M${x(start)} ${y(upper, start)}L${x(end)} ${y(upper, end)}L${x(end)} ${y(lower, end)}L${x(start)} ${y(lower, start)}Z`;
+        paths.set(upper.color, (paths.get(upper.color) || '') + polygon);
+      };
       for (let i = 1; i < cuts.length; i++) {
         const a = cuts[i - 1];
         const b = cuts[i];
         const mid = (a + b) / 2;
         lines.sort((upper, lower) => y(upper, mid) - y(lower, mid));
+        const next = new Map();
         for (let j = 1; j < lines.length; j++) {
           const upper = lines[j - 1];
           const lower = lines[j];
           if (y(lower, mid) - y(upper, mid) < 1e-8) continue;
-          const polygon = `M${x(a)} ${y(upper, a)}L${x(b)} ${y(upper, b)}L${x(b)} ${y(lower, b)}L${x(a)} ${y(lower, a)}Z`;
-          paths.set(upper.color, (paths.get(upper.color) || '') + polygon);
+          const previous = active.get(upper);
+          next.set(upper, { lower, start: previous?.lower === lower ? previous.start : a });
         }
+        for (const [upper, band] of active)
+          if (next.get(upper)?.lower !== band.lower) emit(upper, band, a);
+        active = next;
       }
+      for (const [upper, band] of active) emit(upper, band, 1);
     }
     return paths;
   }
