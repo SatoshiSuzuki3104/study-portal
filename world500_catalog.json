@@ -1523,9 +1523,9 @@
       "supported": true,
       "unit": "μg/m³",
       "stage": "adapter_unverified",
-      "blocker": "モデル濃度取得コードのみ。野中小学校等の実測局候補の局ID・データ取得条件・日平均品質確認が必要。",
-      "candidate_source": "osaka_air",
-      "candidate_url": "https://www.city.osaka.lg.jp/kankyo/page/0000600433.html"
+      "blocker": "モデル濃度取得コードのみ。野中小学校等の実測局候補の局ID・データ取得条件・日平均品質確認が必要。 Osaka Prefecture official all-station observation route osaka_air_all_obs is registered; live fetch, DB readback, UI and continuous operation remain unverified.",
+      "candidate_source": "osaka_air_all_obs",
+      "candidate_url": "https://taiki.kankyo.pref.osaka.jp/download/"
     },
     {
       "id": "AIR.02",
@@ -1542,12 +1542,12 @@
       "id": "AIR.03",
       "name": "SPM",
       "category": "AIR",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "未実装：実測局・測定単位・品質フラグ・公開周期の確認。代表局ID・公開機械取得経路・品質・利用許諾の確認",
-      "candidate_source": "osaka_air",
-      "candidate_url": "https://www.city.osaka.lg.jp/kankyo/page/0000600433.html"
+      "supported": true,
+      "unit": "μg/m³",
+      "stage": "adapter_unverified",
+      "blocker": "大阪府公式の大気常時監視局データを読むアダプターあり。実通信・本番DB保存読戻し・画面表示・継続運用は未検証。速報値は後日訂正あり。 Osaka Prefecture official all-station observation route osaka_air_all_obs is registered; live fetch, DB readback, UI and continuous operation remain unverified.",
+      "candidate_source": "osaka_air_all_obs",
+      "candidate_url": "https://taiki.kankyo.pref.osaka.jp/download/"
     },
     {
       "id": "AIR.04",
@@ -1556,31 +1556,31 @@
       "supported": true,
       "unit": "μg/m³",
       "stage": "adapter_unverified",
-      "blocker": "実通信・利用条件・保存・端末・継続試験未完了。代表局ID・公開機械取得経路・品質・利用許諾の確認",
-      "candidate_source": "osaka_air",
-      "candidate_url": "https://www.city.osaka.lg.jp/kankyo/page/0000600433.html"
+      "blocker": "実通信・利用条件・保存・端末・継続試験未完了。代表局ID・公開機械取得経路・品質・利用許諾の確認 Osaka Prefecture official all-station observation route osaka_air_all_obs is registered; live fetch, DB readback, UI and continuous operation remain unverified.",
+      "candidate_source": "osaka_air_all_obs",
+      "candidate_url": "https://taiki.kankyo.pref.osaka.jp/download/"
     },
     {
       "id": "AIR.05",
       "name": "NO",
       "category": "AIR",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "未実装：実測局・測定単位・品質フラグ・公開周期の確認。代表局ID・公開機械取得経路・品質・利用許諾の確認",
-      "candidate_source": "osaka_air",
-      "candidate_url": "https://www.city.osaka.lg.jp/kankyo/page/0000600433.html"
+      "supported": true,
+      "unit": "ppb",
+      "stage": "adapter_unverified",
+      "blocker": "大阪府公式の大気常時監視局データを読むアダプターあり。実通信・本番DB保存読戻し・画面表示・継続運用は未検証。NOの原単位はppb。 Osaka Prefecture official all-station observation route osaka_air_all_obs is registered; live fetch, DB readback, UI and continuous operation remain unverified.",
+      "candidate_source": "osaka_air_all_obs",
+      "candidate_url": "https://taiki.kankyo.pref.osaka.jp/download/"
     },
     {
       "id": "AIR.06",
       "name": "NOx",
       "category": "AIR",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "未実装：実測局・測定単位・品質フラグ・公開周期の確認。代表局ID・公開機械取得経路・品質・利用許諾の確認",
-      "candidate_source": "osaka_air",
-      "candidate_url": "https://www.city.osaka.lg.jp/kankyo/page/0000600433.html"
+      "supported": true,
+      "unit": "ppb",
+      "stage": "adapter_unverified",
+      "blocker": "大阪府公式の大気常時監視局データを読むアダプターあり。実通信・本番DB保存読戻し・画面表示・継続運用は未検証。NOxの原単位はppb。 Osaka Prefecture official all-station observation route osaka_air_all_obs is registered; live fetch, DB readback, UI and continuous operation remain unverified.",
+      "candidate_source": "osaka_air_all_obs",
+      "candidate_url": "https://taiki.kankyo.pref.osaka.jp/download/"
     },
     {
       "id": "AIR.07",
@@ -1589,9 +1589,9 @@
       "supported": true,
       "unit": "μg/m³",
       "stage": "adapter_unverified",
-      "blocker": "実通信・利用条件・保存・端末・継続試験未完了。代表局ID・公開機械取得経路・品質・利用許諾の確認",
-      "candidate_source": "osaka_air",
-      "candidate_url": "https://www.city.osaka.lg.jp/kankyo/page/0000600433.html"
+      "blocker": "実通信・利用条件・保存・端末・継続試験未完了。代表局ID・公開機械取得経路・品質・利用許諾の確認 Osaka Prefecture official all-station observation route osaka_air_all_obs is registered; live fetch, DB readback, UI and continuous operation remain unverified.",
+      "candidate_source": "osaka_air_all_obs",
+      "candidate_url": "https://taiki.kankyo.pref.osaka.jp/download/"
     },
     {
       "id": "AIR.08",
@@ -1600,9 +1600,9 @@
       "supported": true,
       "unit": "μg/m³",
       "stage": "adapter_unverified",
-      "blocker": "実通信・利用条件・保存・端末・継続試験未完了。代表局ID・公開機械取得経路・品質・利用許諾の確認",
-      "candidate_source": "osaka_air",
-      "candidate_url": "https://www.city.osaka.lg.jp/kankyo/page/0000600433.html"
+      "blocker": "実通信・利用条件・保存・端末・継続試験未完了。代表局ID・公開機械取得経路・品質・利用許諾の確認 Osaka Prefecture official all-station observation route osaka_air_all_obs is registered; live fetch, DB readback, UI and continuous operation remain unverified.",
+      "candidate_source": "osaka_air_all_obs",
+      "candidate_url": "https://taiki.kankyo.pref.osaka.jp/download/"
     },
     {
       "id": "AIR.09",
@@ -1619,23 +1619,23 @@
       "id": "AIR.10",
       "name": "光化学オキシダント",
       "category": "AIR",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "未実装：実測局・測定単位・品質フラグ・公開周期の確認。代表局ID・公開機械取得経路・品質・利用許諾の確認",
-      "candidate_source": "osaka_air",
-      "candidate_url": "https://www.city.osaka.lg.jp/kankyo/page/0000600433.html"
+      "supported": true,
+      "unit": "ppb",
+      "stage": "adapter_unverified",
+      "blocker": "大阪府公式の大気常時監視局データを読むアダプターあり。実通信・本番DB保存読戻し・画面表示・継続運用は未検証。OXの原単位はppb。 Osaka Prefecture official all-station observation route osaka_air_all_obs is registered; live fetch, DB readback, UI and continuous operation remain unverified.",
+      "candidate_source": "osaka_air_all_obs",
+      "candidate_url": "https://taiki.kankyo.pref.osaka.jp/download/"
     },
     {
       "id": "AIR.11",
       "name": "非メタン炭化水素",
       "category": "AIR",
-      "supported": false,
-      "unit": "未設定",
-      "stage": "not_implemented",
-      "blocker": "未実装：実測局・測定単位・品質フラグ・公開周期の確認。代表局ID・公開機械取得経路・品質・利用許諾の確認",
-      "candidate_source": "osaka_air",
-      "candidate_url": "https://www.city.osaka.lg.jp/kankyo/page/0000600433.html"
+      "supported": true,
+      "unit": "ppmC",
+      "stage": "adapter_unverified",
+      "blocker": "大阪府公式の大気常時監視局データを読むアダプターあり。実通信・本番DB保存読戻し・画面表示・継続運用は未検証。NMHCの原単位はppmC。 Osaka Prefecture official all-station observation route osaka_air_all_obs is registered; live fetch, DB readback, UI and continuous operation remain unverified.",
+      "candidate_source": "osaka_air_all_obs",
+      "candidate_url": "https://taiki.kankyo.pref.osaka.jp/download/"
     },
     {
       "id": "AIR.12",
