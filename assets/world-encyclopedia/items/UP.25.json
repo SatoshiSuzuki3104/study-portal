@@ -1,0 +1,1116 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "UP",
+  "items": {
+    "UP.25": {
+      "metric_id": "UP.25",
+      "title_ja": "CAPE",
+      "title_en": "Convective available potential energy",
+      "unit": "J/kg",
+      "revision": 1,
+      "content_status": "作成中",
+      "updated_at": "2026-12-09",
+      "wikipedia": {
+        "summary": "対流有効位置エネルギー（CAPE）は空気塊が環境より軽くなり上昇する際に、浮力が単位質量当たりに行い得る仕事に関係する量である。鉛直の温湿度分布と選択した空気塊の上昇経路を用い、自由対流高度から平衡高度までの正の浮力を積分する。空気塊の初期条件や凝結過程、仮温度の補正などにより値が異なる。大きなCAPEは対流の発達を考える資料であるが、上昇のきっかけや抑制層、水蒸気の供給、風の鉛直分布なども関係するため、雷雨や降水量を単独で確定することはできない。",
+        "scope": "日英関連概念の独自要約。記事URLと原文対応は独立再確認が必要。",
+        "difference": "固定73番 UP.25 CAPE J/kg。現行expanded_model.pyではcapeをUP.25のJ/kg、入力範囲0〜15000、max集計として対応させる。範囲設定は公式な危険度区分ではなく、モデルごとの空気塊選択・有効時刻・保存系列は別に確認する。 本番採用・保存は未確認。自動評価保留。",
+        "checked_at": "2026-12-09",
+        "ja": {
+          "title": "対流有効位置エネルギー",
+          "url": "https://ja.wikipedia.org/wiki/%E5%AF%BE%E6%B5%81%E6%9C%89%E5%8A%B9%E4%BD%8D%E7%BD%AE%E3%82%A8%E3%83%8D%E3%83%AB%E3%82%AE%E3%83%BC"
+        },
+        "en": {
+          "title": "Convective available potential energy",
+          "url": "https://en.wikipedia.org/wiki/Convective_available_potential_energy"
+        },
+        "attribution": "関連概念の独自要約。転載なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "CAPE：浮力の積分と対流発達",
+        "lead": "自由対流高度から平衡高度までの正の浮力に関係する単位質量当たりの利用可能エネルギーを科学原理・計算・観測・実務から学ぶ。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 このパラメータを学ぶ意味",
+              "depth": "入門",
+              "refs": [
+                "A",
+                "O",
+                "N",
+                "C",
+                "I",
+                "L",
+                "P",
+                "E"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "対流によって空気塊が上昇する際、環境より密度が小さい空気には上向きの浮力が働く。CAPEはその浮力が上昇に対して行える仕事を表す。雷雨の激しさの直接測定値ではない。大気の潜在的な不安定性を理解するための情報である。学習の中心は浮力の積分と対流発達である。値が直接表す量を確認してから、上空の環境と地上の現象の関係を考える。観測された現象と計算による診断量を同一視しない。気象現象の発生条件と実際の結果を区別し、数値例の入力と仮定を明示する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "この指標は気象現象の直接観測か。",
+                  "answer": "診断量として区別する。"
+                }
+              ]
+            },
+            {
+              "title": "B02 定義・単位・測定対象",
+              "depth": "入門",
+              "refs": [
+                "A",
+                "O",
+                "N",
+                "C",
+                "I",
+                "L",
+                "P",
+                "E"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "エネルギーの総量ではなく空気の単位質量当たりの量を対象にする。J/kgはm²/s²と同次元であり、気温、風速、雨量、電力量とは異なる。空気塊の起源と計算経路を指定しないCAPEの比較は慎重に行う。定義は自由対流高度から平衡高度までの正の浮力に関係する単位質量当たりの利用可能エネルギーである。マスターの単位はJ/kg。計算対象の初期状態、基準、積分範囲などを記録する。単位が同じであっても、異なる対象を計算した結果は無条件に比較できない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "definition"
+                },
+                {
+                  "type": "quiz",
+                  "question": "CAPEの単位は。",
+                  "answer": "J/kg。"
+                }
+              ]
+            },
+            {
+              "title": "B03 視覚的な理解",
+              "depth": "入門",
+              "refs": [
+                "A",
+                "O",
+                "N",
+                "C",
+                "I",
+                "L",
+                "P",
+                "E"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "高度を縦軸、浮力を横軸に取ると正の浮力を積分した面積の意味が視覚的に理解できる。LFCとELを積分区間の端点とした模式図を用いる。エマグラム等の画面のピクセル面積をそのままエネルギーへ換算しない。図では座標軸の変数と線の意味を確認する。教育用の模式図の形は仮定を示すもので、実際の大気の連続観測を再現するわけではない。観測資料を用いた図には日時、地点、派生量の計算法を付記する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "concept"
+                },
+                {
+                  "type": "quiz",
+                  "question": "模式図を実際の連続観測とみなすか。",
+                  "answer": "いいえ。"
+                }
+              ]
+            },
+            {
+              "title": "B04 よくある誤解・歴史的背景",
+              "depth": "標準",
+              "refs": [
+                "A",
+                "O",
+                "N",
+                "C",
+                "I",
+                "L",
+                "P",
+                "E"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "同じ温湿度プロファイルでも地上空気塊、下層を平均した混合層空気塊、最も不安定な空気塊などの選択でCAPEは変わり得る。大きなCAPEがあっても持ち上げのきっかけがなければ積乱雲が必ず生じるわけではない。定義が異なる変数を名前や単位だけで比較しない。提供元が採用した空気塊の条件、モデルの版、入力値の品質を確認する。単独の指標から気象現象の発生や設備の安全性を確定する全国一律の基準は今回確認していない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "LCLとLFCは必ず一致するか。",
+                  "answer": "いいえ。"
+                }
+              ]
+            },
+            {
+              "title": "B05 関連分野・知識地図",
+              "depth": "標準",
+              "refs": [
+                "A",
+                "O",
+                "N",
+                "C",
+                "I",
+                "L",
+                "P",
+                "E"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "CINは負の浮力による抑制、LCLは飽和点、LFCは自由対流開始、ELは平衡高度を表す。LCLとLFCを同一視しない。鉛直シアや水蒸気の供給、前線や地形による強制上昇を組み合わせて対流の環境を検討する。気象場の構造を理解するには複数の時刻・地点の資料を比較する。温度・水蒸気・風・圧力は互いに関係するため、一つの変数の増減と原因を一対一に結び付けない。水平分布と鉛直分布を区別して考える。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "単独指標から現象を確定できるか。",
+                  "answer": "不可。他の資料が必要。"
+                }
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 科学法則・基礎原理",
+              "depth": "標準",
+              "refs": [
+                "A",
+                "O",
+                "N",
+                "C",
+                "I",
+                "L",
+                "P",
+                "E"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "同一圧力の環境と空気塊を比較し、凝結水荷重や混合などを省略した近似では仮温度の差から浮力加速度Bを求める。Bが正なら上向きに加速する成分があり、Bが負なら上昇を妨げる成分がある。水蒸気の密度への影響を仮温度で考慮する。理想化した熱力学の式では空気塊と周囲の大気を区別する。式を適用する前に熱交換、混合、凝結、状態方程式に関する仮定を整理する。実際の気象場に別の力や過程が存在すれば理想化した解釈には限界がある。"
+                },
+                {
+                  "type": "math",
+                  "latex": "B=g(T_{v,p}-T_{v,e})/T_{v,e}",
+                  "note": "仮温度差による浮力近似、凝結物荷重等を省略。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\mathrm{CAPE}=\\int_{z_{LFC}}^{z_{EL}}\\max(B,0)\\,dz",
+                  "note": "正の浮力積分の表現、端点選択を明示。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "熱力学の近似条件を確認するか。",
+                  "answer": "必要。"
+                }
+              ]
+            },
+            {
+              "title": "T02 数式・理論の導出",
+              "depth": "標準",
+              "refs": [
+                "A",
+                "O",
+                "N",
+                "C",
+                "I",
+                "L",
+                "P",
+                "E"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "浮力の高さ積分は加速度と距離の積なのでJ/kgになる。複数のLFC・ELが存在する場合の選択と正負領域の積分は計算法に依存する。圧力座標では静水圧近似と状態方程式により積分を変換できる。単位の整合を確認してから式へ代入する。絶対温度と摂氏温度、圧力と高度、温度差を区別する。中間計算の丸めを最小限にし、元入力と係数、計算式の版を残して他の人が再現できるようにする。仮想の二つの正の浮力層を比較する。最大0.5m/s²、厚さ2000mの三角形と、最大0.25m/s²、厚さ4000mの三角形はいずれも積分500J/kgとなる。ピークの加速度と層の厚さが異なっても同じ積分値になり得る。CAPEから浮力の鉛直分布を復元できない理由である。"
+                },
+                {
+                  "type": "math",
+                  "latex": "1\\,\\mathrm{J/kg}=1\\,\\mathrm{m^2/s^2}",
+                  "note": "次元。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\mathrm{CAPE}_{ex}=2000\\times0.5/2=500\\,\\mathrm{J/kg}",
+                  "note": "三角形仮想例。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "式の単位を揃えるか。",
+                  "answer": "はい。"
+                }
+              ]
+            },
+            {
+              "title": "T03 測定機器・データの取得原理",
+              "depth": "標準",
+              "refs": [
+                "A",
+                "D1",
+                "D2",
+                "O",
+                "N",
+                "C",
+                "I",
+                "L",
+                "P",
+                "E"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "ラジオゾンデの温湿度・圧力の鉛直プロファイルから空気塊の初期状態を選び、未飽和時の乾燥断熱変化と飽和後の湿潤過程を計算する。温度計だけでCAPEを直接測っているわけではない。モデル診断値は別の系列となる。気象庁の高層観測は指定気圧面ごとに気温、高度、湿度、風を記載している。気球の水平移動や観測時刻、モデル格子との空間代表性の違いを考慮する。観測値とその入力から計算した診断量を区別する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "inputs"
+                },
+                {
+                  "type": "quiz",
+                  "question": "入力観測とモデル診断値は同じ系列か。",
+                  "answer": "違う。"
+                }
+              ]
+            },
+            {
+              "title": "T04 測定誤差・精度・不確かさ",
+              "depth": "標準",
+              "refs": [
+                "A",
+                "O",
+                "N",
+                "C",
+                "I",
+                "L",
+                "P",
+                "E"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "浅い逆転層が観測の鉛直間隔より細かい場合、空気塊の浮力の変化や積分端点を正確に捉えられない可能性がある。初期湿度、凝結物の扱い、仮温度補正、LFCやELの選び方も数値に影響する。不確かさの評価には入力測器の精度、観測の間隔、温湿度プロファイル、計算手法などが必要である。原典で確認していない機種固有の誤差数値は設定しない。派生量の表示桁と測定精度を区別する。台形則では隣接観測点の高さ差に両端浮力の平均を掛け、区間の積分を近似する。浮力が途中で符号を変える場合は交点を推定して積分範囲を分離する。粗い標本で負の領域を含めたまま正のエネルギーとしない。計算結果は鉛直分解能に依存する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "小数桁は精度を保証するか。",
+                  "answer": "いいえ。"
+                }
+              ]
+            },
+            {
+              "title": "T05 具体的な計算例・分析例",
+              "depth": "標準",
+              "refs": [
+                "A",
+                "D1",
+                "D2",
+                "O",
+                "N",
+                "C",
+                "I",
+                "L",
+                "P",
+                "E"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "理想化して正の浮力仕事がすべて上向き運動エネルギーに変換され、初期速度0と仮定すれば速度の尺度は平方根2CAPEになる。500J/kgなら31.6m/sであるが、混合や荷重、圧力摂動を含む現実の上昇速度を予測した値ではない。仮想の2000mの正浮力層で浮力が両端0、中央0.5m/s²の三角形分布とする。面積は500J/kgになる。中央の最大浮力を1.0m/s²にすれば1000J/kgになる。 この数値は仮想の浮力分布から求めた教育計算であり、実測・モデルの保存値ではない。空気塊の仮温度が環境より2K高く環境仮温度300Kという仮想条件では、浮力は約0.0654m/s²となる。これが1000m一定なら仕事は約65.4J/kgとなる。実際の空気塊の温度差は高度によって変化するためこの一定値を観測全層へ適用しない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "w_{ideal}=\\sqrt{2\\mathrm{CAPE}}",
+                  "note": "初速0・全変換・損失なし。"
+                },
+                {
+                  "type": "math",
+                  "latex": "w_{ideal}\\approx31.6\\,\\mathrm{m/s}",
+                  "note": "仮想例。実測上昇速度ではない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "calculation"
+                },
+                {
+                  "type": "quiz",
+                  "question": "この仮想例のエネルギーは。",
+                  "answer": "500J/kg。"
+                }
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 データを読む順序",
+              "depth": "標準",
+              "refs": [
+                "A",
+                "O",
+                "N",
+                "C",
+                "I",
+                "L",
+                "P",
+                "E"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "日最大CAPEは有効な時別診断量の最大であって、日平均の気温・湿度プロファイルから求めたCAPEとは異なる。空気塊の種類がわからないままSBCAPE、MLCAPE等へ読み替えない。現行expanded_model.pyではcapeをUP.25のJ/kg、入力範囲0〜15000、max集計として対応させる。範囲設定は公式な危険度区分ではなく、モデルごとの空気塊選択・有効時刻・保存系列は別に確認する。 画面上の値については提供元、対象時刻、予報初期時刻、有効標本数、計算法、集計時間窓を別に確認する。実装の存在は本番での正常保存の証明ではない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "取得コードの存在は保存成功を示すか。",
+                  "answer": "示さない。"
+                }
+              ]
+            },
+            {
+              "title": "E02 比較基準・評価方法",
+              "depth": "標準",
+              "refs": [
+                "A",
+                "O",
+                "N",
+                "C",
+                "I",
+                "L",
+                "P",
+                "E"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "エネルギーの値だけを全国共通の雷雨強度や降水確率へ対応させない。地表の加熱、CIN、収束、地形、シアと水蒸気の分布も関係する。比較では同じ空気塊の定義、時刻、モデル、積分規約を用いる。比較の際は同じ定義と時間窓、同じ空気塊の条件を用いる。日平均や日最大と、ラジオゾンデのある一時刻の資料を同じ標本として扱わない。気象の公式警報や施設の運用基準と、教材の仮想数値を区別する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "CAPEだけで雷雨発生を断定できるか。",
+                  "answer": "不可。"
+                }
+              ]
+            },
+            {
+              "title": "E03 実測例・具体的な事例",
+              "depth": "標準",
+              "refs": [
+                "A",
+                "D1",
+                "D2",
+                "O",
+                "N",
+                "C",
+                "I",
+                "L",
+                "P",
+                "E"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "気象庁潮岬9月10日9時の地上観測は24.4℃・湿度80%、500hPa気温は−3.5℃である。これはCAPE診断の入力候補の一部であり、ここでは全プロファイルを用いた空気塊計算を実行していない。その日の実測由来CAPEは提示しない。観測資料を使用する際は値と対象時刻を明記する。二つの観測の間の連続的な気象の変化は端点だけでは分からない。観測から直接読み取った値と独自の計算、計算を行っていない変数を明確に分ける。"
+                },
+                {
+                  "type": "figure",
+                  "id": "details"
+                },
+                {
+                  "type": "quiz",
+                  "question": "観測端点から時系列全体を復元できるか。",
+                  "answer": "不可。"
+                }
+              ]
+            },
+            {
+              "title": "E04 解釈の限界・注意事項",
+              "depth": "標準",
+              "refs": [
+                "A",
+                "O",
+                "N",
+                "C",
+                "I",
+                "L",
+                "P",
+                "E"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "対流開始に必要な持ち上げが起こらない、負の浮力層が残る、乾燥空気が混合するなどの条件では、CAPEが存在しても予想した発達が起こらないことがある。高いCAPEと実際の強い上昇流を同じものとして扱わない。単一の気象指標から現象を確定しない。必要な追加変数と仮定を列挙し、結果を得た方法を明記する。診断量が有効でも、その場で同じ現象が実際に生じたと証明するものではない。浮力加速度の鉛直積分は運動方程式から仕事と運動エネルギーの関係を考える際の尺度である。圧力傾度の摂動、乱流、凝結物の荷重を含める場合は浮力以外の加速度も関係する。CAPEから求める理想化速度を実際の風速観測に置き換えない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "limits"
+                },
+                {
+                  "type": "quiz",
+                  "question": "近似値を直接観測とみなすか。",
+                  "answer": "不可。"
+                }
+              ]
+            },
+            {
+              "title": "E05 科学的判断のチェックリスト",
+              "depth": "標準",
+              "refs": [
+                "A",
+                "O",
+                "N",
+                "C",
+                "I",
+                "L",
+                "P",
+                "E"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "0J/kgという計算結果と未取得や計算不能を区別する。LFCやELが得られない場合の取り扱いを原典で確認する。観測プロファイルの上端が不十分で積分を完了できない場合も別の品質状態として扱う。品質確認では欠測記号、入力不足、計算不能、正常に得られたゼロを別の状態として保存する。観測・解析・予報の由来を保全し、本番の実行と保存が確認できない値は自動評価を保留する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "未計算を0で埋めるか。",
+                  "answer": "不可。"
+                }
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 社会・産業における活用",
+              "depth": "発展",
+              "refs": [
+                "A",
+                "O",
+                "N",
+                "C",
+                "I",
+                "L",
+                "P",
+                "E"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "対流性の降雨や雷雨の研究でCAPEは潜在的な浮力の指標として利用できる。実際の降水量には水蒸気量、雲物理、降水効率、現象の継続と移動などが関係する。CAPEを降水量mmへ直接換算しない。社会・産業への応用では上空の気象情報と地上設備の実測を分ける。研究上の相関を設備故障の直接原因と認定せず、目的に必要な現地観測や運転記録を追加する。気象資料の時間と設備の異常発生時刻も照合する。同じ気象場で地上空気塊が負の浮力に阻まれても、上空の湿潤な空気塊が前線によって強制的に上昇する場合がある。地上を起源にした指標と上空起源の指標は別であり、対象空気塊を記録する意味がここにある。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "上空指標だけで設備を運転するか。",
+                  "answer": "不可。現地情報が必要。"
+                }
+              ]
+            },
+            {
+              "title": "P02 具体的な実務事例",
+              "depth": "発展",
+              "refs": [
+                "A",
+                "O",
+                "N",
+                "C",
+                "I",
+                "L",
+                "P",
+                "E"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の庁舎で雷雨時の非常電源運用を検討する場合、CAPEを気象の背景資料として保存する。実際の停電、落雷、保護リレー動作、発電設備の燃料や運転状態、公式警報は別に確認する。実際の設備や施工の判断には施設の正式な運転規程、メーカー仕様、現地の計測、適用される安全管理手順が必要となる。教育用の仮想例の値を運転制御や設計値へ転用しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "仮想例を設備の設定値に使うか。",
+                  "answer": "不可。"
+                }
+              ]
+            },
+            {
+              "title": "P03 公共施設・自治体業務への応用",
+              "depth": "発展",
+              "refs": [
+                "A",
+                "O",
+                "N",
+                "C",
+                "I",
+                "L",
+                "P",
+                "E"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "中央監視にCAPEを取り込むときには診断量であること、提供元、モデル、空気塊の種類、有効時刻、日最大などの集計規約を明記する。設備の絶縁試験や保護装置の代わりにCAPEを使わない。データを運用する際には気象情報の取得失敗と設備自体の異常を別のフラグで管理する。派生指標を再計算できるよう元の入力値を保持し、計算条件や取得元の変更履歴を記録する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "派生値の元の入力を保存するか。",
+                  "answer": "保存する。"
+                }
+              ]
+            },
+            {
+              "title": "P04 関連国家資格・学習分野",
+              "depth": "発展",
+              "refs": [
+                "A",
+                "O",
+                "N",
+                "C",
+                "I",
+                "L",
+                "P",
+                "E"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "気象予報士の学習では仮温度、浮力、乾燥・湿潤断熱線、LFC、EL、エマグラム、CINとの関係を扱う。浮力積分の単位がJ/kgになることと、対流開始条件が別に必要であることを説明する。国家資格の学習では科学原理と実測・モデル資料の読み方を関連付ける。確認問題は独自制作であり、実際の過去問の年度・番号との照合は行っていない。数式の意味と適用条件を説明できることを重視する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "この教材の確認問題は実際の過去問か。",
+                  "answer": "独自制作。"
+                }
+              ]
+            },
+            {
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "depth": "発展",
+              "refs": [
+                "A",
+                "O",
+                "N",
+                "C",
+                "I",
+                "L",
+                "P",
+                "E"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "正の浮力仕事を求める際には空気塊を選び、積分範囲と仮温度補正を明示する。仮想例と観測入力の区別、時別値と日最大の区別を説明し、CAPE単独で雷雨や施設安全性を決めない。理解の確認では定義と単位、使用した入力、計算の仮定、データの由来を説明する。現実の気象現象を判断するために不足している変数を列挙し、科学的な結論と実務上の判断を分離する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "CAPEの単位は。",
+                  "answer": "J/kg。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "LCLとLFCは必ず一致するか。",
+                  "answer": "いいえ。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "CAPEだけで雷雨発生を断定できるか。",
+                  "answer": "不可。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "この仮想例のエネルギーは。",
+                  "answer": "500J/kg。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "未計算を0で埋めるか。",
+                  "answer": "不可。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "未確認の危険度を決めるか。",
+                  "answer": "決めない。"
+                }
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "definition": {
+            "path": "figures/UP.25/definition.svg",
+            "alt": "正の浮力の面積",
+            "caption": "三角形の仮想浮力分布。実測ではない。",
+            "source": "C P"
+          },
+          "concept": {
+            "path": "figures/UP.25/concept.svg",
+            "alt": "LCL・LFC・ELの概念",
+            "caption": "理想化した一例。高さは固定ではない。",
+            "source": "N E L"
+          },
+          "inputs": {
+            "path": "figures/UP.25/inputs.svg",
+            "alt": "観測入力と診断量",
+            "caption": "元の観測と計算値を区別する。",
+            "source": "A O"
+          },
+          "calculation": {
+            "path": "figures/UP.25/calculation.svg",
+            "alt": "CAPEの計算例",
+            "caption": "仮想の三角形浮力分布による積分。",
+            "source": "C P"
+          },
+          "details": {
+            "path": "figures/UP.25/details.svg",
+            "alt": "エネルギーと理想化速度",
+            "caption": "初速0・損失なしの理想化計算。",
+            "source": "C"
+          },
+          "limits": {
+            "path": "figures/UP.25/limits.svg",
+            "alt": "気象の診断と実務判断",
+            "caption": "単独指標で現象や設備運転を決定しない。",
+            "source": "N E"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "A",
+          "organization": "気象庁",
+          "title": "ラジオゾンデによる高層気象観測",
+          "url": "https://www.jma.go.jp/jma/kishou/know/upper/kaisetsu.html",
+          "section": "GPSゾンデ、気圧面観測",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "D1",
+          "organization": "気象庁",
+          "title": "潮岬 2026年9月10日9時 指定気圧面",
+          "url": "https://ds.data.jma.go.jp/stats/etrn/upper/view/hourly_usp.php?day=10&hour=9&month=09&point=47778&view=&year=2026",
+          "section": "各指定面高度、温度、風",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "D2",
+          "organization": "気象庁",
+          "title": "潮岬 2026年9月16日21時 指定気圧面",
+          "url": "https://ds.data.jma.go.jp/obd/stats/etrn/upper/view/hourly_usp.php?day=16&hour=21&month=09&point=47778&view=&year=2026",
+          "section": "各指定面高度、温度、風",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "O",
+          "organization": "Open-Meteo",
+          "title": "GFS & RRFS API",
+          "url": "https://open-meteo.com/en/docs/gfs-api",
+          "section": "geopotential_height、pressure levels",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "N",
+          "organization": "NOAA/NWS",
+          "title": "Skew-T Parameters and Indices",
+          "url": "https://www.weather.gov/source/zhu/ZHU_Training_Page/convective_parameters/skewt/skewtinfo.html",
+          "section": "熱力学図と0℃高度",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "C",
+          "organization": "AMS",
+          "title": "Convective available potential energy",
+          "url": "https://glossary.ametsoc.org/wiki/convective-available-potential-energy/",
+          "section": "正の浮力仕事",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "I",
+          "organization": "AMS",
+          "title": "Convective inhibition",
+          "url": "https://glossary.ametsoc.org/wiki/convective-inhibition/",
+          "section": "負の浮力仕事",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "L",
+          "organization": "AMS",
+          "title": "Lifting condensation level",
+          "url": "https://glossary.ametsoc.org/wiki/lifting-condensation-level/",
+          "section": "乾燥断熱線・飽和混合比線",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "P",
+          "organization": "Unidata",
+          "title": "MetPy cape_cin",
+          "url": "https://unidata.github.io/MetPy/latest/api/generated/metpy.calc.cape_cin.html",
+          "section": "仮温度による積分・LFC/EL選択",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "E",
+          "organization": "NOAA/NWS",
+          "title": "Mesoscale Parameters",
+          "url": "https://www.weather.gov/source/zhu/ZHU_Training_Page/convective_parameters/Sounding_Stuff/MesoscaleParameters.html",
+          "section": "空気塊選択・CAPE/CIN/LCL",
+          "checked_at": "2026-12-09"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 5,
+          "theme": "一般・専門：浮力の積分と対流発達"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "UP.26",
+          "relation": "空気塊の熱力学的な経路に関係する指標"
+        },
+        {
+          "id": "UP.28",
+          "relation": "空気塊の熱力学的な経路に関係する指標"
+        },
+        {
+          "id": "UP.29",
+          "relation": "空気塊の熱力学的な経路に関係する指標"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": false,
+        "description": "固定73番 UP.25 CAPE J/kg。現行expanded_model.pyではcapeをUP.25のJ/kg、入力範囲0〜15000、max集計として対応させる。範囲設定は公式な危険度区分ではなく、モデルごとの空気塊選択・有効時刻・保存系列は別に確認する。 本番採用・保存は未確認。自動評価保留。"
+      },
+      "emphasis": {
+        "principle": [
+          "浮力",
+          "仮温度"
+        ],
+        "critical": [
+          "欠測"
+        ],
+        "contrast": [
+          "日最大"
+        ],
+        "practice": [
+          "中央監視"
+        ]
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "CAPEは自由対流高度から平衡高度までの正の浮力に関係する単位質量当たりの利用可能エネルギー。",
+            "浮力の積分と対流発達を考える資料。",
+            "実際の現象の直接観測とは異なる。"
+          ],
+          "figures": [
+            "definition"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            }
+          ],
+          "refs": [
+            "L",
+            "P",
+            "E"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "自由対流高度から平衡高度までの正の浮力に関係する単位質量当たりの利用可能エネルギー",
+            "同じ温湿度プロファイルでも地上空気塊、下層を平均した混合層空気塊、最も不安定な空気塊などの選択でCAPEは変わり得る。大きなCAPEがあっても持ち上げのきっかけがなければ積乱雲が必ず生じるわけではない。",
+            "浮力の高さ積分は加速度と距離の積なのでJ/kgになる。複数のLFC・ELが存在する場合の選択と正負領域の積分は計算法に依存する。圧力座標では静水圧近似と状態方程式により積分を変換できる。",
+            "対流開始に必要な持ち上げが起こらない、負の浮力層が残る、乾燥空気が混合するなどの条件では、CAPEが存在しても予想した発達が起こらないことがある。高いCAPEと実際の強い上昇流を同じものとして扱わない。",
+            "公共施設の運用は現地測定と正式手順に基づく。"
+          ],
+          "figures": [
+            "concept",
+            "calculation",
+            "limits"
+          ],
+          "chapters": [
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 科学法則・基礎原理"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出"
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 実測例・具体的な事例"
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用"
+            }
+          ],
+          "refs": [
+            "A",
+            "D1",
+            "D2",
+            "O",
+            "N",
+            "C",
+            "I",
+            "L",
+            "P",
+            "E"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 3,
+              "title": "B04 よくある誤解・歴史的背景",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 科学法則・基礎原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定機器・データの取得原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 具体的な計算例・分析例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "figure"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 0,
+              "title": "E01 データを読む順序",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 実測例・具体的な事例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 3,
+              "title": "E04 解釈の限界・注意事項",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 具体的な実務事例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}
