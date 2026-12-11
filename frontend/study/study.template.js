@@ -1560,14 +1560,20 @@ function sp40Draw(root, days, series, onDay) {
       'stroke-opacity': '.5',
       'stroke-dasharray': '4 4',
     });
-  globalThis.nexusChartLayers?.(
-    add,
-    active.map((v) => ({
-      color: v.color,
-      points: v.nums.map((n, i) => ({ x: x(i), y: y(n), step: i })),
-    })),
-    { fill: true },
-  );
+  const comparable =
+    root.id === 'activityChart' ||
+    root.id === 'workChart' ||
+    (root.id === 'paperActivityChart' && $('paperActivityScope')?.value !== 'combined');
+  if (comparable && active.length > 1) {
+    globalThis.nexusChartLayers?.(
+      add,
+      active.map((v) => ({
+        color: v.color,
+        points: v.nums.map((n, i) => ({ x: x(i), y: y(n), step: i })),
+      })),
+      { fill: true },
+    );
+  }
   for (let v of active) {
     let color = v.color;
     add('polyline', {

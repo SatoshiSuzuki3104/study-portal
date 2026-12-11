@@ -1622,14 +1622,16 @@ function paperActivityLines(events, qdays) {
       );
   });
   let legend = el('div', '', 'row');
-  globalThis.nexusChartLayers?.(
-    add,
-    values.map((v) => ({
-      color: v.color,
-      points: v.nums.map((n, i) => ({ x: x(i), y: y(n), step: i })),
-    })),
-    { fill: true },
-  );
+  if ($('paperActivityScope').value !== 'combined') {
+    globalThis.nexusChartLayers?.(
+      add,
+      values.map((v) => ({
+        color: v.color,
+        points: v.nums.map((n, i) => ({ x: x(i), y: y(n), step: i })),
+      })),
+      { fill: true },
+    );
+  }
   for (let v of values) {
     let l = el('span', '━ ' + v.label);
     l.style.color = v.color;

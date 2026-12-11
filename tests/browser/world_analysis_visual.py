@@ -16,7 +16,7 @@ CHANNEL_TOLERANCE = 16
 PIXEL_RATIO_LIMIT = 0.001
 
 
-def capture_chart_layers(page, output, theme):
+def capture_chart_layers(page, output, theme, expect_layers):
     """Exercise the real chart renderer with synthetic, aligned observations."""
     geometry = page.evaluate("""() => {
         const api = window.__chartLayerFixture;
@@ -69,9 +69,13 @@ def capture_chart_layers(page, output, theme):
             background: getComputedStyle(result.querySelector('svg')).backgroundImage,
         };
     }""")
-    assert geometry["fillCount"] >= 2, geometry
-    assert geometry["gapCount"] == geometry["gapMoves"] == 1, geometry
-    assert geometry["gapLegend"] and geometry["protected"], geometry
+    if expect_layers:
+        assert geometry["fillCount"] >= 2, geometry
+        assert geometry["gapCount"] == geometry["gapMoves"] == 1, geometry
+        assert geometry["gapLegend"] and geometry["protected"], geometry
+    else:
+        assert geometry["fillCount"] == geometry["gapCount"] == 0, geometry
+        assert not geometry["gapLegend"], geometry
     assert geometry["mismatch"] == 0 and "linear-gradient" in geometry["background"], geometry
     card = page.locator("#chart-layer-visual")
     evidence = output.parent / "chart-layers"
@@ -80,7 +84,8 @@ def capture_chart_layers(page, output, theme):
         page.set_viewport_size({"width": width, "height": height})
         assert card.evaluate("node => node.scrollWidth <= node.clientWidth + 1")
         card.screenshot(
-            path=str(evidence / f"{theme}-chart-layers-{width}.png"), animations="disabled"
+            path=str(evidence / f"{output.name}-{theme}-chart-layers-{width}.png"),
+            animations="disabled",
         )
     card.evaluate("node => node.remove()")
 
@@ -145,7 +150,7 @@ def capture(browser, root, output, theme):
         script = root / name
         if script.is_file() or name != "chart-layers.js":
             content = script.read_text(encoding="utf-8")
-            if name == "world500.js" and (root / "chart-layers.js").is_file():
+            if name == "world500.js":
                 anchor = "  return {\n    makeCards,\n"
                 assert content.count(anchor) == 1
                 content = content.replace(
@@ -201,8 +206,7 @@ def capture(browser, root, output, theme):
     }""")
     card.locator("svg.world500-interactive-plot").wait_for(state="visible")
     save(card, "WX-populated")
-    if (root / "chart-layers.js").is_file():
-        capture_chart_layers(page, output, theme)
+    capture_chart_layers(page, output, theme, (root / "chart-layers.js").is_file())
     assert not errors, errors
     page.close()
     return {"palette": palette, "overflow": overflow, "categories": sorted(categories)}
