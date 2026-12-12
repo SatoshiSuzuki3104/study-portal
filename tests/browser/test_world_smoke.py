@@ -2868,7 +2868,7 @@ def main():
         plot.evaluate("(node) => { node.dataset.layoutTest = 'preserved'; }")
         for width, height in [(320, 844), (390, 844), (768, 1024), (1024, 768)]:
             page.set_viewport_size({"width": width, "height": height})
-            assert grid.evaluate(columns) == 2, width
+            assert grid.evaluate(columns) == (1 if width <= 700 else 2), width
             assert controls.evaluate("(node) => node.scrollWidth <= node.clientWidth + 1")
             assert first.evaluate("(node) => node.scrollWidth <= node.clientWidth + 1"), width
             assert first.locator(".world500-chart-legend").evaluate(
@@ -2878,10 +2878,15 @@ def main():
                 "(node) => node.scrollWidth <= node.clientWidth + 1"
             )
         page.set_viewport_size({"width": 390, "height": 844})
-        first.get_by_role("button", name="横幅いっぱいに拡大").click()
+        first.get_by_role("button", name="詳細・設定", exact=False).click()
+        sheet = page.get_by_role("dialog")
+        assert sheet.is_visible()
+        sheet.get_by_role("button", name="横幅いっぱいに拡大").click()
         assert first.evaluate("(node) => getComputedStyle(node).gridColumn") == "1 / -1"
-        first.get_by_role("button", name="元の幅に戻す").click()
-        assert grid.evaluate(columns) == 2
+        sheet.get_by_role("button", name="元の幅に戻す").click()
+        sheet.get_by_role("button", name="詳細を閉じる").click()
+        assert not sheet.is_visible()
+        assert grid.evaluate(columns) == 1
         layout.select_option("one")
         assert grid.evaluate(columns) == 1
         assert plot.get_attribute("data-layout-test") == "preserved"

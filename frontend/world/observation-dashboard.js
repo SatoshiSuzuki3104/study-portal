@@ -2448,6 +2448,15 @@ function createObservationDashboard({
     #world500Chart .world500-chart-card:fullscreen { overflow:auto; background:Canvas; color:CanvasText; padding:24px; }
     #world500Chart .world500-chart-card { container-type:inline-size; min-width:0; padding:20px; border:1px solid rgba(127,127,127,.24); border-radius:12px; overflow-wrap:anywhere; }
     #world500Chart .world500-chart-actions { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0; }
+    #world500Chart .world500-chart-details-button { display:none; min-height:44px; border:1px solid #aebbc8; border-radius:9px; background:#fff; color:#253746; padding:8px 14px; cursor:pointer; }
+    @media(max-width:700px) {
+      #world500Chart .world500-theme-grid { grid-template-columns:minmax(0,1fr) !important; }
+      #world500Chart .world500-chart-card { padding:10px; }
+      #world500Chart .world500-chart-details-button { display:block; margin:6px 0; }
+      #world500Chart .world500-chart-card:not([data-chart-details-fallback='true']) > .world500-chart-actions,
+      #world500Chart .world500-chart-card:not([data-chart-details-fallback='true']) > .world500-card-controls,
+      #world500Chart .world500-chart-card:not([data-chart-details-fallback='true']) > details { display:none; }
+    }
     #world500Chart .world500-chart-card h4 { margin:0 0 10px; font-size:15px; line-height:1.55; }
     #world500Chart .world500-chart-card details { margin:10px 0; }
     #world500Chart .world500-chart-card summary { cursor:pointer; font-size:12px; }
@@ -4931,6 +4940,50 @@ function createObservationDashboard({
           msg = el('p', '表示位置に近づくと読み込みます。', 'muted world500-card-status'),
           chart = el('div');
         panel.append(holder, msg, chart);
+        // Chart-first mobile layout: preserve the live controls in their original DOM,
+        // moving them into the shared bottom sheet only while it is open.
+        const detailsButton = el('button', '詳細・設定');
+        detailsButton.type = 'button';
+        detailsButton.className = 'world500-chart-details-button';
+        detailsButton.setAttribute('aria-label', card.title + 'の詳細・設定を開く');
+        panel.insertBefore(detailsButton, actions);
+        const openChartDetails = async () => {
+          if (!window.NexusChartBottomSheet) {
+            if (!window.__nexusChartSheetLoading) {
+              window.__nexusChartSheetLoading = new Promise((resolve, reject) => {
+                const script = document.createElement('script');
+                script.src = 'frontend/ui/chart-bottom-sheet.js';
+                script.onload = resolve;
+                script.onerror = reject;
+                document.head.append(script);
+              }).catch(() => { window.__nexusChartSheetLoading = null; });
+            }
+            await window.__nexusChartSheetLoading;
+          }
+          if (!window.NexusChartBottomSheet) {
+            // Never strand existing controls when the optional script cannot load.
+            panel.dataset.chartDetailsFallback = 'true';
+            detailsButton.textContent = '詳細・設定を閉じる';
+            detailsButton.onclick = () => {
+              delete panel.dataset.chartDetailsFallback;
+              detailsButton.textContent = '詳細・設定';
+              detailsButton.onclick = openChartDetails;
+            };
+            return;
+          }
+          const sheet = window.NexusChartBottomSheet.create();
+          const original = [{ node: actions, next: actions.nextSibling }, { node: metricDetails, next: metricDetails.nextSibling }, { node: holder, next: holder.nextSibling }];
+          const content = document.createElement('div');
+          original.forEach(({ node }) => content.append(node));
+          function restore() {
+            for (const { node, next } of original) {
+              if (next && next.parentNode === panel) panel.insertBefore(node, next);
+              else panel.insertBefore(node, msg);
+            }
+          }
+          sheet.open({ title: card.title + ' の詳細・設定', content, onClose: restore });
+        };
+        detailsButton.onclick = openChartDetails;
         const next = slots
           .slice(slots.indexOf(slot) + 1)
           .find((other) => other.family === family && other.panel?.parentNode === familyGrid);
