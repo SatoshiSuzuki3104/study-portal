@@ -4947,7 +4947,7 @@ function createObservationDashboard({
         detailsButton.className = 'world500-chart-details-button';
         detailsButton.setAttribute('aria-label', card.title + 'の詳細・設定を開く');
         panel.insertBefore(detailsButton, actions);
-        detailsButton.onclick = async () => {
+        const openChartDetails = async () => {
           if (!window.NexusChartBottomSheet) {
             if (!window.__nexusChartSheetLoading) {
               window.__nexusChartSheetLoading = new Promise((resolve, reject) => {
@@ -4967,7 +4967,7 @@ function createObservationDashboard({
             detailsButton.onclick = () => {
               delete panel.dataset.chartDetailsFallback;
               detailsButton.textContent = '詳細・設定';
-              detailsButton.onclick = () => detailsButton.click();
+              detailsButton.onclick = openChartDetails;
             };
             return;
           }
@@ -4983,6 +4983,7 @@ function createObservationDashboard({
           }
           sheet.open({ title: card.title + ' の詳細・設定', content, onClose: restore });
         };
+        detailsButton.onclick = openChartDetails;
         const next = slots
           .slice(slots.indexOf(slot) + 1)
           .find((other) => other.family === family && other.panel?.parentNode === familyGrid);
