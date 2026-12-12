@@ -11,7 +11,15 @@
 .nexus-chart-sheet{position:fixed;bottom:0;left:0;right:0;z-index:10901;max-height:88dvh;overflow:auto;overscroll-behavior:contain;background:#fff;color:#202b35;border-radius:20px 20px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.2);padding:16px max(16px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 .nexus-chart-sheet-header{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:-16px;background:#fff;padding:8px 0 12px;z-index:1;border-bottom:1px solid #ddd}
 .nexus-chart-sheet-close{min-width:44px;min-height:44px;border:1px solid #bbc7d2;border-radius:10px;background:white;font-size:22px;cursor:pointer}
-.nexus-chart-sheet-body{padding-top:16px}
+.nexus-chart-sheet-body{padding-top:16px;min-width:0}
+.nexus-chart-sheet-body .world500-chart-actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.nexus-chart-sheet-body .world500-chart-actions button{min-height:40px}
+.nexus-chart-sheet-body details{margin:10px 0}
+.nexus-chart-sheet-body summary{cursor:pointer}
+.nexus-chart-sheet-body .world500-card-controls{display:grid;gap:8px;min-width:0}
+.nexus-chart-sheet-body .world500-select-field{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;min-width:0;margin:8px 0}
+.nexus-chart-sheet-body .world500-select-field select{width:100%;min-width:0}
+.nexus-chart-sheet-body .world500-advanced-controls{display:flex;flex-wrap:wrap;gap:8px}
 @media(min-width:800px){.nexus-chart-sheet{left:50%;right:auto;transform:translateX(-50%);width:min(720px,92vw)}}
 @media(prefers-reduced-motion:no-preference){.nexus-chart-sheet{animation:nexus-sheet-in .2s ease-out}@keyframes nexus-sheet-in{from{translate:0 30px;opacity:.7}to{translate:0 0;opacity:1}}}
 `;
