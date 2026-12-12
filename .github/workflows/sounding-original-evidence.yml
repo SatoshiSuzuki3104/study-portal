@@ -1,0 +1,30 @@
+name: JMA original evidence offline replay
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'world_backend/sounding_original_evidence.py'
+      - 'world_backend/test_sounding_original_evidence.py'
+      - '.github/workflows/sounding-original-evidence.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s world_backend -p test_sounding_original_evidence.py -v
+      - name: Preserve original response bytes and replay independently
+        run: |
+          python world_backend/sounding_original_evidence.py sounding-evidence --station 47778 --date 2026-09-26 --hour 21
+          python world_backend/sounding_original_evidence.py sounding-evidence --verify
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jma-original-evidence
+          path: sounding-evidence/
+          retention-days: 14
