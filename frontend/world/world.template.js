@@ -1694,10 +1694,6 @@
                     ),
                   );
                 }
-                if (code === 'WX' && missingNames.length) {
-                  const missingLabel = missingNames.join('、');
-                  body.append(el('p', '選択日の保存値なし：' + missingLabel));
-                }
                 const grid = el('div', '', 'world517-audit-grid');
                 grid.append(...cards.map((card) => auditCard(card, top)));
                 body.append(grid);
