@@ -351,17 +351,22 @@
         if (Array.isArray(saved)) {
           disabledDailyFields.clear();
           for (const field of saved) {
-            if (typeof field === 'string' && fields.includes(field)) disabledDailyFields.add(field);
+            if (typeof field === 'string' && fields.includes(field)) {
+              disabledDailyFields.add(field);
+            }
           }
         }
       } catch (_) {
         // Keep the default selection when browser storage is unavailable or invalid.
       }
     }
-    const selectedDailyFields = new Set(fields.filter((field) => !disabledDailyFields.has(field)));
-    const area = section === 'daily'
-      ? null
-      : selectField('分野', [['', 'すべて'], ...fields.map((field) => [field, field])]);
+    const selectedDailyFields = new Set(
+      fields.filter((field) => !disabledDailyFields.has(field)),
+    );
+    const area =
+      section === 'daily'
+        ? null
+        : selectField('分野', [['', 'すべて'], ...fields.map((field) => [field, field])]);
     const exam = selectField('資格', [['', 'すべて'], ...qualifications]);
     const controls = el('div', '', 'row');
     controls.append(sourceFilter.wrapper);
