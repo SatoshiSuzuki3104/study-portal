@@ -2485,16 +2485,15 @@ function createObservationDashboard({
       #world500Chart .world500-picker-list { max-height:65vh; }
     }
     #world500Chart .world500-theme-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:20px; align-items:start; }
-    #world500Chart[data-chart-layout='two'] .world500-theme-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
-    #world500Chart[data-chart-layout='two'] .world500-chart-card { padding:12px; }
     #world500Chart .world500-scientific-insight { min-width:0; max-width:100%; }
     #world500Chart :is(.world500-chart-card,.world500-scientific-insight) :is(input,select,button) { box-sizing:border-box; min-width:0; max-width:100%; }
     #world500Chart .world500-chart-card button { white-space:normal; overflow-wrap:anywhere; }
     #world500Chart .world500-scientific-insight [hidden] { display:none !important; }
-    #world500Chart .world500-theme-grid > .world500-chart-card:is(:only-child,[data-expanded='true']) { grid-column:1 / -1; }
     #world500Chart .world500-chart-card:fullscreen { overflow:auto; background:Canvas; color:CanvasText; padding:24px; }
     #world500Chart .world500-chart-card { container-type:inline-size; min-width:0; padding:20px; border:1px solid rgba(127,127,127,.24); border-radius:12px; overflow-wrap:anywhere; }
-    #world500Chart .world500-chart-actions { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0; }
+    #world500Chart .world500-chart-card { cursor:pointer; }
+    #world500Chart .world500-chart-details-button { min-height:44px; margin:6px 0; border:1px solid #aebbc8; border-radius:9px; background:Canvas; color:CanvasText; padding:8px 14px; cursor:pointer; }
+    #world500Chart .world500-chart-detail-content[hidden] { display:none; }
     #world500Chart .world500-chart-card h4 { margin:0 0 10px; font-size:15px; line-height:1.55; }
     #world500Chart .world500-chart-card details { margin:10px 0; }
     #world500Chart .world500-chart-card summary { cursor:pointer; font-size:12px; }
@@ -2528,7 +2527,6 @@ function createObservationDashboard({
     #world500Chart .world500-interactive-plot { touch-action:pan-y; cursor:crosshair; }
     #world500Chart .world500-plot-wrap { position:relative; min-width:0; }
     #world500Chart .world500-axis-label { font-size:14px; font-weight:500; }
-    #world500Chart[data-chart-layout='two'] .world500-axis-label { font-size:16px; }
     #world500Chart .world500-axis-year { font-size:14px; opacity:.78; }
     @media (max-width:600px) { #world500Chart .world500-axis-label { font-size:16px; } }
     .world500-ai-button { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:40px; padding:8px 13px; border:1px solid #a86b13; border-radius:9px; background:#f4c46b; color:#362400; font-size:13px; font-weight:650; cursor:pointer; }
@@ -4663,14 +4661,6 @@ function createObservationDashboard({
       // The current session remains usable when storage is unavailable.
     }
   }
-  const chartLayoutStorageKey = 'nexus.world.analysis.chartLayout';
-  function readChartLayout() {
-    try {
-      return localStorage.getItem(chartLayoutStorageKey) === 'one' ? 'one' : 'two';
-    } catch {
-      return 'two';
-    }
-  }
   const chartSelectionKey = 'nexus.world.analysis.chartSelection.v1';
   function chartSelectionId(card, view) {
     return view + ':' + card.metrics.map((metric) => metric.id).join(',');
@@ -4715,11 +4705,13 @@ function createObservationDashboard({
   let mode = 'all',
     axisMode = 'auto',
     graphMode = 'integrated',
-    chartLayout = readChartLayout(),
     cursorScope = 'theme',
     favoritesOnly = false;
+  let chartDetails = null;
+  let detailsPanel = null;
   function cancel() {
     generation++;
+    chartDetails?.close();
     insightController?.abort();
     generationController?.abort();
     generationController = null;
@@ -4755,7 +4747,6 @@ function createObservationDashboard({
       c = cfg();
     root.replaceChildren();
     delete root.dataset.cursorDate;
-    root.dataset.chartLayout = chartLayout;
     installObservationCommentStyle();
     if (!validDate(end) || !Number.isInteger(period) || period < 1 || period > 3650) return;
     if (!c) {
@@ -4773,7 +4764,7 @@ function createObservationDashboard({
       end +
       ' JST ｜ ' +
       cards.length +
-      'グラフ枠・順次取得（同時最大2件）｜ 月次・年次は選択期間の対象期間終了日';
+      'グラフ枠・順次描画｜ 月次・年次は選択期間の対象期間終了日';
     const controls = el('div');
     controls.style.cssText = 'display:flex;gap:10px;flex-wrap:wrap;margin:12px 0';
     addSelect(controls, '分野', [['all', '全分野'], ...Object.entries(groups)], mode, (v) => {
@@ -4804,24 +4795,6 @@ function createObservationDashboard({
       (value) => {
         graphMode = value;
         render();
-      },
-    );
-    addSelect(
-      controls,
-      'グラフ配置',
-      [
-        ['one', '1列・拡大表示'],
-        ['two', '2列・比較表示'],
-      ],
-      chartLayout,
-      (value) => {
-        chartLayout = value;
-        root.dataset.chartLayout = value;
-        try {
-          localStorage.setItem(chartLayoutStorageKey, value);
-        } catch {
-          // Storage unavailable: the layout still works for the current session.
-        }
       },
     );
     addSelect(
@@ -4864,6 +4837,7 @@ function createObservationDashboard({
       ),
     );
     const activate = new Map(),
+      ready = new Set(),
       panels = makePanels(cards),
       audit = auditClassification();
     status.textContent +=
@@ -4964,6 +4938,8 @@ function createObservationDashboard({
       } else if (!show && slot.panel) {
         observer?.unobserve(slot.panel);
         activate.delete(slot.panel);
+        ready.delete(slot.panel);
+        if (detailsPanel === slot.panel) chartDetails.close();
         slot.panel.remove();
         slot.panel = null;
         slot.updateUnavailable();
@@ -5014,16 +4990,42 @@ function createObservationDashboard({
       };
       toggles.append(button);
     }
+    let drawing = false;
+    async function drawReadyPanels() {
+      if (drawing) return;
+      drawing = true;
+      try {
+        while (ready.size && token === generation) {
+          const [panel] = ready;
+          ready.delete(panel);
+          const open = activate.get(panel);
+          activate.delete(panel);
+          if (!open) continue;
+          await open();
+          if (ready.size && token === generation)
+            await new Promise((resolve) => requestAnimationFrame(resolve));
+        }
+      } finally {
+        drawing = false;
+      }
+    }
+    function queuePanel(panel) {
+      if (!activate.has(panel)) return;
+      observer?.unobserve(panel);
+      ready.add(panel);
+    }
     if (typeof IntersectionObserver === 'function') {
       observer = new IntersectionObserver(
         (entries) => {
           if (token !== generation) return;
-          for (const entry of entries) {
-            if (entry.isIntersecting) {
-              observer?.unobserve(entry.target);
-              activate.get(entry.target)?.();
-            }
-          }
+          const visible = entries
+            .filter((entry) => entry.isIntersecting)
+            .map((entry) => entry.target)
+            .sort((a, b) =>
+              a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1,
+            );
+          visible.forEach(queuePanel);
+          void drawReadyPanels();
         },
         { rootMargin: '250px 0px' },
       );
@@ -5034,7 +5036,11 @@ function createObservationDashboard({
       else {
         const button = el('button', '読み込む');
         button.type = 'button';
-        button.onclick = () => open();
+        button.onclick = () => {
+          button.remove();
+          queuePanel(panel);
+          void drawReadyPanels();
+        };
         panel.append(button);
       }
     }
@@ -5092,9 +5098,8 @@ function createObservationDashboard({
         );
         const actions = el('div', '', 'world500-chart-actions');
         const favorite = el('button');
-        const expand = el('button', '横幅いっぱいに拡大');
         const full = el('button', '全画面表示');
-        favorite.type = expand.type = full.type = 'button';
+        favorite.type = full.type = 'button';
         function updateFavorite() {
           const active = favorites.has(card.id);
           favorite.textContent = active ? 'お気に入り解除' : 'お気に入り登録';
@@ -5108,38 +5113,61 @@ function createObservationDashboard({
           if (favoritesOnly) render();
         };
         updateFavorite();
-        expand.setAttribute('aria-pressed', 'false');
-        expand.onclick = () => {
-          const expanded = panel.dataset.expanded !== 'true';
-          panel.dataset.expanded = String(expanded);
-          expand.textContent = expanded ? '元の幅に戻す' : '横幅いっぱいに拡大';
-          expand.setAttribute('aria-pressed', String(expanded));
-        };
-        full.onclick = async () => {
-          try {
-            if (document.fullscreenElement === panel) await document.exitFullscreen();
-            else await panel.requestFullscreen();
-          } catch {
-            if (panel.dataset.expanded !== 'true') expand.click();
-          }
+        full.onclick = () => {
+          const fullscreen = document.fullscreenElement === panel;
+          chartDetails.close();
+          const change = fullscreen ? document.exitFullscreen() : panel.requestFullscreen();
+          change.catch(() => detailsButton.focus());
         };
         panel.addEventListener('fullscreenchange', () => {
           const active = document.fullscreenElement === panel;
           full.textContent = active ? '全画面を閉じる' : '全画面表示';
         });
-        actions.append(favorite, expand);
+        actions.append(favorite);
         if (typeof panel.requestFullscreen === 'function') actions.append(full);
-        panel.append(actions);
         const metricDetails = el('details');
         metricDetails.append(
           el('summary', '対象項目（' + card.metrics.length + '）'),
           el('small', card.metrics.map((m) => m.name).join(' / '), 'muted'),
         );
-        panel.append(metricDetails);
         const holder = el('div', '', 'world500-card-controls'),
           msg = el('p', '表示位置に近づくと読み込みます。', 'muted world500-card-status'),
           chart = el('div');
-        panel.append(holder, msg, chart);
+        const content = el('div', '', 'world500-chart-detail-content');
+        content.hidden = true;
+        content.append(actions, metricDetails, holder);
+        const detailsButton = el('button', '詳細・設定', 'world500-chart-details-button');
+        detailsButton.type = 'button';
+        detailsButton.setAttribute('aria-label', card.title + 'の詳細・設定を開く');
+        detailsButton.setAttribute('aria-haspopup', 'dialog');
+        panel.append(detailsButton, content, msg, chart);
+        function openChartDetails() {
+          chartDetails ||= window.NexusChartBottomSheet.create();
+          chartDetails.close();
+          detailsPanel = panel;
+          content.hidden = false;
+          chartDetails.open({
+            title: card.title + ' の詳細・設定',
+            content,
+            trigger: detailsButton,
+            onClose() {
+              content.hidden = true;
+              panel.insertBefore(content, msg);
+              detailsPanel = null;
+            },
+          });
+          queuePanel(panel);
+          void drawReadyPanels();
+        }
+        detailsButton.onclick = openChartDetails;
+        panel.addEventListener('click', (event) => {
+          if (event.target.closest('button, input, select, textarea, label, a, summary, svg'))
+            return;
+          openChartDetails();
+        });
+        panel.addEventListener('fullscreenchange', () => {
+          if (detailsPanel === panel) chartDetails.close();
+        });
         const next = slots
           .slice(slots.indexOf(slot) + 1)
           .find((other) => other.family === family && other.panel?.parentNode === familyGrid);
@@ -5605,7 +5633,10 @@ function createObservationDashboard({
       }
       root.append(pendingBox);
     }
-    if (!observer && activate.size) activate.values().next().value();
+    if (!observer && activate.size) {
+      queuePanel(activate.keys().next().value);
+      void drawReadyPanels();
+    }
   }
   return {
     makeCards,
