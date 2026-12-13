@@ -7,3 +7,9 @@
 ## Revision 2 追加確認
 - 総務省2026年11月報第1ページのPDF画像・HTML原文を再照合。2025年国勢調査基準変更と比較制約を補強。本文4646字。強調語句不一致削除0件。
 - 最新main f446beea28e2f437da2443d21076f1eee27e19ba の対象IDパスが未登録であることを確認、当該IDのblobのみ重ねる同期。JSによるSchema・マスタ・深度参照検査は前版に合格。正式Python validatorと独立校閲・新HEAD CI・実機は未確認。
+
+## 技術校閲の反映（2026-12-13 UTC）
+
+- 既存の原典校閲を反映。https://github.com/SatoshiSuzuki3104/study-portal/pull/487#issuecomment-7606392034
+- 現行制作契約の構造validatorに合格。追加の教育用算術 11/11。20章・4図・25問と本文・statusの版同期を確認。
+- 対象は教材の記述と版情報。本番API・DB保存・実機は未確認。
