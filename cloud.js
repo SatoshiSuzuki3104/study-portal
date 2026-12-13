@@ -147,6 +147,7 @@
     session = read(AUTH),
     meta = null,
     accountKey = null,
+    confirmedRemote = null,
     stamp = null,
     conflict = null,
     busy = false,
@@ -335,6 +336,7 @@
   }
   function setAccount() {
     accountKey = account();
+    confirmedRemote = null;
     let prior = read(accountKey);
     stamp = prior?.stamp ?? null;
     meta = prior
@@ -759,17 +761,39 @@
     label('同期中', 'クラウドの変更と端末の変更を確認しています。');
     try {
       await durable();
+      const statePath =
+        '/rest/v1/study_portal_state?user_id=eq.' + encodeURIComponent(session.user.id);
       for (let retry = 0; retry < 4; retry++) {
-        const rows = await api(
-          '/rest/v1/study_portal_state?select=revision,payload,updated_at&user_id=eq.' +
-            encodeURIComponent(session.user.id),
-        );
-        if (!Array.isArray(rows)) throw Error('DB応答が不正です');
-        let row = rows[0];
-        if (row && !plain(row.payload)) throw Error('クラウドデータ形式が不正です');
-        if (meta.revision !== null && !row)
-          throw Error('クラウド記録が見つかりません。削除や設定変更を確認してください。');
-        const remote = row ? snapshot(full(row.payload)) : snapshot(defaults());
+        let row, remote;
+        const confirmed = confirmedRemote;
+        if (
+          !manual &&
+          retry === 0 &&
+          confirmed &&
+          confirmed.base === meta.base &&
+          confirmed.revision === meta.revision
+        ) {
+          // Reuse only an in-session base confirmed with both server version fields.
+          const versions = await api(statePath + '&select=revision,updated_at');
+          if (!Array.isArray(versions)) throw Error('DB応答が不正です');
+          const version = versions[0];
+          if (
+            Number(version?.revision) === confirmed.revision &&
+            version?.updated_at === confirmed.updatedAt
+          ) {
+            row = version;
+            remote = meta.base;
+          }
+        }
+        if (!row) {
+          const rows = await api(statePath + '&select=revision,payload,updated_at');
+          if (!Array.isArray(rows)) throw Error('DB応答が不正です');
+          row = rows[0];
+          if (row && !plain(row.payload)) throw Error('クラウドデータ形式が不正です');
+          if (meta.revision !== null && !row)
+            throw Error('クラウド記録が見つかりません。削除や設定変更を確認してください。');
+          remote = row ? snapshot(full(row.payload)) : snapshot(defaults());
+        }
         const rev = row ? Number(row.revision) : 0;
         const local = snapshot(state),
           base = meta.base ?? snapshot(defaults()),
@@ -786,6 +810,13 @@
           }
           adopt(merged, remote, rev, new Date().toISOString());
           await durable();
+          confirmedRemote =
+            Number.isSafeInteger(rev) &&
+            rev > 0 &&
+            typeof row.updated_at === 'string' &&
+            row.updated_at
+              ? { base: meta.base, revision: rev, updatedAt: row.updated_at }
+              : null;
           failures = 0;
           label('同期済み', '端末とクラウドの内容を確認しました。');
           return;
@@ -800,6 +831,7 @@
           method: 'POST',
           body: { p_expected: rev, p_payload: sent },
         });
+        confirmedRemote = null;
         if (!result?.ok) {
           if (result?.conflict) {
             continue;

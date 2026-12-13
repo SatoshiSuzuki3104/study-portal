@@ -1612,8 +1612,8 @@ function createObservationDashboard({
     ['電力使用率・予備率・再エネ比率', 'line', [0, 100], 'PWR.06 PWR.07 PWR.18'],
     ['日本の電源別発電量割合', 'line', [0, 100], 'PWR.23 PWR.24 PWR.25 PWR.26 PWR.27 PWR.34'],
     ['世界主要地点の気温', 'line', [-60, 60], 'GLB.06 GLB.07 GLB.08'],
-    ['地震発生数（定義域別）', 'bar', [0, 150], 'EQ.01 EQ.02 EQ.03 EQ.04 EQ.16 EQ.17 EQ.18'],
-    ['最大マグニチュード（日別）', 'point', [0, 10], 'EQ.05 EQ.06 EQ.25'],
+    ['地震発生数（定義域別）', 'line', [0, 150], 'EQ.01 EQ.02 EQ.03 EQ.04 EQ.16 EQ.17 EQ.18'],
+    ['最大マグニチュード（日別）', 'line', [0, 10], 'EQ.05 EQ.06 EQ.25'],
     ['太陽風磁場', 'line', [-40, 40], 'SW.09 SW.10 SW.27 SW.28 SW.29 SW.30 SW.31'],
     ['高層風向', 'rose', [0, 100], 'UP.16 UP.20'],
     ['原油価格', 'line', [0, 200], 'FIN.14 FIN.15'],
@@ -1676,18 +1676,18 @@ function createObservationDashboard({
     ['モデル海面高度', 'line', [-3, 3], 'SEA.44 SEA.45 SEA.47'],
     ['Niño海面水温', 'line', [10, 35], 'SEA.29 SEA.31 SEA.33 SEA.35'],
     ['Niño海面水温平年差', 'line', [-5, 5], 'SEA.30 SEA.32 SEA.34 SEA.36'],
-    ['深度別地震数', 'bar', [0, 150], 'EQ.19 EQ.20 EQ.21'],
-    ['日本周辺地震数', 'bar', [0, 100], 'EQ.23 EQ.24'],
-    ['地震深さ', 'point', [0, 700], 'EQ.08 EQ.22'],
+    ['深度別地震数', 'line', [0, 150], 'EQ.19 EQ.20 EQ.21'],
+    ['日本周辺地震数', 'line', [0, 100], 'EQ.23 EQ.24'],
+    ['地震深さ', 'line', [0, 700], 'EQ.08 EQ.22'],
     [
       '地域別M4.5以上地震数',
-      'bar',
+      'line',
       [0, 100],
       'EQ.26 EQ.28 EQ.30 EQ.32 EQ.34 EQ.36 EQ.38 EQ.40 EQ.42 EQ.44 EQ.46 EQ.48',
     ],
     [
       '地域別最大M',
-      'point',
+      'line',
       [0, 10],
       'EQ.27 EQ.29 EQ.31 EQ.33 EQ.35 EQ.37 EQ.39 EQ.41 EQ.43 EQ.45 EQ.47 EQ.49',
     ],
@@ -1943,9 +1943,7 @@ function createObservationDashboard({
             ? 'event'
             : /風向|波向/.test(m.name) && m.unit === '°'
               ? 'rose'
-              : /前日差|偏差|平年差/.test(m.name)
-                ? 'bar'
-                : 'line';
+              : 'line';
         const axis = /前日差|偏差|平年差|収支|増減|利回り|水ストレス|総就学率|増加率/.test(m.name)
           ? null
           : unitRange[m.unit] || null;
@@ -2202,6 +2200,25 @@ function createObservationDashboard({
       r.data_type === 'FCST' ? snapshot(r) : null,
     ]);
   }
+  function marketIdentity(row, savedKey) {
+    if (
+      row.source_id !== 'ecb_cross521' ||
+      row.payload.extra?.date_basis !== 'ECB European business date'
+    )
+      return savedKey;
+    const key = JSON.parse(savedKey);
+    const window = key.at(-2);
+    const hour = 3600000;
+    if (
+      !window ||
+      ![-hour, -2 * hour].includes(window[0]) ||
+      ![23 * hour, 24 * hour, 25 * hour].includes(window[1])
+    )
+      return savedKey;
+    // The provider date is a Berlin calendar date in both seasons.
+    key[key.length - 2] = [-hour, UTC_DAY_MS];
+    return JSON.stringify(key);
+  }
   function snapshot(r) {
     const p = r.payload;
     return JSON.stringify([p.model_run_at || '', p.issued_at || '', p.fetched_at || '']);
@@ -2338,7 +2355,7 @@ function createObservationDashboard({
   function collectSeries(rows, card, kind) {
     const ids = new Set(card.metrics.map((m) => m.id)),
       map = new Map(),
-      outsideSchedule = new Map(),
+      blockedDays = new Map(),
       periodEvidence = new Map();
     const periodic = card.period === 'month' || card.period === 'year';
     const scheduledIds = new Set(
@@ -2349,7 +2366,7 @@ function createObservationDashboard({
         !r?.payload ||
         !ids.has(r.metric_id) ||
         r.data_type !== kind ||
-        !validate([r], r.local_date, scheduledIds.has(r.metric_id)).length ||
+        !validate([r], r.local_date, true).length ||
         nonnumeric.has(r.payload.canonical_unit)
       )
         continue;
@@ -2357,12 +2374,18 @@ function createObservationDashboard({
       const scheduled = scheduledIds.has(r.metric_id);
       const hasValue = numeric(r);
       const isPartial = partialRecord(r);
+      const blocked = ['NOT_APPLICABLE', 'NOT_PUBLISHED', 'FETCH_FAILED', 'NOT_FETCHED'].includes(
+        p.status,
+      );
       const validValue =
+        !blocked &&
+        !['MISSING', 'OFFICIAL_MISSING'].includes(p.status) &&
         hasValue &&
         !isPartial &&
         !/欠測|INVALID|MISSING|REJECTED/i.test(String(p.quality_flag || ''));
-      if (!scheduled && !validValue && p.status !== 'NOT_APPLICABLE') continue;
-      const key = identity(r);
+      if (!scheduled && !validValue && !blocked && !isPartial) continue;
+      const savedKey = identity(r);
+      const key = marketIdentity(r, savedKey);
       if (scheduled) {
         const step = calendarStep(r.local_date, card.period);
         const evidence = periodEvidence.get(key) || new Map();
@@ -2374,10 +2397,7 @@ function createObservationDashboard({
                 String(p.quality_flag || ''),
               );
             if (!hasValue && !isPartial && !disqualified) state = 'missing';
-          } else if (
-            validValue &&
-            !['NOT_APPLICABLE', 'NOT_PUBLISHED', 'FETCH_FAILED', 'NOT_FETCHED'].includes(p.status)
-          ) {
+          } else if (validValue) {
             state = 'value';
           }
         }
@@ -2385,14 +2405,13 @@ function createObservationDashboard({
         else if (state !== evidence.get(step)) evidence.set(step, 'blocked');
         periodEvidence.set(key, evidence);
       }
-      if (p.status === 'NOT_APPLICABLE') {
-        if (!periodic) {
-          if (!outsideSchedule.has(key)) outsideSchedule.set(key, new Set());
-          outsideSchedule.get(key).add(utcDayNumber(r.local_date));
+      if (!validValue) {
+        if (!periodic && (blocked || isPartial)) {
+          if (!blockedDays.has(key)) blockedDays.set(key, new Set());
+          blockedDays.get(key).add(utcDayNumber(r.local_date));
         }
         continue;
       }
-      if (!validValue) continue;
       let s = map.get(key);
       if (!s) {
         const window = JSON.parse(key).at(-2);
@@ -2422,6 +2441,10 @@ function createObservationDashboard({
         };
         map.set(key, s);
       }
+      if (key !== savedKey) {
+        s.selectionAliases ??= new Set();
+        s.selectionAliases.add(savedKey);
+      }
       const old = s.dateMap.get(r.local_date);
       if (
         !old ||
@@ -2434,7 +2457,7 @@ function createObservationDashboard({
     return [...map.values()]
       .map((s) => ({
         ...s,
-        outsideSchedule: outsideSchedule.get(s.key),
+        outsideSchedule: blockedDays.get(s.key),
         periodEvidence: periodEvidence.get(s.key),
         waterBasis: waterQuantities.has(s.id) ? seriesWaterBasis(s) : undefined,
         values: new Map([...s.dateMap].map(([d, r]) => [d, r.payload.value_numeric])),
@@ -2446,7 +2469,7 @@ function createObservationDashboard({
       );
   }
   function missingBridge(series, card) {
-    if (series.rawUnit) return null;
+    if (ecbSeries(series)) return null;
     if (card.period !== 'day') {
       const evidence = series.periodEvidence;
       if (!evidence) return null;
@@ -2465,6 +2488,94 @@ function createObservationDashboard({
       return true;
     };
   }
+  function ecbSeries(series) {
+    return series.source === 'ecb_fx' || series.source === 'ecb_cross521';
+  }
+  function ecbClosed(day) {
+    const date = new Date(day * UTC_DAY_MS);
+    const weekday = date.getUTCDay();
+    if (weekday === 0 || weekday === 6) return true;
+    const year = date.getUTCFullYear();
+    if (year < 2002) return false;
+    const month = date.getUTCMonth() + 1;
+    const dateOfMonth = date.getUTCDate();
+    // ECB reference rates follow TARGET closing days. Gregorian Easter uses the
+    // Meeus/Jones/Butcher computus to resolve Good Friday and Easter Monday.
+    if (
+      (month === 1 && dateOfMonth === 1) ||
+      (month === 5 && dateOfMonth === 1) ||
+      (month === 12 && (dateOfMonth === 25 || dateOfMonth === 26))
+    )
+      return true;
+    if (month !== 3 && month !== 4) return false;
+    const golden = year % 19;
+    const century = Math.floor(year / 100);
+    const remainder = year % 100;
+    const correction = Math.floor((century - Math.floor((century + 8) / 25) + 1) / 3);
+    const epact = (19 * golden + century - Math.floor(century / 4) - correction + 15) % 30;
+    const weekdayCorrection =
+      (32 + 2 * (century % 4) + 2 * Math.floor(remainder / 4) - epact - (remainder % 4)) % 7;
+    const offset =
+      epact +
+      weekdayCorrection -
+      7 * Math.floor((golden + 11 * epact + 22 * weekdayCorrection) / 451) +
+      114;
+    const easter = Date.UTC(year, Math.floor(offset / 31) - 1, (offset % 31) + 1) / UTC_DAY_MS;
+    return day === easter - 2 || day === easter + 1;
+  }
+  function ecbConsecutive(series, previous, current, first, last) {
+    const evidence = series.dateMap?.get(current)?.payload?.extra?.previous_business_date;
+    if (evidence === previous) return true;
+    for (let day = first + 1; day < last; day++) if (!ecbClosed(day)) return false;
+    return true;
+  }
+  function circularPeriod(unit) {
+    if (unit === 'JST 時') return 24;
+    if (/^(°|度|deg)$/.test(unit)) return 360;
+    return 0;
+  }
+  function chartSegments(points, series, card, x, y, axis) {
+    const cycle = circularPeriod(series.unit);
+    const market = card.period === 'day' && ecbSeries(series);
+    let previous;
+    return points.map(([date, value]) => {
+      const step = calendarStep(date, card.period);
+      const connected = Boolean(
+        previous &&
+        step > previous.step &&
+        (!cycle || Math.abs(value - previous.value) <= cycle / 2) &&
+        (step - previous.step === 1 ||
+          (market && ecbConsecutive(series, previous.date, date, previous.step, step))),
+      );
+      const point = {
+        x: x(date),
+        y: y(value),
+        step,
+        connected,
+        inBounds: value >= axis.lo && value <= axis.hi,
+      };
+      previous = { date, value, step };
+      return point;
+    });
+  }
+  function canShadeSeries(series, card) {
+    const first = series[0];
+    const ecbIndex = first.indexBase && series.every(ecbSeries);
+    return (
+      Boolean(first.unit) &&
+      first.unit !== '未設定' &&
+      series.every(
+        (item) =>
+          !circularPeriod(item.unit) &&
+          item.unit === first.unit &&
+          item.kind === first.kind &&
+          item.snapshot === first.snapshot &&
+          item.indexBase === first.indexBase &&
+          (!item.indexBase || item.unit === card.unit) &&
+          (ecbIndex || item.context === first.context),
+      )
+    );
+  }
   function sameWaterBasis(series) {
     if (!series.some((s) => waterQuantities.has(s.id))) return true;
     const first = series[0].waterBasis;
@@ -2482,13 +2593,15 @@ function createObservationDashboard({
       base,
       series: series.map((s) => ({
         ...s,
+        indexBase: base,
         rawUnit: s.unit,
         rawValues: s.values,
         unit: '基準日100',
         values: new Map(
           [...s.values]
             .filter(([d, v]) => d >= base && Number.isFinite(v) && v > 0)
-            .map(([d, v]) => [d, (v / s.values.get(base)) * 100]),
+            .map(([d, v]) => [d, (v / s.values.get(base)) * 100])
+            .filter(([, value]) => Number.isFinite(value) && value > 0),
         ),
       })),
     };
@@ -2503,7 +2616,11 @@ function createObservationDashboard({
         rawUnit: s.unit,
         rawValues: s.values,
         unit: 'ppb/年',
-        values: new Map([...s.values].map(([date, value]) => [date, value * factor])),
+        values: new Map(
+          [...s.values]
+            .map(([date, value]) => [date, value * factor])
+            .filter(([, value]) => Number.isFinite(value)),
+        ),
       };
     });
   }
@@ -2638,13 +2755,27 @@ function createObservationDashboard({
       sd: Math.min(magnitude, sd * scale),
     };
   }
-  function heatmapRows(series, start, end) {
+  function heatmapRows(series, start, end, period = 'day') {
     const dates = [];
-    const first = Date.parse(start + 'T00:00:00Z');
-    const last = Date.parse(end + 'T00:00:00Z');
+    const first = utcDayNumber(start);
+    const last = utcDayNumber(end);
     if (!Number.isFinite(first) || !Number.isFinite(last) || first > last) return [];
-    for (let t = first; t <= last && dates.length < 366; t += 86400000)
-      dates.push(new Date(t).toISOString().slice(0, 10));
+    if (period === 'month' || period === 'year') {
+      // A period's cell represents its end date, as on the time-series axis.
+      const date = new Date(first * UTC_DAY_MS);
+      date.setUTCDate(1);
+      if (period === 'year') date.setUTCMonth(0);
+      while (dates.length < 366) {
+        date.setUTCMonth(date.getUTCMonth() + (period === 'year' ? 12 : 1));
+        const day = date.getTime() / UTC_DAY_MS - 1;
+        if (day > last) break;
+        if (day >= first) dates.push(new Date(day * UTC_DAY_MS).toISOString().slice(0, 10));
+      }
+    } else {
+      for (let day = first; day <= last && dates.length < 366; day++)
+        dates.push(new Date(day * UTC_DAY_MS).toISOString().slice(0, 10));
+    }
+    if (!dates.length) return [];
     return series.map((s) => {
       const cells = dates.map((date) => {
         const value = s.values.get(date);
@@ -2659,17 +2790,22 @@ function createObservationDashboard({
     const eligible = series.filter((s) => !/^(°|度|deg|JST 時)$/.test(s.unit));
     if (!eligible.length) return;
     const section = el('details');
-    section.append(el('summary', '日別ヒートマップ'));
+    const cadence = card.period === 'year' ? '年別' : card.period === 'month' ? '月別' : '日別';
+    section.append(el('summary', cadence + 'ヒートマップ'));
     section.addEventListener('toggle', () => {
       if (!section.open || section.childElementCount > 1) return;
       const shown = eligible.slice(0, 12);
-      const rows = heatmapRows(shown, start, end);
+      const rows = heatmapRows(shown, start, end, card.period);
+      if (!rows.length) {
+        section.append(el('p', '表示期間に該当する集計終了日がありません。', 'muted'));
+        return;
+      }
       const explanation = '系列内の最小～最大を着色。灰色は欠測・未取得、同一値は中間色。';
       section.append(el('p', explanation, 'muted'));
       section.append(el('p', '色は系列間で比較不可。', 'muted'));
-      const truncated = Date.parse(end) - Date.parse(start) >= 366 * 86400000;
+      const truncated = calendarStep(end, card.period) - calendarStep(start, card.period) >= 366;
       if (eligible.length > shown.length || truncated) {
-        const message = '先頭12系列・366日まで表示。期間や系列を絞って確認してください。';
+        const message = '先頭12系列・366区間まで表示。期間や系列を絞って確認してください。';
         section.append(el('p', message, 'muted'));
       }
       const palette = ['#d9eaf5', '#a6cee3', '#6baed6', '#3182bd', '#08519c'];
@@ -2880,11 +3016,7 @@ function createObservationDashboard({
     });
   }
   function appendLagProfile(root, profile) {
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('viewBox', '0 0 740 270');
-    svg.setAttribute('role', 'img');
-    svg.setAttribute('aria-label', '時間差別Pearson相関');
-    svg.style.cssText = 'width:100%;height:auto;display:block';
+    const svg = analysisSvg(270, '時間差別Pearson相関');
     const put = (tag, attrs, value) => svgNode(svg, tag, attrs, value);
     const x = (lag) => 55 + ((lag + 30) * 650) / 60;
     const y = (r) => 120 - r * 90;
@@ -3007,14 +3139,9 @@ function createObservationDashboard({
         ]) {
           output.append(el('small', name + '：' + fmtNumber(value)));
         }
-        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-        svg.setAttribute('viewBox', '0 0 740 280');
-        svg.setAttribute('role', 'img');
-        svg.setAttribute('aria-label', '箱ひげ図とヒストグラム');
-        svg.style.cssText = 'width:100%;height:auto;display:block';
+        const svg = analysisSvg(280, '箱ひげ図とヒストグラム');
         const put = (tag, attrs, value) => svgNode(svg, tag, attrs, value);
-        const range = stat.max - stat.min;
-        const x = (v) => (range ? 65 + 610 * ((v - stat.min) / range) : 370);
+        const x = (v) => 65 + 610 * rangeFraction(v, stat.min, stat.max);
         const stroke = { stroke: 'currentColor', 'stroke-width': 2 };
         const low = x(stat.whiskerLow);
         const high = x(stat.whiskerHigh);
@@ -3049,8 +3176,12 @@ function createObservationDashboard({
         put('text', { x: 65, y: 240, fill: 'currentColor' }, fmtNumber(stat.min));
         const end = { x: 675, y: 240, fill: 'currentColor', 'text-anchor': 'end' };
         put('text', end, fmtNumber(stat.max));
-        put('text', { x: 65, y: 72, fill: 'currentColor' }, '頻度（件数）');
-        put('text', { x: 65, y: 95, fill: 'currentColor' }, '最大 ' + maxN);
+        put('text', { x: 12, y: 72, fill: 'currentColor' }, '件数');
+        for (const count of new Set([0, Math.ceil(maxN / 2), maxN])) {
+          const y = 215 - (135 * count) / maxN;
+          put('line', { x1: 65, x2: 675, y1: y, y2: y, stroke: 'currentColor', opacity: 0.22 });
+          put('text', { x: 60, y: y + 4, 'text-anchor': 'end', fill: 'currentColor' }, count);
+        }
         output.append(svg);
         output.append(el('p', 'ひげ範囲外 ' + stat.outside + '件（元値は除外しません）'));
       }
@@ -3131,11 +3262,7 @@ function createObservationDashboard({
     const hi = showFit ? Math.max(ys.max, first, last) : ys.max;
     const x = (v) => 80 + 580 * rangeFraction(v, xs.min, xs.max);
     const y = (v) => 248 - 210 * rangeFraction(v, lo, hi);
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('viewBox', '0 0 740 300');
-    svg.setAttribute('role', 'img');
-    svg.setAttribute('aria-label', '散布図と最小二乗回帰直線');
-    svg.style.cssText = 'width:100%;height:auto;display:block';
+    const svg = analysisSvg(300, '散布図と最小二乗回帰直線');
     const put = (tag, attrs, value) => svgNode(svg, tag, attrs, value);
     for (let i = 0; i <= 4; i++) {
       const xv = rangeValue(xs.min, xs.max, i / 4);
@@ -3423,7 +3550,18 @@ function createObservationDashboard({
           button.style.color = '#111827';
           const opacity = r === null ? 0 : Math.abs(r) * 0.65;
           const rgb = r < 0 ? '59,130,246' : '239,68,68';
-          button.style.background = r === null ? '#d1d5db' : 'rgba(' + rgb + ',' + opacity + ')';
+          button.style.background =
+            r === null
+              ? '#d1d5db'
+              : 'linear-gradient(rgba(' +
+                rgb +
+                ',' +
+                opacity +
+                '),rgba(' +
+                rgb +
+                ',' +
+                opacity +
+                ')),#fff';
           const label = labelSeries(selected[i]) + ' × ' + labelSeries(selected[j]);
           button.title = label + '：r=' + coefficient + '、共通日 n=' + n;
           button.setAttribute('aria-label', button.title);
@@ -3823,6 +3961,15 @@ function createObservationDashboard({
       ' ｜ ' +
       (s.locationName || displayLocation(s.location))
     );
+  }
+  function analysisSvg(height, label) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 740 ' + height);
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', label);
+    svg.classList.add('nexus-chart-surface');
+    svg.style.cssText = 'width:100%;height:auto;display:block;min-height:0';
+    return svg;
   }
   function svgNode(svg, tag, attrs, text) {
     const n = document.createElementNS('http://www.w3.org/2000/svg', tag);
@@ -4622,7 +4769,7 @@ function createObservationDashboard({
           'span',
           markerSymbols[(s.markerIndex ?? index) % markerSymbols.length] + ' ',
         );
-        dot.style.color = s.plotColor || colors[index % colors.length];
+        dot.style.color = s.plotColor || seriesColor(index);
         const name = byId.get(s.id)?.name || s.id;
         const provenance = [
           sources?.[s.source]?.[0] || s.source || '出典不明',
@@ -4887,17 +5034,22 @@ function createObservationDashboard({
         return;
       }
       for (const items of profiles.slice(0, 4)) {
-        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-        svg.setAttribute('viewBox', '0 0 740 230');
-        svg.setAttribute('role', 'img');
-        svg.setAttribute('aria-label', type.title + 'の鉛直分布 ' + date);
-        svg.style.cssText = 'width:100%;height:auto;display:block';
+        const svg = analysisSvg(230, type.title + 'の鉛直分布 ' + date);
         const min = Math.min(type.min, ...items.map((item) => item.value));
         const max = Math.max(type.max, ...items.map((item) => item.value));
-        const low = Math.floor(min / type.step) * type.step;
-        const high = Math.ceil(max / type.step) * type.step;
-        const step = Math.max(type.step, Math.ceil((high - low) / (6 * type.step)) * type.step);
-        const x = (v) => 72 + (643 * (v - low)) / (high - low);
+        const axis = bounds(
+          [
+            {
+              values: new Map([
+                [0, min],
+                [1, max],
+              ]),
+            },
+          ],
+          null,
+          'line',
+        );
+        const x = (v) => 72 + 643 * rangeFraction(v, axis.lo, axis.hi);
         const y = (p) => 190 - (168 * Math.log(1000 / p)) / Math.log(1000 / 250);
         for (const [, pressure] of type.levels) {
           svgNode(svg, 'line', {
@@ -4921,10 +5073,10 @@ function createObservationDashboard({
             String(pressure),
           );
         }
-        for (let temperature = low; temperature <= high; temperature += step) {
+        for (const { value, label } of chartAxisTicks(axis)) {
           svgNode(svg, 'line', {
-            x1: x(temperature),
-            x2: x(temperature),
+            x1: x(value),
+            x2: x(value),
             y1: 22,
             y2: 190,
             stroke: 'currentColor',
@@ -4934,13 +5086,13 @@ function createObservationDashboard({
             svg,
             'text',
             {
-              x: x(temperature),
+              x: x(value),
               y: 208,
               'text-anchor': 'middle',
               'font-size': 11,
               fill: 'currentColor',
             },
-            temperature + type.unit,
+            label + type.unit,
           );
         }
         svgNode(svg, 'text', { x: 4, y: 14, fill: 'currentColor', 'font-size': 11 }, 'hPa');
@@ -5208,9 +5360,18 @@ function createObservationDashboard({
     const primary = [...firstByMetric.values()];
     const defaultSeries = [...new Set([...primary, ...candidates])].slice(0, 12);
     const saved = selectedSeriesByCard.get(key);
-    let chosen = new Set(saved || defaultSeries.map((item) => item.key));
-    if (chosen.size && !candidates.some((item) => chosen.has(item.key)))
-      chosen = new Set(defaultSeries.map((item) => item.key));
+    const savedKeys = saved && new Set(saved);
+    let chosen = new Set(
+      (savedKeys
+        ? candidates.filter(
+            (item) =>
+              savedKeys.has(item.key) ||
+              [...(item.selectionAliases || [])].some((alias) => savedKeys.has(alias)),
+          )
+        : defaultSeries
+      ).map((item) => item.key),
+    );
+    if (savedKeys?.size && !chosen.size) chosen = new Set(defaultSeries.map((item) => item.key));
     const controls = el('details');
     controls.open = true;
     const heading = el('summary');
@@ -5750,7 +5911,8 @@ function createObservationDashboard({
     }
     const stackEligible =
       card.style === 'stack' && series.length === card.metrics.length && canStack(series);
-    const sums = stackEligible ? stackTotals(series) : null;
+    const totals = stackEligible ? stackTotals(series) : null;
+    const sums = totals?.size >= 2 ? totals : null;
     const style =
       card.style === 'index' || card.style === 'clock' || card.style === 'convert'
         ? 'line'
@@ -5761,17 +5923,15 @@ function createObservationDashboard({
       root.append(
         el(
           'small',
-          stackEligible
-            ? '積み上げの合計が数値の表現範囲外のため、各系列を折れ線で表示します。'
-            : '電源別の全項目・連続した共通日・共通提供元・集計条件・非負値が揃わないため、積み上げせず折れ線で表示します。',
+          totals?.size === 1
+            ? '共通の有効日が1日のため、各電源の実値を点で表示します。'
+            : stackEligible
+              ? '積み上げの合計が数値の表現範囲外のため、各系列を折れ線で表示します。'
+              : '電源別の全項目・連続した共通日・共通提供元・集計条件・非負値が揃わないため、積み上げせず折れ線で表示します。',
           'muted',
         ),
       );
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('viewBox', '0 0 740 300');
-    svg.setAttribute('role', 'img');
-    svg.setAttribute('aria-label', card.title);
-    svg.style.cssText = 'width:100%;height:auto;display:block;min-height:0';
+    const svg = analysisSvg(300, card.title);
     const put = (tag, attrs, text) => svgNode(svg, tag, attrs, text);
     if (style === 'rose') {
       const count = Array(16).fill(0);
@@ -5934,48 +6094,43 @@ function createObservationDashboard({
         (dateRight - dateLeft) *
           Math.max(0, Math.min(1, (Date.parse(d) - startTime) / UTC_DAY_MS / days)),
       y = (v) => y1 - (y1 - y0) * rangeFraction(Math.max(b.lo, Math.min(b.hi, v)), b.lo, b.hi);
-    const sorted = series.map((s) => [...s.values].sort((a, b) => a[0].localeCompare(b[0])));
+    const sorted = series.map((item) =>
+      [...item.values]
+        .filter(([, value]) => Number.isFinite(value))
+        .sort(([a], [b]) => a.localeCompare(b)),
+    );
+    const projected =
+      style === 'line'
+        ? series.map((item, i) => chartSegments(sorted[i], item, card, x, y, b))
+        : [];
     const bands = style === 'line' && card.period === 'day' ? rangeBands(series) : [];
     if (globalThis.nexusChartLayers && style === 'line' && card.style !== 'stack') {
-      const first = series[0];
-      const scalarCard = { ...card, period: 'day' };
       const comparableDatum = sameWaterBasis(series);
-      const comparable =
-        Boolean(first.unit) &&
-        series.every(
-          (s) =>
-            !s.rawUnit &&
-            isDailyScalar(s, scalarCard) &&
-            s.unit === first.unit &&
-            s.kind === first.kind &&
-            s.context === first.context,
-        );
       const hasGap = globalThis.nexusChartLayers(
         put,
-        series.map((s, i) => ({
-          color: s.plotColor || colors[i % colors.length],
-          points: sorted[i]
-            .filter(([, value]) => Number.isFinite(value))
-            .map(([date, value]) => ({
-              x: x(date),
-              y: y(value),
-              step: calendarStep(date, card.period),
-            })),
-          canBridge: isDailyScalar(s, scalarCard) ? missingBridge(s, card) : null,
+        series.map((item, i) => ({
+          color: item.plotColor || seriesColor(i),
+          points: projected[i],
+          canBridge: circularPeriod(item.unit) ? null : missingBridge(item, card),
         })),
         {
           fill:
-            comparable &&
+            series.length > 1 &&
             comparableDatum &&
+            canShadeSeries(series, card) &&
             !bands.some((band) => band.runs.some((run) => run.length > 1)),
         },
       );
+      if (svg.querySelector('.nexus-chart-between'))
+        root.append(el('small', '淡い着色：同じ区間に実値がある系列間の範囲', 'muted'));
       if (hasGap) root.append(el('small', '灰色の破線：欠測区間（値の補間はしません）', 'muted'));
       if (series.length > 1 && !comparableDatum)
         root.append(
           el('small', '水位の基準面や観測条件を揃えられないため、系列間の着色なし', 'muted'),
         );
     }
+    if (style === 'line' && series.some(ecbSeries))
+      root.append(el('small', 'ECB公表日を接続。非公表日の値は表示しません。', 'muted'));
     const drawGridLine = (value, zero) =>
       put('line', {
         x1: x0,
@@ -6068,17 +6223,17 @@ function createObservationDashboard({
     const markers = put('g', { 'data-chart-markers': 'true' });
     let lower = new Map();
     series.forEach((s, i) => {
-      const c = s.plotColor || colors[i % colors.length],
+      const c = s.plotColor || seriesColor(i),
         points = sorted[i];
-      let prev = null,
-        path = '',
+      let path = '',
         stackUpper = [],
         stackLower = [];
-      for (const [d, v] of points) {
-        const xx = x(d),
+      for (const [index, [d, v]] of points.entries()) {
+        const point = projected[i]?.[index];
+        const xx = point?.x ?? x(d),
           base = style === 'stack' ? lower.get(d) || 0 : 0,
           top = style === 'stack' ? base + v : v,
-          yy = y(top);
+          yy = point?.y ?? y(top);
         let p;
         if (style === 'stack') {
           stackUpper.push([xx, yy]);
@@ -6101,10 +6256,8 @@ function createObservationDashboard({
             c,
           );
         } else {
-          const gap = !prev || calendarStep(d, card.period) - calendarStep(prev, card.period) > 1;
-          path += (gap ? 'M' : 'L') + xx + ' ' + yy + ' ';
-          prev = d;
-          if (points.length <= 120 || style === 'point' || gap)
+          path += (point?.connected ? 'L' : 'M') + xx + ' ' + yy + ' ';
+          if (points.length <= 120 || !point?.connected)
             p = pointMarker(markers, s.markerIndex ?? i, xx, yy, c);
         }
         if (top < b.lo || top > b.hi)
@@ -6215,7 +6368,7 @@ function createObservationDashboard({
     series.forEach((s, i) => {
       const item = el('span');
       const sw = el('span', markerSymbols[(s.markerIndex ?? i) % markerSymbols.length] + ' ');
-      sw.style.color = s.plotColor || colors[i % colors.length];
+      sw.style.color = s.plotColor || seriesColor(i);
       item.title = labelSeries(s);
       const name = byId.get(s.id)?.name || s.id;
       const duplicate = duplicateIds.has(s.id);
@@ -7894,9 +8047,17 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     return x;
   }
   function compareStrip(r, idx = comparisonIndex, states = comparisonState) {
-    let x = el('div', '', 'world517-strip');
-    for (let [label, date] of compareDates(r)) x.append(compareCell(r, label, date, idx, states));
-    return x;
+    const strip = el('div', '', 'world517-strip');
+    const compact = window.matchMedia('(max-width: 680px)').matches;
+    for (const [label, date] of compareDates(r)) {
+      if (compact) {
+        const base = date ? idx.get(JSON.stringify([date, comparisonKey(r)])) : null;
+        const change = date ? changeResult(r, base) : null;
+        if (!change?.sharp || !['up', 'down'].includes(change.direction)) continue;
+      }
+      strip.append(compareCell(r, label, date, idx, states));
+    }
+    return strip;
   }
   function auditHistory() {
     let serial = token,
@@ -10654,10 +10815,11 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
       let c = cfg();
       if (!c || !validDate(r.local_date)) throw Error('Supabase接続設定が必要です');
       if (![30, 366].includes(days)) throw Error('期間が不正です');
-      let key = JSON.stringify([c.root, c.key, encStrictKey(r), r.local_date, days]),
-        cached = encHistoryCache.get(key);
-      if (cached && Date.now() - cached.at < 300000) return cached.rows;
-      let start = shift(r.local_date, -days);
+      const seriesKey = encStrictKey(r);
+      const key = JSON.stringify([c.root, c.key, seriesKey, r.local_date, days]);
+      const cached = encHistoryCache.get(key);
+      if (cached && (cached.at === null || Date.now() - cached.at < 300000)) return cached.promise;
+      const start = shift(r.local_date, -days);
       const shared =
         r.local_date < today()
           ? sharedObservationHistory.find(c, {
@@ -10669,34 +10831,47 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
               kind: r.data_type,
             })
           : null;
-      let rows = shared;
-      if (!rows)
-        rows = await allRows(
-          'world500_records',
-          {
-            select: '*',
-            metric_id: 'eq.' + r.metric_id,
-            source_id: 'eq.' + r.source_id,
-            location_id: 'eq.' + r.location_id,
-            data_type: 'eq.' + r.data_type,
-            local_date: 'gte.' + start,
-            and: '(local_date.lte.' + r.local_date + ')',
-            order: 'record_id.asc',
-          },
-          c,
-          5000,
+      const filterRows = (rows) =>
+        rows.filter(
+          (x) =>
+            x.local_date >= start &&
+            x.local_date <= r.local_date &&
+            validate([x], x.local_date).length &&
+            encStrictKey(x) === seriesKey,
         );
-      rows = rows.filter(
-        (x) =>
-          x.local_date >= start &&
-          x.local_date <= r.local_date &&
-          validate([x], x.local_date).length &&
-          encStrictKey(x) === encStrictKey(r),
-      );
-      if (shared) return rows;
-      encHistoryCache.set(key, { at: Date.now(), rows });
-      if (encHistoryCache.size > 20) encHistoryCache.delete(encHistoryCache.keys().next().value);
-      return rows;
+      if (shared) return filterRows(shared);
+      const entry = { at: null, promise: null };
+      entry.promise = allRows(
+        'world500_records',
+        {
+          select: '*',
+          metric_id: 'eq.' + r.metric_id,
+          source_id: 'eq.' + r.source_id,
+          location_id: 'eq.' + r.location_id,
+          data_type: 'eq.' + r.data_type,
+          local_date: 'gte.' + start,
+          and: '(local_date.lte.' + r.local_date + ')',
+          order: 'record_id.asc',
+        },
+        c,
+        5000,
+      )
+        .then(filterRows)
+        .then((rows) => {
+          if (encHistoryCache.get(key) === entry) {
+            entry.at = Date.now();
+            const completed = [...encHistoryCache].filter(([, item]) => item.at !== null);
+            if (completed.length > 20) encHistoryCache.delete(completed[0][0]);
+          }
+          return rows;
+        })
+        .catch((error) => {
+          if (encHistoryCache.get(key) === entry) encHistoryCache.delete(key);
+          throw error;
+        });
+      encHistoryCache.delete(key);
+      encHistoryCache.set(key, entry);
+      return entry.promise;
     },
     qualifications: () =>
       typeof data !== 'undefined' && Array.isArray(data)
@@ -11232,14 +11407,15 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
         body.replaceChildren(el('small', 'Supabase接続設定が必要です'));
         return;
       }
-      const key = connection.root + '|' + date + '|' + station;
+      const key = JSON.stringify([connection.root, connection.key, date, station]);
       body.replaceChildren(el('small', '観測地点の保存値を確認中…'));
-      if (force) upperStationCache.delete(key);
-      if (!upperStationCache.has(key)) {
-        upperStationCache.set(key, loadUpperStation(station, date, connection));
+      let request = force ? null : upperStationCache.get(key);
+      if (!request) {
+        request = loadUpperStation(station, date, connection);
+        upperStationCache.set(key, request);
       }
       try {
-        const { rows, profileRows } = await upperStationCache.get(key);
+        const { rows, profileRows } = await request;
         if (serial !== requestId) return;
         const heading = upperStations[station].join('・') + ' ｜ ' + rows.length + '系列';
         body.replaceChildren(el('small', heading));
@@ -11264,7 +11440,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           body.append(line);
         }
       } catch (error) {
-        upperStationCache.delete(key);
+        if (upperStationCache.get(key) === request) upperStationCache.delete(key);
         if (serial === requestId) {
           body.replaceChildren(el('small', '観測地点の照会失敗：' + error.message));
         }

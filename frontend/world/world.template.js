@@ -1096,9 +1096,17 @@
     return x;
   }
   function compareStrip(r, idx = comparisonIndex, states = comparisonState) {
-    let x = el('div', '', 'world517-strip');
-    for (let [label, date] of compareDates(r)) x.append(compareCell(r, label, date, idx, states));
-    return x;
+    const strip = el('div', '', 'world517-strip');
+    const compact = window.matchMedia('(max-width: 680px)').matches;
+    for (const [label, date] of compareDates(r)) {
+      if (compact) {
+        const base = date ? idx.get(JSON.stringify([date, comparisonKey(r)])) : null;
+        const change = date ? changeResult(r, base) : null;
+        if (!change?.sharp || !['up', 'down'].includes(change.direction)) continue;
+      }
+      strip.append(compareCell(r, label, date, idx, states));
+    }
+    return strip;
   }
   function auditHistory() {
     let serial = token,
@@ -3856,10 +3864,11 @@
       let c = cfg();
       if (!c || !validDate(r.local_date)) throw Error('Supabase接続設定が必要です');
       if (![30, 366].includes(days)) throw Error('期間が不正です');
-      let key = JSON.stringify([c.root, c.key, encStrictKey(r), r.local_date, days]),
-        cached = encHistoryCache.get(key);
-      if (cached && Date.now() - cached.at < 300000) return cached.rows;
-      let start = shift(r.local_date, -days);
+      const seriesKey = encStrictKey(r);
+      const key = JSON.stringify([c.root, c.key, seriesKey, r.local_date, days]);
+      const cached = encHistoryCache.get(key);
+      if (cached && (cached.at === null || Date.now() - cached.at < 300000)) return cached.promise;
+      const start = shift(r.local_date, -days);
       const shared =
         r.local_date < today()
           ? sharedObservationHistory.find(c, {
@@ -3871,34 +3880,47 @@
               kind: r.data_type,
             })
           : null;
-      let rows = shared;
-      if (!rows)
-        rows = await allRows(
-          'world500_records',
-          {
-            select: '*',
-            metric_id: 'eq.' + r.metric_id,
-            source_id: 'eq.' + r.source_id,
-            location_id: 'eq.' + r.location_id,
-            data_type: 'eq.' + r.data_type,
-            local_date: 'gte.' + start,
-            and: '(local_date.lte.' + r.local_date + ')',
-            order: 'record_id.asc',
-          },
-          c,
-          5000,
+      const filterRows = (rows) =>
+        rows.filter(
+          (x) =>
+            x.local_date >= start &&
+            x.local_date <= r.local_date &&
+            validate([x], x.local_date).length &&
+            encStrictKey(x) === seriesKey,
         );
-      rows = rows.filter(
-        (x) =>
-          x.local_date >= start &&
-          x.local_date <= r.local_date &&
-          validate([x], x.local_date).length &&
-          encStrictKey(x) === encStrictKey(r),
-      );
-      if (shared) return rows;
-      encHistoryCache.set(key, { at: Date.now(), rows });
-      if (encHistoryCache.size > 20) encHistoryCache.delete(encHistoryCache.keys().next().value);
-      return rows;
+      if (shared) return filterRows(shared);
+      const entry = { at: null, promise: null };
+      entry.promise = allRows(
+        'world500_records',
+        {
+          select: '*',
+          metric_id: 'eq.' + r.metric_id,
+          source_id: 'eq.' + r.source_id,
+          location_id: 'eq.' + r.location_id,
+          data_type: 'eq.' + r.data_type,
+          local_date: 'gte.' + start,
+          and: '(local_date.lte.' + r.local_date + ')',
+          order: 'record_id.asc',
+        },
+        c,
+        5000,
+      )
+        .then(filterRows)
+        .then((rows) => {
+          if (encHistoryCache.get(key) === entry) {
+            entry.at = Date.now();
+            const completed = [...encHistoryCache].filter(([, item]) => item.at !== null);
+            if (completed.length > 20) encHistoryCache.delete(completed[0][0]);
+          }
+          return rows;
+        })
+        .catch((error) => {
+          if (encHistoryCache.get(key) === entry) encHistoryCache.delete(key);
+          throw error;
+        });
+      encHistoryCache.delete(key);
+      encHistoryCache.set(key, entry);
+      return entry.promise;
     },
     qualifications: () =>
       typeof data !== 'undefined' && Array.isArray(data)
@@ -4434,14 +4456,15 @@
         body.replaceChildren(el('small', 'Supabase接続設定が必要です'));
         return;
       }
-      const key = connection.root + '|' + date + '|' + station;
+      const key = JSON.stringify([connection.root, connection.key, date, station]);
       body.replaceChildren(el('small', '観測地点の保存値を確認中…'));
-      if (force) upperStationCache.delete(key);
-      if (!upperStationCache.has(key)) {
-        upperStationCache.set(key, loadUpperStation(station, date, connection));
+      let request = force ? null : upperStationCache.get(key);
+      if (!request) {
+        request = loadUpperStation(station, date, connection);
+        upperStationCache.set(key, request);
       }
       try {
-        const { rows, profileRows } = await upperStationCache.get(key);
+        const { rows, profileRows } = await request;
         if (serial !== requestId) return;
         const heading = upperStations[station].join('・') + ' ｜ ' + rows.length + '系列';
         body.replaceChildren(el('small', heading));
@@ -4466,7 +4489,7 @@
           body.append(line);
         }
       } catch (error) {
-        upperStationCache.delete(key);
+        if (upperStationCache.get(key) === request) upperStationCache.delete(key);
         if (serial === requestId) {
           body.replaceChildren(el('small', '観測地点の照会失敗：' + error.message));
         }

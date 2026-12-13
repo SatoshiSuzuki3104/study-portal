@@ -619,6 +619,36 @@ test('heatmap preserves missing calendar days, zeros and constant values', () =>
   assert.equal(d.heatmapRows(series, '2026-01-01', '2028-01-01')[0].cells.length, 366);
 });
 
+test('period heatmaps use calendar-end cells and preserve missing periods', () => {
+  const series = [
+    {
+      values: new Map([
+        ['2024-02-29', 0],
+        ['2024-04-30', 7],
+        ['2024-12-31', 5],
+      ]),
+    },
+  ];
+  const [monthly] = d.heatmapRows(series, '2024-02-12', '2024-05-12', 'month');
+  assert.deepEqual(
+    Array.from(monthly.cells, (cell) => [cell.date, cell.value]),
+    [
+      ['2024-02-29', 0],
+      ['2024-03-31', null],
+      ['2024-04-30', 7],
+    ],
+  );
+  const [annual] = d.heatmapRows(series, '2023-12-31', '2025-01-01', 'year');
+  assert.deepEqual(
+    Array.from(annual.cells, (cell) => [cell.date, cell.value]),
+    [
+      ['2023-12-31', null],
+      ['2024-12-31', 5],
+    ],
+  );
+  assert.equal(d.heatmapRows(series, '2024-02-01', '2024-02-28', 'month').length, 0);
+});
+
 test('count auto axis keeps zero and fits low maxima with integer ticks', () => {
   const series = {
     unit: '件',

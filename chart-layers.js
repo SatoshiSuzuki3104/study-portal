@@ -8,7 +8,7 @@
       for (let i = 1; i < points.length; i++) {
         const a = points[i - 1];
         const b = points[i];
-        if (b.step - a.step > 1 && b.x > a.x && canBridge(a.step, b.step)) {
+        if (!consecutive(a, b) && b.step > a.step && b.x > a.x && canBridge(a.step, b.step)) {
           path += `M${a.x} ${a.y}L${b.x} ${b.y}`;
         }
       }
@@ -37,21 +37,28 @@
     return hasGap;
   }
 
+  function consecutive(a, b) {
+    return b.connected ?? b.step - a.step === 1;
+  }
+
   function fillBetween(series) {
-    const indexed = series.map(({ color, points }) => ({
-      color,
-      steps: new Map(points.map((p) => [p.step, p])),
-    }));
+    const segments = series.map(({ color, points }) => {
+      const edges = new Map();
+      for (let i = 1; i < points.length; i++) {
+        const a = points[i - 1];
+        const b = points[i];
+        if (consecutive(a, b) && a.inBounds !== false && b.inBounds !== false && b.x > a.x)
+          edges.set(a.step, { a, b });
+      }
+      return { color, edges };
+    });
     const paths = new Map();
-    for (const [step, first] of indexed[0].steps) {
-      const last = indexed[0].steps.get(step + 1);
-      if (!last || last.x <= first.x) continue;
+    for (const [step, { a: first, b: last }] of segments[0].edges) {
       const lines = [];
-      for (const { color, steps } of indexed) {
-        const a = steps.get(step);
-        const b = steps.get(step + 1);
-        if (!a || !b || a.x !== first.x || b.x !== last.x) break;
-        lines.push({ color, a: a.y, dy: b.y - a.y });
+      for (const { color, edges } of segments) {
+        const edge = edges.get(step);
+        if (edge?.a.x !== first.x || edge.b.x !== last.x || edge.b.step !== last.step) break;
+        lines.push({ color, a: edge.a.y, dy: edge.b.y - edge.a.y });
       }
       if (lines.length !== series.length) continue;
       const breaks = new Set([0, 1]);

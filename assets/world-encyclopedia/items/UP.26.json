@@ -1,0 +1,1116 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "UP",
+  "items": {
+    "UP.26": {
+      "metric_id": "UP.26",
+      "title_ja": "CIN",
+      "title_en": "Convective inhibition magnitude",
+      "unit": "J/kg",
+      "revision": 1,
+      "content_status": "作成中",
+      "updated_at": "2026-12-09",
+      "wikipedia": {
+        "summary": "対流抑制エネルギー（CIN）は空気塊が自由対流高度に到達するまでに負の浮力に逆らう仕事に関係する指標である。環境の温湿度分布と持ち上げる空気塊の経路から負の浮力を積分して求める。負符号の積分値を報告する方法とその大きさを非負で示す方法がある。CINが大きいことは対流開始を妨げる条件の一つを示すが、前線や地形、収束、地表加熱によって抑制が克服されることもある。起源の異なる空気塊の対流も考慮し、計算条件、時刻、符号規約をそろえて比較する。",
+        "scope": "日英関連概念の独自要約。記事URLと原文対応は独立再確認が必要。",
+        "difference": "固定74番 UP.26 CIN J/kg。現行extra506.pyのom_extra_convではconvective_inhibitionの時別有効値にabsを適用してmax集計する。NEXUSは日最大の非負の大きさを扱う。元の符号規約と空気塊定義、時刻、欠測除外を別に確認する。 本番採用・保存は未確認。自動評価保留。",
+        "checked_at": "2026-12-09",
+        "ja": {
+          "title": "対流抑制",
+          "url": "https://ja.wikipedia.org/wiki/%E5%AF%BE%E6%B5%81%E6%8A%91%E5%88%B6"
+        },
+        "en": {
+          "title": "Convective inhibition",
+          "url": "https://en.wikipedia.org/wiki/Convective_inhibition"
+        },
+        "attribution": "関連概念の独自要約。転載なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "CIN：負の浮力と対流抑制・符号規約",
+        "lead": "自由対流高度に達するまでの負の浮力に逆らう仕事に関係する単位質量当たりの量の大きさを科学原理・計算・観測・実務から学ぶ。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 このパラメータを学ぶ意味",
+              "depth": "入門",
+              "refs": [
+                "A",
+                "O",
+                "N",
+                "C",
+                "I",
+                "L",
+                "P",
+                "E"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "空気塊が環境より重い層を上昇するには負の浮力に逆らう必要がある。CINはこの抑制に関係する仕事の尺度であり、大気に正の浮力が存在することと自由対流が始まることの違いを理解するために役立つ。学習の中心は負の浮力と対流抑制・符号規約である。値が直接表す量を確認してから、上空の環境と地上の現象の関係を考える。観測された現象と計算による診断量を同一視しない。気象現象の発生条件と実際の結果を区別し、数値例の入力と仮定を明示する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "この指標は気象現象の直接観測か。",
+                  "answer": "診断量として区別する。"
+                }
+              ]
+            },
+            {
+              "title": "B02 定義・単位・測定対象",
+              "depth": "入門",
+              "refs": [
+                "A",
+                "O",
+                "N",
+                "C",
+                "I",
+                "L",
+                "P",
+                "E"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "負の浮力を高さ積分すると符号付き仕事は負になる。必要な仕事の大きさとして報告すると非負になる。UP.26は現行コード上、非負の大きさであり、異なる規約の資料とは符号を明示して比較する。定義は自由対流高度に達するまでの負の浮力に逆らう仕事に関係する単位質量当たりの量の大きさである。マスターの単位はJ/kg。計算対象の初期状態、基準、積分範囲などを記録する。単位が同じであっても、異なる対象を計算した結果は無条件に比較できない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "definition"
+                },
+                {
+                  "type": "quiz",
+                  "question": "UP.26は符号付き負値か。",
+                  "answer": "非負の大きさ。"
+                }
+              ]
+            },
+            {
+              "title": "B03 視覚的な理解",
+              "depth": "入門",
+              "refs": [
+                "A",
+                "O",
+                "N",
+                "C",
+                "I",
+                "L",
+                "P",
+                "E"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "浮力を横軸、高度を縦軸にした図では負の浮力領域が左側に描かれる。面積の大きさがCINの理解につながる。正の浮力のCAPEとは積分範囲と符号が違う。図は仮想例であって実測した連続浮力分布ではない。図では座標軸の変数と線の意味を確認する。教育用の模式図の形は仮定を示すもので、実際の大気の連続観測を再現するわけではない。観測資料を用いた図には日時、地点、派生量の計算法を付記する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "concept"
+                },
+                {
+                  "type": "quiz",
+                  "question": "模式図を実際の連続観測とみなすか。",
+                  "answer": "いいえ。"
+                }
+              ]
+            },
+            {
+              "title": "B04 よくある誤解・歴史的背景",
+              "depth": "標準",
+              "refs": [
+                "A",
+                "O",
+                "N",
+                "C",
+                "I",
+                "L",
+                "P",
+                "E"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "CAPEが大きい一方でCINも大きい環境はあり得る。正の浮力が上空に存在しても、負の浮力層を越える持ち上げのきっかけが不足すれば自由対流が始まらない場合がある。逆に強制上昇で抑制を越える場合もある。定義が異なる変数を名前や単位だけで比較しない。提供元が採用した空気塊の条件、モデルの版、入力値の品質を確認する。単独の指標から気象現象の発生や設備の安全性を確定する全国一律の基準は今回確認していない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "−20、−100の絶対値の最大は。",
+                  "answer": "100J/kg。"
+                }
+              ]
+            },
+            {
+              "title": "B05 関連分野・知識地図",
+              "depth": "標準",
+              "refs": [
+                "A",
+                "O",
+                "N",
+                "C",
+                "I",
+                "L",
+                "P",
+                "E"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "LCLは空気塊が飽和に達する高さ、LFCは自由対流を始める高さである。両者は必ずしも同じではない。前線、地形、地表加熱、収束による上昇と、安定層や空気塊の起源を合わせて検討する。気象場の構造を理解するには複数の時刻・地点の資料を比較する。温度・水蒸気・風・圧力は互いに関係するため、一つの変数の増減と原因を一対一に結び付けない。水平分布と鉛直分布を区別して考える。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "単独指標から現象を確定できるか。",
+                  "answer": "不可。他の資料が必要。"
+                }
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 科学法則・基礎原理",
+              "depth": "標準",
+              "refs": [
+                "A",
+                "O",
+                "N",
+                "C",
+                "I",
+                "L",
+                "P",
+                "E"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "凝結物荷重等を省略する近似で、同一圧力の空気塊の仮温度が環境より低ければ浮力は負となる。上昇時にはその力に逆らう仕事が必要になる。実際の運動は浮力だけでなく圧力摂動、強制運動、初期速度なども関係する。理想化した熱力学の式では空気塊と周囲の大気を区別する。式を適用する前に熱交換、混合、凝結、状態方程式に関する仮定を整理する。実際の気象場に別の力や過程が存在すれば理想化した解釈には限界がある。"
+                },
+                {
+                  "type": "math",
+                  "latex": "B=g(T_{v,p}-T_{v,e})/T_{v,e}",
+                  "note": "仮温度による浮力近似、m/s²。"
+                },
+                {
+                  "type": "math",
+                  "latex": "I_s=\\int_{z_i}^{z_{LFC}}\\min(B,0)\\,dz",
+                  "note": "負の浮力仕事、積分規約を明示。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "熱力学の近似条件を確認するか。",
+                  "answer": "必要。"
+                }
+              ]
+            },
+            {
+              "title": "T02 数式・理論の導出",
+              "depth": "標準",
+              "refs": [
+                "A",
+                "O",
+                "N",
+                "C",
+                "I",
+                "L",
+                "P",
+                "E"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "負の浮力を初期高度から選択したLFCまで積分し、負符号を付ければ仕事の大きさが得られる。積分の区間と複数のLFCの扱いは計算規約によって異なる。正の浮力の領域を負の仕事として加算しない。単位の整合を確認してから式へ代入する。絶対温度と摂氏温度、圧力と高度、温度差を区別する。中間計算の丸めを最小限にし、元入力と係数、計算式の版を残して他の人が再現できるようにする。仮想の負浮力が−0.1m/s²で2000m一定なら符号付き仕事は−200J/kgになる。負浮力が−0.2m/s²で1000m一定の場合も同じ仕事となる。負の加速度の強さと層の厚さは別々の情報であり、積分値から安定層の位置や厚さを逆算できない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "I_m=-I_s\\geq0",
+                  "note": "大きさの規約。"
+                },
+                {
+                  "type": "math",
+                  "latex": "I_s=-1000\\times0.2/2=-100\\,\\mathrm{J/kg}",
+                  "note": "仮想例。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "式の単位を揃えるか。",
+                  "answer": "はい。"
+                }
+              ]
+            },
+            {
+              "title": "T03 測定機器・データの取得原理",
+              "depth": "標準",
+              "refs": [
+                "A",
+                "D1",
+                "D2",
+                "O",
+                "N",
+                "C",
+                "I",
+                "L",
+                "P",
+                "E"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "ラジオゾンデで得られた環境の温湿度分布から空気塊の初期状態と上昇経路を設定し、負の浮力を診断する。湿度計の直接測定量ではない。モデルのconvective_inhibitionも計算による出力であり観測由来のCINと区別する。気象庁の高層観測は指定気圧面ごとに気温、高度、湿度、風を記載している。気球の水平移動や観測時刻、モデル格子との空間代表性の違いを考慮する。観測値とその入力から計算した診断量を区別する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "inputs"
+                },
+                {
+                  "type": "quiz",
+                  "question": "入力観測とモデル診断値は同じ系列か。",
+                  "answer": "違う。"
+                }
+              ]
+            },
+            {
+              "title": "T04 測定誤差・精度・不確かさ",
+              "depth": "標準",
+              "refs": [
+                "A",
+                "O",
+                "N",
+                "C",
+                "I",
+                "L",
+                "P",
+                "E"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "薄い逆転層を粗い鉛直分解能で見落とすと、負の浮力仕事の評価に影響する。初期の露点や気温、混合層の設定、積分するLFCの選択も不確かさに関係する。単一の計算値の表示桁から観測精度を認定しない。不確かさの評価には入力測器の精度、観測の間隔、温湿度プロファイル、計算手法などが必要である。原典で確認していない機種固有の誤差数値は設定しない。派生量の表示桁と測定精度を区別する。負浮力層を通過するために初期運動エネルギーだけを使い、他の力や損失がないと仮定すると、100J/kgの仕事に対応する速度の尺度は平方根200で約14.1m/sになる。ただしこれは実際の対流開始に必要な上昇速度の閾値ではなく、理想化した仕事とエネルギーの比較である。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "小数桁は精度を保証するか。",
+                  "answer": "いいえ。"
+                }
+              ]
+            },
+            {
+              "title": "T05 具体的な計算例・分析例",
+              "depth": "標準",
+              "refs": [
+                "A",
+                "D1",
+                "D2",
+                "O",
+                "N",
+                "C",
+                "I",
+                "L",
+                "P",
+                "E"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "負の浮力層の厚さが同じでも最大負浮力の大きさが倍になると三角形分布の積分の大きさは倍になる。ただしCINが2倍なら雷雨発生確率が半分という法則ではない。持ち上げの機構や時間変化が別に必要である。仮想の1000mの負浮力層で浮力が両端0、中央−0.2m/s²の三角形分布とする。符号付き積分−100J/kg、大きさ100J/kgである。中央を−0.4m/s²にすれば大きさ200J/kgとなる。 この数値は仮想の浮力分布から求めた教育計算であり、実測・モデルの保存値ではない。積分を台形則で近似する場合は観測間隔と端点浮力の符号を確認する。浮力が正に変わる点が標本間にある場合は交点を推定して積分範囲を分ける。途中に正の層と負の層が交互に存在する場合のLFC選択は計算法の規約に従う。"
+                },
+                {
+                  "type": "math",
+                  "latex": "I_m=100\\,\\mathrm{J/kg}",
+                  "note": "仮想例。"
+                },
+                {
+                  "type": "math",
+                  "latex": "I_{day}=\\max_{i\\in valid}|I_i|",
+                  "note": "現行実装の非負日最大。"
+                },
+                {
+                  "type": "figure",
+                  "id": "calculation"
+                },
+                {
+                  "type": "quiz",
+                  "question": "CINは直接センサ出力か。",
+                  "answer": "違う。診断量。"
+                }
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 データを読む順序",
+              "depth": "標準",
+              "refs": [
+                "A",
+                "O",
+                "N",
+                "C",
+                "I",
+                "L",
+                "P",
+                "E"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "例えば時別CINが−20、−100J/kgの場合、符号付きの最大値は−20だが、絶対値の最大は100J/kgである。現行コードがどちらを保存するかを理解し、外部資料の負のグラフとの符号差を検算する。現行extra506.pyのom_extra_convではconvective_inhibitionの時別有効値にabsを適用してmax集計する。NEXUSは日最大の非負の大きさを扱う。元の符号規約と空気塊定義、時刻、欠測除外を別に確認する。 画面上の値については提供元、対象時刻、予報初期時刻、有効標本数、計算法、集計時間窓を別に確認する。実装の存在は本番での正常保存の証明ではない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "取得コードの存在は保存成功を示すか。",
+                  "answer": "示さない。"
+                }
+              ]
+            },
+            {
+              "title": "E02 比較基準・評価方法",
+              "depth": "標準",
+              "refs": [
+                "A",
+                "O",
+                "N",
+                "C",
+                "I",
+                "L",
+                "P",
+                "E"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "CINの日最大と時別の値は異なる。時刻の異なる地上気温や露点を混ぜてCINを算出しない。空気塊の定義が違えば同一環境でも値は異なり得るため、モデル・規約・時間窓をそろえて比較する。比較の際は同じ定義と時間窓、同じ空気塊の条件を用いる。日平均や日最大と、ラジオゾンデのある一時刻の資料を同じ標本として扱わない。気象の公式警報や施設の運用基準と、教材の仮想数値を区別する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "CINが大きいなら対流は絶対に起きないか。",
+                  "answer": "断定不可。"
+                }
+              ]
+            },
+            {
+              "title": "E03 実測例・具体的な事例",
+              "depth": "標準",
+              "refs": [
+                "A",
+                "D1",
+                "D2",
+                "O",
+                "N",
+                "C",
+                "I",
+                "L",
+                "P",
+                "E"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "気象庁潮岬の指定気圧面表には地上と各面の温度、湿度、高度が掲載されている。本教材では空気塊の全経路と負の浮力積分を観測プロファイルから実行していないため、この日の観測由来CINの数値は示さない。観測資料を使用する際は値と対象時刻を明記する。二つの観測の間の連続的な気象の変化は端点だけでは分からない。観測から直接読み取った値と独自の計算、計算を行っていない変数を明確に分ける。"
+                },
+                {
+                  "type": "figure",
+                  "id": "details"
+                },
+                {
+                  "type": "quiz",
+                  "question": "観測端点から時系列全体を復元できるか。",
+                  "answer": "不可。"
+                }
+              ]
+            },
+            {
+              "title": "E04 解釈の限界・注意事項",
+              "depth": "標準",
+              "refs": [
+                "A",
+                "O",
+                "N",
+                "C",
+                "I",
+                "L",
+                "P",
+                "E"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "地表空気塊のCINが大きくても、それより上の空気塊が前線などで持ち上げられる上空起源の対流が生じる可能性がある。逆転層の存在を調べても、対流が絶対に起こらないという結論にはならない。単一の気象指標から現象を確定しない。必要な追加変数と仮定を列挙し、結果を得た方法を明記する。診断量が有効でも、その場で同じ現象が実際に生じたと証明するものではない。地上の加熱により空気塊の初期温度が変わると負の浮力が弱くなる場合があるが、同時に水蒸気の混合や環境温度も変化する。前線や地形による上昇では地上加熱だけでは説明できない。観測時刻の異なるCINの変化を一つの原因に帰属しない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "limits"
+                },
+                {
+                  "type": "quiz",
+                  "question": "近似値を直接観測とみなすか。",
+                  "answer": "不可。"
+                }
+              ]
+            },
+            {
+              "title": "E05 科学的判断のチェックリスト",
+              "depth": "標準",
+              "refs": [
+                "A",
+                "O",
+                "N",
+                "C",
+                "I",
+                "L",
+                "P",
+                "E"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "0J/kgは負の浮力の積分がゼロという有効値になり得る。入力不足、未計算、LFC不在等の規約を確認せずゼロに変換しない。元の符号付き値と非負の集計値を別に保持することで後から定義を検証できる。品質確認では欠測記号、入力不足、計算不能、正常に得られたゼロを別の状態として保存する。観測・解析・予報の由来を保全し、本番の実行と保存が確認できない値は自動評価を保留する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "未計算を0で埋めるか。",
+                  "answer": "不可。"
+                }
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 社会・産業における活用",
+              "depth": "発展",
+              "refs": [
+                "A",
+                "O",
+                "N",
+                "C",
+                "I",
+                "L",
+                "P",
+                "E"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "CINは対流開始を考える研究に使われるが、対流の発生や時刻の確定には正の浮力、上昇機構、温湿度の分布と時間変化を調べる必要がある。日最大CINが大きいことだけでその日の全時間の対流を排除しない。社会・産業への応用では上空の気象情報と地上設備の実測を分ける。研究上の相関を設備故障の直接原因と認定せず、目的に必要な現地観測や運転記録を追加する。気象資料の時間と設備の異常発生時刻も照合する。絶対値の後に日最大を取る処理は符号付き平均とは数学的にも異なる。仮に−10、−50、−90J/kgの3時刻が有効なら大きさの日最大は90、平均は50J/kgとなる。残りの時刻が未取得なら3標本の集計であることを明記し、24時間の完全観測と主張しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "上空指標だけで設備を運転するか。",
+                  "answer": "不可。現地情報が必要。"
+                }
+              ]
+            },
+            {
+              "title": "P02 具体的な実務事例",
+              "depth": "発展",
+              "refs": [
+                "A",
+                "O",
+                "N",
+                "C",
+                "I",
+                "L",
+                "P",
+                "E"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の公共学校の屋外作業計画ではCINの大きさを気象の背景資料として使ってもよいが、雷雨への備えを解除する判断には直接使わない。公式予報、落雷情報、現場状況、所定の作業安全手順を優先する。実際の設備や施工の判断には施設の正式な運転規程、メーカー仕様、現地の計測、適用される安全管理手順が必要となる。教育用の仮想例の値を運転制御や設計値へ転用しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "仮想例を設備の設定値に使うか。",
+                  "answer": "不可。"
+                }
+              ]
+            },
+            {
+              "title": "P03 公共施設・自治体業務への応用",
+              "depth": "発展",
+              "refs": [
+                "A",
+                "O",
+                "N",
+                "C",
+                "I",
+                "L",
+                "P",
+                "E"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "中央監視ではCINの元の符号規約、日最大の大きさ、モデル、時間窓、空気塊条件、品質を記録する。設備の異常や雷害の発生確率の直接測定として扱わない。取得不能時に0J/kgを正常値と表示しない。データを運用する際には気象情報の取得失敗と設備自体の異常を別のフラグで管理する。派生指標を再計算できるよう元の入力値を保持し、計算条件や取得元の変更履歴を記録する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "派生値の元の入力を保存するか。",
+                  "answer": "保存する。"
+                }
+              ]
+            },
+            {
+              "title": "P04 関連国家資格・学習分野",
+              "depth": "発展",
+              "refs": [
+                "A",
+                "O",
+                "N",
+                "C",
+                "I",
+                "L",
+                "P",
+                "E"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "気象予報士の学習では負の浮力、安定層、LFCとLCL、対流を始める持ち上げ機構を関連付ける。エマグラムで負の面積の意味を考え、負符号の積分と必要仕事の大きさの違いを説明する。国家資格の学習では科学原理と実測・モデル資料の読み方を関連付ける。確認問題は独自制作であり、実際の過去問の年度・番号との照合は行っていない。数式の意味と適用条件を説明できることを重視する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "この教材の確認問題は実際の過去問か。",
+                  "answer": "独自制作。"
+                }
+              ]
+            },
+            {
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "depth": "発展",
+              "refs": [
+                "A",
+                "O",
+                "N",
+                "C",
+                "I",
+                "L",
+                "P",
+                "E"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "CAPEとCINを正負の浮力積分として区別し、NEXUSの非負日最大規約を理解する。対流開始には空気塊の起源と上昇機構が関係し、CINのみから未確認の発生確率や危険度を設定しない。理解の確認では定義と単位、使用した入力、計算の仮定、データの由来を説明する。現実の気象現象を判断するために不足している変数を列挙し、科学的な結論と実務上の判断を分離する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "UP.26は符号付き負値か。",
+                  "answer": "非負の大きさ。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "−20、−100の絶対値の最大は。",
+                  "answer": "100J/kg。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "CINが大きいなら対流は絶対に起きないか。",
+                  "answer": "断定不可。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "CINは直接センサ出力か。",
+                  "answer": "違う。診断量。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "未計算を0で埋めるか。",
+                  "answer": "不可。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "未確認の危険度を決めるか。",
+                  "answer": "決めない。"
+                }
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "definition": {
+            "path": "figures/UP.26/definition.svg",
+            "alt": "負の浮力の面積",
+            "caption": "三角形の仮想浮力分布。実測ではない。",
+            "source": "I P"
+          },
+          "concept": {
+            "path": "figures/UP.26/concept.svg",
+            "alt": "LCL・LFC・ELの概念",
+            "caption": "理想化した一例。高さは固定ではない。",
+            "source": "N E L"
+          },
+          "inputs": {
+            "path": "figures/UP.26/inputs.svg",
+            "alt": "観測入力と診断量",
+            "caption": "元の観測と計算値を区別する。",
+            "source": "A O"
+          },
+          "calculation": {
+            "path": "figures/UP.26/calculation.svg",
+            "alt": "CINの計算例",
+            "caption": "仮想の三角形浮力分布による積分。",
+            "source": "I P"
+          },
+          "details": {
+            "path": "figures/UP.26/details.svg",
+            "alt": "符号付き最大と絶対値最大",
+            "caption": "現行日最大の大きさと符号付き最大を比較する仮想例。",
+            "source": "I"
+          },
+          "limits": {
+            "path": "figures/UP.26/limits.svg",
+            "alt": "気象の診断と実務判断",
+            "caption": "単独指標で現象や設備運転を決定しない。",
+            "source": "N E"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "A",
+          "organization": "気象庁",
+          "title": "ラジオゾンデによる高層気象観測",
+          "url": "https://www.jma.go.jp/jma/kishou/know/upper/kaisetsu.html",
+          "section": "GPSゾンデ、気圧面観測",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "D1",
+          "organization": "気象庁",
+          "title": "潮岬 2026年9月10日9時 指定気圧面",
+          "url": "https://ds.data.jma.go.jp/stats/etrn/upper/view/hourly_usp.php?day=10&hour=9&month=09&point=47778&view=&year=2026",
+          "section": "各指定面高度、温度、風",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "D2",
+          "organization": "気象庁",
+          "title": "潮岬 2026年9月16日21時 指定気圧面",
+          "url": "https://ds.data.jma.go.jp/obd/stats/etrn/upper/view/hourly_usp.php?day=16&hour=21&month=09&point=47778&view=&year=2026",
+          "section": "各指定面高度、温度、風",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "O",
+          "organization": "Open-Meteo",
+          "title": "GFS & RRFS API",
+          "url": "https://open-meteo.com/en/docs/gfs-api",
+          "section": "geopotential_height、pressure levels",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "N",
+          "organization": "NOAA/NWS",
+          "title": "Skew-T Parameters and Indices",
+          "url": "https://www.weather.gov/source/zhu/ZHU_Training_Page/convective_parameters/skewt/skewtinfo.html",
+          "section": "熱力学図と0℃高度",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "C",
+          "organization": "AMS",
+          "title": "Convective available potential energy",
+          "url": "https://glossary.ametsoc.org/wiki/convective-available-potential-energy/",
+          "section": "正の浮力仕事",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "I",
+          "organization": "AMS",
+          "title": "Convective inhibition",
+          "url": "https://glossary.ametsoc.org/wiki/convective-inhibition/",
+          "section": "負の浮力仕事",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "L",
+          "organization": "AMS",
+          "title": "Lifting condensation level",
+          "url": "https://glossary.ametsoc.org/wiki/lifting-condensation-level/",
+          "section": "乾燥断熱線・飽和混合比線",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "P",
+          "organization": "Unidata",
+          "title": "MetPy cape_cin",
+          "url": "https://unidata.github.io/MetPy/latest/api/generated/metpy.calc.cape_cin.html",
+          "section": "仮温度による積分・LFC/EL選択",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "E",
+          "organization": "NOAA/NWS",
+          "title": "Mesoscale Parameters",
+          "url": "https://www.weather.gov/source/zhu/ZHU_Training_Page/convective_parameters/Sounding_Stuff/MesoscaleParameters.html",
+          "section": "空気塊選択・CAPE/CIN/LCL",
+          "checked_at": "2026-12-09"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 5,
+          "theme": "一般・専門：負の浮力と対流抑制・符号規約"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "UP.25",
+          "relation": "空気塊の熱力学的な経路に関係する指標"
+        },
+        {
+          "id": "UP.27",
+          "relation": "空気塊の熱力学的な経路に関係する指標"
+        },
+        {
+          "id": "UP.28",
+          "relation": "空気塊の熱力学的な経路に関係する指標"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": false,
+        "description": "固定74番 UP.26 CIN J/kg。現行extra506.pyのom_extra_convではconvective_inhibitionの時別有効値にabsを適用してmax集計する。NEXUSは日最大の非負の大きさを扱う。元の符号規約と空気塊定義、時刻、欠測除外を別に確認する。 本番採用・保存は未確認。自動評価保留。"
+      },
+      "emphasis": {
+        "principle": [
+          "浮力",
+          "仮温度"
+        ],
+        "critical": [
+          "欠測"
+        ],
+        "contrast": [
+          "日最大"
+        ],
+        "practice": [
+          "中央監視"
+        ]
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "CINは自由対流高度に達するまでの負の浮力に逆らう仕事に関係する単位質量当たりの量の大きさ。",
+            "負の浮力と対流抑制・符号規約を考える資料。",
+            "実際の現象の直接観測とは異なる。"
+          ],
+          "figures": [
+            "definition"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            }
+          ],
+          "refs": [
+            "L",
+            "P",
+            "E"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "自由対流高度に達するまでの負の浮力に逆らう仕事に関係する単位質量当たりの量の大きさ",
+            "CAPEが大きい一方でCINも大きい環境はあり得る。正の浮力が上空に存在しても、負の浮力層を越える持ち上げのきっかけが不足すれば自由対流が始まらない場合がある。逆に強制上昇で抑制を越える場合もある。",
+            "負の浮力を初期高度から選択したLFCまで積分し、負符号を付ければ仕事の大きさが得られる。積分の区間と複数のLFCの扱いは計算規約によって異なる。正の浮力の領域を負の仕事として加算しない。",
+            "地表空気塊のCINが大きくても、それより上の空気塊が前線などで持ち上げられる上空起源の対流が生じる可能性がある。逆転層の存在を調べても、対流が絶対に起こらないという結論にはならない。",
+            "公共施設の運用は現地測定と正式手順に基づく。"
+          ],
+          "figures": [
+            "concept",
+            "calculation",
+            "limits"
+          ],
+          "chapters": [
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 科学法則・基礎原理"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出"
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 実測例・具体的な事例"
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用"
+            }
+          ],
+          "refs": [
+            "A",
+            "D1",
+            "D2",
+            "O",
+            "N",
+            "C",
+            "I",
+            "L",
+            "P",
+            "E"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 3,
+              "title": "B04 よくある誤解・歴史的背景",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 科学法則・基礎原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定機器・データの取得原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 具体的な計算例・分析例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "figure"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 0,
+              "title": "E01 データを読む順序",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 実測例・具体的な事例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 3,
+              "title": "E04 解釈の限界・注意事項",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 具体的な実務事例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}
