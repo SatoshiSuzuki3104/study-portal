@@ -21,6 +21,7 @@ def build():
             ("/* @NEXUS_UTC_DAY@ */", "shared/utc-day.js"),
             ("/* @NEXUS_STATISTICS@ */", "world/observation-statistics.js"),
             ("/* @NEXUS_REPOSITORY@ */", "world/observation-repository.js"),
+            ("/* @NEXUS_CHART_SHEET@ */", "ui/chart-bottom-sheet.js"),
             ("/* @NEXUS_DASHBOARD@ */", "world/observation-dashboard.js"),
             ("/* @NEXUS_OSAKA_REPRESENTATIVES@ */", "world/osaka-representatives.js"),
         ),

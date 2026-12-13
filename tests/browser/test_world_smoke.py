@@ -1441,7 +1441,7 @@ def check_analysis_category_audit(page):
 
 
 def check_analysis_detail_layout_audit(page):
-    """Audit every detail card shell against the catalogue in six layout conditions."""
+    """Audit every detail card shell against the catalogue at six viewport widths."""
     root = page.locator("#world500Chart")
     page.add_script_tag(
         content=(ROOT / "frontend/world/observation-dashboard.js").read_text(encoding="utf-8")
@@ -1461,7 +1461,6 @@ def check_analysis_detail_layout_audit(page):
     assert len({card["id"] for card in expected}) == len(expected)
     report = []
     original_viewport = page.viewport_size
-    original_layout = root.get_by_label("グラフ配置", exact=True).input_value()
     original_mode = root.get_by_label("グラフ構成", exact=True).input_value()
     try:
         root.get_by_label("グラフ構成", exact=True).select_option("detail")
@@ -1471,38 +1470,47 @@ def check_analysis_detail_layout_audit(page):
             cards = root.locator(".world500-chart-card")
             ids = sorted(card["id"] for card in expected if card["category"] == category)
             assert sorted(cards.evaluate_all("nodes => nodes.map(n => n.dataset.chartId)")) == ids
-            for layout in ("one", "two"):
-                root.get_by_label("グラフ配置", exact=True).select_option(layout)
-                for width, height in ((390, 844), (768, 1024), (1200, 900)):
-                    page.set_viewport_size({"width": width, "height": height})
-                    result = cards.evaluate_all("""nodes => {
-                        for (const node of nodes) {
-                            const parent = node.closest('details');
-                            if (parent) parent.open = true;
-                        }
-                        return nodes.map(node => ({
-                            id: node.dataset.chartId,
-                            visible: node.getClientRects().length > 0 && node.clientWidth > 0,
-                            overflow: node.scrollWidth > node.clientWidth + 1,
-                            structure: Boolean(node.querySelector('h4') &&
-                                node.querySelector('.world500-card-controls') &&
-                                node.querySelector('.world500-card-status') &&
-                                node.querySelector('.world500-chart-actions'))
-                        }));
-                    }""")
-                    assert sorted(item["id"] for item in result) == ids
-                    failures = [
-                        item
-                        for item in result
-                        if not item["visible"] or item["overflow"] or not item["structure"]
-                    ]
-                    assert not failures, (category, layout, width, failures)
-                    report.append(
-                        {"category": category, "layout": layout, "width": width, "cards": len(ids)}
-                    )
+            for width, height in (
+                (320, 844),
+                (390, 844),
+                (768, 1024),
+                (1024, 768),
+                (1200, 900),
+                (1800, 900),
+            ):
+                page.set_viewport_size({"width": width, "height": height})
+                result = cards.evaluate_all("""nodes => {
+                    for (const node of nodes) {
+                        const parent = node.closest('details');
+                        if (parent) parent.open = true;
+                    }
+                    return nodes.map(node => ({
+                        id: node.dataset.chartId,
+                        visible: node.getClientRects().length > 0 && node.clientWidth > 0,
+                        columns: node.matches('.world500-theme-grid > *') ?
+                            getComputedStyle(node.parentElement).gridTemplateColumns.split(' ').length : 1,
+                        overflow: node.scrollWidth > node.clientWidth + 1,
+                        structure: Boolean(node.querySelector('h4') &&
+                            node.querySelector('.world500-card-controls') &&
+                            node.querySelector('.world500-card-status') &&
+                            node.querySelector('.world500-chart-actions'))
+                    }));
+                }""")
+                assert sorted(item["id"] for item in result) == ids
+                failures = [
+                    item
+                    for item in result
+                    if not item["visible"]
+                    or item["columns"] != 1
+                    or item["overflow"]
+                    or not item["structure"]
+                ]
+                assert not failures, (category, width, failures)
+                report.append(
+                    {"category": category, "layout": "one", "width": width, "cards": len(ids)}
+                )
     finally:
         root.get_by_label("グラフ構成", exact=True).select_option(original_mode)
-        root.get_by_label("グラフ配置", exact=True).select_option(original_layout)
         root.get_by_label("分野", exact=True).select_option("all")
         page.set_viewport_size(original_viewport)
     total = sum(item["cards"] for item in report)
@@ -2072,7 +2080,7 @@ def check_lazy_world_loader(browser, panes):
     catalog_url = fixture_url.replace("lazy-world.html", "world500-catalog.js?v=6.0")
     bundle_url = fixture_url.replace(
         "lazy-world.html",
-        "world500.js?v=6.0-regression-8-clock-axis-10-mobile-layout-audit-analysis-chart-datum-gaps-audit-collapse-finite-event-ledger",
+        "world500.js?v=6.0-regression-8-clock-axis-10-mobile-layout-audit-analysis-chart-datum-gaps-audit-collapse-finite-event-ledger-chart-details",
     )
 
     def serve_script(route):
@@ -2286,10 +2294,10 @@ def check_recall_nonzero_days(browser, document):
 def main():
     document = BeautifulSoup(HTML.read_text(encoding="utf-8"), "html.parser")
     scripts = [tag.get("src", "") for tag in document.find_all("script", src=True)]
-    assert scripts.count("world-loader.js?v=17") == 1
+    assert scripts.count("world-loader.js?v=18") == 1
     assert not any(src.split("?")[0] in ("world500.js", "world500-catalog.js") for src in scripts)
-    assert scripts.index("world-loader.js?v=17") < scripts.index("portal4.js?v=6.0-shared-ui-final")
-    assert document.find("script", src="world-loader.js?v=17").has_attr("defer")
+    assert scripts.index("world-loader.js?v=18") < scripts.index("portal4.js?v=6.0-shared-ui-final")
+    assert document.find("script", src="world-loader.js?v=18").has_attr("defer")
     pane_ids = ("diary418Pane", "world527LogPane", "world527StatsPane")
     panes = [document.find(id=pid) for pid in pane_ids]
     assert all(pane is not None for pane in panes), "Required world panes missing"
@@ -2601,12 +2609,25 @@ def main():
             page.evaluate("""() => {
                 delete window.__mockAiSession;
             }""")
-        assert "大阪・塚本周辺（モデル格子）" in first.get_by_label("地点", exact=True).inner_text()
-        assert first.get_by_label("保存種別").input_value() == "ANALYSIS"
-        controls = first.locator(".world500-card-controls")
+        details_trigger = first.get_by_role("button", name="詳細・設定を開く", exact=False)
+        sheet = page.get_by_role("dialog")
+        assert not first.locator(".world500-card-controls").is_visible()
+        first.locator("h4").click()
+        assert sheet.is_visible()
+        assert "大阪・塚本周辺（モデル格子）" in sheet.get_by_label("地点", exact=True).inner_text()
+        assert sheet.get_by_label("保存種別").input_value() == "ANALYSIS"
+        controls = sheet.locator(".world500-card-controls")
         assert controls.evaluate("(node) => getComputedStyle(node).display") == "grid"
         assert controls.locator(".world500-select-field").count() >= 2
         assert controls.locator(".world500-card-advanced summary").inner_text() == "地点ID・再取得"
+        kind_box = sheet.get_by_label("保存種別").bounding_box()
+        location_box = sheet.get_by_label("地点", exact=True).bounding_box()
+        assert kind_box and location_box
+        assert location_box["y"] > kind_box["y"] + kind_box["height"] - 1
+        assert abs(kind_box["x"] - location_box["x"]) < 2
+        page.keyboard.press("Escape")
+        assert not sheet.is_visible()
+        assert details_trigger.evaluate("(node) => node === document.activeElement")
         assert "保存行数：" in first.locator(".world500-card-status").inner_text()
         assert first.locator("svg polygon[data-range-band]").count() == 1
         plot = first.locator("svg.world500-interactive-plot")
@@ -2825,10 +2846,12 @@ def main():
         assert all(r.get("metric_id", "").startswith("in.(") for r in requests)
         assert all("location_id" in r for r in requests if "payload" in r.get("select", ""))
         assert len(requests) < 25, "Offscreen cards eagerly fetched"
-        favorite = first.get_by_role("button", name="お気に入り登録", exact=True)
+        details_trigger.click()
+        favorite = sheet.get_by_role("button", name="お気に入り登録", exact=True)
         favorite.click()
-        unfavorite = first.get_by_role("button", name="お気に入り解除")
+        unfavorite = sheet.get_by_role("button", name="お気に入り解除")
         assert unfavorite.get_attribute("aria-pressed") == "true"
+        sheet.get_by_role("button", name="詳細を閉じる").click()
         target = page.get_by_label("表示対象", exact=True)
         target.select_option("favorites")
         page.locator('#world500Chart [data-chart-id="WX.01"]').scroll_into_view_if_needed()
@@ -2877,28 +2900,8 @@ def main():
         page.wait_for_function(
             """document.querySelector('#world500Chart [data-chart-id="WX.01"] svg')!==null"""
         )
-        expand = first.get_by_role("button", name="横幅いっぱいに拡大")
-        expand.click()
-        assert first.get_attribute("data-expanded") == "true"
-        first.get_by_role("button", name="元の幅に戻す").click()
-        assert first.get_attribute("data-expanded") == "false"
-        layout = page.get_by_label("グラフ配置", exact=True)
-        assert layout.input_value() == "two"
-        layout.select_option("one")
-        page.set_viewport_size({"width": 1800, "height": 900})
         grid = first.locator("xpath=ancestor::div[contains(@class,'world500-theme-grid')]")
         columns = "(node) => getComputedStyle(node).gridTemplateColumns.split(' ').length"
-        assert grid.evaluate(columns) == 1
-        plot.evaluate("(node) => { node.dataset.layoutTest = 'preserved'; }")
-        layout.select_option("two")
-        assert page.locator("#world500Chart").get_attribute("data-chart-layout") == "two"
-        assert grid.evaluate(columns) == 2
-        kind_box = first.get_by_label("保存種別").bounding_box()
-        location_box = first.get_by_label("地点", exact=True).bounding_box()
-        assert kind_box and location_box
-        assert location_box["y"] > kind_box["y"] + kind_box["height"] - 1
-        assert abs(kind_box["x"] - location_box["x"]) < 2
-        assert plot.get_attribute("data-layout-test") == "preserved"
         assert "自動軸" in first.inner_text()
         average = first.get_by_label("移動平均", exact=True)
         average.select_option("7")
@@ -2910,12 +2913,26 @@ def main():
         assert page.get_by_label("比較系列B", exact=True).is_visible()
         assert page.get_by_role("img", name="散布図と最小二乗回帰直線").is_visible()
         assert page.get_by_text("R² =", exact=False).is_visible()
+        b_options = page.get_by_label("比較系列B", exact=True).locator("option")
+        same_series = b_options.filter(has_text="同一系列")
+        assert same_series.count() == 1
+        assert (
+            same_series.get_attribute("value")
+            == page.get_by_label("比較系列A", exact=True).input_value()
+        )
+        assert same_series.evaluate("(option) => option.disabled") is True
+        assert b_options.filter(has_text="比較可能").count() >= 1
+        lag = page.get_by_label("時間差（Bの日付－Aの日付）", exact=True)
+        lag.select_option("30")
+        assert page.locator(".world500-analysis-warning").is_visible()
+        assert page.get_by_label("比較系列B", exact=True).input_value() == ""
+        lag.select_option("0")
+        assert page.locator(".world500-analysis-warning").count() == 0
         page.get_by_text("分野横断・時間差相関（読み込み済み系列）", exact=True).click()
         plot.evaluate("(node) => { node.dataset.layoutTest = 'preserved'; }")
-        for width, height in [(320, 844), (390, 844), (768, 1024), (1024, 768)]:
+        for width, height in [(320, 844), (390, 844), (768, 1024), (1024, 768), (1800, 900)]:
             page.set_viewport_size({"width": width, "height": height})
-            assert grid.evaluate(columns) == (1 if width <= 700 else 2), width
-            assert controls.evaluate("(node) => node.scrollWidth <= node.clientWidth + 1")
+            assert grid.evaluate(columns) == 1, width
             assert first.evaluate("(node) => node.scrollWidth <= node.clientWidth + 1"), width
             assert first.locator(".world500-chart-legend").evaluate(
                 "(node) => node.scrollWidth <= node.clientWidth + 1"
@@ -2924,17 +2941,20 @@ def main():
                 "(node) => node.scrollWidth <= node.clientWidth + 1"
             )
         page.set_viewport_size({"width": 390, "height": 844})
-        first.get_by_role("button", name="詳細・設定", exact=False).click()
-        sheet = page.get_by_role("dialog")
+        details_trigger.focus()
+        page.keyboard.press("Enter")
         assert sheet.is_visible()
-        sheet.get_by_role("button", name="横幅いっぱいに拡大").click()
-        assert first.evaluate("(node) => getComputedStyle(node).gridColumn") == "1 / -1"
-        sheet.get_by_role("button", name="元の幅に戻す").click()
-        sheet.get_by_role("button", name="詳細を閉じる").click()
+        assert controls.evaluate("(node) => node.scrollWidth <= node.clientWidth + 1")
+        close = sheet.get_by_role("button", name="詳細を閉じる")
+        assert close.evaluate("(node) => node === document.activeElement")
+        page.keyboard.press("Shift+Tab")
+        assert sheet.evaluate("(node) => node.contains(document.activeElement)")
+        close.click()
         assert not sheet.is_visible()
-        assert grid.evaluate(columns) == 1
-        layout.select_option("one")
-        assert grid.evaluate(columns) == 1
+        first.locator("h4").click()
+        assert sheet.is_visible()
+        page.locator(".nexus-chart-sheet-backdrop").click(position={"x": 5, "y": 5})
+        assert not sheet.is_visible()
         assert plot.get_attribute("data-layout-test") == "preserved"
         page.set_viewport_size({"width": 1200, "height": 900})
         assert grid.evaluate(columns) == 1
@@ -2974,9 +2994,24 @@ def main():
                     })
                 };
             }""")
-            assert spacing["count"] == 6 and spacing["separated"], (width, spacing)
+            assert spacing["count"] == 5 and spacing["separated"], (width, spacing)
             assert spacing["gap"] >= 8 and spacing["labelsFit"], (width, spacing)
         page.set_viewport_size({"width": 1200, "height": 900})
+        picker = page.locator(".world500-chart-picker")
+        picker.get_by_role("button", name="表示候補を全解除", exact=True).click()
+        for label in (
+            "単一グラフのみチェック",
+            "複合グラフのみチェック",
+            "すべての項目をチェック",
+        ):
+            toggle = picker.get_by_role("button", name=label, exact=True)
+            assert toggle.is_enabled()
+            toggle.click()
+            assert toggle.get_attribute("aria-pressed") == "true"
+            assert picker.locator("input[data-chart-choice]:checked").count() > 0
+            toggle.click()
+            assert toggle.get_attribute("aria-pressed") == "false"
+            assert picker.locator("input[data-chart-choice]:checked").count() == 0
         check_analysis_category_audit(page)
         check_analysis_detail_layout_audit(page)
         check_catalog_event_ledgers(page)

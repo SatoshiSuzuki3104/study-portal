@@ -753,6 +753,7 @@
     lastFresh = null,
     fromCache = false;
   /* @NEXUS_REPOSITORY@ */
+  /* @NEXUS_CHART_SHEET@ */
   /* @NEXUS_DASHBOARD@ */
   const { cfg, req, allRows, cacheGet, cachePut } = createObservationRepository();
   const observationLoadGate = createObservationLoadGate();
@@ -1585,7 +1586,6 @@
         let have = 0,
           pending = 0;
         const cards = [];
-        const missingNames = [];
         const shownMetrics = [];
         const shownAvailable = new Set();
         for (const m of catalogByCategory.get(code)) {
@@ -1621,7 +1621,6 @@
             have++;
             shownAvailable.add(m.id);
           } else if (period && periodStatus) pending++;
-          else missingNames.push(m.id + ' ' + m.name);
           cards.push({ m, rs, period, referenceRows, has });
         }
         if (cards.length) {

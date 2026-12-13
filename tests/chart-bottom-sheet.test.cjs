@@ -5,23 +5,47 @@ const vm = require('node:vm');
 const source = fs.readFileSync('frontend/ui/chart-bottom-sheet.js', 'utf8');
 const listeners = new Map();
 class Element {
-  constructor(tag) { this.tagName = tag; this.children = []; this.attrs = {}; this.className = ''; this.isConnected = true; this.disabled = false; this.style = {}; }
-  append(...nodes) { this.children.push(...nodes); }
-  remove() { this.isConnected = false; }
-  setAttribute(k, v) { this.attrs[k] = v; }
-  addEventListener(k, fn) { this['on' + k] = fn; }
-  focus() { document.activeElement = this; }
-  querySelectorAll() { return this.children.flatMap(c => [c, ...(c.children || [])]).filter(c => c.tagName === 'button'); }
-  getClientRects() { return [1]; }
+  constructor(tag) {
+    this.tagName = tag;
+    this.children = [];
+    this.attrs = {};
+    this.className = '';
+    this.isConnected = true;
+    this.disabled = false;
+    this.style = {};
+  }
+  append(...nodes) {
+    this.children.push(...nodes);
+  }
+  remove() {
+    this.isConnected = false;
+  }
+  setAttribute(k, v) {
+    this.attrs[k] = v;
+  }
+  addEventListener(k, fn) {
+    this['on' + k] = fn;
+  }
+  focus() {
+    document.activeElement = this;
+  }
+  querySelectorAll() {
+    return this.children
+      .flatMap((c) => [c, ...(c.children || [])])
+      .filter((c) => c.tagName === 'button');
+  }
+  getClientRects() {
+    return [1];
+  }
 }
 const document = {
   activeElement: new Element('button'),
   head: new Element('head'),
   body: new Element('body'),
-  createElement: tag => new Element(tag),
+  createElement: (tag) => new Element(tag),
   getElementById: () => null,
   addEventListener: (name, cb) => listeners.set(name, cb),
-  removeEventListener: name => listeners.delete(name),
+  removeEventListener: (name) => listeners.delete(name),
 };
 const originalFocus = document.activeElement;
 const context = { window: {}, document, Node: Element };
