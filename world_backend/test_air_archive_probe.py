@@ -6,7 +6,7 @@ import unittest
 
 from air_archive_probe import download_station_file, original_file, select_station_search
 from air_station_coordinates import parse_station_file
-from test_air_station_coordinates import fixture
+from test_air_station_coordinates import fixture, official_header_fixture
 
 
 ARCHIVE_UI = """
@@ -67,7 +67,8 @@ class AirArchiveProbeTest(unittest.TestCase):
             page = browser.new_page(accept_downloads=True)
             page.route("**/*", lambda route: route.abort())
             page.set_content(ARCHIVE_UI)
-            page.evaluate("(bytes) => { window.stationBytes = bytes; }", list(fixture()))
+            station_file = official_header_fixture() + fixture()
+            page.evaluate("(bytes) => { window.stationBytes = bytes; }", list(station_file))
             self.assertFalse(page.locator("#ms_search_button").is_visible())
             self.assertEqual(
                 page.locator('input[value="27"]').evaluate("input => input.labels.length"), 0
