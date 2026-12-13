@@ -5,6 +5,16 @@
   if (!button) return;
   const key = 'nexus.discovery.v1';
   const recordKey = 'nexus.discovery.records.v1';
+  const dialogueKey = 'nexus.discovery.dialogue.v1';
+  const imageKinds = {
+    observation: '実観測画像',
+    photograph: '実写真',
+    schematic: '模式図',
+    illustration: '想像図',
+    unknown: '掲載画像の種別未確認',
+  };
+  const dialogueHistory = new Map();
+  let closeDialogue;
   const types = ['V', 'T', 'P'];
   const labels = {
     V: '今日の科学の絶景',
@@ -613,6 +623,14 @@
         ),
       );
       addRecordControls(item, 'lab:' + id);
+      addDialogueButton(item, {
+        id: 'lab:' + id,
+        title,
+        category: '研究設備',
+        description: '図鑑の研究室に掲載されている設備。',
+        source: '',
+        imageKind: 'schematic',
+      });
       list.append(item);
     }
   }
@@ -743,6 +761,237 @@
       fn();
     });
     return el;
+  }
+  function addDialogueButton(article, item) {
+    const ask = action('AIに質問する', () => openDialogue(item, ask));
+    ask.className = 'world500-ai-button';
+    ask.dataset.itemId = item.id;
+    article.append(ask);
+  }
+  function openDialogue(item, trigger) {
+    if (closeDialogue) return;
+    const scope = activeScope;
+    const storageId = storageKey(scope, dialogueKey) + ':' + encodeURIComponent(item.id);
+    const view = doc.defaultView;
+    const panel = node('dialog', 'nx-discovery-ai');
+    panel.setAttribute('aria-labelledby', 'nx-discovery-ai-title');
+    panel.dataset.itemId = item.id;
+    const title = node('h2', '', item.title + ' に質問');
+    title.id = 'nx-discovery-ai-title';
+    const status = node('p', '', '');
+    status.setAttribute('role', 'status');
+    const transcript = node('div', 'nx-discovery-ai-transcript');
+    const form = node('form');
+    const question = node('textarea');
+    question.rows = 3;
+    question.maxLength = 500;
+    question.required = true;
+    question.setAttribute('aria-label', '質問');
+    const depth = node('select');
+    depth.setAttribute('aria-label', '回答の詳しさ');
+    for (const [value, label] of [
+      ['concise', '簡潔に'],
+      ['detailed', '詳しく'],
+    ]) {
+      const option = node('option', '', label);
+      option.value = value;
+      depth.append(option);
+    }
+    const save = node('input');
+    save.type = 'checkbox';
+    const saveLabel = node('label', 'nx-discovery-ai-save');
+    saveLabel.append(save, doc.createTextNode('この端末に対話履歴を保存'));
+    const isAnswer = (answer) =>
+      typeof answer?.general === 'string' &&
+      !!answer.general.trim() &&
+      typeof answer.inference === 'string' &&
+      answer.general.length + answer.inference.length <= 1200;
+    let turns = dialogueHistory.get(item.id) ?? [];
+    try {
+      const saved = JSON.parse(view.localStorage.getItem(storageId) || 'null');
+      if (Array.isArray(saved)) {
+        save.checked = true;
+        turns = saved
+          .slice(-3)
+          .filter(
+            (turn) =>
+              typeof turn?.question === 'string' &&
+              turn.question.length <= 500 &&
+              isAnswer(turn.answer),
+          );
+      }
+    } catch {
+      status.textContent = '端末の対話履歴を読み込めません。';
+    }
+    let pending;
+    let failed;
+    const send = node('button', 'world500-ai-button', '送信');
+    send.type = 'submit';
+    const cancel = action('取消', () => pending?.abort('cancel'));
+    cancel.disabled = true;
+    const retry = action('再試行', () => failed && submit(failed));
+    retry.hidden = true;
+    const clear = action('履歴クリア', () => {
+      pending?.abort('clear');
+      turns = [];
+      failed = null;
+      retry.hidden = true;
+      renderTurns();
+      status.textContent = 'この項目の対話履歴を消去しました。';
+      saveTurns();
+    });
+    function saveTurns() {
+      if (!scopeMatches()) return;
+      dialogueHistory.delete(item.id);
+      if (turns.length) dialogueHistory.set(item.id, turns);
+      if (dialogueHistory.size > 20) dialogueHistory.delete(dialogueHistory.keys().next().value);
+      try {
+        if (save.checked) view.localStorage.setItem(storageId, JSON.stringify(turns));
+        else view.localStorage.removeItem(storageId);
+      } catch {
+        status.textContent = '端末の対話履歴を更新できませんでした。';
+      }
+    }
+    function renderTurns() {
+      transcript.replaceChildren();
+      for (const { question: asked, answer } of turns) {
+        transcript.append(
+          node('h3', '', '質問'),
+          node('p', '', asked),
+          node('h3', '', '一般科学知識'),
+          node('p', '', answer.general),
+        );
+        if (answer.inference)
+          transcript.append(node('h3', '', '推論・不確実性'), node('p', '', answer.inference));
+      }
+    }
+    async function submit(draft) {
+      if (pending || !panel.open || !scopeMatches() || !draft.question) return;
+      failed = draft;
+      retry.hidden = true;
+      if (view.navigator.onLine === false) {
+        status.textContent = 'オフラインです。接続後に再試行してください。';
+        retry.hidden = false;
+        return;
+      }
+      if (typeof view.portalAskDiscovery !== 'function') {
+        status.textContent = 'AI対話は未設定です。';
+        retry.hidden = false;
+        return;
+      }
+      const controller = new AbortController();
+      pending = controller;
+      send.disabled = true;
+      cancel.disabled = false;
+      status.textContent = '回答を待っています…';
+      const timer = view.setTimeout(() => controller.abort('timeout'), 55000);
+      try {
+        const data = await view.portalAskDiscovery(
+          scope,
+          {
+            profile: 'discovery_dialogue',
+            item,
+            ...draft,
+            turns: turns.map((turn) => ({
+              question: turn.question,
+              answer: [turn.answer.general, turn.answer.inference]
+                .filter(Boolean)
+                .join('\n')
+                .slice(0, 800),
+            })),
+          },
+          controller.signal,
+        );
+        if (controller.signal.aborted) throw Error('AI request aborted');
+        if (!panel.open || !scopeMatches()) return;
+        if (
+          data?.profile !== 'discovery_dialogue' ||
+          data.itemId !== item.id ||
+          !isAnswer(data.answer)
+        )
+          throw Error('Invalid dialogue response');
+        const { general, inference } = data.answer;
+        turns = [...turns, { question: draft.question, answer: { general, inference } }].slice(-3);
+        if (question.value.trim() === draft.question) question.value = '';
+        failed = null;
+        status.textContent = '回答を受信しました。';
+        renderTurns();
+        saveTurns();
+      } catch (error) {
+        if (!panel.open || !scopeMatches() || controller.signal.reason === 'clear') return;
+        status.textContent =
+          controller.signal.reason === 'timeout' || error?.status === 504
+            ? '応答がタイムアウトしました。'
+            : controller.signal.aborted
+              ? '送信を取り消しました。'
+              : {
+                  401: 'クラウド同期にログインしてから送信してください。',
+                  403: 'このアカウントにはAI対話の利用権限がありません。',
+                  429: 'AI無料枠または利用上限に達しました。時間をおいて再試行してください。',
+                  503: 'AI対話は未設定か、サービスが一時的に利用できません。',
+                }[error?.status] || 'AIの回答を取得できませんでした。';
+        retry.hidden = false;
+      } finally {
+        view.clearTimeout(timer);
+        pending = null;
+        send.disabled = false;
+        cancel.disabled = true;
+      }
+    }
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      submit({ question: question.value.trim(), depth: depth.value });
+    });
+    save.addEventListener('change', saveTurns);
+    const suggestions = node('div', 'nx-discovery-ai-controls');
+    for (const prompt of [
+      'どんな原理ですか？',
+      '発生条件は何ですか？',
+      '安全な観測方法は？',
+      '類似現象との違いは？',
+      '数式で説明できますか？',
+      '関連する百科事典の項目は？',
+    ]) {
+      suggestions.append(
+        action(prompt, () => {
+          question.value = prompt;
+          question.focus();
+        }),
+      );
+    }
+    const controls = node('div', 'nx-discovery-ai-controls');
+    controls.append(depth, send, cancel, retry, clear);
+    form.append(question, controls, saveLabel);
+    const heading = node('div', 'nx-discovery-head');
+    heading.append(
+      title,
+      action('図鑑に戻る', () => panel.close()),
+    );
+    panel.append(
+      heading,
+      node('p', '', item.category + ' ｜ ' + imageKinds[item.imageKind]),
+      disclosure('図鑑の記載', node('p', '', item.description)),
+      node(
+        'p',
+        'nx-discovery-sub',
+        '原典・画像はAI未確認。カードの概要、質問、直近3往復をGeminiに送信します。',
+      ),
+    );
+    if (item.source) panel.append(externalLink('カードの原典を開く', item.source));
+    panel.append(transcript, suggestions, form, status);
+    function dispose() {
+      if (closeDialogue !== dispose) return;
+      pending?.abort('close');
+      panel.remove();
+      closeDialogue = null;
+      if (dialog?.open) trigger.focus();
+    }
+    closeDialogue = dispose;
+    panel.addEventListener('close', dispose, { once: true });
+    dialog.append(panel);
+    renderTurns();
+    panel.showModal();
+    question.focus();
   }
   async function persist({ progress, records }) {
     if (!scopeMatches()) return false;
@@ -1826,6 +2075,9 @@
     );
     caption.hidden = true;
     article.append(summarySource, show, caption);
+    if (item.id.startsWith('T')) return 'photograph';
+    if (item.id.startsWith('P')) return 'observation';
+    return 'unknown';
   }
   function card(item) {
     const type = item.id[0];
@@ -1840,7 +2092,7 @@
       node('p', 'nx-discovery-summary', item.summary || item.body),
     );
     if (item.summary) article.append(disclosure('従来の紹介文', node('p', '', item.body)));
-    addPhoto(article, art, item);
+    const imageKind = addPhoto(article, art, item) || 'schematic';
     const link = externalLink(
       type === 'V' ? '公式の観測画像・解説を見る' : '公式資料・画像を見る',
       item.url,
@@ -1878,6 +2130,14 @@
       article.append(save);
     }
     addRecordControls(article, item.id);
+    addDialogueButton(article, {
+      id: item.id,
+      title: item.title,
+      category: item.category,
+      description: item.summary || item.body,
+      source: item.url,
+      imageKind,
+    });
     return article;
   }
   // Confirmed-planets starter snapshot; no simulated physical measurements.
@@ -2848,14 +3108,28 @@
         if (p.pl_bmassprov) article.append(node('small', '', '質量の由来：' + p.pl_bmassprov));
         if (image) article.append(disclosure('地球との大きさ比較', planetSizeDiagram(p)));
         article.append(physicsDetails(p));
-        article.append(
-          externalLink(
-            '公式原典・詳細を見る',
-            p.source ||
-              'https://exoplanetarchive.ipac.caltech.edu/overview/' + encodeURIComponent(p.pl_name),
-          ),
-        );
-        addRecordControls(article, 'planet:' + p.pl_name);
+        const archiveUrl =
+          'https://exoplanetarchive.ipac.caltech.edu/overview/' + encodeURIComponent(p.pl_name);
+        article.append(externalLink('公式原典・詳細を見る', p.source || archiveUrl));
+        const id = 'planet:' + p.pl_name;
+        addRecordControls(article, id);
+        if (planetRows === planetSeed || planetRows === snapshotRows)
+          addDialogueButton(article, {
+            id,
+            title: p.pl_name,
+            category: '太陽系外惑星',
+            description:
+              '恒星：' +
+              (p.hostname || '未収録') +
+              '。発見方法：' +
+              (p.discoverymethod || '未収録'),
+            source: archiveUrl,
+            imageKind: !image
+              ? 'schematic'
+              : image.kind === '観測画像'
+                ? 'observation'
+                : 'illustration',
+          });
         list.append(article);
       }
       if (!rows.length) list.append(node('p', '', '一致する惑星はありません。'));
@@ -2945,6 +3219,8 @@
     summaryIds = [];
     const current = dialog;
     dialog = null;
+    closeDialogue?.();
+    dialogueHistory.clear();
     comparison = null;
     comparisonStatus = '';
     comparisonDay = '';
@@ -3007,8 +3283,16 @@
 #nx-discovery .nx-discovery-head h1{font-size:clamp(20px,4vw,30px);margin:0;color:var(--txt, #fff)}
 #nx-discovery p{font-size:14px;line-height:1.7;color:var(--txt, #e0eeee);margin:8px 0}
 #nx-discovery nav{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0}
-#nx-discovery button{border:1px solid var(--line, #557e87);border-radius:8px;background:var(--field, #1d3944);color:var(--txt, #fff);padding:8px 10px;white-space:normal;cursor:pointer}
-#nx-discovery button:hover{border-color:var(--accent, #9ed8bf)}
+#nx-discovery button{border-width:1px;border-style:solid;border-radius:8px;padding:8px 10px;white-space:normal;cursor:pointer}
+#nx-discovery button:where(:not(.world500-ai-button)){border-color:var(--line, #557e87);background:var(--field, #1d3944);color:var(--txt, #fff)}
+#nx-discovery button:where(:not(.world500-ai-button)):hover{border-color:var(--accent, #9ed8bf)}
+#nx-discovery .nx-discovery-ai{box-sizing:border-box;width:min(680px,calc(100% - 20px));max-height:calc(100% - 20px);overflow:auto;overscroll-behavior:contain;padding:clamp(12px,3vw,24px);border:1px solid var(--line,#557e87);border-radius:14px;background:var(--bg,#10232c);color:var(--txt,#fff);overflow-wrap:anywhere}
+#nx-discovery .nx-discovery-ai::backdrop{background:rgb(0 0 0 / .65)}
+#nx-discovery .nx-discovery-ai h2{margin:0;font-size:clamp(16px,4vw,24px)}
+#nx-discovery .nx-discovery-ai-transcript p{white-space:pre-wrap}
+#nx-discovery .nx-discovery-ai-controls{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+#nx-discovery .nx-discovery-ai textarea{box-sizing:border-box;width:100%;resize:vertical;min-height:4rem;background:var(--field,#1d3944);color:inherit;font:inherit}
+#nx-discovery .nx-discovery-ai-save{display:flex;align-items:center;gap:6px}
 #nx-discovery button[aria-pressed=true]{background:var(--active-bg, #286758);border-color:var(--active-border, #9ed8bf);color:var(--done-ink, #fff)}
 #nx-discovery button:focus-visible,#nx-discovery a:focus-visible{outline:2px solid var(--blue, #cde9ab);outline-offset:3px}
 #nx-discovery .nx-discovery-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;align-items:start}

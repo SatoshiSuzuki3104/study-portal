@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import unquote
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = (ROOT / "nexus-discovery.js").read_text(encoding="utf-8")
@@ -22,6 +22,9 @@ BRIDGE = CLOUD[START:END]
 RESTORE_GUARD_START = CLOUD.index("  function restorePending()")
 RESTORE_GUARD_END = CLOUD.index("  function restoreBlocked(", RESTORE_GUARD_START)
 RESTORE_GUARD = CLOUD[RESTORE_GUARD_START:RESTORE_GUARD_END]
+AI_TRANSPORT = CLOUD[
+    CLOUD.index("  async function request(") : CLOUD.index("  function saveSession(")
+]
 
 
 def setup_page(browser, width, successful_photo_urls, automatic=True, *, context=None):
@@ -798,6 +801,140 @@ def verify_earth_history_privacy(browser):
     page.close()
 
 
+def verify_science_dialogue(browser, width):
+    page, launch, discovery, _requests = setup_page(browser, width, set())
+    page.add_style_tag(content=(ROOT / "portal4.css").read_text(encoding="utf-8"))
+    page.evaluate("switchFixture('account-A')")
+    page.add_script_tag(
+        content="""(() => {
+        const config = {url: location.origin, key: 'synthetic-anon'};
+        const session = {project: config.url, access: 'synthetic-session', expires: Date.now() + 10000};
+        window.aiFixture = {calls: [], status: 200, hang: false, html: false};
+        const originalFetch = window.fetch;
+        window.fetch = async (url, options) => {
+            if (url !== location.origin + '/functions/v1/nexus-ai-insight')
+                return originalFetch(url, options);
+            const body = JSON.parse(options.body);
+            aiFixture.calls.push({body, method: options.method, redirect: options.redirect,
+                apikey: options.headers.apikey, authorization: options.headers.Authorization});
+            if (aiFixture.hang) {
+                await new Promise((resolve, reject) => {
+                    options.signal.addEventListener('abort', () => reject(options.signal.reason),
+                        {once: true});
+                });
+            }
+            if (aiFixture.status !== 200) return new Response('{}', {status: aiFixture.status});
+            return Response.json({profile: 'discovery_dialogue', itemId: body.item.id, answer: {
+                general: aiFixture.html ? '<img src=x onerror=window.aiInjected=true>' : '合成応答',
+                inference: '合成の推論',
+            }});
+        };
+        const realTimeout = window.setTimeout;
+        window.setTimeout = (callback, limit, ...args) => {
+            if (limit === 55000) aiFixture.expire = callback;
+            return realTimeout(callback, limit, ...args);
+        };
+        """
+        + AI_TRANSPORT
+        + "\nwindow.enableFixtureAi = () => {\n"
+        + AI_TRANSPORT.replace(
+            "const discoveryAiReleaseApproved = false", "const discoveryAiReleaseApproved = true"
+        )
+        + "\n}; })();"
+    )
+    launch.click()
+    for tab, prefix in (("絶景一覧", "V"), ("技術探訪", "T"), ("現象図鑑", "P")):
+        discovery.get_by_role("button", name=tab, exact=True).click()
+        buttons = discovery.get_by_role("button", name="AIに質問する", exact=True)
+        assert set(buttons.evaluate_all("(all) => all.map(b => b.dataset.itemId)")) == {
+            f"{prefix}{i:02}" for i in range(1, 101)
+        }
+    assert page.evaluate("aiFixture.calls.length") == 0
+    trigger = discovery.locator('button[data-item-id="P01"]')
+    assert trigger.evaluate("(b) => getComputedStyle(b).backgroundColor") == "rgb(244, 196, 107)"
+    trigger.click()
+    panel = page.locator(".nx-discovery-ai")
+    question = panel.get_by_role("textbox", name="質問", exact=True)
+    send = panel.get_by_role("button", name="送信", exact=True)
+    status = panel.get_by_role("status")
+    question.fill("幻日はなぜ見えますか？")
+    send.click()
+    expect(status).to_contain_text("未設定")
+    assert page.evaluate("aiFixture.calls.length") == 0
+    page.evaluate("enableFixtureAi()")
+    panel.get_by_role("button", name="再試行").click()
+    expect(status).to_have_text("回答を受信しました。")
+    expect(panel.get_by_text("推論・不確実性", exact=True)).to_be_visible()
+    expect(panel.get_by_text("原典・画像はAI未確認", exact=False)).to_be_visible()
+    assert panel.evaluate("(e) => e.scrollWidth <= e.clientWidth + 1")
+    assert panel.bounding_box()["width"] < width
+    page.evaluate("aiFixture.html = true")
+    panel.get_by_role("combobox", name="回答の詳しさ").select_option("detailed")
+    panel.get_by_role("button", name="数式で説明できますか？").click()
+    send.click()
+    expect(
+        panel.get_by_text("<img src=x onerror=window.aiInjected=true>", exact=True)
+    ).to_be_visible()
+    assert panel.locator("img").count() == 0 and not page.evaluate("window.aiInjected")
+    first, followup = page.evaluate("aiFixture.calls")
+    assert first["method"] == "POST" and first["redirect"] == "error"
+    assert first["apikey"] == "synthetic-anon"
+    assert first["authorization"] == "Bearer synthetic-session"
+    assert first["body"]["item"]["id"] == "P01"
+    assert first["body"]["item"]["source"].startswith("https://")
+    assert first["body"]["turns"] == []
+    assert followup["body"]["depth"] == "detailed"
+    assert followup["body"]["turns"] == [
+        {"question": "幻日はなぜ見えますか？", "answer": "合成応答\n合成の推論"}
+    ]
+    assert page.evaluate("Object.keys(localStorage).every(k => !k.includes('.dialogue.'))")
+    panel.get_by_role("checkbox", name="この端末に対話履歴を保存").check()
+    assert page.evaluate("Object.keys(localStorage).some(k => k.includes('.dialogue.'))")
+    panel.get_by_role("button", name="図鑑に戻る").click()
+    expect(trigger).to_be_focused()
+    catalog_titles = {item["id"]: item["title"] for item in json.loads(CATALOG)}
+    for number in range(2, 10):
+        item_id = f"P{number:02}"
+        discovery.locator(f'button[data-item-id="{item_id}"]').click()
+        assert panel.get_by_text("幻日はなぜ見えますか？", exact=True).count() == 0
+        question.fill("この現象の原理は？")
+        send.click()
+        expect(status).to_have_text("回答を受信しました。")
+        body = page.evaluate("aiFixture.calls.at(-1).body")
+        assert body["item"]["id"] == item_id and body["turns"] == []
+        assert body["item"]["title"] == catalog_titles[item_id]
+        panel.get_by_role("button", name="図鑑に戻る").click()
+    trigger.click()
+    expect(panel.get_by_text("幻日はなぜ見えますか？", exact=True)).to_be_visible()
+    question.fill("429を試験")
+    page.evaluate("aiFixture.status = 429")
+    send.click()
+    expect(status).to_contain_text("利用上限")
+    page.evaluate("aiFixture.status = 502")
+    panel.get_by_role("button", name="再試行").click()
+    expect(status).to_contain_text("取得できません")
+    page.evaluate("Object.defineProperty(navigator, 'onLine', {configurable: true, value: false})")
+    request_count = page.evaluate("aiFixture.calls.length")
+    panel.get_by_role("button", name="再試行").click()
+    expect(status).to_contain_text("オフライン")
+    assert page.evaluate("aiFixture.calls.length") == request_count
+    page.evaluate("delete navigator.onLine; aiFixture.status = 200; aiFixture.hang = true")
+    panel.get_by_role("button", name="再試行").click()
+    expect(send).to_be_disabled()
+    panel.locator("form").evaluate("(f) => f.dispatchEvent(new Event('submit', {cancelable:true}))")
+    assert page.evaluate("aiFixture.calls.length") == request_count + 1
+    page.evaluate("aiFixture.expire()")
+    expect(status).to_contain_text("タイムアウト")
+    panel.get_by_role("button", name="再試行").click()
+    panel.get_by_role("button", name="取消", exact=True).click()
+    expect(status).to_contain_text("取り消しました")
+    panel.get_by_role("button", name="履歴クリア").click()
+    assert panel.get_by_text("幻日はなぜ見えますか？", exact=True).count() == 0
+    page.evaluate("switchFixture('account-B')")
+    expect(discovery).to_have_count(0)
+    page.close()
+
+
 if __name__ == "__main__":
     with sync_playwright() as playwright:
         for engine in ("chromium", "webkit"):
@@ -811,6 +948,8 @@ if __name__ == "__main__":
             verify_storage_write_retry(browser)
             verify_history_rollback(browser)
             verify_earth_history_privacy(browser)
+            for width in (390, 768, 1200):
+                verify_science_dialogue(browser, width)
             page, launch, panel, _requests = setup_page(browser, 768, set())
             launch.click()
             panel.get_by_role("button", name="太陽系外惑星図鑑", exact=True).click()

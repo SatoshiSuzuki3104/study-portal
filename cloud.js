@@ -510,7 +510,10 @@
     if (document.querySelector('aside')?.classList.contains('mobile-closed'))
       $('mobileNav').textContent = '資格一覧を表示（' + qual().n + '）';
   };
-  async function request(path, { method = 'GET', body, token, auth = false } = {}) {
+  async function request(
+    path,
+    { method = 'GET', body, token, auth = false, signal, redirect } = {},
+  ) {
     const headers = { apikey: config.key, Accept: 'application/json' };
     if (body !== undefined) headers['Content-Type'] = 'application/json';
     if (token) headers.Authorization = 'Bearer ' + token;
@@ -523,7 +526,8 @@
         headers,
         body: body === undefined ? undefined : JSON.stringify(body),
         cache: 'no-store',
-        signal: AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined,
+        signal: signal ?? (AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined),
+        redirect,
       });
     } catch (e) {
       throw Error('通信できません。ネットワークまたはSupabaseの状態を確認してください。');
@@ -543,6 +547,27 @@
     }
     return obj;
   }
+  // Keep the owner-only AI trial closed until the reviewed free-tier release.
+  const discoveryAiReleaseApproved = false;
+  window.portalAskDiscovery = async (scope, payload, signal) => {
+    if (!discoveryAiReleaseApproved || !config)
+      throw Object.assign(Error('AI unavailable'), { status: 503 });
+    if (
+      !session?.access ||
+      session.project !== config.url ||
+      session.expires <= Date.now() ||
+      scope === 'guest' ||
+      window.portalDiscoveryContext()?.scope !== scope
+    )
+      throw Object.assign(Error('AI login required'), { status: 401 });
+    return request('/functions/v1/nexus-ai-insight', {
+      method: 'POST',
+      body: payload,
+      token: session.access,
+      signal,
+      redirect: 'error',
+    });
+  };
   function saveSession(r) {
     if (!r?.access_token || !r?.refresh_token || !r?.user?.id) throw Error('認証応答が不正です');
     session = {

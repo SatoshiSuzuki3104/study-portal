@@ -78,6 +78,11 @@ def check_asset_payload_traffic(browser, validators=False):
         assert ".." not in Path(path).parts and not Path(path).is_absolute()
         bodies[PREFIX + path] = (ROOT / path).read_bytes()
     assert len(bodies) == len(urls)
+    # Offline must load the same dialogue UI and authenticated transport as the entry page.
+    html = (ROOT / unquote(entry.removeprefix("./"))).read_text(encoding="utf-8")
+    for script in ("nexus-discovery.js", "cloud.js"):
+        match = re.search(r'src="(' + re.escape(script) + r'\?v=[^"]+)"', html)
+        assert match and "./" + match.group(1) in urls, script
     # Test the exact catalog URL requested by the current Discovery module.
     discovery = (ROOT / "nexus-discovery.js").read_text(encoding="utf-8")
     catalog_urls = re.findall(
