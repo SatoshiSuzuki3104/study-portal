@@ -27,7 +27,6 @@ jobs:
       contents: write
     env:
       DATA_BRANCH: world-intelligence-data
-      DATA_REPO: ${{ runner.temp }}/world-intelligence
     steps:
       - uses: actions/checkout@v4
         with:
@@ -37,6 +36,8 @@ jobs:
           python-version: '3.12'
       - name: Read the previous public snapshot
         run: |
+          DATA_REPO="$RUNNER_TEMP/world-intelligence"
+          printf 'DATA_REPO=%s\n' "$DATA_REPO" >> "$GITHUB_ENV"
           git init -q -b "$DATA_BRANCH" "$DATA_REPO"
           git -C "$DATA_REPO" remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
           if git -C "$DATA_REPO" ls-remote --exit-code origin "refs/heads/$DATA_BRANCH"; then
