@@ -533,7 +533,14 @@
     "category": "天文",
     "body": "地球が彗星などの残した粒子の流れを通過すると流星が増えます。",
     "url": "https://science.nasa.gov/solar-system/meteors-meteorites/meteor-showers/",
-    "credit": "NASA"
+    "credit": "NASA",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Perseid_Meteor_Shower_(201508130003HQ).jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Perseid_Meteor_Shower_%28201508130003HQ%29.jpg/960px-Perseid_Meteor_Shower_%28201508130003HQ%29.jpg",
+      "credit": "NASA/Joel Kowsky（縮小画像）",
+      "license": "Public Domain"
+    },
+    "summary": "地球が彗星などの残した粒子の流れを通過すると流星が増えます。 2015年8月13日、米国バージニア州アーリントンからワシントンDCの上空を撮影したペルセウス座流星群の流星1個。露光10秒。"
   },
   {
     "id": "P10",
@@ -662,7 +669,14 @@
     "category": "惑星科学",
     "body": "木星の雲の渦を探査機で観測します。地球と異なる大気の流れを考える資料です。",
     "url": "https://science.nasa.gov/photojournal/clouds-up-close/",
-    "credit": "NASA"
+    "credit": "NASA",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Great_red_spot_juno_20170712.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Great_red_spot_juno_20170712.jpg/330px-Great_red_spot_juno_20170712.jpg",
+      "credit": "NASA / SwRI / MSSS / Gerald Eichstädt / Seán Doran（縮小画像）",
+      "license": "Public Domain"
+    },
+    "summary": "木星の雲の渦を探査機で観測します。地球と異なる大気の流れを考える資料です。 2017年7月11日のJuno探査機による木星大赤斑の処理画像。"
   },
   {
     "id": "P20",
@@ -1043,7 +1057,14 @@
     "category": "河川・海洋",
     "body": "河口の地形と潮汐の条件が合うと、潮が波のような前縁をつくって河川を遡ることがあります。水際に近づかず資料で観察します。",
     "url": "https://oceanservice.noaa.gov/ocean/five-ocean-terms.html",
-    "credit": "NOAA"
+    "credit": "NOAA",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Severn_Bore_looking_W_from_Garden_Cliff.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Severn_Bore_looking_W_from_Garden_Cliff.jpg/330px-Severn_Bore_looking_W_from_Garden_Cliff.jpg",
+      "credit": "Sheepishangel / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 4.0"
+    },
+    "summary": "2025年3月30日、英国セヴァーン川のGarden Cliff付近。川幅全体を横切る白い波の前縁が上流へ進む。河口形状と潮汐の関係を示す実例。"
   },
   {
     "id": "P30",
@@ -1357,7 +1378,14 @@
     "category": "海洋",
     "body": "有機物を含む海水が波などでかき混ぜられると泡が生じることがあります。界面の物理化学を考える題材です。",
     "url": "https://oceanservice.noaa.gov/facts/seafoam.html",
-    "credit": "NOAA"
+    "credit": "NOAA",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Sea_foam_at_beach.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Sea_foam_at_beach.jpg/330px-Sea_foam_at_beach.jpg",
+      "credit": "Misaochan2 / Wikimedia Commons（縮小画像）",
+      "license": "CC BY 4.0"
+    },
+    "summary": "2018年4月29日（EXIF）、オーストラリアの海岸で撮影。岩場に白い泡が集積する様子。写真だけで泡の化学組成や汚染の有無は判定できない。"
   },
   {
     "id": "P33",
@@ -1419,7 +1447,14 @@
     "category": "海洋生物",
     "body": "水温上昇などのストレスによってサンゴが共生藻を失い白く見えることがあります。海洋環境の変化を考える題材です。",
     "url": "https://oceanservice.noaa.gov/facts/coral_bleach.html?os=__",
-    "credit": "NOAA"
+    "credit": "NOAA",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:CoralBleaching.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/6/6a/CoralBleaching.jpg",
+      "credit": "NOAA（個人撮影者は原典に記載なし）",
+      "license": "Public Domain"
+    },
+    "summary": "水温上昇などのストレスによってサンゴが共生藻を失い白く見えることがあります。海洋環境の変化を考える題材です。 白化していないサンゴと白化したサンゴを比較したNOAA由来の写真。"
   },
   {
     "id": "P39",
@@ -1872,7 +1907,14 @@
     "category": "地熱",
     "body": "熱水と地熱に由来する化学反応で変質した岩石が泥となり、気体で泡立つことがあります。熱水活動の一形態です。",
     "url": "https://www.nps.gov/yell/learn/nature/hydrothermal-features.htm",
-    "credit": "米国国立公園局"
+    "credit": "米国国立公園局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:YellowstoneMudpit.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/09/YellowstoneMudpit.jpg",
+      "credit": "ZYjacklin / Wikimedia Commons",
+      "license": "CC BY-SA 3.0"
+    },
+    "summary": "熱水と地熱に由来する化学反応で変質した岩石が泥となり、気体で泡立つことがあります。熱水活動の一形態です。 写真は2012年7月27日、米国イエローストーン国立公園で撮影された熱水泥壺。"
   },
   {
     "id": "P43",
@@ -1880,7 +1922,14 @@
     "category": "火山",
     "body": "地表の割れ目などから蒸気や火山ガスが出る現象。地下の熱活動の手がかりですが、有毒ガスや高温の危険があるため近づきません。",
     "url": "https://www.nps.gov/yell/learn/nature/hydrothermal-features.htm",
-    "credit": "米国国立公園局"
+    "credit": "米国国立公園局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Yellowstone_Fumarole.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Yellowstone_Fumarole.jpg/330px-Yellowstone_Fumarole.jpg",
+      "credit": "ZYjacklin / Wikimedia Commons（縮小画像）",
+      "license": "Public Domain"
+    },
+    "summary": "地表の割れ目などから蒸気や火山ガスが出る現象。地下の熱活動の手がかりですが、有毒ガスや高温の危険があるため近づきません。 写真は2014年6月19日、イエローストーン国立公園の噴気孔と蒸気。"
   },
   {
     "id": "P44",
@@ -1888,7 +1937,14 @@
     "category": "地熱・地質",
     "body": "石灰岩を通過した温泉水から炭酸カルシウムが沈殿して、段状の地形が発達することがあります。水と岩石の化学反応が見どころです。",
     "url": "https://www.nps.gov/yell/learn/nature/hydrothermal-features.htm",
-    "credit": "米国国立公園局"
+    "credit": "米国国立公園局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Mammoth_Terraces.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Mammoth_Terraces.jpg/330px-Mammoth_Terraces.jpg",
+      "credit": "© Frank Schulenburg / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 4.0"
+    },
+    "summary": "石灰岩を通過した温泉水から炭酸カルシウムが沈殿して、段状の地形が発達することがあります。水と岩石の化学反応が見どころです。 2016年5月2日、米国イエローストーン国立公園のマンモス温泉で撮影されたトラバーチン段丘。"
   },
   {
     "id": "P45",
@@ -1911,7 +1967,14 @@
     "category": "火山・地質",
     "body": "流れる溶岩の表面が固まり、内部の溶岩が抜けることで管状の空洞が残る場合があります。活動中の火山には近づきません。",
     "url": "https://volcano.wr.usgs.gov/vsc/glossary/lava_tube.html",
-    "credit": "米国地質調査所"
+    "credit": "米国地質調査所",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Thurston_Lava_Tube.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Thurston_Lava_Tube.jpg/330px-Thurston_Lava_Tube.jpg",
+      "credit": "Michael Oswald / Wikimedia Commons（縮小画像）",
+      "license": "Public Domain"
+    },
+    "summary": "流れる溶岩の表面が固まり、内部の溶岩が抜けることで管状の空洞が残る場合があります。活動中の火山には近づきません。 写真は2003年9月14日、米国ハワイ火山国立公園のサーストン溶岩洞窟内部。"
   },
   {
     "id": "P47",
@@ -1949,7 +2012,14 @@
     "category": "火山",
     "body": "表面が粗い岩塊状になる溶岩流の形態。なめらかなパホイホイ溶岩と対比し、溶岩の流れと固化を考えます。",
     "url": "https://www.usgs.gov/glossary/volcano-hazards-program-glossary",
-    "credit": "米国地質調査所"
+    "credit": "米国地質調査所",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:%E2%80%98A%E2%80%98a_Lava.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/%E2%80%98A%E2%80%98a_Lava.jpg/330px-%E2%80%98A%E2%80%98a_Lava.jpg",
+      "credit": "National Park Service / Ed Shiinoki / Wikimedia Commons（縮小画像）",
+      "license": "Public Domain"
+    },
+    "summary": "表面が粗い岩塊状になる溶岩流の形態。なめらかなパホイホイ溶岩と対比し、溶岩の流れと固化を考えます。 写真は2013年3月21日撮影の博物館展示のアア溶岩実物標本。鋭く粗い表面を確認できます。流動中の溶岩ではありません。"
   },
   {
     "id": "P50",
@@ -1957,7 +2027,14 @@
     "category": "火山",
     "body": "粘性の大きい溶岩が火口付近に盛り上がって形成する地形。崩壊による火砕流の危険があり、遠隔観測が重要です。",
     "url": "https://volcanoes.usgs.gov/vsc/glossary/dome.html",
-    "credit": "米国地質調査所"
+    "credit": "米国地質調査所",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Tarumae_Lava_Dome_and_Fumaroles.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Tarumae_Lava_Dome_and_Fumaroles.jpg/330px-Tarumae_Lava_Dome_and_Fumaroles.jpg",
+      "credit": "Susan Spann / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 4.0"
+    },
+    "summary": "粘性の大きい溶岩が火口付近に盛り上がって形成する地形。崩壊による火砕流の危険があり、遠隔観測が重要です。 写真は2021年9月20日に撮影された北海道・樽前山の溶岩ドームと噴気孔。"
   },
   {
     "id": "P51",
@@ -1965,7 +2042,14 @@
     "category": "火山・水文",
     "body": "水と火山性の土砂が混ざって流下する現象。降雨や雪氷の融解などが関係し、河川沿いの防災に重要です。",
     "url": "https://volcanoes.usgs.gov/volcanic_ash/glossary/lahar.html",
-    "credit": "米国地質調査所"
+    "credit": "米国地質調査所",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:A_lahar_on_the_east_side_of_Pinatubo_volcano.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/6/6a/A_lahar_on_the_east_side_of_Pinatubo_volcano.jpg",
+      "credit": "Chris Newhall, U.S. Geological Survey / Wikimedia Commons",
+      "license": "Public Domain"
+    },
+    "summary": "1991年10月13日、フィリピンのピナトゥボ火山東側のPasig-Potrero川。降雨が火山灰や軽石の堆積物を再移動させ、濁った泥流が発生した。噴火後の継続的な土砂災害を示す。"
   },
   {
     "id": "P52",
@@ -1973,7 +2057,14 @@
     "category": "火山",
     "body": "高温の火山ガスと火山砕屑物が斜面を流れる危険な現象。噴煙柱や溶岩ドームの崩壊などで発生する場合があります。現地観察ではなく公開資料で学びます。",
     "url": "https://volcanoes.usgs.gov/vsc/glossary/pyroclastic_flow.html",
-    "credit": "米国地質調査所"
+    "credit": "米国地質調査所",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Mayon_pyroclastic_flow.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Mayon_pyroclastic_flow.jpg/330px-Mayon_pyroclastic_flow.jpg",
+      "credit": "Chris Newhall (USGS); M0ttyによる画像修整 / Wikimedia Commons（縮小画像）",
+      "license": "Public Domain"
+    },
+    "summary": "高温の火山ガスと火山砕屑物が斜面を流れる危険な現象。噴煙柱や溶岩ドームの崩壊などで発生する場合があります。現地観察ではなく公開資料で学びます。 写真は1984年9月23日、フィリピンのマヨン火山の小規模火砕流。原典では透かし・JPEGノイズ除去の編集履歴があります。"
   },
   {
     "id": "P53",
@@ -1996,7 +2087,14 @@
     "category": "火山・地形",
     "body": "大規模な噴火などに伴い火山の地盤が陥没して広いくぼ地ができることがあります。火山内部のマグマと地表変化を考えます。",
     "url": "https://www.usgs.gov/glossary/volcano-hazards-program-glossary",
-    "credit": "米国地質調査所"
+    "credit": "米国地質調査所",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Pinatubo92pinatubo_caldera_crater_lake.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Pinatubo92pinatubo_caldera_crater_lake.jpg/330px-Pinatubo92pinatubo_caldera_crater_lake.jpg",
+      "credit": "Willie Scott / USGS / Wikimedia Commons（縮小画像）",
+      "license": "Public Domain"
+    },
+    "summary": "大規模な噴火などに伴い火山の地盤が陥没して広いくぼ地ができることがあります。火山内部のマグマと地表変化を考えます。 1992年5月18日、フィリピンのピナトゥボ火山のカルデラを空撮した写真。噴火後の火口湖と噴気孔が見られます。形成後の状態を示します。"
   },
   {
     "id": "P55",
@@ -2373,7 +2471,14 @@
     "category": "気象",
     "body": "雷雨からの冷気外出流などで砂塵が持ち上がり、壁のように進む現象。視程が急低下するため安全な屋内で避難します。",
     "url": "https://www.weather.gov/owlie/weird-weather",
-    "credit": "米国国立気象局"
+    "credit": "米国国立気象局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Haboob_(dust_storm)_in_suburbs_of_Phoenix_Arizona.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Haboob_%28dust_storm%29_in_suburbs_of_Phoenix_Arizona.jpg/330px-Haboob_%28dust_storm%29_in_suburbs_of_Phoenix_Arizona.jpg",
+      "credit": "Charles Kazilek (Ckazilek) / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 4.0"
+    },
+    "summary": "雷雨からの冷気外出流などで砂塵が持ち上がり、壁のように進む現象。視程が急低下するため安全な屋内で避難します。 写真は2016年9月15日、米国アリゾナ州チャンドラーへ接近する砂塵嵐（ハブーブ）。"
   },
   {
     "id": "P59",
@@ -2397,7 +2502,14 @@
     "category": "雪氷",
     "body": "適度に湿った雪が風や斜面で巻き取られ、円筒状になることがあります。気温と雪質、風の組合せが見どころです。",
     "url": "https://www.weather.gov/owlie/weird-weather",
-    "credit": "米国国立気象局"
+    "credit": "米国国立気象局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Snow_Roller.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/Snow_Roller.jpg/330px-Snow_Roller.jpg",
+      "credit": "Perduejn / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 4.0"
+    },
+    "summary": "適度に湿った雪が風や斜面で巻き取られ、円筒状になることがあります。気温と雪質、風の組合せが見どころです。 写真は2017年2月10日、米国コロラド州ロッキーマウンテン国立公園で撮影された雪まくり。雪の巻き跡も見られます。"
   },
   {
     "id": "P62",
@@ -2420,7 +2532,14 @@
     "category": "雪氷",
     "body": "高地など乾燥した環境で雪氷の昇華が不均一に進み、尖った雪氷の列が形成されることがあります。",
     "url": "https://www.weather.gov/owlie/weird-weather",
-    "credit": "米国国立気象局"
+    "credit": "米国国立気象局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Penitentes_Agua_Negra.JPG",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Penitentes_Agua_Negra.JPG/330px-Penitentes_Agua_Negra.JPG",
+      "credit": "Vrac / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 4.0"
+    },
+    "summary": "高地など乾燥した環境で雪氷の昇華が不均一に進み、尖った雪氷の列が形成されることがあります。 写真は2012年7月6日、アルゼンチンのアグア・ネグラ峠で撮影されたペニテンテ。"
   },
   {
     "id": "P64",
@@ -2428,7 +2547,14 @@
     "category": "大気光学",
     "body": "観察者から見て光源と反対側にある雲粒などによる光の後方散乱で色の輪が見える現象です。",
     "url": "https://www.weather.gov/owlie/weird-weather",
-    "credit": "米国国立気象局"
+    "credit": "米国国立気象局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Gloria_around_plane_shadow.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Gloria_around_plane_shadow.jpg/330px-Gloria_around_plane_shadow.jpg",
+      "credit": "Sudika / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 3.0"
+    },
+    "summary": "観察者から見て光源と反対側にある雲粒などによる光の後方散乱で色の輪が見える現象です。 写真は2008年12月27日、ベルガモからブダペストへの飛行中に撮影された航空機の影を囲む光輪。"
   },
   {
     "id": "P65",
@@ -2436,7 +2562,14 @@
     "category": "大気光学",
     "body": "雲の隙間を通った光が大気中の粒子で散乱し、明暗の帯として見える現象。光線が広がって見えるのは遠近効果です。",
     "url": "https://www.weather.gov/owlie/weird-weather",
-    "credit": "米国国立気象局"
+    "credit": "米国国立気象局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Cloud_and_crepuscular_rays.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/Cloud_and_crepuscular_rays.jpg/250px-Cloud_and_crepuscular_rays.jpg",
+      "credit": "Abdul Shafeek Alayan / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 4.0"
+    },
+    "summary": "雲の隙間を通った光が大気中の粒子で散乱し、明暗の帯として見える現象。光線が広がって見えるのは遠近効果です。 写真は2019年3月24日に撮影された雲間から伸びる薄明光線。"
   },
   {
     "id": "P66",
@@ -2444,7 +2577,14 @@
     "category": "氷河地形",
     "body": "氷河が運んだ岩石や土砂が縁や末端などに堆積し、尾根状の地形をつくります。かつての氷河の広がりを読み解く手がかりです。",
     "url": "https://www.nps.gov/articles/lateralmedialmoraines.htm",
-    "credit": "米国国立公園局"
+    "credit": "米国国立公園局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Glacier_Landforms_Lateral_Moraine,_Root_Glacier_(32239101190).jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/Glacier_Landforms_Lateral_Moraine%2C_Root_Glacier_%2832239101190%29.jpg/330px-Glacier_Landforms_Lateral_Moraine%2C_Root_Glacier_%2832239101190%29.jpg",
+      "credit": "NPS / Jacob W. Frank / Wikimedia Commons（縮小画像）",
+      "license": "Public Domain"
+    },
+    "summary": "氷河が運んだ岩石や土砂が縁や末端などに堆積し、尾根状の地形をつくります。かつての氷河の広がりを読み解く手がかりです。 米国アラスカ州ランゲル・セントイライアス国立公園のルート氷河に沿う側堆石。原典掲載日は2017年1月30日。"
   },
   {
     "id": "P67",
@@ -2452,7 +2592,14 @@
     "category": "氷河地形",
     "body": "堆積物に取り残された氷塊が融けてくぼ地ができ、水がたまると湖になります。",
     "url": "https://www.nps.gov/articles/kettles.htm",
-    "credit": "米国国立公園局"
+    "credit": "米国国立公園局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Kettle_Lake_GLSP.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Kettle_Lake_GLSP.jpg/330px-Kettle_Lake_GLSP.jpg",
+      "credit": "McGhiever / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 4.0"
+    },
+    "summary": "堆積物に取り残された氷塊が融けてくぼ地ができ、水がたまると湖になります。 写真は2014年9月6日、米国ミネソタ州グレーシャル・レイクス州立公園のケトル湖。"
   },
   {
     "id": "P68",
@@ -2460,7 +2607,14 @@
     "category": "氷河地形",
     "body": "氷河の流れに沿って形成された細長い堆積物の丘。形や分布から過去の氷河の流れを考えます。",
     "url": "https://www.nps.gov/articles/series.htm?id=F6B94C83-1DD8-B71B-0B7447F900839E48",
-    "credit": "米国国立公園局・氷河地形解説"
+    "credit": "米国国立公園局・氷河地形解説",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Drumlin_landscape_-_geograph.org.uk_-_1327989.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/3/37/Drumlin_landscape_-_geograph.org.uk_-_1327989.jpg",
+      "credit": "Oliver Dixon / Drumlin landscape / Geograph / Wikimedia Commons",
+      "license": "CC BY-SA 2.0"
+    },
+    "summary": "氷河の流れに沿って形成された細長い堆積物の丘。形や分布から過去の氷河の流れを考えます。 写真は2009年5月24日、英国スコットランドのケアン・ウォーターの谷に分布するドラムリン群。"
   },
   {
     "id": "P69",
@@ -2468,7 +2622,14 @@
     "category": "氷河地形",
     "body": "氷河の下などを流れる融解水が運んだ砂礫が、氷河の消失後に細長い尾根として残ることがあります。",
     "url": "https://www.nps.gov/articles/outwashplainsandeskers.htm",
-    "credit": "米国国立公園局"
+    "credit": "米国国立公園局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:HarjuOsEsker.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/HarjuOsEsker.jpg/330px-HarjuOsEsker.jpg",
+      "credit": "Paavo01 / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 4.0"
+    },
+    "summary": "氷河の下などを流れる融解水が運んだ砂礫が、氷河の消失後に細長い尾根として残ることがあります。 写真は2020年7月26日、フィンランドの湖水地方で二つの湖の間を隔てる細長いエスカー上の森林。"
   },
   {
     "id": "P70",
@@ -2476,7 +2637,14 @@
     "category": "氷河・水文",
     "body": "氷河が岩石を磨砕して生じた微粒子が水に混ざり、湖や河川の色を変えることがあります。",
     "url": "https://www.nps.gov/articles/series.htm?id=F6B94C83-1DD8-B71B-0B7447F900839E48",
-    "credit": "米国国立公園局・氷河地形解説"
+    "credit": "米国国立公園局・氷河地形解説",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Barrier_Lake.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Barrier_Lake.jpg/330px-Barrier_Lake.jpg",
+      "credit": "David Abercrombie / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 2.0"
+    },
+    "summary": "氷河が岩石を磨砕して生じた微粒子が水に混ざり、湖や河川の色を変えることがあります。 写真は2012年8月23日、カナダのガリバルディ州立公園のバリア湖。氷河粉による青緑色の水が見られます。"
   },
   {
     "id": "V66",
@@ -3451,7 +3619,14 @@
     "category": "氷河地形",
     "body": "氷河による侵食で谷底が広くなり、断面がU字状になる地形。",
     "url": "https://home.nps.gov/articles/series.htm?id=F6B94C83-1DD8-B71B-0B7447F900839E48",
-    "credit": "米国国立公園局"
+    "credit": "米国国立公園局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:U-Shaped_valley,_Glen_Clova_-_geograph.org.uk_-_477230.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/U-Shaped_valley%2C_Glen_Clova_-_geograph.org.uk_-_477230.jpg/330px-U-Shaped_valley%2C_Glen_Clova_-_geograph.org.uk_-_477230.jpg",
+      "credit": "Gwen and James Anderson / U-Shaped valley, Glen Clova / Geograph / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 2.0"
+    },
+    "summary": "氷河による侵食で谷底が広くなり、断面がU字状になる地形。 写真は英国スコットランドのグレン・クローヴァのU字谷。原典の撮影日欄とEXIFの日付が異なるため撮影日は確定していません。"
   },
   {
     "id": "P72",
@@ -3459,7 +3634,14 @@
     "category": "氷河地形",
     "body": "氷河が深く削った谷に海水が入り込んでできる細長い湾。",
     "url": "https://home.nps.gov/articles/series.htm?id=F6B94C83-1DD8-B71B-0B7447F900839E48",
-    "credit": "米国国立公園局"
+    "credit": "米国国立公園局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Norwegian_Fjord.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Norwegian_Fjord.jpg/330px-Norwegian_Fjord.jpg",
+      "credit": "Erik A. Drabløs / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 2.5"
+    },
+    "summary": "氷河が深く削った谷に海水が入り込んでできる細長い湾。 写真は2006年6月1日、ノルウェーのスンニルヴスフィヨルド越しにガイランゲルフィヨルドを望むもの。"
   },
   {
     "id": "P73",
@@ -3467,7 +3649,14 @@
     "category": "氷河地形",
     "body": "支流側の氷河谷が本流の谷より高い位置に残る地形。滝が形成されることもあります。",
     "url": "https://home.nps.gov/articles/series.htm?id=F6B94C83-1DD8-B71B-0B7447F900839E48",
-    "credit": "米国国立公園局"
+    "credit": "米国国立公園局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Hanging_valley_-_geograph.org.uk_-_2701802.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Hanging_valley_-_geograph.org.uk_-_2701802.jpg/330px-Hanging_valley_-_geograph.org.uk_-_2701802.jpg",
+      "credit": "Richard Webb / Hanging valley / Geograph / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 2.0"
+    },
+    "summary": "支流側の氷河谷が本流の谷より高い位置に残る地形。滝が形成されることもあります。 写真は2011年11月12日、英国スコットランドのキリン付近の懸谷。"
   },
   {
     "id": "P74",
@@ -3475,7 +3664,14 @@
     "category": "氷河地形",
     "body": "山の高所を氷河が削り、椀状のくぼ地をつくる地形。",
     "url": "https://home.nps.gov/articles/series.htm?id=F6B94C83-1DD8-B71B-0B7447F900839E48",
-    "credit": "米国国立公園局"
+    "credit": "米国国立公園局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Glacial_Cirque_Rocky_Mountain_National_Park_2024.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Glacial_Cirque_Rocky_Mountain_National_Park_2024.jpg/330px-Glacial_Cirque_Rocky_Mountain_National_Park_2024.jpg",
+      "credit": "Larry D. Moore / Wikimedia Commons（縮小画像）",
+      "license": "CC BY 4.0"
+    },
+    "summary": "山の高所を氷河が削り、椀状のくぼ地をつくる地形。 写真は2024年7月1日、米国コロラド州ロッキーマウンテン国立公園の氷河圏谷。"
   },
   {
     "id": "P75",
@@ -3483,7 +3679,14 @@
     "category": "氷河地形",
     "body": "氷床や氷河の上に突出した岩峰。氷の広がりと岩盤の関係を示します。",
     "url": "https://home.nps.gov/articles/series.htm?id=F6B94C83-1DD8-B71B-0B7447F900839E48",
-    "credit": "米国国立公園局"
+    "credit": "米国国立公園局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Auriga_Nunataks_from_TO.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Auriga_Nunataks_from_TO.jpg/330px-Auriga_Nunataks_from_TO.jpg",
+      "credit": "euphro / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 2.0"
+    },
+    "summary": "氷床や氷河の上に突出した岩峰。氷の広がりと岩盤の関係を示します。 写真は2003年8月14日、南極のオーリガ・ヌナタク群。氷床から岩峰が突き出ています。"
   },
   {
     "id": "P76",
@@ -3491,7 +3694,14 @@
     "category": "氷河地形",
     "body": "隣り合う氷河谷の侵食で残された鋭い尾根。",
     "url": "https://home.nps.gov/articles/series.htm?id=F6B94C83-1DD8-B71B-0B7447F900839E48",
-    "credit": "米国国立公園局"
+    "credit": "米国国立公園局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Glacier_Landforms_Ar%C3%AAte,_Garden_Wall_(32238845140).jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Glacier_Landforms_Ar%C3%AAte%2C_Garden_Wall_%2832238845140%29.jpg/330px-Glacier_Landforms_Ar%C3%AAte%2C_Garden_Wall_%2832238845140%29.jpg",
+      "credit": "NPS / Jacob W. Frank / Wikimedia Commons（縮小画像）",
+      "license": "Public Domain"
+    },
+    "summary": "隣り合う氷河谷の侵食で残された鋭い尾根。 米国モンタナ州グレーシャー国立公園のガーデンウォール。米国国立公園局が2017年1月30日に公開した写真で、鋭い稜線と中央付近の鞍部を確認できます。"
   },
   {
     "id": "P77",
@@ -3499,7 +3709,14 @@
     "category": "氷河地形",
     "body": "複数方向の氷河侵食で山頂が尖った地形。",
     "url": "https://home.nps.gov/articles/series.htm?id=F6B94C83-1DD8-B71B-0B7447F900839E48",
-    "credit": "米国国立公園局"
+    "credit": "米国国立公園局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Matterhorn,_Zermatt.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/Matterhorn%2C_Zermatt.jpg/330px-Matterhorn%2C_Zermatt.jpg",
+      "credit": "Mikhail Hanief / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 4.0"
+    },
+    "summary": "複数方向の氷河侵食で山頂が尖った地形。 2020年11月6日、スイスのツェルマットから撮影されたマッターホルン。氷食尖峰の代表的な例。"
   },
   {
     "id": "P78",
@@ -3507,7 +3724,14 @@
     "category": "氷河地形",
     "body": "氷河に運ばれた岩塊が元の岩盤から離れた場所に残ることがあります。",
     "url": "https://home.nps.gov/articles/series.htm?id=F6B94C83-1DD8-B71B-0B7447F900839E48",
-    "credit": "米国国立公園局"
+    "credit": "米国国立公園局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Erratic.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/Erratic.jpg/330px-Erratic.jpg",
+      "credit": "Oerdrive / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 4.0"
+    },
+    "summary": "氷河に運ばれた岩塊が元の岩盤から離れた場所に残ることがあります。 写真は2021年7月12日、カナダ・ブリティッシュコロンビア州サレーのグリーンティンバーズ都市森林で撮影された漂礫。"
   },
   {
     "id": "P79",
@@ -3515,7 +3739,14 @@
     "category": "氷河地形",
     "body": "氷河底の岩片が岩盤に刻んだ筋。過去の氷河流動方向を推定する手がかりです。",
     "url": "https://home.nps.gov/articles/series.htm?id=F6B94C83-1DD8-B71B-0B7447F900839E48",
-    "credit": "米国国立公園局"
+    "credit": "米国国立公園局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Glacial_striations.JPG",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Glacial_striations.JPG/330px-Glacial_striations.JPG",
+      "credit": "Amezcackle / Wikimedia Commons（縮小画像）",
+      "license": "Public Domain"
+    },
+    "summary": "氷河底の岩片が岩盤に刻んだ筋。過去の氷河流動方向を推定する手がかりです。 写真は2003年6月7日、カナダ・ウィスラーで撮影された花崗岩表面の氷河擦痕。"
   },
   {
     "id": "P80",
@@ -3531,7 +3762,14 @@
     "category": "海岸地形",
     "body": "波の侵食で海岸の岩盤の弱い部分が削られてできる洞窟。危険な海岸には立ち入りません。",
     "url": "https://www.nps.gov/articles/rocky-coast-landforms.htm",
-    "credit": "米国国立公園局"
+    "credit": "米国国立公園局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Seacaving.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Seacaving.jpg/330px-Seacaving.jpg",
+      "credit": "Dave Bunnell / Under Earth Images / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 2.5"
+    },
+    "summary": "波の侵食で海岸の岩盤の弱い部分が削られてできる洞窟。危険な海岸には立ち入りません。 写真は米国カリフォルニア州メンドシーノ郡の海食洞内部。原典ではEXIFに基づく撮影日を2005年12月30日としています。"
   },
   {
     "id": "P82",
@@ -3539,7 +3777,14 @@
     "category": "海岸地形",
     "body": "波による侵食が岩盤を貫通して生じる橋状の地形。崩落の危険があります。",
     "url": "https://www.nps.gov/articles/rocky-coast-landforms.htm",
-    "credit": "米国国立公園局"
+    "credit": "米国国立公園局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:High_Stacks_Flamborough_Head.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/3/38/High_Stacks_Flamborough_Head.jpg",
+      "credit": "Dr Patty McAlpin / Geograph / Wikimedia Commons",
+      "license": "CC BY-SA 2.0"
+    },
+    "summary": "波による侵食が岩盤を貫通して生じる橋状の地形。崩落の危険があります。 写真は2009年7月12日、英国フランバラ岬の白亜質石灰岩に形成された海食アーチ。"
   },
   {
     "id": "P83",
@@ -3547,7 +3792,14 @@
     "category": "海岸地形",
     "body": "海食崖やアーチの侵食・崩壊で沖合に孤立した岩柱が残る地形。",
     "url": "https://www.nps.gov/articles/rocky-coast-landforms.htm",
-    "credit": "米国国立公園局"
+    "credit": "米国国立公園局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Bako_Sea_stack.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Bako_Sea_stack.jpg/250px-Bako_Sea_stack.jpg",
+      "credit": "SarawakTourism / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 4.0"
+    },
+    "summary": "海食崖やアーチの侵食・崩壊で沖合に孤立した岩柱が残る地形。 写真は2016年9月17日、マレーシアのバコ国立公園で撮影された海食柱。撮影当時の姿です。"
   },
   {
     "id": "P84",
@@ -3555,7 +3807,14 @@
     "category": "海岸地形",
     "body": "波による侵食と崩壊が繰り返され、急斜面を形成します。",
     "url": "https://www.nps.gov/articles/rocky-coast-landforms.htm",
-    "credit": "米国国立公園局"
+    "credit": "米国国立公園局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Chalk_sea_cliff,_west_of_Handfast_Point_-_geograph.org.uk_-_767179.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Chalk_sea_cliff%2C_west_of_Handfast_Point_-_geograph.org.uk_-_767179.jpg/250px-Chalk_sea_cliff%2C_west_of_Handfast_Point_-_geograph.org.uk_-_767179.jpg",
+      "credit": "Nigel Chadwick / Geograph / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 2.0"
+    },
+    "summary": "波による侵食と崩壊が繰り返され、急斜面を形成します。 写真は2008年4月13日、英国ハンドファスト岬西側の白亜質の海食崖。崖の基部には波食棚も見られます。"
   },
   {
     "id": "P85",
@@ -3563,7 +3822,14 @@
     "category": "海岸地形",
     "body": "沿岸を運ばれた砂礫が堆積し、海へ細長く伸びる地形。",
     "url": "https://home.nps.gov/articles/sandy-coast-landforms.htm",
-    "credit": "米国国立公園局"
+    "credit": "米国国立公園局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:The_sand_spit,_Ringabella,_at_high_tide_-_geograph.org.uk_-_6301131.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/The_sand_spit%2C_Ringabella%2C_at_high_tide_-_geograph.org.uk_-_6301131.jpg/330px-The_sand_spit%2C_Ringabella%2C_at_high_tide_-_geograph.org.uk_-_6301131.jpg",
+      "credit": "Jonathan Thacker / The sand spit, Ringabella, at high tide / Geograph / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 2.0"
+    },
+    "summary": "沿岸を運ばれた砂礫が堆積し、海へ細長く伸びる地形。 写真は2019年9月27日、アイルランドのリンガベラで満潮時に撮影された砂嘴。"
   },
   {
     "id": "P86",
@@ -3571,7 +3837,14 @@
     "category": "海岸地形",
     "body": "島と陸地の間に砂礫が堆積して連結する地形。",
     "url": "https://home.nps.gov/articles/sandy-coast-landforms.htm",
-    "credit": "米国国立公園局"
+    "credit": "米国国立公園局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:St_Ninian%27s_Isle_Tombolo_(2).jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/St_Ninian%27s_Isle_Tombolo_%282%29.jpg/330px-St_Ninian%27s_Isle_Tombolo_%282%29.jpg",
+      "credit": "AdamKR (Adam Kerfoot-Roberts) / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 2.0"
+    },
+    "summary": "島と陸地の間に砂礫が堆積して連結する地形。 写真は2010年9月19日、英国シェトランド諸島のセント・ニニアンズ島へつながる陸繋砂州。"
   },
   {
     "id": "P87",
@@ -3579,7 +3852,14 @@
     "category": "海岸地形",
     "body": "海岸線に沿って砂が堆積した細長い島。背後の水域を外海と隔てます。",
     "url": "https://home.nps.gov/articles/sandy-coast-landforms.htm",
-    "credit": "米国国立公園局"
+    "credit": "米国国立公園局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Assateague_Island_aerial_view.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Assateague_Island_aerial_view.jpg/330px-Assateague_Island_aerial_view.jpg",
+      "credit": "Susanne Bledsoe, U.S. Army Corps of Engineers / Wikimedia Commons（縮小画像）",
+      "license": "Public Domain"
+    },
+    "summary": "1998年6月1日、米国メリーランド州のアサティーグ島を空撮。外洋と背後の水域の間に砂質の細長い島が延び、嵐による海岸侵食も確認できる。"
   },
   {
     "id": "P88",
@@ -3587,7 +3867,14 @@
     "category": "海岸地形",
     "body": "風で運ばれた海岸の砂が堆積してできる丘。",
     "url": "https://home.nps.gov/articles/sandy-coast-landforms.htm",
-    "credit": "米国国立公園局"
+    "credit": "米国国立公園局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Coastal_Dunes_(26763585902).jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Coastal_Dunes_%2826763585902%29.jpg/330px-Coastal_Dunes_%2826763585902%29.jpg",
+      "credit": "NPS Natural Resources / Wikimedia Commons（縮小画像）",
+      "license": "Public Domain"
+    },
+    "summary": "2016年5月6日、米国ケープコッド国立海岸。風で運ばれた砂が起伏をつくり、植生が砂の移動を抑える部分も見られる。海岸の地形変化を考える資料。"
   },
   {
     "id": "P89",
@@ -3619,7 +3906,14 @@
     "category": "気象",
     "body": "湿った空気が冷たい海面上を移動して冷却されると発生することがあります。",
     "url": "https://forecast.weather.gov/glossary.php?word=fog",
-    "credit": "米国国立気象局"
+    "credit": "米国国立気象局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Seenebel_auf_Spiekeroog.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Seenebel_auf_Spiekeroog.jpg/960px-Seenebel_auf_Spiekeroog.jpg",
+      "credit": "Stephan Sprinz / Wikimedia Commons（縮小画像）",
+      "license": "CC BY 4.0"
+    },
+    "summary": "湿った空気が冷たい海面上を移動して冷却されると発生することがあります。 2023年5月31日、ドイツのシュピーカーオーク島で撮影された、海から陸へ進む移流霧の前縁。"
   },
   {
     "id": "P93",
@@ -3627,7 +3921,14 @@
     "category": "気象",
     "body": "冷たい空気が比較的暖かい水面を通過し、水蒸気が凝結する現象。",
     "url": "https://forecast.weather.gov/glossary.php?word=fog",
-    "credit": "米国国立気象局"
+    "credit": "米国国立気象局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Steamfog.JPG",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/08/Steamfog.JPG",
+      "credit": "Jesster79 / Wikimedia Commons",
+      "license": "CC BY-SA 3.0"
+    },
+    "summary": "冷たい空気が比較的暖かい水面を通過し、水蒸気が凝結する現象。 写真は2005年12月の日の出時、米国ミシシッピ川から立ち上る蒸気霧。"
   },
   {
     "id": "P94",
@@ -3659,7 +3960,14 @@
     "category": "気象",
     "body": "雷雨の雲底の一部が低く垂れ下がる現象。必ず竜巻を伴うわけではありません。",
     "url": "https://www.weather.gov/oun/stormspotting",
-    "credit": "米国国立気象局"
+    "credit": "米国国立気象局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Wall_cloud12_-_NOAA.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Wall_cloud12_-_NOAA.jpg/330px-Wall_cloud12_-_NOAA.jpg",
+      "credit": "NOAA Photo Library / NOAA Central Library / OAR/ERL/NSSL / Wikimedia Commons（縮小画像）",
+      "license": "Public Domain"
+    },
+    "summary": "雷雨の雲底の一部が低く垂れ下がる現象。必ず竜巻を伴うわけではありません。 写真は1984年6月2日、米国オクラホマ州の壁雲（NOAA画像ID nssl0133）。"
   },
   {
     "id": "P98",
@@ -3675,7 +3983,14 @@
     "category": "気象",
     "body": "雪片などに過冷却水滴が付着して丸みを帯びた氷粒になる現象。",
     "url": "https://www.weather.gov/lub/wxglossary",
-    "credit": "米国国立気象局"
+    "credit": "米国国立気象局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Graupel.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Graupel.jpg/330px-Graupel.jpg",
+      "credit": "Logi Aer / Wikimedia Commons（縮小画像）",
+      "license": "CC BY-SA 4.0"
+    },
+    "summary": "雪片などに過冷却水滴が付着して丸みを帯びた氷粒になる現象。 写真は定規と並べた雪あられ（graupel）。原典の撮影日欄とEXIFの日付が異なるため撮影日は確定していません。"
   },
   {
     "id": "P100",
@@ -3683,6 +3998,13 @@
     "category": "気象",
     "body": "液体の雨滴が地面や物体に当たって凍結する現象。道路や送電線への着氷に注意します。",
     "url": "https://www.weather.gov/btv/product_descriptions",
-    "credit": "米国国立気象局"
+    "credit": "米国国立気象局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Ice_on_a_branch_in_Bois-de-Coulonge.jpg",
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Ice_on_a_branch_in_Bois-de-Coulonge.jpg/330px-Ice_on_a_branch_in_Bois-de-Coulonge.jpg",
+      "credit": "Wilfredo Rodríguez (Wilfredor) / Wikimedia Commons（縮小画像）",
+      "license": "CC0 1.0"
+    },
+    "summary": "液体の雨滴が地面や物体に当たって凍結する現象。道路や送電線への着氷に注意します。 写真は2023年12月30日、カナダ・ケベック市のボワ・ド・クーロンジュ公園で着氷性の雨によって枝に形成された透明な氷。降雨そのものではなく着氷の結果を示します。"
   }
 ]

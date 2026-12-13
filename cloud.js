@@ -147,6 +147,7 @@
     session = read(AUTH),
     meta = null,
     accountKey = null,
+    confirmedRemote = null,
     stamp = null,
     conflict = null,
     busy = false,
@@ -307,7 +308,7 @@
     if (session && (!accountKey || accountKey !== account())) return null;
     const scope = accountKey || 'guest';
     let completed = null;
-    if (!db.stats().pending) {
+    if (!restorePending() && !db.stats().pending) {
       const record = accountKey
         ? db.read(accountKey, null)?.state
         : db.read('techStudyPortal.v1', null);
@@ -335,6 +336,7 @@
   }
   function setAccount() {
     accountKey = account();
+    confirmedRemote = null;
     let prior = read(accountKey);
     stamp = prior?.stamp ?? null;
     meta = prior
@@ -357,15 +359,17 @@
     const detail = prior ? '端末記録を読み込みました。' : 'クラウド履歴を確認します。';
     label('同期待ち', detail);
   }
-  function dirty() {
+  function dirty(navigationControl = null) {
+    const active = document.activeElement;
     return (
       !!$('packet40')?.value.trim() ||
       !!$('conversation40')?.value.trim() ||
       !!$('paperPacket')?.value.trim() ||
       !!$('paperUrl')?.value.trim() ||
       draft.size > 0 ||
-      (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName) &&
-        document.activeElement?.closest('main') &&
+      (active !== navigationControl &&
+        ['INPUT', 'TEXTAREA', 'SELECT'].includes(active?.tagName) &&
+        active.closest('main') &&
         ![
           'filter',
           'answerSearch',
@@ -392,10 +396,10 @@
           'diary418Month',
           'diary418Search',
           'diary418Length',
-        ].includes(document.activeElement.id))
+        ].includes(active.id))
     );
   }
-  window.portalHasDraft = () => dirty();
+  window.portalHasDraft = (navigationControl) => dirty(navigationControl);
   window.sp414RegistrationBlock = () => {
     if (
       !window.portalDB.ready ||
@@ -732,17 +736,39 @@
     label('同期中', 'クラウドの変更と端末の変更を確認しています。');
     try {
       await durable();
+      const statePath =
+        '/rest/v1/study_portal_state?user_id=eq.' + encodeURIComponent(session.user.id);
       for (let retry = 0; retry < 4; retry++) {
-        const rows = await api(
-          '/rest/v1/study_portal_state?select=revision,payload,updated_at&user_id=eq.' +
-            encodeURIComponent(session.user.id),
-        );
-        if (!Array.isArray(rows)) throw Error('DB応答が不正です');
-        let row = rows[0];
-        if (row && !plain(row.payload)) throw Error('クラウドデータ形式が不正です');
-        if (meta.revision !== null && !row)
-          throw Error('クラウド記録が見つかりません。削除や設定変更を確認してください。');
-        const remote = row ? snapshot(full(row.payload)) : snapshot(defaults());
+        let row, remote;
+        const confirmed = confirmedRemote;
+        if (
+          !manual &&
+          retry === 0 &&
+          confirmed &&
+          confirmed.base === meta.base &&
+          confirmed.revision === meta.revision
+        ) {
+          // Reuse only an in-session base confirmed with both server version fields.
+          const versions = await api(statePath + '&select=revision,updated_at');
+          if (!Array.isArray(versions)) throw Error('DB応答が不正です');
+          const version = versions[0];
+          if (
+            Number(version?.revision) === confirmed.revision &&
+            version?.updated_at === confirmed.updatedAt
+          ) {
+            row = version;
+            remote = meta.base;
+          }
+        }
+        if (!row) {
+          const rows = await api(statePath + '&select=revision,payload,updated_at');
+          if (!Array.isArray(rows)) throw Error('DB応答が不正です');
+          row = rows[0];
+          if (row && !plain(row.payload)) throw Error('クラウドデータ形式が不正です');
+          if (meta.revision !== null && !row)
+            throw Error('クラウド記録が見つかりません。削除や設定変更を確認してください。');
+          remote = row ? snapshot(full(row.payload)) : snapshot(defaults());
+        }
         const rev = row ? Number(row.revision) : 0;
         const local = snapshot(state),
           base = meta.base ?? snapshot(defaults()),
@@ -759,6 +785,13 @@
           }
           adopt(merged, remote, rev, new Date().toISOString());
           await durable();
+          confirmedRemote =
+            Number.isSafeInteger(rev) &&
+            rev > 0 &&
+            typeof row.updated_at === 'string' &&
+            row.updated_at
+              ? { base: meta.base, revision: rev, updatedAt: row.updated_at }
+              : null;
           failures = 0;
           label('同期済み', '端末とクラウドの内容を確認しました。');
           return;
@@ -773,6 +806,7 @@
           method: 'POST',
           body: { p_expected: rev, p_payload: sent },
         });
+        confirmedRemote = null;
         if (!result?.ok) {
           if (result?.conflict) {
             continue;
@@ -941,6 +975,32 @@
     )
       throw Error('学習記録JSONの形式が不正です。');
     const incoming = normalize(o);
+    const { cards, cardReviews, reviews } = incoming.v15?.sp32 || {};
+    if (
+      (cards !== undefined &&
+        (!plain(cards) ||
+          Object.values(cards).some(
+            (card) =>
+              !plain(card) ||
+              ![card.key, card.q, card.a].every(
+                (value) => typeof value === 'string' && value.trim(),
+              ),
+          ))) ||
+      [cardReviews, reviews].some(
+        (entries) =>
+          entries !== undefined &&
+          (!plain(entries) ||
+            Object.values(entries).some(
+              (review) =>
+                !plain(review) ||
+                typeof review.correct !== 'boolean' ||
+                ![review.key, review.date, review.time].every(
+                  (value) => typeof value === 'string' && value.trim(),
+                ),
+            )),
+      )
+    )
+      throw Error('暗記カード・復習記録・自力解答の形式が不正です。');
     const hasContent = (value) =>
       plain(value) || Array.isArray(value)
         ? Object.values(value).some(hasContent)
@@ -963,6 +1023,9 @@
         incoming.v15?.learning,
         incoming.v15?.dictionary,
         incoming.v15?.sp32?.plans,
+        cards,
+        cardReviews,
+        reviews,
       ].some(hasContent)
     )
       throw Error('復元できる学習記録がありません。');

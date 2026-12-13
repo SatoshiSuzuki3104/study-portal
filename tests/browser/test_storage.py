@@ -2,7 +2,7 @@
 
 import json
 from pathlib import Path
-from urllib.parse import unquote, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 
 from playwright.sync_api import sync_playwright
 
@@ -262,8 +262,22 @@ def check_guest_restore(browser):
         device_backup(KEY, incoming, reasons=["indexeddb-read-failed"]),
         device_backup(KEY, incoming, legacyAtExportStart=[]),
         device_backup(ACCOUNT, {"state": incoming}),
+        device_backup(
+            KEY, {**incoming, "v15": {"sp32": {"reviews": {"broken-attempt": {"correct": "true"}}}}}
+        ),
         device_backup(KEY, incoming, legacyStillLocal=[{"key": KEY, "raw": json.dumps(original)}]),
     ]
+    for sp32 in (
+        {"cards": {}, "cardReviews": {}, "reviews": {}},
+        {"cards": {"broken-card": {"q": "missing answer and problem key"}}},
+        {"cardReviews": {"broken-review": {"correct": "true"}}},
+    ):
+        invalid.append(
+            device_backup(
+                KEY,
+                {**incoming, "records": {}, "v15": {"sp32": sp32}},
+            )
+        )
     for payload in invalid:
         page.evaluate("o => portalImport(o)", payload)
         assert saved_records(page) == original["records"], payload
@@ -288,6 +302,43 @@ def check_guest_restore(browser):
     page.evaluate("o => portalImport(o)", legacy)
     expected.update(legacy["records"])
     assert saved_records(page) == expected
+
+    card_id = "synthetic-card"
+    card = {
+        "key": "den|理論|2024|1",
+        "q": "Synthetic question",
+        "a": "Synthetic answer",
+        "created": "2026-12-07T03:00:00Z",
+    }
+    review = {
+        "key": card_id,
+        "correct": True,
+        "date": "2026-12-07",
+        "time": "2026-12-07T04:00:00Z",
+    }
+    study_packs = {
+        "cards": {card_id: card},
+        "cardReviews": {"synthetic-review": review},
+        "reviews": {"synthetic-attempt": {**review, "key": card["key"], "correct": False}},
+    }
+    for field, entries in study_packs.items():
+        study_state = {
+            "sel": original["sel"],
+            "records": {},
+            "prompts": {},
+            "v15": {"sp32": {field: entries}},
+        }
+        dialog_count = len(dialogs)
+        page.evaluate("o => portalImport(o)", device_backup(KEY, study_state))
+        assert len(dialogs) == dialog_count + 1, field
+        assert (
+            page.evaluate("field => portalDB.read('techStudyPortal.v1')?.v15?.sp32?.[field]", field)
+            == entries
+        )
+        assert saved_records(page) == expected
+    persisted_study = page.evaluate("() => portalDB.exportAll()")
+    raw = next(entry["raw"] for entry in persisted_study["entries"] if entry["key"] == KEY)
+    assert json.loads(raw)["v15"]["sp32"] == study_packs
 
     # Delay the safety archive to exercise a concurrent edit and a duplicate restore attempt.
     extra = backup_state(3, "synthetic must not be restored")
@@ -349,11 +400,77 @@ def check_guest_restore(browser):
     context.close()
 
 
+def check_study_navigation_drafts(browser):
+    draft_title = "Synthetic explanation title"
+    draft_url = "https://chatgpt.com/c/synthetic-study-draft"
+    for width in (320, 390):
+        with browser.new_context(
+            viewport={"width": width, "height": 844}, service_workers="block"
+        ) as context:
+            page = context.new_page()
+            dialogs = []
+            accept = False
+
+            def confirm(dialog):
+                dialogs.append(dialog.message)
+                dialog.accept() if accept else dialog.dismiss()
+
+            page.on("dialog", confirm)
+            serve_portal(page)
+            page.locator("#storageStartup").wait_for(state="hidden")
+            page.locator("#next").click()
+            selection = page.evaluate("({...state.sel})")
+            assert selection["q"] == 2 and not dialogs
+            page.locator("#answerTitle").fill(draft_title)
+            page.locator("#answerUrl").fill(draft_url)
+            for selector in (
+                "#prev",
+                "#next",
+                "#questions button:not(.current)",
+                "#subject",
+                "#year",
+            ):
+                control = page.locator(selector).first
+                if selector in ("#subject", "#year"):
+                    other = control.evaluate(
+                        "select => [...select.options].find(o => o.value !== select.value).value"
+                    )
+                    control.focus()
+                    control.select_option(other)
+                    expected = selection["sub" if selector == "#subject" else "year"]
+                    assert control.input_value() == str(expected)
+                else:
+                    control.click()
+                assert page.evaluate("state.sel") == selection
+                assert page.locator("#answerTitle").input_value() == draft_title
+                assert page.locator("#answerUrl").input_value() == draft_url
+            assert len(dialogs) == 5 and all("未保存の入力" in message for message in dialogs)
+            page.locator("#questions button.current").click()
+            assert len(dialogs) == 5
+            accept = True
+            page.locator("#next").click()
+            assert len(dialogs) == 6
+            assert page.evaluate("state.sel.q") == 3
+            assert page.locator("#answerUrl").input_value() == ""
+            subject = page.locator("#subject")
+            subject.focus()
+            subject.select_option("1")
+            assert len(dialogs) == 6 and page.evaluate("state.sel.sub") == 1
+
+
 def check_cloud_restore(browser):
-    remote = {"revision": 7, "payload": backup_state(1, "synthetic cloud history")}
+    remote = {
+        "revision": 7,
+        "updated_at": "2026-12-11T00:00:00Z",
+        "payload": backup_state(1, "synthetic cloud history"),
+    }
     remote["payload"].pop("sel")
+    remote["payload"]["v15"] = {
+        "learning": {"den|理論|2024|1": {"completed": True, "completedDate": "2026-12-11"}}
+    }
     commits = []
     reads = []
+    poll_bodies = []
     unavailable = True
 
     def cloud(route):
@@ -366,11 +483,14 @@ def check_cloud_restore(browser):
         if route.request.method == "OPTIONS":
             route.fulfill(status=204, headers=headers)
         elif path == "/rest/v1/study_portal_state":
-            reads.append(unavailable)
+            columns = parse_qs(urlsplit(route.request.url).query)["select"][0].split(",")
+            reads.append(columns)
             if unavailable:
                 route.fulfill(status=503, json={"message": "synthetic outage"}, headers=headers)
             else:
-                route.fulfill(json=[remote], headers=headers)
+                body = json.dumps([{column: remote[column] for column in columns}]).encode()
+                poll_bodies.append(len(body))
+                route.fulfill(body=body, content_type="application/json", headers=headers)
         elif path == "/rest/v1/rpc/study_portal_commit":
             body = route.request.post_data_json
             commits.append(body["p_expected"])
@@ -395,6 +515,14 @@ def check_cloud_restore(browser):
             "access": "synthetic",
         }
         page.add_init_script(f"""
+            const setInterval = window.setInterval;
+            window.setInterval = (callback, delay, ...args) => {{
+                if (delay === 20000) {{
+                    window.runSyncPoll = callback;
+                    return 0;
+                }}
+                return setInterval(callback, delay, ...args);
+            }};
             localStorage.setItem({json.dumps(CFG)}, {json.dumps(json.dumps(config))});
             localStorage.setItem({json.dumps(AUTH)}, JSON.stringify({{
                 ...{json.dumps(auth)}, expires: Date.now() + 3_600_000
@@ -410,6 +538,7 @@ def check_cloud_restore(browser):
             "document.querySelector('#syncBadge').textContent.includes('同期エラー')"
         )
         assert "履歴未復元" in desktop.locator("#syncBadge").inner_text()
+        assert desktop.evaluate("portalDiscoveryContext()") == {"scope": ACCOUNT, "completed": None}
         assert (
             desktop.locator("#guestImport").is_disabled()
             and desktop.locator("#resetStudy").is_disabled()
@@ -422,6 +551,35 @@ def check_cloud_restore(browser):
         desktop.evaluate("() => document.querySelector('#syncNow').click()")
         desktop.wait_for_function("document.querySelector('#syncBadge').textContent === '同期済み'")
         assert saved_records(desktop, ACCOUNT) == remote["payload"]["records"]
+        desktop.wait_for_function("portalDiscoveryContext()?.completed === 1")
+        full_body = poll_bodies[-1]
+
+        def poll():
+            start = len(reads)
+            with desktop.expect_response(
+                lambda response: "/rest/v1/study_portal_state?" in response.url
+            ):
+                desktop.evaluate("window.runSyncPoll()")
+            desktop.wait_for_function(
+                "document.querySelector('#syncBadge').textContent === '同期済み'"
+            )
+            return reads[start:]
+
+        assert poll() == [["revision", "updated_at"]]
+        assert poll_bodies[-1] < full_body
+        print(f"SYNC_POLL_BODY_BYTES full={full_body} unchanged={poll_bodies[-1]}")
+        assert saved_records(desktop, ACCOUNT) == remote["payload"]["records"]
+        # A replaced or restored row can have the same revision and a different timestamp.
+        remote["updated_at"] = "2026-12-11T01:00:00Z"
+        remote["payload"]["records"] = backup_state(1, "synthetic remote revision reuse")["records"]
+        assert poll() == [["revision", "updated_at"], ["revision", "payload", "updated_at"]]
+        assert saved_records(desktop, ACCOUNT) == remote["payload"]["records"]
+        with desktop.expect_response(
+            lambda response: "/rest/v1/study_portal_state?" in response.url
+        ):
+            desktop.evaluate("() => document.querySelector('#syncNow').click()")
+        desktop.wait_for_function("document.querySelector('#syncBadge').textContent === '同期済み'")
+        assert reads[-1] == ["revision", "payload", "updated_at"]
         assert not commits
         desktop.evaluate(
             "o => portalImport(o)", device_backup(ACCOUNT + "-another", {"state": extra})
@@ -578,6 +736,7 @@ def main():
         context.close()
         check_startup_screen(browser)
         check_guest_restore(browser)
+        check_study_navigation_drafts(browser)
         check_cloud_restore(browser)
         browser.close()
     print("PASS: real IndexedDB migration, single initialization, queue, conflict, backup, reload")

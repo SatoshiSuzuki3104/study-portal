@@ -104,20 +104,34 @@ function createObservationStatistics(metricMap, periodicIds) {
     }
     return m;
   }
-  function latestPastNumeric(rows, id, selectedDate) {
+  function latestPastValue(rows, id, selectedDate, acceptText) {
     if (!validDate(selectedDate || '')) return [];
     const candidates = rows.filter(
       (r) =>
+        r?.payload &&
         r.metric_id === id &&
         validDate(r.local_date) &&
         r.local_date < selectedDate &&
-        numeric(r) &&
+        r.payload.status !== 'NOT_APPLICABLE' &&
         !partialRecord(r) &&
-        !/欠測|INVALID|MISSING|REJECTED/i.test(String(r.payload.quality_flag || '')),
+        !/欠測|INVALID|MISSING|REJECTED/i.test(String(r.payload.quality_flag || '')) &&
+        (numeric(r) ||
+          (acceptText &&
+            typeof r.payload.value_text === 'string' &&
+            r.payload.value_text.trim() !== '' &&
+            !/^(欠測|該当なし|未取得|MISSING|INVALID|NOT_APPLICABLE)$/i.test(
+              r.payload.value_text.trim(),
+            ))),
     );
     const date = candidates.reduce((day, r) => (r.local_date > day ? r.local_date : day), '');
     const result = [...latestByKey(candidates.filter((r) => r.local_date === date)).values()];
     return observationFirst(result);
+  }
+  function latestPastNumeric(rows, id, selectedDate) {
+    return latestPastValue(rows, id, selectedDate, false);
+  }
+  function latestPastReference(rows, id, selectedDate) {
+    return latestPastValue(rows, id, selectedDate, true);
   }
   function priorPeriod(r, months) {
     let start = r.payload.extra?.period_start;
@@ -282,6 +296,7 @@ function createObservationStatistics(metricMap, periodicIds) {
     comparisonKey,
     latestByKey,
     latestPastNumeric,
+    latestPastReference,
     priorPeriod,
     compareDates,
     partialRecord,
