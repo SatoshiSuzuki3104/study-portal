@@ -7,6 +7,7 @@ on:
     paths:
       - 'world_backend/jma_osaka_daily.py'
       - 'world_backend/jma_osaka_normals.py'
+      - 'world_backend/jma_osaka_hourly.py'
       - '.github/workflows/world-jma-osaka-daily.yml'
   workflow_dispatch:
     inputs:
@@ -34,6 +35,7 @@ jobs:
         run: |
           python3 -m unittest discover -s world_backend -p test_jma_osaka_daily.py -v
           python3 -m unittest discover -s world_backend -p test_jma_osaka_normals.py -v
+          python3 -m unittest discover -s world_backend -p test_jma_osaka_hourly.py -v
       - name: Collect and verify completed Osaka observations
         env:
           WORLD_SUPABASE_URL: ${{ github.ref == 'refs/heads/main' && vars.WORLD_SUPABASE_URL || '' }}

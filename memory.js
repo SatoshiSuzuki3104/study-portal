@@ -1,3 +1,16 @@
+const nexusMemoryJstDate = (() => {
+  let formatter;
+  return (date = new Date()) => {
+    formatter ??= new Intl.DateTimeFormat('sv-SE', {
+      timeZone: 'Asia/Tokyo',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    });
+    return formatter.format(date);
+  };
+})();
+
 /* Shared microphone controller: standard recognition for user-facing controls, explicit consent before any external processing. */
 const nexusVoicePractice = (() => {
   let active = null,
@@ -799,13 +812,7 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
       }
       return a;
     };
-  const day = () =>
-    new Intl.DateTimeFormat('sv-SE', {
-      timeZone: 'Asia/Tokyo',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-    }).format(new Date());
+  const day = nexusMemoryJstDate;
   const plus = (d, n) => {
     let t = new Date(d + 'T12:00:00Z');
     t.setUTCDate(t.getUTCDate() + n);
@@ -1947,13 +1954,7 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
   if (!pane || document.getElementById('cognitiveLab')) return;
   const KEY = 'nexus.cognitiveLab.v1',
     LEGACY = 'sp410.memory.local.v1';
-  const today = () =>
-    new Intl.DateTimeFormat('sv-SE', {
-      timeZone: 'Asia/Tokyo',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-    }).format(new Date());
+  const today = nexusMemoryJstDate;
   const plus = (d, n) => {
     const t = new Date(d + 'T12:00:00Z');
     t.setUTCDate(t.getUTCDate() + n);
@@ -3221,6 +3222,7 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
     const ns = 'http://www.w3.org/2000/svg',
       s = document.createElementNS(ns, 'svg');
     s.setAttribute('viewBox', '0 0 340 110');
+    s.classList.add('nexus-chart-surface');
     s.setAttribute('width', '100%');
     s.setAttribute('role', 'img');
     s.setAttribute(
@@ -3253,12 +3255,22 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
       });
       t.textContent = String(max * f);
     }
+    const plotX = (i) => 30 + (298 * i) / Math.max(1, dates.length - 1);
+    const plotY = (v) => 88 - (72 * Math.max(0, Math.min(max, v))) / max;
+    const hasGap = globalThis.nexusChartLayers?.(shape, [
+      {
+        points: values.flatMap((v, i) =>
+          Number.isFinite(v) ? [{ x: plotX(i), y: plotY(v), step: i }] : [],
+        ),
+        canBridge: () => true,
+      },
+    ]);
     let last = null;
     for (let i = 0; i < dates.length; i++) {
-      const x = 30 + (298 * i) / Math.max(1, dates.length - 1),
+      const x = plotX(i),
         v = values[i];
       if (Number.isFinite(v)) {
-        const y = 88 - (72 * Math.max(0, Math.min(max, v))) / max;
+        const y = plotY(v);
         if (last)
           shape('line', {
             x1: last.x,
@@ -3268,7 +3280,7 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
             stroke: '#368eaa',
             'stroke-width': 2,
           });
-        shape('circle', { cx: x, cy: y, r: 2.5, fill: '#368eaa' });
+        shape('circle', { cx: x, cy: y, r: 2.5, fill: '#368eaa', class: 'nexus-chart-marker' });
         last = { x, y };
       } else last = null;
       if (i === 0 || i === dates.length - 1) {
@@ -3283,6 +3295,7 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
       }
     }
     parent.append(s);
+    if (hasGap) note(parent, '灰色の破線：欠測（補間なし）');
   }
   function renderStats() {
     const v = load();
@@ -3290,7 +3303,7 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
     statsBody.replaceChildren();
     const d = today(),
       dates = Array.from({ length: 30 }, (_, i) => plus(d, i - 29));
-    note(statsBody, '直近30日・固定軸。欠測日は線をつなぎません。各指標は別の尺度です。');
+    note(statsBody, '直近30日・固定軸。欠測は補間しません。各指標は別の尺度です。');
     for (const [label, k, max] of [
       ['睡眠時間（時間）', 'sleep', 24],
       ['疲労感（自己評価）', 'fatigue', 10],

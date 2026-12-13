@@ -9,6 +9,16 @@ on:
       - 'world_backend/air_pm25_threshold.py'
       - 'world_backend/test_air_pm25_threshold.py'
       - '.github/workflows/air-quality-audit.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'world_backend/air_quality_audit.py'
+      - 'world_backend/test_air_quality_audit.py'
+      - 'world_backend/air_forecast_evaluation.py'
+      - 'world_backend/test_air_forecast_evaluation.py'
+      - 'world_backend/air_pm25_threshold.py'
+      - 'world_backend/test_air_pm25_threshold.py'
+      - '.github/workflows/air-quality-audit.yml'
   schedule:
     - cron: '15 10 * * *'
   workflow_dispatch:

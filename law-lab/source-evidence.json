@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "kind": "ci-log-summary-not-original",
+  "runId": 48290602919,
+  "artifactId": 16276866133,
+  "artifactExpiresAt": "2026-12-16T11:22:02Z",
+  "head": "d89e1ae902af51d7e10026781e5a40b37dfe1572",
+  "recordedAt": "2026-12-09",
+  "articleElements": 1337,
+  "includesSupplementary": true,
+  "results": [
+    {
+      "lawId": "339AC0000000170",
+      "title": "電気事業法",
+      "status": "provider-response-not-editor-reviewed",
+      "revisionId": "339AC0000000170_20261202_508AC0000000068",
+      "articleCount": 616,
+      "enforcementDate": "2026-12-02",
+      "rawSha256": "497f26cb05b9e5dea2588d2898acd3d6d7e49bbd8fae4ba348e10fc6cfdd27b9"
+    },
+    {
+      "lawId": "340CO0000000206",
+      "title": "電気事業法施行令",
+      "status": "provider-response-not-editor-reviewed",
+      "revisionId": "340CO0000000206_20260401_507CO0000000384",
+      "articleCount": 61,
+      "enforcementDate": "2026-04-01",
+      "rawSha256": "d20308e7b17cfff68a8884c641293eda081eb39240694b9a2084a410dfa8f0b8"
+    },
+    {
+      "lawId": "407M50000400077",
+      "title": "電気事業法施行規則",
+      "status": "provider-response-not-editor-reviewed",
+      "revisionId": "407M50000400077_20260401_507M60000400068",
+      "articleCount": 531,
+      "enforcementDate": "2026-04-01",
+      "rawSha256": "209371924e302a6303d2a026d768a5e3fcb0b630bd0bab4a19e21bcad39124d2"
+    },
+    {
+      "lawId": "409M50000400052",
+      "title": "電気設備に関する技術基準を定める省令",
+      "status": "provider-response-not-editor-reviewed",
+      "revisionId": "409M50000400052_20230320_504M60000400096",
+      "articleCount": 87,
+      "enforcementDate": "2023-03-20",
+      "rawSha256": "fc3f322dccf59132c0267e8d9fe62d33eb62f4a8cd382cf5b9e084746f6bafe2"
+    },
+    {
+      "lawId": "340M50000400054",
+      "title": "電気関係報告規則",
+      "status": "provider-response-not-editor-reviewed",
+      "revisionId": "340M50000400054_20251120_507M60000400074",
+      "articleCount": 42,
+      "enforcementDate": "2025-11-20",
+      "rawSha256": "12bb64112f95946ba0640163bb0f00e2fa94b084a420d9703c49ccffa48c4578"
+    }
+  ]
+}

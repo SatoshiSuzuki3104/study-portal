@@ -8,94 +8,22 @@ import os
 import re
 import urllib.parse
 import urllib.request
-from html.parser import HTMLParser
 
 import collect as c
 from jma_temperature_live import download, norm
+from jma_osaka_common import (
+    SOURCE,
+    DOC,
+    LOC,
+    ROOT,
+    FIELDS,
+    NO_PHENOMENON,
+    DailyTable,
+    source_url,
+    normal_value,
+)
 
-SOURCE = "jma_osaka_daily"
 VERSION = "jma-osaka-daily-1"
-ROOT = "https://www.data.jma.go.jp/stats/etrn/view/daily_s1.php"
-DOC = "https://www.data.jma.go.jp/stats/etrn/index.php"
-LOC = {
-    "id": "jma-osaka-47772",
-    "name": "気象庁 大阪観測所（47772）",
-    "kind": "station",
-    "timezone": "Asia/Tokyo",
-    "region": "大阪府",
-}
-c.DOC[SOURCE] = DOC
-c.ATTR[SOURCE] = "気象庁 過去の気象データ検索（日別値、後日訂正あり）"
-
-# Exact documented column indices for the two distinct official layouts.
-# A bare -- is an explicit no-phenomenon marker only for precipitation/snow.
-FIELDS = {
-    "main": {
-        "WX.03": (6, "℃", -90, 65, 1),
-        "WX.08": (9, "%", 0, 100, 1),
-        "WX.12": (1, "hPa", 300, 1100, 1),
-        "WX.13": (2, "hPa", 800, 1150, 1),
-        "WX.15": (11, "m/s", 0, 150, 1),
-        "WX.16": (12, "m/s", 0, 150, 1),
-        "WX.17": (14, "m/s", 0, 150, 1),
-        "WX.19": (3, "mm", 0, 2000, 1),
-        "WX.20": (4, "mm", 0, 500, 1),
-        "WX.22": (17, "cm", 0, 1000, 1),
-        "WX.23": (18, "m", 0, 3000, 0.01),
-        "WX.24": (16, "s", 0, 24, 3600),
-        "WX.55": (10, "%", 0, 100, 1),
-    },
-    "detail": {
-        "WX.11": (15, "hPa", 0, 100, 1),
-        "WX.58": (3, "hPa", 800, 1150, 1),
-    },
-}
-NO_PHENOMENON = {"WX.19", "WX.20", "WX.22", "WX.23"}
-
-
-class DailyTable(HTMLParser):
-    def __init__(self):
-        super().__init__(convert_charrefs=True)
-        self.rows = []
-        self.row = None
-        self.cell = None
-        self.text = []
-
-    def handle_starttag(self, tag, attrs):
-        if tag == "tr":
-            self.row = []
-        elif tag in ("td", "th") and self.row is not None:
-            self.cell = []
-
-    def handle_data(self, data):
-        self.text.append(data)
-        if self.cell is not None:
-            self.cell.append(data)
-
-    def handle_endtag(self, tag):
-        if tag in ("td", "th") and self.cell is not None:
-            self.row.append(norm("".join(self.cell)))
-            self.cell = None
-        elif tag == "tr" and self.row is not None:
-            self.rows.append(self.row)
-            self.row = None
-
-
-def source_url(day, layout):
-    view = "p1" if layout == "main" else "a2s"
-    query = f"prec_no=62&block_no=47772&year={day.year}&month={day.month}&day=&view={view}"
-    return f"{ROOT}?{query}"
-
-
-def normal_value(raw, metric, spec):
-    _, _, lo, hi, factor = spec
-    if raw == "--" and metric in NO_PHENOMENON:
-        return 0.0
-    # Reject all qualified values, blanks and missing symbols, not just NaN.
-    if not re.fullmatch(r"-?\d+(?:\.\d+)?", raw):
-        return None
-    value = float(raw)
-    return value * factor if c.number(value, lo, hi) else None
 
 
 def parse(raw, day, now, layout):
@@ -269,6 +197,33 @@ def save_and_verify(rows):
     return len(rows)
 
 
+def expected_metrics(layout):
+    """Expected IDs for a completed Osaka observation batch."""
+    if layout == "main":
+        return set(FIELDS[layout]) | {"WX.07", "WX.44", "WX.45"}
+    if layout == "detail":
+        return set(FIELDS[layout])
+    if layout == "normal":
+        return {"WX.05", "WX.06"}
+    if layout == "hourly":
+        import jma_osaka_hourly as hourly
+
+        return set(hourly.ROUTES)
+    raise ValueError("unknown daily observation layout")
+
+
+def verify_completeness(layout, rows):
+    expected = expected_metrics(layout)
+    actual = {row["metric_id"] for row in rows}
+    missing = sorted(expected - actual)
+    unexpected = sorted(actual - expected)
+    if missing or unexpected or len(rows) != len(actual):
+        raise ValueError(
+            f"incomplete {layout} observations: missing={missing}, "
+            f"unexpected={unexpected}, duplicate_count={len(rows) - len(actual)}"
+        )
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mode", choices=("probe", "collect"), default="probe")
@@ -294,11 +249,17 @@ def main():
         if args.date
         else [today - dt.timedelta(days=offset) for offset in range(1, args.days + 1)]
     )
+    import jma_osaka_hourly as hourly
     from jma_osaka_normals import departures, normals_url
 
     for day in days:
-        for layout in (*FIELDS, "normal"):
-            url = normals_url(day) if layout == "normal" else source_url(day, layout)
+        for layout in (*FIELDS, "normal", "hourly"):
+            if layout == "normal":
+                url = normals_url(day)
+            elif layout == "hourly":
+                url = hourly.source_url(day)
+            else:
+                url = source_url(day, layout)
             started = dt.datetime.now(c.UTC)
             accepted = 0
             error = None
@@ -310,12 +271,16 @@ def main():
                     if observation_url not in cache:
                         cache[observation_url] = download(observation_url)
                     rows = departures(cache[observation_url], cache[url], day, now)
+                elif layout == "hourly":
+                    rows = hourly.parse(cache[url], day, now)
                 else:
                     rows = parse(cache[url], day, now, layout)
                 if args.mode == "collect":
                     accepted = save_and_verify(rows)
                 print(day, layout, [(r["metric_id"], r["value_numeric"]) for r in rows])
                 print("validated", len(rows), "readback", accepted, flush=True)
+                # Keep verified observations, but never report incomplete coverage as success.
+                verify_completeness(layout, rows)
             except Exception as exc:
                 error = f"{type(exc).__name__}: {exc}"[:400]
                 failures.append((str(day), layout, error))

@@ -118,6 +118,9 @@ class Tests(unittest.TestCase):
         self.assertEqual(v["WX.51"], 4)
         self.assertEqual(v["WX.52"], 7)
         self.assertEqual(v["WX.49"], 24)
+        self.assertEqual(e.day_values("om_water514", h, 24), {})  # Shifted windows need hour 48.
+        h["precipitation"][24] = None
+        self.assertNotIn("WX.51", e.day_values("om_water514", h, 0))
 
     def test_soil_weight(self):
         h = fixture("om_soil514")["hourly"]

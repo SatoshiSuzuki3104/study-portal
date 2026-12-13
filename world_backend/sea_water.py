@@ -18,7 +18,7 @@ from sea_readback import readback
 
 SOURCE = "osaka_pref_sea_water"
 DOC = "https://www.pref.osaka.lg.jp/o120070/kankyohozen/osaka-wan/sokuho_sea_r8.html"
-VERSION = "sea-water-2"
+VERSION = "sea-water-3"
 PAGE_ROOT = DOC.rsplit("/", 1)[0] + "/"
 HOST = "www.pref.osaka.lg.jp"
 STATIONS = {
@@ -38,8 +38,44 @@ STATIONS = {
     "C-8": "淡輪港内",
     "C-9": "深日港内",
 }
+STATION_COORDINATE_SOURCE = (
+    "https://www.pref.osaka.lg.jp/o120070/kankyohozen/osaka-wan/database_index3.html"
+)
+# Registered coordinates (world geodetic system), not the actual GPS of each sampling event.
+STATION_DMS = {
+    "A-2": ((34, 31, 54), (135, 18, 14)),
+    "A-3": ((34, 26, 0), (135, 17, 14)),
+    "A-6": ((34, 28, 30), (135, 14, 20)),
+    "A-7": ((34, 22, 36), (135, 12, 50)),
+    "A-10": ((34, 25, 36), (135, 10, 20)),
+    "A-11": ((34, 20, 30), (135, 6, 38)),
+    "B-3": ((34, 35, 12), (135, 20, 56)),
+    "B-4": ((34, 31, 48), (135, 21, 8)),
+    "B-5": ((34, 28, 0), (135, 18, 50)),
+    "C-3": ((34, 37, 58), (135, 23, 5)),
+    "C-4": ((34, 33, 42), (135, 23, 32)),
+    "C-5": ((34, 29, 42), (135, 21, 38)),
+    "C-7": ((34, 22, 6), (135, 14, 26)),
+    "C-8": ((34, 20, 20), (135, 10, 51)),
+    "C-9": ((34, 19, 9), (135, 8, 29)),
+}
 LAYERS = {"表": "surface", "底": "bottom", "最下": "lowest"}
 METRICS = {"DO": ("SEA.20", "mg/L", 30), "塩分": ("SEA.17", "無次元", 45)}
+
+
+def station_coordinates(station):
+    lat, lon = STATION_DMS[station]
+
+    def decimal(dms):
+        d, m, s = dms
+        return round(d + m / 60 + s / 3600, 8)
+
+    return {
+        "latitude": decimal(lat),
+        "longitude": decimal(lon),
+        "coordinate_source": STATION_COORDINATE_SOURCE,
+        "coordinate_basis": "大阪府登録地点・世界測地系（採水時GPSではない）",
+    }
 
 
 def norm(value):
@@ -202,6 +238,7 @@ def records(raw, now, url, page, year):
                     "name": f"{STATIONS[station]}（{station}・{layer}層）",
                     "kind": "station",
                     "layer": layer,
+                    **station_coordinates(station),
                 }
                 row = c.record(
                     SOURCE,

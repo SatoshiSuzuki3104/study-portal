@@ -5,6 +5,8 @@ on:
     paths:
       - 'world_backend/jma_osaka_daily.py'
       - 'world_backend/test_jma_osaka_daily.py'
+      - 'world_backend/jma_osaka_hourly.py'
+      - 'world_backend/test_jma_osaka_hourly.py'
       - '.github/workflows/jma-daily-verification.yml'
   workflow_dispatch:
 permissions:
@@ -21,7 +23,9 @@ jobs:
       - name: Inventory existing collector schedules before integration
         run: python scripts/collector_inventory.py --json
       - name: Check published historical data and rejection rules
-        run: python -m unittest discover -s world_backend -p test_jma_osaka_daily.py -v
+        run: |
+          python -m unittest discover -s world_backend -p test_jma_osaka_daily.py -v
+          python -m unittest discover -s world_backend -p test_jma_osaka_hourly.py -v
       - name: Probe official historical daily tables (no database writes)
         run: python world_backend/jma_osaka_daily.py --mode probe --date 2025-11-02
       - name: Probe yesterday's completed JST day (no database writes)

@@ -38,10 +38,13 @@ concurrency:
 jobs:
   astronomy:
     if: github.event_name == 'workflow_dispatch' || vars.WORLD_ASTRO_ENABLED == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Install pinned astronomy calculation library
         run: |
           python3 -m pip install --only-binary=:all: --require-hashes -r world_backend/requirements-astro504.txt
@@ -75,13 +78,13 @@ jobs:
           python3 world_backend/astro_visibility_weather.py
       - name: Bounded national astronomy extension
         id: national
-        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.national) || (github.event_name == 'push' && vars.WORLD_ASTRO_NATIONAL_ENABLED != 'false' && vars.WORLD_ASTRO_REGIONS_ENABLED != 'false') || (github.event_name == 'schedule' && vars.WORLD_ASTRO_NATIONAL_ENABLED == 'true' && vars.WORLD_ASTRO_REGIONS_ENABLED != 'false') }}
+        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.national) || (github.event_name != 'workflow_dispatch' && vars.WORLD_ASTRO_NATIONAL_ENABLED == 'true' && vars.WORLD_ASTRO_REGIONS_ENABLED != 'false') }}
         env:
           WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
           WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
           WORLD_ASTRO_ENABLED: ${{ vars.WORLD_ASTRO_ENABLED }}
           WORLD_ASTRO_REGIONS_ENABLED: ${{ vars.WORLD_ASTRO_ENABLED == 'true' && vars.WORLD_ASTRO_REGIONS_ENABLED != 'false' && 'true' || 'false' }}
-          WORLD_ASTRO_NATIONAL_ENABLED: ${{ (vars.WORLD_ASTRO_NATIONAL_ENABLED == 'true' || (github.event_name == 'push' && vars.WORLD_ASTRO_NATIONAL_ENABLED != 'false')) && 'true' || 'false' }}
+          WORLD_ASTRO_NATIONAL_ENABLED: ${{ vars.WORLD_ASTRO_NATIONAL_ENABLED }}
           MODE: ${{ inputs.mode || 'collect' }}
         run: |
           python3 -m unittest discover -s world_backend -p 'test_extra_astro_national_collect.py' -v

@@ -8,6 +8,7 @@ from nexus_collection_plan import parse_source_ids, select_sources
 from nexus_dispatch import dispatch_source
 from nexus_adapters import open_meteo, usgs_catalog, noaa_space_weather
 from nexus_adapters.usgs_catalog import USGSIncomplete
+from nexus_adapters.expanded_model import ExpandedAdapter
 
 VERSION = "5.0.2-pilot2"
 USGS_VERSION = "5.0.2-usgs-count2"
@@ -191,6 +192,40 @@ def noaa(now, days):
     return noaa_space_weather.noaa(sys.modules[__name__], now, days)
 
 
+PUBLIC_RUN_CODES = frozenset(
+    {"TIMEOUT", "NETWORK_ERROR", "INVALID_DATA", "COLLECTION_ERROR", "PARTIAL_COVERAGE"}
+)
+
+
+def public_error_code(error):
+    """Classify an exception without using its message, URL, or response body."""
+    if isinstance(error, urllib.error.HTTPError):
+        status = error.code
+        if type(status) is int and 100 <= status <= 599:
+            return f"HTTP_{status}"
+    if isinstance(error, urllib.error.URLError):
+        return "TIMEOUT" if isinstance(error.reason, TimeoutError) else "NETWORK_ERROR"
+    if isinstance(error, TimeoutError):
+        return "TIMEOUT"
+    if isinstance(error, OSError):
+        return "NETWORK_ERROR"
+    if isinstance(error, ValueError):
+        return "INVALID_DATA"
+    return "COLLECTION_ERROR"
+
+
+def public_run_payload(payload):
+    run = payload["p_run"]
+    error = run.get("error")
+    if error is None or (
+        isinstance(error, str)
+        and (error in PUBLIC_RUN_CODES or re.fullmatch(r"HTTP_[1-5][0-9]{2}", error))
+    ):
+        return payload
+    code = "PARTIAL_COVERAGE" if run.get("status") == "partial" else "COLLECTION_ERROR"
+    return {**payload, "p_run": {**run, "error": code}}
+
+
 def db_request(path, payload):
     root = os.environ.get("WORLD_SUPABASE_URL", "").rstrip("/")
     key = os.environ.get("WORLD_SUPABASE_SECRET", "")
@@ -199,6 +234,8 @@ def db_request(path, payload):
     headers = {"apikey": key, "Content-Type": "application/json", "Accept": "application/json"}
     if not key.startswith("sb_secret_"):
         headers["Authorization"] = "Bearer " + key
+    if path == "rpc/world500_log":
+        payload = public_run_payload(payload)
     req = urllib.request.Request(
         root + "/rest/v1/" + path,
         data=json.dumps(payload, allow_nan=False).encode(),
@@ -209,10 +246,179 @@ def db_request(path, payload):
         return r.read()
 
 
+def ingest_batches(rows, *, count_response=False):
+    """Yield accepted counts for successful batches, including partial runs."""
+    for offset in range(0, len(rows), 100):
+        batch = rows[offset : offset + 100]
+        response = db_request("rpc/world500_ingest", {"p_rows": batch})
+        yield int(response) if count_response else len(batch)
+
+
+def log_extension(source, now, mode, version, status, accepted, error):
+    try:
+        db_request(
+            "rpc/world500_log",
+            {
+                "p_run": {
+                    "run_id": sha([source, iso(now), mode]),
+                    "source_id": source,
+                    "start_at": iso(now),
+                    "end_at": iso(dt.datetime.now(UTC)),
+                    "status": status,
+                    "accepted": accepted,
+                    "error": error,
+                    "adapter_version": version,
+                }
+            },
+        )
+    except Exception as exc:
+        print(source, "log failed", public_error_code(exc), file=sys.stderr)
+        sys.exit(1)
+
+
+def group_metric_rows(rows):
+    """Group in one pass while preserving record order within each metric."""
+    grouped = defaultdict(list)
+    for row in rows:
+        grouped[row["metric_id"]].append(row)
+    return grouped
+
+
+def collect_recent(
+    options,
+    run,
+    routes,
+    version,
+    *,
+    empty_error,
+    error_limit=500,
+    numeric_only=False,
+    count_response=False,
+    readback=None,
+):
+    """Run recent extensions. The legacy error limit is retained for callers."""
+    source, mode = options.source, options.mode
+    now = dt.datetime.now(UTC)
+    error = None
+    accepted = 0
+    try:
+        rows = run(source, now, options.days)
+        if not rows:
+            raise ValueError(empty_error)
+        metrics = group_metric_rows(rows)
+        print(
+            source,
+            "validated records",
+            len(rows),
+            "metrics",
+            sorted(metrics),
+            "missing metrics",
+            sorted(set(routes[source]) - metrics.keys()),
+        )
+        for metric, group in sorted(metrics.items()):
+            row = max(group, key=lambda item: item["local_date"])
+            value = row["value_numeric"]
+            if not numeric_only and value is None:
+                value = row["value_text"]
+            print(metric, row["local_date"], value, row["canonical_unit"])
+        if mode == "collect":
+            for count in ingest_batches(rows, count_response=count_response):
+                accepted += count
+            if readback:
+                readback(rows)
+    except Exception as exc:
+        error = public_error_code(exc)
+        print(error, file=sys.stderr)
+    if mode == "collect":
+        log_extension(source, now, mode, version, "failed" if error else "success", accepted, error)
+    if error:
+        sys.exit(1)
+
+
+def collect_coverage(
+    options,
+    run,
+    routes,
+    version,
+    *,
+    empty_error,
+    warn_limit=None,
+    count_response=False,
+    readback=None,
+):
+    """Run daily extensions that log incomplete metric coverage as partial."""
+    source, mode = options.source, options.mode
+    now = dt.datetime.now(UTC)
+    error = None
+    warnings = []
+    accepted = 0
+    try:
+        rows, warnings = run(source, now, options.days)
+        metrics = group_metric_rows(rows)
+        print(
+            source,
+            "validated",
+            len(rows),
+            "records; metric coverage",
+            len(metrics),
+            "/",
+            len(routes[source]),
+        )
+        for metric, group in sorted(metrics.items()):
+            row = max(group, key=lambda item: item["local_date"])
+            print(
+                metric,
+                len(group),
+                "dates; latest",
+                row["local_date"],
+                row["value_numeric"],
+                row["canonical_unit"],
+            )
+        missing = set(routes[source]) - metrics.keys()
+        if missing:
+            warnings.append("no values in window: " + ",".join(sorted(missing)))
+        if not rows:
+            raise ValueError(empty_error(warnings))
+        if mode == "collect":
+            for count in ingest_batches(rows, count_response=count_response):
+                accepted += count
+            if readback:
+                readback(rows)
+    except Exception as exc:
+        error = public_error_code(exc)
+        print(error, file=sys.stderr)
+    warning_count = len(warnings[:warn_limit])
+    if warning_count:
+        print(f"::warning::PARTIAL_COVERAGE ({warning_count} warnings)")
+    if mode == "collect":
+        log_extension(
+            source,
+            now,
+            mode,
+            version,
+            "failed" if error else "partial" if warnings else "success",
+            accepted,
+            error or ("PARTIAL_COVERAGE" if warnings else None),
+        )
+    if error:
+        sys.exit(1)
+
+
+_expanded_adapter = None
+
+
+def get_expanded_adapter():
+    """Share one context-bound adapter with the legacy expanded facade."""
+    global _expanded_adapter
+    if _expanded_adapter is None:
+        _expanded_adapter = ExpandedAdapter(sys.modules[__name__])
+    return _expanded_adapter
+
+
 def main():
     sys.modules.setdefault("collect", sys.modules[__name__])
-    import expanded
-    from sea_readback import audit_marine_rows
+    expanded = get_expanded_adapter()
+    from nexus_marine_readback import audit_marine_rows, readback
 
     expanded.install()
     ap = argparse.ArgumentParser()
@@ -249,11 +455,9 @@ def main():
             if not rows:
                 raise ValueError("no valid records")
             if args.mode != "probe":
-                for i in range(0, len(rows), 100):
-                    batch = rows[i : i + 100]
-                    response = db_request("rpc/world500_ingest", {"p_rows": batch})
-                    accepted += int(response) if s == "om_marine" else len(batch)
-                audit_marine_rows(rows)
+                for count in ingest_batches(rows, count_response=s == "om_marine"):
+                    accepted += count
+                audit_marine_rows(rows, lambda marine: readback(marine, OPENER))
             print(
                 s,
                 "validated records",
@@ -263,7 +467,7 @@ def main():
                 max(r["local_date"] for r in rows),
             )
         except Exception as e:
-            err = type(e).__name__ + ": " + str(e)[:180]
+            err = public_error_code(e)
             print(s, "FAILED", err, file=sys.stderr)
         if args.mode != "probe":
             try:
@@ -283,7 +487,7 @@ def main():
                     },
                 )
             except Exception as e:
-                print(s, "log failed", type(e).__name__, file=sys.stderr)
+                print(s, "log failed", public_error_code(e), file=sys.stderr)
         if err:
             globals()["_failed"] = True
     if globals().get("_failed"):

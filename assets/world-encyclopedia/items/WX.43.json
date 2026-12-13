@@ -1,0 +1,1092 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "WX",
+  "items": {
+    "WX.43": {
+      "metric_id": "WX.43",
+      "title_ja": "氷点下気温 時間数",
+      "title_en": "Hours with sampled temperature below freezing",
+      "unit": "h",
+      "content_status": "作成中",
+      "revision": 2,
+      "updated_at": "2026-12-10",
+      "wikipedia": {
+        "summary": "地上2mの毎正時気温が厳密に0℃未満であったサンプルの個数を時間数として近似する。放射冷却、寒気移流、地形による冷気の滞留で低温が生じる。水は凝固点付近で相変化するが、路面や配管温度は外気と異なる。 氷点下の深さを重み付けした積算寒度とは異なる。",
+        "scope": "英語版の関連概念記事を確認。日本語版の直接対応記事は未確認。",
+        "difference": "一般概念の解説とNEXUS固有の0℃未満の毎正時サンプルを数える・モデル系列は別。",
+        "checked_at": "2026-12-08",
+        "ja": null,
+        "en": {
+          "title": "Frost",
+          "url": "https://en.wikipedia.org/wiki/Frost"
+        },
+        "attribution": "Wikipedia contributors（英語版、参考概念リンク）。本文は独自記述であり引用・転載なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "氷点下気温 時間数",
+        "lead": "地上2mの毎正時気温が厳密に0℃未満であったサンプルの個数を時間数として近似する。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 世界を変える一つの問い",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "氷点下の深さを重み付けした積算寒度とは異なる。"
+                },
+                {
+                  "type": "text",
+                  "text": "地上2mの毎正時気温が厳密に0℃未満であったサンプルの個数を時間数として近似する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "series"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation"
+              ]
+            },
+            {
+              "title": "B02 何を測っているのか",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "地上2mの毎正時気温が厳密に0℃未満であったサンプルの個数を時間数として近似する。"
+                },
+                {
+                  "type": "key",
+                  "text": "最重要｜毎正時のサンプル個数であり連続した氷点下の時間ではない。外気が正でも放射冷却で路面が凍結し得る。"
+                },
+                {
+                  "type": "text",
+                  "text": "正式単位はh。入力はtemperature_2m、現行集計は0℃未満の毎正時サンプルを数える。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation"
+              ]
+            },
+            {
+              "title": "B03 現象を目で理解する",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "放射冷却、寒気移流、地形による冷気の滞留で低温が生じる。水は凝固点付近で相変化するが、路面や配管温度は外気と異なる。"
+                },
+                {
+                  "type": "figure",
+                  "id": "comparison"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想例2：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ -1、0.5、4、1 ℃ とする。0℃未満の毎正時サンプルを数えるとすると 6 h となる。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation"
+              ]
+            },
+            {
+              "title": "B04 誤解を解く・歴史をたどる",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "毎正時のサンプル個数であり連続した氷点下の時間ではない。外気が正でも放射冷却で路面が凍結し得る。"
+                },
+                {
+                  "type": "text",
+                  "text": "従来の観測・物理量をモデル格子の時系列から日集計する場合は、計測の定義とデータ配信の定義を区別する。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation"
+              ]
+            },
+            {
+              "title": "B05 知識の地図",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "遮蔽・通風した気温計の時系列を用い、氷点近傍では校正と丸めを点検する。"
+                },
+                {
+                  "type": "text",
+                  "text": "WX.02との関連：最低気温だけで持続を判断しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "氷点下の深さを重み付けした積算寒度とは異なる。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 支配する法則",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "放射冷却、寒気移流、地形による冷気の滞留で低温が生じる。水は凝固点付近で相変化するが、路面や配管温度は外気と異なる。"
+                },
+                {
+                  "type": "math",
+                  "latex": "H_f=\\sum_{i=0}^{23}\\mathbf{1}(T_i<0)\\cdot1\\,\\mathrm{h}",
+                  "note": "T_iは℃。0℃ちょうどを数えない。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation"
+              ]
+            },
+            {
+              "title": "T02 原理を導く",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "物理式で各時刻または区間の入力を定義した後、日集計は別の演算として実行する。0℃未満の毎正時サンプルを数える。"
+                },
+                {
+                  "type": "text",
+                  "text": "T_iは℃。0℃ちょうどを数えない。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想例3：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 0、3、-0.5、-2 ℃ とする。0℃未満の毎正時サンプルを数えるとすると 12 h となる。"
+                },
+                {
+                  "type": "math",
+                  "latex": "F_h=\\sum_{i=0}^{23}\\max(0,-T_i)\\Delta t",
+                  "note": "凍結度時[K·h]の説明用離散指標。WX.43とは別物。Δt=1h。"
+                },
+                {
+                  "type": "math",
+                  "latex": "0\\le H_f\\le24\\,\\mathrm h",
+                  "note": "24正時が完全な場合。"
+                },
+                {
+                  "type": "math",
+                  "latex": "f_f=H_f/(24\\,\\mathrm h)",
+                  "note": "氷点下正時の割合。真の時間比率ではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "氷点下の正時が同数でも寒さの強度は異なる。放射冷却により路面や配管表面は2m気温より低くなり得る。凍結には水分、熱収支、暴露時間が関係する。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation",
+                "frost"
+              ]
+            },
+            {
+              "title": "T03 測定器とデータの旅",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "遮蔽・通風した気温計の時系列を用い、氷点近傍では校正と丸めを点検する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "aggregation"
+                },
+                {
+                  "type": "text",
+                  "text": "現行マスターは adapter_unverified（予報コードあり、実通信・保存は未検証）である。temperature_2m をモデルAPIから取得する経路をコードで確認したが、地点・モデル実行時刻・対象日時・保存値と原典応答の突合は今回未実施。表示値の存在だけで観測の事実を保証しない。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation"
+              ]
+            },
+            {
+              "title": "T04 誤差と不確かさ",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "毎正時のサンプル個数であり連続した氷点下の時間ではない。外気が正でも放射冷却で路面が凍結し得る。"
+                },
+                {
+                  "type": "text",
+                  "text": "比較時はモデル名・格子/標高・地点・発表時刻/リードタイム・有効時刻・日界・単位・集計方式・欠測の扱いを揃える。取得時刻と有効時刻は別。実測、速報、解析、再解析、予報を同一の時系列として混ぜない。"
+                },
+                {
+                  "type": "text",
+                  "text": "全入力が揃わない日は値を作らず欠測とし、センサー誤差やモデル格子による代表性の限界を別に記録する。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation"
+              ]
+            },
+            {
+              "title": "T05 計算・推論の実験室",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想例1：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ -2、-0.5、3、0 ℃ とする。0℃未満の毎正時サンプルを数えるとすると 12 h となる。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想例2：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ -1、0.5、4、1 ℃ とする。0℃未満の毎正時サンプルを数えるとすると 6 h となる。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想例3：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 0、3、-0.5、-2 ℃ とする。0℃未満の毎正時サンプルを数えるとすると 12 h となる。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想例4：6正時−1℃の系列と6正時−5℃の系列（残り18値は+2℃）はともにWX.43=6h。説明用凍結度時は6K·hと30K·hで異なる。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想例5：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ -3、-1.5、2、-1 ℃ とする。0℃未満の毎正時サンプルを数えるとすると 18 h となる。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 数字を読む順序",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "比較時はモデル名・格子/標高・地点・発表時刻/リードタイム・有効時刻・日界・単位・集計方式・欠測の扱いを揃える。取得時刻と有効時刻は別。実測、速報、解析、再解析、予報を同一の時系列として混ぜない。"
+                },
+                {
+                  "type": "text",
+                  "text": "現行マスターは adapter_unverified（予報コードあり、実通信・保存は未検証）である。temperature_2m をモデルAPIから取得する経路をコードで確認したが、地点・モデル実行時刻・対象日時・保存値と原典応答の突合は今回未実施。表示値の存在だけで観測の事実を保証しない。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation"
+              ]
+            },
+            {
+              "title": "E02 比較のものさし",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "単位h、同じ計算法で比較する。最低気温だけで持続を判断しないは補完関係であり、数値が同じ意味になるわけではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "毎正時のサンプル個数であり連続した氷点下の時間ではない。外気が正でも放射冷却で路面が凍結し得る。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation"
+              ]
+            },
+            {
+              "title": "E03 データから発見する",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "figure",
+                  "id": "comparison"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想例1：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ -2、-0.5、3、0 ℃ とする。0℃未満の毎正時サンプルを数えるとすると 12 h となる。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想例2：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ -1、0.5、4、1 ℃ とする。0℃未満の毎正時サンプルを数えるとすると 6 h となる。"
+                },
+                {
+                  "type": "text",
+                  "text": "日値の変化は -6 h。この変化は図の仮想入力にのみ基づく。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation"
+              ]
+            },
+            {
+              "title": "E04 異常・限界・反例",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "氷点下の深さを重み付けした積算寒度とは異なる。"
+                },
+                {
+                  "type": "text",
+                  "text": "毎正時のサンプル個数であり連続した氷点下の時間ではない。外気が正でも放射冷却で路面が凍結し得る。"
+                },
+                {
+                  "type": "text",
+                  "text": "日集計が同じでも時間分布が異なる場合がある。日値だけで個別の事故や設備異常を推定しない。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation"
+              ]
+            },
+            {
+              "title": "E05 判断のチェックリスト",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "確認項目：①地点・日界 ②入力と単位 ③欠測 ④モデル/実測の区別 ⑤取得時刻と有効時刻 ⑥用途に合う時間分解能。"
+                },
+                {
+                  "type": "key",
+                  "text": "毎正時のサンプル個数であり連続した氷点下の時間ではない。外気が正でも放射冷却で路面が凍結し得る。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 社会と産業を支える仕組み",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "道路凍結巡視、屋外配管の保温・凍結対策、受水槽の冬季点検に利用できる気象指標である。"
+                },
+                {
+                  "type": "text",
+                  "text": "氷点下の深さを重み付けした積算寒度とは異なる。"
+                },
+                {
+                  "type": "text",
+                  "text": "運転・施工の判断は施設の現地センサー、運用規程、安全管理基準と組み合わせる。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation"
+              ]
+            },
+            {
+              "title": "P02 技術者のケーススタディ",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想ケース：道路凍結巡視、屋外配管の保温・凍結対策、受水槽の冬季点検を担当し、同じモデル・地点で日1と日2の値を比較した。日1は12 h、日2は6 h。"
+                },
+                {
+                  "type": "text",
+                  "text": "差だけで設備容量や警報基準を決めない。毎正時のサンプル個数であり連続した氷点下の時間ではない。外気が正でも放射冷却で路面が凍結し得る。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation"
+              ]
+            },
+            {
+              "title": "P03 公共施設・設計・維持管理",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "対象業務：道路凍結巡視、屋外配管の保温・凍結対策、受水槽の冬季点検。施設側の点検記録と同じ時刻基準で突合し、外気条件と設備側の異常を切り分ける。"
+                },
+                {
+                  "type": "text",
+                  "text": "比較時はモデル名・格子/標高・地点・発表時刻/リードタイム・有効時刻・日界・単位・集計方式・欠測の扱いを揃える。取得時刻と有効時刻は別。実測、速報、解析、再解析、予報を同一の時系列として混ぜない。"
+                },
+                {
+                  "type": "text",
+                  "text": "設計値・法令上の判断基準・メーカー指定条件は個別資料で確認する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\dot Q=UA(T_p-T_a)",
+                  "note": "定常・単純化した配管熱損失W。UAは全体の熱コンダクタンスW/K。"
+                },
+                {
+                  "type": "math",
+                  "latex": "E=\\dot Q\\,t/1000",
+                  "note": "一定熱損失W、時間hから熱量kWhを計算。"
+                },
+                {
+                  "type": "math",
+                  "latex": "Q_{\\mathrm{freeze}}=mL_f",
+                  "note": "0℃の水が凍るときの放出潜熱J。L_f≃334kJ/kg。顕熱や外部熱流を別途扱う。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想配管でUA=20W/K、管温5℃、外気−5℃なら熱損失200W、6hで1.2kWh。これはヒータ設計容量ではない。風、断熱欠損、起動過渡、メーカー仕様等を確認する。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation",
+                "frost"
+              ]
+            },
+            {
+              "title": "P04 国家資格と次の学び",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "気象予報士：放射冷却、寒気移流、地形による冷気の滞留で低温が生じる。水は凝固点付近で相変化するが、路面や配管温度は外気と異なる。 技術士：数値の品質管理と工学判断。関連過去問番号は確認していないため記載しない。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation"
+              ]
+            },
+            {
+              "title": "P05 確認問題（25問）",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "quiz",
+                  "question": "基礎：WX.43は何を表し、単位は何か。",
+                  "answer": "地上2mの毎正時気温が厳密に0℃未満であったサンプルの個数を時間数として近似する。 単位はh。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "原理：この指標の変化を気温だけで説明できるか。",
+                  "answer": "放射冷却、寒気移流、地形による冷気の滞留で低温が生じる。水は凝固点付近で相変化するが、路面や配管温度は外気と異なる。 指標固有の入力と条件を確認する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "計算：仮想例1：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ -2、-0.5、3、0 ℃ とする。日値はいくらか。",
+                  "answer": "0℃未満の毎正時サンプルを数えるにより12 h。T_iは℃。0℃ちょうどを数えない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "実務：この日値からどのような施設管理に役立てられるか。",
+                  "answer": "道路凍結巡視、屋外配管の保温・凍結対策、受水槽の冬季点検の参考になる。ただし毎正時のサンプル個数であり連続した氷点下の時間ではない。外気が正でも放射冷却で路面が凍結し得る。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "考察：保存値があれば現地実測と判断してよいか。",
+                  "answer": "いいえ。現行マスターは adapter_unverified（予報コードあり、実通信・保存は未検証）である。temperature_2m をモデルAPIから取得する経路をコードで確認したが、地点・モデル実行時刻・対象日時・保存値と原典応答の突合は今回未実施。表示値の存在だけで観測の事実を保証しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "0℃ちょうどは数えるか。",
+                  "answer": "数えない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "−0.01℃は数えるか。",
+                  "answer": "数える。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "全24値が負なら。",
+                  "answer": "24h。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "全24値が0℃なら。",
+                  "answer": "0h。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "正時が23個しかない場合は。",
+                  "answer": "現行契約では欠測。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "6個の負値は連続6時間を保証するか。",
+                  "answer": "しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "6正時−1℃の凍結度時は。",
+                  "answer": "6K·h。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "6正時−5℃なら。",
+                  "answer": "30K·h。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "上のWX.43は同じか。",
+                  "answer": "ともに6h。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "正時12個が負なら比率は。",
+                  "answer": "0.5。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "2m気温が正なら路面凍結は絶対ないか。",
+                  "answer": "ないとはいえない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "放射冷却の影響は。",
+                  "answer": "表面温度が気温より低下し得る。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "UAの単位は。",
+                  "answer": "W/K。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "UA20、温度差10Kの損失は。",
+                  "answer": "200W。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "200Wが6h続く熱量は。",
+                  "answer": "1.2kWh。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "0℃水1kgの凝固潜熱は。",
+                  "answer": "約334kJ。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "凝固潜熱だけで凍結開始時刻は決まるか。",
+                  "answer": "決まらない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "モデル予報は管表面実測か。",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "ヒータ容量を時間数だけで決定できるか。",
+                  "answer": "不可。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "施設で追加確認するものは。",
+                  "answer": "管温、断熱、風、流動、機器仕様など。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "series": {
+            "path": "figures/WX.43/series.svg",
+            "alt": "氷点下気温 時間数の仮想4区分入力",
+            "caption": "仮想例1：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ -2、-0.5、3、0 ℃ とする。0℃未満の毎正時サンプルを数えるとすると 12 h となる。",
+            "source": "自作の仮想数値図。実測ではない。現行日集計を例示。"
+          },
+          "aggregation": {
+            "path": "figures/WX.43/aggregation.svg",
+            "alt": "temperature_2mからWX.43を算出する手順",
+            "caption": "モデル入力を0℃未満の毎正時サンプルを数えるして日値を算出。日界を統一する。",
+            "source": "自作模式図／NEXUS現行取得コード"
+          },
+          "comparison": {
+            "path": "figures/WX.43/comparison.svg",
+            "alt": "氷点下気温 時間数の仮想2日比較",
+            "caption": "仮想日1 12 h、仮想日2 6 h。",
+            "source": "自作の仮想数値図。実測ではない。"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "provider",
+          "organization": "Open-Meteo",
+          "title": "Weather forecast API documentation",
+          "url": "https://open-meteo.com/en/docs/dwd-api",
+          "section": "temperature_2m",
+          "checked_at": "2026-12-08"
+        },
+        {
+          "id": "implementation",
+          "organization": "NEXUS",
+          "title": "extra513.py",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/e49017746d677eb7f83d01d40e21fa4539bdd295/world_backend/extra513.py",
+          "section": "WX.43 route / daily aggregation",
+          "checked_at": "2026-12-08"
+        },
+        {
+          "id": "frost",
+          "organization": "NOAA/NWS",
+          "title": "What Causes Frost?",
+          "url": "https://www.weather.gov/arx/why_frost",
+          "section": "地表と気温の差",
+          "checked_at": "2026-12-10"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 4,
+          "theme": "一般・専門：氷点下気温 時間数の定義、観測と予報の区別"
+        },
+        {
+          "id": "pe",
+          "name": "技術士・第一次",
+          "stars": 3,
+          "theme": "道路凍結巡視、屋外配管の保温・凍結対策、受水槽の冬季点検"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "WX.02",
+          "relation": "最低気温だけで持続を判断しない"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": true,
+        "description": "比較時はモデル名・格子/標高・地点・発表時刻/リードタイム・有効時刻・日界・単位・集計方式・欠測の扱いを揃える。取得時刻と有効時刻は別。実測、速報、解析、再解析、予報を同一の時系列として混ぜない。 毎正時のサンプル個数であり連続した氷点下の時間ではない。外気が正でも放射冷却で路面が凍結し得る。"
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "地上2mの毎正時気温が厳密に0℃未満であったサンプルの個数を時間数として近似する。",
+            "氷点下の深さを重み付けした積算寒度とは異なる。",
+            "現行NEXUSは予報由来。毎正時のサンプル個数であり連続した氷点下の時間ではない。外気が正でも放射冷却で路面が凍結し得る。"
+          ],
+          "figures": [
+            "series"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 何を測っているのか"
+            }
+          ],
+          "refs": [
+            "provider",
+            "implementation"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "地上2mの毎正時気温が厳密に0℃未満であったサンプルの個数を時間数として近似する。",
+            "放射冷却、寒気移流、地形による冷気の滞留で低温が生じる。水は凝固点付近で相変化するが、路面や配管温度は外気と異なる。",
+            "遮蔽・通風した気温計の時系列を用い、氷点近傍では校正と丸めを点検する。",
+            "仮想例1：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ -2、-0.5、3、0 ℃ とする。0℃未満の毎正時サンプルを数えるとすると 12 h となる。 氷点下の深さを重み付けした積算寒度とは異なる。",
+            "道路凍結巡視、屋外配管の保温・凍結対策、受水槽の冬季点検に活用できる。毎正時のサンプル個数であり連続した氷点下の時間ではない。外気が正でも放射冷却で路面が凍結し得る。",
+            "現行マスターは adapter_unverified（予報コードあり、実通信・保存は未検証）である。temperature_2m をモデルAPIから取得する経路をコードで確認したが、地点・モデル実行時刻・対象日時・保存値と原典応答の突合は今回未実施。表示値の存在だけで観測の事実を保証しない。",
+            "比較時はモデル名・格子/標高・地点・発表時刻/リードタイム・有効時刻・日界・単位・集計方式・欠測の扱いを揃える。取得時刻と有効時刻は別。実測、速報、解析、再解析、予報を同一の時系列として混ぜない。"
+          ],
+          "figures": [
+            "series",
+            "aggregation",
+            "comparison"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 現象を目で理解する"
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定器とデータの旅"
+            },
+            {
+              "tab": "practice",
+              "index": 0,
+              "title": "P01 社会と産業を支える仕組み"
+            }
+          ],
+          "refs": [
+            "provider",
+            "implementation"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 世界を変える一つの問い",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 何を測っているのか",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "key"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 支配する法則",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 原理を導く",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                },
+                {
+                  "index": 5,
+                  "type": "math"
+                },
+                {
+                  "index": 6,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定器とデータの旅",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 誤差と不確かさ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 計算・推論の実験室",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "text"
+                },
+                {
+                  "index": 4,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 データから発見する",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "figure"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 3,
+              "title": "E04 異常・限界・反例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・設計・維持管理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                },
+                {
+                  "index": 5,
+                  "type": "math"
+                },
+                {
+                  "index": 6,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 確認問題（25問）",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "quiz"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                },
+                {
+                  "index": 7,
+                  "type": "quiz"
+                },
+                {
+                  "index": 8,
+                  "type": "quiz"
+                },
+                {
+                  "index": 9,
+                  "type": "quiz"
+                },
+                {
+                  "index": 10,
+                  "type": "quiz"
+                },
+                {
+                  "index": 11,
+                  "type": "quiz"
+                },
+                {
+                  "index": 12,
+                  "type": "quiz"
+                },
+                {
+                  "index": 13,
+                  "type": "quiz"
+                },
+                {
+                  "index": 14,
+                  "type": "quiz"
+                },
+                {
+                  "index": 15,
+                  "type": "quiz"
+                },
+                {
+                  "index": 16,
+                  "type": "quiz"
+                },
+                {
+                  "index": 17,
+                  "type": "quiz"
+                },
+                {
+                  "index": 18,
+                  "type": "quiz"
+                },
+                {
+                  "index": 19,
+                  "type": "quiz"
+                },
+                {
+                  "index": 20,
+                  "type": "quiz"
+                },
+                {
+                  "index": 21,
+                  "type": "quiz"
+                },
+                {
+                  "index": 22,
+                  "type": "quiz"
+                },
+                {
+                  "index": 23,
+                  "type": "quiz"
+                },
+                {
+                  "index": 24,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

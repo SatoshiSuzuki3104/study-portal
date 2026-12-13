@@ -19,9 +19,25 @@ import collect as c
 
 ROOT = Path(__file__).resolve().parent
 TARGETS = {
-    "516": ("wb_economy516",),
-    "518": ("wb_economy518",),
-    "519": ("wb_economy519", "wb_trade519", "wb_wealth519"),
+    "516": ("wb_economy516", "wb_environment516", "wb_energy516", "wb_health516"),
+    "518": (
+        "wb_economy518",
+        "wb_digital518",
+        "wb_labor518",
+        "wb_agriculture518",
+        "wb_population518",
+        "wb_health518",
+        "wb_energy518",
+    ),
+    "519": (
+        "wb_economy519",
+        "wb_trade519",
+        "wb_wealth519",
+        "wb_urban519",
+        "wb_biodiversity519",
+        "wb_labor519",
+        "wb_health519",
+    ),
     "520": (
         "usgs_world520",
         "usgs_japan520",
@@ -35,6 +51,10 @@ TARGETS = {
         "solar_daily521",
         "usgs_regions521",
         "treasury_spread521",
+        "cpc_ao521",
+        "cpc_aao521",
+        "cpc_nao521",
+        "cpc_pna521",
     ),
 }
 
