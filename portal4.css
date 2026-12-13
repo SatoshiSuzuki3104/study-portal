@@ -49,6 +49,7 @@ body:is(
     .memory-mode,
     .text-mode,
     .diary-mode,
+    .intelligence-mode,
     .world527-log-mode,
     .world527-stats-mode
   )
@@ -60,6 +61,7 @@ body:is(
     .memory-mode,
     .text-mode,
     .diary-mode,
+    .intelligence-mode,
     .world527-log-mode,
     .world527-stats-mode
   )
@@ -2545,6 +2547,7 @@ body:is(
 }
 
 /* 5.2.7: independent observation and statistics workspaces. */
+body.intelligence-mode main > :not(#worldIntelligencePane),
 body.world527-log-mode main > :not(#world527LogPane):not(#global40),
 body.world527-stats-mode main > :not(#world527StatsPane):not(#global40) {
   display: none !important;
@@ -2648,6 +2651,9 @@ header.nexus-command-center {
 .nexus-command-center #studyModes .nexus-module[data-module='chronicle'] {
   --module-accent: #d394a2;
 }
+.nexus-command-center #studyModes .nexus-module[data-module='intelligence'] {
+  --module-accent: #8dc5b0;
+}
 .nexus-command-center #studyModes .nexus-module[data-module='observatory'] {
   --module-accent: #73bcaa;
 }
@@ -2730,6 +2736,12 @@ header.nexus-command-center {
   #studyModes
   .nexus-module[data-module='chronicle'] {
   --module-accent: #ce6384;
+}
+:root:is([data-theme='light'], [data-theme='green'], [data-theme='sepia'])
+  .nexus-command-center
+  #studyModes
+  .nexus-module[data-module='intelligence'] {
+  --module-accent: #20665a;
 }
 :root:is([data-theme='light'], [data-theme='green'], [data-theme='sepia'])
   .nexus-command-center
@@ -3332,4 +3344,36 @@ button.world500-ai-button:focus-visible {
   .world517-strip:not(:has(.world517-up, .world517-down)) {
     display: none;
   }
+}
+
+#worldIntelligencePane,
+#worldIntelligenceHome {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#worldIntelligenceSections {
+  row-gap: 8px;
+}
+#worldIntelligenceContent article {
+  padding-block: 12px;
+  border-block-end: 1px solid var(--line);
+}
+#worldIntelligenceContent article:last-of-type {
+  border-block-end: 0;
+}
+#worldIntelligenceContent article h3 {
+  margin-block: 4px;
+}
+#worldIntelligenceContent .intelligence-chart {
+  display: block;
+  width: 100%;
+  max-width: 640px;
+  height: auto;
+  color: var(--accent);
+}
+#worldIntelligenceContent .intelligence-chart .nexus-chart-missing {
+  fill: none;
+  stroke: currentColor;
+  stroke-dasharray: 3 4;
+  opacity: 0.5;
 }

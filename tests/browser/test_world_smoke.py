@@ -36,6 +36,7 @@ def check_command_center(browser, document):
         "modePaper": "学術探究",
         "modeText": "文献学習",
         "modeDiary": "人生記録",
+        "modeIntelligence": "世界知識",
         "modeWorld": "世界観測",
         "modeWorldStats": "世界解析",
         "modeMemory": "認知訓練",
@@ -2472,7 +2473,7 @@ def main():
     world_loader, _ = world_asset_urls()
     assert scripts.count(world_loader) == 1
     assert not any(src.split("?")[0] in ("world500.js", "world500-catalog.js") for src in scripts)
-    assert scripts.index(world_loader) < scripts.index("portal4.js?v=6.0-shared-ui-final")
+    assert scripts.index(world_loader) < scripts.index("portal4.js?v=6.0-shared-ui-intelligence")
     assert document.find("script", src=world_loader).has_attr("defer")
     pane_ids = ("diary418Pane", "world527LogPane", "world527StatsPane")
     panes = [document.find(id=pid) for pid in pane_ids]

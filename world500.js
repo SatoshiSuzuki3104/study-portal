@@ -14267,6 +14267,11 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
   $('world500ChartGo').onclick = () => observationDashboard.refresh();
   render();
   window.world500SetDate = setDate;
+  window.nexusWorldEncyclopedia = async (id, trigger) => {
+    if (!metricMap.has(id)) throw Error('関連教材が見つかりません');
+    const api = await encLoad();
+    api.open(encBridge, id, encBridge.date(), null, null, trigger);
+  };
   window.world500OpenDiary = (date) => {
     setDate(date, false);
     if (typeof setMode40 === 'function' && $('diary418Pane').hidden) setMode40('diary');
