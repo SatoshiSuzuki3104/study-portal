@@ -8048,14 +8048,12 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
   }
   function compareStrip(r, idx = comparisonIndex, states = comparisonState) {
     const strip = el('div', '', 'world517-strip');
-    const compact =
-      typeof window !== 'undefined' && window.matchMedia?.('(max-width: 680px)').matches;
+    const compact = window.matchMedia('(max-width: 680px)').matches;
     for (const [label, date] of compareDates(r)) {
       if (compact) {
         const base = date ? idx.get(JSON.stringify([date, comparisonKey(r)])) : null;
         const change = date ? changeResult(r, base) : null;
-        if (!change?.sharp || (change.direction !== 'up' && change.direction !== 'down'))
-          continue;
+        if (!change?.sharp || !['up', 'down'].includes(change.direction)) continue;
       }
       strip.append(compareCell(r, label, date, idx, states));
     }
