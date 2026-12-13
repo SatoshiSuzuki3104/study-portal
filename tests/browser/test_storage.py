@@ -2,7 +2,7 @@
 
 import json
 from pathlib import Path
-from urllib.parse import unquote, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 
 from playwright.sync_api import sync_playwright
 
@@ -455,13 +455,18 @@ def check_study_navigation_drafts(browser):
 
 
 def check_cloud_restore(browser):
-    remote = {"revision": 7, "payload": backup_state(1, "synthetic cloud history")}
+    remote = {
+        "revision": 7,
+        "updated_at": "2026-12-11T00:00:00Z",
+        "payload": backup_state(1, "synthetic cloud history"),
+    }
     remote["payload"].pop("sel")
     remote["payload"]["v15"] = {
         "learning": {"den|理論|2024|1": {"completed": True, "completedDate": "2026-12-11"}}
     }
     commits = []
     reads = []
+    poll_bodies = []
     unavailable = True
 
     def cloud(route):
@@ -474,11 +479,14 @@ def check_cloud_restore(browser):
         if route.request.method == "OPTIONS":
             route.fulfill(status=204, headers=headers)
         elif path == "/rest/v1/study_portal_state":
-            reads.append(unavailable)
+            columns = parse_qs(urlsplit(route.request.url).query)["select"][0].split(",")
+            reads.append(columns)
             if unavailable:
                 route.fulfill(status=503, json={"message": "synthetic outage"}, headers=headers)
             else:
-                route.fulfill(json=[remote], headers=headers)
+                body = json.dumps([{column: remote[column] for column in columns}]).encode()
+                poll_bodies.append(len(body))
+                route.fulfill(body=body, content_type="application/json", headers=headers)
         elif path == "/rest/v1/rpc/study_portal_commit":
             body = route.request.post_data_json
             commits.append(body["p_expected"])
@@ -503,6 +511,14 @@ def check_cloud_restore(browser):
             "access": "synthetic",
         }
         page.add_init_script(f"""
+            const setInterval = window.setInterval;
+            window.setInterval = (callback, delay, ...args) => {{
+                if (delay === 20000) {{
+                    window.runSyncPoll = callback;
+                    return 0;
+                }}
+                return setInterval(callback, delay, ...args);
+            }};
             localStorage.setItem({json.dumps(CFG)}, {json.dumps(json.dumps(config))});
             localStorage.setItem({json.dumps(AUTH)}, JSON.stringify({{
                 ...{json.dumps(auth)}, expires: Date.now() + 3_600_000
@@ -532,6 +548,34 @@ def check_cloud_restore(browser):
         desktop.wait_for_function("document.querySelector('#syncBadge').textContent === '同期済み'")
         assert saved_records(desktop, ACCOUNT) == remote["payload"]["records"]
         desktop.wait_for_function("portalDiscoveryContext()?.completed === 1")
+        full_body = poll_bodies[-1]
+
+        def poll():
+            start = len(reads)
+            with desktop.expect_response(
+                lambda response: "/rest/v1/study_portal_state?" in response.url
+            ):
+                desktop.evaluate("window.runSyncPoll()")
+            desktop.wait_for_function(
+                "document.querySelector('#syncBadge').textContent === '同期済み'"
+            )
+            return reads[start:]
+
+        assert poll() == [["revision", "updated_at"]]
+        assert poll_bodies[-1] < full_body
+        print(f"SYNC_POLL_BODY_BYTES full={full_body} unchanged={poll_bodies[-1]}")
+        assert saved_records(desktop, ACCOUNT) == remote["payload"]["records"]
+        # A replaced or restored row can have the same revision and a different timestamp.
+        remote["updated_at"] = "2026-12-11T01:00:00Z"
+        remote["payload"]["records"] = backup_state(1, "synthetic remote revision reuse")["records"]
+        assert poll() == [["revision", "updated_at"], ["revision", "payload", "updated_at"]]
+        assert saved_records(desktop, ACCOUNT) == remote["payload"]["records"]
+        with desktop.expect_response(
+            lambda response: "/rest/v1/study_portal_state?" in response.url
+        ):
+            desktop.evaluate("() => document.querySelector('#syncNow').click()")
+        desktop.wait_for_function("document.querySelector('#syncBadge').textContent === '同期済み'")
+        assert reads[-1] == ["revision", "payload", "updated_at"]
         assert not commits
         desktop.evaluate(
             "o => portalImport(o)", device_backup(ACCOUNT + "-another", {"state": extra})
