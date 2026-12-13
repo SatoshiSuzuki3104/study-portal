@@ -44,10 +44,26 @@ main,
 aside {
   min-width: 0;
 }
-body.practice-mode .layout {
+body:is(
+    .practice-mode,
+    .memory-mode,
+    .text-mode,
+    .diary-mode,
+    .world527-log-mode,
+    .world527-stats-mode
+  )
+  .layout {
   grid-template-columns: minmax(0, 1fr);
 }
-body.practice-mode aside {
+body:is(
+    .practice-mode,
+    .memory-mode,
+    .text-mode,
+    .diary-mode,
+    .world527-log-mode,
+    .world527-stats-mode
+  )
+  aside {
   display: none;
 }
 body.practice-mode main > :not(#practicePane):not(#global40) {
@@ -188,20 +204,16 @@ body.practice-mode main > :not(#practicePane):not(#global40) {
 .g40secondarymetrics {
   margin-top: 10px;
 }
-#paperPane .card,
-#practicePane .card {
-  padding: clamp(12px, 2vw, 24px);
-  border-radius: 14px;
-  margin-bottom: 16px;
-}
 #paperPane h2,
-#practicePane h2 {
+#practicePane h2,
+#diary418Pane h2 {
   font-size: 17px;
   letter-spacing: 0.01em;
   margin: 0 0 12px;
 }
 #paperPane h3,
-#practicePane h3 {
+#practicePane h3,
+#diary418Pane h3 {
   font-size: 15px;
   margin: 14px 0 9px;
 }
@@ -836,8 +848,6 @@ body.practice-mode main {
   flex: 1 1 170px;
 }
 .sp41chart .g40chartscroll {
-  background: var(--field);
-  border-radius: 10px;
   padding: 6px 4px;
 }
 .sp41chart .g40legend input {
@@ -1874,12 +1884,6 @@ body.practice-mode main {
   white-space: normal;
 }
 
-body.memory-mode .layout {
-  grid-template-columns: minmax(0, 1fr);
-}
-body.memory-mode aside {
-  display: none;
-}
 body.memory-mode main > :not(#memoryPane) {
   display: none !important;
 }
@@ -2111,12 +2115,6 @@ body.memory-mode main > :not(#memoryPane) {
 }
 
 /* 4.1.7 textbook workspace */
-body.text-mode .layout {
-  grid-template-columns: minmax(0, 1fr);
-}
-body.text-mode aside {
-  display: none;
-}
 body.text-mode main > :not(#text417Pane):not(#global40) {
   display: none !important;
 }
@@ -2165,12 +2163,6 @@ body.text-mode main > :not(#text417Pane):not(#global40) {
   font-weight: 600;
 }
 /* 4.1.8 personal diary and numeric page editing */
-body.diary-mode .layout {
-  grid-template-columns: minmax(0, 1fr);
-}
-body.diary-mode aside {
-  display: none;
-}
 body.diary-mode main > :not(#diary418Pane):not(#global40) {
   display: none !important;
 }
@@ -2210,7 +2202,8 @@ body.diary-mode main > :not(#diary418Pane):not(#global40) {
   border-radius: 8px;
   margin-top: 12px;
 }
-.text418edit .row {
+.text418edit .row,
+#text418Pending .row {
   flex-wrap: wrap;
   margin: 6px 0;
 }
@@ -2221,32 +2214,23 @@ body.diary-mode main > :not(#diary418Pane):not(#global40) {
 .text418edit label > input {
   width: 100%;
 }
-#text418Pending .row {
-  flex-wrap: wrap;
-  margin: 6px 0;
-}
 
 /* 4.1.9 layout and prompt actions */
 #diary418Pane > .titlebar {
   margin: 12px 0 14px;
 }
-#diary418Pane .card {
-  padding: clamp(12px, 2vw, 24px);
-  border-radius: 14px;
-  margin-bottom: 16px;
-}
-#diary418Pane h2 {
-  font-size: 17px;
-  letter-spacing: 0.01em;
-  margin: 0 0 12px;
-}
-#diary418Pane h3 {
-  font-size: 15px;
-  margin: 14px 0 9px;
-}
 
 /* 5.0.0: one workspace grid; every top-level card shares the same horizontal edges. */
-body:is(.paper-mode, .practice-mode, .text-mode, .diary-mode, .memory-mode) main {
+body:is(
+    .paper-mode,
+    .practice-mode,
+    .text-mode,
+    .diary-mode,
+    .memory-mode,
+    .world527-log-mode,
+    .world527-stats-mode
+  )
+  main {
   width: 100%;
   max-width: 1360px;
   margin-inline: auto;
@@ -2334,11 +2318,46 @@ body:is(.paper-mode, .practice-mode, .text-mode, .diary-mode, .memory-mode) main
 .world500-item a {
   overflow-wrap: anywhere;
 }
+/* Shared chart surface: retain the original #532 theme-relative gradient. */
+:root {
+  --nexus-chart-surface: linear-gradient(
+    180deg,
+    rgba(81, 151, 192, 0.09),
+    rgba(82, 163, 148, 0.035)
+  );
+  --nexus-chart-radius: 8px;
+  --nexus-chart-fill-opacity: 0.14;
+  --nexus-chart-gap-color: #8796a5;
+  --nexus-chart-marker-edge: #fff;
+}
 #world500Chart svg,
 .world523-chart,
-#activityChart {
-  background: linear-gradient(180deg, rgba(81, 151, 192, 0.09), rgba(82, 163, 148, 0.035));
-  border-radius: 8px;
+.nexus-chart-surface,
+.g40chartscroll,
+.g40heatscroll,
+#topicHeat,
+#dailyChart:not(.sp41chart),
+#activityChart:not(.sp41chart),
+#paperActivityChart:not(.sp41chart),
+#workChart:not(.sp41chart),
+#diary418Chart svg,
+#paperMap svg {
+  background: var(--nexus-chart-surface);
+  border-radius: var(--nexus-chart-radius);
+}
+.nexus-chart-between {
+  fill-opacity: var(--nexus-chart-fill-opacity);
+}
+.nexus-chart-missing {
+  fill: none;
+  stroke: var(--nexus-chart-gap-color);
+  stroke-width: 1.25;
+  stroke-dasharray: 4 4;
+}
+.nexus-chart-marker,
+[data-point-marker] {
+  stroke: var(--nexus-chart-marker-edge);
+  stroke-width: 0.8;
 }
 #world500Chart svg {
   display: block;
@@ -2357,7 +2376,16 @@ body:is(.paper-mode, .practice-mode, .text-mode, .diary-mode, .memory-mode) main
   color: var(--on-accent, #fff);
 }
 @media (max-width: 560px) {
-  body:is(.paper-mode, .practice-mode, .text-mode, .diary-mode, .memory-mode) main {
+  body:is(
+      .paper-mode,
+      .practice-mode,
+      .text-mode,
+      .diary-mode,
+      .memory-mode,
+      .world527-log-mode,
+      .world527-stats-mode
+    )
+    main {
     padding-inline: 12px;
   }
   .world500-date button {
@@ -2517,22 +2545,9 @@ body:is(.paper-mode, .practice-mode, .text-mode, .diary-mode, .memory-mode) main
 }
 
 /* 5.2.7: independent observation and statistics workspaces. */
-body:is(.world527-log-mode, .world527-stats-mode) .layout {
-  grid-template-columns: minmax(0, 1fr);
-}
-body:is(.world527-log-mode, .world527-stats-mode) aside {
-  display: none;
-}
 body.world527-log-mode main > :not(#world527LogPane):not(#global40),
 body.world527-stats-mode main > :not(#world527StatsPane):not(#global40) {
   display: none !important;
-}
-body:is(.world527-log-mode, .world527-stats-mode) main {
-  width: 100%;
-  max-width: 1360px;
-  margin-inline: auto;
-  padding-inline: var(--sp41-gutter);
-  box-sizing: border-box;
 }
 #world527LogPane,
 #world527StatsPane {
@@ -2552,7 +2567,7 @@ body:is(.world527-log-mode, .world527-stats-mode) main {
 :is(#world527LogPane, #world527StatsPane) > .titlebar {
   margin: 12px 0 14px;
 }
-:is(#world527LogPane, #world527StatsPane) .card {
+:is(#diary418Pane, #world527LogPane, #world527StatsPane) .card {
   padding: clamp(12px, 2vw, 24px);
   border-radius: 14px;
   margin-bottom: 16px;
@@ -2571,11 +2586,6 @@ body:is(.world527-log-mode, .world527-stats-mode) main {
 #studyModes {
   flex-wrap: wrap;
   max-width: 100%;
-}
-@media (max-width: 560px) {
-  body:is(.world527-log-mode, .world527-stats-mode) main {
-    padding-inline: 12px;
-  }
 }
 
 /* NEXUS Command Center: presentation only; existing mode IDs and handlers stay intact. */

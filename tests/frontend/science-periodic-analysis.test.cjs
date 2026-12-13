@@ -2,7 +2,10 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const code = fs.readFileSync('frontend/science/periodic-analysis.js', 'utf8');
+const code =
+  fs.readFileSync('frontend/shared/utc-day.js', 'utf8') +
+  '\n' +
+  fs.readFileSync('frontend/science/periodic-analysis.js', 'utf8');
 const analysis = vm.runInNewContext(code + '\ncreateSciencePeriodicAnalysis()');
 function date(i) {
   const time = Date.UTC(2024, 1, 20 + i);
