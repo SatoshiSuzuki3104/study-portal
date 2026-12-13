@@ -102,6 +102,10 @@ jobs:
         run: |
           python tests/browser/test_world_intelligence.py --engine chromium
           python tests/browser/test_world_intelligence.py --engine webkit
+      - name: Osaka startup weather (synthetic JMA)
+        run: |
+          python tests/browser/test_startup_weather.py --engine chromium
+          python tests/browser/test_startup_weather.py --engine webkit
       - name: Publish isolated analysis category audit
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
