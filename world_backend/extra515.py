@@ -165,7 +165,7 @@ WB_ROWS = [
         0,
         1000,
         "UN IGME (UNICEF, WHO, World Bank, UN Population Division)",
-        False,
+        True,
     ),
     (
         "FIN.26",
@@ -292,6 +292,13 @@ def record(s, mid, a, b, val, now, digest, url, unc=None):
         "publication_time_unknown": True,
         "reference_only": True,
     }
+    if mid == "SOC.21":
+        e["license_url"] = "https://data.worldbank.org/summary-terms-of-use"
+        e["license_status"] = "WDI CC BY 4.0 表示確認"
+        e["license_metadata_url"] = (
+            "https://databank.worldbank.org/metadataglossary/"
+            "world-development-indicators/series/SH.DYN.MORT"
+        )
     if unc is not None:
         e["reported_uncertainty"] = unc
     out = c.record(

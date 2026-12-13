@@ -4019,7 +4019,7 @@
       "supported": true,
       "unit": "件/出生千人",
       "stage": "adapter_unverified",
-      "blocker": "5.1.5期間統計コードあり。実通信・保存未検証。日次値ではない。 利用条件確認までprobeのみ。",
+      "blocker": "5.1.5期間統計コードあり。実通信確認済み・保存再検証待ち。日次値ではない。 WDI個別CC BY 4.0表示確認・帰属必須。",
       "candidate_source": "wb_soc515",
       "candidate_url": "https://data.worldbank.org/indicator/SH.DYN.MORT?locations=JP",
       "period_type": "year"
