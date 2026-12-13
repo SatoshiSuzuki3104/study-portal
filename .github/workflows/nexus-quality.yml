@@ -148,6 +148,11 @@ jobs:
       - name: Show diary test formatting diff on failure
         if: failure()
         run: ruff format --diff tests/browser/test_diary_visuals.py || true
+      - name: Show diary JavaScript Prettier diff on failure
+        if: failure()
+        run: |
+          node node_modules/prettier/bin/prettier.cjs diary418.js > /tmp/diary418.formatted.js
+          diff -u diary418.js /tmp/diary418.formatted.js || true
 
   provider-regression:
     runs-on: ubuntu-24.04
