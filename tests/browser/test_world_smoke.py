@@ -2294,10 +2294,10 @@ def check_recall_nonzero_days(browser, document):
 def main():
     document = BeautifulSoup(HTML.read_text(encoding="utf-8"), "html.parser")
     scripts = [tag.get("src", "") for tag in document.find_all("script", src=True)]
-    assert scripts.count("world-loader.js?v=18") == 1
+    assert scripts.count("world-loader.js?v=19") == 1
     assert not any(src.split("?")[0] in ("world500.js", "world500-catalog.js") for src in scripts)
-    assert scripts.index("world-loader.js?v=18") < scripts.index("portal4.js?v=6.0-shared-ui-final")
-    assert document.find("script", src="world-loader.js?v=18").has_attr("defer")
+    assert scripts.index("world-loader.js?v=19") < scripts.index("portal4.js?v=6.0-shared-ui-final")
+    assert document.find("script", src="world-loader.js?v=19").has_attr("defer")
     pane_ids = ("diary418Pane", "world527LogPane", "world527StatsPane")
     panes = [document.find(id=pid) for pid in pane_ids]
     assert all(pane is not None for pane in panes), "Required world panes missing"
@@ -2913,21 +2913,40 @@ def main():
         assert page.get_by_label("比較系列B", exact=True).is_visible()
         assert page.get_by_role("img", name="散布図と最小二乗回帰直線").is_visible()
         assert page.get_by_text("R² =", exact=False).is_visible()
-        b_options = page.get_by_label("比較系列B", exact=True).locator("option")
-        same_series = b_options.filter(has_text="同一系列")
-        assert same_series.count() == 1
-        assert (
-            same_series.get_attribute("value")
-            == page.get_by_label("比較系列A", exact=True).input_value()
-        )
-        assert same_series.evaluate("(option) => option.disabled") is True
-        assert b_options.filter(has_text="比較可能").count() >= 1
+        select_a = page.get_by_label("比較系列A", exact=True)
+        select_b = page.get_by_label("比較系列B", exact=True)
+        b_options = select_b.locator("option")
+
+        def check_correlation_options():
+            same_series = b_options.filter(has_text="同一系列")
+            assert same_series.count() == 1
+            assert same_series.get_attribute("value") == select_a.input_value()
+            assert same_series.evaluate("(option) => option.disabled") is True
+            available = b_options.filter(has_text="比較可能・n=")
+            assert available.count() >= 1
+            assert available.evaluate_all("(options) => options.every(option => !option.disabled)")
+            assert select_b.input_value() in available.evaluate_all(
+                "(options) => options.map(option => option.value)"
+            )
+
+        check_correlation_options()
+        initial_a = select_a.input_value()
+        select_a.select_option(select_b.input_value())
+        check_correlation_options()
+        select_a.select_option(initial_a)
+        check_correlation_options()
         lag = page.get_by_label("時間差（Bの日付－Aの日付）", exact=True)
         lag.select_option("30")
         assert page.locator(".world500-analysis-warning").is_visible()
-        assert page.get_by_label("比較系列B", exact=True).input_value() == ""
+        assert select_b.input_value() == ""
+        assert b_options.filter(has_text="共通標本不足・n=0").count() > 0
+        assert select_b.evaluate(
+            "(select) => !select.disabled && [...select.options].every(option => "
+            "option.value === '' || option.disabled)"
+        )
         lag.select_option("0")
         assert page.locator(".world500-analysis-warning").count() == 0
+        check_correlation_options()
         page.get_by_text("分野横断・時間差相関（読み込み済み系列）", exact=True).click()
         plot.evaluate("(node) => { node.dataset.layoutTest = 'preserved'; }")
         for width, height in [(320, 844), (390, 844), (768, 1024), (1024, 768), (1800, 900)]:
@@ -2998,20 +3017,51 @@ def main():
             assert spacing["gap"] >= 8 and spacing["labelsFit"], (width, spacing)
         page.set_viewport_size({"width": 1200, "height": 900})
         picker = page.locator(".world500-chart-picker")
+        checkboxes = picker.locator("input[data-chart-choice]")
+        selected_before_toggles = checkboxes.evaluate_all(
+            "(inputs) => inputs.map(input => input.checked)"
+        )
         picker.get_by_role("button", name="表示候補を全解除", exact=True).click()
-        for label in (
-            "単一グラフのみチェック",
-            "複合グラフのみチェック",
-            "すべての項目をチェック",
+        for label, chart_type in (
+            ("単一グラフのみチェック", "single"),
+            ("複合グラフのみチェック", "multi"),
+            ("すべての項目をチェック", "all"),
         ):
             toggle = picker.get_by_role("button", name=label, exact=True)
             assert toggle.is_enabled()
             toggle.click()
             assert toggle.get_attribute("aria-pressed") == "true"
-            assert picker.locator("input[data-chart-choice]:checked").count() > 0
+            checked_types = picker.locator("input[data-chart-choice]:checked").evaluate_all(
+                """inputs => inputs.map(input => Number(input.parentElement.lastElementChild.textContent)
+                    === 1 ? 'single' : 'multi')"""
+            )
+            assert set(checked_types) == (
+                {"single", "multi"} if chart_type == "all" else {chart_type}
+            )
             toggle.click()
             assert toggle.get_attribute("aria-pressed") == "false"
             assert picker.locator("input[data-chart-choice]:checked").count() == 0
+        all_toggle = picker.get_by_role("button", name="すべての項目をチェック", exact=True)
+        all_toggle.click()
+        search = picker.get_by_role("searchbox", name="グラフ検索")
+        search.fill("WX.01")
+        all_toggle.click()
+        rows = picker.locator(".world500-picker-row")
+        assert rows.locator("input:checked").count() > 0
+        assert rows.locator("input:not(:checked)").count() > 0
+        assert rows.evaluate_all(
+            "(rows) => rows.every(row => row.querySelector('input').checked === row.hidden)"
+        )
+        search.fill("no-matching-chart-for-regression")
+        assert all_toggle.is_disabled()
+        search.clear()
+        # Restore fixture selection before the existing audit of visible category headings.
+        checkboxes.evaluate_all(
+            """(inputs, selected) => inputs.forEach((input, i) => {
+                if (input.checked !== selected[i]) input.click();
+            })""",
+            selected_before_toggles,
+        )
         check_analysis_category_audit(page)
         check_analysis_detail_layout_audit(page)
         check_catalog_event_ledgers(page)

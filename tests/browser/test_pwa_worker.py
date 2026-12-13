@@ -311,7 +311,7 @@ def main():
                 "chart-layers.js?v=2",
                 "memory-loader.js?v=1",
                 "memory.js?v=6.0-voice11",
-                "world-loader.js?v=18",
+                "world-loader.js?v=19",
                 "world500-catalog.js?v=6.0",
                 "world500.js?v=6.0-regression-8-clock-axis-10-mobile-layout-audit-analysis-chart-datum-gaps-audit-collapse-finite-event-ledger-chart-details",
             ):

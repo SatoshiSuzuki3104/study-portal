@@ -14,7 +14,7 @@ const ASSETS = [
   './portal4.js?v=6.0-shared-ui-final',
   './text417.js',
   './diary418.js',
-  './world-loader.js?v=18',
+  './world-loader.js?v=19',
   './world500-catalog.js',
   './world500.js?v=6.0-regression-8-clock-axis-10-mobile-layout-audit-analysis-chart-datum-gaps-audit-collapse-finite-event-ledger-chart-details',
   './world-encyclopedia.js?v=6.0-chart-layers',

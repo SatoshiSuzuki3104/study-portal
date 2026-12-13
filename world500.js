@@ -3028,7 +3028,7 @@ function createObservationDashboard({
       const scatter = el('div');
       let results = [];
       function assess(a, b) {
-        if (a.key === b.key) return { reason: '同一系列' };
+        if (a === b) return { reason: '同一系列' };
         if (JSON.parse(a.key)[3] !== JSON.parse(b.key)[3]) return { reason: '保存種別が異なる' };
         const pairs = pairedDays(a.values, b.values, Number(lag));
         const n = pairs.length;
@@ -3085,9 +3085,7 @@ function createObservationDashboard({
         const { fit } = result;
         const pairs = pairedDays(a.values, b.values, Number(lag));
         const kindA = JSON.parse(a.key)[3];
-        const coefficientText = fit.r.toFixed(3);
-        const sampleText = `r = ${coefficientText} ｜ n = ${pairs.length} ｜ ${kindA}`;
-        output.textContent = sampleText + ' ｜ 相関は因果関係を示しません。';
+        output.textContent = `r = ${fit.r.toFixed(3)} ｜ n = ${result.n} ｜ ${kindA} ｜ 相関は因果関係を示しません。`;
         const sign = fit.slope < 0 ? ' − ' : ' + ';
         const coefficient = fmtNumber(Math.abs(fit.slope));
         const formula = 'B = ' + fmtNumber(fit.intercept) + sign + coefficient + ' × A';
@@ -6521,7 +6519,8 @@ function createObservationDashboard({
           activate.delete(panel);
           if (!open) continue;
           await open();
-          if (ready.size && token === generation) await new Promise(requestAnimationFrame);
+          if (ready.size && token === generation)
+            await new Promise((resolve) => requestAnimationFrame(resolve));
         }
       } finally {
         drawing = false;
