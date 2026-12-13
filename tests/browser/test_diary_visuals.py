@@ -89,10 +89,13 @@ def main():
         page.add_script_tag(path=str(ROOT / "diary418.js"))
         page.evaluate("diary418Render()")
         assert page.locator("#diary418Metric").input_value() == "all"
-        assert page.locator("#diary418Chart svg circle").count() == 48
-        assert page.locator("#diary418Chart .diary418-chart-legend > .diary418-legend-item").count() == 12
-        assert page.locator("#diary418Stats").inner_text().contains("全12項目") if False else "全12項目" in page.locator("#diary418Stats").inner_text()
-        assert page.locator(".diary418-kind-good strong").inner_text().contains("良") if False else "良：" in page.locator(".diary418-kind-good").inner_text()
+                assert page.locator("#diary418Chart svg circle").count() == 48
+        assert (
+            page.locator("#diary418Chart .diary418-chart-legend > .diary418-legend-item").count()
+            == 12
+        )
+        assert "全12項目" in page.locator("#diary418Stats").inner_text()
+        assert "良：" in page.locator(".diary418-kind-good").inner_text()
         assert page.locator(".diary418-kind-bad strong").count() == 2
         assert page.locator(".diary418-kind-next strong").count() == 2
         assert page.locator(".diary418-highlight-risk").count() >= 1
