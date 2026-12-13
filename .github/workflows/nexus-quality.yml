@@ -94,6 +94,9 @@ jobs:
       - name: Install Chromium, WebKit and system dependencies
         id: chromium_setup
         run: python -m playwright install --with-deps chromium webkit
+      - name: Diary highlights and all-metrics chart
+        if: ${{ !cancelled() && steps.chromium_setup.outcome == 'success' }}
+        run: python tests/browser/test_diary_visuals.py
       - name: World view smoke test (no live DB)
         env:
           NEXUS_ANALYSIS_AUDIT_DIR: /tmp/nexus-analysis-audit
@@ -143,6 +146,14 @@ jobs:
           npm ci --ignore-scripts --no-audit --no-fund
       - name: Formatting and naming baseline
         run: python scripts/code_quality.py --check
+      - name: Show diary test formatting diff on failure
+        if: failure()
+        run: ruff format --diff tests/browser/test_diary_visuals.py || true
+      - name: Show diary JavaScript Prettier diff on failure
+        if: failure()
+        run: |
+          node node_modules/prettier/bin/prettier.cjs diary418.js > /tmp/diary418.formatted.js
+          diff -u diary418.js /tmp/diary418.formatted.js || true
 
   provider-regression:
     runs-on: ubuntu-24.04
