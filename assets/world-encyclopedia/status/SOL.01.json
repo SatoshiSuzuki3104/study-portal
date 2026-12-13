@@ -1,0 +1,8 @@
+{
+  "contract_version": 1,
+  "metric_id": "SOL.01",
+  "title_ja": "直達法線日射 日積算",
+  "unit": "kWh/m²",
+  "revision": 2,
+  "status": "作成中"
+}

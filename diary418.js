@@ -243,6 +243,18 @@ function diary418Draw(rows) {
       ['ai', '#b67c35', 'AI推定（破線）'],
     ].filter((r) => src === 'both' || src === r[0]),
     stats = [];
+  const history = series.map(([kind, color]) => ({
+    color,
+    canBridge: () => true,
+    points: days.flatMap((date, i) => {
+      const row = map.get(date);
+      const value = kind === 'self' ? row?.self?.[key] : row?.scores?.[key]?.value;
+      return Number.isInteger(value) && value >= 0 && value <= 10
+        ? [{ x: xx(i), y: yy(value), step: i }]
+        : [];
+    }),
+  }));
+  const hasGap = globalThis.nexusChartLayers?.(add, history);
   for (let [s, color, label] of series) {
     let last = null,
       vals = [];
@@ -264,7 +276,13 @@ function diary418Draw(rows) {
           'stroke-width': 2.5,
           'stroke-dasharray': s === 'ai' ? '5 3' : 'none',
         });
-      let dot = add('circle', { cx: xx(i), cy: yy(v), r: 3.5, fill: color });
+      let dot = add('circle', {
+        cx: xx(i),
+        cy: yy(v),
+        r: 3.5,
+        fill: color,
+        class: 'nexus-chart-marker',
+      });
       let t = document.createElementNS(svg.namespaceURI, 'title');
       t.textContent = date + ' ' + label + ' ' + v;
       dot.append(t);
@@ -286,7 +304,7 @@ function diary418Draw(rows) {
     end +
     ' ｜ ' +
     stats.join(' ｜ ') +
-    ' ｜ 欠測は補間しません。' +
+    (hasGap ? ' ｜ 灰色の破線：欠測（補間なし）。' : ' ｜ 欠測は補間しません。') +
     diary418Metrics[key][1];
 }
 function diary418Render() {

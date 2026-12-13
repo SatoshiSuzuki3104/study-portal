@@ -1,8 +1,14 @@
 """WDI annual population, labor, science, ICT, agriculture and economic indicators. No forecast or daily imputation."""
 
-import argparse, datetime as dt, json, os, sys
+import datetime as dt
 import collect as c
-from nexus_adapters.world_bank import annual_request_url, fetch_annual, run_annual
+from nexus_adapters.world_bank import (
+    annual_cli,
+    annual_request_url,
+    fetch_annual,
+    parse_annual,
+    run_annual,
+)
 
 VERSION = "5.1.8"
 WB = "https://api.worldbank.org/v2/country/JPN/indicator/"
@@ -647,36 +653,14 @@ def record(s, m, y, v, now, digest, url):
 
 
 def parse(s, m, raw, digest, url, now, periods):
-    r = ROUTES[s][m]
-    data = json.loads(raw)
-    if (
-        not isinstance(data, list)
-        or len(data) != 2
-        or not isinstance(data[0], dict)
-        or str(data[0].get("pages")) != "1"
-        or not isinstance(data[1], list)
-    ):
-        raise ValueError("WDI schema/pagination mismatch")
-    if data[0].get("sourceid") is not None and str(data[0]["sourceid"]) != "2":
-        raise ValueError("WDI source mismatch")
-    seen = set()
-    out = []
-    warnings = []
-    for p in data[1]:
-        if p.get("countryiso3code") != "JPN" or p.get("indicator", {}).get("id") != r["variable"]:
-            raise ValueError("WDI country/indicator mismatch")
-        y = int(p["date"])
-        v = p.get("value")
-        if y in seen:
-            raise ValueError("duplicate WDI year")
-        seen.add(y)
-        if not now.year - 15 <= y < now.year or v is None:
-            continue
-        if not c.number(v, r["lo"], r["hi"]):
-            warnings.append(f"{m} {y} invalid numeric value")
-            continue
-        out.append(record(s, m, y, v, now, digest, url))
-    return sorted(out, key=lambda x: x["local_date"])[-min(periods, 5) :], warnings
+    return parse_annual(
+        ROUTES[s][m],
+        m,
+        raw,
+        now,
+        periods,
+        lambda year, value: record(s, m, year, value, now, digest, url),
+    )
 
 
 def run(s, now, periods):
@@ -689,69 +673,7 @@ def saveable(s, rows):
 
 def main():
     install()
-    p = argparse.ArgumentParser()
-    p.add_argument("--source", required=True, choices=ROUTES)
-    p.add_argument("--mode", choices=["probe", "collect"], default="probe")
-    p.add_argument("--periods", type=int, default=5)
-    o = p.parse_args()
-    if not 1 <= o.periods <= 5:
-        p.error("periods must be 1..5")
-    if o.mode == "collect" and os.getenv("WORLD_518_ENABLED") != "true":
-        p.error("WORLD_518_ENABLED must be true")
-    s = o.source
-    now = dt.datetime.now(c.UTC)
-    error = None
-    warnings = []
-    accepted = 0
-    try:
-        rows, warnings = run(s, now, o.periods)
-        seen = {r["metric_id"] for r in rows}
-        for m in sorted(seen):
-            rs = [r for r in rows if r["metric_id"] == m]
-            last = max(rs, key=lambda x: x["local_date"])
-            print(
-                m,
-                len(rs),
-                "years; latest",
-                last["extra"]["period_label"],
-                last["value_numeric"],
-                last["canonical_unit"],
-                "SAVE" if ROUTES[s][m]["allowed"] else "PROBE ONLY",
-            )
-        if not rows:
-            raise ValueError("no valid annual records; " + "; ".join(warnings)[:400])
-        if o.mode == "collect":
-            save = saveable(s, rows)
-            held = seen - {r["metric_id"] for r in save}
-            if held:
-                warnings.append("license hold; not saved " + ",".join(sorted(held)))
-            for i in range(0, len(save), 100):
-                batch = save[i : i + 100]
-                c.db_request("rpc/world500_ingest", {"p_rows": batch})
-                accepted += len(batch)
-        for w in warnings:
-            print("::warning::" + w)
-    except Exception as e:
-        error = type(e).__name__ + ": " + str(e)[:500]
-        print(error, file=sys.stderr)
-    if o.mode == "collect":
-        c.db_request(
-            "rpc/world500_log",
-            {
-                "p_run": {
-                    "run_id": c.sha([s, c.iso(now), o.mode]),
-                    "source_id": s,
-                    "start_at": c.iso(now),
-                    "end_at": c.iso(dt.datetime.now(c.UTC)),
-                    "status": "failed" if error else "partial" if warnings else "success",
-                    "accepted": accepted,
-                    "error": error or ("; ".join(warnings)[:500] if warnings else None),
-                    "adapter_version": VERSION,
-                }
-            },
-        )
-    if error:
-        sys.exit(1)
+    annual_cli(c, ROUTES, run, saveable, VERSION, "WORLD_518_ENABLED")
 
 
 if __name__ == "__main__":
