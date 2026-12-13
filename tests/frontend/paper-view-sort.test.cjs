@@ -70,13 +70,12 @@ test('paper large synthetic history is scanned once with stable order', () => {
       { id: 'p' + (i % 1000), kind: i % 3 ? 'view' : 'review' },
     ]),
   );
-  const expected = manyRows
-    .map((row) => row[0])
-    .sort((a, b) => {
-      const count = (id) =>
-        Object.values(manyEvents).filter((event) => event.id === id && event.kind === 'view')
-          .length;
-      return count(a) - count(b);
-    });
+  // Each ID occurs at i + 1000*k for k=0..9. Since 1000 % 3 === 1,
+  // i % 3 === 0 has four reviews (six views); all others have seven views.
+  // This arithmetic oracle is independent of the implementation's event counting.
+  const expected = [
+    ...manyRows.filter((_, i) => i % 3 === 0),
+    ...manyRows.filter((_, i) => i % 3 !== 0),
+  ].map((row) => row[0]);
   assert.deepEqual(run(manyRows, manyEvents), { ids: expected, scans: 1 });
 });
