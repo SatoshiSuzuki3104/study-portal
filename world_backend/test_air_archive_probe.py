@@ -29,7 +29,7 @@ ARCHIVE_UI = """
     group.innerHTML = `<input type="radio" name="${id}" value="all" checked>
       <input type="radio" name="${id}" value="pick">` +
       choices.map(([value, label]) =>
-        `<label><input type="checkbox" value="${value}" checked disabled>${label}</label>`
+        `<div><input type="checkbox" value="${value}" checked disabled><label>${label}</label></div>`
       ).join('');
     group.querySelector('[value=pick]').addEventListener('change', () => {
       group.querySelectorAll('[type=checkbox]').forEach(box => {
@@ -69,6 +69,9 @@ class AirArchiveProbeTest(unittest.TestCase):
             page.set_content(ARCHIVE_UI)
             page.evaluate("(bytes) => { window.stationBytes = bytes; }", list(fixture()))
             self.assertFalse(page.locator("#ms_search_button").is_visible())
+            self.assertEqual(
+                page.locator('input[value="27"]').evaluate("input => input.labels.length"), 0
+            )
             select_station_search(page)
             downloaded = download_station_file(page, Path(directory))
             self.assertEqual(

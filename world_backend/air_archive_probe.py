@@ -38,9 +38,10 @@ def controls(page):
 
 
 def select_single_filter(group, label, value):
-    choice = group.get_by_role("checkbox", name=label, exact=True)
+    # The official controls expose the values, but their labels are not associated.
+    choice = group.locator(f'input[type="checkbox"][value="{value}"]')
     choice.wait_for(state="visible", timeout=30000)
-    if choice.get_attribute("value") != value:
+    if choice.locator("xpath=following-sibling::label[1]").inner_text().strip() != label:
         raise ValueError("station filter label and value do not match")
     individual = group.locator('input[type="radio"][value="pick"]')
     individual.check()
