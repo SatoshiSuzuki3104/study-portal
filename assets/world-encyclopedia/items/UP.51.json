@@ -1,0 +1,1186 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "UP",
+  "items": {
+    "UP.51": {
+      "metric_id": "UP.51",
+      "title_ja": "925hPa気温 日較差",
+      "title_en": "Daily sampled temperature range at 925 hPa",
+      "unit": "℃",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-09",
+      "wikipedia": {
+        "summary": "日較差は一定の一日という期間における物理量の最大値と最小値の差である。気温の場合、温度の変動幅を表すが、平均気温や温度が変化した順序、最高・最低の発生時刻は表さない。地表付近では日射による加熱や夜間の放射冷却が日変化に関係する。指定気圧面の温度は固定高度の温度とは異なり、水平移流、鉛直運動、非断熱加熱などの影響も受ける。限られた時刻の標本から計算した較差は連続時間の極値の差とは一致しないことがある。気温の絶対値と温度差を区別し、比較時には対象期間と観測条件をそろえる。",
+        "scope": "関連概念：日較差・気温",
+        "difference": "NEXUSは925hPaのJST24時刻別モデル気温の最大−最小。地上実測ではない。",
+        "checked_at": "2026-12-09",
+        "ja": {
+          "title": "日較差",
+          "url": "https://ja.wikipedia.org/wiki/日較差"
+        },
+        "en": {
+          "title": "Diurnal air temperature variation",
+          "url": "https://en.wikipedia.org/wiki/Diurnal_air_temperature_variation"
+        },
+        "attribution": "独自説明。Wikipedia本文未照合。checked_atは初稿登録日。"
+      },
+      "article": {
+        "version": 1,
+        "title": "925hPa気温 日較差 — 境界層の日変化・放射冷却・熱収支",
+        "lead": "境界層の日変化・放射冷却・熱収支を取得仕様・熱力学・施設実務から学ぶ。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 このパラメータを学ぶ意味",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "925hPa気温の日較差は、比較的下層の指定気圧面における一日の温度変動幅である。地表の加熱・冷却が乱流混合によって伝わる場合もあれば、異なる気団が移動して気温が変化する場合もある。固定高度の観測や地上の日較差とは異なる。"
+                },
+                {
+                  "type": "text",
+                  "text": "気圧面は空気の圧力が指定値となる面であり、固定した幾何学高度の面ではない。地形や気象の変化によって地上からの距離も変わる。気象庁の高層天気図と数値予報の格子値を比較するときには観測・解析・予報の違いを明示する。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "THERMO",
+                "PAPER"
+              ]
+            },
+            {
+              "title": "B02 定義・単位・測定対象",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "temperature_925hPaとsurface_pressureを各24時刻使用する。全48入力が有効で地表気圧が全時刻925hPa以上の場合だけ、気温の最大から最小を引く。単位℃であり温度差のKと同じ数値になる。時刻別のICON Globalモデル予報を集約したFCSTである。"
+                },
+                {
+                  "type": "text",
+                  "text": "extra520.pyのom_upper520はICON Global、JST0～23時の2変数各24標本を検査する。全入力有効で全地表気圧が925hPa以上の日だけ最高と最低の差を求める。欠測をゼロで置換しない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "D_T=\\max_{0\\le i\\le23}T_i-\\min_{0\\le i\\le23}T_i",
+                  "note": "全48入力有効、地下気圧面なし。"
+                }
+              ],
+              "refs": [
+                "API",
+                "CAT",
+                "CODE"
+              ]
+            },
+            {
+              "title": "B03 視覚的な理解",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の12標本が8℃、残り12標本が14℃なら日較差6℃であり平均11℃となる。気温が一日の後半に上昇しても下降しても、標本の集合が同じなら日較差は同じである。最高・最低時刻と変化の速さは元系列を確認する。"
+                },
+                {
+                  "type": "text",
+                  "text": "図表の数値は学習用に設定した仮想条件であり、実際の塚本周辺の予報や観測を示すものではない。気圧の単位hPaとPa、高さの単位m、温度の単位Kと℃、湿度の百分率を区別し、計算の前提を記録する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "definition"
+                },
+                {
+                  "type": "figure",
+                  "id": "series"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "THERMO",
+                "PAPER"
+              ]
+            },
+            {
+              "title": "B04 よくある誤解・歴史的背景",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "日較差は夜間の放射冷却だけを示す値ではない。925hPa面の温度変化には水平移流、断熱変化、乱流熱輸送、凝結なども関係する。日較差6℃という値から日射量や夜間の放射損失を直接求めることはできない。"
+                },
+                {
+                  "type": "text",
+                  "text": "高層の気象要素を地上の要素に直接置き換えることはできない。地表面との熱や水蒸気の交換、地形、局所的な風によって異なる値になり得る。指定気圧面の物理量と施設の現地計測の代表範囲を分けて扱う。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "THERMO",
+                "PAPER"
+              ]
+            },
+            {
+              "title": "B05 関連分野・知識地図",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "UP.43の925hPa温位、UP.38の相対湿度、UP.46の風速最大、地表気温と日射などが関連する。同時刻の地表気温と925hPa気温の差は鉛直構造の情報だが、日較差は時間方向の変動幅である。両者を混同しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "関連する気象指標を調べる際は同じ地点、対象時刻、モデル、取得日時で揃える。異なる日や時刻の平均値を組み合わせて瞬時の鉛直構造を復元しない。各変数の平均期間と気圧面、単位の確認が必要である。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "THERMO",
+                "PAPER"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 科学法則・基礎原理",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "晴天時に地表は日射を吸収して加熱され、夜間には長波放射によって冷却される。地表と空気の顕熱交換や乱流混合が境界層の温度分布に影響する。925hPa面が混合層内にあるかは時刻と成層によって変わるため、昼夜の応答を一律に仮定しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "大気の熱力学では乾燥空気、水蒸気、凝結した水の扱いに応じて状態方程式や保存量を選ぶ。仮温度を用いる近似や静力学平衡の成立条件を明示し、説明用の単純化されたモデルを実際の数値予報内部の計算と同一視しない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "R_n=H+LE+G",
+                  "note": "蓄熱等を無視した地表面熱収支W/m²。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "THERMO",
+                "PAPER"
+              ]
+            },
+            {
+              "title": "T02 数式・理論の導出",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "熱量と温度差の関係は、一定の比熱を仮定した定圧過程ならQ=mc_pΔTとなる。仮想1kgの乾燥空気を6K加熱するには約6024Jが必要となる。固定気圧面の日較差を同じ空気塊の加熱量に置き換えられない点が重要である。"
+                },
+                {
+                  "type": "text",
+                  "text": "計算例の数値を再現するためには入力条件、定数、単位、丸め方を明記する。絶対温度で扱う式に摂氏温度を代入しない。気圧比の対数を取るときは分子と分母の単位を揃え、相対湿度は百分率と小数を区別する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "physics"
+                },
+                {
+                  "type": "math",
+                  "latex": "Q=mc_p\\Delta T",
+                  "note": "定圧・比熱一定の仮想熱量J。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "THERMO",
+                "PAPER"
+              ]
+            },
+            {
+              "title": "T03 測定機器・データの取得原理",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "ラジオゾンデは気圧・温度・湿度・位置などを観測する。指定気圧面を通過した時刻と位置が地上の放球位置と異なることがある。モデルの24正時予報と限られた観測時刻の最高・最低差を比較する際は標本数をそろえる。"
+                },
+                {
+                  "type": "text",
+                  "text": "取得コードでは返却座標、UTCオフセット、時刻列、各変数の単位と値域を検査する。地表気圧は300～1100hPaの入力範囲で、予報は最大3日分である。モデル指定はicon_global、陸上格子選択を行う。実通信は今回検証していない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "pipeline"
+                },
+                {
+                  "type": "text",
+                  "text": "地表付近の熱収支の簡略表現R_n=H+LE+Gは、下向き正の正味放射と地表から上向き正の顕熱・潜熱、地中向き正の地中熱流を対応させたものである。蓄熱などを無視した条件であり、全項の単位はW/m²である。例えば仮想R_n=400、LE=180、G=60ならH=160W/m²となる。これを925hPaの日較差へ直接変換するには混合層の厚さ、密度、移流、時間積分などが不足している。"
+                }
+              ],
+              "refs": [
+                "API",
+                "CAT",
+                "CODE"
+              ]
+            },
+            {
+              "title": "T04 測定誤差・精度・不確かさ",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の正時に10℃、その30分後に15℃、次の正時に11℃なら、この二正時の差は1Kであるが間の最高は15℃である。連続的な温度の極値を24正時が捉えるとは限らない。モデル値と実測値の差についても単純な大小関係は保証されない。"
+                },
+                {
+                  "type": "text",
+                  "text": "入力範囲の検査は科学的品質の全てを保証するものではない。観測機器の誤差、モデルの鉛直分解能、気圧面への補間、予報の更新によって差が生じ得る。数値検査の上限や下限は設備や気象の安全基準ではない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "D_T\\ge0",
+                  "note": "有効標本の最大−最小。"
+                },
+                {
+                  "type": "text",
+                  "text": "一定気圧で温位は絶対温度に定数を掛けた量となる。仮想925hPaの気温較差6Kなら温位較差は6×(1000/925)^(287.05/1004)≒6.14Kとなる。これは同じ時刻系列を同じ固定気圧で換算する数学的関係である。地表気圧を温位の分母に入れず、異なる気圧面を混合して同じ係数を使わない。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "THERMO",
+                "PAPER"
+              ]
+            },
+            {
+              "title": "T05 具体的な計算例・分析例",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の最大14℃と最小8℃の標準不確かさをそれぞれ0.5K、独立とすると固定された二時刻の差の標準不確かさは約0.707Kになる。実際の極値時刻自体の選択や誤差相関は別に考慮する。これは予報精度の実証ではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "日較差は時刻別気温の最大と最小の差である。時刻間の極値や変化の順序、極値の継続時間は保持しない。日較差と平均気温は別の統計量である。"
+                },
+                {
+                  "type": "figure",
+                  "id": "aggregate"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\sigma_D\\simeq\\sqrt{\\sigma_{\\max}^2+\\sigma_{\\min}^2}",
+                  "note": "極値時刻固定・独立誤差の近似。"
+                },
+                {
+                  "type": "text",
+                  "text": "温度の時系列に熱的な周期を仮定する場合、正弦波T(t)=T_m+A cos(2πt/P+φ)の連続時間の全周期における日較差は2|A|である。正時標本だけの場合は極値位相が正時と一致しなければ同じ値にならない。実際の気象には非周期の前線通過などがあるので、日較差を常に正弦波振幅の二倍とみなさない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "D_{T,\\mathrm{continuous}}=2|A|",
+                  "note": "全周期の正弦波の場合。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "THERMO",
+                "PAPER"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 データを読む順序",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "読む順序は925hPa、対象日、記録種別、取得時刻、単位、日最高と日最低、元時刻系列である。日較差は必ず非負となるが、平均気温や温度上昇・下降の方向は示さない。地表の最高気温とは分けて確認する。"
+                },
+                {
+                  "type": "text",
+                  "text": "データを読むときは観測量名、気圧面、単位、対象日、取得日時、モデル名、全標本の有効性を確認する。記録種別はFCSTであり、高層実況図やラジオゾンデの測定結果ではない。予報更新で同じ日付の値も変わり得る。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "THERMO",
+                "PAPER"
+              ]
+            },
+            {
+              "title": "E02 比較基準・評価方法",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "境界層の昼夜変化の大きさは地表の種類、雲、風、湿度などに左右される。日較差が小さいことを曇天の証拠としたり、大きいことを晴天の証拠としたりしない。総観場の変化や気圧面の移動も調べる。"
+                },
+                {
+                  "type": "text",
+                  "text": "気象判断には気象庁などの観測・発表資料を確認する。指標単独で天候や作業可否を決めない。特定時刻の解析と日較差予報を区別する。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "THERMO",
+                "PAPER"
+              ]
+            },
+            {
+              "title": "E03 実測例・具体的な事例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想A日8～14℃とB日18～24℃はともに6Kの日較差であるが、熱的状態は異なる。空調負荷や結露の検討には平均、最大、最小、露点、設備の表面温度なども必要となる。変動幅のみを絶対温度の代用としない。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想計算例は実際の予報精度の証拠ではない。正式な観測との比較を行う場合は観測所、放球時刻、観測位置、気圧面、測器の方式、欠測、データの時刻を記録する。数値が一致するかだけでなく代表性の違いも確認する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "comparison"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Delta T[\\mathrm K]=\\Delta T[{}^\\circ\\mathrm C]",
+                  "note": "温度差の数値換算。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "THERMO",
+                "PAPER"
+              ]
+            },
+            {
+              "title": "E04 解釈の限界・注意事項",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "温度逆転は鉛直方向に温度が増加する層であり、日較差とは別の現象である。925hPaの温度時系列が夜間に下がったことだけで地表逆転の存在を断定しない。地上と複数高度の同時刻の温度分布が必要になる。"
+                },
+                {
+                  "type": "text",
+                  "text": "単一気圧面の値から大気柱全体の鉛直分布を求めることはできない。複数の気圧面の温度、湿度、風、高度を適切な時刻で揃えて解析する。地形によって対象面が地下になる場合の扱いも別に検討する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Delta\\theta=(1000/925)^{R_d/c_p}\\Delta T",
+                  "note": "固定925hPaでの温位較差。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "THERMO",
+                "PAPER"
+              ]
+            },
+            {
+              "title": "E05 科学的判断のチェックリスト",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "全48入力、気温の単位°C、地表気圧hPa、地表気圧925hPa以上、気温の値域−100～80℃を検査する。地表気圧924hPaの時刻が一つでもあれば日全体を除外する。欠測と有効な日較差0℃を区別し、範囲条件を安全基準とみなさない。"
+                },
+                {
+                  "type": "text",
+                  "text": "検証記録には全時刻の気温・地表気圧、モデル、対象日時、取得時刻、単位、欠測理由を残す。温度の値域検査と地表気圧条件を別々に確認する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "p_s\\ge p_{\\rm level}",
+                  "note": "全時刻で満たす条件。"
+                },
+                {
+                  "type": "text",
+                  "text": "同じ対象日の予報を比較する場合は元データの取得時刻を記録し、予報更新の異なる系列を混ぜずに再計算する。欠測日が地形や気圧条件によって偏る場合、有効日だけの長期統計には選択偏差が生じる可能性がある。全対象日数、有効日数、除外理由を併記して、欠測を温度が一定だった日と区別する。"
+                }
+              ],
+              "refs": [
+                "API",
+                "CAT",
+                "CODE"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 社会・産業における活用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "公共施設の温熱環境を調べる際、高層気温の変化は広域気象の背景資料となる。空調設備の負荷や屋外盤の結露を評価するには現地の温湿度、日射、風、筐体の温度を確認する。925hPa日較差を設備の外気温条件に代用しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "気象データを施設管理に活用する場合には広域予報と現地の計測条件を区別する。空調や電気設備の設計、保守、安全管理は施設仕様、所管部署の基準、現場の計測によって行う。気圧面の値は背景理解に利用する。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "THERMO",
+                "PAPER"
+              ]
+            },
+            {
+              "title": "P02 具体的な実務事例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の設備熱容量C=100kJ/K、流入する正味熱量600kJとすれば、熱損失を無視した温度上昇は6Kとなる。実機では放熱や時間変化がある。大気の熱容量と設備の熱容量は同じ物理次元で整理できるが、指標間の直接換算はできない。"
+                },
+                {
+                  "type": "text",
+                  "text": "設備に関する計算例では入力条件と対象機器の境界を明示し、物理量の次元を確認する。学習上の仮定による値を実機の保証値や保護設定として扱わない。機器ごとの仕様や現地測定が必要になる。"
+                },
+                {
+                  "type": "math",
+                  "latex": "C\\Delta T=Q_{\\rm net}",
+                  "note": "熱損失等を含む正味熱量を与えた仮想集中熱容量。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "THERMO",
+                "PAPER"
+              ]
+            },
+            {
+              "title": "P03 公共施設・自治体業務への応用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "自治体電気職は温度センサの設置位置、測定周期、校正、日最高・日最低の定義、通信断を点検する。高層気温の予報を現地測定に置き換えない。制御設定や保護閾値を変更する場合は機器の設計仕様と施設の手順に従う。"
+                },
+                {
+                  "type": "text",
+                  "text": "自治体の計測設備ではセンサの電源、校正、測定範囲、通信、記録周期、時刻同期を確認する。通信断と物理現象による変動を分けて記録する。予報データの利用は独立した保護機能や点検の代替ではない。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "THERMO",
+                "PAPER"
+              ]
+            },
+            {
+              "title": "P04 関連国家資格・学習分野",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "気象予報士の大気境界層、放射冷却、温位、技術士一次の熱力学、電験二種一次の熱と計装、建築士の温熱環境に関連する。絶対温度と温度差、熱量と熱流率、日較差と鉛直気温減率をそれぞれ区別する。"
+                },
+                {
+                  "type": "text",
+                  "text": "関連資格の名称とIDは直近のマスター照合結果を用いるが、個別試験問題の出題実績は今回照合していない。気象学の原理を電気設備や建築環境へつなげる学習例であり、法定資格要件を述べるものではない。"
+                }
+              ],
+              "refs": [
+                "CAT"
+              ]
+            },
+            {
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "発展課題は同じ日較差を持つ気温時系列を作成し、平均値・極値時刻・温度変化率の相違を比較することである。さらに地上と925hPaの同時刻温度を仮定して逆転層の可能性を考え、必要な追加観測量を説明する。"
+                },
+                {
+                  "type": "text",
+                  "text": "確認問題では指定気圧面と地表気圧、単位、集約順序、物理法則、適用範囲、設備応用を確認する。正答の数値だけでなく、仮定と必要な追加資料を説明する。仮想例を実測の結果として報告しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "対象変数は",
+                  "answer": "temperature_925hPa。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "単位は",
+                  "answer": "℃。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "気圧面は",
+                  "answer": "925hPa。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "入力変数数は",
+                  "answer": "2。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "必要入力数は",
+                  "answer": "48。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "モデルは",
+                  "answer": "ICON Global。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "種別は",
+                  "answer": "FCST。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日界は",
+                  "answer": "JST。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "対象時刻は",
+                  "answer": "0～23時。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "集約は",
+                  "answer": "24気温の最大−最小。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "欠測1件なら",
+                  "answer": "日全体を除外。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "地表気圧が対象面と等しければ",
+                  "answer": "他条件が有効なら受理。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "海面更正気圧を代用するか",
+                  "answer": "しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "現地実測か",
+                  "answer": "モデル予報。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "較差から極値時刻は分かるか",
+                  "answer": "分からない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "全時刻同じ有効値なら",
+                  "answer": "較差0℃。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "負の日較差は有効か",
+                  "answer": "有効な最大−最小ではない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "設備安全を単独判定できるか",
+                  "answer": "できない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "8℃と14℃の較差は",
+                  "answer": "6℃。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "同じ日較差で平均温度は異なり得るか",
+                  "answer": "異なり得る。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日較差は地表逆転の強さか",
+                  "answer": "異なる。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "R_n=400、LE=180、G=60ならHは",
+                  "answer": "160W/m²。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "6Kの925hPa温位較差は",
+                  "answer": "約6.14K。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日較差だけで加熱量を決定できるか",
+                  "answer": "できない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "地表気圧924hPaが一度あれば",
+                  "answer": "日全体を除外。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "THERMO",
+                "PAPER"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "definition": {
+            "path": "figures/UP.51/definition.svg",
+            "alt": "日較差の定義",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図・仮想値"
+          },
+          "series": {
+            "path": "figures/UP.51/series.svg",
+            "alt": "仮想24時刻",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図・仮想値"
+          },
+          "physics": {
+            "path": "figures/UP.51/physics.svg",
+            "alt": "境界層の日変化・放射冷却・熱収支",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図・仮想値"
+          },
+          "pipeline": {
+            "path": "figures/UP.51/pipeline.svg",
+            "alt": "取得条件",
+            "caption": "自作模式図・仮想条件。",
+            "source": "現行extra520.py"
+          },
+          "aggregate": {
+            "path": "figures/UP.51/aggregate.svg",
+            "alt": "順序の違い",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図・仮想値"
+          },
+          "comparison": {
+            "path": "figures/UP.51/comparison.svg",
+            "alt": "絶対温度との違い",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図・仮想値"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "API",
+          "organization": "Open-Meteo",
+          "title": "DWD ICON API",
+          "url": "https://open-meteo.com/en/docs/dwd-api",
+          "section": "気圧面温度の単位・検索結果確認",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "CAT",
+          "organization": "NEXUS",
+          "title": "観測マスター",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/44a8e4a575724cc6da565212c9de9b5e3290c250/world500_catalog.json",
+          "section": "UP.51・コード照合",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "CODE",
+          "organization": "NEXUS",
+          "title": "extra520.py",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/44a8e4a575724cc6da565212c9de9b5e3290c250/world_backend/extra520.py",
+          "section": "om_upper520・forecast実コード",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "SCI",
+          "organization": "NOAA/NWS",
+          "title": "Planetary Boundary Layer",
+          "url": "https://www.weather.gov/source/zhu/ZHU_Training_Page/clouds/planetary_boundary_layer/PBL.html",
+          "section": "地表の加熱・冷却と境界層・検索結果確認",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "ADV",
+          "organization": "NOAA/NWS",
+          "title": "Temperatures – The Inversion",
+          "url": "https://www.weather.gov/source/zhu/ZHU_Training_Page/Miscellaneous/inversion/inversion.html",
+          "section": "放射冷却・逆転層・検索結果確認",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "THERMO",
+          "organization": "Penn State",
+          "title": "Adiabatic Processes: The Path of Least Resistance",
+          "url": "https://courses.ems.psu.edu/meteo300/node/666",
+          "section": "乾燥断熱・温位、検索結果確認",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "PAPER",
+          "organization": "Atmospheric Chemistry and Physics",
+          "title": "Reappraising the appropriate calculation of a common meteorological quantity: potential temperature",
+          "url": "https://acp.copernicus.org/articles/20/15585/2020/acp-20-15585-2020.html",
+          "section": "温位・熱力学、検索結果確認",
+          "checked_at": "2026-12-09"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 2,
+          "theme": "境界層の日変化・放射冷却・熱収支"
+        },
+        {
+          "id": "den",
+          "name": "電験二種・一次",
+          "stars": 2,
+          "theme": "熱・設備計測"
+        },
+        {
+          "id": "pe",
+          "name": "技術士・第一次",
+          "stars": 3,
+          "theme": "熱力学・統計"
+        },
+        {
+          "id": "arch",
+          "name": "一級建築士",
+          "stars": 2,
+          "theme": "温熱環境・空調"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "UP.52",
+          "relation": "気圧面温度・成層・熱力学の比較"
+        },
+        {
+          "id": "UP.53",
+          "relation": "気圧面温度・成層・熱力学の比較"
+        },
+        {
+          "id": "UP.54",
+          "relation": "気圧面温度・成層・熱力学の比較"
+        },
+        {
+          "id": "UP.55",
+          "relation": "気圧面温度・成層・熱力学の比較"
+        },
+        {
+          "id": "UP.43",
+          "relation": "気圧面温度・成層・熱力学の比較"
+        },
+        {
+          "id": "UP.45",
+          "relation": "気圧面温度・成層・熱力学の比較"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": true,
+        "description": "全48入力有効、全地表気圧≥925hPa。24時刻気温最大−最小、非負。FCST。"
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "925hPa気温 日較差です。",
+            "24時刻の最高気温から最低気温を引きます。",
+            "地上の実測日較差とは異なります。"
+          ],
+          "figures": [
+            "definition"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            }
+          ],
+          "refs": [
+            "API",
+            "CODE"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "temperature_925hPaとsurface_pressureを各24時刻使用する。全48入力が有効で地表気圧が全時刻925hPa以上の場合だけ、気温の最大から最小を引く。単位℃であり温度差のKと同じ数値になる。時刻別のICON Globalモデル予報を集約したFCSTである。",
+            "仮想の12標本が8℃、残り12標本が14℃なら日較差6℃であり平均11℃となる。気温が一日の後半に上昇しても下降しても、標本の集合が同じなら日較差は同じである。最高・最低時刻と変化の速さは元系列を確認する。",
+            "日較差は夜間の放射冷却だけを示す値ではない。925hPa面の温度変化には水平移流、断熱変化、乱流熱輸送、凝結なども関係する。日較差6℃という値から日射量や夜間の放射損失を直接求めることはできない。",
+            "地下気圧面は当該日を除外します。",
+            "原因の解析には温度場や風が必要です。"
+          ],
+          "figures": [
+            "definition",
+            "series",
+            "physics"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出"
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用"
+            }
+          ],
+          "refs": [
+            "API",
+            "SCI",
+            "CODE"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 科学法則・基礎原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定機器・データの取得原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 測定誤差・精度・不確かさ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 具体的な計算例・分析例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "text"
+                },
+                {
+                  "index": 5,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 実測例・具体的な事例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                },
+                {
+                  "index": 7,
+                  "type": "quiz"
+                },
+                {
+                  "index": 8,
+                  "type": "quiz"
+                },
+                {
+                  "index": 9,
+                  "type": "quiz"
+                },
+                {
+                  "index": 10,
+                  "type": "quiz"
+                },
+                {
+                  "index": 11,
+                  "type": "quiz"
+                },
+                {
+                  "index": 12,
+                  "type": "quiz"
+                },
+                {
+                  "index": 13,
+                  "type": "quiz"
+                },
+                {
+                  "index": 14,
+                  "type": "quiz"
+                },
+                {
+                  "index": 15,
+                  "type": "quiz"
+                },
+                {
+                  "index": 16,
+                  "type": "quiz"
+                },
+                {
+                  "index": 17,
+                  "type": "quiz"
+                },
+                {
+                  "index": 18,
+                  "type": "quiz"
+                },
+                {
+                  "index": 19,
+                  "type": "quiz"
+                },
+                {
+                  "index": 20,
+                  "type": "quiz"
+                },
+                {
+                  "index": 21,
+                  "type": "quiz"
+                },
+                {
+                  "index": 22,
+                  "type": "quiz"
+                },
+                {
+                  "index": 23,
+                  "type": "quiz"
+                },
+                {
+                  "index": 24,
+                  "type": "quiz"
+                },
+                {
+                  "index": 25,
+                  "type": "quiz"
+                },
+                {
+                  "index": 26,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "emphasis": {
+        "principle": [
+          "放射冷却",
+          "乱流混合"
+        ],
+        "definition": [
+          "日較差",
+          "気圧面"
+        ],
+        "contrast": [
+          "地表気圧"
+        ],
+        "practice": [
+          "自治体電気職",
+          "現地"
+        ],
+        "critical": [
+          "欠測",
+          "実測"
+        ]
+      }
+    }
+  }
+}

@@ -579,6 +579,7 @@
     comparisonKey,
     latestByKey,
     latestPastNumeric,
+    latestPastReference,
     priorPeriod,
     compareDates,
     partialRecord,
@@ -753,6 +754,7 @@
     lastFresh = null,
     fromCache = false;
   /* @NEXUS_REPOSITORY@ */
+  /* @NEXUS_CHART_SHEET@ */
   /* @NEXUS_DASHBOARD@ */
   const { cfg, req, allRows, cacheGet, cachePut } = createObservationRepository();
   const observationLoadGate = createObservationLoadGate();
@@ -913,7 +915,7 @@
     return rows;
   }
 
-  function validate(rows, date) {
+  function validate(rows, date, allowPeriodStatus = false) {
     return rows.filter(
       (x) =>
         x &&
@@ -929,7 +931,8 @@
         x.payload.data_type === x.data_type &&
         x.payload.source_id === x.source_id &&
         x.payload.location_id === x.location_id &&
-        (typeof x.payload.value_text === 'string' ||
+        ((allowPeriodStatus && typeof x.payload.status === 'string' && x.payload.status !== '') ||
+          typeof x.payload.value_text === 'string' ||
           (typeof x.payload.value_numeric === 'number' &&
             Number.isFinite(x.payload.value_numeric))),
     );
@@ -1093,9 +1096,17 @@
     return x;
   }
   function compareStrip(r, idx = comparisonIndex, states = comparisonState) {
-    let x = el('div', '', 'world517-strip');
-    for (let [label, date] of compareDates(r)) x.append(compareCell(r, label, date, idx, states));
-    return x;
+    const strip = el('div', '', 'world517-strip');
+    const compact = window.matchMedia('(max-width: 680px)').matches;
+    for (const [label, date] of compareDates(r)) {
+      if (compact) {
+        const base = date ? idx.get(JSON.stringify([date, comparisonKey(r)])) : null;
+        const change = date ? changeResult(r, base) : null;
+        if (!change?.sharp || !['up', 'down'].includes(change.direction)) continue;
+      }
+      strip.append(compareCell(r, label, date, idx, states));
+    }
+    return strip;
   }
   function auditHistory() {
     let serial = token,
@@ -1315,7 +1326,26 @@
       }
       return score;
     }
-    function auditCard({ m, rs, period, referenceRows, has }, top) {
+    const recentByMetric = groupObservationRows(recentReference);
+    function auditFallbackRows(m, has, period) {
+      const selectedDate = currentDate || $('world500Date').value;
+      let fallbackRows = [];
+      if (!has && !period) {
+        const past = [...(priorByMetric.get(m.id) || []), ...(recentByMetric.get(m.id) || [])];
+        const selectedPast = astronomyRows(m.id, past, astronomySelection);
+        fallbackRows = riverReferenceIds.has(m.id)
+          ? riverReferenceRows(m.id, selectedDate, selectedPast)
+          : latestPastReference(selectedPast, m.id, selectedDate);
+        if (sparseEqIds.has(m.id)) {
+          fallbackRows = sparseEqReference(m.id, selectedPast, selectedDate);
+        }
+        if (Object.hasOwn(upperGapSources, m.id)) {
+          fallbackRows = upperGapReference.filter((r) => r.metric_id === m.id);
+        }
+      }
+      return fallbackRows;
+    }
+    function auditCard({ m, rs, period, referenceRows, has, fallbackRows }, top) {
       const code = m.category;
       let item = el('article', '', 'world517-audit-item');
       item.dataset.metricId = m.id;
@@ -1334,20 +1364,6 @@
         );
       }
       const selectedDate = currentDate || $('world500Date').value;
-      let fallbackRows = [];
-      if (!has && !period) {
-        const past = [...(priorByMetric.get(m.id) || []), ...recentReference];
-        const selectedPast = astronomyRows(m.id, past, astronomySelection);
-        fallbackRows = riverReferenceIds.has(m.id)
-          ? riverReferenceRows(m.id, selectedDate, selectedPast)
-          : latestPastNumeric(selectedPast, m.id, selectedDate);
-        if (sparseEqIds.has(m.id)) {
-          fallbackRows = sparseEqReference(m.id, selectedPast, selectedDate);
-        }
-        if (Object.hasOwn(upperGapSources, m.id)) {
-          fallbackRows = upperGapReference.filter((r) => r.metric_id === m.id);
-        }
-      }
       const live = !has && forecastPreview.get(m.id);
       const displayed =
         rs[0] ||
@@ -1581,15 +1597,9 @@
         group.dataset.auditGroup = code;
         group.open =
           auditExpandAll || (previousGroup?.open ?? auditGroups.has(code)) || !!q || f !== 'all';
-        group.ontoggle = () => {
-          if (group.parentElement !== groups) return;
-          if (group.open) auditGroups.add(code);
-          else auditGroups.delete(code);
-        };
         let have = 0,
           pending = 0;
         const cards = [];
-        const missingNames = [];
         const shownMetrics = [];
         const shownAvailable = new Set();
         for (const m of catalogByCategory.get(code)) {
@@ -1598,12 +1608,9 @@
           const period = periodicIds.has(m.id);
           const rs = auditRows(m);
           const referenceRows = !rs.length && code === 'SEA' ? marineReferenceRows(m.id) : [];
-          const stored = !!(
-            rs.length ||
-            referenceRows.length ||
-            (code === 'RIV' && riverReferenceRows(m.id, currentDate).length)
-          );
           const has = !!rs.length;
+          const fallbackRows = auditFallbackRows(m, has, period);
+          const stored = !!(rs.length || referenceRows.length || fallbackRows.length);
           const sharp =
             f === 'sharp' &&
             rs.some((r) =>
@@ -1625,8 +1632,7 @@
             have++;
             shownAvailable.add(m.id);
           } else if (period && periodStatus) pending++;
-          else missingNames.push(m.id + ' ' + m.name);
-          cards.push({ m, rs, period, referenceRows, has });
+          cards.push({ m, rs, period, referenceRows, has, fallbackRows });
         }
         if (cards.length) {
           let summary = name + ' ｜ ' + coverageCountLabel(have, cards.length, pending);
@@ -1680,9 +1686,8 @@
           if (group !== cursor) groups.insertBefore(group, cursor);
           cursor = group.nextElementSibling;
           previousGroups.delete(code);
-          pendingAuditDetails.set(
-            group,
-            appendObservationDetailOnOpen(
+          const populateOnOpen = () => {
+            const cancel = appendObservationDetailOnOpen(
               group,
               (fragment) => {
                 const body = el('div');
@@ -1699,18 +1704,29 @@
                     ),
                   );
                 }
-                if (code === 'WX' && missingNames.length) {
-                  const missingLabel = missingNames.join('、');
-                  body.append(el('p', '選択日の保存値なし：' + missingLabel));
-                }
                 const grid = el('div', '', 'world517-audit-grid');
                 grid.append(...cards.map((card) => auditCard(card, top)));
                 body.append(grid);
                 fragment.append(body);
               },
               panel,
-            ),
-          );
+            );
+            pendingAuditDetails.set(group, cancel);
+          };
+          group.ontoggle = () => {
+            if (group.parentElement !== groups) return;
+            if (group.open) {
+              auditGroups.add(code);
+              return;
+            }
+            auditGroups.delete(code);
+            const body = group.querySelector(':scope > [data-audit-body]');
+            if (body) {
+              body.remove();
+              populateOnOpen();
+            }
+          };
+          populateOnOpen();
         }
       }
       for (const group of previousGroups.values()) group.remove();
@@ -1756,7 +1772,7 @@
     if (!encScript) {
       encScript = new Promise((resolve, reject) => {
         let sc = el('script');
-        sc.src = './world-encyclopedia.js?v=6.0';
+        sc.src = './world-encyclopedia.js?v=6.0-chart-layers';
         sc.onload = () =>
           window.WorldEncyclopedia
             ? resolve(window.WorldEncyclopedia)
@@ -3848,10 +3864,11 @@
       let c = cfg();
       if (!c || !validDate(r.local_date)) throw Error('Supabase接続設定が必要です');
       if (![30, 366].includes(days)) throw Error('期間が不正です');
-      let key = JSON.stringify([c.root, c.key, encStrictKey(r), r.local_date, days]),
-        cached = encHistoryCache.get(key);
-      if (cached && Date.now() - cached.at < 300000) return cached.rows;
-      let start = shift(r.local_date, -days);
+      const seriesKey = encStrictKey(r);
+      const key = JSON.stringify([c.root, c.key, seriesKey, r.local_date, days]);
+      const cached = encHistoryCache.get(key);
+      if (cached && (cached.at === null || Date.now() - cached.at < 300000)) return cached.promise;
+      const start = shift(r.local_date, -days);
       const shared =
         r.local_date < today()
           ? sharedObservationHistory.find(c, {
@@ -3863,34 +3880,47 @@
               kind: r.data_type,
             })
           : null;
-      let rows = shared;
-      if (!rows)
-        rows = await allRows(
-          'world500_records',
-          {
-            select: '*',
-            metric_id: 'eq.' + r.metric_id,
-            source_id: 'eq.' + r.source_id,
-            location_id: 'eq.' + r.location_id,
-            data_type: 'eq.' + r.data_type,
-            local_date: 'gte.' + start,
-            and: '(local_date.lte.' + r.local_date + ')',
-            order: 'record_id.asc',
-          },
-          c,
-          5000,
+      const filterRows = (rows) =>
+        rows.filter(
+          (x) =>
+            x.local_date >= start &&
+            x.local_date <= r.local_date &&
+            validate([x], x.local_date).length &&
+            encStrictKey(x) === seriesKey,
         );
-      rows = rows.filter(
-        (x) =>
-          x.local_date >= start &&
-          x.local_date <= r.local_date &&
-          validate([x], x.local_date).length &&
-          encStrictKey(x) === encStrictKey(r),
-      );
-      if (shared) return rows;
-      encHistoryCache.set(key, { at: Date.now(), rows });
-      if (encHistoryCache.size > 20) encHistoryCache.delete(encHistoryCache.keys().next().value);
-      return rows;
+      if (shared) return filterRows(shared);
+      const entry = { at: null, promise: null };
+      entry.promise = allRows(
+        'world500_records',
+        {
+          select: '*',
+          metric_id: 'eq.' + r.metric_id,
+          source_id: 'eq.' + r.source_id,
+          location_id: 'eq.' + r.location_id,
+          data_type: 'eq.' + r.data_type,
+          local_date: 'gte.' + start,
+          and: '(local_date.lte.' + r.local_date + ')',
+          order: 'record_id.asc',
+        },
+        c,
+        5000,
+      )
+        .then(filterRows)
+        .then((rows) => {
+          if (encHistoryCache.get(key) === entry) {
+            entry.at = Date.now();
+            const completed = [...encHistoryCache].filter(([, item]) => item.at !== null);
+            if (completed.length > 20) encHistoryCache.delete(completed[0][0]);
+          }
+          return rows;
+        })
+        .catch((error) => {
+          if (encHistoryCache.get(key) === entry) encHistoryCache.delete(key);
+          throw error;
+        });
+      encHistoryCache.delete(key);
+      encHistoryCache.set(key, entry);
+      return entry.promise;
     },
     qualifications: () =>
       typeof data !== 'undefined' && Array.isArray(data)
@@ -4150,7 +4180,7 @@
       const valid = rows.filter((r) => {
         return r.metric_id === id && r.local_date < before && validate([r], r.local_date).length;
       });
-      const candidate = latestPastNumeric(valid, id, date)[0];
+      const candidate = latestPastReference(valid, id, date)[0];
       if (candidate) {
         const day = candidate.local_date;
         const fullDay = await allRows(
@@ -4159,7 +4189,7 @@
           connection,
           5000,
         );
-        const result = latestPastNumeric(validate(fullDay, day), id, date);
+        const result = latestPastReference(validate(fullDay, day), id, date);
         if (!result.length) throw Error('参照日の保存値が変化しました');
         return result;
       }
@@ -4279,6 +4309,7 @@
     };
     const graph = node('svg', {
       viewBox: '0 0 320 190',
+      class: 'nexus-chart-surface',
       width: '100%',
       role: 'img',
       'aria-label': label + 'の気圧高度別実測値',
@@ -4320,7 +4351,13 @@
           }),
         );
       }
-      const point = node('circle', { cx: horizontal, cy: vertical, r: 3, fill: 'currentColor' });
+      const point = node('circle', {
+        cx: horizontal,
+        cy: vertical,
+        r: 3,
+        fill: 'currentColor',
+        class: 'nexus-chart-marker',
+      });
       point.append(node('title', {}, level.pressure + ' hPa：' + value + ' ' + unit));
       graph.append(point);
       previous = { x: horizontal, y: vertical };
@@ -4419,14 +4456,15 @@
         body.replaceChildren(el('small', 'Supabase接続設定が必要です'));
         return;
       }
-      const key = connection.root + '|' + date + '|' + station;
+      const key = JSON.stringify([connection.root, connection.key, date, station]);
       body.replaceChildren(el('small', '観測地点の保存値を確認中…'));
-      if (force) upperStationCache.delete(key);
-      if (!upperStationCache.has(key)) {
-        upperStationCache.set(key, loadUpperStation(station, date, connection));
+      let request = force ? null : upperStationCache.get(key);
+      if (!request) {
+        request = loadUpperStation(station, date, connection);
+        upperStationCache.set(key, request);
       }
       try {
-        const { rows, profileRows } = await upperStationCache.get(key);
+        const { rows, profileRows } = await request;
         if (serial !== requestId) return;
         const heading = upperStations[station].join('・') + ' ｜ ' + rows.length + '系列';
         body.replaceChildren(el('small', heading));
@@ -4451,7 +4489,7 @@
           body.append(line);
         }
       } catch (error) {
-        upperStationCache.delete(key);
+        if (upperStationCache.get(key) === request) upperStationCache.delete(key);
         if (serial === requestId) {
           body.replaceChildren(el('small', '観測地点の照会失敗：' + error.message));
         }
@@ -4737,7 +4775,7 @@
     }
     if (marineFutureReference.some((r) => r.metric_id === m.id))
       return '選択日なし・翌日以降の予報保存あり';
-    if (recentReference.some((r) => r.metric_id === m.id)) {
+    if (latestPastReference(recentReference, m.id, currentDate).length) {
       return '選択日なし・過去の保存値あり';
     }
     if (/probeのみ|保存.*停止/.test(m.blocker || '')) return '保存制限あり';
@@ -4758,7 +4796,7 @@
     section.append(
       el(
         'p',
-        '選択日より前の最新保存値を表示します。30日以内に有効な数値がない場合は、より古い保存値も検索します。長周期地震動・津波情報は過去の公表履歴です。海洋は項目点検一覧に統合。当日集計・日記JSON・CSVには含めません。',
+        '選択日より前の最新保存値を表示します。30日以内に有効な保存値がない場合は、より古い保存値も検索します。長周期地震動・津波情報は過去の公表履歴です。海洋は項目点検一覧に統合。当日集計・日記JSON・CSVには含めません。',
         'muted',
       ),
     );
@@ -4768,7 +4806,10 @@
       let m = metricMap.get(id),
         card = el('article', '', 'world503-card'),
         candidates = allReferences.filter((r) => r.metric_id === id),
-        rs = astronomyRows(id, candidates, astronomySelection),
+        scoped = astronomyRows(id, candidates, astronomySelection),
+        rs = sparseEqIds.has(id)
+          ? sparseEqReference(id, scoped, currentDate)
+          : latestPastReference(scoped, id, currentDate),
         day = rs.reduce((v, r) => (r.local_date > v ? r.local_date : v), '');
       card.append(
         iconHeader524(
@@ -6781,7 +6822,7 @@
         }
         // Keep the initial 30-day lookup fast; only unresolved metrics need older records.
         const olderIds = dailyIds.filter(
-          (id) => checked.has(id) && !latestPastNumeric(refRows, id, date).length,
+          (id) => checked.has(id) && !latestPastReference(refRows, id, date).length,
         );
         for (let i = 0; i < olderIds.length; i += 4) {
           if (serial !== token) return;
