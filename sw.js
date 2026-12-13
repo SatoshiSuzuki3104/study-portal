@@ -1,5 +1,5 @@
 const CACHE =
-  'study-portal-v6.0-shared-ui-final-3-statistics-6-range-integrity-7-regression-8-clock-axis-5-startup-gallery-6-layout433-watercolor-logo-20261209-discovery-39-eso-gallery-planets-size-lazy-memory1-lazy-world6-axis10-etag1-restore512-backup521-restore521-mobile-layout-discovery40-audit-v91-css-air-intervals-discovery-history-utc-chart-datum-gaps-photos228-card-backup521-review-first95-study-protection-discovery-preservation-audit-collapse-finite-event-ledger-chart-details-attempt-backup-egress485-analytics-layers-observation-cards';
+  'study-portal-v6.0-shared-ui-final-3-statistics-6-range-integrity-7-regression-8-clock-axis-5-startup-gallery-6-layout433-watercolor-logo-20261209-discovery-39-eso-gallery-planets-size-lazy-memory1-lazy-world6-axis10-etag1-restore512-backup521-restore521-mobile-layout-discovery40-audit-v91-css-air-intervals-discovery-history-utc-chart-datum-gaps-photos228-card-backup521-review-first95-study-protection-discovery-preservation-audit-collapse-finite-event-ledger-chart-details-attempt-backup-egress485-analytics-layers-observation-cards-backdrop566';
 const ICON_CACHE = 'nexus-world-icons-v1';
 const ENTRY = './%E6%8A%80%E8%A1%93%E8%B3%87%E6%A0%BC%20Study%20Portal%20Ver.2.6.html';
 const ASSETS = [
@@ -7,6 +7,7 @@ const ASSETS = [
   './cloud.js?v=6.0-compact-status-discovery-1-restore512-card-backup521-study-protection-attempt-backup-egress485',
   './storage.js',
   './nexus-startup-art.js?v=6-layout433',
+  './nexus-dialog-backdrop.js?v=1',
   './nexus-discovery.js?v=43',
   './nexus-discovery-lab.mjs?v=1',
   './nexus-discovery-catalog.json?v=24',
@@ -14,10 +15,10 @@ const ASSETS = [
   './portal4.js?v=6.0-shared-ui-final',
   './text417.js',
   './diary418.js',
-  './world-loader.js?v=22',
+  './world-loader.js?v=23',
   './world500-catalog.js?v=6.0',
-  './world500.js?v=6.0-regression-8-clock-axis-10-mobile-layout-audit-analysis-chart-datum-gaps-audit-collapse-finite-event-ledger-chart-details-egress485-analytics-layers-observation-cards',
-  './world-encyclopedia.js?v=6.0-chart-layers',
+  './world500.js?v=6.0-regression-8-clock-axis-10-mobile-layout-audit-analysis-chart-datum-gaps-audit-collapse-finite-event-ledger-chart-details-egress485-analytics-layers-observation-cards-backdrop566',
+  './world-encyclopedia.js?v=6.0-chart-layers-backdrop566',
   './memory-loader.js?v=1',
   './memory.js?v=6.0-voice11',
   './direct414.js',
@@ -133,6 +134,7 @@ const REVALIDATABLE = new Set(
     './nexus-discovery-lab.mjs',
     './nexus-discovery-catalog.json',
     './chart-layers.js',
+    './nexus-dialog-backdrop.js',
   ].map((asset) => new URL(asset, APP_ROOT).pathname),
 );
 
