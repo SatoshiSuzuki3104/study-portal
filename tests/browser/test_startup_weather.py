@@ -68,12 +68,19 @@ def check(browser, local, width, height, device):
     hold_cloud = True
     fail_weather = False
     observation_quality = 0
+    cloud = (ROOT / "cloud.js").read_text(encoding="utf-8")
+    gated_cloud = cloud.replace(
+        "  'use strict';",
+        "  'use strict';\n  await new Promise(resolve => { window.releaseStartupFixture = resolve; });",
+        1,
+    )
+    assert gated_cloud != cloud
 
     def route_request(route):
         url = route.request.url
         if url.startswith(local):
             if hold_cloud and url.startswith(local + "cloud.js"):
-                held.append(route)
+                route.fulfill(body=gated_cloud, content_type="application/javascript")
             else:
                 route.continue_()
             return
@@ -98,7 +105,7 @@ def check(browser, local, width, height, device):
 
     try:
         page.route("**/*", route_request)
-        page.goto(local + ENTRY, wait_until="commit")
+        page.goto(local + ENTRY, wait_until="load")
         expect(startup).to_be_visible()
         expect(weather.get_by_text("現在 0 ℃（12/14 00:20 観測）")).to_be_visible()
         expect(weather.get_by_text("今日 12/14")).to_be_visible()
@@ -123,8 +130,7 @@ def check(browser, local, width, height, device):
         )
         assert len(requests) == 3
         hold_cloud = False
-        assert len(held) == 1
-        held.pop().continue_()
+        page.evaluate("window.releaseStartupFixture()")
         expect(startup).to_be_hidden()
         page.wait_for_function("window.portalDB.ready && !document.querySelector('main').inert")
         learning = page.evaluate("JSON.stringify([state.records, state.answers, state.v15])")
