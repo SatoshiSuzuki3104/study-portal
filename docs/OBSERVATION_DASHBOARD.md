@@ -68,4 +68,4 @@ Separate relative humidity (850/700/500 hPa), wind speed (850/700/500/300 hPa), 
 
 ## Cross-domain correlation selection
 
-A render-scoped selector uses already loaded raw daily OBS series, with up to 240 candidates and 12 selected series. No additional requests. Changing a card's location or kind invalidates its prior candidates. Source, location, unit and available aggregation metadata are shown. Pairwise Pearson coefficients use common date labels only, not proof of synchronized observation windows or causality. Forecast, monthly/annual and direction/event series are excluded. Cross-domain selection resets on changing the global view.
+A render-scoped selector uses already loaded raw daily OBS series, with up to 200 candidates and 12 selected series. No additional requests. Changing a card's location or kind invalidates its prior candidates. Source, location, unit and available aggregation metadata are shown. Pairwise Pearson coefficients use common date labels only, not proof of synchronized observation windows or causality. Forecast, monthly/annual and direction/event series are excluded. Cross-domain selection resets on changing the global view.

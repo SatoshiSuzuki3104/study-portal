@@ -1,0 +1,24 @@
+name: JMA station normal departure verification
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'world_backend/jma_osaka_normals.py'
+      - 'world_backend/test_jma_osaka_normals.py'
+      - '.github/workflows/jma-station-normal-verification.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify station and normal period
+        run: python -m unittest discover -s world_backend -p test_jma_osaka_normals.py -v
+      - name: Read official station observations and normals (no DB writes)
+        run: python world_backend/jma_osaka_normals.py --date 2026-12-07

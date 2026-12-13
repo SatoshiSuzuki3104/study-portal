@@ -36,6 +36,17 @@ class T(unittest.TestCase):
         self.assertIsNone(r["value_numeric"])
         self.assertEqual(r["coverage"]["valid_samples"], 23)
 
+    def test_official_deviation_missing_is_blank_not_zero(self):
+        s = "    " + "   0" + "  -1" * 22 + "20261206OS"
+        values = t.parse(s, 2026, 12, "dep")[dt.date(2026, 12, 6)]
+        self.assertIsNone(values[0])
+        self.assertEqual(values[1], 0)
+        self.assertEqual(values[2], -1)
+
+    def test_unknown_product(self):
+        with self.assertRaises(ValueError):
+            t.parse(" 10" * 24 + "261206OS", 2026, 12, "wrong")
+
     def test_wrong(self):
         with self.assertRaises(ValueError):
             t.parse(" 10" * 24 + "261206KB", 2026, 12, "z_hry")

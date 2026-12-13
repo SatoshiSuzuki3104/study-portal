@@ -4,13 +4,17 @@ import datetime as dt
 import unittest
 import urllib.error
 
+from unittest.mock import patch
+
+from sea_readback import audit_marine_rows, verify_saved
 from sea_water import (
     STATIONS,
+    STATION_DMS,
+    station_coordinates,
     annual_page,
     discover,
     fiscal_year,
     parse_sheet,
-    verify_saved,
     workbook_link,
 )
 
@@ -35,6 +39,16 @@ def fixture():
 
 
 class TestSeaWater(unittest.TestCase):
+    def test_registered_coordinates(self):
+        self.assertEqual(set(STATION_DMS), set(STATIONS))
+        self.assertEqual(len(STATION_DMS), 15)
+        self.assertAlmostEqual(station_coordinates("A-2")["latitude"], 34.53166667)
+        self.assertAlmostEqual(station_coordinates("A-2")["longitude"], 135.30388889)
+        self.assertEqual(station_coordinates("C-9")["longitude"], 135.14138889)
+        for station in STATIONS:
+            loc = station_coordinates(station)
+            self.assertTrue(34 < loc["latitude"] < 35 and 135 < loc["longitude"] < 136)
+
     def test_fiscal_year_boundary(self):
         self.assertEqual(fiscal_year(dt.date(2027, 3, 31)), 2026)
         self.assertEqual(fiscal_year(dt.date(2027, 4, 1)), 2027)
@@ -72,6 +86,35 @@ class TestSeaWater(unittest.TestCase):
             verify_saved([row], [])
         with self.assertRaises(ValueError):
             verify_saved([row], [{"record_id": "a", "payload": {**old, "value_numeric": 99}}])
+
+    def test_readback_json_events(self):
+        row = {
+            "record_id": "a",
+            "metric_id": "SEA.01",
+            "extra": {"events": [("08:30", 120)]},
+        }
+        actual = {"record_id": "a", "payload": {**row, "extra": {"events": [["08:30", 120]]}}}
+        self.assertEqual(verify_saved([row], [actual]), 1)
+        actual["payload"]["extra"]["events"][0][1] = 121
+        with self.assertRaisesRegex(ValueError, "extra"):
+            verify_saved([row], [actual])
+
+    def test_marine_only_readback(self):
+        sea = {"metric_id": "SEA.01", "record_id": "a"}
+        weather = {"metric_id": "WX.01", "record_id": "b"}
+        with patch("sea_readback.readback", return_value=1) as check:
+            self.assertEqual(audit_marine_rows([weather]), 0)
+            check.assert_not_called()
+            self.assertEqual(audit_marine_rows([sea, weather]), 1)
+            check.assert_called_once_with([sea])
+        with patch("sea_readback.readback", side_effect=ValueError("mismatch")):
+            with self.assertRaises(ValueError):
+                audit_marine_rows([sea])
+
+    def test_duplicate_expected_identity_rejected(self):
+        row = {"record_id": "a", "value_numeric": 31.3}
+        with self.assertRaises(ValueError):
+            verify_saved([row, row], [{"record_id": "a", "payload": row}])
 
     def test_layers_and_date(self):
         result = parse_sheet("202610", fixture(), dt.date(2026, 12, 8))

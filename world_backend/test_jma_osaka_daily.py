@@ -2,6 +2,7 @@
 
 import datetime as dt
 import unittest
+from unittest.mock import patch
 
 import collect as c
 import jma_osaka_daily as jma
@@ -75,6 +76,30 @@ class DailyTests(unittest.TestCase):
     def parse(self, layout, values):
         rows = jma.parse(fixture(layout, values), self.day, self.now, layout)
         return {r["metric_id"]: r for r in rows}
+
+    def test_shared_station_contract(self):
+        import jma_osaka_common as common
+        import jma_osaka_hourly as hourly
+        import jma_osaka_normals as normals
+
+        for module in (hourly.daily, normals.daily):
+            self.assertIs(module, common)
+        for name in ("SOURCE", "DOC", "LOC", "ROOT", "FIELDS", "DailyTable", "normal_value"):
+            self.assertIs(getattr(jma, name), getattr(common, name))
+        self.assertEqual(c.DOC[common.SOURCE], common.DOC)
+        self.assertIn("気象庁", c.ATTR[common.SOURCE])
+
+    def test_table_normalization_and_unclosed_cell_recovery(self):
+        from jma_temperature_live import DailyTable as TemperatureDailyTable
+
+        raw = "<p>見出し</p><table><tr><th> Ａ Ｂ </th><td>欠測</tr><tr>続き</td></tr></table>"
+        for parser, expected in (
+            (jma.DailyTable(), [["A B"], ["欠測続き"]]),
+            (TemperatureDailyTable(), [["A B"], []]),
+        ):
+            parser.feed(raw)
+            self.assertEqual(parser.rows, expected)
+            self.assertEqual("".join(parser.text), "見出し Ａ Ｂ 欠測続き")
 
     def test_columns_and_units(self):
         rows = self.parse("main", self.main)
@@ -156,6 +181,54 @@ class DailyTests(unittest.TestCase):
         self.assertNotIn("WX.03", rows)
         self.assertEqual(rows["WX.20"]["value_numeric"], 0)
         self.assertEqual(rows["WX.23"]["value_numeric"], 0.04)
+
+    def test_readback_verifies_substantive_payload(self):
+        row = self.parse("main", self.main)["WX.03"]
+        retained = dict(row, fetched_at="2026-11-03T00:00:00Z", raw_hash="a" * 64)
+        saved = [{"record_id": row["record_id"], "payload": retained}]
+        with patch.object(jma.c, "db_request") as ingest:
+            with patch.object(jma, "get_saved_rows", return_value=saved):
+                self.assertEqual(jma.save_and_verify([row]), 1)
+            ingest.assert_called_once_with("rpc/world500_ingest", {"p_rows": [row]})
+        for field, value in (
+            ("value_numeric", 0),
+            ("data_type", "FCST"),
+            ("canonical_unit", "K"),
+            ("location_id", "another-station"),
+            ("raw_hash", ""),
+            ("source_url", "https://example.com"),
+        ):
+            changed = dict(retained, **{field: value})
+            saved = [{"record_id": row["record_id"], "payload": changed}]
+            with self.subTest(field=field):
+                with patch.object(jma.c, "db_request"):
+                    with patch.object(jma, "get_saved_rows", return_value=saved):
+                        with self.assertRaises(ValueError):
+                            jma.save_and_verify([row])
+        with patch.object(jma.c, "db_request"):
+            with patch.object(jma, "get_saved_rows", return_value=[]):
+                with self.assertRaises(ValueError):
+                    jma.save_and_verify([row])
+
+    def test_completeness_requires_every_expected_metric(self):
+        for layout, count in (("main", 16), ("detail", 2), ("normal", 2), ("hourly", 9)):
+            with self.subTest(layout=layout):
+                rows = [{"metric_id": metric} for metric in sorted(jma.expected_metrics(layout))]
+                self.assertEqual(len(rows), count)
+                jma.verify_completeness(layout, rows)
+                with self.assertRaisesRegex(ValueError, "missing="):
+                    jma.verify_completeness(layout, rows[:-1])
+                with self.assertRaisesRegex(ValueError, "duplicate_count=1"):
+                    jma.verify_completeness(layout, rows + rows[:1])
+                with self.assertRaisesRegex(ValueError, "unexpected="):
+                    jma.verify_completeness(layout, rows + [{"metric_id": "WX.999"}])
+
+    def test_qualified_field_is_missing_in_completeness_audit(self):
+        self.main[3] = "×"
+        rows = list(self.parse("main", self.main).values())
+        self.assertNotIn("WX.19", {row["metric_id"] for row in rows})
+        with self.assertRaisesRegex(ValueError, "WX.19"):
+            jma.verify_completeness("main", rows)
 
     def test_wrong_station_and_incomplete_day_rejected(self):
         with self.assertRaises(ValueError):

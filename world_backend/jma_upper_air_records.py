@@ -159,10 +159,9 @@ def main():
     if len({row["record_id"] for row in rows}) != len(rows):
         raise ValueError("duplicate sounding records")
     if args.mode == "collect":
-        from collect import db_request
+        from upper_air_gap_records import save_rows
 
-        for i in range(0, len(rows), 100):
-            db_request("rpc/world500_ingest", {"p_rows": rows[i : i + 100]})
+        print("readback verified", save_rows(rows, SOURCE), "records")
     print(
         json.dumps(
             {

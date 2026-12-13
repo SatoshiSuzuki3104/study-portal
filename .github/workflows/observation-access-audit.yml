@@ -1,0 +1,76 @@
+name: Observation access audit fixture
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'world_backend/observation_access_audit.sql'
+      - 'world_backend/setup.sql'
+      - 'world_backend/migration_502.sql'
+      - '.github/workflows/observation-access-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify-access-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: fixture_only
+          POSTGRES_DB: fixture
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d fixture"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: fixture_only
+      PGDATABASE: fixture
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build disposable fixture using existing schema
+        run: |
+          psql -X -v ON_ERROR_STOP=1 -c 'CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role;'
+          psql -X -v ON_ERROR_STOP=1 -f world_backend/setup.sql
+          psql -X -v ON_ERROR_STOP=1 -f world_backend/migration_502.sql
+      - name: Verify baseline and detect deliberate fixture misconfiguration
+        run: |
+          psql -X -q --csv -v ON_ERROR_STOP=1 -f world_backend/observation_access_audit.sql > /tmp/access-baseline.csv
+          psql -X -v ON_ERROR_STOP=1 -c 'GRANT UPDATE(payload) ON public.world500_records TO anon;'
+          psql -X -v ON_ERROR_STOP=1 -c 'GRANT EXECUTE ON FUNCTION public.world500_ingest(jsonb) TO PUBLIC;'
+          psql -X -v ON_ERROR_STOP=1 -c 'ALTER TABLE public.world500_runs DISABLE ROW LEVEL SECURITY;'
+          psql -X -v ON_ERROR_STOP=1 -c 'DROP FUNCTION public.world500_log(jsonb);'
+          psql -X -q --csv -v ON_ERROR_STOP=1 -f world_backend/observation_access_audit.sql > /tmp/access-mutated.csv
+          python - <<'PY'
+          import csv
+          def read(path):
+              with open(path) as f:
+                  rows = list(csv.DictReader(f))
+              result = {r['check_name']: r['status'] for r in rows}
+              assert len(rows) == len(result) == 42
+              return result
+          baseline = read('/tmp/access-baseline.csv')
+          assert set(baseline.values()) == {'PASS'}, baseline
+          mutated = read('/tmp/access-mutated.csv')
+          expected = {
+              'no_write:anon:world500_records': 'FAIL',
+              'no_rpc:anon:public.world500_ingest(jsonb)': 'FAIL',
+              'no_rpc:authenticated:public.world500_ingest(jsonb)': 'FAIL',
+              'rls:world500_runs': 'FAIL',
+              'no_rpc:anon:public.world500_log(jsonb)': 'UNKNOWN',
+              'no_rpc:authenticated:public.world500_log(jsonb)': 'UNKNOWN',
+              'service_rpc:public.world500_log(jsonb)': 'UNKNOWN',
+              'invoker:public.world500_log(jsonb)': 'UNKNOWN',
+          }
+          assert {k:v for k,v in mutated.items() if v != 'PASS'} == expected, mutated
+          print('PASS: 42 ACL conditions; all deliberate fixture deviations detected')
+          PY

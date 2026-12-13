@@ -132,3 +132,6 @@ Do not force-reset main. Before merge, close the PR if unsuitable. After merge, 
 ## Ver.6.1 phase E3 / integration preparation
 - All 25 collection workflows now use the shared allowlisted runner; preserve existing YAML schedules, gates, environment, test commands and adapter arguments. Offline inventory and provider/core/browser tests passed at 5659011. Live production collection still requires verification.
 - Fix the remaining Python formatting and simplify test setup; preserve all assertions. Import latest main encyclopedia validation note without modification. No changes to UI, metric IDs, schemas or release label.
+
+## Ver.6.2 data integrity ownership
+- Consolidate parameter and authenticity management into the existing architecture and quality work. See docs/DATA_INTEGRITY.md. Reuse the canonical catalog; no competing metric master.

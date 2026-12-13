@@ -14,10 +14,11 @@ import urllib.request
 from html.parser import HTMLParser
 
 import collect as c
+from sea_readback import readback
 
 SOURCE = "osaka_pref_sea_water"
 DOC = "https://www.pref.osaka.lg.jp/o120070/kankyohozen/osaka-wan/sokuho_sea_r8.html"
-VERSION = "sea-water-2"
+VERSION = "sea-water-3"
 PAGE_ROOT = DOC.rsplit("/", 1)[0] + "/"
 HOST = "www.pref.osaka.lg.jp"
 STATIONS = {
@@ -37,8 +38,44 @@ STATIONS = {
     "C-8": "淡輪港内",
     "C-9": "深日港内",
 }
+STATION_COORDINATE_SOURCE = (
+    "https://www.pref.osaka.lg.jp/o120070/kankyohozen/osaka-wan/database_index3.html"
+)
+# Registered coordinates (world geodetic system), not the actual GPS of each sampling event.
+STATION_DMS = {
+    "A-2": ((34, 31, 54), (135, 18, 14)),
+    "A-3": ((34, 26, 0), (135, 17, 14)),
+    "A-6": ((34, 28, 30), (135, 14, 20)),
+    "A-7": ((34, 22, 36), (135, 12, 50)),
+    "A-10": ((34, 25, 36), (135, 10, 20)),
+    "A-11": ((34, 20, 30), (135, 6, 38)),
+    "B-3": ((34, 35, 12), (135, 20, 56)),
+    "B-4": ((34, 31, 48), (135, 21, 8)),
+    "B-5": ((34, 28, 0), (135, 18, 50)),
+    "C-3": ((34, 37, 58), (135, 23, 5)),
+    "C-4": ((34, 33, 42), (135, 23, 32)),
+    "C-5": ((34, 29, 42), (135, 21, 38)),
+    "C-7": ((34, 22, 6), (135, 14, 26)),
+    "C-8": ((34, 20, 20), (135, 10, 51)),
+    "C-9": ((34, 19, 9), (135, 8, 29)),
+}
 LAYERS = {"表": "surface", "底": "bottom", "最下": "lowest"}
 METRICS = {"DO": ("SEA.20", "mg/L", 30), "塩分": ("SEA.17", "無次元", 45)}
+
+
+def station_coordinates(station):
+    lat, lon = STATION_DMS[station]
+
+    def decimal(dms):
+        d, m, s = dms
+        return round(d + m / 60 + s / 3600, 8)
+
+    return {
+        "latitude": decimal(lat),
+        "longitude": decimal(lon),
+        "coordinate_source": STATION_COORDINATE_SOURCE,
+        "coordinate_basis": "大阪府登録地点・世界測地系（採水時GPSではない）",
+    }
 
 
 def norm(value):
@@ -201,6 +238,7 @@ def records(raw, now, url, page, year):
                     "name": f"{STATIONS[station]}（{station}・{layer}層）",
                     "kind": "station",
                     "layer": layer,
+                    **station_coordinates(station),
                 }
                 row = c.record(
                     SOURCE,
@@ -234,44 +272,6 @@ def records(raw, now, url, page, year):
     if len({r["record_id"] for r in result}) != len(result):
         raise ValueError("duplicate record identity")
     return result
-
-
-def verify_saved(expected, actual):
-    """Compare the complete semantic payload; idempotent ingest may retain old fetch metadata."""
-    ignored = {"fetched_at", "raw_hash", "source_url"}
-    wanted = {r["record_id"]: r for r in expected}
-    found = {r["record_id"]: r["payload"] for r in actual}
-    if len(actual) != len(found) or set(wanted) != set(found):
-        raise ValueError("DB readback identity mismatch")
-    for key, row in wanted.items():
-        if {k: v for k, v in row.items() if k not in ignored} != {
-            k: v for k, v in found[key].items() if k not in ignored
-        }:
-            raise ValueError("DB readback value or provenance mismatch")
-    return len(found)
-
-
-def readback(rows):
-    root = os.environ.get("WORLD_SUPABASE_URL", "").rstrip("/")
-    key = os.environ.get("WORLD_SUPABASE_SECRET", "")
-    if not re.fullmatch(r"https://[a-z0-9-]+\.supabase\.co", root) or not key:
-        raise ValueError("DB read credentials not configured")
-    headers = {"apikey": key, "Accept": "application/json"}
-    if not key.startswith("sb_secret_"):
-        headers["Authorization"] = "Bearer " + key
-    count = 0
-    for i in range(0, len(rows), 50):
-        batch = rows[i : i + 50]
-        params = {
-            "select": "record_id,payload",
-            "record_id": "in.(" + ",".join(r["record_id"] for r in batch) + ")",
-        }
-        url = root + "/rest/v1/world500_records?" + urllib.parse.urlencode(params)
-        req = urllib.request.Request(url, headers=headers)
-        with c.OPENER.open(req, timeout=30) as response:
-            actual = json.load(response)
-        count += verify_saved(batch, actual)
-    return count
 
 
 def main():

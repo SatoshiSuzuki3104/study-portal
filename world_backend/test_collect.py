@@ -1,11 +1,223 @@
 import datetime as dt, unittest
 import collect as c
+import io
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
+from urllib.error import HTTPError, URLError
 
 
 class Test(unittest.TestCase):
     def setUp(self):
         self.now = dt.datetime(2026, 12, 7, 3, 0, tzinfo=c.UTC)
         self.day = dt.date(2026, 12, 7)
+
+    def test_register_source_metadata_preserves_legacy_contract(self):
+        sources = {
+            "existing": ("new-url", "new-doc", "new-attr"),
+            "added": ("unused-url", "added-doc", "added-attr"),
+        }
+        with (
+            patch.object(c, "BASE", {"existing": "old-url"}),
+            patch.object(c, "DOC", {"existing": "old-doc", "other": "keep-doc"}),
+            patch.object(c, "ATTR", {"existing": "old-attr", "other": "keep-attr"}),
+        ):
+            self.assertIsNone(c.register_source_metadata(sources))
+            c.register_source_metadata(sources)
+            self.assertEqual(c.BASE, {"existing": "old-url"})
+            self.assertEqual(
+                c.DOC, {"existing": "new-doc", "other": "keep-doc", "added": "added-doc"}
+            )
+            self.assertEqual(
+                c.ATTR, {"existing": "new-attr", "other": "keep-attr", "added": "added-attr"}
+            )
+
+    def test_cli_without_enabled_sources(self):
+        result = subprocess.run(
+            [sys.executable, str(Path(c.__file__)), "--mode", "collect"],
+            env={**os.environ, "WORLD_ENABLED_SOURCES": ""},
+            capture_output=True,
+            text=True,
+            timeout=20,
+            check=True,
+        )
+        self.assertIn("No enabled sources.", result.stdout)
+
+    def test_extension_logs_accepted_rows_before_a_later_batch_fails(self):
+        options = SimpleNamespace(source="fixture", mode="collect", days=7)
+        row = {
+            "metric_id": "SEA.01",
+            "local_date": "2026-12-07",
+            "value_numeric": 1,
+            "canonical_unit": "m",
+        }
+        rows = [row] * 101
+        readback = Mock()
+        with (
+            patch.object(
+                c, "db_request", side_effect=[b"97", ValueError("fixture batch failure"), b""]
+            ) as db,
+            patch.object(sys, "stdout", io.StringIO()),
+            patch.object(sys, "stderr", io.StringIO()),
+            self.assertRaises(SystemExit) as exit_context,
+        ):
+            c.collect_recent(
+                options,
+                Mock(return_value=rows),
+                {"fixture": {"SEA.01": {}}},
+                "fixture-version",
+                empty_error="no valid rows",
+                count_response=True,
+                readback=readback,
+            )
+        self.assertEqual(exit_context.exception.code, 1)
+        self.assertEqual(
+            [call.args for call in db.call_args_list[:2]],
+            [
+                ("rpc/world500_ingest", {"p_rows": rows[:100]}),
+                ("rpc/world500_ingest", {"p_rows": rows[100:]}),
+            ],
+        )
+        self.assertEqual(db.call_args.args[0], "rpc/world500_log")
+        run_log = db.call_args.args[1]["p_run"]
+        self.assertEqual(run_log["status"], "failed")
+        self.assertEqual(run_log["accepted"], 97)
+        self.assertEqual(run_log["error"], "INVALID_DATA")
+        readback.assert_not_called()
+
+    def test_main_failure_logs_only_public_codes(self):
+        marker = "SYNTHETIC_PRIVATE_RESPONSE"
+        cases = (
+            (HTTPError("https://fixture.invalid/" + marker, 429, marker, {}, None), "HTTP_429"),
+            (HTTPError(marker, 600, marker, {}, None), "NETWORK_ERROR"),
+            (URLError(marker), "NETWORK_ERROR"),
+            (URLError(TimeoutError(marker)), "TIMEOUT"),
+            (TimeoutError(marker), "TIMEOUT"),
+            (ValueError(marker), "INVALID_DATA"),
+            (RuntimeError(marker), "COLLECTION_ERROR"),
+        )
+        for failure, expected in cases:
+            with (
+                self.subTest(expected=expected, exception=type(failure).__name__),
+                patch.object(sys, "argv", ["collect.py", "--mode", "collect"]),
+                patch.dict(os.environ, {"WORLD_ENABLED_SOURCES": "om_forecast"}),
+                patch.object(c, "get_expanded_adapter"),
+                patch.object(c, "dispatch_source", side_effect=failure),
+                patch.object(c, "db_request") as db,
+                patch.object(c, "_failed", False, create=True),
+                patch.object(sys, "stderr", io.StringIO()) as stderr,
+                self.assertRaises(SystemExit) as error,
+            ):
+                c.main()
+            self.assertEqual(error.exception.code, 1)
+            db.assert_called_once()
+            endpoint, body = db.call_args.args
+            self.assertEqual(endpoint, "rpc/world500_log")
+            self.assertEqual(body["p_run"]["error"], expected)
+            self.assertEqual(body["p_run"]["accepted"], 0)
+            self.assertIn(expected, stderr.getvalue())
+            self.assertNotIn(marker, stderr.getvalue() + json.dumps(body))
+
+    def test_coverage_warning_text_is_private(self):
+        marker = "SYNTHETIC_PRIVATE_WARNING"
+        row = {
+            "metric_id": "SEA.01",
+            "local_date": "2026-12-07",
+            "value_numeric": 1,
+            "canonical_unit": "m",
+        }
+        with (
+            patch.object(c, "db_request") as db,
+            patch.object(sys, "stdout", io.StringIO()) as stdout,
+        ):
+            c.collect_coverage(
+                SimpleNamespace(source="fixture", mode="collect", days=7),
+                Mock(return_value=([row], [marker])),
+                {"fixture": {"SEA.01": {}}},
+                "fixture-version",
+                empty_error=lambda warnings: "no data",
+            )
+        endpoint, body = db.call_args.args
+        self.assertEqual(endpoint, "rpc/world500_log")
+        self.assertEqual(body["p_run"]["status"], "partial")
+        self.assertEqual(body["p_run"]["accepted"], 1)
+        self.assertEqual(body["p_run"]["error"], "PARTIAL_COVERAGE")
+        self.assertNotIn(marker, stdout.getvalue() + json.dumps(body))
+
+    def test_database_transport_enforces_public_code_allowlist(self):
+        marker = "SYNTHETIC_PRIVATE_LEGACY_ERROR"
+        opener = Mock()
+        opener.open.return_value = io.BytesIO(b"{}")
+        with (
+            patch.object(c, "OPENER", opener),
+            patch.dict(
+                os.environ,
+                {
+                    "WORLD_SUPABASE_URL": "https://fixture.supabase.co",
+                    "WORLD_SUPABASE_SECRET": "sb_secret_fixture",
+                },
+            ),
+        ):
+            for status, error, expected in (
+                ("failed", marker, "COLLECTION_ERROR"),
+                ("partial", marker, "PARTIAL_COVERAGE"),
+                ("failed", "HTTP_429", "HTTP_429"),
+                ("failed", "HTTP_600", "COLLECTION_ERROR"),
+                ("failed", "TIMEOUT\n" + marker, "COLLECTION_ERROR"),
+                ("success", None, None),
+            ):
+                with self.subTest(status=status, error=error):
+                    opener.open.return_value = io.BytesIO(b"{}")
+                    run = {"status": status, "error": error, "accepted": 7}
+                    c.db_request("rpc/world500_log", {"p_run": run})
+                    request = opener.open.call_args.args[0]
+                    self.assertEqual(
+                        json.loads(request.data), {"p_run": {**run, "error": expected}}
+                    )
+                    self.assertEqual(run["error"], error)
+
+    def test_marine_readback_compatibility_and_filter(self):
+        import nexus_marine_readback as marine
+        import sea_readback as legacy
+
+        row = {"record_id": "fixture", "metric_id": "SEA.01", "source_id": "fixture"}
+        other = {"metric_id": "WX.01"}
+        reader = Mock(return_value=1)
+        self.assertEqual(marine.audit_marine_rows([other], reader), 0)
+        reader.assert_not_called()
+        self.assertEqual(marine.audit_marine_rows([other, row], reader), 1)
+        reader.assert_called_once_with([row])
+        self.assertIs(legacy.verify_saved, marine.verify_saved)
+        with patch.object(legacy, "readback", return_value=1) as reader:
+            self.assertEqual(legacy.audit_marine_rows([other, row]), 1)
+        reader.assert_called_once_with([row])
+
+    def test_marine_readback_uses_existing_opener(self):
+        import sea_readback as legacy
+
+        row = {"record_id": "fixture", "metric_id": "SEA.01", "source_id": "fixture"}
+        response = json.dumps([{"record_id": "fixture", "payload": row}]).encode()
+        opener = Mock()
+        opener.open.return_value = io.BytesIO(response)
+        with (
+            patch.dict(
+                os.environ,
+                {
+                    "WORLD_SUPABASE_URL": "https://fixture.supabase.co",
+                    "WORLD_SUPABASE_SECRET": "sb_secret_fixture",
+                },
+            ),
+            patch.object(c, "OPENER", opener),
+        ):
+            self.assertEqual(legacy.readback([row]), 1)
+        request = opener.open.call_args.args[0]
+        self.assertEqual(request.get_method(), "GET")
+        self.assertIn("/rest/v1/world500_records?", request.full_url)
+        self.assertEqual(opener.open.call_args.kwargs, {"timeout": 30})
 
     def weather_data(self, source="om_forecast"):
         keys = c.FORECAST_FIELDS if source == "om_forecast" else c.ARCHIVE_FIELDS
@@ -116,6 +328,33 @@ class Test(unittest.TestCase):
         )
         self.assertEqual(r[0]["value_numeric"], 1)
         self.assertEqual(r[1]["value_numeric"], 5.1)
+
+    def test_usgs_retry_logs_only_fixed_diagnostic(self):
+        marker = "SYNTHETIC_PRIVATE_USGS_RESPONSE"
+        first_day = self.day - dt.timedelta(days=1)
+        valid = {"type": "FeatureCollection", "features": [], "metadata": {"count": 0}}
+        invalid_fields = {"type": marker, "metadata": {"count": marker}}
+        for field, private_value in invalid_fields.items():
+            with self.subTest(field=field):
+                invalid = {**valid, field: private_value}
+                with (
+                    patch.object(
+                        c,
+                        "fetch",
+                        side_effect=[(data, "fixture", "url") for data in (invalid, valid, valid)],
+                    ) as fetch,
+                    patch.object(sys, "stderr", io.StringIO()) as stderr,
+                ):
+                    rows = c.usgs(self.now, 2)
+
+                self.assertEqual(fetch.call_count, 3)
+                self.assertEqual(len(rows), 8)
+                self.assertEqual(
+                    {row["local_date"] for row in rows}, {str(first_day), str(self.day)}
+                )
+                self.assertEqual(
+                    stderr.getvalue(), f"usgs validation {first_day}..{self.day}: USGSIncomplete\n"
+                )
 
     def test_usgs_truncated(self):
         self.assertRaises(

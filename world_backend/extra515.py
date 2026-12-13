@@ -2,6 +2,7 @@
 
 import argparse, calendar, datetime as dt, hashlib, json, math, os, sys, urllib.parse, urllib.request
 import collect as c
+from sea_readback import audit_marine_rows
 
 VERSION = "5.1.5"
 GML = "https://gml.noaa.gov/webdata/ccgg/trends/"
@@ -164,7 +165,7 @@ WB_ROWS = [
         0,
         1000,
         "UN IGME (UNICEF, WHO, World Bank, UN Population Division)",
-        False,
+        True,
     ),
     (
         "FIN.26",
@@ -242,9 +243,7 @@ for i, (mid, name, unit, var, lo, hi, at, allowed) in enumerate(WB_ROWS):
 
 
 def install():
-    for s, (_, doc, attr) in SOURCES.items():
-        c.DOC[s] = doc
-        c.ATTR[s] = attr
+    c.register_source_metadata(SOURCES)
 
 
 def fetch(url):
@@ -293,6 +292,13 @@ def record(s, mid, a, b, val, now, digest, url, unc=None):
         "publication_time_unknown": True,
         "reference_only": True,
     }
+    if mid == "SOC.21":
+        e["license_url"] = "https://data.worldbank.org/summary-terms-of-use"
+        e["license_status"] = "WDI CC BY 4.0 表示確認"
+        e["license_metadata_url"] = (
+            "https://databank.worldbank.org/metadataglossary/"
+            "world-development-indicators/series/SH.DYN.MORT"
+        )
     if unc is not None:
         e["reported_uncertainty"] = unc
     out = c.record(
@@ -492,29 +498,23 @@ def main():
             held = seen - {r["metric_id"] for r in save}
             if held:
                 warnings.append("license verification pending; not saved " + ",".join(sorted(held)))
-            for i in range(0, len(save), 100):
-                c.db_request("rpc/world500_ingest", {"p_rows": save[i : i + 100]})
-                accepted += len(save[i : i + 100])
+            for count in c.ingest_batches(save, count_response=s == "cpc_nino515"):
+                accepted += count
+            audit_marine_rows(save)
         for w in warnings:
             print("::warning::" + w)
     except Exception as e:
         error = type(e).__name__ + ": " + str(e)[:400]
         print(error, file=sys.stderr)
     if o.mode == "collect":
-        c.db_request(
-            "rpc/world500_log",
-            {
-                "p_run": {
-                    "run_id": c.sha([s, c.iso(now), o.mode]),
-                    "source_id": s,
-                    "start_at": c.iso(now),
-                    "end_at": c.iso(dt.datetime.now(c.UTC)),
-                    "status": "failed" if error else "partial" if warnings else "success",
-                    "accepted": accepted,
-                    "error": error or ("; ".join(warnings)[:500] if warnings else None),
-                    "adapter_version": VERSION,
-                }
-            },
+        c.log_extension(
+            s,
+            now,
+            o.mode,
+            VERSION,
+            "failed" if error else "partial" if warnings else "success",
+            accepted,
+            error or ("; ".join(warnings)[:500] if warnings else None),
         )
     if error:
         sys.exit(1)

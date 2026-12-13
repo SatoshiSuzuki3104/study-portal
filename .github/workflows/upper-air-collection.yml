@@ -6,10 +6,16 @@ on:
       - 'world_backend/jma_upper_air_records.py'
       - 'world_backend/test_jma_upper_air_records.py'
       - '.github/workflows/upper-air-collection.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'world_backend/jma_upper_air_records.py'
+      - 'world_backend/jma_upper_air_probe.py'
+      - '.github/workflows/upper-air-collection.yml'
   workflow_dispatch:
     inputs:
       station:
-        description: JMA station ID (47778 = Shionomisaki)
+        description: JMA station ID (47778 = Shionomisaki) or all
         default: '47778'
         type: string
       days:
@@ -25,7 +31,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: upper-air-collection
+  group: ${{ github.event_name == 'pull_request' && format('upper-air-collection-ci-{0}', github.event.pull_request.number) || 'upper-air-collection' }}
   cancel-in-progress: false
 jobs:
   test:
@@ -37,9 +43,41 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m unittest discover -s world_backend -p test_jma_upper_air_records.py -v
-  collect:
+  plan:
     needs: test
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'schedule' && contains(vars.WORLD_ENABLED_SOURCES, 'jma_upper_air'))
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || ((github.event_name == 'schedule' || github.event_name == 'push') && contains(vars.WORLD_ENABLED_SOURCES, 'jma_upper_air')))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      stations: ${{ steps.stations.outputs.stations }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Select approved JMA station IDs
+        id: stations
+        env:
+          STATION: ${{ inputs.station || 'all' }}
+        run: |
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          import os
+          import sys
+          sys.path.insert(0, "world_backend")
+          from jma_upper_air_probe import STATIONS
+          selected = os.environ["STATION"]
+          if selected != "all" and selected not in STATIONS:
+              raise SystemExit("Unknown JMA station")
+          print("stations=" + json.dumps(list(STATIONS) if selected == "all" else [selected]))
+          PY
+  collect:
+    needs: plan
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        station: ${{ fromJSON(needs.plan.outputs.stations) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -47,12 +85,35 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Fetch only approved station observations
+      - name: Fetch approved station observations
         env:
-          STATION: ${{ inputs.station || '47778' }}
-          DAYS: ${{ inputs.days || '7' }}
+          STATION: ${{ matrix.station }}
+          DAYS: ${{ inputs.days || (github.event_name == 'push' && '2' || '7') }}
           MODE: ${{ inputs.mode || 'collect' }}
           WORLD_ENABLED_SOURCES: ${{ vars.WORLD_ENABLED_SOURCES }}
           WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
           WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
         run: python world_backend/jma_upper_air_records.py --station "$STATION" --days "$DAYS" --mode "$MODE"
+  verify-initial-production:
+    needs: [plan, collect]
+    if: always() && needs.plan.result == 'success' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'collect' && inputs.station == 'all'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify yesterday's saved values against JMA
+        env:
+          WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
+          WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
+        run: |
+          set -o pipefail
+          python world_backend/upper_air_production_audit.py | tee upper-air-audit.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: upper-air-initial-production-audit
+          path: upper-air-audit.json
+          retention-days: 14

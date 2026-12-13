@@ -14,8 +14,9 @@ const expose = [
   'filter: astronomyRows',
   'normalize: normalizeAstronomySelection',
   'name: astronomyLocationName',
+  'locations: astronomyLocations',
 ].join(', ');
-const { filter, normalize, name } = vm.runInNewContext(
+const { filter, normalize, name, locations } = vm.runInNewContext(
   source.slice(start, end) + '\n({' + expose + '})',
 );
 const kyoto = 'naoj-astro:kyoto';
@@ -64,4 +65,33 @@ test('only redundant zero elevation is removed from region headings', () => {
     '和歌山県・和歌山・国立天文台基準座標',
   );
   assert.equal(name({ payload: { location: { name: '山頂（標高100m）' } } }), '山頂（標高100m）');
+});
+
+test('national selection uses all 49 source master IDs plus home and model grid', () => {
+  const master = fs.readFileSync('world_backend/astro_location_master.py', 'utf8');
+  const pref = [...master.matchAll(/\(\d+, "([a-z]+)", "/g)].map((match) => match[1]);
+  assert.equal(pref.length, 47);
+  const expected = [...pref, 'nemuro', 'ogasawara'].map((id) => 'naoj-astro:' + id);
+  const actual = Array.from(locations, ([id]) => id);
+  assert.equal(actual.length, 51);
+  assert.equal(new Set(actual).size, 51);
+  assert.ok(expected.every((id) => actual.includes(id)));
+  assert.equal(JSON.stringify(normalize(['naoj-astro:tokyo'])), '["naoj-astro:tokyo"]');
+});
+
+test('canonical shared value replaces same-day legacy rows, never another day', () => {
+  const legacy = { ...rows[0], local_date: '2026-12-08' };
+  const previous = { ...legacy, local_date: '2026-12-07' };
+  const shared = {
+    location_id: 'astro-common:jst',
+    local_date: legacy.local_date,
+    data_type: 'CALC',
+    payload: { extra: { spatial_scope: 'common_jst' } },
+  };
+  const result = filter('AST.15', [legacy, previous, shared], [kyoto]);
+  assert.equal(result.length, 2);
+  assert.ok(result.includes(previous));
+  assert.ok(result.includes(shared));
+  assert.equal(filter('AST.15', [legacy, shared], []).length, 1);
+  assert.equal(filter('AST.01', [legacy, shared], [kyoto]).length, 1);
 });
