@@ -362,14 +362,14 @@ def main():
                 observed.append(day)
             except Exception as exc:
                 # Avoid leaking credentials or URLs from exception messages.
-                errors.append(f"{day}: {type(exc).__name__}")
+                errors.append(f"{day}: {c.public_error_code(exc)}")
     except Exception as exc:
-        errors.append("discovery: " + type(exc).__name__)
+        errors.append("discovery: " + c.public_error_code(exc))
     if args.mode == "collect":
         try:
             log_run(now, verified, "; ".join(errors) or None)
         except Exception as exc:
-            errors.append("run log: " + type(exc).__name__)
+            errors.append("run log: " + c.public_error_code(exc))
     latest = max(observed) if observed else None
     summary = {
         "mode": args.mode,
@@ -392,4 +392,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    c.run_public_cli(main)

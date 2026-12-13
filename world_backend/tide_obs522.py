@@ -78,7 +78,7 @@ def fetch(year, month, product):
                 url,
             )
         except Exception as e:
-            errors.append(type(e).__name__ + ": " + str(e)[:100])
+            errors.append(c.public_error_code(e))
     raise ValueError("; ".join(errors))
 
 
@@ -145,7 +145,7 @@ def main():
                     if start <= d <= end:
                         rows.extend(records(d, values, product, now, digest, url))
             except Exception as e:
-                errors.append(f"{y}-{m:02} {product}: {e}")
+                errors.append(f"{y}-{m:02} {product}: {c.public_error_code(e)}")
     for e in errors:
         print("::warning::" + e)
     for m in ("SEA.08", "SEA.09"):
@@ -153,7 +153,7 @@ def main():
         print(m, len(rs), "days", max((r["local_date"] for r in rs), default="-"))
     if a.mode == "collect":
         accepted = 0
-        failed = False
+        db_error = None
         try:
             for i in range(0, len(rows), 100):
                 batch = rows[i : i + 100]
@@ -161,13 +161,12 @@ def main():
             print("DB readback verified", readback(rows))
             print("DB accepted", accepted)
         except Exception as e:
-            failed = True
-            errors.append(type(e).__name__)
+            db_error = c.public_error_code(e)
             raise
         finally:
             incomplete = any(not r["coverage"]["complete_time_window"] for r in rows)
             partial = bool(errors) or len(rows) != 2 * a.days or incomplete
-            status = "failed" if failed or not rows else "partial" if partial else "success"
+            status = "failed" if db_error or not rows else "partial" if partial else "success"
             c.db_request(
                 "rpc/world500_log",
                 {
@@ -178,7 +177,12 @@ def main():
                         "end_at": c.iso(dt.datetime.now(c.UTC)),
                         "status": status,
                         "accepted": accepted,
-                        "error": "; ".join(errors)[:500] or None,
+                        "error": db_error
+                        or (
+                            ("PARTIAL_COVERAGE" if status == "partial" else "COLLECTION_ERROR")
+                            if errors
+                            else None
+                        ),
                         "adapter_version": VERSION,
                     }
                 },
@@ -188,4 +192,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    c.run_public_cli(main)

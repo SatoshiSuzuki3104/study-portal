@@ -165,7 +165,7 @@ def main():
     rows = []
     errors = []
     accepted = 0
-    db_failed = False
+    db_error = None
     os.makedirs(a.raw_dir, exist_ok=True)
     for i in range(a.days):
         day = today - dt.timedelta(days=i)
@@ -191,7 +191,7 @@ def main():
             else:
                 errors.append(str(day) + ": no valid observations")
         except Exception as e:
-            errors.append(str(day) + ": " + str(e))
+            errors.append(f"{day}: {c.public_error_code(e)}")
     for e in errors:
         print("::warning::" + e)
     if a.mode == "collect":
@@ -200,10 +200,10 @@ def main():
                 accepted = json.loads(c.db_request("rpc/world500_ingest", {"p_rows": rows}))
                 print("DB result", accepted)
         except Exception as e:
-            db_failed = True
-            errors.append(str(e))
+            db_error = c.public_error_code(e)
             raise
         finally:
+            status = "failed" if db_error or not rows else "partial" if errors else "success"
             c.db_request(
                 "rpc/world500_log",
                 {
@@ -212,13 +212,14 @@ def main():
                         "source_id": SOURCE,
                         "start_at": c.iso(start),
                         "end_at": c.iso(dt.datetime.now(c.UTC)),
-                        "status": "failed"
-                        if db_failed or not rows
-                        else "partial"
-                        if errors
-                        else "success",
+                        "status": status,
                         "accepted": accepted if isinstance(accepted, int) else 0,
-                        "error": "; ".join(errors)[:500] or None,
+                        "error": db_error
+                        or (
+                            ("PARTIAL_COVERAGE" if status == "partial" else "COLLECTION_ERROR")
+                            if errors
+                            else None
+                        ),
                         "adapter_version": VERSION,
                     }
                 },
@@ -228,4 +229,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    c.run_public_cli(main)

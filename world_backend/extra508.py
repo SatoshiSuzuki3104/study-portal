@@ -119,8 +119,6 @@ def localtime(s):
 def describe_table(rows, i, label, now, days):
     start, end = window(now, days)
     dates = []
-    samples = []
-    outside = []
     in_window = 0
     for row in rows[i + 1 :]:
         if len(row) < 2:
@@ -129,16 +127,12 @@ def describe_table(rows, i, label, now, days):
             break
         try:
             d = localdate(row[0])
-            t = localtime(row[1])
+            localtime(row[1])
         except (ValueError, IndexError):
             continue
         dates.append(d)
-        if len(outside) < 2 and any(v.strip() not in ("", "0", "-", "*") for v in row[2:]):
-            outside.append(row[:20])
         if start <= d <= end:
             in_window += 1
-            if len(samples) < 3 and any(v.strip() not in ("", "0", "-", "*") for v in row[2:]):
-                samples.append(row[:20])
     print(
         label,
         "requested",
@@ -150,8 +144,6 @@ def describe_table(rows, i, label, now, days):
         "rows in window",
         in_window,
     )
-    print(label, "preamble/header", repr(rows[max(0, i - 2) : i + 2])[:1800])
-    print(label, "sample rows", repr(samples or outside)[:1800])
 
 
 def rec(s, m, d, v, now, digest, url, kind="OBS", extra=None, coverage=None):
@@ -584,36 +576,15 @@ def daily_demand(raw, digest, url, now, days, requested):
     # Verify the actual DATE column, not just the filename or HTTP status.
     try:
         rows, i, h = demand_table(raw)
-    except ValueError:
+    except ValueError as exc:
         print(
             "kansai_demand diagnostic",
             VERSION,
-            "requested",
             requested,
-            "url",
-            url,
-            "bytes",
+            c.public_error_code(exc),
             len(raw),
-            "sha256",
-            digest,
+            "bytes",
         )
-        try:
-            text = decode(raw)
-            table = list(csv.reader(io.StringIO(text)))
-            print("kansai_demand public CSV preview", repr([r[:12] for r in table[:12]])[:2200])
-            headers = [
-                (n, r[:20])
-                for n, r in enumerate(table)
-                if r
-                and any(
-                    norm(v) in ("date", "time", "日付", "時刻", "年月日", "時間") for v in r[:3]
-                )
-            ]
-            print("kansai_demand candidate headers", repr(headers[:8])[:1800])
-            if not headers:
-                print("kansai_demand response prefix", repr(text[:300]))
-        except (ValueError, csv.Error) as exc:
-            print("kansai_demand preview unavailable", type(exc).__name__, str(exc)[:120])
         raise
     actual_dates = set()
     for row in rows[i + 1 :]:
@@ -650,7 +621,7 @@ def run(s, now, days):
                 out.extend(daily)
             except (OSError, ValueError) as e:
                 missing.append(str(day))
-                print("kansai_demand unavailable", day, type(e).__name__, str(e)[:250])
+                print("kansai_demand unavailable", day, c.public_error_code(e))
         print("kansai_demand missing requested days", missing)
         # Current-day absence after the first completed hour is a real failure,
         # not a successful current-day collection. Past days may be unavailable.
@@ -667,7 +638,7 @@ def run(s, now, days):
             ref, _ = fetch(demand_url(end))
             _, _, reference = demand_points(ref, now, days, diagnostic=True)
         except Exception as e:
-            print("official demand unit reference unavailable:", type(e).__name__, str(e)[:200])
+            print("official demand unit reference unavailable:", c.public_error_code(e))
         errors = []
         for month in months:
             url = MONTH.format(month=month)
@@ -675,7 +646,7 @@ def run(s, now, days):
             try:
                 out += parse_mix(raw, digest, url, now, days, reference)
             except ValueError as e:
-                errors.append(f"{month}: {e}")
+                errors.append(f"{month}: {c.public_error_code(e)}")
                 print("month rejected:", errors[-1])
         if errors:
             raise ValueError(" | ".join(errors))
@@ -720,4 +691,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    c.run_public_cli(main)
