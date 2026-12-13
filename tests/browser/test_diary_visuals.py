@@ -91,7 +91,9 @@ def main():
         assert page.locator("#diary418Metric").input_value() == "all"
         assert page.locator("#diary418Chart svg circle").count() == 48
         assert (
-            page.locator("#diary418Chart .diary418-chart-legend > .diary418-legend-item").count()
+            page.locator(
+                "#diary418Chart .diary418-chart-legend > .diary418-legend-item"
+            ).count()
             == 12
         )
         assert "全12項目" in page.locator("#diary418Stats").inner_text()
