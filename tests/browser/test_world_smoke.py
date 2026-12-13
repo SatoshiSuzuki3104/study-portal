@@ -2321,7 +2321,7 @@ def main():
         check_upper_station_rows(browser)
         check_older_daily_reference(browser)
         check_lazy_world_loader(browser, panes)
-        page = browser.new_page(viewport={"width": 1200, "height": 900})
+        page = browser.new_page(viewport={"width": 1200, "height": 900}, has_touch=True)
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
         fixture_url = "https://mock.nexus.test/study-portal/test.html"
@@ -2557,6 +2557,39 @@ def main():
                 return {ok:true,json:async()=>data};
             };
         }""")
+        # Promote two panels at once in reverse order to exercise the actual drawing queue.
+        page.evaluate("""() => {
+            const NativeObserver = window.IntersectionObserver;
+            window.IntersectionObserver = class extends NativeObserver {
+                constructor(callback, options) {
+                    super(callback, options);
+                    if (options?.rootMargin === '250px 0px') {
+                        window.notifyChartVisibility = callback;
+                        this.observe = () => {};
+                    }
+                }
+            };
+            window.restoreChartObserver = () => { window.IntersectionObserver = NativeObserver; };
+        }""")
+        enter("stats")
+        page.evaluate("""() => {
+            const first = document.querySelector('#world500Chart [data-chart-id="WX.01"]');
+            const second = [...document.querySelectorAll('#world500Chart [data-chart-id]')]
+                .find(panel => first.compareDocumentPosition(panel) & Node.DOCUMENT_POSITION_FOLLOWING);
+            window.sequencePanel = second;
+            window.notifyChartVisibility([second, first].map(target => ({target, isIntersecting:true})));
+            window.restoreChartObserver();
+        }""")
+        page.wait_for_function("""() =>
+            window.__chartRequests.length >= 3
+            && !window.sequencePanel.querySelector('.world500-card-status').textContent.includes('読み込みます')
+            && document.querySelector('#world500Chart [data-chart-id="WX.01"] svg')
+        """)
+        request_order = page.evaluate("window.__chartRequests.slice(0, 3)")
+        assert "WX.01" in request_order[0]["metric_id"]
+        assert "location_id" in request_order[1], request_order
+        assert request_order[2]["metric_id"] != request_order[0]["metric_id"], request_order
+        page.evaluate("window.__fixturePlotAudit.render()")
         enter("stats")
         page.locator('#world500Chart [data-chart-id="WX.01"]').scroll_into_view_if_needed()
         page.wait_for_function(
@@ -2970,7 +3003,7 @@ def main():
         assert sheet.evaluate("(node) => node.contains(document.activeElement)")
         close.click()
         assert not sheet.is_visible()
-        first.locator("h4").click()
+        first.locator("h4").tap()
         assert sheet.is_visible()
         page.locator(".nexus-chart-sheet-backdrop").click(position={"x": 5, "y": 5})
         assert not sheet.is_visible()

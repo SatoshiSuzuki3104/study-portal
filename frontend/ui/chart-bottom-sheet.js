@@ -23,7 +23,7 @@
 @media(min-width:800px){.nexus-chart-sheet{left:50%;right:auto;transform:translateX(-50%);width:min(720px,92vw)}}
 @media(prefers-reduced-motion:no-preference){.nexus-chart-sheet{animation:nexus-sheet-in .2s ease-out}@keyframes nexus-sheet-in{from{translate:0 30px;opacity:.7}to{translate:0 0;opacity:1}}}
 `;
-    document.head.appendChild(style);
+    document.head.append(style);
   }
   function createChartBottomSheet() {
     let overlay = null;

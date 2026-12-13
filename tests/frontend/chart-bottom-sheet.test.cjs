@@ -1,4 +1,4 @@
-/* Focused no-dependency regression for opt-in chart sheet. Run: node tests/chart-bottom-sheet.test.cjs */
+/* Focused regression for chart detail dialog semantics and lifecycle. */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
