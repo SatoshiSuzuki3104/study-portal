@@ -172,6 +172,19 @@ def run(browser, width):
     panel.wait_for(state="visible")
     assert panel.locator("article").count() == 3
     nav_buttons = panel.locator("nav button")
+    assert nav_buttons.evaluate_all("buttons => buttons.map(el => el.value)") == [
+        "today",
+        "V",
+        "T",
+        "P",
+        "planets",
+        "saved",
+        "lab",
+        "earth",
+        "mountains",
+        "rivers",
+        "volcanoes",
+    ]
     nav_buttons.evaluate_all("buttons => { fixture.navButtons = buttons; }")
     # The dialog must follow the actual application palette without reopening.
     theme_css = (ROOT / "技術資格 Study Portal Ver.2.6.html").read_text(encoding="utf-8")
@@ -342,7 +355,7 @@ def run(browser, width):
         assert panel.evaluate("el => el.scrollWidth <= el.clientWidth + 1")
     panel.get_by_role("button", name="基本研究室").click()
     assert nav_buttons.evaluate_all(
-        "buttons => buttons.length === 8 && buttons.every((el, i) => el === fixture.navButtons[i])"
+        "buttons => buttons.length === fixture.navButtons.length && buttons.every((el, i) => el === fixture.navButtons[i])"
     )
     assert panel.evaluate("el => el.scrollWidth <= el.clientWidth + 1")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
