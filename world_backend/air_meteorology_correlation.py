@@ -3,6 +3,7 @@
 import argparse
 from collections import defaultdict
 import datetime as dt
+import hashlib
 import json
 import math
 import os
@@ -14,6 +15,11 @@ import urllib.request
 
 import collect as c
 from nexus_core import JST, UTC
+from correlation_time_quality import (
+    AUTOCORRELATION_WARNING,
+    CHANGE_WARNING,
+    temporal_diagnostics,
+)
 
 SOURCE = "osaka_air_all_obs"
 POLLUTANTS = {
@@ -37,6 +43,54 @@ WEATHER = {
     "WX.25": ("全天日射量", "MJ/m²", "sum"),
 }
 MIN_PAIRS = 10
+MIN_COVERAGE = 0.8
+SENSITIVITY_LIMIT = 0.3
+ANALYSIS_POLICY_VERSION = "air-daily-descriptive-v1"
+
+
+def analysis_policy():
+    return {
+        "version": ANALYSIS_POLICY_VERSION,
+        "minimum_pairs": MIN_PAIRS,
+        "minimum_paired_coverage": MIN_COVERAGE,
+        "sensitivity_warning_threshold": SENSITIVITY_LIMIT,
+        "difference_warning_threshold": CHANGE_WARNING,
+        "autocorrelation_warning_threshold": AUTOCORRELATION_WARNING,
+        "missing_policy": "exclude; no imputation or gap bridging",
+        "conflict_policy": "exclude all conflicting values for the same station/metric/day",
+        "inference_policy": "descriptive only; assumptions unreviewed",
+    }
+
+
+def canonical_sha256(value):
+    encoded = json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
+
+
+def pair_fingerprint(station, pollutant, weather, start, end, days, a, b, provenance):
+    context = {
+        "source_id": SOURCE,
+        "station": station,
+        "metrics": [pollutant, weather],
+        "period_start": start.isoformat(),
+        "period_end": end.isoformat(),
+        "policy": analysis_policy(),
+    }
+    values = [[day, a[day].as_integer_ratio(), b[day].as_integer_ratio()] for day in days]
+    evidence = [
+        [
+            day,
+            sorted(provenance[(station, pollutant, day)]),
+            sorted(provenance[(station, weather, day)]),
+        ]
+        for day in days
+    ]
+    return {
+        "algorithm": "sha256-canonical-json-v1",
+        "paired_values_sha256": canonical_sha256([context, values]),
+        "paired_evidence_sha256": canonical_sha256([context, values, evidence]),
+        "scope": "accepted paired inputs only; not independent provider verification",
+    }
 
 
 def candidate(row):
@@ -96,11 +150,77 @@ def candidate(row):
     return value
 
 
-def describe(r, n):
+def average_ranks(values):
+    order = sorted(range(len(values)), key=values.__getitem__)
+    ranks = [0.0] * len(values)
+    first = 0
+    while first < len(order):
+        end = first + 1
+        while end < len(order) and values[order[end]] == values[order[first]]:
+            end += 1
+        rank = (first + 1 + end) / 2
+        for index in order[first:end]:
+            ranks[index] = rank
+        first = end
+    return ranks
+
+
+def correlation_or_none(x, y):
+    if len(x) < 2 or min(x) == max(x) or min(y) == max(y):
+        return None
+    return statistics.correlation(x, y)
+
+
+def correlation_diagnostics(x, y, days, coefficient):
+    rank_r = correlation_or_none(average_ranks(x), average_ranks(y))
+    leave_one_out = [
+        correlation_or_none(x[:i] + x[i + 1 :], y[:i] + y[i + 1 :]) for i in range(len(days))
+    ]
+    valid = [(i, value) for i, value in enumerate(leave_one_out) if value is not None]
+    influential = max(valid, key=lambda item: abs(item[1] - coefficient)) if valid else None
+    max_change = abs(influential[1] - coefficient) if influential else None
+    undefined = len(days) - len(valid)
+    rank_gap = abs(rank_r - coefficient) if rank_r is not None else None
+    sensitive = (
+        undefined > 0
+        or (max_change is not None and max_change >= SENSITIVITY_LIMIT)
+        or (rank_gap is not None and rank_gap >= SENSITIVITY_LIMIT)
+    )
+    return {
+        "spearman_rho": rank_r,
+        "pearson_spearman_gap": rank_gap,
+        "leave_one_out_min": min(value for _, value in valid) if valid else None,
+        "leave_one_out_max": max(value for _, value in valid) if valid else None,
+        "leave_one_out_max_change": max_change,
+        "most_influential_day": days[influential[0]] if influential else None,
+        "leave_one_out_undefined": undefined,
+        "sensitivity_warning": sensitive,
+    }
+
+
+def assessment_status(n, coverage, coefficient, diagnostics):
+    if n < MIN_PAIRS:
+        return "insufficient_pairs"
+    if coverage < MIN_COVERAGE:
+        return "insufficient_coverage"
+    if coefficient is None:
+        return "constant_series"
+    if diagnostics is None:
+        return "diagnostics_missing"
+    if diagnostics["sensitivity_warning"]:
+        return "sensitivity_warning"
+    return "descriptive_only"
+
+
+def describe(r, n, coverage=1.0, diagnostics=None):
     if n < MIN_PAIRS:
         return f"同一局・同日の有効ペアは{n}日。標本数不足のため相関を評価しない。"
+    if coverage < MIN_COVERAGE:
+        return f"有効ペアの期間充足率は{coverage:.0%}。欠測が多いため相関を評価しない。"
     if r is None:
         return "一方の系列に変動がなく、相関係数を算出できない。"
+    if diagnostics and diagnostics["sensitivity_warning"]:
+        return "順位相関または1日除外による結果の変化が大きい、または算出不能。解釈は慎重に。因果関係は未評価。"
     if abs(r) < 0.3:
         return "この期間の線形相関は弱い。因果関係や独立性は判断できない。"
     direction = "正" if r > 0 else "負"
@@ -108,8 +228,11 @@ def describe(r, n):
     return f"この期間に{strength}{direction}の線形相関を観察。因果関係は未評価。"
 
 
-def summarize(rows):
+def summarize(rows, start=None, end=None):
+    if (start is None) != (end is None) or (start is not None and start > end):
+        raise ValueError("invalid analysis period")
     values = {}
+    provenance = defaultdict(set)
     conflicts = set()
     excluded = 0
     for row in rows:
@@ -117,10 +240,15 @@ def summarize(rows):
         if value is None:
             excluded += 1
             continue
+        day = dt.date.fromisoformat(row["local_date"])
+        if start is not None and not start <= day <= end:
+            excluded += 1
+            continue
         key = (row["location_id"], row["metric_id"], row["local_date"])
         if key in values and values[key] != value:
             conflicts.add(key)
         values[key] = value
+        provenance[key].add((row["record_id"], row["payload"]["raw_hash"]))
     series = defaultdict(dict)
     for (station, metric, day), value in values.items():
         if (station, metric, day) not in conflicts:
@@ -135,32 +263,86 @@ def summarize(rows):
                 b = series.get((station, weather), {})
                 days = sorted(a.keys() & b.keys())
                 n = len(days)
+                observed_days = sorted(a.keys() | b.keys())
+                period_start = start or dt.date.fromisoformat(observed_days[0])
+                period_end = end or dt.date.fromisoformat(observed_days[-1])
+                expected_days = (period_end - period_start).days + 1
+                coverage = n / expected_days
                 coefficient = None
-                if n >= MIN_PAIRS:
+                diagnostics = None
+                if n >= MIN_PAIRS and coverage >= MIN_COVERAGE:
                     x, y = [a[d] for d in days], [b[d] for d in days]
-                    if min(x) != max(x) and min(y) != max(y):
-                        coefficient = statistics.correlation(x, y)
+                    coefficient = correlation_or_none(x, y)
+                    if coefficient is not None:
+                        diagnostics = correlation_diagnostics(x, y, days, coefficient)
+                temporal = temporal_diagnostics(
+                    {dt.date.fromisoformat(day): value for day, value in a.items()},
+                    {dt.date.fromisoformat(day): value for day, value in b.items()},
+                    period_start,
+                    period_end,
+                )
+                interpretation = describe(coefficient, n, coverage, diagnostics)
+                if coefficient is not None and temporal["status"] == "caution":
+                    interpretation += " 時系列診断に注意事項あり。共通傾向・自己相関等を確認。"
                 results.append(
                     {
                         "station": station,
                         "pollutant": pollutant,
                         "weather": weather,
                         "paired_days": n,
+                        "expected_days": expected_days,
+                        "paired_coverage": coverage,
+                        "coverage_basis": "requested_period" if start else "observed_pair_span",
+                        "coverage_basis_definition": (
+                            "inclusive_requested_calendar_days"
+                            if start
+                            else "inclusive_span_of_union_of_valid_series_days"
+                        ),
                         "pollutant_valid_days": len(a),
                         "weather_valid_days": len(b),
+                        "analysis_period_start": period_start.isoformat(),
+                        "analysis_period_end": period_end.isoformat(),
                         "first_pair": days[0] if days else None,
                         "last_pair": days[-1] if days else None,
                         "pearson_r": coefficient,
-                        "interpretation_ja": describe(coefficient, n),
+                        "diagnostics": diagnostics,
+                        "temporal_diagnostics": temporal,
+                        "input_fingerprint": pair_fingerprint(
+                            station,
+                            pollutant,
+                            weather,
+                            period_start,
+                            period_end,
+                            days,
+                            a,
+                            b,
+                            provenance,
+                        ),
+                        "inference_status": "assumptions_unreviewed",
+                        "assessment_status": assessment_status(
+                            n, coverage, coefficient, diagnostics
+                        ),
+                        "interpretation_ja": interpretation,
                     }
                 )
     return {
         "scope": "provisional descriptive daily statistics; no causal or significance inference",
+        "analysis_policy": analysis_policy(),
         "source_id": SOURCE,
         "minimum_pairs": MIN_PAIRS,
+        "minimum_paired_coverage": MIN_COVERAGE,
+        "sensitivity_warning_threshold": SENSITIVITY_LIMIT,
         "excluded_rows": excluded,
         "conflicting_station_metric_days": len(conflicts),
         "evaluated_pairs": sum(r["pearson_r"] is not None for r in results),
+        "temporal_caution_pairs": sum(
+            r["pearson_r"] is not None and r["temporal_diagnostics"]["status"] == "caution"
+            for r in results
+        ),
+        "assessment_counts": {
+            status: sum(r["assessment_status"] == status for r in results)
+            for status in sorted({r["assessment_status"] for r in results})
+        },
         "results": results,
     }
 
@@ -217,7 +399,7 @@ def main():
     today = dt.datetime.now(UTC).astimezone(JST).date()
     end = today - dt.timedelta(days=1)
     start = today - dt.timedelta(days=args.days)
-    summary = summarize(fetch_rows(start, end))
+    summary = summarize(fetch_rows(start, end), start, end)
     summary["period_start"] = start.isoformat()
     summary["period_end"] = end.isoformat()
     serialized = json.dumps(summary, ensure_ascii=False, indent=2)

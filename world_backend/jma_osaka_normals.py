@@ -6,7 +6,7 @@ import hashlib
 import re
 
 import collect as c
-import jma_osaka_daily as daily
+import jma_osaka_common as daily
 import jma_temperature_live as extrema
 
 VERSION = "jma-osaka-normal-departure-1"
