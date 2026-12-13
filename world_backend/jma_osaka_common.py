@@ -1,10 +1,9 @@
 """Shared JMA Osaka station metadata and daily table parsing."""
 
 import re
-from html.parser import HTMLParser
 
 import collect as c
-from jma_temperature_live import norm
+from jma_temperature_live import DailyTable as TemperatureDailyTable, norm
 
 SOURCE = "jma_osaka_daily"
 ROOT = "https://www.data.jma.go.jp/stats/etrn/view/daily_s1.php"
@@ -45,32 +44,10 @@ FIELDS = {
 NO_PHENOMENON = {"WX.19", "WX.20", "WX.22", "WX.23"}
 
 
-class DailyTable(HTMLParser):
+class DailyTable(TemperatureDailyTable):
     def __init__(self):
-        super().__init__(convert_charrefs=True)
-        self.rows = []
-        self.row = None
-        self.cell = None
-        self.text = []
-
-    def handle_starttag(self, tag, attrs):
-        if tag == "tr":
-            self.row = []
-        elif tag in ("td", "th") and self.row is not None:
-            self.cell = []
-
-    def handle_data(self, data):
-        self.text.append(data)
-        if self.cell is not None:
-            self.cell.append(data)
-
-    def handle_endtag(self, tag):
-        if tag in ("td", "th") and self.cell is not None:
-            self.row.append(norm("".join(self.cell)))
-            self.cell = None
-        elif tag == "tr" and self.row is not None:
-            self.rows.append(self.row)
-            self.row = None
+        # Preserve how the established Osaka tables recover from an unclosed cell.
+        super().__init__(clear_unclosed_cell=False)
 
 
 def source_url(day, layout):
