@@ -8,6 +8,43 @@ on:
       - 'scripts/local_dev_server.py'
       - 'scripts/local_dev_browser.py'
       - 'tests/fixtures/isolated_study_portal_schema.sql'
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/isolated-dev-db.yml'
+      - 'cloud.js'
+      - 'storage.js'
+      - 'portal4.js'
+      - 'practice-data.js'
+      - 'text417.js'
+      - 'diary418.js'
+      - 'memory.js'
+      - 'nexus-discovery.js'
+      - 'frontend/study/**'
+      - 'scripts/build_study.py'
+      - 'scripts/bundle_common.py'
+      - 'paper.js'
+      - 'direct414.js'
+      - 'register414.html'
+      - '技術資格 Study Portal Ver.2.6.html'
+      - 'index.html'
+      - 'sw.js'
+      - 'scripts/egress_workflow_inventory.py'
+      - 'scripts/local_supabase_fixture.py'
+      - 'scripts/local_dev_server.py'
+      - 'scripts/local_dev_browser.py'
+      - 'tests/fixtures/isolated_study_portal_schema.sql'
+      - 'tests/browser/requirements.txt'
+      - 'tests/browser/test_storage.py'
+      - 'tests/browser/test_pwa_worker.py'
+      - 'tests/requirements-core.txt'
+      - 'tests/requirements-style.txt'
+      - 'world_backend/setup.sql'
+      - 'world_backend/migration_502.sql'
+  workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || (github.event_name == 'workflow_dispatch' && github.run_id) || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
 jobs:
@@ -46,7 +83,7 @@ jobs:
       - uses: supabase/setup-cli@v3
         with:
           version: '2.98.0'
-      - name: Start a fresh local project and test public observation and isolated account schemas
+      - name: Check isolated observation, account and fresh-device restore against one local DB
         env:
           NEXUS_DISPOSABLE_LOCAL_DB: '1'
         shell: bash
