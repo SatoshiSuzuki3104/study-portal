@@ -207,7 +207,7 @@ function diary418InstallPresentationStyles() {
     '.diary418-legend-item{display:flex;align-items:center;gap:7px;min-width:0;overflow-wrap:anywhere}',
     '.diary418-legend-swatch{flex:0 0 22px;height:0;border-top:3px solid}',
     '.diary418-legend-swatch.ai{border-top-style:dashed}',
-    '.diary418-legend-source{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:4px;color:var(--mut)}',
+    '.diary418-legend-source{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px;margin-bottom:4px;color:var(--mut)}',
     '@media(max-width:560px){.diary418-chart-legend{grid-template-columns:1fr 1fr;gap:7px}}',
   ].join('');
   document.head.append(style);
@@ -392,7 +392,10 @@ function diary418Draw(rows) {
     legend.className = 'diary418-chart-legend';
     const sourceKey = document.createElement('div');
     sourceKey.className = 'diary418-legend-source';
-    for (const [label, dashed] of [['自己評価', false], ['AI推定', true]]) {
+    for (const [kind, label, dashed] of [
+      ['self', '自己評価', false],
+      ['ai', 'AI推定', true],
+    ].filter(([kind]) => src === 'both' || src === kind)) {
       const item = document.createElement('span');
       item.className = 'diary418-legend-item';
       const swatch = document.createElement('span');
@@ -411,9 +414,12 @@ function diary418Draw(rows) {
       const selfValues = seriesValues('self', metricKey);
       const aiValues = seriesValues('ai', metricKey);
       const label = document.createElement('span');
-      label.textContent =
-        metricName + '（自己 ' + diary418MetricAverage(selfValues) + '／AI ' +
-        diary418MetricAverage(aiValues) + '）';
+      const visibleValues = [];
+      if (src === 'both' || src === 'self')
+        visibleValues.push('自己 ' + diary418MetricAverage(selfValues));
+      if (src === 'both' || src === 'ai')
+        visibleValues.push('AI ' + diary418MetricAverage(aiValues));
+      label.textContent = metricName + '（' + visibleValues.join('／') + '）';
       item.append(swatch, label);
       legend.append(item);
     });
