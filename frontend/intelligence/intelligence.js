@@ -442,7 +442,7 @@
           list,
           emptyState(
             selected.map((source) => result.value.status[source.id]?.state || 'waiting'),
-            Boolean(exam.select.value || area.select.value || sourceFilter.select.value),
+            Boolean(exam.select.value || area?.select.value || sourceFilter.select.value),
           ),
         );
       }
