@@ -102,7 +102,7 @@
         catalogLoaded = true;
       }
       await script(
-        'world500.js?v=6.0-regression-8-clock-axis-10-mobile-layout-audit-analysis-chart-datum-gaps-audit-collapse-finite-event-ledger-chart-details-egress485-analytics-layers-observation-quality',
+        'world500.js?v=6.0-regression-8-clock-axis-10-mobile-layout-audit-analysis-chart-datum-gaps-audit-collapse-finite-event-ledger-chart-details-egress485-analytics-layers-observation-cards-backdrop566-observation-quality',
       );
     } catch (_) {
       state = 'failed';
