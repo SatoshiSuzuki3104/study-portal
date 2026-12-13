@@ -329,6 +329,33 @@ class Test(unittest.TestCase):
         self.assertEqual(r[0]["value_numeric"], 1)
         self.assertEqual(r[1]["value_numeric"], 5.1)
 
+    def test_usgs_retry_logs_only_fixed_diagnostic(self):
+        marker = "SYNTHETIC_PRIVATE_USGS_RESPONSE"
+        first_day = self.day - dt.timedelta(days=1)
+        valid = {"type": "FeatureCollection", "features": [], "metadata": {"count": 0}}
+        invalid_fields = {"type": marker, "metadata": {"count": marker}}
+        for field, private_value in invalid_fields.items():
+            with self.subTest(field=field):
+                invalid = {**valid, field: private_value}
+                with (
+                    patch.object(
+                        c,
+                        "fetch",
+                        side_effect=[(data, "fixture", "url") for data in (invalid, valid, valid)],
+                    ) as fetch,
+                    patch.object(sys, "stderr", io.StringIO()) as stderr,
+                ):
+                    rows = c.usgs(self.now, 2)
+
+                self.assertEqual(fetch.call_count, 3)
+                self.assertEqual(len(rows), 8)
+                self.assertEqual(
+                    {row["local_date"] for row in rows}, {str(first_day), str(self.day)}
+                )
+                self.assertEqual(
+                    stderr.getvalue(), f"usgs validation {first_day}..{self.day}: USGSIncomplete\n"
+                )
+
     def test_usgs_truncated(self):
         self.assertRaises(
             ValueError,

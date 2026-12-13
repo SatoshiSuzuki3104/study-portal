@@ -2094,7 +2094,7 @@ function createObservationDashboard({
         label +
         '：' +
         points.length +
-        '日の時刻を表示。日付をまたぐ変化は原値一覧で確認してください。'
+        '日の時刻を表示。日付をまたぐ変化は記録で確認してください。'
       );
     if (points.length < 2)
       return (
@@ -2460,6 +2460,17 @@ function createObservationDashboard({
     #world500Chart .world500-chart-card h4 { margin:0 0 10px; font-size:15px; line-height:1.55; }
     #world500Chart .world500-chart-card details { margin:10px 0; }
     #world500Chart .world500-chart-card summary { cursor:pointer; font-size:12px; }
+    #world500Chart .world500-event-ledger { margin:12px 0; }
+    #world500Chart .world500-event-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); gap:8px; }
+    #world500Chart .world500-event-group { min-width:0; padding:10px 12px; border:1px solid rgba(127,127,127,.36); border-radius:8px; }
+    #world500Chart .world500-event-group h5 { margin:0 0 6px; font-size:13px; }
+    #world500Chart .world500-event-group p { margin:4px 0; }
+    #world500Chart .world500-event-value { font-weight:600; }
+    #world500Chart .world500-chart-card .world500-event-ledger summary { align-content:center; min-height:44px; font-size:14px; }
+    #world500Chart .world500-chart-card .world500-event-history .world500-select-field select { min-height:44px; font-size:16px; }
+    #world500Chart .world500-event-ledger .world500-event-details { margin:0; font-size:12px; }
+    #world500Chart .world500-event-details ul { margin:0 0 8px; padding-inline-start:20px; }
+    #world500Chart .world500-event-details li + li { margin-top:8px; }
     #world500Chart .world500-card-controls { display:grid; gap:8px; margin:10px 0; min-width:0; }
     #world500Chart .world500-chart-card .world500-select-field { display:grid; grid-template-columns: 10em minmax(0, 1fr); gap:8px; align-items:center; margin:0 0 8px; font-size:12px; min-width:0; width:100%; overflow:hidden; }
     #world500Chart .world500-card-controls .world500-select-field { margin:0; }
@@ -4464,6 +4475,118 @@ function createObservationDashboard({
     details.append(csv);
     root.append(details);
   }
+  function appendEventDetails(parent, rows) {
+    const details = el('details', '', 'world500-event-details');
+    details.append(el('summary', '出典・計算条件・地点（' + rows.length + '件）'));
+    const records = el('ul');
+    for (const row of rows) {
+      const payload = row.payload;
+      const extra = payload.extra || {};
+      const record = el('li');
+      const source = el('p', '出典：' + (sources[row.source_id]?.[0] || row.source_id));
+      if (
+        typeof payload.source_url === 'string' &&
+        /^https:\/\/[^/\s]+/i.test(payload.source_url)
+      ) {
+        const link = el('a', '原典');
+        link.href = payload.source_url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        source.append(' ', link);
+      }
+      record.append(
+        source,
+        el('p', '地点：' + displayLocation(row.location_id, payload.location?.name)),
+      );
+      const conditions = [extra.formula, extra.definition];
+      if (Number.isFinite(extra.solar_longitude_deg))
+        conditions.push('太陽黄経 ' + extra.solar_longitude_deg + '°');
+      if (Number.isFinite(extra.sun_altitude_deg))
+        conditions.push('太陽高度 ' + extra.sun_altitude_deg + '°');
+      if (Number.isFinite(extra.threshold_deg))
+        conditions.push('惑星高度 ' + extra.threshold_deg + '°以上');
+      if (extra.weather_evaluated === false) conditions.push('気象未評価');
+      if (extra.light_pollution_evaluated === false) conditions.push('光害未評価');
+      const specified = [...new Set(conditions.filter(Boolean))];
+      if (specified.length) record.append(el('p', '計算条件：' + specified.join(' ／ ')));
+      if (payload.quality_flag) record.append(el('p', '品質・注意事項：' + payload.quality_flag));
+      records.append(record);
+    }
+    details.append(records);
+    parent.append(details);
+  }
+  function renderEventDay(parent, rows) {
+    const metrics = new Map();
+    for (const row of rows) {
+      if (!metrics.has(row.metric_id)) metrics.set(row.metric_id, new Map());
+      const values = metrics.get(row.metric_id);
+      const value = formatEventValue(row.payload);
+      if (!values.has(value)) values.set(value, []);
+      values.get(value).push(row);
+    }
+    const grid = el('div', '', 'world500-event-grid');
+    for (const [metric, values] of metrics) {
+      const section = el('section', '', 'world500-event-group');
+      section.append(el('h5', byId.get(metric)?.name || metric));
+      for (const [value, records] of values) {
+        // Keep legacy text intact unless it matches the saved astronomy separators.
+        const parts =
+          metric === 'AST.29'
+            ? value.split(' / ')
+            : metric === 'AST.30'
+              ? value.split(' ｜ ')
+              : [value];
+        if (
+          metric === 'AST.29' &&
+          records.some((row) => row.payload.extra?.not_actual_visibility === true)
+        ) {
+          const label =
+            records[0].data_type === 'FCST' ? '薄明時の気象予報' : '高度条件に基づく候補';
+          section.append(el('small', label, 'muted'));
+        }
+        for (const part of parts) section.append(el('p', part, 'world500-event-value'));
+        appendEventDetails(section, records);
+      }
+      grid.append(section);
+    }
+    parent.replaceChildren(grid);
+  }
+  function appendEventLedger(chart, rows) {
+    // collectEvents supplies rows in descending local-date order, including filtered forecasts.
+    const dates = new Map();
+    for (const row of rows) {
+      if (!dates.has(row.local_date)) dates.set(row.local_date, []);
+      dates.get(row.local_date).push(row);
+    }
+    const [latest, ...past] = dates.keys();
+    const ledger = el('section', '', 'world500-event-ledger');
+    const heading = el('h4', '最新の記録 ');
+    const date = el('time', latest);
+    date.dateTime = latest;
+    heading.append(date);
+    const current = el('div', '', 'world500-event-latest');
+    renderEventDay(current, dates.get(latest));
+    ledger.append(heading, current);
+    if (past.length) {
+      const history = el('details', '', 'world500-event-history');
+      const selected = el('div', '', 'world500-event-selected');
+      history.append(el('summary', '過去の記録（' + past.length + '日）'));
+      const select = addSelect(
+        history,
+        '記録日',
+        past.map((day) => [day, day]),
+        past[0],
+        (day) => renderEventDay(selected, dates.get(day)),
+      );
+      history.append(selected);
+      history.addEventListener('toggle', () => {
+        if (history.open && !selected.hasChildNodes())
+          renderEventDay(selected, dates.get(select.value));
+      });
+      ledger.append(history);
+    }
+    chart.append(ledger);
+  }
   function addSelect(parent, label, items, value, onchange) {
     const wrap = el('label', '', 'world500-select-field'),
       s = el('select');
@@ -4995,7 +5118,6 @@ function createObservationDashboard({
           allSeries = [],
           eventRows = [],
           snapshotChoice = '',
-          offset = 0,
           sampledLocations = [],
           preferredLocations = null;
         const locationNames = new Map();
@@ -5017,7 +5139,6 @@ function createObservationDashboard({
                 snapshotChoice,
                 (v) => {
                   snapshotChoice = v;
-                  offset = 0;
                   paint();
                 },
               );
@@ -5028,9 +5149,10 @@ function createObservationDashboard({
               appendObservationComment(chart, eventComment(rows), 'イベント記録の集計');
               return;
             }
+            appendEventLedger(chart, rows);
             const clocks = clockSeries(rows);
             if (clocks.length) {
-              const clockNote = '時刻グラフ（JST、日付をまたぐイベントは下の原値一覧）';
+              const clockNote = '時刻グラフ（JST、日付をまたぐイベントは上の記録）';
               chart.append(el('p', clockNote, 'muted'));
               drawSelectable(
                 chart,
@@ -5042,49 +5164,6 @@ function createObservationDashboard({
               );
             }
             appendObservationComment(chart, eventComment(rows), 'イベント記録の集計');
-            const dates = new Map();
-            for (const r of rows) {
-              if (!dates.has(r.local_date)) dates.set(r.local_date, []);
-              dates.get(r.local_date).push(r);
-            }
-            const ds = [...dates];
-            const pageCount = Math.ceil(ds.length / 20);
-            const page = Math.min(offset, pageCount - 1);
-            if (pageCount > 1)
-              addSelect(
-                chart,
-                '日付ページ',
-                Array.from({ length: pageCount }, (_, i) => [
-                  String(i),
-                  String(i + 1) + ' / ' + pageCount,
-                ]),
-                String(page),
-                (v) => {
-                  offset = Number(v);
-                  paint();
-                },
-              );
-            for (const [date, items] of ds.slice(page * 20, (page + 1) * 20)) {
-              const day = el('div');
-              day.style.cssText = 'border-top:1px solid rgba(127,127,127,.25);padding:6px 0';
-              day.append(el('strong', date));
-              for (const r of items) {
-                const p = r.payload;
-                day.append(
-                  el(
-                    'p',
-                    (byId.get(r.metric_id)?.name || r.metric_id) +
-                      '：' +
-                      formatEventValue(p) +
-                      ' ｜ ' +
-                      (sources[r.source_id]?.[0] || r.source_id) +
-                      ' ｜ ' +
-                      displayLocation(r.location_id, p.location?.name),
-                  ),
-                );
-              }
-              chart.append(day);
-            }
             return;
           }
           let list = allSeries;
@@ -5096,7 +5175,6 @@ function createObservationDashboard({
             if (!options.some(([value]) => value === snapshotChoice)) snapshotChoice = latestMode;
             addSelect(chart, '予報スナップショット', options, snapshotChoice, (v) => {
               snapshotChoice = v;
-              offset = 0;
               paint();
             });
             const latest = snapshotChoice === latestMode;
@@ -5270,7 +5348,6 @@ function createObservationDashboard({
             const shown = shared ? preferSharedAstroRows(rows) : rows;
             allSeries = card.style === 'event' ? [] : collectSeries(shown, card, cardKind);
             eventRows = card.style === 'event' ? collectEvents(shown, card, cardKind) : [];
-            offset = 0;
             if (panel.parentNode === unavailable) {
               familyGrid.append(panel);
               updateUnavailable();
@@ -5281,8 +5358,7 @@ function createObservationDashboard({
                 ? '候補地点比較（' + sampledLocations.length + '地点）'
                 : displayLocation(loc, locationNames.get(loc));
             msg.textContent =
-              label +
-              ' ｜ ' +
+              (card.style === 'event' ? '' : label + ' ｜ ') +
               (types?.[cardKind] || cardKind) +
               ' ｜ 保存行数：' +
               rows.length +
@@ -5314,7 +5390,6 @@ function createObservationDashboard({
           allSeries = [];
           eventRows = [];
           snapshotChoice = '';
-          offset = 0;
           holder.replaceChildren();
           chart.replaceChildren();
           const kinds = availableKinds(discoveryRows);

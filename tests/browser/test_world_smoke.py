@@ -1534,9 +1534,9 @@ def check_catalog_event_ledgers(page):
     original_viewport = page.viewport_size
     report = []
     try:
-        for width, height in ((390, 844), (1200, 900)):
+        for width, height in ((320, 700), (390, 844), (768, 1024), (1200, 900)):
             page.set_viewport_size({"width": width, "height": height})
-            result = page.evaluate("""() => {
+            result = page.evaluate("""async () => {
                 const api = window.__fixturePlotAudit;
                 const cards = api.makeCards().filter(card => card.style === 'event');
                 const shell = document.createElement('section');
@@ -1544,10 +1544,10 @@ def check_catalog_event_ledgers(page):
                 document.getElementById('world500Chart').append(shell);
                 const dates = ['2024-02-28', '2024-02-29', '2024-03-01'];
                 const kind = 'ANALYSIS';
-                const record = (metric, date, value, revision = 1, extra = {}) => {
+                const record = (metric, date, value, revision = 1, extra = {}, dataType = kind) => {
                     const fields = {metric_id: metric.id, local_date: date,
                         source_id: 'om_archive', location_id: 'tsukamoto-grid:fixture',
-                        data_type: kind};
+                        data_type: dataType};
                     return {...fields, revision, payload: {...fields,
                         canonical_unit: metric.unit || '',
                         ...(typeof value === 'number' ? {value_numeric: value} : {value_text: value}),
@@ -1555,7 +1555,7 @@ def check_catalog_event_ledgers(page):
                         location: {name: '模擬塚本'}, extra: {}, ...extra}};
                 };
                 const checked = [];
-                let pagination = false;
+                let historyChecks;
                 try {
                     for (const card of cards) {
                         const root = document.createElement('section');
@@ -1576,22 +1576,30 @@ def check_catalog_event_ledgers(page):
                             const rows = api.collectEvents(input, card, kind);
                             const ledger = document.createElement('div');
                             root.append(ledger);
-                            api.fixtureRenderEventRows(ledger, rows, 0);
-                            const days = [...ledger.children];
-                            const paragraphs = [...ledger.querySelectorAll('p')];
+                            api.appendEventLedger(ledger, rows);
+                            const current = ledger.querySelector('.world500-event-latest');
+                            const history = ledger.querySelector('.world500-event-history');
+                            const selected = history.querySelector('.world500-event-selected');
                             const retained = rows.length === card.metrics.length * 2
                                 && rows.every(row => row.local_date === dates[0]
                                     || (row.local_date === dates[2] && row.revision === 2))
                                 && rows.every(row => api.formatEventValue(row.payload)
                                     !== '欠測・未取得');
-                            const groups = days.length === 2
-                                && days[0].querySelector('strong')?.textContent === dates[2]
-                                && days[1].querySelector('strong')?.textContent === dates[0]
-                                && days.every(day => day.querySelectorAll('p').length
-                                    === card.metrics.length);
+                            const collapsed = !history.open && !selected.hasChildNodes();
+                            const opened = new Promise(resolve =>
+                                history.addEventListener('toggle', resolve, {once: true}));
+                            history.querySelector('summary').click();
+                            await opened;
+                            const groups = history.open
+                                && ledger.querySelector('time').dateTime === dates[2]
+                                && history.querySelector('select').value === dates[0]
+                                && [current, selected].every(day => day.querySelectorAll(
+                                    '.world500-event-value').length === card.metrics.length);
+                            const paragraphs = [current, selected].flatMap(day =>
+                                [...day.querySelectorAll('.world500-event-value')]);
                             const text = paragraphs.length === rows.length
                                 && paragraphs.every((p, i) =>
-                                    p.textContent.includes(api.formatEventValue(rows[i].payload)))
+                                    p.textContent === api.formatEventValue(rows[i].payload))
                                 && !/旧版|欠測候補|不完全候補|対象外候補/.test(ledger.textContent);
                             const clocks = api.clockSeries(rows);
                             const expectedClocks = card.metrics.filter(m => m.unit === 'JST').length;
@@ -1616,7 +1624,7 @@ def check_catalog_event_ledgers(page):
                             }
                             checked.push({id: card.id, metrics: card.metrics.length,
                                 records: rows.length, clockSeries: clocks.length,
-                                ok: retained && groups && text && clockOK &&
+                                ok: retained && collapsed && groups && text && clockOK &&
                                     root.getBoundingClientRect().width > 0});
                         } catch (error) {
                             checked.push({id: card.id, ok: false, error: String(error)});
@@ -1624,29 +1632,82 @@ def check_catalog_event_ledgers(page):
                             root.remove();
                         }
                     }
-                    // Check the production 20-date row slice at its boundary.
-                    const card = cards[0];
-                    const rows = api.collectEvents(Array.from({length: 21}, (_, i) =>
-                        record(card.metrics[0], '2024-02-' + String(i + 1).padStart(2, '0'),
-                            '模擬分類')), card, kind);
-                    const first = document.createElement('div');
-                    const second = document.createElement('div');
-                    api.fixtureRenderEventRows(first, rows, 0);
-                    api.fixtureRenderEventRows(second, rows, 1);
-                    pagination = rows.length === 21 && first.children.length === 20
-                        && second.children.length === 1
-                        && first.firstElementChild.querySelector('strong').textContent
-                            === '2024-02-21'
-                        && second.firstElementChild.querySelector('strong').textContent
-                            === '2024-02-01';
+                    // Exercise the four astronomy groups and select the earliest of 21 days.
+                    const card = cards.find(card => card.metrics.some(m => m.id === 'AST.29'));
+                    const [term, kou, planet, meteor] = ['AST.27', 'AST.28', 'AST.29', 'AST.30']
+                        .map(id => card.metrics.find(metric => metric.id === id));
+                    const calculation = (metric, date, value, payload) =>
+                        record(metric, date, value, 1, payload, 'CALC');
+                    const last = '2024-02-21';
+                    const planetText = '朝（高度条件の候補）: 金星(-4.0等・離角35°)'
+                        + ' / 夕（高度条件の候補）: 候補なし';
+                    const meteorText = '流星群（極大目安 2/20） ｜ 年別公表予報（参考）: 2/20 23:00頃 JST';
+                    const planetRow = calculation(planet, last, planetText, {
+                        source_url: 'https://example.test/astronomy',
+                        extra: {threshold_deg: 10, sun_altitude_deg: -6, weather_evaluated: false,
+                            not_actual_visibility: true}
+                    });
+                    const secondLocation = {...planetRow, location_id: 'fixture:2',
+                        payload: {...planetRow.payload, location_id: 'fixture:2',
+                            source_url: 'javascript:alert(1)', location: {name: '模擬京都'}}};
+                    const input = [
+                        ...Array.from({length: 21}, (_, i) => calculation(term,
+                            '2024-02-' + String(i + 1).padStart(2, '0'),
+                            i === 20 ? '雨水' : '立春')),
+                        calculation(kou, last, '土脉潤起'),
+                        planetRow, secondLocation, calculation(meteor, last, meteorText),
+                    ];
+                    const rows = api.collectEvents(input, card, 'CALC');
+                    const root = document.createElement('section');
+                    root.className = 'world500-chart-card';
+                    shell.append(root);
+                    api.appendEventLedger(root, rows.filter(row => row.local_date === last));
+                    const singleDay = !root.querySelector('.world500-event-history');
+                    root.replaceChildren();
+                    api.appendEventLedger(root, rows);
+                    const current = root.querySelector('.world500-event-latest');
+                    const groups = [...current.querySelectorAll('.world500-event-group')];
+                    const forecast = groups.find(group => group.querySelector('h5').textContent === planet.name);
+                    const info = forecast.querySelector('details');
+                    const compact = !info.open && !forecast.innerText.includes('出典：')
+                        && forecast.querySelectorAll('.world500-event-value').length === 2
+                        && forecast.querySelector('small').textContent === '高度条件に基づく候補'
+                        && current.innerText.includes('年別公表予報（参考）');
+                    info.querySelector('summary').click();
+                    const provenance = info.open && info.querySelectorAll('li').length === 2
+                        && info.innerText.includes('模擬京都')
+                        && info.innerText.includes('惑星高度 10°以上')
+                        && info.innerText.includes('気象未評価')
+                        && info.querySelectorAll('a').length === 1
+                        && info.querySelector('a').href === 'https://example.test/astronomy';
+                    const history = root.querySelector('.world500-event-history');
+                    const select = history.querySelector('select');
+                    const selected = history.querySelector('.world500-event-selected');
+                    const opened = new Promise(resolve =>
+                        history.addEventListener('toggle', resolve, {once: true}));
+                    history.querySelector('summary').click();
+                    await opened;
+                    const options = select.options.length === 20 && select.value === '2024-02-20'
+                        && selected.querySelectorAll('.world500-event-value').length === 1;
+                    select.value = '2024-02-01';
+                    select.dispatchEvent(new Event('change'));
+                    const earliest = rows.find(row => row.local_date === '2024-02-01');
+                    const selection = select.value === earliest.local_date
+                        && selected.querySelector('.world500-event-value').textContent
+                            === api.formatEventValue(earliest.payload)
+                        && root.querySelector('time').dateTime === last;
+                    const fits = root.scrollWidth <= root.clientWidth + 1;
+                    history.querySelector('summary').click();
+                    historyChecks = {singleDay, groups: groups.length === 4, compact,
+                        provenance, options, selection, fits, folded: !history.open};
                 } finally {
                     shell.remove();
                 }
-                return {checked, pagination};
+                return {checked, historyChecks};
             }""")
             failures = [item for item in result["checked"] if not item["ok"]]
             assert result["checked"] and not failures, (width, failures)
-            assert result["pagination"], width
+            assert all(result["historyChecks"].values()), (width, result["historyChecks"])
             report.append({"width": width, **result})
     finally:
         page.set_viewport_size(original_viewport)
@@ -2011,7 +2072,7 @@ def check_lazy_world_loader(browser, panes):
     catalog_url = fixture_url.replace("lazy-world.html", "world500-catalog.js?v=6.0")
     bundle_url = fixture_url.replace(
         "lazy-world.html",
-        "world500.js?v=6.0-regression-8-clock-axis-10-mobile-layout-audit-analysis-chart-datum-gaps-audit-collapse-finite",
+        "world500.js?v=6.0-regression-8-clock-axis-10-mobile-layout-audit-analysis-chart-datum-gaps-audit-collapse-finite-event-ledger",
     )
 
     def serve_script(route):
@@ -2225,10 +2286,10 @@ def check_recall_nonzero_days(browser, document):
 def main():
     document = BeautifulSoup(HTML.read_text(encoding="utf-8"), "html.parser")
     scripts = [tag.get("src", "") for tag in document.find_all("script", src=True)]
-    assert scripts.count("world-loader.js?v=16") == 1
+    assert scripts.count("world-loader.js?v=17") == 1
     assert not any(src.split("?")[0] in ("world500.js", "world500-catalog.js") for src in scripts)
-    assert scripts.index("world-loader.js?v=16") < scripts.index("portal4.js?v=6.0-shared-ui-final")
-    assert document.find("script", src="world-loader.js?v=16").has_attr("defer")
+    assert scripts.index("world-loader.js?v=17") < scripts.index("portal4.js?v=6.0-shared-ui-final")
+    assert document.find("script", src="world-loader.js?v=17").has_attr("defer")
     pane_ids = ("diary418Pane", "world527LogPane", "world527StatsPane")
     panes = [document.find(id=pid) for pid in pane_ids]
     assert all(pane is not None for pane in panes), "Required world panes missing"
@@ -2282,22 +2343,7 @@ def main():
                     "  function chart() {\n    return observationDashboard.render();\n  }"
                 )
                 assert content.count(export_anchor) == content.count(instance_anchor) == 1
-                ledger_anchor = "            for (const [date, items] of "
-                ledger_anchor += "ds.slice(page * 20, (page + 1) * 20)) {"
-                assert content.count(ledger_anchor) == 1
-                ledger_start = content.index(ledger_anchor)
-                ledger_end = content.index("            return;\n", ledger_start)
-                ledger_source = content[ledger_start:ledger_end]
-                fixture_export = "  function fixtureRenderEventRows(chart, rows, page) {\n"
-                fixture_export += "    const dates = new Map();\n"
-                fixture_export += "    for (const r of rows) {\n"
-                fixture_export += "      if (!dates.has(r.local_date)) "
-                fixture_export += "dates.set(r.local_date, []);\n"
-                fixture_export += "      dates.get(r.local_date).push(r);\n"
-                fixture_export += "    }\n    const ds = [...dates];\n"
-                fixture_export += ledger_source
-                fixture_export += "  }\n  return {\n    draw,\n    appendScatter,\n"
-                fixture_export += "    fixtureRenderEventRows,\n    makeCards,\n"
+                fixture_export = "  return {\n    draw,\n    appendScatter,\n    appendEventLedger,\n    makeCards,\n"
                 content = content.replace(export_anchor, fixture_export)
                 content = content.replace(
                     instance_anchor,
