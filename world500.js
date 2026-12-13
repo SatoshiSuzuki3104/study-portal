@@ -3861,7 +3861,17 @@ function createObservationDashboard({
       let dataType = '';
       try {
         const identity = JSON.parse(s.key);
-        if (Array.isArray(identity)) dataType = identity[3] || '';
+        if (
+          Array.isArray(identity) &&
+          identity.length === 32 &&
+          identity[0] === s.id &&
+          identity[1] === s.source &&
+          identity[2] === s.location &&
+          identity[4] === s.unit &&
+          s.rawUnit == null &&
+          (identity[3] !== 'OBS' || identity[31] === null)
+        )
+          dataType = identity[3] || '';
       } catch {
         // Missing or malformed provenance cannot establish an observed quiet period.
       }
@@ -3892,7 +3902,9 @@ function createObservationDashboard({
     if (
       !incomplete &&
       evaluations.length === series.length &&
-      evaluations.every((e) => e.score < 1 && !e.nonzeroCount && e.observed)
+      evaluations.every(
+        (e) => e.score < 1 && e.range < e.threshold && !e.nonzeroCount && e.observed,
+      )
     )
       return '日常';
     if (best.score < 1) {
@@ -3901,6 +3913,8 @@ function createObservationDashboard({
         return '予報期間内の変化は小さい。実測による確認が必要。';
       if (evaluations.some((e) => !e.observed))
         return '判定保留（実測以外、またはデータ種別未確認）。';
+      if (evaluations.some((e) => e.range >= e.threshold))
+        return '判定保留（期間内の変動幅が簡易閾値以上）。' + factComment(series, card, start, end);
       return factComment(series, card, start, end);
     }
     if (best.points.length < 3)

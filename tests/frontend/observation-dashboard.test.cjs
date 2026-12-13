@@ -347,7 +347,7 @@ test('direction commentary handles north across 360 degrees and event missing da
 
 test('quiet daily series returns exactly 日常 but sparse and forecast series do not', () => {
   const make = (a) => ({
-    key: JSON.stringify(['WX.01', 'fixture', 'fixture', 'OBS']),
+    key: JSON.stringify(['WX.01', 'fixture', 'fixture', 'OBS', '℃', ...Array(27).fill(null)]),
     id: 'WX.01',
     unit: '℃',
     source: 'fixture',
@@ -365,6 +365,18 @@ test('quiet daily series returns exactly 日常 but sparse and forecast series d
     '日常',
   );
   assert.notEqual(d.observationComment([stable, make([12])], card, start, end), '日常');
+  for (const altered of [
+    { ...stable, key: JSON.stringify(['WX.01', 'fixture', 'fixture', 'OBS']) },
+    { ...stable, location: 'other' },
+    { ...stable, unit: 'K' },
+    { ...stable, rawUnit: '℃' },
+  ]) {
+    assert.match(d.observationComment([altered], card, start, end), /判定保留/);
+  }
+  assert.match(
+    d.observationComment([make([10, 11, 12, 13, 12, 11, 10])], card, start, end),
+    /判定保留.*変動幅/,
+  );
   for (const key of [
     undefined,
     'invalid',
@@ -425,7 +437,7 @@ test('zero-to-spike-to-zero is detected and unknown units do not produce quiet v
 
 test('structured comment distinguishes evidence from hypotheses and follow-up; quiet stays plain', () => {
   const stable = {
-    key: JSON.stringify(['WX.01', 'fixture', 'fixture', 'OBS']),
+    key: JSON.stringify(['WX.01', 'fixture', 'fixture', 'OBS', '℃', ...Array(27).fill(null)]),
     id: 'WX.01',
     unit: '℃',
     source: 'fixture',
@@ -930,7 +942,7 @@ test('clock auto axis resolves minute-level changes and respects the day boundar
 
 test('cloud cover screens modest daily fluctuations and describes large changes briefly', () => {
   const make = (values) => ({
-    key: JSON.stringify(['WX.雲量', 'fixture', 'fixture', 'OBS']),
+    key: JSON.stringify(['WX.雲量', 'fixture', 'fixture', 'OBS', '%', ...Array(27).fill(null)]),
     id: 'WX.雲量',
     unit: '%',
     source: 'fixture',
