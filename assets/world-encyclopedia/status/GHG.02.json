@@ -1,0 +1,8 @@
+{
+  "contract_version": 1,
+  "metric_id": "GHG.02",
+  "title_ja": "全球メタン（CH₄） 月平均濃度",
+  "unit": "ppb",
+  "revision": 2,
+  "status": "作成中"
+}
