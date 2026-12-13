@@ -1887,6 +1887,71 @@ def check_catalog_special_plots(page):
     print(f"PASS: {count} synthetic specialized numeric plot conditions; no live DB")
 
 
+def check_analysis_auxiliary_plots(page):
+    result = page.evaluate("""async () => {
+        const api = window.__fixturePlotAudit;
+        const root = document.createElement('section');
+        root.className = 'world500-chart-card';
+        document.getElementById('world500Chart').append(root);
+        const series = (ids, unit, dates) => ids.map((id, i) => {
+            const row = {metric_id: id, source_id: 'om_archive', location_id: 'fixture',
+                data_type: 'ANALYSIS', local_date: dates[0], payload: {canonical_unit: unit}};
+            return {id, key: api.identity(row), source: row.source_id, kind: row.data_type,
+                location: row.location_id, unit,
+                values: new Map(dates.map((date, j) => [date, i + j]))};
+        });
+        const chart = (id, period) => ({id, title: id, period, style: 'line'});
+        const section = name => [...root.querySelectorAll('summary')]
+            .find(item => item.textContent === name)?.parentElement;
+        const open = async name => {
+            const details = section(name);
+            details.parentElement.open = true;
+            if (!details.open) {
+                const ready = new Promise(resolve => details.addEventListener('toggle', resolve,
+                    {once: true}));
+                details.open = true;
+                await ready;
+            }
+            return details;
+        };
+        try {
+            const monthly = ['2024-01-31', '2024-03-31'];
+            api.draw(root, series(['SEA.29'], '℃', monthly), chart('SEA.29', 'month'),
+                monthly[0], monthly[1], true, () => {});
+            const heatmap = await open('月別ヒートマップ');
+            const cells = [...heatmap.querySelectorAll('button')].map(b => b.title);
+            const days = ['2024-02-27', '2024-02-28', '2024-02-29'];
+            const profiles = [];
+            for (const type of api.PROFILE_TYPES) {
+                root.replaceChildren();
+                const input = series(type.levels.map(([id]) => id), type.unit, days);
+                api.draw(root, input, chart(input[0].id, 'day'), days[0], days[2], true, () => {});
+                const profile = root.querySelector('.world500-pressure-profile svg');
+                profiles.push(profile.classList.contains('nexus-chart-surface')
+                    && profile.querySelectorAll('circle').length === type.levels.length
+                    && profile.textContent.includes('hPa') && profile.textContent.includes(type.unit)
+                    && !/NaN|Infinity/.test(profile.innerHTML));
+            }
+            const distribution = await open('分布・箱ひげ図・ヒストグラム');
+            const bins = distribution.querySelectorAll('svg rect title').length;
+            const correlation = await open('系列間相関行列');
+            const matrix = [...correlation.querySelectorAll('td button')];
+            return {cells, profiles, bins, matrix: matrix.length > 1 &&
+                matrix.every(button => getComputedStyle(button).backgroundColor === 'rgb(255, 255, 255)')};
+        } finally {
+            root.remove();
+        }
+    }""")
+    assert [value[:10] for value in result["cells"]] == [
+        "2024-01-31",
+        "2024-02-29",
+        "2024-03-31",
+    ], result
+    assert "欠測" in result["cells"][1] and all(result["profiles"]), result
+    assert result["bins"] == 2 and result["matrix"], result
+    print("PASS: period heatmap, four log-pressure profiles, histogram and readable matrix")
+
+
 def check_market_and_seismic_plots(page):
     result = page.evaluate("""() => {
         const api = window.__fixturePlotAudit;
@@ -3233,6 +3298,7 @@ def main():
         check_catalog_event_ledgers(page)
         check_catalog_special_plots(page)
         check_market_and_seismic_plots(page)
+        check_analysis_auxiliary_plots(page)
         check_catalog_numeric_plots(page)
         page.set_viewport_size({"width": 390, "height": 844})
         page.evaluate("document.body.classList.remove('world527-stats-mode')")

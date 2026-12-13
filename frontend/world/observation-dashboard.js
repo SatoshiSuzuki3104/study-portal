@@ -846,6 +846,7 @@ function createObservationDashboard({
       );
       const validValue =
         !blocked &&
+        !['MISSING', 'OFFICIAL_MISSING'].includes(p.status) &&
         hasValue &&
         !isPartial &&
         !/欠測|INVALID|MISSING|REJECTED/i.test(String(p.quality_flag || ''));
@@ -1221,13 +1222,27 @@ function createObservationDashboard({
       sd: Math.min(magnitude, sd * scale),
     };
   }
-  function heatmapRows(series, start, end) {
+  function heatmapRows(series, start, end, period = 'day') {
     const dates = [];
-    const first = Date.parse(start + 'T00:00:00Z');
-    const last = Date.parse(end + 'T00:00:00Z');
+    const first = utcDayNumber(start);
+    const last = utcDayNumber(end);
     if (!Number.isFinite(first) || !Number.isFinite(last) || first > last) return [];
-    for (let t = first; t <= last && dates.length < 366; t += 86400000)
-      dates.push(new Date(t).toISOString().slice(0, 10));
+    if (period === 'month' || period === 'year') {
+      // A period's cell represents its end date, as on the time-series axis.
+      const date = new Date(first * UTC_DAY_MS);
+      date.setUTCDate(1);
+      if (period === 'year') date.setUTCMonth(0);
+      while (dates.length < 366) {
+        date.setUTCMonth(date.getUTCMonth() + (period === 'year' ? 12 : 1));
+        const day = date.getTime() / UTC_DAY_MS - 1;
+        if (day > last) break;
+        if (day >= first) dates.push(new Date(day * UTC_DAY_MS).toISOString().slice(0, 10));
+      }
+    } else {
+      for (let day = first; day <= last && dates.length < 366; day++)
+        dates.push(new Date(day * UTC_DAY_MS).toISOString().slice(0, 10));
+    }
+    if (!dates.length) return [];
     return series.map((s) => {
       const cells = dates.map((date) => {
         const value = s.values.get(date);
@@ -1242,17 +1257,22 @@ function createObservationDashboard({
     const eligible = series.filter((s) => !/^(°|度|deg|JST 時)$/.test(s.unit));
     if (!eligible.length) return;
     const section = el('details');
-    section.append(el('summary', '日別ヒートマップ'));
+    const cadence = card.period === 'year' ? '年別' : card.period === 'month' ? '月別' : '日別';
+    section.append(el('summary', cadence + 'ヒートマップ'));
     section.addEventListener('toggle', () => {
       if (!section.open || section.childElementCount > 1) return;
       const shown = eligible.slice(0, 12);
-      const rows = heatmapRows(shown, start, end);
+      const rows = heatmapRows(shown, start, end, card.period);
+      if (!rows.length) {
+        section.append(el('p', '表示期間に該当する集計終了日がありません。', 'muted'));
+        return;
+      }
       const explanation = '系列内の最小～最大を着色。灰色は欠測・未取得、同一値は中間色。';
       section.append(el('p', explanation, 'muted'));
       section.append(el('p', '色は系列間で比較不可。', 'muted'));
-      const truncated = Date.parse(end) - Date.parse(start) >= 366 * 86400000;
+      const truncated = calendarStep(end, card.period) - calendarStep(start, card.period) >= 366;
       if (eligible.length > shown.length || truncated) {
-        const message = '先頭12系列・366日まで表示。期間や系列を絞って確認してください。';
+        const message = '先頭12系列・366区間まで表示。期間や系列を絞って確認してください。';
         section.append(el('p', message, 'muted'));
       }
       const palette = ['#d9eaf5', '#a6cee3', '#6baed6', '#3182bd', '#08519c'];
@@ -1623,8 +1643,12 @@ function createObservationDashboard({
         put('text', { x: 65, y: 240, fill: 'currentColor' }, fmtNumber(stat.min));
         const end = { x: 675, y: 240, fill: 'currentColor', 'text-anchor': 'end' };
         put('text', end, fmtNumber(stat.max));
-        put('text', { x: 65, y: 72, fill: 'currentColor' }, '頻度（件数）');
-        put('text', { x: 65, y: 95, fill: 'currentColor' }, '最大 ' + maxN);
+        put('text', { x: 12, y: 72, fill: 'currentColor' }, '件数');
+        for (const count of new Set([0, Math.ceil(maxN / 2), maxN])) {
+          const y = 215 - (135 * count) / maxN;
+          put('line', { x1: 65, x2: 675, y1: y, y2: y, stroke: 'currentColor', opacity: 0.22 });
+          put('text', { x: 60, y: y + 4, 'text-anchor': 'end', fill: 'currentColor' }, count);
+        }
         output.append(svg);
         output.append(el('p', 'ひげ範囲外 ' + stat.outside + '件（元値は除外しません）'));
       }
@@ -1993,7 +2017,18 @@ function createObservationDashboard({
           button.style.color = '#111827';
           const opacity = r === null ? 0 : Math.abs(r) * 0.65;
           const rgb = r < 0 ? '59,130,246' : '239,68,68';
-          button.style.background = r === null ? '#d1d5db' : 'rgba(' + rgb + ',' + opacity + ')';
+          button.style.background =
+            r === null
+              ? '#d1d5db'
+              : 'linear-gradient(rgba(' +
+                rgb +
+                ',' +
+                opacity +
+                '),rgba(' +
+                rgb +
+                ',' +
+                opacity +
+                ')),#fff';
           const label = labelSeries(selected[i]) + ' × ' + labelSeries(selected[j]);
           button.title = label + '：r=' + coefficient + '、共通日 n=' + n;
           button.setAttribute('aria-label', button.title);
