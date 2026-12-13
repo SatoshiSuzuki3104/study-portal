@@ -51,9 +51,9 @@ def main():
             },
             "coverage": "確認範囲：PR #595、2件。",
             "questions": ["PR #595 の不具合修正を確認"],
-            "good": ["良：プログラミング作業を進めた"],
-            "bad": ["困：ハードディスクの故障"],
-            "tomorrow": ["明日：配送状況を確認する"],
+            "good": ["プログラミング作業を進めた"],
+            "bad": ["ハードディスクの故障"],
+            "tomorrow": ["配送状況を確認する"],
             "scores": {
                 key: {"value": 4 + offset, "reason": "本人の記述に基づく根拠"} for key in metrics
             },
@@ -94,7 +94,7 @@ def main():
             == 12
         )
         assert "全12項目" in page.locator("#diary418Stats").inner_text()
-        assert "良：" in page.locator(".diary418-kind-good").inner_text()
+        assert "良：" in page.locator(".diary418-kind-good").first.inner_text()
         assert page.locator(".diary418-kind-bad strong").count() == 2
         assert page.locator(".diary418-kind-next strong").count() == 2
         assert page.locator(".diary418-highlight-risk").count() >= 1
