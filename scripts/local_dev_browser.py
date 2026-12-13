@@ -1,6 +1,7 @@
 """Chromium checks for isolated NEXUS serving and disposable DB browser login."""
 
 import argparse
+from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
@@ -37,9 +38,8 @@ def check_policy(page, origin):
     page.goto(origin + "/index.html", wait_until="domcontentloaded")
     page.evaluate(
         """() => {
-        window.testViolations = [];
         addEventListener('securitypolicyviolation', e => {
-            window.testViolations.push(e.violatedDirective);
+            if (e.violatedDirective === 'connect-src') document.documentElement.dataset.fixtureCspBlocked = 'true';
         });
     }"""
     )
@@ -50,7 +50,7 @@ def check_policy(page, origin):
     }"""
     )
     assert blocked, "External fetch was not rejected"
-    page.wait_for_function("window.testViolations.includes('connect-src')")
+    page.locator('html[data-fixture-csp-blocked="true"]').wait_for(state="attached")
     assert page.evaluate(
         """async () => {
         try { await navigator.serviceWorker.register('/sw.js'); return false; }
@@ -119,8 +119,9 @@ def live_app(workdir, executable):
 
     if os.environ.get("NEXUS_DISPOSABLE_LOCAL_DB") != "1":
         raise RuntimeError("Explicit disposable DB opt-in required")
-    if not (workdir / ".nexus-disposable-fixture").is_file():
-        raise RuntimeError("Disposable workdir marker missing")
+    marker = workdir / ".nexus-disposable-fixture"
+    if marker.is_symlink() or not marker.is_file():
+        raise RuntimeError("Disposable workdir marker missing or unsafe")
     status = subprocess.run(
         ["supabase", "status", "-o", "env"],
         cwd=workdir,
@@ -130,7 +131,8 @@ def live_app(workdir, executable):
         check=True,
     )
     config = read_status(status.stdout)
-    assert config["API_URL"] == API_ORIGIN, "Unexpected local API origin"
+    if config["API_URL"] != API_ORIGIN:
+        raise RuntimeError("Unexpected local API origin")
     api = LocalApi(API_ORIGIN)
     anon = config["ANON_KEY"]
     email = "nexus-browser-" + secrets.token_hex(6) + "@example.test"
@@ -148,64 +150,136 @@ def live_app(workdir, executable):
             origin = f"http://{APP_HOST}:{server.server_port}"
             browser = launch(pw.chromium, executable)
             try:
-                context = browser.new_context()
-                external = []
-                auth_posts = []
-                api_requests = []
-
-                def route_request(route):
-                    url = route.request.url
-                    if url.startswith(origin + "/"):
-                        route.continue_()
-                    elif url.startswith(API_ORIGIN + "/"):
-                        api_requests.append(urlsplit(url).path)
-                        if urlsplit(url).path == "/auth/v1/token":
-                            auth_posts.append(route.request.method)
-                        route.continue_()
-                    else:
-                        external.append(urlsplit(url).hostname)
-                        route.abort()
-
-                context.route("**/*", route_request)
-                page = context.new_page()
-                # Open the actual application, not the meta-refresh entry document.
                 app_path = quote("技術資格 Study Portal Ver.2.6.html")
-                page.goto(f"{origin}/{app_path}", wait_until="domcontentloaded")
-                wait_for_startup(page)
-                page.evaluate("document.querySelector('#cloudSettings').open = true")
-                page.locator("#cloudUrl").fill(API_ORIGIN)
-                page.locator("#cloudKey").fill(anon)
-                page.locator("#cloudConfig").click()
-                expect(page.locator("#syncBadge")).to_have_text("接続設定済み")
-                page.locator("#cloudEmail").fill(email)
-                page.locator("#cloudPassword").fill(password)
-                page.locator("#cloudLogin").click()
+                state_path = "/rest/v1/study_portal_state"
+                commit_path = "/rest/v1/rpc/study_portal_commit"
+                external = []
+
+                def open_device(width, height, *, fail_restore=False):
+                    context = browser.new_context(
+                        viewport={"width": width, "height": height}, service_workers="block"
+                    )
+                    requests = []
+                    failed_reads = []
+
+                    def route_request(route):
+                        url = route.request.url
+                        if url.startswith(origin + "/"):
+                            route.continue_()
+                        elif url.startswith(API_ORIGIN + "/"):
+                            request = (route.request.method, urlsplit(url).path)
+                            requests.append(request)
+                            if fail_restore and request == ("GET", state_path):
+                                failed_reads.append(request)
+                                route.abort("failed")
+                            else:
+                                route.continue_()
+                        else:
+                            external.append(urlsplit(url).hostname)
+                            route.abort()
+
+                    def recover():
+                        nonlocal fail_restore
+                        fail_restore = False
+
+                    context.route("**/*", route_request)
+                    page = context.new_page()
+                    page.goto(f"{origin}/{app_path}", wait_until="domcontentloaded")
+                    wait_for_startup(page)
+                    page.evaluate("document.querySelector('#cloudSettings').open = true")
+                    page.locator("#cloudUrl").fill(API_ORIGIN)
+                    page.locator("#cloudKey").fill(anon)
+                    page.locator("#cloudConfig").click()
+                    expect(page.locator("#syncBadge")).to_have_text("接続設定済み")
+                    page.locator("#cloudEmail").fill(email)
+                    page.locator("#cloudPassword").fill(password)
+                    page.locator("#cloudLogin").click()
+                    return page, requests, failed_reads, recover
+
+                page, requests, _, _ = open_device(1280, 900)
                 expect(page.locator("#syncBadge")).to_have_text("同期済み", timeout=60000)
-                assert "POST" in auth_posts, "Real browser password login not observed"
-                assert "/rest/v1/rpc/study_portal_commit" in api_requests, (
-                    "Browser save not observed"
-                )
+                assert ("POST", "/auth/v1/token") in requests, "Browser login not observed"
+                assert ("POST", commit_path) in requests, "Browser save not observed"
+                question = page.evaluate("""() => {
+                    const selection = state.sel;
+                    const qualification = data.find(item => item.id === selection.id);
+                    return [selection.id, qualification.subjects[selection.sub].n,
+                        selection.year, selection.q].join('|');
+                }""")
+                page.context.close()
                 session = api.request(
                     "/auth/v1/token?grant_type=password",
                     anon,
                     body={"email": email, "password": password},
                 )
-                rows = api.request(
-                    "/rest/v1/study_portal_state?select=user_id,revision",
-                    anon,
-                    token=session["access_token"],
+                token = session["access_token"]
+                endpoint = f"{state_path}?select=user_id,revision,payload"
+                rows = api.request(endpoint, anon, token=token)
+                assert len(rows) == 1 and rows[0]["user_id"] == user["id"]
+                assert rows[0]["revision"] == 1, "Browser DB readback mismatch"
+                payload = rows[0]["payload"]
+                event_id = "synthetic-p0-512-restore"
+                event = {
+                    "kind": "register",
+                    "key": question,
+                    "time": datetime.now(timezone.utc).isoformat(),
+                }
+                payload["dailyActivity"][event_id] = event
+                saved = api.request(
+                    commit_path, anon, token=token, body={"p_expected": 1, "p_payload": payload}
                 )
-                assert rows == [{"user_id": user["id"], "revision": 1}], (
-                    "Browser DB readback mismatch"
+                assert saved["ok"] is True and saved["revision"] == 2
+                expected = [{"user_id": user["id"], "revision": 2, "payload": payload}]
+
+                phone, mobile_requests, failed_reads, recover = open_device(
+                    390, 844, fail_restore=True
                 )
+                badge = phone.locator("#syncBadge")
+                reset = phone.locator("#resetStudy")
+                sync_now = phone.locator("#syncNow")
+                expect(badge).to_have_text("同期エラー・履歴未復元", timeout=60000)
+                expect(phone.locator("#syncDetail")).to_contain_text("表示件数は未確定")
+                expect(reset).to_be_disabled()
+                expect(sync_now).to_be_enabled()
+                assert phone.evaluate("""async () => {
+                    const prompt = window.prompt;
+                    let calls = 0;
+                    window.prompt = () => { calls++; return null; };
+                    try {
+                        await document.querySelector('#resetStudy').onclick();
+                        return calls === 0;
+                    } finally {
+                        window.prompt = prompt;
+                    }
+                }"""), "Reset prompt reached while history was unrestored"
+                assert failed_reads, "Initial restore GET did not fail"
+                assert all(path != commit_path for _, path in mobile_requests)
+                assert api.request(endpoint, anon, token=token) == expected
+
+                recover()
+                sync_now.evaluate("(button) => button.click()")
+                expect(badge).to_have_text("同期済み", timeout=60000)
+                expect(reset).to_be_enabled()
+                assert phone.evaluate("(id) => state.dailyActivity[id]", event_id) == event
+                account_key = (
+                    f"techStudyPortal.v2.account.{quote(API_ORIGIN, safe='')}.{user['id']}"
+                )
+                backup = phone.evaluate("() => portalDB.exportAll()")
+                assert backup["completeness"] == "complete"
+                entry = next(entry for entry in backup["entries"] if entry["key"] == account_key)
+                assert json.loads(entry["raw"])["state"]["dailyActivity"][event_id] == event
+                assert all(path != commit_path for _, path in mobile_requests)
+                assert api.request(endpoint, anon, token=token) == expected
                 assert not external, "External browser network attempt escaped CSP"
                 print(
                     json.dumps(
                         {
                             "mode": "real-nexus-browser-local-db",
-                            "browser_api_requests": len(api_requests),
+                            "browser_api_requests": len(requests) + len(mobile_requests),
                             "external_requests": len(external),
-                            "revision": 1,
+                            "restored_activity": 1,
+                            "mobile_rpc_writes": 0,
+                            "unchanged_remote_revision": saved["revision"],
                             "result": "PASS",
                         }
                     )
