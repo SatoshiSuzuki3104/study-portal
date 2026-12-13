@@ -81,6 +81,8 @@ def audit(browser, output):
     card = dashboard.locator('[data-chart-id="WX.01"]')
     card.scroll_into_view_if_needed()
     card.locator("svg.world500-interactive-plot").wait_for(state="visible")
+    assert not card.locator(".world500-chart-readout-values").is_visible()
+    card.locator(".world500-chart-details-button").click()
     assert card.locator(".world500-chart-readout-values").is_visible()
     marker = page.evaluate("window.__longModel")
     assert marker in card.locator(".world500-chart-readout-values").inner_text()
