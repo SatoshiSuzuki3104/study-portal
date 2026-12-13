@@ -343,20 +343,78 @@
       ...new Map(relevantSources.map((source) => [source.name, source.name])),
     ]);
     const fields = [...new Set(relevantSources.map((source) => source.field))].sort();
-    const area = selectField('分野', [['', 'すべて'], ...fields.map((field) => [field, field])]);
+    const dailyFieldDisabledKey = 'nexus:intelligence:daily-news-fields-disabled:v1';
+    const disabledDailyFields = new Set(['スポーツ']);
+    if (section === 'daily') {
+      try {
+        const saved = JSON.parse(localStorage.getItem(dailyFieldDisabledKey) || 'null');
+        if (Array.isArray(saved)) {
+          disabledDailyFields.clear();
+          for (const field of saved) {
+            if (typeof field === 'string' && fields.includes(field)) disabledDailyFields.add(field);
+          }
+        }
+      } catch (_) {
+        // Keep the default selection when browser storage is unavailable or invalid.
+      }
+    }
+    const selectedDailyFields = new Set(fields.filter((field) => !disabledDailyFields.has(field)));
+    const area = section === 'daily'
+      ? null
+      : selectField('分野', [['', 'すべて'], ...fields.map((field) => [field, field])]);
     const exam = selectField('資格', [['', 'すべて'], ...qualifications]);
     const controls = el('div', '', 'row');
-    controls.append(sourceFilter.wrapper, area.wrapper, exam.wrapper);
+    controls.append(sourceFilter.wrapper);
+    if (area) controls.append(area.wrapper);
+    controls.append(exam.wrapper);
+
+    let fieldSelector = null;
+    if (section === 'daily') {
+      fieldSelector = el('fieldset', '', 'row');
+      fieldSelector.append(el('legend', '表示する分野'));
+      for (const field of fields) {
+        const label = el('label', '', 'news-field-option');
+        const checkbox = el('input');
+        checkbox.type = 'checkbox';
+        checkbox.value = field;
+        checkbox.checked = selectedDailyFields.has(field);
+        checkbox.addEventListener('change', () => {
+          if (checkbox.checked) {
+            selectedDailyFields.add(field);
+            disabledDailyFields.delete(field);
+          } else {
+            selectedDailyFields.delete(field);
+            disabledDailyFields.add(field);
+          }
+          try {
+            localStorage.setItem(dailyFieldDisabledKey, JSON.stringify([...disabledDailyFields]));
+          } catch (_) {
+            // Filtering remains available for this visit when storage is unavailable.
+          }
+          shown = 20;
+          showArticles();
+        });
+        label.append(checkbox, document.createTextNode(field));
+        fieldSelector.append(label);
+      }
+    }
+
     const list = el('div');
     const paging = el('div', '', 'row');
     let shown = 20;
     function showArticles() {
       list.replaceChildren();
       paging.replaceChildren();
+      if (section === 'daily' && !selectedDailyFields.size) {
+        status(list, '表示する分野を1つ以上選択してください。');
+        return;
+      }
       const selected = relevantSources.filter(
         (source) =>
           (!sourceFilter.select.value || sourceFilter.select.value === source.name) &&
-          (!area.select.value || area.select.value === source.field),
+          (section === 'daily'
+            ? selectedDailyFields.has(source.field)
+            : !area.select.value || area.select.value === source.field),
       );
       const ids = new Set(selected.map((source) => source.id));
       if (!result.value || result.value.day !== jstCalendar.format(new Date())) return;
@@ -398,7 +456,9 @@
       showArticles();
     });
     showArticles();
-    root.append(controls, list, paging, sourceStatus(result, relevantSources));
+    root.append(controls);
+    if (fieldSelector) root.append(fieldSelector);
+    root.append(list, paging, sourceStatus(result, relevantSources));
     root.append(
       button('収集状況を再確認', () => {
         dailyPromise = null;
