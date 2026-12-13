@@ -1555,7 +1555,7 @@ def check_catalog_event_ledgers(page):
                         location: {name: '模擬塚本'}, extra: {}, ...extra}};
                 };
                 const checked = [];
-                let historyOK = false;
+                let historyChecks;
                 try {
                     for (const card of cards) {
                         const root = document.createElement('section');
@@ -1691,21 +1691,23 @@ def check_catalog_event_ledgers(page):
                         && selected.querySelectorAll('.world500-event-value').length === 1;
                     select.value = '2024-02-01';
                     select.dispatchEvent(new Event('change'));
-                    const selection = select.value === '2024-02-01'
-                        && selected.querySelector('.world500-event-value').textContent === '立春'
-                        && root.querySelector('time').dateTime === last
-                        && root.scrollWidth <= root.clientWidth + 1;
+                    const earliest = rows.find(row => row.local_date === '2024-02-01');
+                    const selection = select.value === earliest.local_date
+                        && selected.querySelector('.world500-event-value').textContent
+                            === api.formatEventValue(earliest.payload)
+                        && root.querySelector('time').dateTime === last;
+                    const fits = root.scrollWidth <= root.clientWidth + 1;
                     history.querySelector('summary').click();
-                    historyOK = singleDay && groups.length === 4 && compact && provenance
-                        && options && selection && !history.open;
+                    historyChecks = {singleDay, groups: groups.length === 4, compact,
+                        provenance, options, selection, fits, folded: !history.open};
                 } finally {
                     shell.remove();
                 }
-                return {checked, historyOK};
+                return {checked, historyChecks};
             }""")
             failures = [item for item in result["checked"] if not item["ok"]]
             assert result["checked"] and not failures, (width, failures)
-            assert result["historyOK"], width
+            assert all(result["historyChecks"].values()), (width, result["historyChecks"])
             report.append({"width": width, **result})
     finally:
         page.set_viewport_size(original_viewport)
