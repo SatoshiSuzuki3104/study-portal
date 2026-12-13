@@ -1,0 +1,8 @@
+{
+  "contract_version": 1,
+  "metric_id": "SOL.02",
+  "title_ja": "南向き30°傾斜面日射 日積算",
+  "unit": "kWh/m²",
+  "revision": 2,
+  "status": "作成中"
+}

@@ -3321,3 +3321,15 @@ button.world500-ai-button:focus-visible {
   cursor: not-allowed;
   box-shadow: none;
 }
+
+/* World observation: compact historical comparisons on phones.
+   Keep the existing shared sharp-change thresholds and full desktop details. */
+@media (max-width: 680px) {
+  .world517-strip > .world517-cell:not(:has(.world517-up, .world517-down)) {
+    display: none;
+  }
+
+  .world517-strip:not(:has(.world517-up, .world517-down)) {
+    display: none;
+  }
+}
