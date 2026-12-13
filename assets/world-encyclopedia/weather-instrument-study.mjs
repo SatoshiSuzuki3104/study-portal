@@ -109,9 +109,7 @@ const media = {
   ],
   wind: [['風車型風向風速計', imageBase + 'kaze.jpg']],
   rain: [['転倒ます型雨量計の構造', imageBase + 'uryoukei.jpg']],
-  sonde: [
-    ['GPSラジオゾンデの外観', 'https://www.jma.go.jp/jma/kishou/know/upper/sonde_2024.png'],
-  ],
+  sonde: [['GPSラジオゾンデの外観', 'https://www.jma.go.jp/jma/kishou/know/upper/sonde_2024.png']],
 };
 const sketches = {
   temperature: [
@@ -186,8 +184,7 @@ export function weatherInstrumentStudy(id) {
     ...groups[key],
     key,
     definition,
-    note:
-      '一般原理の学習例。保存系列が未取得でも表示できる。採用機種、地点、当日値の証明ではない。予報・解析値はモデル計算であり現地実測とは異なる。',
+    note: '一般原理の学習例。保存系列が未取得でも表示できる。採用機種、地点、当日値の証明ではない。予報・解析値はモデル計算であり現地実測とは異なる。',
   };
 }
 export function weatherInstrumentStudyIds() {

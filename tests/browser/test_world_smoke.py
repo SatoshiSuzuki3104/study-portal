@@ -1547,7 +1547,7 @@ def check_catalog_event_ledgers(page):
             page.set_viewport_size({"width": width, "height": height})
             result = page.evaluate("""async () => {
                 const api = window.__fixturePlotAudit;
-                const cards = api.makeCards().filter(card => card.style === 'event');
+                const cards = window.__fixtureChartCards.filter(card => card.style === 'event');
                 const shell = document.createElement('section');
                 shell.className = 'world500-theme';
                 document.getElementById('world500Chart').append(shell);
@@ -1631,12 +1631,12 @@ def check_catalog_event_ledgers(page):
                                         (path.getAttribute('d').match(/M/g) || []).length === 2 &&
                                         !/NaN|Infinity/.test(path.getAttribute('d')));
                             }
-                            checked.push({id: card.id, metrics: card.metrics.length,
+                            checked.push({view: card.view, id: card.id, metrics: card.metrics.length,
                                 records: rows.length, clockSeries: clocks.length,
                                 ok: retained && collapsed && groups && text && clockOK &&
                                     root.getBoundingClientRect().width > 0});
                         } catch (error) {
-                            checked.push({id: card.id, ok: false, error: String(error)});
+                            checked.push({view: card.view, id: card.id, ok: false, error: String(error)});
                         } finally {
                             root.remove();
                         }
@@ -1746,12 +1746,12 @@ def check_catalog_special_plots(page):
     original_viewport = page.viewport_size
     report = []
     try:
-        for width, height in ((390, 844), (1200, 900)):
+        for width, height in ((390, 844), (768, 1024), (1200, 900)):
             page.set_viewport_size({"width": width, "height": height})
             result = page.evaluate("""() => {
                 const api = window.__fixturePlotAudit;
                 const styles = ['index', 'convert', 'stack', 'rose'];
-                const cards = api.makeCards().filter(card => styles.includes(card.style));
+                const cards = window.__fixtureChartCards.filter(card => styles.includes(card.style));
                 const shell = document.createElement('section');
                 shell.className = 'world500-theme';
                 document.getElementById('world500Chart').append(shell);
@@ -1782,11 +1782,16 @@ def check_catalog_special_plots(page):
                             let expectedUnit = card.unit;
                             if (card.style === 'index') {
                                 const indexed = api.indexSeries(raw);
-                                series = indexed.series;
-                                expectedUnit = '基準日100';
-                                transform = indexed.base === dates[0] && series.every((item, i) =>
-                                    item.rawValues === raw[i].values && item.rawUnit === raw[i].unit
-                                    && dates.every((d, j) => item.values.get(d) === (j + 1) * 100));
+                                if (raw.length === 1) {
+                                    expectedUnit = raw[0].unit;
+                                    transform = indexed === null;
+                                } else {
+                                    series = indexed.series;
+                                    expectedUnit = '基準日100';
+                                    transform = indexed.base === dates[0] && series.every((item, i) =>
+                                        item.rawValues === raw[i].values && item.rawUnit === raw[i].unit
+                                        && dates.every((d, j) => item.values.get(d) === (j + 1) * 100));
+                                }
                             } else if (card.style === 'convert') {
                                 const factors = {'ppm/年': 1000, 'ppb/年': 1, 'ppt/年': 0.001};
                                 series = api.convertGasGrowth(raw);
@@ -1797,7 +1802,7 @@ def check_catalog_special_plots(page):
                                         Math.abs(item.values.get(d) -
                                             raw[i].values.get(d) * factors[raw[i].unit]) < 1e-9));
                             } else if (card.style === 'stack') {
-                                transform = api.canStack(series);
+                                transform = api.canStack(series) === (series.length > 1);
                             } else if (card.style === 'rose') {
                                 // Production rose renderer shows the selected first series.
                                 series = raw.slice(0, 1);
@@ -1817,7 +1822,7 @@ def check_catalog_special_plots(page):
                                         Number(mark.getAttribute('y2')) - 125) - 80 / 3) < 1e-6)
                                     && ['N', 'E', 'S', 'W'].every(label =>
                                         [...svg.querySelectorAll('text')].some(t => t.textContent === label));
-                            } else if (svg && card.style === 'stack') {
+                            } else if (svg && card.style === 'stack' && series.length > 1) {
                                 marks = [...svg.querySelectorAll('polygon[opacity="0.7"]')];
                                 shape = marks.length === series.length &&
                                     marks.every(mark => mark.getAttribute('points').split(' ').length === 6)
@@ -1837,12 +1842,14 @@ def check_catalog_special_plots(page):
                             });
                             const unit = svg?.querySelector('.world500-axis-unit');
                             const ok = Boolean(svg && svg.getBoundingClientRect().width > 0
+                                && svg.classList.contains('nexus-chart-surface')
+                                && root.scrollWidth <= root.clientWidth + 1
                                 && transform && shape && geometry
                                 && (card.style === 'rose' || unit?.textContent === expectedUnit));
-                            checked.push({id: card.id, style: card.style, metrics: raw.length,
+                            checked.push({view: card.view, id: card.id, style: card.style, metrics: raw.length,
                                 renderedSeries: series.length, marks: marks.length, ok});
                         } catch (error) {
-                            checked.push({id: card.id, style: card.style, ok: false,
+                            checked.push({view: card.view, id: card.id, style: card.style, ok: false,
                                 error: String(error)});
                         } finally {
                             root.remove();
@@ -1880,16 +1887,156 @@ def check_catalog_special_plots(page):
     print(f"PASS: {count} synthetic specialized numeric plot conditions; no live DB")
 
 
+def check_analysis_auxiliary_plots(page):
+    result = page.evaluate("""async () => {
+        const api = window.__fixturePlotAudit;
+        const root = document.createElement('section');
+        root.className = 'world500-chart-card';
+        document.getElementById('world500Chart').append(root);
+        const series = (ids, unit, dates) => ids.map((id, i) => {
+            const row = {metric_id: id, source_id: 'om_archive', location_id: 'fixture',
+                data_type: 'ANALYSIS', local_date: dates[0], payload: {canonical_unit: unit}};
+            return {id, key: api.identity(row), source: row.source_id, kind: row.data_type,
+                location: row.location_id, unit,
+                values: new Map(dates.map((date, j) => [date, i + j]))};
+        });
+        const chart = (id, period) => ({id, title: id, period, style: 'line'});
+        const section = name => [...root.querySelectorAll('summary')]
+            .find(item => item.textContent === name)?.parentElement;
+        const open = async name => {
+            const details = section(name);
+            details.parentElement.open = true;
+            if (!details.open) {
+                const ready = new Promise(resolve => details.addEventListener('toggle', resolve,
+                    {once: true}));
+                details.open = true;
+                await ready;
+            }
+            return details;
+        };
+        try {
+            const monthly = ['2024-01-31', '2024-03-31'];
+            api.draw(root, series(['SEA.29'], '℃', monthly), chart('SEA.29', 'month'),
+                monthly[0], monthly[1], true, () => {});
+            const heatmap = await open('月別ヒートマップ');
+            const cells = [...heatmap.querySelectorAll('button')].map(b => b.title);
+            const days = ['2024-02-27', '2024-02-28', '2024-02-29'];
+            const profiles = [];
+            for (const type of api.PROFILE_TYPES) {
+                root.replaceChildren();
+                const input = series(type.levels.map(([id]) => id), type.unit, days);
+                api.draw(root, input, chart(input[0].id, 'day'), days[0], days[2], true, () => {});
+                const profile = root.querySelector('.world500-pressure-profile svg');
+                profiles.push(profile.classList.contains('nexus-chart-surface')
+                    && profile.querySelectorAll('circle').length === type.levels.length
+                    && profile.textContent.includes('hPa') && profile.textContent.includes(type.unit)
+                    && !/NaN|Infinity/.test(profile.innerHTML));
+            }
+            const distribution = await open('分布・箱ひげ図・ヒストグラム');
+            const bins = distribution.querySelectorAll('svg rect title').length;
+            const correlation = await open('系列間相関行列');
+            const matrix = [...correlation.querySelectorAll('td button')];
+            return {cells, profiles, bins, matrix: matrix.length > 1 &&
+                matrix.every(button => getComputedStyle(button).backgroundColor === 'rgb(255, 255, 255)')};
+        } finally {
+            root.remove();
+        }
+    }""")
+    assert [value[:10] for value in result["cells"]] == [
+        "2024-01-31",
+        "2024-02-29",
+        "2024-03-31",
+    ], result
+    assert "欠測" in result["cells"][1] and all(result["profiles"]), result
+    assert result["bins"] == 2 and result["matrix"], result
+    print("PASS: period heatmap, four log-pressure profiles, histogram and readable matrix")
+
+
+def check_market_and_seismic_plots(page):
+    result = page.evaluate("""() => {
+        const api = window.__fixturePlotAudit;
+        const cards = api.makeCards();
+        const fx = cards.find(card => card.id === 'FIN.07');
+        const treasury = cards.find(card => card.id === 'FIN.68');
+        const dates = ['2024-03-27', '2024-03-28', '2024-04-02', '2024-04-04'];
+        const markets = [
+            {metric: fx.metrics[0], source: 'ecb_fx', unit: '円/USD'},
+            {metric: fx.metrics.find(m => m.id === 'FIN.71'), source: 'ecb_cross521'},
+        ];
+        const create = (market, date, value) => {
+            const ids = {metric_id: market.metric.id, local_date: date, data_type: 'OBS',
+                source_id: market.source, location_id: 'market:fixture'};
+            const berlin = market.source === 'ecb_cross521';
+            const offset = berlin ? (date < '2024-03-31' ? 1 : 2) : 0;
+            const time = Date.parse(date + 'T00:00:00Z') - offset * 3600000;
+            const extra = berlin ? {date_basis: 'ECB European business date'} : {};
+            return {...ids, payload: {...ids, extra, status: 'OK', value_numeric: value,
+                canonical_unit: market.unit || market.metric.unit,
+                fetched_at: '2024-04-05T00:00:00Z', valid_from: new Date(time).toISOString(),
+                valid_to: new Date(time + 86400000).toISOString()}};
+        };
+        const root = document.createElement('section');
+        root.className = 'world500-chart-card';
+        document.getElementById('world500Chart').append(root);
+        const shape = (card, series, start, end) => {
+            root.replaceChildren();
+            api.draw(root, series, card, start, end, true, () => {});
+            const paths = [...root.querySelectorAll('svg path[stroke-width="1.7"]')];
+            return {moves: paths.map(p => p.getAttribute('d').split('M').length - 1),
+                lines: paths.map(p => p.getAttribute('d').split('L').length - 1),
+                fill: root.querySelectorAll('.nexus-chart-between').length,
+                gap: root.querySelectorAll('.nexus-chart-missing').length,
+                marks: root.querySelectorAll('[data-point-marker]').length};
+        };
+        try {
+            const rows = markets.flatMap((m, i) => dates.map((d, j) =>
+                create(m, d, (i ? 20 : 100) + j * (i + 1))));
+            const market = api.collectSeries(rows, fx, 'OBS');
+            const indexed = api.indexSeries(market);
+            const exchange = shape(fx, indexed.series, dates[0], dates.at(-1));
+            const spreadDates = ['2024-02-26', '2024-02-27', '2024-02-28'];
+            const spread = shape(treasury, api.collectSeries(treasury.metrics.flatMap((m, i) =>
+                spreadDates.map((d, j) => create({metric:m, source:'treasury_nom520'}, d,
+                    i === 0 ? [0, 2, -2][j] : i - 1))), treasury, 'OBS'),
+                spreadDates[0], spreadDates.at(-1));
+            const eq = ['EQ.01', 'EQ.05', 'EQ.08'].map((id, i) => {
+                const card = cards.find(c => c.metrics.some(m => m.id === id));
+                const metric = card.metrics.find(m => m.id === id);
+                const rows = spreadDates.map((date, j) =>
+                    create({metric, source:'usgs_japan_box'}, date, 2 + j + i));
+                return shape(card, api.collectSeries(rows, card, 'OBS'),
+                    spreadDates[0], spreadDates.at(-1));
+            });
+            return {exchange, spread, eq, dates: indexed.series.map(s => [...s.values.keys()])};
+        } finally {
+            root.remove();
+        }
+    }""")
+    assert result["exchange"] == {
+        "moves": [2, 2],
+        "lines": [2, 2],
+        "fill": 1,
+        "gap": 0,
+        "marks": 8,
+    }, result
+    assert all("2024-04-03" not in dates for dates in result["dates"]), result
+    assert result["spread"]["fill"] >= 2 and result["spread"]["gap"] == 0, result
+    assert all(chart["lines"] == [2] and chart["marks"] == 3 for chart in result["eq"]), result
+    print(
+        "PASS: Treasury reference, ECB TARGET closure and DST, missing weekday, and seismic lines"
+    )
+
+
 def check_catalog_numeric_plots(page):
     """Render each ordinary numeric card with explicit synthetic values, not live records."""
     original_viewport = page.viewport_size
     results = []
     try:
-        for width, height in ((390, 844), (1200, 900)):
+        for width, height in ((390, 844), (768, 1024), (1200, 900)):
             page.set_viewport_size({"width": width, "height": height})
             result = page.evaluate("""() => {
                 const api = window.__fixturePlotAudit;
-                const all = api.makeCards();
+                const all = window.__fixtureChartCards;
                 const cards = all.filter(card => ['line', 'bar', 'point'].includes(card.style));
                 const dashboard = document.getElementById('world500Chart');
                 const shell = document.createElement('section');
@@ -1935,17 +2082,28 @@ def check_catalog_numeric_plots(page):
                             });
                             const paths = svg ? [...svg.querySelectorAll('path[stroke-width="1.7"]')]
                                 : [];
-                            const finitePaths = paths.every(path =>
+                            const finitePaths = [...svg.querySelectorAll('path[d]')].every(path =>
                                 !/NaN|Infinity/.test(path.getAttribute('d')));
+                            const fills = svg.querySelectorAll('.nexus-chart-between');
+                            const comparable = card.style === 'line' && series.length > 1
+                                && !['', '未設定', '°', '度', 'deg'].includes(card.unit)
+                                && !svg.querySelector('[data-range-band]')
+                                && !card.metrics.some(m =>
+                                    /^(RIV[.]0[1267]|SEA[.]0[245789])$/.test(m.id));
+                            const coverage = (fills.length > 0) === comparable;
+                            const legend = root.querySelectorAll('.world500-chart-legend > span');
                             const ok = Boolean(svg && svg.getBoundingClientRect().width > 0
                                 && unit?.textContent === (card.unit || '単位なし')
                                 && marks.length === series.length * dates.length
+                                && svg.classList.contains('nexus-chart-surface')
+                                && root.scrollWidth <= root.clientWidth + 1
+                                && legend.length === series.length && coverage
                                 && geometry && finitePaths
                                 && (card.style !== 'line' || paths.length === series.length));
-                            results.push({id: card.id, style: card.style, metrics: series.length,
+                            results.push({view: card.view, id: card.id, style: card.style, metrics: series.length,
                                 marks: marks.length, ok});
                         } catch (error) {
-                            results.push({id: card.id, style: card.style, ok: false,
+                            results.push({view: card.view, id: card.id, style: card.style, ok: false,
                                 error: String(error)});
                         } finally {
                             root.remove();
@@ -1965,7 +2123,7 @@ def check_catalog_numeric_plots(page):
             results.append({"width": width, **result})
     finally:
         page.set_viewport_size(original_viewport)
-        page.evaluate("delete window.__fixturePlotAudit")
+
     count = sum(len(result["checked"]) for result in results)
     destination = os.environ.get("NEXUS_ANALYSIS_AUDIT_DIR")
     if destination:
@@ -2081,7 +2239,7 @@ def check_lazy_world_loader(browser, panes):
     catalog_url = fixture_url.replace("lazy-world.html", "world500-catalog.js?v=6.0")
     bundle_url = fixture_url.replace(
         "lazy-world.html",
-        "world500.js?v=6.0-regression-8-clock-axis-10-mobile-layout-audit-analysis-chart-datum-gaps-audit-collapse-finite-event-ledger-chart-details-egress485",
+        "world500.js?v=6.0-regression-8-clock-axis-10-mobile-layout-audit-analysis-chart-datum-gaps-audit-collapse-finite-event-ledger-chart-details-egress485-analytics-layers",
     )
 
     def serve_script(route):
@@ -2295,10 +2453,10 @@ def check_recall_nonzero_days(browser, document):
 def main():
     document = BeautifulSoup(HTML.read_text(encoding="utf-8"), "html.parser")
     scripts = [tag.get("src", "") for tag in document.find_all("script", src=True)]
-    assert scripts.count("world-loader.js?v=20") == 1
+    assert scripts.count("world-loader.js?v=21") == 1
     assert not any(src.split("?")[0] in ("world500.js", "world500-catalog.js") for src in scripts)
-    assert scripts.index("world-loader.js?v=20") < scripts.index("portal4.js?v=6.0-shared-ui-final")
-    assert document.find("script", src="world-loader.js?v=20").has_attr("defer")
+    assert scripts.index("world-loader.js?v=21") < scripts.index("portal4.js?v=6.0-shared-ui-final")
+    assert document.find("script", src="world-loader.js?v=21").has_attr("defer")
     pane_ids = ("diary418Pane", "world527LogPane", "world527StatsPane")
     panes = [document.find(id=pid) for pid in pane_ids]
     assert all(pane is not None for pane in panes), "Required world panes missing"
@@ -3111,8 +3269,36 @@ def main():
         )
         check_analysis_category_audit(page)
         check_analysis_detail_layout_audit(page)
+        page.add_script_tag(content=(ROOT / "chart-layers.js").read_text(encoding="utf-8"))
+        counts = page.evaluate("""() => {
+            const api = window.__fixturePlotAudit;
+            const detail = api.makeCards();
+            const variants = {
+                detail,
+                integrated: api.makeIntegratedCards(detail),
+                direct: WORLD500_CATALOG.flatMap(metric => api.makeCards([metric])),
+            };
+            const direct = new Set(variants.direct.map(card => card.id));
+            const available = WORLD500_CATALOG.filter(m => m.supported);
+            if (direct.size !== available.length || available.some(m => !direct.has(m.id)))
+                throw Error('Direct parameter coverage differs from supported catalog');
+            for (const [view, cards] of Object.entries(variants)) {
+                const covered = new Set(cards.flatMap(c => c.metrics.map(m => m.id)));
+                if (covered.size !== available.length || available.some(m => !covered.has(m.id)))
+                    throw Error('Incomplete chart coverage: ' + view);
+            }
+            window.__fixtureChartCards = Object.entries(variants).flatMap(([view, cards]) =>
+                cards.map(card => ({...card, view})));
+            return {catalog: WORLD500_CATALOG.length, metrics: available.length,
+                categories: Object.keys(WORLD500_GROUPS).length,
+                ...Object.fromEntries(Object.entries(variants).map(([view, cards]) =>
+                    [view, cards.length]))};
+        }""")
+        print(f"PASS: full analysis inventory {counts}")
         check_catalog_event_ledgers(page)
         check_catalog_special_plots(page)
+        check_market_and_seismic_plots(page)
+        check_analysis_auxiliary_plots(page)
         check_catalog_numeric_plots(page)
         page.set_viewport_size({"width": 390, "height": 844})
         page.evaluate("document.body.classList.remove('world527-stats-mode')")
