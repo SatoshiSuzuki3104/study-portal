@@ -75,6 +75,48 @@ class RiverTests(unittest.TestCase):
         previous["extra"]["hourly_samples"][0]["at"] = iso(stamp)
         self.assertEqual(len(river.prepare_gauge([gauge(day, -3.61)], [previous], now)), 1)
 
+    def test_collect_does_not_ingest_pairs_without_a_shared_datum(self):
+        day = dt.datetime.now(JST).date() - dt.timedelta(days=1)
+        for datum in ("別の基準面", None, " ", 123):
+            with self.subTest(datum=datum):
+                current = gauge(day, -3.61)
+                previous = gauge(day - dt.timedelta(days=1), -3.63)
+                if datum is None:
+                    del previous["extra"]["datum"]
+                else:
+                    previous["extra"]["datum"] = datum
+
+                def read_rows(params):
+                    if "record_id" not in params:
+                        return [{"payload": previous}]
+                    saved = request.call_args.args[1]["p_rows"]
+                    return [{"record_id": row["record_id"], "payload": row} for row in saved]
+
+                with (
+                    patch(
+                        "sys.argv", ["river_collect.py", "--mode", "collect", "--group", "gauge"]
+                    ),
+                    patch.dict(river.os.environ, {"WORLD_RIVER_ENABLED": "true"}),
+                    patch.object(river, "fetch", return_value=[current]),
+                    patch.object(river, "get_rows", side_effect=read_rows),
+                    patch.object(river.c, "db_request") as request,
+                    patch("builtins.print"),
+                ):
+                    river.main()
+                ingest, log = request.call_args_list
+                self.assertEqual(ingest.args, ("rpc/world500_ingest", {"p_rows": [current]}))
+                self.assertEqual(log.args[1]["p_run"]["accepted"], 1)
+
+    def test_rejects_combining_same_day_observations_on_different_datums(self):
+        day = dt.date(2026, 12, 8)
+        now = dt.datetime.combine(day, dt.time(12), JST)
+        stored = gauge(day, -3.63)
+        current = gauge(day, -3.61)
+        current["extra"]["datum"] = "別の基準面"
+        with self.assertRaisesRegex(ValueError, "cannot combine hourly observations"):
+            river.prepare_gauge([current], [stored], now)
+        self.assertEqual(stored, gauge(day, -3.63))
+
     def test_recover_pair_from_retained_days(self):
         day = dt.date(2026, 12, 8)
         now = dt.datetime.combine(day, dt.time(12), JST)

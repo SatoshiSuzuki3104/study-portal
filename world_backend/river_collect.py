@@ -147,11 +147,17 @@ def prepare_gauge(rows, stored, now):
     # infer a 24-hour difference from two daily maxima/latest observations.
     by_date = {row["local_date"]: row for row in stored}
     samples = {}
-    for row in stored:
+    datums = {}
+    gauge_rows = [row for row in rows if row["metric_id"] == "RIV.01"]
+    for row in [*stored, *gauge_rows]:
+        date = row["local_date"]
+        datum = row.get("extra", {}).get("datum")
+        if not isinstance(datum, str) or not datum.strip():
+            datum = None
+        if date in datums and (datum is None or datum != datums[date]):
+            raise ValueError("cannot combine hourly observations with different or unknown datums")
+        datums[date] = datum
         samples.update(gauge_samples(row))
-    for row in rows:
-        if row["metric_id"] == "RIV.01":
-            samples.update(gauge_samples(row))
     out = []
     for row in rows:
         day = dt.date.fromisoformat(row["local_date"])
@@ -185,7 +191,14 @@ def prepare_gauge(rows, stored, now):
         stamp = dt.datetime.combine(day, dt.time(), JST)
         previous = stamp - dt.timedelta(days=1)
         a, b = samples.get(iso(stamp)), samples.get(iso(previous))
-        if a is not None and b is not None and stamp <= now:
+        datum = datums[date]
+        if (
+            a is not None
+            and b is not None
+            and stamp <= now
+            and datum is not None
+            and datum == datums.get(previous.date().isoformat())
+        ):
             delta = float(Decimal(str(a["value"])) - Decimal(str(b["value"])))
             out.append(
                 build_record(
@@ -210,7 +223,7 @@ def prepare_gauge(rows, stored, now):
                         "current_m": a["value"],
                         "previous_m": b["value"],
                         "previous_raw_hash": b["raw_hash"],
-                        "datum": row["extra"]["datum"],
+                        "datum": datum,
                     },
                 )
             )
@@ -294,7 +307,7 @@ def main():
             metrics = sorted({row["metric_id"] for row in rows})
             print(source, "validated", len(rows), "readback", accepted, "metrics", metrics)
             if source == GAUGE and "RIV.02" not in metrics:
-                print("RIV.02 missing exact pair; no substitute saved")
+                print("RIV.02 no exact pair with a shared datum; no substitute saved")
         except Exception as exc:
             err = type(exc).__name__ + ": " + str(exc)[:250]
             print(source, err, file=sys.stderr)
