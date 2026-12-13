@@ -8,3 +8,9 @@
 ## Revision 2
 - 現本文に一致しない強調語句5件を削除（面積加重、人口の収支、別系列、配電網、同一母集団）。本文・図・数式・確認問題を維持。
 - main 0abdc5162c7629d71e1e2ce541a18879f3ff8a1f に当該IDの個別パスなし。個別8パスのみを重ねた非force同期。前版のJSによるSchema照合合格、正式Python validator・新HEAD CI・独立校閲は未確認。
+
+## 技術校閲の反映（2026-12-13 UTC）
+
+- 既存の原典校閲を反映。https://github.com/SatoshiSuzuki3104/study-portal/pull/500#issuecomment-7606347872
+- 現行制作契約の構造validatorに合格。追加の教育用算術 4/4。20章・4図・25問と本文・statusの版同期を確認。
+- 対象は教材の記述と版情報。本番API・DB保存・実機は未確認。
