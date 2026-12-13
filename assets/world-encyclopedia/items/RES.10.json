@@ -1,0 +1,1098 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "RES",
+  "items": {
+    "RES.10": {
+      "metric_id": "RES.10",
+      "title_ja": "日本 調整純貯蓄の対GNI比（粒子状物質被害含む）（年次）",
+      "title_en": "Adjusted net savings, including particulate emission damage (% of GNI)",
+      "unit": "%",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-09",
+      "wikipedia": {
+        "summary": "国民経済計算は経済活動を生産、所得、消費、貯蓄、投資などの勘定によって体系的に記述する枠組みである。経済主体間の取引や一定期間に生じた流れを整理し、資産と負債の残高も扱う。貯蓄は通常の所得と消費等の関係に基づくフローであり、資産の全残高ではない。持続可能性の分析では生産された資本だけでなく、自然資源や人間の能力の形成も考慮するための補足的な指標が用いられる。調整純貯蓄は世界銀行の推計指標であり、国民経済計算の全体や個人の預貯金残高と同一ではない。",
+        "scope": "関連上位概念の独自要約。指標定義は世界銀行優先。",
+        "difference": "純国民貯蓄に教育経常支出を加え、森林・エネルギー・鉱物資源減耗、CO₂・大気汚染被害を控除した年次フローのGNI比。負値もあり得る。資産総額や財政収支ではない。",
+        "checked_at": "2026-12-09",
+        "ja": {
+          "title": "国民経済計算",
+          "url": "https://ja.wikipedia.org/wiki/国民経済計算"
+        },
+        "en": {
+          "title": "System of National Accounts",
+          "url": "https://en.wikipedia.org/wiki/System_of_National_Accounts"
+        },
+        "attribution": "日英Wikipedia関連ページ取得。逐語転載なし。履歴・ライセンスは原ページ参照。Genuine savingsページは取得不能のためSNAの英語ページを使用。"
+      },
+      "article": {
+        "version": 1,
+        "title": "日本 調整純貯蓄の対GNI比（粒子状物質被害含む）（年次）",
+        "lead": "純国民貯蓄に教育経常支出を加え、森林・エネルギー・鉱物資源減耗、CO₂・大気汚染被害を控除した年次フローのGNI比。負値もあり得る。資産総額や財政収支ではない。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 このパラメータを学ぶ意味",
+              "depth": "標準",
+              "refs": [
+                "META",
+                "ANS",
+                "METHOD",
+                "CAT"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "経済の持続可能性を考える場合、ある年に所得や生産が大きいだけでは将来利用できる資産が増加したとは限らない。設備の消耗、自然資源の採取、健康への被害等を考慮する必要がある。調整純貯蓄は通常の国民貯蓄に一定の調整を加えて、経済活動と資産形成の関係を考える世界銀行の指標である。ただし教育支出の増加が人間の能力の同額の増加を保証するわけではなく、全ての環境損害が計上されるわけでもない。政策の評価に使う場合には複数の指標と実際の制度や環境条件を検討する。"
+                }
+              ]
+            },
+            {
+              "title": "B02 定義・単位・測定対象",
+              "depth": "標準",
+              "refs": [
+                "META",
+                "ANS",
+                "METHOD",
+                "CAT"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "WDIのNY.ADJ.SVNG.GN.ZSは純国民貯蓄に教育支出を加え、エネルギー資源減耗、鉱物資源減耗、純森林資源減耗、二酸化炭素被害、粒子状物質等の大気汚染被害を控除した額をGNI比で示す。世界銀行のCWON2021付録では教育について公的教育の経常支出を計上し、建物や設備への資本支出は含めないと説明する。固定資本減耗は総国民貯蓄から純国民貯蓄を得る際に既に控除される。NEXUSの登録条件は日本、年次、%であり、政府の歳入歳出差や個人の預貯金ではない。"
+                }
+              ]
+            },
+            {
+              "title": "B03 視覚的な理解",
+              "depth": "標準",
+              "refs": [
+                "META",
+                "ANS",
+                "METHOD",
+                "CAT"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想のGNI1000億円、総国民貯蓄180億円、固定資本減耗80億円、教育経常支出40億円、森林減耗5億円、エネルギー減耗20億円、鉱物減耗10億円、CO₂被害15億円、大気汚染被害10億円を考える。純国民貯蓄は100億円、調整純貯蓄は80億円である。対GNI比は8%となる。図は各項目の符号と計算の流れを示すための架空の例であり、日本の公表値ではない。全ての項目を同一年の同じ通貨単位で表して計算し、既に控除された額を二重に差し引かない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "S_n=180-80=100",
+                  "note": "仮想億円"
+                },
+                {
+                  "type": "math",
+                  "latex": "A=100+40-5-20-10-15-10=80",
+                  "note": "仮想億円"
+                },
+                {
+                  "type": "math",
+                  "latex": "100(80/1000)=8",
+                  "note": "仮想%"
+                },
+                {
+                  "type": "figure",
+                  "id": "waterfall"
+                }
+              ]
+            },
+            {
+              "title": "B04 よくある誤解・歴史的背景",
+              "depth": "標準",
+              "refs": [
+                "META",
+                "ANS",
+                "METHOD",
+                "CAT"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "世界銀行のAdjusted Net Savingsの公開カタログでは包括的な富の勘定をストック、調整純貯蓄をフローとして区別している。資産の期首残高と期末残高の差には投資や減耗だけでなく価格による再評価やその他の変化も関係し得る。したがって調整純貯蓄の年次金額が包括的な富の残高の変化と完全に一致するとは限らない。統計の方法や利用資料は更新される可能性があるため、異なる公表版を比較する場合には定義と対象年を確認する。所得、貯蓄、資産残高の時間的な性質を区別する。"
+                }
+              ]
+            },
+            {
+              "title": "B05 関連分野・知識地図",
+              "depth": "標準",
+              "refs": [
+                "META",
+                "OTHER",
+                "TOTAL",
+                "EXCLUDE"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "RES.07の天然資源枯渇費用は本指標の控除項目のうち森林、エネルギー、鉱物資源の合計である。RES.08とRES.09はそれらの部分であり、RES.07と各部分を同時に控除すると重複する。粒子状物質被害を除外する系列NY.ADJ.SVNX.GN.ZSも存在するため、同じ調整純貯蓄という名称だけで比較しない。ENV.10の旧WHO閾値超過人口割合は濃度と人口の統計であり、大気汚染の貨幣評価額とは異なる。GNI比とGDP比、健康被害の評価と実際の医療費も分けて扱う。"
+                }
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 科学法則・基礎原理",
+              "depth": "標準",
+              "refs": [
+                "META",
+                "ANS",
+                "METHOD",
+                "CAT"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "総国民貯蓄をS_g、固定資本減耗をC、純国民貯蓄をS_nとすればS_n=S_g−Cとなる。教育経常支出をE、純森林減耗をD_f、エネルギー減耗をD_e、鉱物減耗をD_m、CO₂被害をD_c、大気汚染被害をD_pとすると調整純貯蓄AはS_n+E−D_f−D_e−D_m−D_c−D_pとなる。同年のGNIをYとすれば100A/Yが対GNI比である。元資料が純国民貯蓄である場合には固定資本減耗をさらに控除しない。すべての項目について同一範囲、年次、貨幣単位を確認する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "S_n=S_g-C",
+                  "note": "総貯蓄から固定資本減耗を一度控除"
+                },
+                {
+                  "type": "math",
+                  "latex": "A=S_n+E-D_f-D_e-D_m-D_c-D_p",
+                  "note": "同一期間・通貨"
+                },
+                {
+                  "type": "math",
+                  "latex": "p=100A/Y",
+                  "note": "Y：GNI正値"
+                }
+              ]
+            },
+            {
+              "title": "T02 数式・理論の導出",
+              "depth": "発展",
+              "refs": [
+                "META",
+                "OTHER",
+                "TOTAL",
+                "EXCLUDE"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "粒子状物質被害を除いた調整純貯蓄をA_xとすれば、対象項目と版が一致する条件のもとでA=A_x−D_pと表せる。仮想のA_xが90億円、D_pが10億円、GNIが1000億円なら、被害を除いた比率は9%、含む比率は8%で差は1ポイントとなる。両者を比較する場合は粒子状物質等の被害の対象範囲と公表版を確認する必要がある。差が常に実際の医療費に一致するわけではない。値の丸めや欠測処理などが異なれば公表系列から単純に等式を検証できない場合もある。"
+                },
+                {
+                  "type": "text",
+                  "text": "同一のGNIを分母として各調整項目が既に百分率で表されているときには、符号をそろえて加算すれば全体の比率を得られる。仮想例の純貯蓄10%、教育4%、森林0.5%、エネルギー2%、鉱物1%、CO₂1.5%、大気汚染1%なら8%になる。ただし一部がGDP比であったり別の年のGNIを分母としていたりする場合には直接加算できない。百分率を小数へ換算する操作と、異なる分母を同一の分母へ換算する操作を区別する。丸めによる小さな差は原資料を確認して説明する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "A=A_x-D_p",
+                  "note": "同一版・範囲の粒子状物質被害除外系列との関係"
+                },
+                {
+                  "type": "math",
+                  "latex": "9-1=8",
+                  "note": "仮想%、差は1ポイント"
+                },
+                {
+                  "type": "math",
+                  "latex": "10+4-0.5-2-1-1.5-1=8",
+                  "note": "同一GNI分母の仮想%"
+                },
+                {
+                  "type": "figure",
+                  "id": "pollution"
+                }
+              ]
+            },
+            {
+              "title": "T03 測定機器・データの取得原理",
+              "depth": "標準",
+              "refs": [
+                "META",
+                "METHOD",
+                "PM",
+                "EXCLUDE"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "各調整項目の推計には国民経済計算、教育支出、自然資源の生産や価格、大気汚染と健康への影響に関する統計が関係する。世界銀行の関連メタデータNY.ADJ.DPEM.GN.ZSでは屋外PM2.5、屋外オゾン、固形燃料で調理する世帯の屋内PM2.5による早期死亡に伴う労働所得の逸失を評価する方法が記される。このメタデータはGBD2013等を参照する資料であり、当該系列の現在の全推計版の入力が同じとは断定しない。NEXUSは公表済み年次統計を取得し、独自に個人の健康記録を扱うものではない。"
+                }
+              ]
+            },
+            {
+              "title": "T04 測定誤差・精度・不確かさ",
+              "depth": "発展",
+              "refs": [
+                "META",
+                "ANS",
+                "METHOD",
+                "CAT"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想例の調整純貯蓄80億円について、大気汚染被害10億円のみに±5億円の入力幅を与え、他の項目を固定すればAは75～85億円となる。GNI1000億円なら比率は7.5～8.5%である。これは単一項目に対する仮想感度分析であって、公式の不確かさ区間ではない。複数の項目の評価誤差には相関が存在し得る。環境損害の対象漏れや貨幣評価の限界は、入力の誤差幅を変えるだけでは表現できない。数値の表示精度と評価モデルの不確かさを別々に扱う必要がある。"
+                },
+                {
+                  "type": "math",
+                  "latex": "80-5=75",
+                  "note": "仮想下端億円"
+                },
+                {
+                  "type": "math",
+                  "latex": "80+5=85",
+                  "note": "仮想上端億円"
+                }
+              ]
+            },
+            {
+              "title": "T05 具体的な計算例・分析例",
+              "depth": "標準",
+              "refs": [
+                "META",
+                "ANS",
+                "METHOD",
+                "CAT"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の別の国で純国民貯蓄30億円、教育経常支出10億円、天然資源減耗30億円、CO₂被害15億円、大気汚染被害5億円とすると調整純貯蓄は−10億円となる。GNI500億円なら比率は−2%である。調整純貯蓄には負の値もあり得るので、自動的にゼロへ置き換えない。比率が負でも国家が債務超過であることや家計の全資産が減ったことを意味しない。この数値は特定の調整項目を用いた年次フローの仮想計算であり、実際の国の持続可能性を断定するものではない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "30+10-30-15-5=-10",
+                  "note": "仮想億円"
+                },
+                {
+                  "type": "math",
+                  "latex": "100(-10/500)=-2",
+                  "note": "仮想%"
+                },
+                {
+                  "type": "figure",
+                  "id": "signed"
+                }
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 データを読む順序",
+              "depth": "標準",
+              "refs": [
+                "META",
+                "ANS",
+                "METHOD",
+                "CAT"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "グラフではJPN、NY.ADJ.SVNG.GN.ZS、年次、%、GNI分母、粒子状物質等の被害を含む系列であることを確認する。WDIメタデータの参照期間欄は1990～2021年であるが、日本の実際の取得可能年は別途照合する。対象年、取得日時、データ版を分離し、欠測をゼロとしない。負値は定義上あり得るため、負であるという理由だけで不正な数値と判定しない。粒子状物質被害を除いた系列との比較では対象と版の整合を確認し、日次の経済ニュースをこの年次値へ混在させない。"
+                }
+              ]
+            },
+            {
+              "title": "E02 比較基準・評価方法",
+              "depth": "標準",
+              "refs": [
+                "META",
+                "ANS",
+                "METHOD",
+                "CAT"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "調整純貯蓄の負値は含まれる資産形成と減耗等の関係を検討するための警告材料となり得るが、正値だから全ての資産が増えているとは限らない。異なる資産の価値を加算する評価では、生態系の損失が教育支出や人工資本への投資で補えるかという問題が残る。水産資源、土壌、地下水などの対象外の減耗があり得る。教育費の計上も教育の効果を直接測定するものではない。一律の環境政策の合格基準とせず、物量、資産残高、環境影響、人口などの資料も利用して考える。"
+                }
+              ]
+            },
+            {
+              "title": "E03 実測例・具体的な事例",
+              "depth": "標準",
+              "refs": [
+                "META",
+                "METHOD",
+                "PM",
+                "EXCLUDE"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "資料例としてWDIの調整純貯蓄の二系列および粒子状物質被害のメタデータを確認した。世界銀行のCWON2021付録表A.8では総国民貯蓄、固定資本減耗、公的教育の経常支出、資源減耗、二つの大気関連被害を用いる計算が示される。今回は抽出テキストを確認したがPDF画像の取得はできていない。関連メタデータには大気汚染の対象範囲について記述の差もあるため、単一の説明から現行モデルの完全な再現は行わない。日本の国別実数を突合せず、仮想値のみ収録する。"
+                }
+              ]
+            },
+            {
+              "title": "E04 解釈の限界・注意事項",
+              "depth": "発展",
+              "refs": [
+                "META",
+                "METHOD",
+                "PM",
+                "EXCLUDE"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "大気汚染被害の貨幣評価は人の健康への影響全体と同じではない。早期死亡による労働所得の逸失を評価する方法では、治療費、生活の質の低下、無償労働、本人と家族への影響などの全てを表すわけではない。関連メタデータでは労働生産性の損失の評価は大気汚染の経済的費用の一部であると注意する。屋外オゾンに関する記述は関連メタデータで範囲が異なるため、実際の版と対象被害を確認する。集団の統計上の評価額を個人の生命の価値や医学的な判断として使用してはならない。"
+                },
+                {
+                  "type": "text",
+                  "text": "同じ調整純貯蓄額80億円でも、GNIが1000億円から1250億円へ増加すると比率は8%から6.4%へ低下する。これは調整額を固定した仮想的な分母効果である。現実の時系列では所得や貯蓄、教育費、資源価格、汚染被害が同時に変動し得るため、比率だけから原因を特定しない。金額と比率の両方を調べ、定義が一致する成分の寄与を整理する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "100(80/1250)=6.4",
+                  "note": "仮想分母効果%"
+                }
+              ]
+            },
+            {
+              "title": "E05 科学的判断のチェックリスト",
+              "depth": "標準",
+              "refs": [
+                "META",
+                "ANS",
+                "METHOD",
+                "CAT"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "評価前には総貯蓄か純貯蓄か、固定資本減耗の重複控除、教育経常支出の範囲、三種類の資源減耗、CO₂と粒子状物質等の被害、年次GNIを確認する。負値、欠測、観測されたゼロを区別し、異なる版の成分を無条件に合算しない。貨幣評価されていない資源や環境影響、教育の実際の効果があることを説明する。比率の変化にはGNIの変動も関係する。資料の帰属表示を保持し、集団の統計と個別の政策・設備判断のために必要な資料を明確に分ける。"
+                }
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 社会・産業における活用",
+              "depth": "標準",
+              "refs": [
+                "META",
+                "ANS",
+                "METHOD",
+                "CAT"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "自治体の公共施設の更新計画でも、当期の支出だけでなく設備の性能や長期の維持管理費を把握する必要がある。ただし調整純貯蓄は国全体の統計であって、自治体の財務書類や設備投資の採算評価とは異なる。教育施設の建築や電気設備への投資は、世界銀行の教育経常支出の調整項目と同一ではない。施設の更新では現況調査、劣化や故障、必要な供給能力、安全性、費用、環境への影響を整理する。関係部門との協議と正式な会計、積算、設計の条件に従って評価する。"
+                }
+              ]
+            },
+            {
+              "title": "P02 具体的な実務事例",
+              "depth": "標準",
+              "refs": [
+                "META",
+                "ANS",
+                "METHOD",
+                "CAT"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の公共施設の照明更新で旧照明50W、新照明30W、100台、年間2500時間とする。同等の必要性能を維持する仮定では年間削減電力量は5000kWhである。電力量単価を仮に25円/kWhとすれば年12万5000円の料金差になる。さらに仮想の排出係数を0.4kg-CO₂/kWhとすると参考排出削減量は2000kg-CO₂となる。この数値は実際の施設の実績や正式な係数ではない。環境損害の貨幣評価を求めるには評価境界、排出量の種類、単位当たりの損害評価など追加情報が必要となる。"
+                },
+                {
+                  "type": "math",
+                  "latex": "(50-30)100(2500)/1000=5000",
+                  "note": "仮想kWh/年"
+                },
+                {
+                  "type": "math",
+                  "latex": "5000(25)=125000",
+                  "note": "仮想円/年"
+                },
+                {
+                  "type": "math",
+                  "latex": "5000(0.4)=2000",
+                  "note": "仮想kg-CO₂/年"
+                },
+                {
+                  "type": "figure",
+                  "id": "energy"
+                }
+              ]
+            },
+            {
+              "title": "P03 公共施設・自治体業務への応用",
+              "depth": "標準",
+              "refs": [
+                "META",
+                "ANS",
+                "METHOD",
+                "CAT"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "自治体電気職の設備管理では施設の電力、電力量、運転時間、維持管理費を整理し、必要な性能を維持できることを条件に更新の選択肢を比較する。仮想の照明の年間電力費削減が12万5000円で10年間一定、割引率3%、期末の追加費用なしと仮定すると、その削減額の現在価値は約106.63万円になる。実際には初期費用、保守、残存価値、料金変動も考慮する必要がある。電力費の削減を国の調整純貯蓄の増加額とそのまま同一視せず、設備の経済性と国民経済統計の境界を分離する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "12.5\\frac{1-1.03^{-10}}{0.03}\\approx106.63",
+                  "note": "仮想万円"
+                }
+              ]
+            },
+            {
+              "title": "P04 関連国家資格・学習分野",
+              "depth": "標準",
+              "refs": [
+                "META",
+                "ANS",
+                "METHOD",
+                "CAT"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "技術士第一次の関連学習では国民経済計算、環境経済、統計、符号、感度分析、複数の評価尺度を整理する。エネルギー管理士・電気では電力量の削減、料金、排出量の参考計算、現在価値、設備の要求性能との両立を扱う。以前照合した資格マスタのpeとenergyを再利用するが、実際の試験の個別出題は確認していない。国の貯蓄を調整する計算の構造と、公共施設の費用比較は似た数学を用いても評価範囲が異なる。政策や実務への適用は正式な資料によって確認する。"
+                }
+              ]
+            },
+            {
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "depth": "標準",
+              "refs": [
+                "META",
+                "ANS",
+                "METHOD",
+                "CAT"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "独自確認問題では総国民貯蓄と純国民貯蓄、固定資本減耗、教育経常支出、天然資源減耗、CO₂・大気汚染被害、負値、GNI比、設備の電力量と現在価値を扱う。計算例は独自の仮想例であり、日本の公表値や自治体の実際の評価基準を示すものではない。大気汚染被害の評価額を個人の生命の価値とみなさない。値の計算だけでなく各調整の符号、重複控除の防止、対象範囲、統計の限界を説明できることを目標とする。持続可能性の評価には複数の情報が必要である。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "分母は。",
+                  "answer": "GNI。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "純国民貯蓄の定義は。",
+                  "answer": "総国民貯蓄から固定資本減耗を引く。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "総貯蓄180、固定資本減耗80は。",
+                  "answer": "純貯蓄100億円。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "教育経常支出の符号は。",
+                  "answer": "加算。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "資源減耗の符号は。",
+                  "answer": "控除。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "CO₂被害の符号は。",
+                  "answer": "控除。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "大気汚染被害を含むか。",
+                  "answer": "含む系列。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "仮想100+40−5−20−10−15−10は。",
+                  "answer": "80億円。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "GNI1000億円なら。",
+                  "answer": "8%。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "固定資本減耗を純貯蓄から再度引くか。",
+                  "answer": "不可、二重控除。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "RES.07とその構成要素を同時に控除するか。",
+                  "answer": "不可、重複。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "教育の建物資本支出も経常支出か。",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "教育費が同額の人的資本を必ず生むか。",
+                  "answer": "保証しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "仮想9%から大気被害1%分を引くと。",
+                  "answer": "8%、1ポイント差。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "被害額は実際の医療費総額か。",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "関連メタデータの大気被害評価は。",
+                  "answer": "早期死亡による労働所得逸失。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "仮想感度75～85億円/GNI1000は。",
+                  "answer": "7.5～8.5%。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "負値を許容するか。",
+                  "answer": "する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "−10/500の比は。",
+                  "answer": "−2%。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "負値は国家の債務超過か。",
+                  "answer": "意味しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "欠測を0にするか。",
+                  "answer": "不可。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "GNI1250、A80の比は。",
+                  "answer": "6.4%。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "20W×100台×2500hの削減は。",
+                  "answer": "5000kWh。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "25円/kWhなら年差額は。",
+                  "answer": "12万5000円。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "年12.5万円、10年3%の現在価値は。",
+                  "answer": "約106.63万円。"
+                }
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "waterfall": {
+            "path": "figures/RES.10/waterfall.svg",
+            "alt": "仮想調整純貯蓄の加減算",
+            "caption": "仮想調整純貯蓄の加減算",
+            "source": "自作静的模式図・仮想計算。実測ではない。"
+          },
+          "pollution": {
+            "path": "figures/RES.10/pollution.svg",
+            "alt": "仮想大気汚染被害の控除差",
+            "caption": "仮想大気汚染被害の控除差",
+            "source": "自作静的模式図・仮想計算。実測ではない。"
+          },
+          "signed": {
+            "path": "figures/RES.10/signed.svg",
+            "alt": "仮想調整純貯蓄の正値と負値",
+            "caption": "仮想調整純貯蓄の正値と負値",
+            "source": "自作静的模式図・仮想計算。実測ではない。"
+          },
+          "energy": {
+            "path": "figures/RES.10/energy.svg",
+            "alt": "仮想照明の年間電力量",
+            "caption": "仮想照明の年間電力量",
+            "source": "自作静的模式図・仮想計算。実測ではない。"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "META",
+          "organization": "World Bank",
+          "title": "Adjusted net savings, including particulate emission damage (% of GNI)",
+          "url": "https://databank.worldbank.org/metadataglossary/world-development-indicators/series/NY.ADJ.SVNG.GN.ZS",
+          "section": "定義、範囲、参照期間、CC BY 4.0",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "ANS",
+          "organization": "World Bank",
+          "title": "Adjusted Net Savings",
+          "url": "https://datacatalog.worldbank.org/search/dataset/0037653/adjusted-net-savings",
+          "section": "フローとストックの区別、CC BY 4.0",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "METHOD",
+          "organization": "World Bank",
+          "title": "The Changing Wealth of Nations 2021, Appendix A Table A.8",
+          "url": "https://documents1.worldbank.org/curated/en/500171635402227325/pdf/Main-%2509Report.pdf#page=485",
+          "section": "表A.8抽出テキスト確認、ページ画像取得不能。ゼロ下限、加減算、教育経常支出。",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "TOTAL",
+          "organization": "World Bank",
+          "title": "Adjusted savings, natural resources depletion",
+          "url": "https://databank.worldbank.org/metadataglossary/environment-social-and-governance-(esg)-data/series/NY.ADJ.DRES.GN.ZS",
+          "section": "検索索引確認、三成分、木材以外の便益除外",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "OTHER",
+          "organization": "World Bank",
+          "title": "Adjusted savings, net forest depletion (% of GNI)",
+          "url": "https://databank.worldbank.org/metadataglossary/world-development-indicators/series/NY.ADJ.DFOR.GN.ZS",
+          "section": "資源減耗と調整純貯蓄の関係",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "EXCLUDE",
+          "organization": "World Bank",
+          "title": "Adjusted net savings excluding particulate emission damage",
+          "url": "https://databank.worldbank.org/metadataglossary/sustainable-development-goals-(sdgs)/series/NY.ADJ.SVNX.GN.ZS",
+          "section": "粒子状物質被害除外系列",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "PM",
+          "organization": "World Bank",
+          "title": "Adjusted savings, particulate emission damage",
+          "url": "https://databank.worldbank.org/metadataglossary/adjusted-net-savings/series/NY.ADJ.DPEM.GN.ZS",
+          "section": "GBD2013記載、早期死亡の労働所得逸失、対象汚染と限界。現行版の入力未検証。",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "CAT",
+          "organization": "NEXUS",
+          "title": "固定観測マスタ",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/271f3f23316ff174062c369ef58f9436750bf624/world500_catalog.json",
+          "section": "固定523番、名称・単位・帰属",
+          "checked_at": "2026-12-09"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "pe",
+          "name": "技術士・第一次",
+          "stars": 3,
+          "theme": "環境経済・国民経済計算・評価の限界。個別出題未照合。"
+        },
+        {
+          "id": "energy",
+          "name": "エネルギー管理士・電気",
+          "stars": 3,
+          "theme": "電力量・電力費・環境評価境界。個別出題未照合。"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "RES.07",
+          "relation": "資源減耗三項目の合計"
+        },
+        {
+          "id": "RES.08",
+          "relation": "エネルギー資源減耗の控除"
+        },
+        {
+          "id": "RES.09",
+          "relation": "純森林資源減耗の控除"
+        },
+        {
+          "id": "ENV.10",
+          "relation": "曝露人口割合と貨幣被害の違い"
+        }
+      ],
+      "related_questions": [],
+      "evaluation_rules": {
+        "scalar": true,
+        "description": "JPN・NY.ADJ.SVNG.GN.ZS・年次・%。純貯蓄＋教育経常支出−資源減耗−CO₂−大気汚染被害。負値許容、除外系列と区別。 欠測と0を区別。World Bank帰属表示。実数未突合。"
+      },
+      "emphasis": {
+        "definition": [
+          "純国民貯蓄",
+          "調整純貯蓄"
+        ],
+        "principle": [
+          "固定資本減耗",
+          "教育経常支出"
+        ],
+        "contrast": [
+          "ストック",
+          "フロー"
+        ],
+        "critical": [
+          "欠測",
+          "二重"
+        ],
+        "practice": [
+          "要求性能",
+          "電力量"
+        ]
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "経済の持続可能性を考える場合、ある年に所得や生産が大きいだけでは将来利用できる資産が増加したとは限らない。",
+            "純国民貯蓄に教育経常支出を加え、森林・エネルギー・鉱物資源減耗、CO₂・大気汚染被害を控除した年次フローのGNI比。負値もあり得る。資産総額や財政収支ではない。",
+            "仮想のGNI1000億円、総国民貯蓄180億円、固定資本減耗80億円、教育経常支出40億円、森林減耗5億円、エネルギー減耗20億円、鉱物減耗10億円、CO₂被害15億円、大気汚染被害10億円を考える。"
+          ],
+          "figures": [
+            "waterfall"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            }
+          ],
+          "refs": [
+            "META",
+            "METHOD"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "WDIのNY.ADJ.SVNG.GN.ZSは純国民貯蓄に教育支出を加え、エネルギー資源減耗、鉱物資源減耗、純森林資源減耗、二酸化炭素被害、粒子状物質等の大気汚染被害を控除した額をGNI比で示す。世界銀行のCWON2021付録では教育について公的教育の経常支出を計上し、建物や設備への資本支出は含めないと説明する。固定資本減耗は総国民貯蓄から純国民貯蓄を得る際に既に控除される。NEXUSの登録条件は日本、年次、%であり、政府の歳入歳出差や個人の預貯金ではない。",
+            "仮想のGNI1000億円、総国民貯蓄180億円、固定資本減耗80億円、教育経常支出40億円、森林減耗5億円、エネルギー減耗20億円、鉱物減耗10億円、CO₂被害15億円、大気汚染被害10億円を考える。純国民貯蓄は100億円、調整純貯蓄は80億円である。対GNI比は8%となる。図は各項目の符号と計算の流れを示すための架空の例であり、日本の公表値ではない。全ての項目を同一年の同じ通貨単位で表して計算し、既に控除された額を二重に差し引かない。",
+            "仮想の別の国で純国民貯蓄30億円、教育経常支出10億円、天然資源減耗30億円、CO₂被害15億円、大気汚染被害5億円とすると調整純貯蓄は−10億円となる。GNI500億円なら比率は−2%である。調整純貯蓄には負の値もあり得るので、自動的にゼロへ置き換えない。比率が負でも国家が債務超過であることや家計の全資産が減ったことを意味しない。この数値は特定の調整項目を用いた年次フローの仮想計算であり、実際の国の持続可能性を断定するものではない。",
+            "仮想の公共施設の照明更新で旧照明50W、新照明30W、100台、年間2500時間とする。同等の必要性能を維持する仮定では年間削減電力量は5000kWhである。電力量単価を仮に25円/kWhとすれば年12万5000円の料金差になる。さらに仮想の排出係数を0.4kg-CO₂/kWhとすると参考排出削減量は2000kg-CO₂となる。この数値は実際の施設の実績や正式な係数ではない。環境損害の貨幣評価を求めるには評価境界、排出量の種類、単位当たりの損害評価など追加情報が必要となる。"
+          ],
+          "figures": [
+            "waterfall",
+            "pollution",
+            "signed"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 視覚的な理解"
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 具体的な計算例・分析例"
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 具体的な実務事例"
+            }
+          ],
+          "refs": [
+            "META",
+            "METHOD"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 視覚的な理解",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 科学法則・基礎原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                },
+                {
+                  "index": 5,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定機器・データの取得原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 測定誤差・精度・不確かさ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 具体的な計算例・分析例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 1,
+              "title": "E02 比較基準・評価方法",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 3,
+              "title": "E04 解釈の限界・注意事項",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 具体的な実務事例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                },
+                {
+                  "index": 7,
+                  "type": "quiz"
+                },
+                {
+                  "index": 8,
+                  "type": "quiz"
+                },
+                {
+                  "index": 9,
+                  "type": "quiz"
+                },
+                {
+                  "index": 10,
+                  "type": "quiz"
+                },
+                {
+                  "index": 11,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

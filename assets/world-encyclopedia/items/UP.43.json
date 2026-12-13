@@ -1,0 +1,1206 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "UP",
+  "items": {
+    "UP.43": {
+      "metric_id": "UP.43",
+      "title_ja": "925hPa温位 日平均",
+      "title_en": "Daily mean potential temperature at 925 hPa",
+      "unit": "K",
+      "content_status": "作成中",
+      "revision": 2,
+      "updated_at": "2026-12-09",
+      "wikipedia": {
+        "summary": "温位は乾燥空気の熱的状態を共通の基準気圧で比較する量であり、可逆断熱的に基準気圧へ移したと仮定した温度として定義される。空気が膨張または圧縮されると気温が変化するが、乾燥断熱過程では温位は保存される。温位の鉛直分布は乾燥大気の静的安定度を理解するために利用できる。温位と気温は温度の次元を持つが実際に測定した気温と同じ意味ではない。水蒸気の凝結や潜熱に関係する相当温位などの量もあり、各々の定義と適用範囲を区別して解釈する。",
+        "scope": "温位",
+        "difference": "NEXUSはtemperature_925hPaのJST日集約のモデル予報指標。",
+        "checked_at": "2026-12-09",
+        "ja": {
+          "title": "温位",
+          "url": "https://ja.wikipedia.org/wiki/温位"
+        },
+        "en": {
+          "title": "Potential temperature",
+          "url": "https://en.wikipedia.org/wiki/Potential_temperature"
+        },
+        "attribution": "独自説明。日英Wikipedia本文の詳細照合は未実施。専門資料の検索結果を参照。"
+      },
+      "article": {
+        "version": 1,
+        "title": "925hPa温位 日平均 — Poissonの式・乾燥断熱・安定度",
+        "lead": "Poissonの式・乾燥断熱・安定度を取得仕様・専門理論・施設実務から学ぶ。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 このパラメータを学ぶ意味",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "925hPa温位は下層の空気塊の熱的状態を共通の基準気圧で比較する指標である。圧縮や膨張による温度変化を考慮して比較するために用いる。気温と同じ温度の次元を持つが意味は異なる。"
+                },
+                {
+                  "type": "text",
+                  "text": "気圧面は空気の圧力が指定値となる面であり、固定した幾何学高度の面ではない。地形や気象の変化によって地上からの距離も変わる。気象庁の高層天気図と数値予報の格子値を比較するときには観測・解析・予報の違いを明示する。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            },
+            {
+              "title": "B02 定義・単位・測定対象",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "temperature_925hPaとsurface_pressureを各24時刻取得する。全48入力が有効で全地表気圧が925hPa以上の日だけ、摂氏温度に273.15を加え(1000/925)^(287.05/1004)を掛けた温位を平均する。"
+                },
+                {
+                  "type": "text",
+                  "text": "extra514.pyのom_stability514はICON GlobalのJST0～23時の48入力を検査する。全入力が有効で全地表気圧が925hPa以上の日のみ集約する。欠測をゼロで置換しない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\bar\\theta=24^{-1}\\sum_i\\theta_i",
+                  "note": "全48入力有効。"
+                }
+              ],
+              "refs": [
+                "API",
+                "CAT",
+                "CODE"
+              ]
+            },
+            {
+              "title": "B03 視覚的な理解",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想925hPa気温15℃は288.15Kで、温位は約294.65Kとなる。10℃と20℃が各12時刻なら平均気温15℃を先に求めても、各温位を計算して平均しても同じ値になる。固定気圧では変換が線形だからである。"
+                },
+                {
+                  "type": "text",
+                  "text": "図表の数値は学習用に設定した仮想条件であり、実際の塚本周辺の予報や観測を示すものではない。気圧の単位hPaとPa、高さの単位m、温度の単位Kと℃、湿度の百分率を区別し、計算の前提を記録する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "definition"
+                },
+                {
+                  "type": "figure",
+                  "id": "series"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            },
+            {
+              "title": "B04 よくある誤解・歴史的背景",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "温位は乾燥空気を可逆断熱的に基準気圧1000hPaへ移したと仮定した温度である。実際の地上気温ではない。水蒸気の凝結や潜熱を扱う相当温位と区別し、摂氏温度をそのまま式へ代入しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "高層の気象要素を地上の要素に直接置き換えることはできない。地表面との熱や水蒸気の交換、地形、局所的な風によって異なる値になり得る。指定気圧面の物理量と施設の現地計測の代表範囲を分けて扱う。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            },
+            {
+              "title": "B05 関連分野・知識地図",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "UP.38の相対湿度、UP.40の気圧面高度、UP.44・45の気温減率と関連する。温位の鉛直勾配は乾燥静的安定度に関係するが、単一気圧面の日平均から鉛直勾配は求められない。"
+                },
+                {
+                  "type": "text",
+                  "text": "関連する気象指標を調べる際は同じ地点、対象時刻、モデル、取得日時で揃える。異なる日や時刻の平均値を組み合わせて瞬時の鉛直構造を復元しない。各変数の平均期間と気圧面、単位の確認が必要である。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 科学法則・基礎原理",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "乾燥空気の可逆過程の第一法則はdq=cp dT−α dpと表せる。断熱条件dq=0と理想気体の比体積α=Rd T/pを用いるとdln T=(Rd/cp)dln pとなる。圧力比は同一単位で計算する。"
+                },
+                {
+                  "type": "text",
+                  "text": "大気の熱力学では乾燥空気、水蒸気、凝結した水の扱いに応じて状態方程式や保存量を選ぶ。仮温度を用いる近似や静力学平衡の成立条件を明示し、説明用の単純化されたモデルを実際の数値予報内部の計算と同一視しない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "dq=c_p dT-\\alpha dp",
+                  "note": "可逆乾燥過程。"
+                },
+                {
+                  "type": "math",
+                  "latex": "d\\ln T=(R_d/c_p)d\\ln p",
+                  "note": "乾燥断熱。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            },
+            {
+              "title": "T02 数式・理論の導出",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "現在の気圧から基準気圧まで微分関係を積分するとPoissonの式θ=T(p0/p)^(Rd/cp)を得る。現行コードの固定定数はRd=287.05J/(kg·K)、cp=1004J/(kg·K)である。比熱の温度依存性を含まない近似である。"
+                },
+                {
+                  "type": "text",
+                  "text": "計算例の数値を再現するためには入力条件、定数、単位、丸め方を明記する。絶対温度で扱う式に摂氏温度を代入しない。気圧比の対数を取るときは分子と分母の単位を揃え、相対湿度は百分率と小数を区別する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "physics"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\theta=(T_c+273.15)(1000/925)^{287.05/1004}",
+                  "note": "現行コード、K。"
+                },
+                {
+                  "type": "math",
+                  "latex": "T=\\theta(p/p_0)^\\kappa",
+                  "note": "逆変換。"
+                },
+                {
+                  "type": "text",
+                  "text": "乾燥理想気体で比熱を一定とする近似では、比エントロピー差はcp ln(T₂/T₁)−Rd ln(p₂/p₁)で表せる。温位を使えばcp ln(θ₂/θ₁)と等しい。このため可逆乾燥断熱過程で温位が保存されることはエントロピーが保存されることと対応する。湿潤空気の相変化や非可逆過程ではこの単純な関係の適用条件に注意する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Gamma_d=g/c_p\\simeq9.77\\ \\mathrm{K/km}",
+                  "note": "乾燥断熱減率。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            },
+            {
+              "title": "T03 測定機器・データの取得原理",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "ラジオゾンデの気温と気圧から温位を計算できる。測器の精度、応答、時刻、位置を確認する。925hPaのモデル気温から派生した温位日平均は温度計で直接測った値ではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "取得コードでは返却座標、UTCオフセット、時刻列、各変数の単位と値域を検査する。地表気圧は300～1100hPaの入力範囲で、予報は最大3日分である。モデル指定はicon_global、陸上格子選択を行う。実通信は今回検証していない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "pipeline"
+                }
+              ],
+              "refs": [
+                "API",
+                "CAT",
+                "CODE"
+              ]
+            },
+            {
+              "title": "T04 測定誤差・精度・不確かさ",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "固定925hPaで温位の気温に対する感度は(1000/925)^κ≒1.0225である。仮想温度誤差1Kなら温位誤差約1.02Kとなる。気圧面を固定した換算であり、モデルの予報精度そのものを表さない。"
+                },
+                {
+                  "type": "text",
+                  "text": "入力範囲の検査は科学的品質の全てを保証するものではない。観測機器の誤差、モデルの鉛直分解能、気圧面への補間、予報の更新によって差が生じ得る。数値検査の上限や下限は設備や気象の安全基準ではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "乾燥大気の微小鉛直変位では、空気塊の温位が保存されると仮定する。周囲の温位が高度とともに上がる場合、持ち上げられた気塊は周囲より温位が低く、復元力を受ける。仮想N²=1.34×10⁻⁴s⁻²ならN≒0.0116s⁻¹、周期2π/N≒543秒である。現実の鉛直運動の周期の予報ではない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "P=2\\pi/N",
+                  "note": "乾燥・線形・局所近似の浮力振動周期。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            },
+            {
+              "title": "T05 具体的な計算例・分析例",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想温位300Kの乾燥空気は925hPaで約293.4K、850hPaで約286.4Kとなる。気圧によって気温が変化しても可逆乾燥断熱過程では温位が保存される。逆変換の指数の符号を確認する。"
+                },
+                {
+                  "type": "text",
+                  "text": "日平均は24時刻の標本を等しい重みで平均した値である。時刻別のピーク、継続時間、変化の順序は保持しない。非線形な物理式では平均を先に取る場合と各時刻の計算値を平均する場合で結果が異なる可能性がある。"
+                },
+                {
+                  "type": "figure",
+                  "id": "aggregate"
+                },
+                {
+                  "type": "text",
+                  "text": "925hPaで温位への換算係数は一定なので気温の平均を先に計算しても数学上同じ結果になる。異なる気圧の標本を混ぜる場合には係数が異なるため、この線形性を無条件に適用できない。現行コードは各時刻の気温を温位へ変換して平均する。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想の基準温位300Kの空気が可逆乾燥断熱的に気圧の低い場所へ移動すると、温度は低下するが温位は一定となる。放射加熱や地表からの顕熱供給があれば温位は変化し得る。空気塊の温位保存はすべての気象過程に適用できる法則ではない。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 データを読む順序",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "読む順序は925hPa、基準気圧1000hPa、乾燥空気の定数、単位K、日平均、地下気圧面除外である。温位の数値をそのまま施設の外気温や地上の気温として扱わない。"
+                },
+                {
+                  "type": "text",
+                  "text": "データを読むときは観測量名、気圧面、単位、対象日、取得日時、モデル名、全標本の有効性を確認する。記録種別はFCSTであり、高層実況図やラジオゾンデの測定結果ではない。予報更新で同じ日付の値も変わり得る。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            },
+            {
+              "title": "E02 比較基準・評価方法",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "乾燥大気では温位が高度とともに増加する場合は静的に安定、一定なら中立、減少なら不安定となる。湿潤大気では凝結や水分の影響がある。単一気圧面の温位から実際の対流発生を断定しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "公的な気象判断に利用する場合は気象庁などの観測や発表資料を確認する。この指標のみで天候、警報、作業可否を決定しない。特定の時刻に関する解析と日平均の予報指標の違いを理解する。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            },
+            {
+              "title": "E03 実測例・具体的な事例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想下層温位290K、上層294K、高度差1000mなら勾配0.004K/mとなる。代表温位292Kで乾燥大気の浮力振動数の二乗は約1.34×10⁻⁴s⁻²となる。これは局所的な理想近似である。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想計算例は実際の予報精度の証拠ではない。正式な観測との比較を行う場合は観測所、放球時刻、観測位置、気圧面、測器の方式、欠測、データの時刻を記録する。数値が一致するかだけでなく代表性の違いも確認する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "comparison"
+                },
+                {
+                  "type": "math",
+                  "latex": "N^2=(g/\\theta)d\\theta/dz",
+                  "note": "乾燥静的安定度。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            },
+            {
+              "title": "E04 解釈の限界・注意事項",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "気温が高さとともに下がっていても、乾燥断熱減率より小さな減率なら温位が増加し乾燥静的安定となり得る。気温の減率と温位の勾配を混同しない。鉛直温湿度の資料が必要になる。"
+                },
+                {
+                  "type": "text",
+                  "text": "単一気圧面の値から大気柱全体の鉛直分布を求めることはできない。複数の気圧面の温度、湿度、風、高度を適切な時刻で揃えて解析する。地形によって対象面が地下になる場合の扱いも別に検討する。"
+                },
+                {
+                  "type": "text",
+                  "text": "乾燥断熱減率は静力学平衡と乾燥断熱の関係を用いるとg/cpとなり、標準重力加速度9.80665m/s²と比熱1004J/(kg·K)では約9.77K/kmである。仮想の環境気温減率6K/kmは乾燥断熱減率より小さいので乾燥静的安定となる。湿潤条件の判定には凝結や水蒸気量に関する情報が必要である。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            },
+            {
+              "title": "E05 科学的判断のチェックリスト",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "検算では気温の単位℃、273.15の加算、固定気圧925hPa、基準1000hPa、全48入力、地表気圧条件を確認する。地表気圧は地下気圧面の除外に用い、温位の分母へ代入しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "検証記録には各入力の元時刻、地表気圧、モデル、取得時刻、対象日、集約式を残す。地表気圧が対象面に等しい場合は現行コードでは除外しない。欠測と有効な数値ゼロを区別する。"
+                },
+                {
+                  "type": "text",
+                  "text": "静的安定度を比較する際は同時刻の複数高度の温位とジオポテンシャル高度を使用する。日平均を異なる気圧面で比較する際は有効標本の一致も調べる。温位の差と温位勾配は次元が異なるため、高度差を無視しない。"
+                }
+              ],
+              "refs": [
+                "API",
+                "CAT",
+                "CODE"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 社会・産業における活用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "温位は大気の熱輸送や境界層構造の理解に利用できる。公共施設の空調計算には現地の温湿度、気圧、換気量などを用いる。気圧面温位を機器の吸込み温度としない。"
+                },
+                {
+                  "type": "text",
+                  "text": "気象データを施設管理に活用する場合には広域予報と現地の計測条件を区別する。空調や電気設備の設計、保守、安全管理は施設仕様、所管部署の基準、現場の計測によって行う。気圧面の値は背景理解に利用する。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            },
+            {
+              "title": "P02 具体的な実務事例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想乾燥空気1kgを定圧で5K加熱する場合cp=1004J/(kg·K)なら熱量5020Jとなる。実設備の電力量には機器の効率や損失が関係するため、温位差から直接発熱量や消費電力を求めない。"
+                },
+                {
+                  "type": "text",
+                  "text": "設備に関する計算例では入力条件と対象機器の境界を明示し、物理量の次元を確認する。学習上の仮定による値を実機の保証値や保護設定として扱わない。機器ごとの仕様や現地測定が必要になる。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Delta Q=mc_p\\Delta T",
+                  "note": "定圧加熱、J。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            },
+            {
+              "title": "P03 公共施設・自治体業務への応用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "自治体電気職は温度センサの測定点、校正、単位、電源、通信を確認する。空調負荷や盤内温度は現地条件と施設仕様によって評価し、広域の925hPa温位を保護設定に直接使わない。"
+                },
+                {
+                  "type": "text",
+                  "text": "自治体の計測設備ではセンサの電源、校正、測定範囲、通信、記録周期、時刻同期を確認する。通信断と物理現象による変動を分けて記録する。予報データの利用は独立した保護機能や点検の代替ではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "温度計の校正で摂氏温度の差1℃はケルビンの差1Kに相当するが、絶対温度の比を計算する場合には273.15を加えなければならない。温位の算出は絶対温度に一定の係数を掛ける計算である。施設の計装でも絶対温度と温度差の定義を記録し、熱量計算や単位変換で混同しない。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            },
+            {
+              "title": "P04 関連国家資格・学習分野",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "気象予報士の乾燥断熱変化と安定度、技術士一次の熱力学、電験二種一次の熱・エネルギー変換、建築士の空調環境に関連する。気温、温位、相当温位の定義と単位を説明する。"
+                },
+                {
+                  "type": "text",
+                  "text": "関連資格の名称とIDは直近のマスター照合結果を用いるが、個別試験問題の出題実績は今回照合していない。気象学の原理を電気設備や建築環境へつなげる学習例であり、法定資格要件を述べるものではない。"
+                }
+              ],
+              "refs": [
+                "CAT"
+              ]
+            },
+            {
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "発展課題は同じ温位の気塊を異なる気圧に乾燥断熱的に移したときの気温を求めることである。さらに二高度の温位から安定度を計算し、湿潤条件における追加資料の必要性を説明する。"
+                },
+                {
+                  "type": "text",
+                  "text": "確認問題では指定気圧面と地表気圧、単位、集約順序、物理法則、適用範囲、設備応用を確認する。正答の数値だけでなく、仮定と必要な追加資料を説明する。仮想例を実測の結果として報告しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "対象変数は",
+                  "answer": "temperature_925hPa。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "単位は",
+                  "answer": "K。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "対象気圧面は",
+                  "answer": "925hPa。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "モデルは",
+                  "answer": "ICON Global。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "種別は",
+                  "answer": "FCST。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日界は",
+                  "answer": "JST。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "入力数は",
+                  "answer": "48。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "時刻は",
+                  "answer": "0～23時。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "集約方法は",
+                  "answer": "温位の算術平均。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "欠測1件なら",
+                  "answer": "日全体を除外。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "地表気圧が対象面未満なら",
+                  "answer": "日全体を除外。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "地表気圧が対象面に等しい場合は",
+                  "answer": "他条件有効なら受理。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "海面更正気圧を代用するか",
+                  "answer": "しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "現地実測か",
+                  "answer": "モデル予報。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日集約から時系列を復元できるか",
+                  "answer": "できない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "気圧面は固定高度か",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "数値検査は安全基準か",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "施設安全を単独判定できるか",
+                  "answer": "できない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "基準気圧は",
+                  "answer": "1000hPa。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "温位の単位は",
+                  "answer": "K。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "925hPa・15℃の温位は",
+                  "answer": "約294.7K。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "地表気圧を分母にするか",
+                  "answer": "しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "乾燥断熱で保存される量は",
+                  "answer": "温位。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "温位が高度とともに増加する乾燥大気は",
+                  "answer": "静的に安定。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "単一気圧面から鉛直安定度が分かるか",
+                  "answer": "分からない。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "definition": {
+            "path": "figures/UP.43/definition.svg",
+            "alt": "基本定義",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図・仮想値"
+          },
+          "series": {
+            "path": "figures/UP.43/series.svg",
+            "alt": "仮想例",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図・仮想値"
+          },
+          "physics": {
+            "path": "figures/UP.43/physics.svg",
+            "alt": "Poissonの式・乾燥断熱・安定度",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図・仮想値"
+          },
+          "pipeline": {
+            "path": "figures/UP.43/pipeline.svg",
+            "alt": "取得条件",
+            "caption": "自作模式図・仮想条件。",
+            "source": "現行extra514.py"
+          },
+          "aggregate": {
+            "path": "figures/UP.43/aggregate.svg",
+            "alt": "日集約",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図・仮想値"
+          },
+          "comparison": {
+            "path": "figures/UP.43/comparison.svg",
+            "alt": "比較",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図・仮想値"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "API",
+          "organization": "Open-Meteo",
+          "title": "DWD ICON API",
+          "url": "https://open-meteo.com/en/docs/dwd-api",
+          "section": "気圧面変数・単位",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "JMA",
+          "organization": "気象庁",
+          "title": "高層天気図について",
+          "url": "https://www.jma.go.jp/jma/kishou/know/kurashi/upper_map.html",
+          "section": "指定気圧面の天気図",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "OBS",
+          "organization": "気象庁",
+          "title": "高層気象情報カタログ",
+          "url": "https://www.data.jma.go.jp/suishin/cgi-bin/catalogue/make_product_page.cgi?id=KosoKish",
+          "section": "指定気圧面・高層気象要素",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "CAT",
+          "organization": "NEXUS",
+          "title": "観測マスター",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/2d8256e07dc3b61b3968cf97fae7d3b1ab6bb8f9/world500_catalog.json",
+          "section": "UP.41–43",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "CODE",
+          "organization": "NEXUS",
+          "title": "extra514.py",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/2d8256e07dc3b61b3968cf97fae7d3b1ab6bb8f9/world_backend/extra514.py",
+          "section": "om_stability514、day_values、parse、run",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "SCI",
+          "organization": "NCAR",
+          "title": "Potential Temperature",
+          "url": "https://ncar.github.io/aspendocs/form_theta.html",
+          "section": "温位",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "ADV",
+          "organization": "Atmospheric Chemistry and Physics",
+          "title": "Reappraising the appropriate calculation of a common meteorological quantity: potential temperature",
+          "url": "https://acp.copernicus.org/articles/20/15585/2020/index.html",
+          "section": "乾燥断熱保存と比熱",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "MORE",
+          "organization": "Unidata",
+          "title": "temperature_from_potential_temperature",
+          "url": "https://unidata.github.io/MetPy/latest/api/generated/metpy.calc.temperature_from_potential_temperature.html",
+          "section": "逆変換",
+          "checked_at": "2026-12-09"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 2,
+          "theme": "Poissonの式・乾燥断熱・安定度"
+        },
+        {
+          "id": "den",
+          "name": "電験二種・一次",
+          "stars": 2,
+          "theme": "環境計測・設備管理"
+        },
+        {
+          "id": "pe",
+          "name": "技術士・第一次",
+          "stars": 3,
+          "theme": "数理・大気力学・熱力学"
+        },
+        {
+          "id": "arch",
+          "name": "一級建築士",
+          "stars": 2,
+          "theme": "風環境・熱環境"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "UP.38",
+          "relation": "気圧面・熱力学・方向統計の比較"
+        },
+        {
+          "id": "UP.39",
+          "relation": "気圧面・熱力学・方向統計の比較"
+        },
+        {
+          "id": "UP.40",
+          "relation": "気圧面・熱力学・方向統計の比較"
+        },
+        {
+          "id": "UP.41",
+          "relation": "気圧面・熱力学・方向統計の比較"
+        },
+        {
+          "id": "UP.42",
+          "relation": "気圧面・熱力学・方向統計の比較"
+        },
+        {
+          "id": "UP.44",
+          "relation": "気圧面・熱力学・方向統計の比較"
+        },
+        {
+          "id": "UP.45",
+          "relation": "気圧面・熱力学・方向統計の比較"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": true,
+        "description": "全48入力有効、地表気圧全時刻≥925hPa。乾燥温位の24標本平均。FCST。"
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "925hPa温位 日平均です。",
+            "固定気圧925hPaの温位を平均します。",
+            "欠測と地下気圧面は除外します。"
+          ],
+          "figures": [
+            "definition"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            }
+          ],
+          "refs": [
+            "API",
+            "CODE"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "temperature_925hPaとsurface_pressureを各24時刻取得する。全48入力が有効で全地表気圧が925hPa以上の日だけ、摂氏温度に273.15を加え(1000/925)^(287.05/1004)を掛けた温位を平均する。",
+            "仮想925hPa気温15℃は288.15Kで、温位は約294.65Kとなる。10℃と20℃が各12時刻なら平均気温15℃を先に求めても、各温位を計算して平均しても同じ値になる。固定気圧では変換が線形だからである。",
+            "温位は乾燥空気を可逆断熱的に基準気圧1000hPaへ移したと仮定した温度である。実際の地上気温ではない。水蒸気の凝結や潜熱を扱う相当温位と区別し、摂氏温度をそのまま式へ代入しない。",
+            "実測値ではありません。",
+            "必要な他の気象資料を確認します。"
+          ],
+          "figures": [
+            "definition",
+            "series",
+            "physics"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出"
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用"
+            }
+          ],
+          "refs": [
+            "API",
+            "SCI",
+            "CODE"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 科学法則・基礎原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                },
+                {
+                  "index": 5,
+                  "type": "text"
+                },
+                {
+                  "index": 6,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定機器・データの取得原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 測定誤差・精度・不確かさ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 実測例・具体的な事例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                },
+                {
+                  "index": 7,
+                  "type": "quiz"
+                },
+                {
+                  "index": 8,
+                  "type": "quiz"
+                },
+                {
+                  "index": 9,
+                  "type": "quiz"
+                },
+                {
+                  "index": 10,
+                  "type": "quiz"
+                },
+                {
+                  "index": 11,
+                  "type": "quiz"
+                },
+                {
+                  "index": 12,
+                  "type": "quiz"
+                },
+                {
+                  "index": 13,
+                  "type": "quiz"
+                },
+                {
+                  "index": 14,
+                  "type": "quiz"
+                },
+                {
+                  "index": 15,
+                  "type": "quiz"
+                },
+                {
+                  "index": 16,
+                  "type": "quiz"
+                },
+                {
+                  "index": 17,
+                  "type": "quiz"
+                },
+                {
+                  "index": 18,
+                  "type": "quiz"
+                },
+                {
+                  "index": 19,
+                  "type": "quiz"
+                },
+                {
+                  "index": 20,
+                  "type": "quiz"
+                },
+                {
+                  "index": 21,
+                  "type": "quiz"
+                },
+                {
+                  "index": 22,
+                  "type": "quiz"
+                },
+                {
+                  "index": 23,
+                  "type": "quiz"
+                },
+                {
+                  "index": 24,
+                  "type": "quiz"
+                },
+                {
+                  "index": 25,
+                  "type": "quiz"
+                },
+                {
+                  "index": 26,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "emphasis": {
+        "principle": [
+          "温位",
+          "乾燥断熱"
+        ],
+        "definition": [
+          "気圧面",
+          "基準気圧"
+        ],
+        "contrast": [
+          "地表気圧"
+        ],
+        "practice": [
+          "自治体電気職",
+          "現地計測"
+        ],
+        "critical": [
+          "欠測",
+          "実測"
+        ]
+      }
+    }
+  }
+}

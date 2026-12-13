@@ -1,0 +1,1136 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "SOIL",
+  "items": {
+    "SOIL.13": {
+      "metric_id": "SOIL.13",
+      "title_ja": "土壌水分 0–81cm 層平均",
+      "title_en": "Daily mean layer-weighted volumetric soil water content, 0–81 cm",
+      "unit": "m³/m³",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-09",
+      "wikipedia": {
+        "summary": "土壌水分は土壌に含まれる水を表す量であり、体積含水率では水の体積を土壌全体の体積で除して表す。厚さが異なる複数層を合成する場合は各層の水体積を足し、全土壌体積で割る必要がある。土壌中の水は重力や毛管力などの影響を受けて移動する。植物が利用できる水量は土質や水分状態、根域によって異なり、貯留されているすべての水が利用可能とは限らない。土壌水分の計測では測器が代表する土壌体積や設置深度、校正を考慮する。モデルの層平均値を現地の点測定と区別する。",
+        "scope": "土壌水分・体積含水率",
+        "difference": "NEXUSは0–81cm五層の層厚加重平均をさらにJST日平均したFCST。",
+        "checked_at": "2026-12-09",
+        "ja": {
+          "title": "土壌水分",
+          "url": "https://ja.wikipedia.org/wiki/土壌水分"
+        },
+        "en": {
+          "title": "Water content",
+          "url": "https://en.wikipedia.org/wiki/Water_content"
+        },
+        "attribution": "独自説明。日英Wikipediaのリンク候補、本文未照合。checked_atは登録日。"
+      },
+      "article": {
+        "version": 1,
+        "title": "土壌水分 0–81cm 層平均 — 深層貯留と根域水収支",
+        "lead": "五層の体積含水率、層厚加重平均、利用可能水量、計測制御を学ぶ。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 このパラメータを学ぶ意味",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "地表から81cmまでの土壌中にどの程度の水が貯留されているかを、単位土壌体積当たりの水体積として把握する指標である。深い層の水分が全体に与える影響が大きいため、表面が乾いていても全層平均が高い場合がある。根域、地下水、土壌表面だけの含水率とは区別する。"
+                },
+                {
+                  "type": "text",
+                  "text": "予報値は格子の代表的な状態を表すモデル出力であり、個別施設における現地の測定記録とは異なる。値を使う前に対象の物理量、時刻、地点の意味を確認する。日単位の集約によって失われる情報があることも重要である。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "MEASURE"
+              ]
+            },
+            {
+              "title": "B02 定義・単位・測定対象",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "対象は0～1、1～3、3～9、9～27、27～81cmの五層で、厚さは1、2、6、18、54cmである。各層の体積含水率を層厚で重み付けし81cmで除算して、24時刻の平均を取る。単位m³/m³で、水の体積を土壌の全体積で割った値である。"
+                },
+                {
+                  "type": "text",
+                  "text": "現行extra514.pyのom_soil514は5層の各24時刻の入力から層厚加重平均を算出する。各時刻に全層が有効で、日内24時刻がそろう条件で日平均を出力する。取得種別FCSTで、欠測をゼロに置換しない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\theta_{0:81}(t)=\\frac{\\theta_1+2\\theta_2+6\\theta_3+18\\theta_4+54\\theta_5}{81}",
+                  "note": "層厚cmによる重み。"
+                }
+              ],
+              "refs": [
+                "API",
+                "CAT",
+                "CODE"
+              ]
+            },
+            {
+              "title": "B03 視覚的な理解",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想五層の含水率を0.10、0.20、0.30、0.40、0.25とすれば、水当量は1、4、18、72、135mmで合計230mmとなる。総厚810mmで除算した加重平均は約0.283951で、単純平均0.25とは異なる。深い54cm層の寄与を図で理解する。"
+                },
+                {
+                  "type": "text",
+                  "text": "図は物理的な関係を理解するための自作模式図と仮想系列である。実際の塚本周辺のモデル予報値を示すものではない。仮想の数値を原典の取得値として保存することは行わない。図の縦軸と単位、対象期間を確認して読む。"
+                },
+                {
+                  "type": "figure",
+                  "id": "definition"
+                },
+                {
+                  "type": "figure",
+                  "id": "series"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "MEASURE"
+              ]
+            },
+            {
+              "title": "B04 よくある誤解・歴史的背景",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "体積含水率0.28は土壌1m³当たり約0.28m³の水を表し、質量含水比28%とは一般に一致しない。土の空隙率や水の密度、乾燥かさ密度などが必要となる。また体積含水率と飽和度は異なり、飽和度を算出するには空隙率が必要である。"
+                },
+                {
+                  "type": "text",
+                  "text": "同じ単位を持つ値でも測定する対象が異なる場合がある。時間平均、時間内極値、空間平均、瞬間の点測定を区別する。単に似た値を並べたことによって、異なる指標が交換可能になるわけではない。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "MEASURE"
+              ]
+            },
+            {
+              "title": "B05 関連分野・知識地図",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "SOIL.05～09の各層が本指標の構成要素であり、SOIL.12は0～27cmに限った別の平均である。SOIL.13では27～81cmの層が全体の3分の2を占める。深度別水分の時間変動を比較する場合は元の時刻列をそろえる。地温は別の物理量である。"
+                },
+                {
+                  "type": "text",
+                  "text": "関連指標との比較には同じ対象日、時刻基準、地点、モデルの値を使用する。異なる取得時点の予報を混ぜると、現象の差とモデルの更新による差が混在する。関係を調べる目的に応じて必要な系列を選ぶ。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "MEASURE"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 科学法則・基礎原理",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "水平断面積Aが各層で等しい場合、各層の水体積はA L_i θ_i、土壌全体積はAΣL_iである。その比を取ると面積が約分され、厚さを重みとする平均となる。均一な面積という前提と、含水率が層を代表する値という前提を確認する。"
+                },
+                {
+                  "type": "text",
+                  "text": "物理法則を適用する際には、符号、境界条件、対象となる範囲、量の次元を明示する。理想化された理論式が現実の複雑な地表や土壌を完全に表すとは限らない。モデルの出力値と教育用の簡略計算の違いを理解する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\bar\\theta=\\frac{\\sum_i A L_i\\theta_i}{\\sum_i A L_i}",
+                  "note": "同じ水平断面積A。"
+                },
+                {
+                  "type": "math",
+                  "latex": "S=1000\\sum_i L_i\\theta_i",
+                  "note": "L_iはm、水当量Sはmm。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "MEASURE"
+              ]
+            },
+            {
+              "title": "T02 数式・理論の導出",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の0～27cm平均は95/270≒0.351852、27～81cm含水率は0.25である。これらを1対2の厚さ比で合成すると約0.283951になる。二つの層平均の単純平均では約0.300926となり、誤った貯留水量を与える。"
+                },
+                {
+                  "type": "text",
+                  "text": "数式の入力値を変えたときに結果がどう変化するかを考えることは、測定誤差やモデル条件の影響を理解するために役立つ。ここで扱う係数と数値は特に断らない限り仮想であり、現地の物性を測ったものではない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "physics"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\theta_{0:81}=230/810\\simeq0.283951",
+                  "note": "仮想五層。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "MEASURE"
+              ]
+            },
+            {
+              "title": "T03 測定機器・データの取得原理",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "五層のsoil_moisture_0_to_1cm、1_to_3cm、3_to_9cm、9_to_27cm、27_to_81cmを同一時刻で照合する。日内には5×24=120入力が必要になる。現地測器で比較する場合はセンサが代表する体積と設置深度、土質別校正も調べる。"
+                },
+                {
+                  "type": "text",
+                  "text": "取得コードは返却格子、時刻列、単位と値域を検査する。対象はICON Globalの予報であり、現地の土壌センサの値とは異なる。今回実通信、保存、予報精度は検証していない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "pipeline"
+                }
+              ],
+              "refs": [
+                "API",
+                "CAT",
+                "CODE"
+              ]
+            },
+            {
+              "title": "T04 測定誤差・精度・不確かさ",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "層厚の重みが固定され、全時刻が有効なら層厚加重平均と時間平均の順序は交換できる。欠測時に層ごとに異なる標本数で平均して合成する場合はこの条件が崩れる。深層欠測を表層データで置換したり、残りの層だけで分母を再配分したりしない。"
+                },
+                {
+                  "type": "text",
+                  "text": "モデル格子と現場の代表性の差、測器の校正、予報リードタイム、時間刻みを別々に評価する。入力の値域が正しいことと物理的精度が十分であることは同じではない。予報の妥当性には独立した現地測定が必要になる。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\bar\\theta_d=\\frac1{24}\\sum_{t=0}^{23}\\sum_{i=1}^{5}w_i\\theta_i(t)",
+                  "note": "全120入力有効、固定重み。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\sigma^2_{\\bar\\theta}=\\sum_i w_i^2\\sigma_i^2",
+                  "note": "独立な層誤差の仮想条件。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想五層の含水率誤差が独立で同じ標準偏差0.02の場合、加重平均の標準偏差は0.02×√(1²+2²+6²+18²+54²)/81で約0.01414となる。全層の誤差が完全に相関し同じ大きさなら標準偏差は0.02のままである。実際のモデルには層間・時間方向の誤差相関があるため、この計算は精度保証ではない。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "MEASURE"
+              ]
+            },
+            {
+              "title": "T05 具体的な計算例・分析例",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "27～81cm層の含水率だけが0.03増えれば0～81cm平均は0.02増加し、水当量は16.2mm増える。一方0～1cm層のみが0.03増加する場合の全層平均の増加は約0.000370、貯留水当量の増加は0.3mmである。深度の重みを確認する仮想例である。"
+                },
+                {
+                  "type": "text",
+                  "text": "日平均や極値の計算に使用した時刻数、単位と日付境界を記録する。ある時刻の値が欠ければ当該日の値を出力しない。日平均と極値は異なる集約操作であり、結果だけから元の時系列を復元することはできない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "aggregate"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Delta\\bar\\theta=(54/81)\\times0.03=0.02",
+                  "note": "深層のみ変化。"
+                },
+                {
+                  "type": "text",
+                  "text": "0～27cmの平均を0.35、27～81cmの含水率を0.20とする仮想条件では全層平均は0.25となる。逆に0～27cmを0.15、深層を0.30としても全層平均は0.25となる。浅い根を持つ植栽にとって両者の状態は異なる。全層平均から層分布を逆算できない理由を示す。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "MEASURE"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 データを読む順序",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "読み始めに対象深度0～81cm、体積含水率、五層の重み、日界、モデル、取得時刻を確認する。全層の平均値だけでは表面と深部の分布は分からない。全120入力を保存している場合は層厚と時刻平均の式で再現し、丸め前後も区別する。"
+                },
+                {
+                  "type": "text",
+                  "text": "日界は日本時間でありUTCの暦日とは9時間の差がある。モデルの予報を取得した日時と予報対象時刻は異なる。日ごとの比較では記録された日付がどの時間帯を表すか、改訂された予報のどの版かを確認する。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "MEASURE"
+              ]
+            },
+            {
+              "title": "E02 比較基準・評価方法",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "FAOの根域水収支では圃場容水量と永久しおれ点との差、根域深さを利用可能水量の計算に使う。0～81cmがすべての植物の根域になるわけではない。土質と根の分布を確認し、層平均を一律の散水開始基準や乾燥閾値として使わない。"
+                },
+                {
+                  "type": "text",
+                  "text": "本指標に施設の安全性や異常を一律に判定する公式閾値は設定されていない。独自に分布や平均を計算するときも、有効日数、期間、使用したモデルを明示する。設備の判断には所管部署の基準と個別の仕様書が必要である。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "MEASURE"
+              ]
+            },
+            {
+              "title": "E03 実測例・具体的な事例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想81cm全層で圃場容水量0.35、永久しおれ点0.15、現在の含水率0.25が一様なら根域利用可能水量は162mm、圃場容水量までの不足は81mmとなる。ただし実際の根域が81cmであるという仮定を置いており、全土壌水量と植物が利用可能な量は異なる。"
+                },
+                {
+                  "type": "text",
+                  "text": "図表は仮想条件であり、本番で取得した土壌含水率ではない。モデルの推定水分量と現地の計測結果を比較するには深度、土質、体積の定義、測器の校正と時刻をそろえる。"
+                },
+                {
+                  "type": "figure",
+                  "id": "comparison"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\mathrm{TAW}=1000(\\theta_{FC}-\\theta_{WP})Z_r",
+                  "note": "根域一様な近似、Zrはm。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "MEASURE"
+              ]
+            },
+            {
+              "title": "E04 解釈の限界・注意事項",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "表層の水分が降雨直後に増加しても、深い層への水の移動には時間がかかる場合がある。含水率の鉛直分布は浸透、排水、蒸発、根の吸水などに依存する。単一の日平均値で浸透速度や地下設備周辺の局所水分を特定できない。"
+                },
+                {
+                  "type": "text",
+                  "text": "一つの指標から別の物理量を推測する際には、必要な追加変数や仮定が揃っているかを確認する。平均的な格子の状態から局所的な危険の有無を確定しない。相関が見つかった場合もそれだけで原因を特定したとはいえない。"
+                },
+                {
+                  "type": "text",
+                  "text": "水収支は対象層に入る水と出る水の差が貯留量の変化に等しいという保存則に基づく。降雨と散水、蒸発散、流出、深層排水、毛管上昇をそれぞれ区別する。日平均貯留水当量の前日差は同時刻の貯留差とは異なるため、日内の水収支を求めるには時刻別の貯留と流束が必要となる。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "MEASURE"
+              ]
+            },
+            {
+              "title": "E05 科学的判断のチェックリスト",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "検算では五層の厚さの合計81cm、重みの合計1、全時刻の有効性、入力の体積含水率0～1、水当量と加重平均の一致を確認する。モデル値域の0～1は数値検査条件であり、実際の飽和含水率が1であるという意味ではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "再現性のため変数名、集計期間、取得日時、モデル、地点、入力単位、欠測を記録する。現地計測では測器の設置条件、校正結果、観測対象を追加する。データの完全性と科学的な精度を独立した検査項目とする。"
+                }
+              ],
+              "refs": [
+                "API",
+                "CAT",
+                "CODE"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 社会・産業における活用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "植栽管理や土壌水収支の学習では根域と貯留量を把握するために深度別の水分が役立つ。降雨後の排水量や必要散水量には降雨、蒸発散、深層浸透、流出などの追加条件がある。施設に固有の土壌と水管理方針を調べる。"
+                },
+                {
+                  "type": "text",
+                  "text": "社会・産業における活用では目的に応じて必要なデータの時間分解能や対象範囲を選ぶ。予報から優先的に現場確認すべき条件を検討できるが、対象施設の運転条件や設備の現況を調べずに判断しない。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "MEASURE"
+              ]
+            },
+            {
+              "title": "P02 具体的な実務事例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想対象面積200m²の貯留水当量が16.2mm増えた場合、水体積の増加は3.24m³である。この増加を散水効率0.8で達成すると仮定した総送水量は4.05m³となる。実際の必要散水量ではなく、貯留量と送水量の関係を理解する例である。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想の設備計算はエネルギーや水量の単位を理解する練習であり、実際の施設の設計値を示さない。負荷、配管、電源、機器効率、運転時間などの前提を確認し、結果がどの条件で成立するか記録する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "V=AS/1000",
+                  "note": "水量m³、Aはm²、Sはmm。"
+                },
+                {
+                  "type": "math",
+                  "latex": "E=\\frac{\\rho gHV_{gross}}{\\eta\\,3.6\\times10^6}",
+                  "note": "仮想ポンプ電力量kWh。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想ポンプの送水量4.05m³、全揚程20m、総合効率0.6なら水の密度1000kg/m³として電力量は約0.368kWhになる。運転点の効率が一定という仮定であり、実機には配管損失、起動時の過渡現象、流量変動がある。現地の必要散水量を上空予報やモデル水分だけから決定しない。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "MEASURE"
+              ]
+            },
+            {
+              "title": "P03 公共施設・自治体業務への応用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "自治体電気職が散水制御設備を調査するときは水分センサの深度、土質に応じた校正、信号の単位、通信断、ポンプの運転条件を確認する。モデル平均だけでポンプを起動せず、現地の計測、所管部署の基準、機器の保護機構を使用する。"
+                },
+                {
+                  "type": "text",
+                  "text": "自治体電気職の実務では現場の状況、機器の定格、計測結果、所管部署の判断を照合する。環境の変化とセンサや通信の故障は異なる。設備台帳には設置位置と測定条件、異常時の対応、点検履歴を残す。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "MEASURE"
+              ]
+            },
+            {
+              "title": "P04 関連国家資格・学習分野",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "気象予報士の地表面水収支、技術士一次の保存則・加重平均、電験二種一次の計測と制御に関連する。加重平均では分子と分母が表す量を理解し、電力量、流量、熱容量など別の物理量に応用する際にも重みの意味を確認する。"
+                },
+                {
+                  "type": "text",
+                  "text": "関連資格のIDと名称は前回の資格マスター照合結果を用いた。各試験の過去問や具体的な出題範囲との一致は独立に確認していない。資格との対応は科学技術の学習の目安であって法定要件ではない。"
+                }
+              ],
+              "refs": [
+                "CAT"
+              ]
+            },
+            {
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "発展課題では0～27cmの含水率を固定し、深層のみを変えて81cm平均と水当量を計算する。続いて同じ全層平均になる二つの異なる鉛直分布を作り、根域の深さによる利用可能水量の相違を説明する。平均値と現地の水管理判断を区別する。"
+                },
+                {
+                  "type": "text",
+                  "text": "独自確認問題は定義と計算だけでなく、どの条件では判断できないかを理解するために用意する。発展学習では入力条件を変更して結果を再計算し、仮定の意味と現実の観測との違いを説明できるようにする。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "対象深度は",
+                  "answer": "0～81cm。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "層数は",
+                  "answer": "5。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "各層の厚さは",
+                  "answer": "1、2、6、18、54cm。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "単位は",
+                  "answer": "m³/m³。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "入力数は",
+                  "answer": "120。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日界は",
+                  "answer": "JST。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "種別は",
+                  "answer": "FCST。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "モデルは",
+                  "answer": "ICON Global。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "欠測を0で埋めるか",
+                  "answer": "埋めない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "集約順序は",
+                  "answer": "各時刻層厚加重平均、次に24時刻平均。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "深層重みは",
+                  "answer": "2/3。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "表層重みは",
+                  "answer": "1/81。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "重みの合計は",
+                  "answer": "1。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "SOIL.12の深さは",
+                  "answer": "0～27cm。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "水当量230mmなら平均は",
+                  "answer": "約0.283951。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "仮想単純平均は",
+                  "answer": "0.25。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "深層含水率+0.03なら平均変化は",
+                  "answer": "+0.02。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "81cm平均は根域と常に一致するか",
+                  "answer": "しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "含水率と飽和度は同じか",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "利用可能水量の一様層の式に必要な量は",
+                  "answer": "圃場容水量、永久しおれ点、根域深さ。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "面積200m²で16.2mm増加した水量は",
+                  "answer": "3.24m³。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "散水効率0.8なら仮想総送水量は",
+                  "answer": "4.05m³。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "同じ平均から各層水分を特定できるか",
+                  "answer": "できない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "値域0～1は現場の安全基準か",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "実測か",
+                  "answer": "モデル予報。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "MEASURE"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "definition": {
+            "path": "figures/SOIL.13/definition.svg",
+            "alt": "五層の定義",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図"
+          },
+          "series": {
+            "path": "figures/SOIL.13/series.svg",
+            "alt": "水当量",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図"
+          },
+          "physics": {
+            "path": "figures/SOIL.13/physics.svg",
+            "alt": "合成",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図"
+          },
+          "pipeline": {
+            "path": "figures/SOIL.13/pipeline.svg",
+            "alt": "集約条件",
+            "caption": "自作模式図・仮想条件。",
+            "source": "現行extra514.py"
+          },
+          "aggregate": {
+            "path": "figures/SOIL.13/aggregate.svg",
+            "alt": "層厚の重み",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図"
+          },
+          "comparison": {
+            "path": "figures/SOIL.13/comparison.svg",
+            "alt": "根域水量",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "CAT",
+          "organization": "NEXUS",
+          "title": "固定観測マスター",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/271f3f23316ff174062c369ef58f9436750bf624/world500_catalog.json",
+          "section": "336番・SOIL.13、実コード照合",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "CODE",
+          "organization": "NEXUS",
+          "title": "extra514.py",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/01cf5c53f28e724f1a1eae9cf0b67c98793154ac/world_backend/extra514.py",
+          "section": "om_soil514の層厚加重平均",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "API",
+          "organization": "Open-Meteo",
+          "title": "DWD ICON API",
+          "url": "https://open-meteo.com/en/docs/dwd-api",
+          "section": "取得仕様の資料候補・本文未照合",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "SCI",
+          "organization": "FAO",
+          "title": "ETc under soil water stress conditions",
+          "url": "https://www.fao.org/4/x0490e/x0490e0e.htm",
+          "section": "本文確認：根域利用可能水量・圃場容水量・永久しおれ点",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "MEASURE",
+          "organization": "University of Minnesota Extension",
+          "title": "Soil moisture sensors for irrigation scheduling",
+          "url": "https://extension.umn.edu/natural-resources/conservation/agricultural-soil-and-water/irrigation/soil-moisture-sensors-for-irrigation-scheduling",
+          "section": "本文抜粋確認：土壌水分センサの種類",
+          "checked_at": "2026-12-09"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 3,
+          "theme": "地表面水収支"
+        },
+        {
+          "id": "den",
+          "name": "電験二種・一次",
+          "stars": 2,
+          "theme": "計測・制御設備"
+        },
+        {
+          "id": "pe",
+          "name": "技術士・第一次",
+          "stars": 2,
+          "theme": "水収支・加重平均"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "SOIL.05",
+          "relation": "層別の水分・深度・集約の比較"
+        },
+        {
+          "id": "SOIL.06",
+          "relation": "層別の水分・深度・集約の比較"
+        },
+        {
+          "id": "SOIL.07",
+          "relation": "層別の水分・深度・集約の比較"
+        },
+        {
+          "id": "SOIL.08",
+          "relation": "層別の水分・深度・集約の比較"
+        },
+        {
+          "id": "SOIL.09",
+          "relation": "層別の水分・深度・集約の比較"
+        },
+        {
+          "id": "SOIL.12",
+          "relation": "層別の水分・深度・集約の比較"
+        },
+        {
+          "id": "SOIL.14",
+          "relation": "層別の水分・深度・集約の比較"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": true,
+        "description": "五層の1・2・6・18・54cm厚加重平均後にJST24時刻平均。全120入力有効。FCST。"
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "0～81cm五層の水分を層厚で加重平均します。",
+            "27～81cmの層が重みの3分の2を占めます。",
+            "モデル日平均で現地測定とは異なります。"
+          ],
+          "figures": [
+            "definition"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            }
+          ],
+          "refs": [
+            "API",
+            "CODE"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "対象は0～1、1～3、3～9、9～27、27～81cmの五層で、厚さは1、2、6、18、54cmである。各層の体積含水率を層厚で重み付けし81cmで除算して、24時刻の平均を取る。単位m³/m³で、水の体積を土壌の全体積で割った値である。",
+            "仮想五層の含水率を0.10、0.20、0.30、0.40、0.25とすれば、水当量は1、4、18、72、135mmで合計230mmとなる。総厚810mmで除算した加重平均は約0.283951で、単純平均0.25とは異なる。深い54cm層の寄与を図で理解する。",
+            "SOIL.05～09の各層が本指標の構成要素であり、SOIL.12は0～27cmに限った別の平均である。SOIL.13では27～81cmの層が全体の3分の2を占める。深度別水分の時間変動を比較する場合は元の時刻列をそろえる。地温は別の物理量である。",
+            "全入力有効の場合のみ算出します。",
+            "散水には根域と現地水分が必要です。"
+          ],
+          "figures": [
+            "definition",
+            "series",
+            "physics"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出"
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用"
+            }
+          ],
+          "refs": [
+            "SCI",
+            "CODE"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 科学法則・基礎原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定機器・データの取得原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 測定誤差・精度・不確かさ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 具体的な計算例・分析例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 実測例・具体的な事例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                },
+                {
+                  "index": 7,
+                  "type": "quiz"
+                },
+                {
+                  "index": 8,
+                  "type": "quiz"
+                },
+                {
+                  "index": 9,
+                  "type": "quiz"
+                },
+                {
+                  "index": 10,
+                  "type": "quiz"
+                },
+                {
+                  "index": 11,
+                  "type": "quiz"
+                },
+                {
+                  "index": 12,
+                  "type": "quiz"
+                },
+                {
+                  "index": 13,
+                  "type": "quiz"
+                },
+                {
+                  "index": 14,
+                  "type": "quiz"
+                },
+                {
+                  "index": 15,
+                  "type": "quiz"
+                },
+                {
+                  "index": 16,
+                  "type": "quiz"
+                },
+                {
+                  "index": 17,
+                  "type": "quiz"
+                },
+                {
+                  "index": 18,
+                  "type": "quiz"
+                },
+                {
+                  "index": 19,
+                  "type": "quiz"
+                },
+                {
+                  "index": 20,
+                  "type": "quiz"
+                },
+                {
+                  "index": 21,
+                  "type": "quiz"
+                },
+                {
+                  "index": 22,
+                  "type": "quiz"
+                },
+                {
+                  "index": 23,
+                  "type": "quiz"
+                },
+                {
+                  "index": 24,
+                  "type": "quiz"
+                },
+                {
+                  "index": 25,
+                  "type": "quiz"
+                },
+                {
+                  "index": 26,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "emphasis": {
+        "principle": [
+          "層厚加重平均",
+          "体積含水率"
+        ],
+        "definition": [
+          "水当量",
+          "根域"
+        ],
+        "contrast": [
+          "飽和度",
+          "質量含水比"
+        ],
+        "practice": [
+          "自治体電気職",
+          "ポンプ"
+        ],
+        "critical": [
+          "欠測",
+          "現地"
+        ]
+      }
+    }
+  }
+}

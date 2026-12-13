@@ -1,0 +1,8 @@
+{
+  "contract_version": 1,
+  "metric_id": "WX.40",
+  "title_ja": "降水時間数（0.1mm以上）",
+  "unit": "h",
+  "revision": 2,
+  "status": "作成中"
+}
