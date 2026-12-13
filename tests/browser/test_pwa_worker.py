@@ -98,7 +98,10 @@ def check_asset_payload_traffic(browser, validators=False):
     assert len(catalog_urls) == 1, catalog_urls
     assert catalog_urls[0] in urls, (catalog_urls, urls)
     _, world_bundle = world_asset_urls()
+    startup_weather = re.search(r'src="(nexus-startup-weather\.js\?v=[^"]+)" async', HTML).group(1)
+    assert startup_weather in urls, (startup_weather, urls)
     targets = (
+        startup_weather,
         "world500-catalog.js?v=6.0",
         world_bundle,
         "world-encyclopedia.js?v=6.0-chart-layers",
