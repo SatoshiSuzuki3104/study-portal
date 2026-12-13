@@ -69,3 +69,33 @@ Do not add 700 higher-resolution variants by default. A separate, selective 240 
 pilot requires measured byte costs, original source resolution, actual improvement at
 high device-pixel ratios, and a unified budget that includes any new variant directory
 and cache policy. Keep high-resolution working masters outside the production asset tree.
+
+## Visible-detail review (non-destructive)
+
+The design audit measures grayscale differences between adjacent pixels only when both
+pixels have alpha >= 224. This excludes transparent background edges and hidden RGB.
+It records mean interior luminance difference and the fraction of adjacent pairs with
+an absolute luminance difference >= 24 (on an 8-bit scale). Fewer than 100 eligible
+pairs yields no score. Categories with at least ten measurable icons are screened for
+low-detail candidates using the strict lower-tail threshold (sorted score at index
+floor(group size / 10), with ties at the threshold excluded).
+
+These measurements are prioritization hints, not a blur detector or design approval.
+Simple, smooth, low-contrast or hue-only motifs can legitimately score low, and noisy
+artwork can score high. Compare the actual artwork and its source at 80 px and enlarged
+before replacing anything. No image is modified and no extra image assets are shipped.
+
+## Enclosed transparency review (non-destructive)
+
+The existing design audit also finds four-neighbor connected components of pixels
+with alpha below 128. Components touching the canvas edge are excluded; enclosed
+components of at least 64 pixels are recorded with area and bounding box. This
+identifies candidates such as unintended holes in opaque cloud artwork that may
+be hard to see on white backgrounds but conspicuous on dark backgrounds.
+
+This is an advisory screen, not an integrity failure. Intentional openings, rings,
+letters and translucent scientific motifs can produce the same topology. Inspect
+both light and dark composites and preserve intended transparency; never fill all
+holes automatically. The audit does not modify PNGs or increase production image
+capacity. Existing CI already publishes the design report, so no shared workflow
+changes are necessary.

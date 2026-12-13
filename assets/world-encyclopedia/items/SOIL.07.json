@@ -1,0 +1,1120 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "SOIL",
+  "items": {
+    "SOIL.07": {
+      "metric_id": "SOIL.07",
+      "title_ja": "土壌水分 3–9cm 日平均",
+      "title_en": "Daily mean volumetric soil moisture in the 3–9 cm layer",
+      "unit": "m³/m³",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-09",
+      "wikipedia": {
+        "summary": "含水率は物質の中にある水の割合を示す量で、重量を基準とする方法と体積を基準とする方法がある。乾燥固形分を基準に水の質量を比較する含水比とも区別される。土壌の体積含水率は水の体積を土壌全体の体積で割った値であり、水分センサや試料採取によって調べられる。水分の保持と移動は土壌の間隙や水分状態、周囲の条件に関係する。3～9cmのような特定の深さの層を対象とするときは、層厚を考慮して水の貯留量を求める必要があり、表面だけの状態や土壌全体の水量とは区別する。",
+        "scope": "関連概念：含水率／Water content",
+        "difference": "NEXUSは3～9cm層のモデル予報24時刻の日平均。実測、質量含水比、全根域の水量、降水量ではない。",
+        "checked_at": "2026-12-09",
+        "ja": {
+          "title": "含水率",
+          "url": "https://ja.wikipedia.org/wiki/含水率"
+        },
+        "en": {
+          "title": "Water content",
+          "url": "https://en.wikipedia.org/wiki/Water_content"
+        },
+        "attribution": "日英Wikipedia本文の定義を照合した独自説明。逐語引用・図版転載なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "土壌水分 3–9cm 日平均 — 毛管水・土壌水分特性とセンサ計測",
+        "lead": "3～9cmの体積含水率、水当量、毛管作用・水分特性曲線と自治体実務を学ぶ。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 このパラメータを学ぶ意味",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "深さ3～9cmの土壌水分は地表の急激な乾湿の変化と、より深い土層への水の移動の間に位置する。浅い根を持つ植物の環境を考える参考になるが、対象植物の根が全てこの層にあるわけではない。毛管作用と土質の違いによって、同じ降雨でも水分の変化は異なる。"
+                },
+                {
+                  "type": "text",
+                  "text": "本指標は実測ではなく、格子予報による水分状態を調べる教材である。実際の土壌では横方向の変化も大きいため、現地の測定値や地盤調査と独立に扱う。状態量の時間変化と水そのものの移動を区別することが学習の出発点となる。"
+                }
+              ],
+              "refs": [
+                "API",
+                "FAO"
+              ]
+            },
+            {
+              "title": "B02 定義・単位・測定対象",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "3～9cm層の厚さは6cmであり、6cmという中央深度の点温度とは違う。水分値は層内の土壌全体に対する水の体積割合として扱う。含水率0.30であれば1m²の対象層の水体積は0.018m³、18Lである。点測定器の値がそのまま層平均を表すとは限らない。"
+                },
+                {
+                  "type": "text",
+                  "text": "体積含水率は水の体積を固体・液体・気体を含む土壌全体の体積で割った無次元量であり、表記単位はm³/m³である。現行extra512.pyはJSTの0時から23時までの24時刻を算術平均し、すべての時刻が有効な場合だけ当該日の予報を出力する。"
+                },
+                {
+                  "type": "text",
+                  "text": "変数名はsoil_moisture_3_to_9cmである。対象層の上端3cmと下端9cmを一致させて比較する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\bar\\theta=\\frac1{24}\\sum_{i=0}^{23}\\theta_i",
+                  "note": "JSTの24時刻がすべて有効の場合。m³/m³。"
+                }
+              ],
+              "refs": [
+                "API",
+                "CAT",
+                "CODE"
+              ]
+            },
+            {
+              "title": "B03 視覚的な理解",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想条件で含水率が0.20から0.30に増えれば、水当量は12mmから18mmへ増加する。増加量6mmは前の値に対して50%の増加であり、含水率の差0.10は10ポイントである。増加率と百分率の差を区別すると、異なる層を比較する際の誤読を防げる。"
+                },
+                {
+                  "type": "text",
+                  "text": "日平均値は時間方向の平均であり、層平均は深度方向の集約である。異なる二つの平均を混同しない。図示する数値は仮想条件を明記しており、NEXUSの本番画面の実際の予報値ではない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "layer"
+                },
+                {
+                  "type": "figure",
+                  "id": "storage"
+                }
+              ],
+              "refs": [
+                "FAO",
+                "API"
+              ]
+            },
+            {
+              "title": "B04 よくある誤解・歴史的背景",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "水分が多い土壌ほど植物が水を取り出しやすいとは限らない。細い間隙に強く保持された水は抽出に必要なエネルギーが大きくなる。体積含水率とマトリックポテンシャルの関係は土質によって変わり、同じ0.25でも水分状態の意味が違う場合がある。"
+                },
+                {
+                  "type": "text",
+                  "text": "重量基準の湿量含水率は水質量を湿潤試料の質量で割る。乾量基準の含水比は水質量を乾燥固体質量で割る。体積含水率に換算するには乾燥かさ密度や水の密度が必要であり、百分率の表示だけで分母を判定できない。"
+                }
+              ],
+              "refs": [
+                "FAO",
+                "FLOW"
+              ]
+            },
+            {
+              "title": "B05 関連分野・知識地図",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "SOIL.06とSOIL.08はこの層の上下にある。SOIL.02は6cmの温度を扱い、同じ中心深度でも測定対象が異なる。温度は水の粘性や土壌の誘電特性に関係するため、現地センサの校正や水移動を評価するときに参考になる。"
+                },
+                {
+                  "type": "text",
+                  "text": "層厚の違いを考慮するため、各層の水当量を合計した後、全層厚で割れば厚さ加重平均を求められる。欠測のある層をゼロで埋めて全層平均を作らない。SOIL.12の対象は0～27cmの四層に限定される。"
+                }
+              ],
+              "refs": [
+                "CAT",
+                "CODE"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 科学法則・基礎原理",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "毛管現象を円筒形の細い管の理想例で考えると、水面の上昇高さは表面張力と接触角に依存し、管の半径に反比例する。半径の小さな間隙では水を保持する力が大きくなり得る。ただし実際の土壌は連続した均一半径の円筒管の集合ではなく、間隙形状や濡れ性、乾湿履歴によって水分特性が変化する。"
+                },
+                {
+                  "type": "text",
+                  "text": "水の貯留量は水の体積と面積の比で表せる。厚さLをmで表し体積含水率をθとすれば水当量は1000θL mmとなる。飽和度は含水率を間隙率で割った量であり、土壌全体の体積ではなく間隙体積を分母とする。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\theta=V_w/V_t",
+                  "note": "水体積を土壌全体積で割る。"
+                },
+                {
+                  "type": "math",
+                  "latex": "S_r=\\theta/n",
+                  "note": "間隙率nが正のときの飽和度。"
+                },
+                {
+                  "type": "math",
+                  "latex": "S=1000\\theta L",
+                  "note": "Lはm、水当量はmm。"
+                }
+              ],
+              "refs": [
+                "FAO",
+                "FLOW"
+              ]
+            },
+            {
+              "title": "T02 数式・理論の導出",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "水の表面張力を0.072N/m、接触角0度、水密度1000kg/m³、重力加速度9.81m/s²と仮定する。半径0.1mmの理想毛管の上昇高さは約0.147mとなる。半径0.05mmなら約0.294mである。これは静的な毛管モデルであり、浸透速度や実際の土壌の水分層の厚さを直接表さない。"
+                },
+                {
+                  "type": "text",
+                  "text": "体積含水率の差と層厚から求める貯留変化は層の体積が一定と仮定した計算である。層が膨潤・収縮する場合には体積の変化も考慮する。水当量1mmは面積1m²当たり1Lであり、貯留量と水移動速度は単位が異なる。"
+                },
+                {
+                  "type": "figure",
+                  "id": "principle"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Delta S=1000L(\\theta_2-\\theta_1)",
+                  "note": "仮想層厚6cm、6mm。"
+                },
+                {
+                  "type": "math",
+                  "latex": "h_c=\\frac{2\\gamma\\cos\\phi}{\\rho_w g r}",
+                  "note": "理想円管の静的毛管上昇m。γはN/m、rはm、φは接触角。"
+                },
+                {
+                  "type": "math",
+                  "latex": "h_c\\simeq0.147",
+                  "note": "仮想r=0.1mm、γ=0.072N/m、接触角0度、単位m。"
+                }
+              ],
+              "refs": [
+                "FAO",
+                "FLOW",
+                "ET"
+              ]
+            },
+            {
+              "title": "T03 測定機器・データの取得原理",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "誘電率式の水分センサは水と土壌の誘電特性の違いを利用し、校正式で含水率を求める。時間領域反射法などでは電磁波の伝搬特性を利用する。センサの設置方向、土との接触、校正式、温度、塩分などの影響を調べ、検出体積の代表性を確認する。"
+                },
+                {
+                  "type": "text",
+                  "text": "取得元はOpen-MeteoのDWD ICON APIを利用する実装で、icon_global、Asia/Tokyo、cell_selection=landを指定する。返却座標、UTCオフセット32400秒、時間列、m³/m³の単位、0～1の値域を検査し、FCSTとして最大3日分を対象にする。実通信やDB保存は未確認である。"
+                },
+                {
+                  "type": "figure",
+                  "id": "pipeline"
+                }
+              ],
+              "refs": [
+                "API",
+                "MEASURE",
+                "CODE"
+              ]
+            },
+            {
+              "title": "T04 測定誤差・精度・不確かさ",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "水分特性曲線は含水率と水ポテンシャルの関係を表す。乾燥過程と湿潤過程が同じ曲線をたどらないヒステリシスが生じる場合もある。測定した含水率だけから水頭を推定するには土壌ごとの特性曲線やその適用範囲が必要であり、モデルの層平均値だけでは足りない。"
+                },
+                {
+                  "type": "text",
+                  "text": "モデルの0～1という入力検査範囲は個々の土壌の間隙率や妥当な生育範囲を意味しない。2026年11月30日のネイティブICON格子への移行後の応答は実取得で未検証である。予報の精度と取得処理の完全性を分けて確認する。"
+                },
+                {
+                  "type": "text",
+                  "text": "この層の厚さは6cmであるため、含水率の不確かさが仮に0.02m³/m³で層厚に誤差がない場合、水当量の不確かさは1.2mmとなる。面積150m²に同じ値が当てはまると仮定すれば水量の差は180Lに相当する。これらは誤差伝播の説明用条件であり、ICONモデルの実際の予報誤差ではない。異なる層の誤差が相関する場合には、単純な独立誤差の仮定で全層の不確かさを推定しない。"
+                }
+              ],
+              "refs": [
+                "API",
+                "MEASURE",
+                "FLOW"
+              ]
+            },
+            {
+              "title": "T05 具体的な計算例・分析例",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の間隙率0.45、含水率0.30では水の飽和度は0.30/0.45=0.667、空気の体積割合は0.15である。飽和度と体積含水率は分母が異なる。空気が残る割合は土壌内の通気や植物根の環境を考える参考になるが、酸素濃度を直接計算した値ではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "24時刻がすべて有効なら、仮想的に12時刻が初期値、12時刻が後の値であるとした算術平均は両値の中点になる。欠測日をゼロとして集計しない。日平均から日中の最小値や最大値、変動の順序を知ることはできない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "daily"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\bar\\theta=\\frac{12\\theta_1+12\\theta_2}{24}",
+                  "note": "仮想平均0.25m³/m³。"
+                }
+              ],
+              "refs": [
+                "CODE",
+                "FAO"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 データを読む順序",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "対象の層を確認した後、体積含水率を%に換算する場合は100倍する。センサの表示が質量含水比や水分ポテンシャルの場合は単純に値を並べず、校正式や密度、土壌水分特性を確認する。同じ水分という語でも物理量が異なる。"
+                },
+                {
+                  "type": "text",
+                  "text": "日本時間の暦日を区切りとして集計するため、UTCの日平均とは対象時間帯が9時間ずれる。予報の取得時刻と予報の対象時刻は異なる。同じ対象日でも予報が更新される可能性があるので取得日時を保持する。"
+                }
+              ],
+              "refs": [
+                "API",
+                "CODE"
+              ]
+            },
+            {
+              "title": "E02 比較基準・評価方法",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の圃場容水量0.32、永久しおれ点0.12をこの層に設定すれば、その間の水当量は12mmとなる。ただし実際の土質や植物に対してこれらの値を推奨するものではない。根域全体の利用可能水量を計算するには根が分布する深度と各層の特性が必要である。"
+                },
+                {
+                  "type": "text",
+                  "text": "同じモデル・格子・深度・日界・取得条件の値を比較することが基本である。異なる地点や土壌を比較する場合は土質や土地利用、測定方法が異なる可能性を考慮する。独自の統計基準と公的な判定基準を混同しない。"
+                }
+              ],
+              "refs": [
+                "FAO",
+                "ET"
+              ]
+            },
+            {
+              "title": "E03 実測例・具体的な事例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "表面の含水率が一時的に上昇しても3～9cmの層が同じだけ増えるとは限らない。仮想の3～9cm層で貯留が6mm増えた場合でも、降水量、上下の流束、植物の吸水などの内訳は不明である。水分の増加と浸透量を等置しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "本教材では実際のICON Globalの対象地点の数値は取得していない。計算例の入力は物理量と単位を学ぶための仮想値である。予報値、再解析、実測値、模擬値の区別を保ち、本番DBへの保存が確認できたとは主張しない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "profile"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Delta V=A\\Delta S/1000",
+                  "note": "面積150m²、仮想0.9m³。"
+                }
+              ],
+              "refs": [
+                "FAO",
+                "CODE"
+              ]
+            },
+            {
+              "title": "E04 解釈の限界・注意事項",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "土壌の塩分や温度の影響を考えない水分センサでは、表示された含水率の変化の一部が測定条件の変化である可能性がある。土質の異なる地点間で同じ校正式を使用すると系統偏差が生じ得る。単一のモデル値と現場センサの差から片方の故障を断定しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "含水率は土の水分の状態量であり、降水量や排水流量、地下水位、土壌の支持力、電気設備の絶縁性能などとは異なる。比較する際は対象の物理量の意味と単位を確認し、相関のみを理由に因果関係を確定しない。"
+                }
+              ],
+              "refs": [
+                "FLOW",
+                "MEASURE"
+              ]
+            },
+            {
+              "title": "E05 科学的判断のチェックリスト",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "水分計の現地比較では試料の採取層、乾燥方法、乾燥かさ密度、センサの校正条件を記録する。必要に応じて複数地点を測定し、平均とばらつきを区別する。水分特性曲線を使う場合は乾湿履歴と測定条件を揃える。"
+                },
+                {
+                  "type": "text",
+                  "text": "分析記録には変数名、層境界、単位、対象日、モデル、地点座標、取得時刻、欠測状態を残す。現地計測を併用する場合には測器の校正と設置条件も記録する。計算の再現性と物理的な精度の評価は独立に行う。"
+                }
+              ],
+              "refs": [
+                "CODE",
+                "MEASURE"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 社会・産業における活用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "公園の植栽や学校の花壇では浅い根の環境を把握するため、土壌水分や土の状態を調べる。植物によって根の深さや利用可能な水が異なるため、3～9cmだけで散水量を決めない。土壌の通気性や排水性、植物の状態を確認する。"
+                },
+                {
+                  "type": "text",
+                  "text": "自治体の施設管理では予報を参考に現地調査の優先順位を検討できるが、実際の設備の運転条件や土壌の状態は別に把握する。現場の安全を判断するときは設備の設計条件、所管部署の基準、必要な測定・点検を確認する。"
+                }
+              ],
+              "refs": [
+                "FAO",
+                "MEASURE"
+              ]
+            },
+            {
+              "title": "P02 具体的な実務事例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の150m²の対象層で水当量が6mm増加すれば、水量は0.9m³、900Lである。流量30L/minのポンプで同体積を移送するには30分かかる。これは単純な体積と流量の計算であり、実際の散水では配管損失や散水効率、水分分布の違いを評価する。"
+                },
+                {
+                  "type": "text",
+                  "text": "計算で求める水量は対象面積と層の貯留の変化を組み合わせた値である。ポンプで水を移送する場合は揚程、配管抵抗、運転時間、効率などが関係する。仮想条件の結果を現地施設の設計値に転用しない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "t=V/Q",
+                  "note": "仮想900L÷30L/min。"
+                }
+              ],
+              "refs": [
+                "ET",
+                "MEASURE"
+              ]
+            },
+            {
+              "title": "P03 公共施設・自治体業務への応用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "自治体電気職が水分センサを設置する場合はセンサ電源、信号方式、データロガーの分解能、絶縁や防水、通信途絶時の動作、現地校正を確認する。水分値と制御機器の異常信号を別に記録することで、実際の環境変化と計装系の故障を区別できる。"
+                },
+                {
+                  "type": "text",
+                  "text": "施設のセンサや制御設備の点検では、環境変化とセンサ異常、通信断、電源異常を分ける。実際の機器仕様、測定条件、点検履歴を台帳に記録し、必要に応じて施設管理部署や土木・植栽担当部署と情報を共有する。"
+                }
+              ],
+              "refs": [
+                "CAT",
+                "MEASURE"
+              ]
+            },
+            {
+              "title": "P04 関連国家資格・学習分野",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "電験二種一次の電気計測、技術士一次の材料・物理、気象予報士の地表面過程との関連を考える題材になる。誘電率式水分センサの信号処理を理解しても、その校正式や設置条件を確認しなければ現地の値を解釈できない。"
+                },
+                {
+                  "type": "text",
+                  "text": "関連資格のID・名称は現行資格マスターと照合したが、個別の過去問との対応までは検証していない。資格との連携は関連する科学技術の学習の目安であり、実務の法的な資格要件を表すものではない。"
+                }
+              ],
+              "refs": [
+                "CAT"
+              ]
+            },
+            {
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "発展課題は理想毛管半径を半分、二倍に変えた場合の上昇高さを計算し、水の保持と移動の違いを整理することである。さらに同一含水率でも水分特性曲線が異なる二種類の仮想土壌を比較し、水ポテンシャルが違う理由を説明する。"
+                },
+                {
+                  "type": "text",
+                  "text": "独自確認問題では定義、深度、単位、層厚、水当量、欠測、予報と実測、実務における適用限界を確認する。正答の数値だけでなく、その計算に用いた仮定が成立するかを説明できるようにする。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "対象層は",
+                  "answer": "3～9cm。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "層厚は",
+                  "answer": "6cm。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "単位は",
+                  "answer": "m³/m³。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "含水率0.25は何%か",
+                  "answer": "25%。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "質量含水比と同じか",
+                  "answer": "違う。分母と単位が異なる。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "0.30、間隙率0.45の飽和度は",
+                  "answer": "約0.667。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "初期0.2の水当量は",
+                  "answer": "12mm。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "後の0.3の水当量は",
+                  "answer": "18mm。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "仮想貯留変化は",
+                  "answer": "6mm。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "1mmは1m²あたり何Lか",
+                  "answer": "1L。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "仮想面積150m²での貯留増加は",
+                  "answer": "900L。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "各12時刻の平均は",
+                  "answer": "0.25m³/m³。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "モデルは",
+                  "answer": "ICON Global。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "データ種別は",
+                  "answer": "FCST。予報。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日界は",
+                  "answer": "JST。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "1時刻でも欠測なら",
+                  "answer": "当該日を出力しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "欠測をゼロとするか",
+                  "answer": "しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "層厚の異なる平均値を単純平均してよいか",
+                  "answer": "全層の平均には層厚加重が必要。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "含水率の変化は降水量か",
+                  "answer": "違う。貯留変化と流入量は別。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日平均で瞬間の水分状態を確定できるか",
+                  "answer": "できない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "圃場容水量は全土壌で同じか",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "地下水位を直接表すか",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "予報を現地センサ値とみなすか",
+                  "answer": "みなさない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "理想毛管半径を半分にすると上昇高さは",
+                  "answer": "二倍。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "設備の安全・運転条件を予報だけで決定できるか",
+                  "answer": "できない。現地調査・仕様が必要。"
+                }
+              ],
+              "refs": [
+                "CODE",
+                "FAO",
+                "FLOW"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "layer": {
+            "path": "figures/SOIL.07/layer.svg",
+            "alt": "層境界の模式図",
+            "caption": "対象3～9cm、厚さ6cm。",
+            "source": "自作模式図・仮想条件（pipelineは取得コード参照）"
+          },
+          "storage": {
+            "path": "figures/SOIL.07/storage.svg",
+            "alt": "層の水当量",
+            "caption": "仮想12→18mm、増加6mm。",
+            "source": "自作模式図・仮想条件（pipelineは取得コード参照）"
+          },
+          "principle": {
+            "path": "figures/SOIL.07/principle.svg",
+            "alt": "毛管作用・水分特性曲線",
+            "caption": "各教材固有の仮想計算を図示。",
+            "source": "自作模式図・仮想条件（pipelineは取得コード参照）"
+          },
+          "pipeline": {
+            "path": "figures/SOIL.07/pipeline.svg",
+            "alt": "予報集計",
+            "caption": "24時刻検査、JST算術平均、FCST。",
+            "source": "自作模式図・仮想条件（pipelineは取得コード参照）"
+          },
+          "daily": {
+            "path": "figures/SOIL.07/daily.svg",
+            "alt": "仮想24時刻",
+            "caption": "0.2・0.3各12時刻、平均0.25。",
+            "source": "自作模式図・仮想条件（pipelineは取得コード参照）"
+          },
+          "profile": {
+            "path": "figures/SOIL.07/profile.svg",
+            "alt": "面積と水量",
+            "caption": "仮想150m²、6mm、900L。",
+            "source": "自作模式図・仮想条件（pipelineは取得コード参照）"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "API",
+          "organization": "Open-Meteo",
+          "title": "DWD ICON API",
+          "url": "https://open-meteo.com/en/docs/dwd-api",
+          "section": "土壌水分の5層・単位・格子変更",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "FAO",
+          "organization": "FAO",
+          "title": "Chapter 2 - Soil and water",
+          "url": "https://www.fao.org/4/R4082E/r4082e03.htm",
+          "section": "土壌水分と利用可能水量",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "ET",
+          "organization": "FAO",
+          "title": "Chapter 8 - ETc under soil water stress conditions",
+          "url": "https://www.fao.org/4/X0490E/x0490e0e.htm",
+          "section": "根域の水収支・利用可能水量",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "MEASURE",
+          "organization": "University of Minnesota Extension",
+          "title": "Soil moisture sensors for irrigation scheduling",
+          "url": "https://extension.umn.edu/natural-resources/conservation/agricultural-soil-and-water/irrigation/soil-moisture-sensors-for-irrigation-scheduling",
+          "section": "体積含水率測定と散水",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "FLOW",
+          "organization": "USGS",
+          "title": "Unsaturated Zone Flow Project",
+          "url": "https://wwwrcamnl.wr.usgs.gov/uzf/unsatflow/unsatflow.html",
+          "section": "不飽和水移動、マトリックポテンシャル、Darcy-Buckingham",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "CAT",
+          "organization": "NEXUS",
+          "title": "観測マスター",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/a0db18de77dda85435d0ee3d8535f1ad7070e5c1/world500_catalog.json",
+          "section": "SOIL.05～12",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "CODE",
+          "organization": "NEXUS",
+          "title": "extra512.py",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/a0db18de77dda85435d0ee3d8535f1ad7070e5c1/world_backend/extra512.py",
+          "section": "ROUTES・parse_grid・day_values・rec・run",
+          "checked_at": "2026-12-09"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 3,
+          "theme": "地表面水収支・土壌水分"
+        },
+        {
+          "id": "den",
+          "name": "電験二種・一次",
+          "stars": 2,
+          "theme": "計測・ポンプ設備"
+        },
+        {
+          "id": "pe",
+          "name": "技術士・第一次",
+          "stars": 2,
+          "theme": "毛管作用・水分特性曲線"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "SOIL.05",
+          "relation": "隣接または異なる土壌水分層"
+        },
+        {
+          "id": "SOIL.06",
+          "relation": "隣接または異なる土壌水分層"
+        },
+        {
+          "id": "SOIL.08",
+          "relation": "隣接または異なる土壌水分層"
+        },
+        {
+          "id": "SOIL.09",
+          "relation": "隣接または異なる土壌水分層"
+        },
+        {
+          "id": "SOIL.12",
+          "relation": "0～27cmの層厚加重平均"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": true,
+        "description": "同一モデル、地点、層、JST対象日、取得条件のFCSTで比較。24時刻完全時のみ。実測や設備設計条件とは異なる。"
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "3～9cmの層に含まれる水の体積割合です。",
+            "ICON GlobalのJST24時刻の予報を平均します。",
+            "層厚6cmを掛けると水当量に換算できます。現地実測とは異なります。"
+          ],
+          "figures": [
+            "layer"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            }
+          ],
+          "refs": [
+            "API",
+            "CODE"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "3～9cmの体積含水率をm³/m³で表します。",
+            "仮想の0.2→0.3は水当量6mmの増加です。",
+            "毛管作用・水分特性曲線を考える際には水分の量と移動・設備の条件を区別します。",
+            "24時刻が揃った予報だけを記録し、欠測をゼロとしません。",
+            "現地測定と機器仕様を照合して施設の運用を検討します。"
+          ],
+          "figures": [
+            "layer",
+            "storage",
+            "principle"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出"
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用"
+            }
+          ],
+          "refs": [
+            "API",
+            "FAO",
+            "CODE"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 科学法則・基礎原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                },
+                {
+                  "index": 5,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定機器・データの取得原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 測定誤差・精度・不確かさ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 実測例・具体的な事例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                },
+                {
+                  "index": 7,
+                  "type": "quiz"
+                },
+                {
+                  "index": 8,
+                  "type": "quiz"
+                },
+                {
+                  "index": 9,
+                  "type": "quiz"
+                },
+                {
+                  "index": 10,
+                  "type": "quiz"
+                },
+                {
+                  "index": 11,
+                  "type": "quiz"
+                },
+                {
+                  "index": 12,
+                  "type": "quiz"
+                },
+                {
+                  "index": 13,
+                  "type": "quiz"
+                },
+                {
+                  "index": 14,
+                  "type": "quiz"
+                },
+                {
+                  "index": 15,
+                  "type": "quiz"
+                },
+                {
+                  "index": 16,
+                  "type": "quiz"
+                },
+                {
+                  "index": 17,
+                  "type": "quiz"
+                },
+                {
+                  "index": 18,
+                  "type": "quiz"
+                },
+                {
+                  "index": 19,
+                  "type": "quiz"
+                },
+                {
+                  "index": 20,
+                  "type": "quiz"
+                },
+                {
+                  "index": 21,
+                  "type": "quiz"
+                },
+                {
+                  "index": 22,
+                  "type": "quiz"
+                },
+                {
+                  "index": 23,
+                  "type": "quiz"
+                },
+                {
+                  "index": 24,
+                  "type": "quiz"
+                },
+                {
+                  "index": 25,
+                  "type": "quiz"
+                },
+                {
+                  "index": 26,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "emphasis": {
+        "principle": [
+          "体積含水率",
+          "水当量",
+          "層厚"
+        ],
+        "definition": [
+          "算術平均"
+        ],
+        "contrast": [
+          "状態量",
+          "欠測"
+        ],
+        "practice": [
+          "自治体電気職",
+          "現地調査"
+        ],
+        "critical": [
+          "実測",
+          "予報"
+        ]
+      }
+    }
+  }
+}

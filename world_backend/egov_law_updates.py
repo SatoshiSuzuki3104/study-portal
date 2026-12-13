@@ -34,12 +34,17 @@ FIELDS = (
 )
 
 
+class NoDoctypeTreeBuilder(ET.TreeBuilder):
+    def doctype(self, name, pubid, system):
+        raise ValueError("DTD is not allowed")
+
+
 def parse(raw, day, now):
     if not dt.date(2020, 11, 24) <= day <= now.astimezone(JST).date():
         raise ValueError("unsupported update date")
     if not raw or len(raw) > MAX_BYTES or re.search(rb"<!DOCTYPE|<!ENTITY", raw, re.I):
         raise ValueError("unsafe or invalid response")
-    root = ET.fromstring(raw)
+    root = ET.fromstring(raw, parser=ET.XMLParser(target=NoDoctypeTreeBuilder()))
     if root.tag != "DataRoot" or root.findtext("Result/Code") != "0":
         raise ValueError("provider did not confirm a successful response")
     data = root.find("ApplData")
@@ -109,7 +114,13 @@ def fetch(day):
 
 
 def collect_days(days, now, mode):
+    days = tuple(days)
+    today = now.astimezone(JST).date()
+    if any(not dt.date(2020, 11, 24) <= day <= today for day in days):
+        raise ValueError("unsupported update date")
     if mode == "collect":
+        if today in days:
+            raise ValueError("only completed update dates are accepted for collection")
         if os.getenv("WORLD_EGOV_ENABLED") != "true":
             raise ValueError("WORLD_EGOV_ENABLED=true required")
         import collect
@@ -117,8 +128,6 @@ def collect_days(days, now, mode):
 
     rows = []
     for day in days:
-        if not dt.date(2020, 11, 24) <= day < now.astimezone(JST).date():
-            raise ValueError("only completed update dates are accepted for collection")
         if mode == "collect":
             try:
                 parsed = parse(fetch(day), day, now)

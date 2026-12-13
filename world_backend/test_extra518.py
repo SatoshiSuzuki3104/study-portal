@@ -92,8 +92,8 @@ class Annual(unittest.TestCase):
     def test_holds(self):
         s = "wb_labor518"
         rs = [e.record(s, m, 2024, 1, NOW, "x", "u") for m in e.ROUTES[s]]
-        self.assertEqual({x["metric_id"] for x in e.saveable(s, rs)}, set(e.ROUTES[s]) - {"LAB.03"})
-        self.assertEqual(sum(r["allowed"] for g in e.ROUTES.values() for r in g.values()), 47)
+        self.assertEqual({x["metric_id"] for x in e.saveable(s, rs)}, set(e.ROUTES[s]))
+        self.assertEqual(sum(r["allowed"] for g in e.ROUTES.values() for r in g.values()), 49)
 
     def test_url(self):
         u = e.request_url(e.ROUTES[S][M], NOW)
@@ -129,7 +129,18 @@ class Annual(unittest.TestCase):
         for s, rs in e.ROUTES.items():
             records = [e.record(s, m, 2024, 1, NOW, "x", "u") for m in rs]
             held |= set(rs) - {r["metric_id"] for r in e.saveable(s, records)}
-        self.assertEqual(held, {"LAB.03", "ICT.04", "AGR.12"})
+        self.assertEqual(held, {"ICT.04"})
+
+    def test_reviewed_annual_permissions(self):
+        for source, metric in (("wb_labor518", "LAB.03"), ("wb_agriculture518", "AGR.12")):
+            record = e.record(source, metric, 2024, 1, NOW, "x", "u")
+            self.assertEqual(e.saveable(source, [record]), [record])
+            self.assertEqual(record["extra"]["license_reviewed_on"], "2026-12-09")
+            self.assertIn("https://", record["extra"]["license_provider_url"])
+            self.assertEqual(record["local_date"], "2024-12-31")
+            self.assertTrue(record["extra"]["reference_only"])
+        self.assertIn("FAO", record["attribution"])
+        self.assertIn("CC-BY-4.0", record["attribution"])
 
     def test_large_and_signed(self):
         for s, m, code, v in [

@@ -60,6 +60,19 @@ class EgovLawUpdateTests(unittest.TestCase):
         self.assertEqual(rows[0]["local_date"], "2026-12-07")
         fetch.assert_called_once_with(DAY)
 
+    @patch.dict("os.environ", {"WORLD_EGOV_ENABLED": "true"})
+    @patch("egov_law_updates.fetch")
+    def test_today_remains_available_to_probe_only(self, fetch):
+        today = NOW.astimezone(JST).date()
+        fetch.return_value = fixture(day=today.strftime("%Y%m%d"))
+        rows = collect_days([today], NOW, "probe")
+        self.assertEqual(rows[0]["local_date"], today.isoformat())
+        fetch.assert_called_once_with(today)
+        fetch.reset_mock()
+        with self.assertRaisesRegex(ValueError, "completed update dates"):
+            collect_days([DAY, today], NOW, "collect")
+        fetch.assert_not_called()
+
     @patch.dict("os.environ", {"WORLD_EGOV_ENABLED": "false"})
     @patch("egov_law_updates.fetch")
     def test_collect_requires_explicit_enable(self, fetch):
@@ -89,6 +102,19 @@ class EgovLawUpdateTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             collect_days([DAY], NOW, "collect")
         self.assertEqual(log.call_args.args[1]["p_run"]["status"], "failed")
+
+    def test_reject_dtd_in_utf16(self):
+        xml = fixture().decode("utf-8")
+        malicious = '<!DOCTYPE DataRoot [<!ENTITY sample "harmless">]>' + xml.replace(
+            "架空の試験法", "&sample;"
+        )
+        for encoding, bom in (("utf-16-le", b"\xff\xfe"), ("utf-16-be", b"\xfe\xff")):
+            with self.subTest(encoding=encoding):
+                valid = bom + xml.encode(encoding)
+                self.assertEqual(parse(valid, DAY, NOW)[0]["metric_id"], "SOC.15")
+                for document in (malicious, "<!DOCTYPE DataRoot>" + xml):
+                    with self.assertRaises(ValueError):
+                        parse(bom + document.encode(encoding), DAY, NOW)
 
 
 if __name__ == "__main__":
