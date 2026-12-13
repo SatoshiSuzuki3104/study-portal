@@ -2795,6 +2795,12 @@ def main():
             "pointerdown", {"pointerType": "touch", "clientX": point["x"], "clientY": point["y"]}
         )
         assert "30 ℃" in readout.inner_text()
+        assert comment.locator(".world500-comment-summary").is_visible()
+        details = comment.locator("details")
+        assert details.count() == 1
+        assert not details.locator("p").first.is_visible()
+        details.locator("summary").click()
+        assert details.locator("p").first.is_visible()
         original_viewport = page.viewport_size
         try:
             for width in (390, 768, 1200):
