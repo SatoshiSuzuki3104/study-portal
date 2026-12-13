@@ -1,5 +1,6 @@
 import unittest, datetime as dt, json, pathlib
 import extra507 as e, collect as c
+from unittest.mock import patch
 
 
 class Test507(unittest.TestCase):
@@ -89,6 +90,46 @@ class Test507(unittest.TestCase):
 
     def test_proton(self):
         self.assertEqual(self.goes("goes_proton", ">=10 MeV", 100)[1]["value_text"], "S2")
+
+    def test_goes_json_retry_preserves_successful_response(self):
+        raw = json.dumps(
+            [{"time_tag": "2026-12-07T00:00:00Z", "energy": ">=10 MeV", "flux": 100}]
+        ).encode()
+        responses = [(b"[", "bad", "url"), (raw, "good", "url")]
+        with patch.object(e, "fetch", side_effect=responses) as fetch:
+            with patch.object(e.time, "sleep") as sleep:
+                rows = e.run("goes_proton", self.now, 14)
+        self.assertEqual(fetch.call_count, 2)
+        sleep.assert_called_once_with(1)
+        self.assertEqual(rows[0]["value_numeric"], 100)
+        self.assertEqual(rows[1]["value_text"], "S2")
+        expected = e.parse_goes("goes_proton", raw, "good", "url", self.now, 14)
+        self.assertEqual(rows, expected)
+
+    def test_goes_json_retry_is_bounded(self):
+        with patch.object(e, "fetch", return_value=(b"[", "bad", "url")) as fetch:
+            with patch.object(e.time, "sleep") as sleep:
+                with self.assertRaises(json.JSONDecodeError):
+                    e.run("goes_proton", self.now, 14)
+        self.assertEqual(fetch.call_count, 3)
+        self.assertEqual([call.args for call in sleep.call_args_list], [(1,), (2,)])
+
+    def test_goes_schema_error_does_not_retry(self):
+        with patch.object(e, "fetch", return_value=(b"[]", "hash", "url")) as fetch:
+            with patch.object(e.time, "sleep") as sleep:
+                with self.assertRaises(ValueError):
+                    e.run("goes_proton", self.now, 14)
+        fetch.assert_called_once()
+        sleep.assert_not_called()
+
+    def test_goes_success_does_not_retry(self):
+        raw = b'[{"time_tag":"2026-12-07T00:00:00Z","energy":">=10 MeV","flux":100}]'
+        with patch.object(e, "fetch", return_value=(raw, "hash", "url")) as fetch:
+            with patch.object(e.time, "sleep") as sleep:
+                rows = e.run("goes_proton", self.now, 14)
+        self.assertEqual(len(rows), 2)
+        fetch.assert_called_once()
+        sleep.assert_not_called()
 
     def test_electron(self):
         self.assertEqual(self.goes("goes_electron", ">=2 MeV", 200)[0]["value_numeric"], 200)

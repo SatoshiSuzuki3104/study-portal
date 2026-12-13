@@ -16,11 +16,10 @@ function createObservationStatistics(metricMap, periodicIds) {
     t
       ? new Date(t).toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo', hour12: false })
       : '原典未提供';
-  const validDate = (s) =>
-    /^\d{4}-\d{2}-\d{2}$/.test(s) &&
-    !isNaN(Date.parse(s)) &&
-    new Date(s + 'T00:00:00Z').toISOString().slice(0, 10) === s;
+  const validDate = (date) => Number.isFinite(utcDayNumber(date));
   function referenceDateLabel(date, selectedDate, periodLabel = '') {
+    if (!periodLabel && selectedDate === today() && date === shift(selectedDate, -1))
+      return date + '（昨日のデータ）';
     const suffix = periodLabel || date !== selectedDate ? '（選択日とは別）' : '';
     return (periodLabel || date) + suffix;
   }
@@ -105,23 +104,7 @@ function createObservationStatistics(metricMap, periodicIds) {
     }
     return m;
   }
-  function latestPastNumeric(rows, id, selectedDate) {
-    if (!validDate(selectedDate || '')) return [];
-    const candidates = rows.filter(
-      (r) =>
-        r.metric_id === id &&
-        validDate(r.local_date) &&
-        r.local_date < selectedDate &&
-        numeric(r) &&
-        !partialRecord(r) &&
-        !/欠測|INVALID|MISSING|REJECTED/i.test(String(r.payload.quality_flag || '')),
-    );
-    const date = candidates.reduce((day, r) => (r.local_date > day ? r.local_date : day), '');
-    const result = [...latestByKey(candidates.filter((r) => r.local_date === date)).values()];
-    return observationFirst(result);
-  }
-  // Text observations are valid references, but remain excluded from numeric comparisons.
-  function latestPastReference(rows, id, selectedDate) {
+  function latestPastValue(rows, id, selectedDate, acceptText) {
     if (!validDate(selectedDate || '')) return [];
     const candidates = rows.filter(
       (r) =>
@@ -133,11 +116,22 @@ function createObservationStatistics(metricMap, periodicIds) {
         !partialRecord(r) &&
         !/欠測|INVALID|MISSING|REJECTED/i.test(String(r.payload.quality_flag || '')) &&
         (numeric(r) ||
-          (typeof r.payload.value_text === 'string' && r.payload.value_text.trim() !== '')),
+          (acceptText &&
+            typeof r.payload.value_text === 'string' &&
+            r.payload.value_text.trim() !== '' &&
+            !/^(欠測|該当なし|未取得|MISSING|INVALID|NOT_APPLICABLE)$/i.test(
+              r.payload.value_text.trim(),
+            ))),
     );
     const date = candidates.reduce((day, r) => (r.local_date > day ? r.local_date : day), '');
     const result = [...latestByKey(candidates.filter((r) => r.local_date === date)).values()];
     return observationFirst(result);
+  }
+  function latestPastNumeric(rows, id, selectedDate) {
+    return latestPastValue(rows, id, selectedDate, false);
+  }
+  function latestPastReference(rows, id, selectedDate) {
+    return latestPastValue(rows, id, selectedDate, true);
   }
   function priorPeriod(r, months) {
     let start = r.payload.extra?.period_start;
@@ -235,6 +229,7 @@ function createObservationStatistics(metricMap, periodicIds) {
       !/平年差|偏差|収支|較差|渦度|増加量/.test(name)
         ? (d / base) * 100
         : null;
+    const largePercent = percent !== null && Math.abs(percent) >= 1000;
     let relative = base !== 0 ? Math.abs(d / base) * 100 : null;
     let threshold = { '℃': 3, K: 3, '%': 10, hPa: 5, '°': 15, Kp: 2 }[u];
     if ((u === '%' && /利回り|金利/.test(name)) || u === 'pt') threshold = 0.25;
@@ -246,11 +241,21 @@ function createObservationStatistics(metricMap, periodicIds) {
       ' ' +
       deltaText(d) +
       (u === '%' ? ' pt' : u ? ' ' + u : '') +
-      (percent !== null ? ' (' + deltaText(percent) + '%)' : '');
+      (percent !== null && !largePercent ? ' (' + deltaText(percent) + '%)' : '');
     return {
       text,
+      relativeLabel: largePercent
+        ? '増減率 ' +
+          (percent > 0 ? '+' : '') +
+          percent.toLocaleString('ja-JP', { maximumFractionDigits: 1 }) +
+          '%（約' +
+          (v / base).toLocaleString('ja-JP', { maximumFractionDigits: 1 }) +
+          '倍・基準が現在値に比べ小さい）'
+        : '',
       sharp: sharp && d !== 0,
       direction: d > 0 ? 'up' : d < 0 ? 'down' : 'flat',
+      severity:
+        sharp && d !== 0 ? (threshold !== undefined ? Math.abs(d) / threshold : relative / 10) : 0,
       note:
         (r.metric_id === 'AIR.07' && r.data_type === 'FCST'
           ? '予報値同士の変動（実測ではない）。'

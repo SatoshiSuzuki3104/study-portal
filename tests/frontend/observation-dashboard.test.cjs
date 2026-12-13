@@ -2,7 +2,10 @@ const test = require('node:test'),
   assert = require('node:assert/strict'),
   fs = require('node:fs'),
   vm = require('node:vm');
-const code = fs.readFileSync('frontend/world/observation-dashboard.js', 'utf8');
+const code =
+  fs.readFileSync('frontend/shared/utc-day.js', 'utf8') +
+  '\n' +
+  fs.readFileSync('frontend/world/observation-dashboard.js', 'utf8');
 const factory = vm.runInNewContext(code + '\ncreateObservationDashboard');
 const catalog = [
   { id: 'WX.01', name: '最高気温', category: 'WX', unit: '℃', supported: true },
@@ -52,6 +55,86 @@ test('different model identities, missing and partial excluded; zero retained', 
   assert.equal(s.length, 2);
   assert.equal(s.find((x) => x.values.has('2026-01-01')).values.get('2026-01-01'), 0);
 });
+test('water fill requires a compatible, known datum and quantity', () => {
+  const card = { period: 'day', metrics: ['SEA.08', 'SEA.09'].map((id) => ({ id })) };
+  const level = (model, datum, id = 'SEA.08', metadata = {}) =>
+    row(id, 0, '2026-01-01', { model, datum, ...metadata }, { canonical_unit: 'cm' });
+  const comparable = (...rows) => d.sameWaterBasis(d.collectSeries(rows, card, 'OBS'));
+  // Synthetic labels represent Osaka's observation and tide-table datums, 281.4 cm apart.
+  assert.equal(comparable(level('a', '大阪OS観測基準面'), level('b', '潮位表基準面')), false);
+  assert.equal(comparable(level('a', '大阪OS観測基準面'), level('b', '不明')), false);
+  assert.equal(comparable(level('a'), level('b')), false);
+  assert.equal(comparable(level('a', '大阪OS観測基準面'), level('b', '大阪OS観測基準面')), true);
+  assert.equal(
+    comparable(level('a', '大阪OS観測基準面'), level('b', '大阪OS観測基準面', 'SEA.09')),
+    false,
+  );
+  const normalized = (model, sourceDatum, offset, verified) =>
+    level(model, '共通標高基準', 'SEA.08', {
+      observation_representation: '毎時値の24時間平均',
+      datum_conversion: {
+        source_datum_id: sourceDatum,
+        target_datum_id: '共通標高基準',
+        offset,
+        applied: true,
+        verified,
+        method: '公表零点補正',
+        source_url: 'https://fixture.test/datum',
+        version: 'synthetic',
+      },
+    });
+  const a = normalized('a', '観測基準面', -362.1, true);
+  assert.equal(comparable(a, normalized('b', '潮位表基準面', -80.7, true)), true);
+  assert.equal(comparable(a, normalized('b', '潮位表基準面', -80.7, false)), false);
+});
+
+test('month and year gaps require explicit missing evidence for the same series', () => {
+  for (const [period, limits] of [
+    ['month', ['2024-01-01', '2024-02-01', '2024-03-01', '2024-04-01']],
+    ['year', ['2023-01-01', '2024-01-01', '2025-01-01', '2026-01-01']],
+  ]) {
+    const card = { period, metrics: [{ id: 'WX.01', period_type: period }] };
+    const record = (index, value, status) =>
+      row(
+        'WX.01',
+        value,
+        new Date(Date.parse(limits[index + 1]) - 86400000).toISOString().slice(0, 10),
+        {
+          period_type: period,
+          period_start: limits[index],
+          period_end_exclusive: limits[index + 1],
+        },
+        { status, dataset_id: 'fixture', adapter_version: 'v1' },
+      );
+    const a = record(0, 0, 'OK');
+    const b = record(2, 2, 'OK');
+    const missing = record(1, null, 'MISSING');
+    const bridge = (...observations) => {
+      const [series] = d.collectSeries([a, ...observations, b], card, 'OBS');
+      assert.equal(series.values.get(a.local_date), 0);
+      return d.missingBridge(series, card)(
+        d.calendarStep(a.local_date, period),
+        d.calendarStep(b.local_date, period),
+      );
+    };
+    assert.equal(bridge(missing), true, period);
+    assert.equal(bridge(), false, period);
+    for (const status of ['NOT_APPLICABLE', 'NOT_PUBLISHED', 'FETCH_FAILED', 'NOT_FETCHED']) {
+      const blocked = record(1, null, status);
+      assert.equal(bridge(blocked), false, status);
+      assert.equal(bridge(missing, blocked), false, status);
+    }
+    assert.equal(bridge({ ...missing, source_id: 'other' }), false);
+    for (const [key, value] of [
+      ['dataset_id', 'other'],
+      ['adapter_version', 'v2'],
+      ['extra', { ...missing.payload.extra, period_start: limits[0] }],
+    ]) {
+      assert.equal(bridge({ ...missing, payload: { ...missing.payload, [key]: value } }), false);
+    }
+  }
+});
+
 test('fixed bounds flag overflow instead of discarding value', () => {
   const b = d.bounds(
     [
@@ -831,4 +914,48 @@ test('clock auto axis resolves minute-level changes and respects the day boundar
     assert.ok(edge.lo >= 0 && edge.hi <= 24 && edge.lo < edge.hi);
     assert.ok(edge.lo <= value && value <= edge.hi);
   }
+});
+
+test('chart picker defaults to multiple parameters and keeps explicit detail accessible', () => {
+  const cards = d.makeCards();
+  assert.equal(d.defaultChartSelection(cards[0], 'integrated', false, false), true);
+  const single = cards.find((card) => card.metrics.length === 1);
+  assert.equal(d.defaultChartSelection(single, 'integrated', false, false), false);
+  assert.equal(d.defaultChartSelection(single, 'detail', false, false), true);
+  assert.equal(d.defaultChartSelection(single, 'integrated', true, false), true);
+  assert.equal(d.defaultChartSelection(single, 'integrated', false, true), true);
+  const key = d.chartSelectionId(single, 'integrated');
+  assert.equal(d.parseChartSelection(JSON.stringify([[key, false]])).get(key), false);
+  assert.equal(d.parseChartSelection('invalid').size, 0);
+  assert.notEqual(key, d.chartSelectionId(single, 'detail'));
+});
+
+test('insight selects only aligned related metrics and excludes incompatible or ambiguous data', () => {
+  const make = (id, kind = 'OBS', location = 'l', timezone = 'Asia/Tokyo') => {
+    const record = row(id, 1, '2026-01-01', {
+      date_basis: 'local',
+      aggregation_timezone: timezone,
+    });
+    record.data_type = kind;
+    record.location_id = location;
+    return {
+      id,
+      key: d.identity(record),
+      values: new Map([
+        ['2026-01-01', 1],
+        ['2026-01-02', 2],
+      ]),
+    };
+  };
+  const a = make('WX.01');
+  const b = make('WX.08');
+  const card = { category: 'WX', period: 'day' };
+  const select = (candidates) =>
+    d.selectInsightRelated([a], candidates, card, '2026-01-01', '2026-01-02');
+  assert.equal(select([b]).length, 1);
+  assert.equal(select([make('WX.08', 'FCST')]).length, 0);
+  assert.equal(select([make('WX.08', 'OBS', 'other')]).length, 0);
+  assert.equal(select([make('WX.08', 'OBS', 'l', 'UTC')]).length, 0);
+  assert.equal(select([{ ...b, values: new Map([['2026-01-01', 1]]) }]).length, 0);
+  assert.equal(select([make('WX.08', 'OBS', 'l', '')]).length, 0);
 });
