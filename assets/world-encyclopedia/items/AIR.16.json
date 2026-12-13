@@ -1,0 +1,1146 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "AIR",
+  "items": {
+    "AIR.16": {
+      "metric_id": "AIR.16",
+      "title_ja": "PM2.5 日最大（時別モデル値）",
+      "title_en": "Daily maximum hourly model PM2.5 concentration",
+      "unit": "μg/m³",
+      "content_status": "作成中",
+      "revision": 2,
+      "updated_at": "2026-12-09",
+      "wikipedia": {
+        "summary": "大気中に浮遊する固体粒子や液滴を粒子状物質という。PM2.5は空気動力学径2.5μm付近で分粒装置の捕集特性が定義される微小な粒子の質量濃度を扱う。燃焼や粉じんなどから直接排出される粒子だけでなく、大気中の化学反応で生成する粒子も存在する。粒径や化学組成によって大気中の輸送や沈着、人体への影響は異なる。測定では粒径の選別と空気量当たりの粒子質量を評価する。濃度の短時間の最大値と長期間の平均値は異なる情報であり、健康影響や環境基準を調べるときには平均期間にも注意する。",
+        "scope": "関連概念：粒子状物質",
+        "difference": "NEXUSはCAMS Globalのpm2_5のJST24時刻の最大値。公定測定や日平均環境基準とは異なる。",
+        "checked_at": "2026-12-09",
+        "ja": {
+          "title": "粒子状物質",
+          "url": "https://ja.wikipedia.org/wiki/粒子状物質"
+        },
+        "en": {
+          "title": "Particulate matter",
+          "url": "https://en.wikipedia.org/wiki/Particulates"
+        },
+        "attribution": "日英Wikipedia関連ページを閲覧、独自説明。環境基準は環境省資料に基づく。"
+      },
+      "article": {
+        "version": 1,
+        "title": "PM2.5 日最大（時別モデル値） — 微小粒子・二次生成・ろ過と換気",
+        "lead": "微小粒子・二次生成・ろ過と換気を、取得仕様・科学理論・環境基準・公共施設の実務から学ぶ。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 このパラメータを学ぶ意味",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "PM2.5は燃焼由来のすす、硫酸塩、硝酸塩、有機粒子などさまざまな成分を含む。個別の化学物質の濃度ではなく、定義された粒径範囲の粒子の質量濃度である。大気化学と粒子の輸送、屋内への侵入を関連づけて学ぶ。"
+                },
+                {
+                  "type": "text",
+                  "text": "地域の大気環境を把握する場合は、予報の格子値と測定局の観測値を区別する。局所的な発生源の近くと広域の平均的な状態では値が異なる可能性がある。対象の物理量と時間尺度を明示することが科学的な比較の出発点になる。"
+                }
+              ],
+              "refs": [
+                "API",
+                "SCI"
+              ]
+            },
+            {
+              "title": "B02 定義・単位・測定対象",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "日本の告示での粒径2.5μmは分粒装置の50%選別点であり、幾何学直径2.5μmの完全な境界ではない。空気動力学径は粒子の密度や形状の違いを沈降特性で表す概念である。本指標の入力はpm2_5のモデル濃度である。"
+                },
+                {
+                  "type": "text",
+                  "text": "現行extra514.pyはJSTの0時から23時までの24時刻のモデル濃度から最大を計算する。前1時間平均の翌00時ラベルを使う日射指標とは異なる。24時刻がすべて有効な日だけ出力し、欠測をゼロにしない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "C_{max}=\\max_{0\\le i\\le23}C_i",
+                  "note": "全24時刻有効のFCST。μg/m³。"
+                }
+              ],
+              "refs": [
+                "API",
+                "CAT",
+                "CODE"
+              ]
+            },
+            {
+              "title": "B03 視覚的な理解",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の24時刻中23時刻が20、1時刻が60μg/m³なら日最大は60、標本平均は約21.67μg/m³になる。日最大が35を超えても日本の日平均環境基準を超えたとはいえない。最大と平均の違いを図で確認する。"
+                },
+                {
+                  "type": "text",
+                  "text": "図は学習用の仮想条件であり、塚本周辺の実際の予報値や観測値ではない。グラフの横軸はJST時刻、縦軸は質量濃度である。24標本の平均と最大を分けて計算し、統計量の意味の違いを確認する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "definition"
+                },
+                {
+                  "type": "figure",
+                  "id": "series"
+                }
+              ],
+              "refs": [
+                "CODE",
+                "ENV"
+              ]
+            },
+            {
+              "title": "B04 よくある誤解・歴史的背景",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "粒子の個数濃度と質量濃度は異なる。同じ密度の球なら一粒の質量は直径の三乗に比例するため、微小粒子の個数が非常に多くても質量濃度の増加は相対的に小さい場合がある。健康影響の違いを質量だけから断定しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "1μgは10⁻⁶g、1mgは1000μgである。濃度は空気の体積当たりの質量であり、空気を何時間吸入したかを含む量ではない。曝露評価には時間や活動等の別の条件が必要であり、濃度単独で個人の健康状態を推定しない。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "METHOD"
+              ]
+            },
+            {
+              "title": "B05 関連分野・知識地図",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "AIR.17のPM10はより広い粒径範囲を含む。AIR.23は日平均PM2.5とPM10の比であり、日最大値同士の比ではない。SO₂、NO₂などのガスは二次粒子生成に関係するが、ガス濃度を粒子濃度に直接加算しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "関連指標を比較する場合は地点、対象日、モデル、取得時刻、濃度単位をそろえる。異なる物質の濃度は同じ単位でも化学的意味や環境評価の条件が異なる。比率を求める場合も分母と分子の意味を明確にする。"
+                }
+              ],
+              "refs": [
+                "CAT",
+                "SCI"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 科学法則・基礎原理",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "粒子質量濃度Cは採取した粒子の質量mを通過空気体積Vで割った量である。仮にC=30μg/m³の空気を100m³通過させ、対象粒子を完全捕集したとすれば質量は3000μg、すなわち3mgとなる。実際の捕集は粒径別効率や損失に依存する。"
+                },
+                {
+                  "type": "text",
+                  "text": "濃度変化を調べる基本的な考え方は物質収支である。ある領域への流入、内部での生成、流出、除去によって蓄積量が変わる。現実の大気では風や乱流、化学反応、沈着が組み合わさるため、単一の過程に原因を固定しない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "C=m/V",
+                  "note": "粒子質量μg、採取空気体積m³。"
+                },
+                {
+                  "type": "math",
+                  "latex": "m_p=\\rho_p\\pi d^3/6",
+                  "note": "球形仮定、質量kg、密度kg/m³、径m。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "METHOD"
+              ]
+            },
+            {
+              "title": "T02 数式・理論の導出",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "硫黄酸化物や窒素酸化物、揮発性有機化合物は大気反応を通じて二次粒子の生成に寄与する。硝酸アンモニウムの粒子相への分配は温度や水分にも依存するため、前駆ガスと粒子濃度が常に比例するとは限らない。化学反応と輸送の双方が必要になる。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想の定常濃度Cを持つ空気が流量Qで通過するとき、質量の通過率はCQで求められる。Cがμg/m³、Qがm³/hなら結果はμg/hとなる。濃度や流量が変化する場合は時間積分が必要であり、日最大濃度を24時間一定と仮定しない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "physics"
+                },
+                {
+                  "type": "math",
+                  "latex": "m=30\\times100=3000",
+                  "note": "仮想完全捕集、μg。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想の室内容積200m³、外気流量100m³/h、外気濃度30μg/m³、外気フィルタ効率80%、内部発生・沈着なしの完全混合室を考える。定常室内濃度は6μg/m³となり、空気交換率は0.5h⁻¹である。初期濃度20μg/m³なら2時間後は6+14exp(−1)≒11.15μg/m³となる。現実の建物には再循環や漏気などがあるため、外気日最大から直接計算した実測値ではない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "C(t)=C_{ss}+(C_0-C_{ss})e^{-Qt/V}",
+                  "note": "完全混合、定常流入、室内発生・沈着なし。Q=100m³/h、V=200m³、tはh。仮想2時間後11.15μg/m³。"
+                }
+              ],
+              "refs": [
+                "SCI"
+              ]
+            },
+            {
+              "title": "T03 測定機器・データの取得原理",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "環境省の告示ではフィルタによる質量濃度測定や等価と認められた自動測定法を用いる。ベータ線吸収式では粒子を集めたろ紙による吸収の変化から質量を評価する。光散乱センサは粒子の光学特性や湿度の影響を受けるため同等性を別に確認する。"
+                },
+                {
+                  "type": "text",
+                  "text": "Open-Meteo Air Quality APIでdomains=cams_global、timezone=Asia/Tokyoを指定する。CAMS Globalの予報を最大3日分取得し、座標、UTCオフセット、時間列、μg/m³の単位、有限値と0～100000の値域を検査する。実通信と本番保存は未検証である。"
+                },
+                {
+                  "type": "figure",
+                  "id": "pipeline"
+                }
+              ],
+              "refs": [
+                "API",
+                "CODE",
+                "METHOD",
+                "CAMS"
+              ]
+            },
+            {
+              "title": "T04 測定誤差・精度・不確かさ",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "吸湿性の粒子は相対湿度が上がると水を取り込み、光散乱特性が変化する場合がある。安価な光学センサと公定測定法の差を単純に故障とみなさず、校正条件や湿度補正、対象粒子の組成を確認する。"
+                },
+                {
+                  "type": "text",
+                  "text": "コードの受入範囲0～100000μg/m³は入力の妥当性検査であり、人の健康や施設の安全を判断する閾値ではない。時別モデル値は提供元の時間補間を含む可能性があり、連続時間の真の最大や測定局の1時間平均とは限らない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\bar C=\\frac{1}{24}\\sum_iC_i",
+                  "note": "比較用の時別標本平均、公式日平均測定とは別。"
+                },
+                {
+                  "type": "text",
+                  "text": "室内を完全混合と仮定した単純な粒子収支では外気導入と室内発生が流入項になり、排気やフィルタ捕集、沈着が除去項となる。実際には隙間からの浸入や粒子の再浮遊も関係する。外気濃度の時別変化に対して室内の応答が遅れる可能性がある。"
+                },
+                {
+                  "type": "text",
+                  "text": "フィルタの質量捕集効率は粒径分布によって変わる。仮に粒径区分ごとに質量比0.4と0.6、捕集効率0.5と0.9なら加重効率は0.74になる。この計算は仮想的な二粒径区分であり、実製品の性能表示とは別である。"
+                }
+              ],
+              "refs": [
+                "METHOD",
+                "API"
+              ]
+            },
+            {
+              "title": "T05 具体的な計算例・分析例",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の屋外濃度30μg/m³、外気風量1000m³/h、粒子捕集効率80%ならフィルタを通過する濃度は6μg/m³、捕集質量は24mg/hである。漏気、再循環、室内発生、粒径依存性を無視した教育用計算である。"
+                },
+                {
+                  "type": "text",
+                  "text": "日最大は最大が起きた時刻や継続時間を保持しない。平均値が同じでも最大が異なる場合があり、逆も成り立つ。仮想の24時刻を用いて算術平均と最大を別々に求め、異なる集約操作を比較する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "aggregate"
+                },
+                {
+                  "type": "math",
+                  "latex": "C_{out}=(1-\\eta)C_{in}=6",
+                  "note": "仮想30μg/m³、捕集効率0.8。"
+                }
+              ],
+              "refs": [
+                "CODE",
+                "SCI"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 データを読む順序",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "日本の環境基準は年平均15μg/m³以下、かつ日平均35μg/m³以下である。日平均の年間評価には98パーセンタイル値を用いる。今回の時別モデル日最大とは平均期間、測定方法、評価手順が違うため直接適否判定できない。"
+                },
+                {
+                  "type": "text",
+                  "text": "データの時刻はJSTであり、UTC日付の区間とは9時間異なる。予報を取得した時刻と濃度の予報対象時刻も別である。更新により同じ対象日の最大が変化しても、それだけで実際の大気の濃度変化を測ったことにはならない。"
+                }
+              ],
+              "refs": [
+                "ENV",
+                "EVAL"
+              ]
+            },
+            {
+              "title": "E02 比較基準・評価方法",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "環境基準は人の健康保護等のために維持が望ましい環境上の条件であり、個人の診断基準や設備の運転設定値ではない。日最大モデル値に独自の健康リスク区分を設けず、自治体等の公式観測や公表情報を確認する。"
+                },
+                {
+                  "type": "text",
+                  "text": "公的な基準を用いる場合は対象物質、単位、平均期間、測定法、地域、評価手順を照合する。環境基準と排出基準、警報、設備の運転設定は別の制度・条件である。本指標の値をそのまま法令上の適否判定に用いない。"
+                }
+              ],
+              "refs": [
+                "ENV",
+                "EVAL"
+              ]
+            },
+            {
+              "title": "E03 実測例・具体的な事例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想例として24時刻すべて30μg/m³の日と、23時刻20・1時刻60の日では日平均は前者が高いが最大は後者が高い。どちらの量が必要かは調査目的に応じて選び、同じ環境基準へ機械的に照合しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "今回の制作では実際のAPI応答や観測局の当日数値は取得していない。図表の数値は計算原理を学ぶための仮想値であり、予報の精度を実証するものではない。実測例の正式な追加には測定局、日時、取得元の確認が必要になる。"
+                },
+                {
+                  "type": "figure",
+                  "id": "comparison"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\bar C=(23C_b+C_p)/24",
+                  "note": "仮想21.667μg/m³。"
+                }
+              ],
+              "refs": [
+                "CODE",
+                "ENV"
+              ]
+            },
+            {
+              "title": "E04 解釈の限界・注意事項",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "粒子の輸送には風、乱流拡散、乾性沈着、降水による湿性除去が関係する。気温逆転で混合層が浅くなる場合もあるが、濃度上昇から直ちに逆転や特定発生源を断定しない。風上の発生量と化学変化も調べる。"
+                },
+                {
+                  "type": "text",
+                  "text": "広域モデルの格子には道路沿道、屋内、地表の微地形や局所排出源の濃度差が十分表現されない場合がある。モデルの濃度と個別の現場の濃度を同一視せず、観測場所とモデルの空間解像度を確認する。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "METHOD"
+              ]
+            },
+            {
+              "title": "E05 科学的判断のチェックリスト",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "観測比較では近くの一般環境大気測定局と道路沿道局の立地を区別する。測定所の局所濃度はモデル格子全体の代表値ではない。時刻別の対応、欠測、測定方式を揃え、日最大の差だけでモデル全体の性能を判断しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "検証記録には変数名、地点座標、JST対象日、予報取得日時、全24入力の完全性、単位、集約式を残す。欠測と有効なゼロを区別し、観測データを比較する場合は測器の校正と時刻の定義も確認する。"
+                }
+              ],
+              "refs": [
+                "CODE",
+                "METHOD"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 社会・産業における活用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "学校や庁舎の空調では外気中の粒子がフィルタや漏気経路を通じて屋内に入る。外気導入は換気の必要条件でもあるため、外気粒子濃度だけを理由に必要換気を停止しない。対象建物の換気設計と維持管理方針を確認する。"
+                },
+                {
+                  "type": "text",
+                  "text": "施設の環境管理では外気の濃度、建物の換気方式、内部発生源、設備の状態を別々に把握する。予報値は点検や測定を検討する補助資料であり、施設の安全性や個人の健康状態を直接判断するものではない。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "METHOD",
+                "EPA"
+              ]
+            },
+            {
+              "title": "P02 具体的な実務事例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の風量1000m³/h、フィルタ圧力損失100Pa、送風機総合効率0.6なら必要な軸・電気入力の簡略概算は約46.3Wである。実際には系統全体の圧力損失とモータ・駆動方式を考慮する。捕集効率と圧力損失を別の性能として評価する。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想設備計算では風量、圧力損失、効率、運転時間の単位を統一する。実際の機器仕様、系統抵抗、測定条件によって結果は変わる。計算した質量や電力量を現場の設計値・測定値と混同しない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "P=Q\\Delta p/\\eta\\simeq46.3",
+                  "note": "仮想1000m³/hをm³/sへ換算、100Pa、効率0.6、W。"
+                }
+              ],
+              "refs": [
+                "SCI"
+              ]
+            },
+            {
+              "title": "P03 公共施設・自治体業務への応用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "自治体電気職は空調フィルタの仕様、差圧、送風機電流、運転時間、交換履歴、室内環境測定を台帳で確認する。外気の予報は調査の参考であり、フィルタ交換や換気設定を単独で決める根拠ではない。設備管理部署と測定条件を共有する。"
+                },
+                {
+                  "type": "text",
+                  "text": "自治体の施設管理では設備台帳と点検記録、環境計測の時刻を照合する。計測器の故障、電源や通信の異常、環境の実際の変化は別の事象である。所管部署と現地調査の条件を共有し、根拠を記録する。"
+                },
+                {
+                  "type": "text",
+                  "text": "フィルタ更新後の差圧と風量を測定し、送風機の運転点が変化したかを確認する。捕集性能を高めても風量が不足すれば設計換気量を維持できない場合がある。実際の製品の粒径別捕集効率、許容差圧、定格風量はメーカー資料と現地測定で照合する。"
+                }
+              ],
+              "refs": [
+                "CAT",
+                "CODE",
+                "EPA"
+              ]
+            },
+            {
+              "title": "P04 関連国家資格・学習分野",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "気象予報士の大気拡散・湿性除去、技術士一次の環境・物理、電験二種一次の送風機や計装、一級建築士の換気・空調との関連を学ぶ。電気の消費量と捕集粒子質量では単位が異なることを説明する。"
+                },
+                {
+                  "type": "text",
+                  "text": "関連資格のID・名称は直近の資格マスター照合結果を使用する。個別過去問の年度や出題実績は未照合である。関連分野の説明は学習のためのものであり、法的な資格要件や実際の試験出題を保証しない。"
+                }
+              ],
+              "refs": [
+                "CAT"
+              ]
+            },
+            {
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "発展課題として粒径別の捕集効率と粒径別質量分布を仮定して、全体の質量捕集効率を求める。さらに室内発生のある場合の濃度収支を考え、外気日最大だけでは室内最大濃度を確定できない理由を整理する。"
+                },
+                {
+                  "type": "text",
+                  "text": "確認問題では単位、粒径または物質の定義、集計、欠測、環境基準との違い、設備への応用と限界を確認する。計算結果だけではなく、成立する条件と追加で必要な情報を説明できるようにする。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "対象変数は",
+                  "answer": "pm2_5。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "単位は",
+                  "answer": "μg/m³。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "対象モデルは",
+                  "answer": "CAMS Global。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "記録種別は",
+                  "answer": "FCST。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日界は",
+                  "answer": "JST。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "対象時刻は",
+                  "answer": "0時～23時の24時刻。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "集約は",
+                  "answer": "最大。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "欠測1件なら",
+                  "answer": "出力しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "欠測を0にするか",
+                  "answer": "しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "1mgは何μgか",
+                  "answer": "1000。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "入力上限100000は安全基準か",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "仮想系列の最大は",
+                  "answer": "60μg/m³。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "仮想系列の平均は",
+                  "answer": "21.667μg/m³。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "最大から継続時間が分かるか",
+                  "answer": "分からない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "モデル格子は現地実測か",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日最大と公定日平均は同じか",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "環境基準と排出基準は同じか",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "設備設定を予報単独で決めるか",
+                  "answer": "決めない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "2.5μmは完全な粒径境界か",
+                  "answer": "50%選別点。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日本のPM2.5年平均環境基準は",
+                  "answer": "15μg/m³以下。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日平均基準は",
+                  "answer": "35μg/m³以下。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "30μg/m³の空気100m³から完全捕集する質量は",
+                  "answer": "3mg。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "同じ密度の球の質量と直径の関係は",
+                  "answer": "直径の三乗。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "30μg/m³、効率80%の通過濃度は",
+                  "answer": "6μg/m³。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "1000m³/h、100Pa、効率0.6の仮想送風入力は",
+                  "answer": "約46.3W。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "CODE"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "definition": {
+            "path": "figures/AIR.16/definition.svg",
+            "alt": "対象物質の定義",
+            "caption": "自作模式図。",
+            "source": "自作模式図・仮想条件"
+          },
+          "series": {
+            "path": "figures/AIR.16/series.svg",
+            "alt": "時別モデル系列",
+            "caption": "仮想24標本の濃度。",
+            "source": "自作模式図・仮想条件"
+          },
+          "physics": {
+            "path": "figures/AIR.16/physics.svg",
+            "alt": "微小粒子・二次生成・ろ過と換気",
+            "caption": "仮想物理計算。",
+            "source": "自作模式図・仮想条件"
+          },
+          "pipeline": {
+            "path": "figures/AIR.16/pipeline.svg",
+            "alt": "予報の日最大取得",
+            "caption": "現行コードに基づく。",
+            "source": "自作図／現行extra514.py"
+          },
+          "aggregate": {
+            "path": "figures/AIR.16/aggregate.svg",
+            "alt": "最大・平均比較",
+            "caption": "仮想標本の集約値。",
+            "source": "自作模式図・仮想条件"
+          },
+          "comparison": {
+            "path": "figures/AIR.16/comparison.svg",
+            "alt": "環境基準との区別",
+            "caption": "日本の環境省告示を参照。",
+            "source": "自作図／環境省大気環境基準・現行コード"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "API",
+          "organization": "Open-Meteo",
+          "title": "Air Quality API",
+          "url": "https://open-meteo.com/en/docs/air-quality-api",
+          "section": "CAMS Global、時別濃度と変数",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "ENV",
+          "organization": "環境省",
+          "title": "大気汚染に係る環境基準",
+          "url": "https://www.env.go.jp/kijun/taiki.html",
+          "section": "対象物質・単位・平均期間",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "METHOD",
+          "organization": "環境省",
+          "title": "微小粒子状物質による大気の汚染に係る環境基準について",
+          "url": "https://www.env.go.jp/kijun/taiki4.html",
+          "section": "50%分粒・測定法",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "SCI",
+          "organization": "国立環境研究所",
+          "title": "環境基準等の設定に関する資料集",
+          "url": "https://www.nies.go.jp/eqsbasis/air.html",
+          "section": "環境基準と評価法",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "EVAL",
+          "organization": "国立環境研究所",
+          "title": "大気環境データの説明",
+          "url": "https://www.nies.go.jp/igreen/explain/air/kan.html",
+          "section": "評価手順",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "CAT",
+          "organization": "NEXUS",
+          "title": "観測マスター",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/f645ce5780715319eebfa9859b307b9215f3a3c9/world500_catalog.json",
+          "section": "AIR.16–18",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "CODE",
+          "organization": "NEXUS",
+          "title": "extra514.py",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/f645ce5780715319eebfa9859b307b9215f3a3c9/world_backend/extra514.py",
+          "section": "ROUTES、parse、day_values、rec、run",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "CAMS",
+          "organization": "ECMWF",
+          "title": "CAMS global atmospheric composition forecasts",
+          "url": "https://www.ecmwf.int/en/forecasts/datasets/cams-global-atmospheric-composition-forecasts-1",
+          "section": "大気組成の物理・化学予報",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "EPA",
+          "organization": "US EPA",
+          "title": "Guide to Air Cleaners in the Home",
+          "url": "https://www.epa.gov/indoor-air-quality-iaq/guide-air-cleaners-home",
+          "section": "粒子とガスのろ過の違い",
+          "checked_at": "2026-12-09"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 2,
+          "theme": "大気化学・拡散"
+        },
+        {
+          "id": "den",
+          "name": "電験二種・一次",
+          "stars": 2,
+          "theme": "送風機・環境計装"
+        },
+        {
+          "id": "pe",
+          "name": "技術士・第一次",
+          "stars": 3,
+          "theme": "微小粒子・二次生成・ろ過と換気"
+        },
+        {
+          "id": "arch",
+          "name": "一級建築士",
+          "stars": 2,
+          "theme": "空気環境・換気"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "AIR.17",
+          "relation": "大気汚染物質・時間集約または粒径区分の比較"
+        },
+        {
+          "id": "AIR.18",
+          "relation": "大気汚染物質・時間集約または粒径区分の比較"
+        },
+        {
+          "id": "AIR.19",
+          "relation": "大気汚染物質・時間集約または粒径区分の比較"
+        },
+        {
+          "id": "AIR.21",
+          "relation": "大気汚染物質・時間集約または粒径区分の比較"
+        },
+        {
+          "id": "AIR.23",
+          "relation": "大気汚染物質・時間集約または粒径区分の比較"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": true,
+        "description": "JST24時刻のモデル日最大。公定観測・環境基準の直接判定には使用しない。全時刻有効時のみ。"
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "PM2.5の時別モデル濃度の日最大です。",
+            "CAMS GlobalのJST24時刻から最大を求めます。",
+            "日本の環境基準の直接判定には使えません。"
+          ],
+          "figures": [
+            "definition"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            }
+          ],
+          "refs": [
+            "API",
+            "CODE",
+            "ENV"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "日本の告示での粒径2.5μmは分粒装置の50%選別点であり、幾何学直径2.5μmの完全な境界ではない。空気動力学径は粒子の密度や形状の違いを沈降特性で表す概念である。本指標の入力はpm2_5のモデル濃度である。",
+            "仮想の24時刻中23時刻が20、1時刻が60μg/m³なら日最大は60、標本平均は約21.67μg/m³になる。日最大が35を超えても日本の日平均環境基準を超えたとはいえない。最大と平均の違いを図で確認する。",
+            "欠測時は当該日を出力しません。",
+            "環境基準は対象物質と平均期間・測定法を確認します。",
+            "施設の保守には現地測定と設備仕様が必要です。"
+          ],
+          "figures": [
+            "definition",
+            "series",
+            "physics"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出"
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用"
+            }
+          ],
+          "refs": [
+            "API",
+            "METHOD",
+            "CODE"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 科学法則・基礎原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "text"
+                },
+                {
+                  "index": 5,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定機器・データの取得原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 測定誤差・精度・不確かさ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "text"
+                },
+                {
+                  "index": 4,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 実測例・具体的な事例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                },
+                {
+                  "index": 7,
+                  "type": "quiz"
+                },
+                {
+                  "index": 8,
+                  "type": "quiz"
+                },
+                {
+                  "index": 9,
+                  "type": "quiz"
+                },
+                {
+                  "index": 10,
+                  "type": "quiz"
+                },
+                {
+                  "index": 11,
+                  "type": "quiz"
+                },
+                {
+                  "index": 12,
+                  "type": "quiz"
+                },
+                {
+                  "index": 13,
+                  "type": "quiz"
+                },
+                {
+                  "index": 14,
+                  "type": "quiz"
+                },
+                {
+                  "index": 15,
+                  "type": "quiz"
+                },
+                {
+                  "index": 16,
+                  "type": "quiz"
+                },
+                {
+                  "index": 17,
+                  "type": "quiz"
+                },
+                {
+                  "index": 18,
+                  "type": "quiz"
+                },
+                {
+                  "index": 19,
+                  "type": "quiz"
+                },
+                {
+                  "index": 20,
+                  "type": "quiz"
+                },
+                {
+                  "index": 21,
+                  "type": "quiz"
+                },
+                {
+                  "index": 22,
+                  "type": "quiz"
+                },
+                {
+                  "index": 23,
+                  "type": "quiz"
+                },
+                {
+                  "index": 24,
+                  "type": "quiz"
+                },
+                {
+                  "index": 25,
+                  "type": "quiz"
+                },
+                {
+                  "index": 26,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "emphasis": {
+        "principle": [
+          "二次粒子",
+          "質量濃度"
+        ],
+        "definition": [
+          "日最大"
+        ],
+        "contrast": [
+          "日平均",
+          "測定法"
+        ],
+        "practice": [
+          "自治体電気職",
+          "設備台帳"
+        ],
+        "critical": [
+          "欠測"
+        ]
+      }
+    }
+  }
+}

@@ -6,14 +6,24 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
+BROWSER_CHECKS = {
+    "world": "tests/browser/test_world_smoke.py",
+    "discovery": "tests/browser/test_discovery.py",
+}
 
 
-def checks():
+def checks(browser=()):
     frontend = sorted(
         path.relative_to(ROOT).as_posix() for path in (ROOT / "tests/frontend").glob("*.test.cjs")
     )
     if not frontend:
         raise ValueError("No frontend tests found")
+    selected = []
+    for name in dict.fromkeys(browser):
+        path = BROWSER_CHECKS[name]
+        if not (ROOT / path).is_file():
+            raise ValueError(f"Missing browser test: {path}")
+        selected.append((f"Browser regression: {name}", [sys.executable, path]))
     return (
         ("Formatting and naming", [sys.executable, "scripts/code_quality.py", "--check"]),
         ("World bundle parity", [sys.executable, "scripts/build_world.py"]),
@@ -37,6 +47,7 @@ def checks():
                 "-v",
             ],
         ),
+        *selected,
     )
 
 
@@ -57,12 +68,19 @@ def snapshot_is_clean():
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--fail-fast", action="store_true", help="Stop at the first failed check")
+    parser.add_argument(
+        "--browser",
+        action="append",
+        choices=tuple(BROWSER_CHECKS),
+        default=[],
+        help="Run an additional isolated browser regression (repeatable; install Playwright first)",
+    )
     args = parser.parse_args(argv)
     try:
         if not snapshot_is_clean():
             return 1
         failures = []
-        for label, command in checks():
+        for label, command in checks(args.browser):
             print(f"\n== {label} ==", flush=True)
             result = subprocess.run(command, cwd=ROOT, check=False)
             if result.returncode:
