@@ -116,6 +116,8 @@ jobs:
           if-no-files-found: ignore
       - name: Cognitive microphone visibility and mock recognition
         run: python tests/browser/test_memory_voice.py
+      - name: Diary highlights and all-metrics chart
+        run: python tests/browser/test_diary_visuals.py
       - name: Real service worker recovery (isolated local origin)
         if: ${{ !cancelled() && steps.chromium_setup.outcome == 'success' }}
         run: python tests/browser/test_pwa_worker.py
