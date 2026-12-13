@@ -360,9 +360,7 @@
         // Keep the default selection when browser storage is unavailable or invalid.
       }
     }
-    const selectedDailyFields = new Set(
-      fields.filter((field) => !disabledDailyFields.has(field)),
-    );
+    const selectedDailyFields = new Set(fields.filter((field) => !disabledDailyFields.has(field)));
     const area =
       section === 'daily'
         ? null
