@@ -123,6 +123,7 @@ with sync_playwright() as p:
     page.evaluate(
         """()=>{const stores=new Map();Object.defineProperty(window,'caches',{configurable:true,value:{open:async name=>{if(!stores.has(name))stores.set(name,new Map());const m=stores.get(name);return {match:async k=>m.get(k)?.clone(),put:async(k,r)=>m.set(k,r.clone())}}}})}"""
     )
+    page.add_script_tag(content=(R / "nexus-dialog-backdrop.js").read_text())
     page.add_script_tag(content=(R / "world-encyclopedia.js").read_text())
     page.evaluate(
         """catalog=>{window.bridge={catalog,groups:{WX:'気象'},metric:id=>catalog.find(x=>x.id===id),records:()=>[],study:()=>({}),saveStudy:async()=>{},qualifications:()=>[],missing:()=> '未取得',periodic:()=>false,icon:()=>null}}""",
