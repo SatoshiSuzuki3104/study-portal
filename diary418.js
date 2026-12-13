@@ -252,8 +252,8 @@ function diary418AppendRichText(target, value) {
 function diary418MetricAverage(values) {
   return values.length
     ? values.length +
-      '日・平均' +
-      (values.reduce((sum, value) => sum + value, 0) / values.length).toFixed(1)
+        '日・平均' +
+        (values.reduce((sum, value) => sum + value, 0) / values.length).toFixed(1)
     : '記録なし';
 }
 function diary418Draw(rows) {
