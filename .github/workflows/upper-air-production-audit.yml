@@ -29,6 +29,10 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m unittest discover -s world_backend -p test_upper_air_production_audit.py -v
+      - name: Read-only original cell diagnosis for 2026-12-07
+        if: github.event_name == 'pull_request'
+        run: |
+          python world_backend/upper_air_production_audit.py --date 2026-12-07 --diagnose-missing
   audit:
     needs: test
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

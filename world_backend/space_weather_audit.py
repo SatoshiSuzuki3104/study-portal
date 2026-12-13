@@ -621,16 +621,20 @@ def source_url_for(metric, row):
     return url if actual == url else None
 
 
-def goes_origin(metric, row, data):
+def goes_origin(metric, row, data, evidence=None):
     if not isinstance(data, list) or not data:
         raise ValueError("empty GOES product")
+    evidence = {} if evidence is None else evidence
     p = row["payload"]
     extra = p.get("extra") or {}
     coverage = p.get("coverage") or {}
     start, end = timestamp(coverage["from"]), timestamp(coverage["through"])
     cutoff = timestamp(p["fetched_at"])
     day = date_of(row["local_date"])
-    if not start <= end <= cutoff:
+    count = coverage.get("samples")
+    if type(count) is not int or count < 1:
+        raise ValueError("GOES coverage count")
+    if not start <= end <= cutoff or any(t.astimezone(JST).date() != day for t in (start, end)):
         raise ValueError("GOES coverage timestamps")
     source = row["source_id"]
     channels = {
@@ -665,21 +669,34 @@ def goes_origin(metric, row, data):
         t = origin_time(stamp)
         if t.astimezone(JST).date() == day and t <= cutoff:
             points.append((t, value, label, item.get("satellite")))
-    if not points:
+    # Compare the saved coverage, not samples newly published outside it.
+    # An identical count and endpoints do not prove every original sample is identical.
+    in_window = [point for point in points if start <= point[0] <= end]
+    times = {point[0] for point in in_window}
+    evidence.update(
+        saved_sample_count=count,
+        origin_sample_count=len(times),
+        outside_saved_window=len({point[0] for point in points if not start <= point[0] <= end}),
+        saved_window_from=start.isoformat(),
+        saved_window_through=end.isoformat(),
+        origin_window_from=min(times).isoformat() if times else None,
+        origin_window_through=max(times).isoformat() if times else None,
+        sample_identity_evidence="saved window, count, peak time and satellite; not raw replay",
+    )
+    if not times or len(times) != count or min(times) != start or max(times) != end:
+        evidence["comparison_reason"] = "saved window coverage mismatch"
         return None
-    times = {point[0] for point in points}
-    if len(times) != coverage.get("samples") or min(times) != start or max(times) != end:
-        return None
-    maximum = max(point[1] for point in points)
+    maximum = max(point[1] for point in in_window)
     peak_time = timestamp(extra["peak_time"])
     peaks = [
         point
-        for point in points
+        for point in in_window
         if point[1] == maximum
         and point[0] == peak_time
         and point[3] == extra.get("satellite_at_peak")
     ]
     if not peaks:
+        evidence["comparison_reason"] = "saved peak time or satellite mismatch"
         return None
     if metric == "SW.04":
         labels = {point[2] for point in peaks}
@@ -714,7 +731,8 @@ def dst_origin(row, data):
         t = timestamp(cols[0])
         if t.astimezone(JST).date() != day or t > cutoff:
             continue
-        if t < start or t > end or t.minute or t.second or t.microsecond:
+        # WDC Kyoto hourly Dst is centered at HH:29:30, not HH:00:00.
+        if not start <= t < end or (t.minute, t.second, t.microsecond) != (29, 30, 0):
             raise ValueError("DST sample timestamp")
         if cols[1].strip().lower() in ("", "-", "--", "na", "n/a", "*", "***", "欠測"):
             continue
@@ -789,7 +807,7 @@ def compare_origin(metric, row, data, digest):
         return {**result, "status": "source_mismatch"}
     if metric in GOES_SOURCES or metric in ("SW.14", "SW.20"):
         if metric in GOES_SOURCES:
-            computed = goes_origin(metric, row, data)
+            computed = goes_origin(metric, row, data, result)
         elif metric == "SW.14":
             computed = dst_origin(row, data)
         else:

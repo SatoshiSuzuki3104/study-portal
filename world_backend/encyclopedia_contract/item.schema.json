@@ -1196,6 +1196,90 @@
               }
             },
             "additionalProperties": false
+          },
+          "emphasis": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": false,
+            "properties": {
+              "critical": {
+                "type": "array",
+                "maxItems": 40,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 24,
+                  "pattern": "^[^<>\\r\\n]+$"
+                }
+              },
+              "principle": {
+                "type": "array",
+                "maxItems": 40,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 24,
+                  "pattern": "^[^<>\\r\\n]+$"
+                }
+              },
+              "practice": {
+                "type": "array",
+                "maxItems": 40,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 24,
+                  "pattern": "^[^<>\\r\\n]+$"
+                }
+              },
+              "number": {
+                "type": "array",
+                "maxItems": 40,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 24,
+                  "pattern": "^[^<>\\r\\n]+$"
+                }
+              },
+              "advanced": {
+                "type": "array",
+                "maxItems": 40,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 24,
+                  "pattern": "^[^<>\\r\\n]+$"
+                }
+              },
+              "definition": {
+                "type": "array",
+                "maxItems": 40,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 24,
+                  "pattern": "^[^<>\\r\\n]+$"
+                }
+              },
+              "contrast": {
+                "type": "array",
+                "maxItems": 40,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 24,
+                  "pattern": "^[^<>\\r\\n]+$"
+                }
+              }
+            }
           }
         },
         "additionalProperties": true

@@ -65,8 +65,7 @@ class IndependentAirCorrelationTest(unittest.TestCase):
                     places=12,
                 )
                 omitted = [
-                    reference_pearson(x[:i] + x[i + 1 :], y[:i] + y[i + 1 :])
-                    for i in range(len(x))
+                    reference_pearson(x[:i] + x[i + 1 :], y[:i] + y[i + 1 :]) for i in range(len(x))
                 ]
                 valid = [r for r in omitted if r is not None]
                 self.assertAlmostEqual(diag["leave_one_out_min"], min(valid), places=12)
@@ -97,7 +96,9 @@ class IndependentAirCorrelationTest(unittest.TestCase):
         self.assertAlmostEqual(pair["pearson_r"], reference_pearson(x[1:], y[1:]), places=12)
 
     def test_exact_closed_form_reference(self):
-        self.assertAlmostEqual(reference_pearson(list(range(1, 13)), [1, 2] * 6), 3 / math.sqrt(429))
+        self.assertAlmostEqual(
+            reference_pearson(list(range(1, 13)), [1, 2] * 6), 3 / math.sqrt(429)
+        )
         self.assertEqual(reference_pearson([1, 2, 3], [3, 2, 1]), -1)
         self.assertEqual(reference_pearson([1, 2, 3], [1, 2, 3]), 1)
         self.assertEqual(reference_pearson([1, 2, 3], [1, 2, 1]), 0)
@@ -130,8 +131,10 @@ class IndependentAirCorrelationTest(unittest.TestCase):
             x = [0, scale, 2 * scale] * 4
             y = list(reversed(x))
             report = summarize(make_rows(x, y), START, end)
-            self.assertEqual(selected(report)["pearson_r"], -1)
-            self.assertEqual(selected(report)["diagnostics"]["leave_one_out_undefined"], 0)
+            pair = selected(report)
+            self.assertEqual(pair["pearson_r"], -1)
+            self.assertEqual(pair["diagnostics"]["leave_one_out_undefined"], 0)
+            self.assertEqual(pair["temporal_diagnostics"]["first_differences"]["r"], -1)
             json.dumps(report, allow_nan=False)
 
     def test_invalid_numeric_inputs_are_rejected(self):
