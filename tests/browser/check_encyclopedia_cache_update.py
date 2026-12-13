@@ -13,7 +13,7 @@ from test_pwa_worker import PREFIX, WORKER, FixtureHandler
 
 
 def check_encyclopedia_cache_update(browser):
-    asset = "world-encyclopedia.js?v=6.0-chart-layers"
+    asset = "world-encyclopedia.js?v=6.0-chart-layers-backdrop566"
     asset_path = PREFIX + "world-encyclopedia.js"
     entry = re.search(r"^const ENTRY = '([^']+)';$", WORKER, re.M).group(1)
     old = b"/* synthetic encyclopedia version A */"

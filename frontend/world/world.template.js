@@ -1771,7 +1771,7 @@
     if (!encScript) {
       encScript = new Promise((resolve, reject) => {
         let sc = el('script');
-        sc.src = './world-encyclopedia.js?v=6.0-chart-layers';
+        sc.src = './world-encyclopedia.js?v=6.0-chart-layers-backdrop566';
         sc.onload = () =>
           window.WorldEncyclopedia
             ? resolve(window.WorldEncyclopedia)

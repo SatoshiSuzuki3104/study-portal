@@ -104,11 +104,12 @@ def check_asset_payload_traffic(browser, validators=False):
         startup_weather,
         "world500-catalog.js?v=6.0",
         world_bundle,
-        "world-encyclopedia.js?v=6.0-chart-layers",
+        "world-encyclopedia.js?v=6.0-chart-layers-backdrop566",
         "memory.js?v=6.0-voice11",
         "nexus-discovery-lab.mjs?v=1",
         catalog_urls[0].removeprefix("./"),
         "chart-layers.js?v=3",
+        "nexus-dialog-backdrop.js?v=1",
     )
     expected = {
         asset: [
