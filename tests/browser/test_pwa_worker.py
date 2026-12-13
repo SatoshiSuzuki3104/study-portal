@@ -313,7 +313,7 @@ def main():
             )
             assert content == [200, "/* offline fixture asset */"], content
             for asset in (
-                "frontend/intelligence/intelligence.js?v=1",
+                "frontend/intelligence/intelligence.js?v=2",
                 "chart-layers.js?v=3",
                 "memory-loader.js?v=1",
                 "memory.js?v=6.0-voice11",

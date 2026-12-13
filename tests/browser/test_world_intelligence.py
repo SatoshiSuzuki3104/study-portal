@@ -1,5 +1,6 @@
 """Full app navigation with synthetic public snapshots and no production data."""
 
+import argparse
 from datetime import datetime, timezone
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -163,8 +164,11 @@ def check(browser, width, device):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--engine", choices=("chromium", "webkit"), default="chromium")
+    args = parser.parse_args()
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(headless=True)
+        browser = getattr(playwright, args.engine).launch(headless=True)
         for width, device in ((1280, False), (820, True), (390, True)):
             check(browser, width, device)
         browser.close()

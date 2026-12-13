@@ -2,7 +2,7 @@
 (() => {
   const PUBLIC_ROOT =
     'https://raw.githubusercontent.com/SatoshiSuzuki3104/study-portal/world-intelligence-data/';
-  const CACHE = 'nexus-world-intelligence-public-v1';
+  const SNAPSHOT_DB = 'nexus-world-intelligence-public-v1';
   const DATE = /^\d{4}-\d{2}-\d{2}$/;
   const ID = /^[a-z0-9-]{1,60}$/;
   const forElement = (id) => document.getElementById(id);
@@ -34,6 +34,7 @@
   const dateLabels = { published: '公開', updated: '更新', promulgated: '公布' };
   let section = 'daily';
   let catalogPromise;
+  let snapshotDb;
   let dailyPromise;
   let renderTicket = 0;
   let keywordId = '';
@@ -120,9 +121,38 @@
     }
   }
 
+  function openSnapshotDb() {
+    snapshotDb ??= new Promise((resolve) => {
+      if (!globalThis.indexedDB) return resolve(null);
+      const request = indexedDB.open(SNAPSHOT_DB, 1);
+      request.onupgradeneeded = () => request.result.createObjectStore('snapshots');
+      request.onsuccess = () => {
+        request.result.onversionchange = () => {
+          request.result.close();
+          snapshotDb = null;
+        };
+        resolve(request.result);
+      };
+      request.onerror = request.onblocked = () => resolve(null);
+    }).catch(() => null);
+    return snapshotDb;
+  }
+
+  async function localSnapshot(file, value) {
+    const db = await openSnapshotDb();
+    if (!db) return null;
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction('snapshots', value ? 'readwrite' : 'readonly');
+      const store = transaction.objectStore('snapshots');
+      const request = value ? store.put(value, file) : store.get(file);
+      transaction.oncomplete = () => resolve(request.result);
+      transaction.onabort = () => reject(transaction.error);
+      transaction.onerror = () => reject(transaction.error || request.error);
+    }).catch(() => null);
+  }
+
   async function publicData(file, limit, valid) {
     const url = PUBLIC_ROOT + file;
-    const cache = await globalThis.caches?.open(CACHE).catch(() => null);
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 4500);
     let state = 'failed';
@@ -137,7 +167,7 @@
       if (response.ok) {
         const value = await boundedJson(response, limit);
         if (!valid(value)) throw Error('invalid snapshot');
-        await cache?.put(url, new Response(JSON.stringify(value))).catch(() => {});
+        await localSnapshot(file, value);
         return { state: 'ok', value };
       }
     } catch (_) {
@@ -145,11 +175,8 @@
     } finally {
       clearTimeout(timeout);
     }
-    try {
-      const saved = await cache?.match(url);
-      const value = saved && (await boundedJson(saved, limit));
-      if (valid(value)) return { state, value, cached: true };
-    } catch (_) {}
+    const value = await localSnapshot(file);
+    if (valid(value)) return { state, value, cached: true };
     return { state };
   }
 
