@@ -139,6 +139,7 @@ const REVALIDATABLE = new Set(
     './nexus-discovery-catalog.json',
     './chart-layers.js',
     './nexus-dialog-backdrop.js',
+    './nexus-startup-weather.js',
   ].map((asset) => new URL(asset, APP_ROOT).pathname),
 );
 

@@ -101,7 +101,6 @@ def check_asset_payload_traffic(browser, validators=False):
     startup_weather = re.search(r'src="(nexus-startup-weather\.js\?v=[^"]+)" async', HTML).group(1)
     assert ("./" + startup_weather) in urls, (startup_weather, urls)
     targets = (
-        startup_weather,
         "world500-catalog.js?v=6.0",
         world_bundle,
         "world-encyclopedia.js?v=6.0-chart-layers-backdrop566",
@@ -110,6 +109,7 @@ def check_asset_payload_traffic(browser, validators=False):
         catalog_urls[0].removeprefix("./"),
         "chart-layers.js?v=3",
         "nexus-dialog-backdrop.js?v=1",
+        startup_weather,
     )
     expected = {
         asset: [
