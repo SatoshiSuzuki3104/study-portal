@@ -975,7 +975,7 @@
     )
       throw Error('学習記録JSONの形式が不正です。');
     const incoming = normalize(o);
-    const { cards, cardReviews } = incoming.v15?.sp32 || {};
+    const { cards, cardReviews, reviews } = incoming.v15?.sp32 || {};
     if (
       (cards !== undefined &&
         (!plain(cards) ||
@@ -986,18 +986,21 @@
                 (value) => typeof value === 'string' && value.trim(),
               ),
           ))) ||
-      (cardReviews !== undefined &&
-        (!plain(cardReviews) ||
-          Object.values(cardReviews).some(
-            (review) =>
-              !plain(review) ||
-              typeof review.correct !== 'boolean' ||
-              ![review.key, review.date, review.time].every(
-                (value) => typeof value === 'string' && value.trim(),
-              ),
-          )))
+      [cardReviews, reviews].some(
+        (entries) =>
+          entries !== undefined &&
+          (!plain(entries) ||
+            Object.values(entries).some(
+              (review) =>
+                !plain(review) ||
+                typeof review.correct !== 'boolean' ||
+                ![review.key, review.date, review.time].every(
+                  (value) => typeof value === 'string' && value.trim(),
+                ),
+            )),
+      )
     )
-      throw Error('暗記カードまたは復習記録の形式が不正です。');
+      throw Error('暗記カード・復習記録・自力解答の形式が不正です。');
     const hasContent = (value) =>
       plain(value) || Array.isArray(value)
         ? Object.values(value).some(hasContent)
@@ -1022,6 +1025,7 @@
         incoming.v15?.sp32?.plans,
         cards,
         cardReviews,
+        reviews,
       ].some(hasContent)
     )
       throw Error('復元できる学習記録がありません。');

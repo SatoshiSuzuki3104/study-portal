@@ -262,10 +262,13 @@ def check_guest_restore(browser):
         device_backup(KEY, incoming, reasons=["indexeddb-read-failed"]),
         device_backup(KEY, incoming, legacyAtExportStart=[]),
         device_backup(ACCOUNT, {"state": incoming}),
+        device_backup(
+            KEY, {**incoming, "v15": {"sp32": {"reviews": {"broken-attempt": {"correct": "true"}}}}}
+        ),
         device_backup(KEY, incoming, legacyStillLocal=[{"key": KEY, "raw": json.dumps(original)}]),
     ]
     for sp32 in (
-        {"cards": {}, "cardReviews": {}},
+        {"cards": {}, "cardReviews": {}, "reviews": {}},
         {"cards": {"broken-card": {"q": "missing answer and problem key"}}},
         {"cardReviews": {"broken-review": {"correct": "true"}}},
     ):
@@ -313,28 +316,29 @@ def check_guest_restore(browser):
         "date": "2026-12-07",
         "time": "2026-12-07T04:00:00Z",
     }
-    packs = {
+    study_packs = {
         "cards": {card_id: card},
         "cardReviews": {"synthetic-review": review},
+        "reviews": {"synthetic-attempt": {**review, "key": card["key"], "correct": False}},
     }
-    for field, entries in packs.items():
-        card_state = {
+    for field, entries in study_packs.items():
+        study_state = {
             "sel": original["sel"],
             "records": {},
             "prompts": {},
             "v15": {"sp32": {field: entries}},
         }
         dialog_count = len(dialogs)
-        page.evaluate("o => portalImport(o)", device_backup(KEY, card_state))
+        page.evaluate("o => portalImport(o)", device_backup(KEY, study_state))
         assert len(dialogs) == dialog_count + 1, field
         assert (
             page.evaluate("field => portalDB.read('techStudyPortal.v1')?.v15?.sp32?.[field]", field)
             == entries
         )
         assert saved_records(page) == expected
-    persisted_cards = page.evaluate("() => portalDB.exportAll()")
-    raw = next(entry["raw"] for entry in persisted_cards["entries"] if entry["key"] == KEY)
-    assert json.loads(raw)["v15"]["sp32"] == packs
+    persisted_study = page.evaluate("() => portalDB.exportAll()")
+    raw = next(entry["raw"] for entry in persisted_study["entries"] if entry["key"] == KEY)
+    assert json.loads(raw)["v15"]["sp32"] == study_packs
 
     # Delay the safety archive to exercise a concurrent edit and a duplicate restore attempt.
     extra = backup_state(3, "synthetic must not be restored")
