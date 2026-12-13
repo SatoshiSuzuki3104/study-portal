@@ -5,10 +5,10 @@ from collections import defaultdict
 import datetime as dt
 import hashlib
 import json
-import math
 import os
 from pathlib import Path
 import re
+import sys
 import urllib.parse
 import urllib.request
 
@@ -113,9 +113,10 @@ def candidate(row):
     if not isinstance(coverage, dict) or not isinstance(extra, dict):
         return None
     value = p.get("value_numeric")
+    # Direct comparison avoids converting oversized JSON integers to float.
     if (
         type(value) not in (int, float)
-        or not math.isfinite(value)
+        or not -sys.float_info.max <= value <= sys.float_info.max
         or (value < 0 and metric != "WX.03")
         or p.get("canonical_unit") != unit
         or extra.get("aggregation") != aggregation
