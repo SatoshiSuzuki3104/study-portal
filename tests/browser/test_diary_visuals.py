@@ -97,8 +97,10 @@ def main():
         # The good/bad/tomorrow entries are inside the second collapsed details block.
         page.locator("#diary418List details").nth(1).evaluate("node => node.open = true")
         assert "良：" in page.locator(".diary418-kind-good").first.inner_text()
-        assert page.locator(".diary418-kind-bad strong").count() == 2
-        assert page.locator(".diary418-kind-next strong").count() == 2
+        assert page.locator(".diary418-kind-bad").count() == 2
+        assert page.locator(".diary418-kind-bad strong").count() == 4
+        assert page.locator(".diary418-kind-next").count() == 2
+        assert page.locator(".diary418-kind-next strong").count() == 4
         assert page.locator(".diary418-highlight-risk").count() >= 1
         assert page.locator(".diary418-highlight-success").count() >= 1
         assert page.locator(".diary418-highlight-meta").count() >= 1
