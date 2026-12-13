@@ -2099,16 +2099,18 @@ function createObservationDashboard({
     #world500Chart .world500-chart-readout-values { display:flex; flex-wrap:wrap; gap:4px 14px; }
     #world500Chart .world500-interactive-plot { touch-action:pan-y; cursor:crosshair; }
     #world500Chart .world500-plot-wrap { position:relative; min-width:0; }
-    #world500Chart .world500-hover-tooltip { position:absolute; z-index:2; pointer-events:none; max-width:min(85%,340px); max-height:85%; overflow:hidden; padding:8px 10px; border-radius:8px; background:#172331; color:#fff; box-shadow:0 2px 10px #0004; font-size:13px; line-height:1.45; }
-    #world500Chart .world500-hover-tooltip span { display:block; }
     #world500Chart .world500-axis-label { font-size:14px; font-weight:500; }
     #world500Chart .world500-axis-year { font-size:14px; opacity:.78; }
     @media (max-width:600px) { #world500Chart .world500-axis-label { font-size:16px; } }
-    .world500-ai-button { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:40px; padding:8px 13px; border:1px solid #2563eb; border-radius:9px; background:linear-gradient(135deg,#2563eb,#3b64cb); color:#fff; font-size:13px; font-weight:650; cursor:pointer; }
-    .world500-ai-button:hover:not(:disabled) { background:#1d4ed8; }
-    .world500-ai-button:focus-visible { outline:2px solid #60a5fa; outline-offset:3px; }
+    .world500-ai-button { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:40px; padding:8px 13px; border:1px solid #a86b13; border-radius:9px; background:#f4c46b; color:#362400; font-size:13px; font-weight:650; cursor:pointer; }
+    .world500-ai-button:hover:not(:disabled) { background:#ffda92; color:#362400; }
+    .world500-ai-button:focus-visible { outline:2px solid #b77716; outline-offset:3px; }
     .world500-ai-button:disabled { opacity:.6; cursor:wait; }
     .world500-ai-button-icon { font-size:16px; line-height:1; }
+    button.world500-cross-ai-button { background:#f4c46b; color:#362400; border-color:#a86b13; }
+    button.world500-cross-ai-button:hover:not(:disabled) { background:#ffda92; color:#362400; }
+    button.world500-cross-ai-button:focus-visible { outline:2px solid #b77716; outline-offset:3px; }
+    #world500Chart .world500-interactive-plot { user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
     #world500Chart .world500-interactive-plot:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
     @media (max-width:600px) { #world500Chart .world500-chart-card { padding:12px; } #world500Chart .world500-theme-grid { gap:14px; } }
   `;
@@ -2333,10 +2335,8 @@ function createObservationDashboard({
     const values = el('div', '', 'world500-chart-readout-values');
     readout.append(heading, values, el('small', 'マウス・タップ・左右キーで日付を選択', 'muted'));
     const wrap = el('div', '', 'world500-plot-wrap');
-    const tooltip = el('div', '', 'world500-hover-tooltip');
-    tooltip.hidden = true;
     root.insertBefore(wrap, svg);
-    wrap.append(svg, tooltip);
+    wrap.append(svg);
     wrap.after(readout);
     const guide = svgNode(svg, 'line', {
       x1: x0,
@@ -2368,7 +2368,6 @@ function createObservationDashboard({
         readout.dataset.date = date;
         guide.setAttribute('visibility', 'hidden');
         values.replaceChildren(el('span', 'このグラフの表示範囲外です。', 'muted'));
-        tooltip.hidden = true;
         svg.dispatchEvent(new CustomEvent('nexus-profile-date', { detail: date }));
         return;
       }
@@ -2402,12 +2401,6 @@ function createObservationDashboard({
         item.append(el('small', '（' + provenance + '）', 'muted'));
         values.append(item);
       }
-      tooltip.replaceChildren(el('strong', date + ' JST'));
-      for (const item of [...values.children].slice(0, 8)) {
-        tooltip.append(el('span', item.textContent));
-      }
-      if (values.children.length > 8)
-        tooltip.append(el('small', 'ほか ' + (values.children.length - 8) + ' 系列は直下の一覧'));
       svg.dispatchEvent(new CustomEvent('nexus-profile-date', { detail: date }));
       if (broadcast) {
         const scope = syncTarget();
@@ -2440,7 +2433,6 @@ function createObservationDashboard({
         return;
       }
       if (local.x < hitLeft || local.x > hitRight || local.y < y0 || local.y > y1) {
-        tooltip.hidden = true;
         return;
       }
       if (card.period === 'day') {
@@ -2451,19 +2443,7 @@ function createObservationDashboard({
         );
         select(nearest, true);
       }
-      tooltip.hidden = false;
-      const rect = wrap.getBoundingClientRect();
-      const left = event.clientX - rect.left;
-      const top = event.clientY - rect.top;
-      const fitsRight = left + tooltip.offsetWidth + 12 <= rect.width;
-      const offset = fitsRight ? left + 12 : left - tooltip.offsetWidth - 12;
-      const maxTop = rect.height - tooltip.offsetHeight;
-      tooltip.style.left = Math.max(0, offset) + 'px';
-      tooltip.style.top = Math.max(0, Math.min(top + 10, maxTop)) + 'px';
     }
-    svg.addEventListener('pointerleave', () => {
-      tooltip.hidden = true;
-    });
     svg.addEventListener('pointermove', pointerDate);
     svg.addEventListener('pointerdown', (event) => {
       const local = localPoint(event);
@@ -2480,7 +2460,6 @@ function createObservationDashboard({
         local.y <= y1
       ) {
         event.preventDefault();
-        tooltip.hidden = true;
         const selection = svgNode(svg, 'rect', {
           x: local.x,
           y: y0,
@@ -3353,7 +3332,9 @@ function createObservationDashboard({
       !collectEvents([row], { metrics: [metric] }, row.data_type).length
     )
       return;
+    installObservationCommentStyle();
     const button = createAiButton('AI横断考察');
+    button.classList.add('world500-cross-ai-button');
     button.type = 'button';
     button.onclick = () => {
       const card = {
