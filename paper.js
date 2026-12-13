@@ -763,7 +763,8 @@ const PAPER_DAILY_TOPICS = [
   ],
 ];
 // Curated research keywords; each row is discipline + three real concepts (intro to advanced).
-const PAPER_DISCOVERY_FIELDS = `気象学|大気境界層|潜在渦度|メソ対流系|気温逆転|大気潮汐|渦位反転|温位|前線形成|対流有効位置エネルギー|準地衡風オメガ方程式
+const PAPER_DISCOVERY_FIELDS =
+  `気象学|大気境界層|潜在渦度|メソ対流系|気温逆転|大気潮汐|渦位反転|温位|前線形成|対流有効位置エネルギー|準地衡風オメガ方程式
 気候科学|気候感度|エアロゾル間接効果|気候ティッピングポイント|放射強制力|炭素循環フィードバック|気候モデルアンサンブル|温室効果|氷アルベドフィードバック|気候極端現象|イベントアトリビューション
 海洋物理学|熱塩循環|ロスビー波|海洋混合層|エクマン輸送|沿岸湧昇|深層水形成|海水密度|海洋成層|内部波|中規模渦輸送
 水文学|流出解析|蒸発散|流域水収支|地下水涵養|単位図法|水文モデル同化|浸透能|洪水追跡|土壌水分観測|確率洪水予測
@@ -922,8 +923,8 @@ const PAPER_DISCOVERY_FIELDS = `気象学|大気境界層|潜在渦度|メソ対
 人口学|出生率|死亡率|合計特殊出生率|生命表|人口ピラミッド|人口移動|コーホート要因法|人口モメンタム|多地域人口推計|確率的人口予測
 科学哲学|反証可能性|帰納推論|科学的実在論|観測の理論負荷性|説明と予測|科学的モデル|因果機構|理論間還元|科学的説明の統一性|確認理論
 情報科学史|計算機の歴史|情報理論の成立|プログラミング言語史|半導体産業史|インターネット史|データベース史|人工知能研究史|ソフトウェア標準化史|オープンソース史|計算科学の制度史`
-  .split('\n\n')
-  .map((group) => group.split('\n').map((row) => row.split('|')));
+    .split('\n\n')
+    .map((group) => group.split('\n').map((row) => row.split('|')));
 const PAPER_DAILY_DEPTHS = [
   ['入門', 3, '直感的な原理、身近な例、研究の面白さを図解。難しい式は必須ではない。'],
   ['大学基礎', 5, '前提知識、専門用語、基本式と単位、研究の背景と具体的な結果。'],
@@ -981,7 +982,7 @@ function paperDailyTopics(date, offset = 0, level = 3, learned = new Set()) {
   return PAPER_DAILY_TOPICS.map((group, index) => {
     const pool = paperDiscoveryPool(group, index, level, learned);
     // Sequential traversal of a stable shuffled permutation, not four-day repetition.
-    const slot = ((day - epoch + offset) % pool.length + pool.length) % pool.length;
+    const slot = (((day - epoch + offset) % pool.length) + pool.length) % pool.length;
     return pool[slot];
   });
 }
@@ -1002,7 +1003,8 @@ function paperDailyPrompt(topic, level, date) {
   const schema = paperSchema('discover', '新規探索')
     .replace(/"field":(?:"(?:[^"\\]|\\.)*")/, '"field":' + JSON.stringify(field))
     .replace('"exploration":"探索方式"', '"exploration":"今日の研究テーマ"');
-  const searchHint = english !== keyword ? '（' + english + '）' : '（英語の専門用語・同義語も確認）';
+  const searchHint =
+    english !== keyword ? '（' + english + '）' : '（英語の専門用語・同義語も確認）';
   return `【論文探究・今日の研究テーマ】基準日（日本時間）：${date}。分野：${field}。キーワード：${keyword}${searchHint}。研究上の問い：${question}
 探究レベル Lv.${level}（${label}）。候補は最大${count}件。直近12か月の公開論文を優先し、足りなければ36か月、さらに重要な基礎論文へ拡張して理由を示す。件数合わせは禁止。発表日・オンライン公開日・改訂日を区別し、査読済みとプレプリントを分ける。実検索できなければその旨を明示し、未確認の登録コードを出さない。
 ${paperVerify}
