@@ -5,6 +5,7 @@ import datetime as dt
 import json
 import math
 import re
+import sys
 
 from jma_upper_air_probe import JST, LEVELS, STATIONS, probe
 from jma_upper_air_records import DIRECT, FIELD_SPEC, THETA
@@ -108,6 +109,13 @@ def index_rows(rows, station, day):
     return indexed, invalid
 
 
+def saved_numeric(payload):
+    value = payload.get("value_numeric")
+    if type(value) in (int, float) and -sys.float_info.max <= value <= sys.float_info.max:
+        return value
+    return None
+
+
 def compare(rows, expected, station, day, hour, level):
     kind, unit, official = expected
     if len(rows) > 1:
@@ -119,7 +127,7 @@ def compare(rows, expected, station, day, hour, level):
     p = rows[0]
     extra = p.get("extra") or {}
     when = iso(dt.datetime.combine(day, dt.time(hour), JST))
-    value = p.get("value_numeric")
+    value = saved_numeric(p)
     if (
         p.get("data_type") != kind
         or p.get("canonical_unit") != unit
@@ -132,8 +140,7 @@ def compare(rows, expected, station, day, hour, level):
         or not str(p.get("source_url", "")).startswith(
             "https://www.data.jma.go.jp/stats/etrn/upper/"
         )
-        or type(value) not in (float, int)
-        or not math.isfinite(value)
+        or value is None
     ):
         return "invalid_saved"
     return "matched" if math.isclose(value, official, rel_tol=0, abs_tol=1e-6) else "mismatch"
@@ -176,7 +183,7 @@ def audit_station(station, day, now, rows, fetch=probe, source_only=False):
                         "data_type": spec[0],
                         "unit": spec[1],
                         "official_or_recomputed": spec[2],
-                        "saved": [row.get("value_numeric") for row in saved],
+                        "saved": [saved_numeric(row) for row in saved],
                         "status": status,
                     }
                 )

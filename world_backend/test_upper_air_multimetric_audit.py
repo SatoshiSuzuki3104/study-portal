@@ -1,6 +1,7 @@
 """Offline regression tests for multi-metric source comparison."""
 
 import datetime as dt
+import json
 import unittest
 
 from jma_upper_air_records import records
@@ -38,6 +39,18 @@ class MultiMetricAuditTests(unittest.TestCase):
         self.assertEqual(len(report["entries"]), 42)
         self.assertEqual(report["counts"]["source_numeric"], 12)
         self.assertEqual(report["counts"]["source_no_usable_numeric"], 30)
+
+    def test_invalid_numeric_does_not_abort_or_break_json_report(self):
+        for value in (10**400, float("inf"), float("nan")):
+            with self.subTest(value=value):
+                payload = next(
+                    row for row in records(sounding(), NOW) if row["metric_id"] == "UP.02"
+                )
+                payload["value_numeric"] = value
+                row = {**payload, "payload": payload}
+                report = audit_station("47778", DAY, NOW, [row], fetch=official)
+                self.assertEqual(report["counts"]["invalid_saved"], 1)
+                json.dumps(report, allow_nan=False)
 
     def test_source_failure_does_not_count_as_missing(self):
         def fail(*args):
