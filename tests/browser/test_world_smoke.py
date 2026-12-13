@@ -2081,7 +2081,7 @@ def check_lazy_world_loader(browser, panes):
     catalog_url = fixture_url.replace("lazy-world.html", "world500-catalog.js?v=6.0")
     bundle_url = fixture_url.replace(
         "lazy-world.html",
-        "world500.js?v=6.0-regression-8-clock-axis-10-mobile-layout-audit-analysis-chart-datum-gaps-audit-collapse-finite-event-ledger-chart-details-egress485",
+        "world500.js?v=6.0-regression-8-clock-axis-10-mobile-layout-audit-analysis-chart-datum-gaps-audit-collapse-finite-event-ledger-chart-details-egress485-observation-cards",
     )
 
     def serve_script(route):
@@ -2295,10 +2295,10 @@ def check_recall_nonzero_days(browser, document):
 def main():
     document = BeautifulSoup(HTML.read_text(encoding="utf-8"), "html.parser")
     scripts = [tag.get("src", "") for tag in document.find_all("script", src=True)]
-    assert scripts.count("world-loader.js?v=20") == 1
+    assert scripts.count("world-loader.js?v=21") == 1
     assert not any(src.split("?")[0] in ("world500.js", "world500-catalog.js") for src in scripts)
-    assert scripts.index("world-loader.js?v=20") < scripts.index("portal4.js?v=6.0-shared-ui-final")
-    assert document.find("script", src="world-loader.js?v=20").has_attr("defer")
+    assert scripts.index("world-loader.js?v=21") < scripts.index("portal4.js?v=6.0-shared-ui-final")
+    assert document.find("script", src="world-loader.js?v=21").has_attr("defer")
     pane_ids = ("diary418Pane", "world527LogPane", "world527StatsPane")
     panes = [document.find(id=pid) for pid in pane_ids]
     assert all(pane is not None for pane in panes), "Required world panes missing"
@@ -2364,9 +2364,16 @@ def main():
             "World initialization did not finish"
         )
         count = page.evaluate("WORLD500_CATALOG.length")
-        assert count >= len(
-            json.loads((ROOT / "world500_catalog.json").read_text(encoding="utf-8"))["metrics"]
-        )
+        master_ids = {
+            metric["id"]
+            for metric in json.loads((ROOT / "world500_catalog.json").read_text(encoding="utf-8"))[
+                "metrics"
+            ]
+        }
+        registered_ids = set(page.evaluate("WORLD500_CATALOG.map(metric => metric.id)"))
+        assert len(master_ids) == 700
+        assert count == len(registered_ids) == 703
+        assert registered_ids == master_ids | {"AIR.30", "AIR.31", "AIR.32"}
         assert page.locator("#world500Metric option").count() > 0
 
         def enter(tab):
@@ -2391,7 +2398,23 @@ def main():
         inventory = page.locator(".world517-audit")
         audit_groups = inventory.locator("details[data-audit-group]")
         assert audit_groups.count() == page.evaluate("Object.keys(WORLD500_GROUPS).length")
-        assert inventory.locator("[data-metric-id]").count() == 0
+        sea_group = inventory.locator('details[data-audit-group="SEA"]')
+        assert sea_group.locator('[data-metric-id="SEA.17"]').is_visible()
+        assert (
+            inventory.locator("[data-metric-id]").count()
+            == sea_group.locator("[data-metric-id]").count()
+        )
+        assert (
+            set(
+                page.locator("#world500Metrics [data-icon-metric]").evaluate_all(
+                    "icons => icons.map(icon => icon.dataset.iconMetric)"
+                )
+            )
+            == registered_ids
+        )
+        metrics_text = page.locator("#world500Metrics").inner_text()
+        for metric_id in [*(f"AGR.{n:02}" for n in range(1, 16)), "WX.15", "AIR.32", "SEA.29"]:
+            assert metric_id in metrics_text, metric_id
         weather_heading = inventory.locator('[data-audit-group="WX"] > summary')
         weather_heading.evaluate("node => { window.auditWeatherHeading = node; }")
         inventory.get_by_role("button", name="全分類を展開").click()
@@ -2456,7 +2479,6 @@ def main():
         assert page.locator('details[data-audit-group="SEA"]').evaluate("node => node.open")
         sea = page.locator('[data-audit-group="SEA"] [data-metric-id="SEA.17"]')
         assert "保存値未確認" in sea.locator(".world-metric-kind").inner_text()
-        sea_group = inventory.locator('details[data-audit-group="SEA"]')
         sea_heading = sea_group.locator(":scope > summary")
         sea_heading.evaluate("node => { window.auditSeaHeading = node; }")
         sea_heading.click()
@@ -2497,6 +2519,20 @@ def main():
             window.__mockConfig=JSON.stringify({url:'https://fixture.supabase.co',key:'sb_publishable_fixture'});
             window.__periodRequests=0;
             window.__periodReject=true;
+            // The encyclopedia has its own browser regressions above. Verify the card's
+            // production bridge, including the catalog entry and selected date.
+            window.WorldEncyclopedia={open:(bridge,id,day)=>{
+                window.__openedObservation = [bridge.metric(id).id, day];
+            }};
+            const period = (id, source, date, periodType, label, value, unit) => {
+                const fields = {metric_id:id, source_id:source, local_date:date,
+                    data_type:'OBS', location_id:'fixture:period'};
+                return {...fields, record_id:id+':'+date, payload:{...fields,
+                    schema_version:1, value_numeric:value, canonical_unit:unit,
+                    fetched_at:'2024-02-20T00:00:00Z', location:{name:'Synthetic fixture'},
+                    extra:{reference_only:true, period_type:periodType, period_label:label,
+                        period_start:periodType==='year' ? date.slice(0,4)+'-01-01' : date.slice(0,7)+'-01'}}};
+            };
             window.fetch=async url=>{
                 const p=new URL(url).searchParams;
                 if(p.get('local_date')?.startsWith('gte.') &&
@@ -2504,6 +2540,11 @@ def main():
                     p.get('source_id')?.startsWith('in.(')){
                     window.__periodRequests++;
                     if(window.__periodReject) return {ok:false,status:503};
+                    return {ok:true, json:async()=>[
+                        period('AGR.01','wb_resource515','2023-12-31','year','2023年',64.25,'%'),
+                        period('AGR.01','wb_resource515','2022-12-31','year','2022年',63.25,'%'),
+                        period('GHG.01','gml_co2_monthly515','2024-01-31','month','2024年1月',420.5,'ppm')
+                    ]};
                 }
                 return {ok:true,json:async()=>[]};
             };
@@ -2513,19 +2554,44 @@ def main():
             "document.getElementById('world500Status').textContent.includes('初期取得')"
         )
         assert page.evaluate("window.__periodRequests") == 0
-        assert "未読込" in page.locator("#world500Metrics").inner_text()
+        agr = page.locator('article.world503-card:has([data-icon-metric="AGR.01"])')
+        empty_agr = page.locator('article.world503-card:has([data-icon-metric="AGR.02"])')
+        monthly = page.locator('article.world503-card:has([data-icon-metric="GHG.01"])')
+        weather = page.locator('article.world503-card:has([data-icon-metric="WX.15"])')
+        page.add_style_tag(content=(ROOT / "portal4.css").read_text(encoding="utf-8"))
+        for width, height in ((1200, 900), (768, 1024), (390, 844)):
+            page.set_viewport_size({"width": width, "height": height})
+            for card, metric_id in ((agr, "AGR.01"), (monthly, "GHG.01"), (weather, "WX.15")):
+                assert metric_id in card.locator("h3").inner_text()
+                assert card.get_by_role("button", name="観測解説").is_visible()
+                assert card.evaluate("node => node.scrollWidth <= node.clientWidth + 1")
+            assert "未読込" in agr.inner_text() and "保存値未確認" in monthly.inner_text()
+        for card, metric_id in ((agr, "AGR.01"), (weather, "WX.15")):
+            card.get_by_role("button", name="観測解説").evaluate("button => button.click()")
+            assert page.evaluate("window.__openedObservation") == [metric_id, "2024-03-01"]
+        page.evaluate("delete window.WorldEncyclopedia")
+        assert page.evaluate("window.__periodRequests") == 0
         button = page.locator("#world500Metrics [data-period-load]").first
         button.evaluate("node => node.click()")
         page.wait_for_function(
             "document.getElementById('world500Metrics').textContent.includes('期間統計の読み込み失敗')"
         )
+        assert "未保存とは断定不可" in agr.inner_text()
+        assert "保存値未確認" in monthly.inner_text()
         assert page.evaluate("window.__periodRequests") == 1
         page.evaluate("window.__periodReject=false")
         button.evaluate("node => node.click()")
         page.wait_for_function(
             "document.querySelectorAll('#world500Metrics [data-period-load]').length===0"
         )
+        agr_text = agr.inner_text()
+        assert "64.25" in agr_text and "2023年" in agr_text, agr_text
+        assert "前年" in agr_text and "63.25" in agr_text, agr_text
+        assert "420.5" in monthly.inner_text() and "2024年1月" in monthly.inner_text()
+        assert "保存値なし" in empty_agr.inner_text()
+        assert "未確認" not in empty_agr.locator(".world-metric-kind").inner_text()
         assert page.evaluate("window.__periodRequests") == 2
+        page.set_viewport_size({"width": 1200, "height": 900})
         page.evaluate("window.__mockConfig=null")
         page.evaluate("window.world500SetDate('2024-03-01', true)")
         page.wait_for_function(
@@ -2536,7 +2602,6 @@ def main():
             "document.getElementById('world500ChartStatus').textContent.includes('接続設定')"
         )
         assert page.locator("#world500StatsContent").is_visible()
-        page.add_style_tag(content=(ROOT / "portal4.css").read_text(encoding="utf-8"))
         page.evaluate("document.body.classList.add('world527-stats-mode')")
         # Synthetic daily temperature records; intercept fetch, never use production credentials.
         page.evaluate("""() => {
