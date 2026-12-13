@@ -55,8 +55,7 @@ def main():
             "bad": ["困：ハードディスクの故障"],
             "tomorrow": ["明日：配送状況を確認する"],
             "scores": {
-                key: {"value": 4 + offset, "reason": "本人の記述に基づく根拠"}
-                for key in metrics
+                key: {"value": 4 + offset, "reason": "本人の記述に基づく根拠"} for key in metrics
             },
             "self": {key: 5 + offset for key in metrics},
             "revisions": [],
@@ -91,9 +90,7 @@ def main():
         assert page.locator("#diary418Metric").input_value() == "all"
         assert page.locator("#diary418Chart svg circle").count() == 48
         assert (
-            page.locator(
-                "#diary418Chart .diary418-chart-legend > .diary418-legend-item"
-            ).count()
+            page.locator("#diary418Chart .diary418-chart-legend > .diary418-legend-item").count()
             == 12
         )
         assert "全12項目" in page.locator("#diary418Stats").inner_text()
@@ -106,15 +103,11 @@ def main():
         page.locator("#diary418Source").select_option("self")
         page.evaluate("diary418Render()")
         assert page.locator("#diary418Chart svg circle").count() == 24
-        assert "AI推定" not in page.locator(
-            "#diary418Chart .diary418-chart-legend"
-        ).inner_text()
+        assert "AI推定" not in page.locator("#diary418Chart .diary418-chart-legend").inner_text()
         page.locator("#diary418Source").select_option("ai")
         page.evaluate("diary418Render()")
         assert page.locator("#diary418Chart svg circle").count() == 24
-        assert "自己評価" not in page.locator(
-            "#diary418Chart .diary418-chart-legend"
-        ).inner_text()
+        assert "自己評価" not in page.locator("#diary418Chart .diary418-chart-legend").inner_text()
         page.locator("#diary418Source").select_option("both")
         page.evaluate("diary418Render()")
         page.locator("#diary418Metric").select_option("mood")
