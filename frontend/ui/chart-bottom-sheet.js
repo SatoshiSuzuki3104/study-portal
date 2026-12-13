@@ -42,7 +42,7 @@
       if (previousFocus?.isConnected) previousFocus.focus();
       previousFocus = null;
     }
-    function open({ title = 'グラフの詳細', content, trigger, onClose } = {}) {
+    function open({ title = 'グラフの詳細', content, trigger, onClose, host } = {}) {
       close();
       installStyles();
       previousFocus = trigger || document.activeElement;
@@ -73,7 +73,7 @@
       if (content instanceof Node) body.append(content);
       else if (typeof content === 'string') body.textContent = content;
       sheet.append(header, body);
-      (document.fullscreenElement || document.body).append(overlay, sheet);
+      (host || document.fullscreenElement || document.body).append(overlay, sheet);
       onKeydown = (event) => {
         if (event.key === 'Escape') {
           event.preventDefault();

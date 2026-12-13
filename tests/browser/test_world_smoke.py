@@ -1496,7 +1496,9 @@ def check_analysis_detail_layout_audit(page):
                         structure: Boolean(node.querySelector('h4') &&
                             node.querySelector('.world500-card-controls') &&
                             node.querySelector('.world500-card-status') &&
-                            node.querySelector('.world500-chart-actions'))
+                            node.querySelector('.world500-chart-actions') &&
+                            node.querySelector('.world500-chart-preview > button') &&
+                            !node.querySelector('.world500-chart-detail-content').getClientRects().length)
                     }));
                 }""")
                 assert sorted(item["id"] for item in result) == ids
@@ -2845,6 +2847,15 @@ def main():
             + " requests="
             + str(page.evaluate("window.__chartRequests"))
         )
+        details_trigger = first.get_by_role("button", name="詳細・設定を開く", exact=False)
+        sheet = page.get_by_role("dialog")
+        assert not first.locator(".world500-card-controls").is_visible()
+        assert not first.locator(".world500-card-status").is_visible()
+        assert not first.locator(".world500-observation-comment").is_visible()
+        assert not first.locator(".world500-scientific-insight").is_visible()
+        assert first.locator("svg.world500-main-plot").is_visible()
+        details_trigger.click()
+        assert sheet.is_visible()
         comment = first.locator(".world500-observation-comment")
         assert comment.is_visible(), "Comment hidden by production stylesheet"
         assert comment.evaluate("(node) => node.tagName") == "DIV"
@@ -2885,10 +2896,6 @@ def main():
             page.evaluate("""() => {
                 delete window.__mockAiSession;
             }""")
-        details_trigger = first.get_by_role("button", name="詳細・設定を開く", exact=False)
-        sheet = page.get_by_role("dialog")
-        assert not first.locator(".world500-card-controls").is_visible()
-        first.locator("h4").click()
         assert sheet.is_visible()
         assert "大阪・塚本周辺（モデル格子）" in sheet.get_by_label("地点", exact=True).inner_text()
         assert sheet.get_by_label("保存種別").input_value() == "ANALYSIS"
@@ -2904,6 +2911,7 @@ def main():
         page.keyboard.press("Escape")
         assert not sheet.is_visible()
         assert details_trigger.evaluate("(node) => node === document.activeElement")
+        details_trigger.click()
         assert "保存行数：" in first.locator(".world500-card-status").inner_text()
         assert first.locator("svg polygon[data-range-band]").count() == 1
         plot = first.locator("svg.world500-interactive-plot")
@@ -2916,6 +2924,7 @@ def main():
             return segments.includes(2) && segments.filter(count => count === 1).length >= 2 &&
                 paths.every(path => !/NaN|Infinity/.test(path.getAttribute('d')));
         }"""), "Missing day must split the line rather than interpolate it"
+        plot.scroll_into_view_if_needed()
         plot.focus()
         page.keyboard.press("ArrowLeft")
         assert "2024-02-29" in readout.inner_text()
@@ -2958,6 +2967,7 @@ def main():
                 "(node) => parseFloat(getComputedStyle(node).fontSize)"
             )
             assert font_size == 14
+        page.keyboard.press("Escape")
         bar_card = page.locator('#world500Chart [data-chart-id="WX.05"]')
         anomaly_plot = bar_card.locator("svg.world500-interactive-plot")
         anomaly_plot.scroll_into_view_if_needed()
@@ -2973,6 +2983,7 @@ def main():
             return dates.size === 3 && [...dates.values()].every(xs =>
                 xs.length === 2 && Math.abs(xs[0] - xs[1]) < 0.001);
         }""")
+        bar_card.locator(".world500-chart-details-button").click()
         axis_box = bar_card.locator("details").filter(
             has=page.get_by_text("縦軸を拡大", exact=True)
         )
@@ -2991,6 +3002,7 @@ def main():
             assert "縦軸拡大 -2 ～ 2" in bar_card.inner_text()
         axis_box.get_by_role("button", name="拡大を解除").click()
         assert "縦軸拡大 -2 ～ 2" not in bar_card.inner_text()
+        page.keyboard.press("Escape")
         # Retain the signed-bar renderer checks with an explicitly selected bar fixture.
         page.evaluate("""() => {
             const root = document.createElement('div');
@@ -3033,6 +3045,7 @@ def main():
         }""")
         check_extreme_chart_geometry(page)
         first.scroll_into_view_if_needed()
+        details_trigger.click()
         plot.dispatch_event(
             "pointerdown", {"pointerType": "touch", "clientX": point["x"], "clientY": point["y"]}
         )
@@ -3105,6 +3118,7 @@ def main():
         assert "自動軸 0 ～ 40" in first.inner_text()
         assert "最高気温" in first.inner_text() and "最低気温" in first.inner_text()
         assert page.locator("#world500Chart [data-theme]").count() > 10
+        page.keyboard.press("Escape")
         choice = page.locator('#world500Chart [data-chart-choice="WX.07"]')
         assert not choice.is_checked()
         assert page.locator('#world500Chart [data-chart-id="WX.07"]').count() == 0
@@ -3141,6 +3155,7 @@ def main():
             """document.querySelector('#world500Chart [data-chart-id="WX.01"] svg')!==null"""
         )
         assert page.locator("#world500Chart [data-chart-id]").count() == 1
+        details_trigger.click()
         first.get_by_text("期間拡大", exact=True).click()
         first.get_by_label("拡大開始日").fill("2024-02-29")
         first.get_by_role("button", name="期間を拡大", exact=True).click()
@@ -3177,6 +3192,7 @@ def main():
         zoom_start = first.get_by_label("拡大開始日")
         assert zoom_start.input_value() > zoom_start.get_attribute("min")
         first.get_by_role("button", name="全期間に戻す").click()
+        page.keyboard.press("Escape")
         target.select_option("all")
         page.locator('#world500Chart [data-chart-id="WX.01"]').scroll_into_view_if_needed()
         page.wait_for_function(
@@ -3184,11 +3200,13 @@ def main():
         )
         grid = first.locator("xpath=ancestor::div[contains(@class,'world500-theme-grid')]")
         columns = "(node) => getComputedStyle(node).gridTemplateColumns.split(' ').length"
+        details_trigger.click()
         assert "自動軸" in first.inner_text()
         average = first.get_by_label("移動平均", exact=True)
         average.select_option("7")
         assert "移動平均：連続する有効日数が不足" in first.inner_text()
         average.select_option("0")
+        page.keyboard.press("Escape")
         page.get_by_text("分野横断・時間差相関（読み込み済み系列）", exact=True).click()
         assert page.get_by_role("button", name="比較候補を更新").is_visible()
         assert page.get_by_label("比較系列A", exact=True).is_visible()
@@ -3233,6 +3251,7 @@ def main():
         page.get_by_role("button", name="時間差相関グラフを計算").click()
         assert page.get_by_role("img", name="時間差別Pearson相関").is_visible()
         page.get_by_text("分野横断・時間差相関（読み込み済み系列）", exact=True).click()
+        details_trigger.click()
         first.get_by_text("基礎統計・系列条件・相関", exact=True).click()
         first.get_by_text("分布・箱ひげ図・ヒストグラム", exact=True).click()
         assert first.get_by_role("img", name="箱ひげ図とヒストグラム").is_visible()
@@ -3249,6 +3268,7 @@ def main():
                 "(node) => node.scrollWidth <= node.clientWidth + 1"
             )
         page.set_viewport_size({"width": 390, "height": 844})
+        page.keyboard.press("Escape")
         details_trigger.focus()
         page.keyboard.press("Enter")
         assert sheet.is_visible()
@@ -3259,7 +3279,7 @@ def main():
         assert sheet.evaluate("(node) => node.contains(document.activeElement)")
         close.click()
         assert not sheet.is_visible()
-        first.locator("h4").tap()
+        details_trigger.tap()
         assert sheet.is_visible()
         page.locator(".nexus-chart-sheet-backdrop").click(position={"x": 5, "y": 5})
         assert not sheet.is_visible()
@@ -3272,6 +3292,7 @@ def main():
             """document.querySelector('#world500Chart [data-chart-id="WX.01"]')
             ?.textContent.includes('固定軸')"""
         )
+        details_trigger.click()
         assert "固定軸" in first.inner_text()
         first.get_by_text("縦軸設定", exact=True).click()
         first.get_by_label("縦軸最小値").fill("-20")
@@ -3280,6 +3301,7 @@ def main():
         assert "手動設定" in first.inner_text()
         assert "-20" in first.inner_text() and "60" in first.inner_text()
         # Top-level filters and adjacent analysis sections must remain separated.
+        page.keyboard.press("Escape")
         for width in (320, 390, 768, 1161, 1800):
             page.set_viewport_size({"width": width, "height": 900})
             spacing = page.locator("#world500Chart").evaluate("""root => {
