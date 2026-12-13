@@ -1,5 +1,7 @@
 name: Temporary intelligence formatter
 on:
+  pull_request:
+    branches: [main]
   push:
     branches: [feat/daily-news-field-checkboxes-20261214]
 permissions:
