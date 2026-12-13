@@ -8,7 +8,6 @@ import hashlib
 import json
 from pathlib import Path
 import re
-import unicodedata
 import zipfile
 from urllib.error import URLError
 from urllib.request import Request, urlopen
@@ -38,63 +37,37 @@ def controls(page):
     )
 
 
-def normalize(value):
-    return " ".join(unicodedata.normalize("NFKC", value).split())
-
-
-def station_search_scope(page):
-    # The observed modern page has four search sections. Never use the
-    # monthly/hourly/other sections as a substitute for station metadata.
-    button = page.locator("#ms_search_button")
-    button.wait_for(state="visible", timeout=30000)
-    scope = button.locator("..")
-    for _ in range(12):
-        if scope.locator('button[id$="_search_button"]').count() != 1:
-            break
-        inputs = scope.locator('input[type="checkbox"], input[type="radio"]')
-        choices = inputs.evaluate_all(
-            """nodes => nodes.map(e => ({
-                id:e.id, value:e.value, type:e.type,
-                label:Array.from(e.labels || []).map(l=>l.textContent.trim()).join(' ')
-            }))"""
-        )
-        region = [
-            i for i, item in enumerate(choices) if normalize(item["label"]) in ("大阪府", "大阪")
-        ]
-        years = [
-            i
-            for i, item in enumerate(choices)
-            if re.fullmatch(r"2024(?:年度|年)?(?:\s*\([^)]*\))?", normalize(item["label"]))
-        ]
-        if len(region) == len(years) == 1:
-            return inputs, region[0], years[0]
-        scope = scope.locator("..")
-    raise ValueError("modern station search choices not uniquely identified")
+def select_single_filter(group, label, value):
+    choice = group.get_by_role("checkbox", name=label, exact=True)
+    choice.wait_for(state="visible", timeout=30000)
+    if choice.get_attribute("value") != value:
+        raise ValueError("station filter label and value do not match")
+    individual = group.locator('input[type="radio"][value="pick"]')
+    individual.check()
+    for option in group.get_by_role("checkbox").all():
+        if option.get_attribute("value") != value and option.is_checked():
+            option.uncheck()
+    choice.check()
+    checked = group.locator('input[type="checkbox"]:checked')
+    if not individual.is_checked() or checked.count() != 1 or not choice.is_checked():
+        raise ValueError("station filter must contain exactly one choice")
 
 
 def select_station_search(page):
-    inputs, region, year = station_search_scope(page)
-    targets = {region, year}
-    if len(targets) != 2:
-        raise ValueError("station search controls overlap")
-    for i in range(inputs.count()):
-        control = inputs.nth(i)
-        if i not in targets and control.is_checked():
-            if control.get_attribute("type") != "checkbox":
-                raise ValueError("unexpected selected radio in station search")
-            control.uncheck()
-    for i in targets:
-        inputs.nth(i).check()
-    actual = {i for i in range(inputs.count()) if inputs.nth(i).is_checked()}
-    if actual != targets:
-        raise ValueError("station search is not limited to one prefecture and year")
-    page.locator("#ms_search_button").click()
+    # The search button starts inside an inactive Bootstrap tab. The
+    # individual-selection radios enable the otherwise disabled checkboxes.
+    page.locator("#measuring_station_tab").click()
+    panel = page.get_by_role("tabpanel", name="測定局データ", exact=True)
+    select_single_filter(panel.locator("#ms_prefs"), "27大阪府", "27")
+    select_single_filter(panel.locator("#ms_years"), str(YEAR), str(YEAR))
+    panel.locator("#ms_search_button").click()
 
 
 def download_station_file(page, out):
     # Match only the official returned filename; do not construct a URL.
-    pattern = re.compile(r"(?i)\bTM20240027(?:\.txt|\.zip)?\b")
-    row = page.locator("tr").filter(has_text=pattern)
+    pattern = re.compile(rf"^{re.escape(Path(TARGET).stem)}(?:\.txt|\.zip)?$", re.IGNORECASE)
+    table = page.locator("#ms_search_table_body")
+    row = table.get_by_role("row").filter(has=page.locator(".file-name-cell").get_by_text(pattern))
     row.first.wait_for(state="visible", timeout=30000)
     if row.count() != 1:
         raise ValueError("station file result is not unique")
@@ -103,9 +76,10 @@ def download_station_file(page, out):
     if checkbox.count() != 1:
         raise ValueError("station result selection control not unique")
     # Exclude additional selections in the same result table.
-    table = row.locator("xpath=ancestor::table[1]")
-    for selected in table.locator('input[type="checkbox"]:checked').all():
-        selected.uncheck()
+    for other_row in table.get_by_role("row").filter(has_not=page.get_by_text(pattern)).all():
+        other_checkbox = other_row.get_by_role("checkbox")
+        if other_checkbox.is_checked():
+            other_checkbox.uncheck()
     checkbox.check()
     if table.locator("input:checked").count() != 1:
         raise ValueError("station download must contain only one file")
@@ -225,16 +199,12 @@ def main():
                 save_controls()
                 break
             try:
-                page.locator("#ms_search_button").wait_for(state="attached", timeout=30000)
-                evidence["nies_current"]["controls"] = controls(page)
-                save_controls()
-                page.locator("#ms_search_button").wait_for(state="visible", timeout=10000)
+                select_station_search(page)
             finally:
                 evidence["nies_current"]["controls"] = controls(page)
                 evidence["nies_current"]["page_title"] = page.title()
                 evidence["nies_current"]["page_url"] = page.url
                 save_controls()
-            select_station_search(page)
             file = download_station_file(page, out)
             raw = original_file(file)
             rows = parse_station_file(raw, YEAR)
