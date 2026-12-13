@@ -7,7 +7,8 @@ const src = fs.readFileSync(
   path.join(__dirname, '../../frontend/world/observation-statistics.js'),
   'utf8',
 );
-const create = vm.runInThisContext(src + '\ncreateObservationStatistics');
+const dates = fs.readFileSync(path.join(__dirname, '../../frontend/shared/utc-day.js'), 'utf8');
+const create = vm.runInThisContext(dates + '\n' + src + '\ncreateObservationStatistics');
 const stats = create(
   new Map([
     ['WX.01', { name: '最高気温' }],
@@ -35,7 +36,10 @@ function record(value, extra = {}, changes = {}) {
 }
 test('exact dates across month and leap day', () => {
   assert.equal(stats.shift('2024-03-01', -1), '2024-02-29');
-  assert.equal(stats.validDate('2026-02-30'), false);
+  assert.equal(stats.validDate('2024-02-29'), true);
+  for (const date of ['2026-02-30', '2026-2-09', '2026-02-09T00:00:00Z', null]) {
+    assert.equal(stats.validDate(date), false);
+  }
   assert.deepEqual(stats.compareDates(record(10)), [
     ['前日', '2026-12-07'],
     ['7日前', '2026-12-01'],
