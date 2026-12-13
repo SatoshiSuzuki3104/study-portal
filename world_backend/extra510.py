@@ -1,6 +1,6 @@
 """Public reference series and reproducible derived metrics. No trading endpoints."""
 
-import argparse, datetime as dt, hashlib, json, math, os, sys, urllib.parse, urllib.request
+import argparse, datetime as dt, hashlib, json, math, os, urllib.parse, urllib.request
 from collections import defaultdict
 import collect as c
 from sea_readback import audit_marine_rows
@@ -491,58 +491,15 @@ def main():
         p.error(
             "WORLD_510_MARKET_ALLOWED must be true after reviewing market data usage and public display conditions"
         )
-    now = dt.datetime.now(c.UTC)
-    s = o.source
-    accepted = 0
-    err = None
-    try:
-        rows = run(s, now, o.days)
-        if not rows:
-            raise ValueError("no valid records; no placeholder inserted")
-        print(
-            s,
-            "validated records",
-            len(rows),
-            "metrics",
-            sorted({r["metric_id"] for r in rows}),
-            "missing metrics",
-            sorted(set(ROUTES[s]) - {r["metric_id"] for r in rows}),
-        )
-        for m in sorted({r["metric_id"] for r in rows}):
-            r = max((r for r in rows if r["metric_id"] == m), key=lambda r: r["local_date"])
-            print(
-                m,
-                r["local_date"],
-                r["value_numeric"] if r["value_numeric"] is not None else r["value_text"],
-                r["canonical_unit"],
-            )
-        if o.mode == "collect":
-            for i in range(0, len(rows), 100):
-                batch = rows[i : i + 100]
-                response = c.db_request("rpc/world500_ingest", {"p_rows": batch})
-                accepted += int(response) if s == "tide_phase510" else len(batch)
-            audit_marine_rows(rows)
-    except Exception as e:
-        err = type(e).__name__ + ": " + str(e)[:500]
-        print(err, file=sys.stderr)
-    if o.mode == "collect":
-        c.db_request(
-            "rpc/world500_log",
-            {
-                "p_run": {
-                    "run_id": c.sha([s, c.iso(now), o.mode]),
-                    "source_id": s,
-                    "start_at": c.iso(now),
-                    "end_at": c.iso(dt.datetime.now(c.UTC)),
-                    "status": "failed" if err else "success",
-                    "accepted": accepted,
-                    "error": err,
-                    "adapter_version": VERSION,
-                }
-            },
-        )
-    if err:
-        sys.exit(1)
+    c.collect_recent(
+        o,
+        run,
+        ROUTES,
+        VERSION,
+        empty_error="no valid records; no placeholder inserted",
+        count_response=o.source == "tide_phase510",
+        readback=audit_marine_rows,
+    )
 
 
 if __name__ == "__main__":
