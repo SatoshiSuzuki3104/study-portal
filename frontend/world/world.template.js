@@ -1096,9 +1096,19 @@
     return x;
   }
   function compareStrip(r, idx = comparisonIndex, states = comparisonState) {
-    let x = el('div', '', 'world517-strip');
-    for (let [label, date] of compareDates(r)) x.append(compareCell(r, label, date, idx, states));
-    return x;
+    const strip = el('div', '', 'world517-strip');
+    const compact =
+      typeof window !== 'undefined' && window.matchMedia?.('(max-width: 680px)').matches;
+    for (const [label, date] of compareDates(r)) {
+      if (compact) {
+        const base = date ? idx.get(JSON.stringify([date, comparisonKey(r)])) : null;
+        const change = date ? changeResult(r, base) : null;
+        if (!change?.sharp || (change.direction !== 'up' && change.direction !== 'down'))
+          continue;
+      }
+      strip.append(compareCell(r, label, date, idx, states));
+    }
+    return strip;
   }
   function auditHistory() {
     let serial = token,
