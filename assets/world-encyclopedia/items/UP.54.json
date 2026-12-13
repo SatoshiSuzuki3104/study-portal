@@ -1,0 +1,1159 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "UP",
+  "items": {
+    "UP.54": {
+      "metric_id": "UP.54",
+      "title_ja": "500hPa気温 日較差",
+      "title_en": "Daily sampled temperature range at 500 hPa",
+      "unit": "℃",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-09",
+      "wikipedia": {
+        "summary": "日較差は一定の一日という期間における物理量の最大値と最小値の差である。気温の場合、温度の変動幅を表すが、平均気温や温度が変化した順序、最高・最低の発生時刻は表さない。地表付近では日射による加熱や夜間の放射冷却が日変化に関係する。指定気圧面の温度は固定高度の温度とは異なり、水平移流、鉛直運動、非断熱加熱などの影響も受ける。限られた時刻の標本から計算した較差は連続時間の極値の差とは一致しないことがある。気温の絶対値と温度差を区別し、比較時には対象期間と観測条件をそろえる。",
+        "scope": "関連概念：日較差・気温",
+        "difference": "NEXUSは500hPaのJST24時刻別モデル気温の最大−最小。実測ではない。",
+        "checked_at": "2026-12-09",
+        "ja": {
+          "title": "日較差",
+          "url": "https://ja.wikipedia.org/wiki/日較差"
+        },
+        "en": {
+          "title": "Diurnal air temperature variation",
+          "url": "https://en.wikipedia.org/wiki/Diurnal_air_temperature_variation"
+        },
+        "attribution": "独自説明。Wikipedia本文未照合。checked_atは初稿登録日。"
+      },
+      "article": {
+        "version": 1,
+        "title": "500hPa気温 日較差 — 中層寒気・層厚公式・傾圧性・静的安定度",
+        "lead": "中層寒気・層厚公式・傾圧性・静的安定度を取得仕様・熱力学・施設実務から学ぶ。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 このパラメータを学ぶ意味",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "500hPa気温日較差は対流圏中層の指定気圧面における一日の温度変動幅を表す。寒冷な気団の流入やトラフの通過、中層の温度構造を学ぶときの手掛かりとなる。気温変化の原因は単一地点の較差では特定できず、高度場や風、鉛直温度分布も調べる必要がある。"
+                },
+                {
+                  "type": "text",
+                  "text": "気圧面は空気の圧力が指定値となる面であり、固定した幾何学高度の面ではない。地形や気象の変化によって地上からの距離も変わる。気象庁の高層天気図と数値予報の格子値を比較するときには観測・解析・予報の違いを明示する。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            },
+            {
+              "title": "B02 定義・単位・測定対象",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "temperature_500hPaとsurface_pressureの各24時刻を使用する。全48入力が有効で地表気圧が全時刻500hPa以上の場合のみ、24温度の最大から最小を引く。単位は℃、日界はJST、記録種別はFCSTである。負の気温でも較差は非負となる。"
+                },
+                {
+                  "type": "text",
+                  "text": "extra520.pyのom_upper520はICON Global、JST0～23時の2変数各24標本を検査する。全入力有効で全地表気圧が500hPa以上の日だけ最高と最低の差を求める。欠測をゼロで置換しない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "D_T=\\max_{0\\le i\\le23}T_i-\\min_{0\\le i\\le23}T_i",
+                  "note": "全48入力有効、地下気圧面なし。"
+                }
+              ],
+              "refs": [
+                "API",
+                "CAT",
+                "CODE"
+              ]
+            },
+            {
+              "title": "B03 視覚的な理解",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の前半12標本が−28℃、後半12標本が−16℃なら日較差12K、平均−22℃となる。負の数の差は−16−(−28)=12である。後半が寒くなる逆順の系列も較差は同じなので、変化の符号や寒気流入時刻を復元できない。"
+                },
+                {
+                  "type": "text",
+                  "text": "図表の数値は学習用に設定した仮想条件であり、実際の塚本周辺の予報や観測を示すものではない。気圧の単位hPaとPa、高さの単位m、温度の単位Kと℃、湿度の百分率を区別し、計算の前提を記録する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "definition"
+                },
+                {
+                  "type": "figure",
+                  "id": "series"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            },
+            {
+              "title": "B04 よくある誤解・歴史的背景",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "500hPa面をいつも海抜5500mとみなさない。気圧面高度はその下の大気の温度・気圧の分布に依存する。気温の較差はジオポテンシャル高度の較差ではない。中層の強い寒気が見られることと大きな日較差を持つことも別の概念である。"
+                },
+                {
+                  "type": "text",
+                  "text": "高層の気象要素を地上の要素に直接置き換えることはできない。地表面との熱や水蒸気の交換、地形、局所的な風によって異なる値になり得る。指定気圧面の物理量と施設の現地計測の代表範囲を分けて扱う。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            },
+            {
+              "title": "B05 関連分野・知識地図",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "UP.49は500hPa風速日最大、UP.42は500hPa風向円平均、UP.44は700–500hPa気温減率である。最大風速と円平均風向、温度較差から同時刻の温度移流や静的安定度を復元できない。同時刻の気温、風成分、高度、湿度を使用する。"
+                },
+                {
+                  "type": "text",
+                  "text": "関連する気象指標を調べる際は同じ地点、対象時刻、モデル、取得日時で揃える。異なる日や時刻の平均値を組み合わせて瞬時の鉛直構造を復元しない。各変数の平均期間と気圧面、単位の確認が必要である。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 科学法則・基礎原理",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "静力学平衡dp/dz=−ρgと仮温度の状態方程式p=ρRdTvから層厚公式ΔZ=(Rd/g0)平均仮温度 ln(p下/p上)を導ける。平均仮温度は対数気圧についての平均である。暖かい気柱では同じ上下気圧間の層厚が大きくなる。"
+                },
+                {
+                  "type": "text",
+                  "text": "大気の熱力学では乾燥空気、水蒸気、凝結した水の扱いに応じて状態方程式や保存量を選ぶ。仮温度を用いる近似や静力学平衡の成立条件を明示し、説明用の単純化されたモデルを実際の数値予報内部の計算と同一視しない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Delta Z=\\frac{R_d\\overline T_v}{g_0}\\ln(p_b/p_t)",
+                  "note": "静力学平衡、対数気圧平均仮温度。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            },
+            {
+              "title": "T02 数式・理論の導出",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想700–500hPa層の平均仮温度が260Kから265Kへ変化した場合、層厚変化は約49.2mとなる。これは層全体の対数気圧平均仮温度を5K変えた計算である。500hPaの気温が5K変わっただけでは同じ層厚変化を保証できない。"
+                },
+                {
+                  "type": "text",
+                  "text": "計算例の数値を再現するためには入力条件、定数、単位、丸め方を明記する。絶対温度で扱う式に摂氏温度を代入しない。気圧比の対数を取るときは分子と分母の単位を揃え、相対湿度は百分率と小数を区別する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "physics"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\frac{\\partial\\Delta Z}{\\partial\\overline T_v}=\\frac{R_d}{g_0}\\ln(700/500)",
+                  "note": "固定上下気圧で約9.85m/K。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            },
+            {
+              "title": "T03 測定機器・データの取得原理",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "高層天気図には500hPaの高度や等温線、風などが表示される。NOAAの層厚解説は気柱の温度と二気圧面間の厚さの関係を示している。図の高さの単位や省略された桁を確認し、指定時刻の解析とモデルの日較差を区別する。"
+                },
+                {
+                  "type": "text",
+                  "text": "取得コードでは返却座標、UTCオフセット、時刻列、各変数の単位と値域を検査する。地表気圧は300～1100hPaの入力範囲で、予報は最大3日分である。モデル指定はicon_global、陸上格子選択を行う。実通信は今回検証していない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "pipeline"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Gamma_e=\\frac{T_b-T_t}{Z_t-Z_b}",
+                  "note": "環境気温減率K/m。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想の700–500hPa層を乾燥空気として、平均温度260Kなら層厚は約2561mとなる。平均温度270Kなら約2660mである。水蒸気を含むと密度が変わるため、より適切な式では実気温でなく仮温度を使用する。上下気圧面の高さの差を考える式なので、単一面の高さを求めるには基準面の高度が別途必要になる。"
+                }
+              ],
+              "refs": [
+                "API",
+                "CAT",
+                "CODE"
+              ]
+            },
+            {
+              "title": "T04 測定誤差・精度・不確かさ",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の層平均仮温度の標準不確かさ1Kが700–500hPa層厚へ与える一次影響は約9.85mとなる。上下気圧を固定し定数を誤差なしと仮定した計算である。500hPaの気温センサ誤差だけを層平均の誤差と同一視しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "入力範囲の検査は科学的品質の全てを保証するものではない。観測機器の誤差、モデルの鉛直分解能、気圧面への補間、予報の更新によって差が生じ得る。数値検査の上限や下限は設備や気象の安全基準ではない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\sigma_D\\simeq\\sqrt{\\sigma_{\\max}^2+\\sigma_{\\min}^2}",
+                  "note": "極値時刻固定・独立誤差の場合。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想の下側温位300K、上側温位304K、高度差2500mなら代表温位302Kを用いた乾燥静的安定度N²=(g/θ)dθ/dzは約5.2×10⁻⁵s⁻²となる。この層平均の正の値は乾燥安定と整合するが、途中に不安定な部分がないことを保証しない。湿潤気塊の浮力には水蒸気や凝結の情報が必要である。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            },
+            {
+              "title": "T05 具体的な計算例・分析例",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の700hPa気温0℃、500hPa気温−20℃、高度差2600mなら環境気温減率は約7.69K/kmとなる。500hPaだけ−28℃に変わり他の条件が一定なら約10.77K/kmになる。実際には700hPa気温や層厚も変化するので同時刻の値が必要となる。"
+                },
+                {
+                  "type": "text",
+                  "text": "日較差は時刻別気温の最大と最小の差である。時刻間の極値や変化の順序、極値の継続時間は保持しない。日較差と平均気温は別の統計量である。"
+                },
+                {
+                  "type": "figure",
+                  "id": "aggregate"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Delta\\mathbf V_g=\\frac{R_d}{f}\\ln(p_b/p_t)\\,\\mathbf k\\times\\nabla_p\\overline T_v",
+                  "note": "地衡風と静力学近似。"
+                },
+                {
+                  "type": "text",
+                  "text": "温度移流の原因解析では時刻別の水平勾配と風成分、鉛直圧力速度、非断熱加熱を区別する。トラフやリッジの移動が温度の局所変化に関係する場合も、両者の時刻をそろえた地図がなければ因果関係を確定できない。日較差を説明変数として統計解析する場合も、季節や気団などの交絡要因を考慮する。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 データを読む順序",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "読む順序は500hPa、対象日、取得時刻、単位、最高−最低、最高と最低の実数値、元系列、周辺の温度場と高度場である。日較差が大きくても常に低温であったか高温であったかは分からない。"
+                },
+                {
+                  "type": "text",
+                  "text": "データを読むときは観測量名、気圧面、単位、対象日、取得日時、モデル名、全標本の有効性を確認する。記録種別はFCSTであり、高層実況図やラジオゾンデの測定結果ではない。予報更新で同じ日付の値も変わり得る。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            },
+            {
+              "title": "E02 比較基準・評価方法",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "乾燥静的安定度は温位の鉛直勾配で評価できる。有限の気圧層の気温減率と単一面の日較差は異なる。下層の温度、湿度、鉛直分布、持ち上げ機構が不明なら雷雨や自由対流の有無を判断できない。日較差に共通の対流発生閾値は設定しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "気象判断には気象庁などの観測・発表資料を確認する。指標単独で天候や作業可否を決めない。特定時刻の解析と日較差予報を区別する。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            },
+            {
+              "title": "E03 実測例・具体的な事例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想A日の−28～−16℃とB日の−40～−28℃はどちらも12Kの日較差となる。中層寒気を比較するには最低温度や各時刻の温度も必要になる。地上が凍結するかどうかはさらに地上の気温や地表面温度と水分条件に依存する。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想計算例は実際の予報精度の証拠ではない。正式な観測との比較を行う場合は観測所、放球時刻、観測位置、気圧面、測器の方式、欠測、データの時刻を記録する。数値が一致するかだけでなく代表性の違いも確認する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "comparison"
+                },
+                {
+                  "type": "math",
+                  "latex": "D_T\\ge0",
+                  "note": "有効標本の最大−最小。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            },
+            {
+              "title": "E04 解釈の限界・注意事項",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "熱風関係は二気圧面の地衡風ベクトル差と層平均仮温度の水平勾配を関連づける。気温の時間較差を温度の水平勾配とみなすことはできない。傾圧性を調べるには水平温度場や密度場、鉛直風速分布などの追加資料をそろえる。"
+                },
+                {
+                  "type": "text",
+                  "text": "単一気圧面の値から大気柱全体の鉛直分布を求めることはできない。複数の気圧面の温度、湿度、風、高度を適切な時刻で揃えて解析する。地形によって対象面が地下になる場合の扱いも別に検討する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "N^2=\\frac{g}{\\theta}\\frac{d\\theta}{dz}",
+                  "note": "乾燥静的安定度s⁻²。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            },
+            {
+              "title": "E05 科学的判断のチェックリスト",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "全48入力、温度の単位°C、地表気圧hPa、全時刻500hPa以上、温度範囲−100～80℃を確認する。地表気圧499hPaが一度でもあれば当該日を除外する。全標本が同一の有効温度なら較差0℃となる。欠測は0℃の較差と区別する。"
+                },
+                {
+                  "type": "text",
+                  "text": "検証記録には全時刻の気温・地表気圧、モデル、対象日時、取得時刻、単位、欠測理由を残す。温度の値域検査と地表気圧条件を別々に確認する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "p_s\\ge p_{\\rm level}",
+                  "note": "全時刻で成立する条件。"
+                }
+              ],
+              "refs": [
+                "API",
+                "CAT",
+                "CODE"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 社会・産業における活用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "公共施設では中層寒気の情報を広域の天気の背景として用いることができるが、設備の凍結、雷、降雪、空調負荷を500hPa日較差から直接判定しない。公的気象情報、現地気温、降水、積雪と設備の仕様を用いる。"
+                },
+                {
+                  "type": "text",
+                  "text": "気象データを施設管理に活用する場合には広域予報と現地の計測条件を区別する。空調や電気設備の設計、保守、安全管理は施設仕様、所管部署の基準、現場の計測によって行う。気圧面の値は背景理解に利用する。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            },
+            {
+              "title": "P02 具体的な実務事例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想700–500hPa層、北緯35°、北へ100kmにつき層平均仮温度が2K低下すると仮定すれば、熱風関係から東向き地衡風差は約23.1m/sとなる。温度勾配を与えた理想例であり、500hPa日較差12Kから求めたものではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "設備に関する計算例では入力条件と対象機器の境界を明示し、物理量の次元を確認する。学習上の仮定による値を実機の保証値や保護設定として扱わない。機器ごとの仕様や現地測定が必要になる。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\theta=T(p_0/p)^{R_d/c_p}",
+                  "note": "乾燥温位K。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            },
+            {
+              "title": "P03 公共施設・自治体業務への応用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "自治体電気職は受変電設備や屋外盤の温度計、ヒータ、結露防止機構、警報信号の記録条件を確認する。機器内部の温度変動と上空温度変動を区別し、設計保証値や保護設定は仕様書と現地測定に基づく。観測日時と設備ログも照合する。"
+                },
+                {
+                  "type": "text",
+                  "text": "自治体の計測設備ではセンサの電源、校正、測定範囲、通信、記録周期、時刻同期を確認する。通信断と物理現象による変動を分けて記録する。予報データの利用は独立した保護機能や点検の代替ではない。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            },
+            {
+              "title": "P04 関連国家資格・学習分野",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "気象予報士の中層寒気、高層天気図、層厚公式、熱風、乾燥・湿潤安定度、技術士一次の熱力学と流体、電験二種一次の熱と計測、建築士の温熱環境に関連する。時間差、空間勾配、層平均を区別する。"
+                },
+                {
+                  "type": "text",
+                  "text": "関連資格の名称とIDは直近のマスター照合結果を用いるが、個別試験問題の出題実績は今回照合していない。気象学の原理を電気設備や建築環境へつなげる学習例であり、法定資格要件を述べるものではない。"
+                }
+              ],
+              "refs": [
+                "CAT"
+              ]
+            },
+            {
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "発展課題では500hPa気温の二系列に同じ較差を設定し、700hPa気温と高度差を変えて異なる環境気温減率を計算する。次に層平均仮温度と水平勾配を仮定し、層厚と熱風を求める。日較差だけで求められる量と求められない量を表に整理する。"
+                },
+                {
+                  "type": "text",
+                  "text": "確認問題では指定気圧面と地表気圧、単位、集約順序、物理法則、適用範囲、設備応用を確認する。正答の数値だけでなく、仮定と必要な追加資料を説明する。仮想例を実測の結果として報告しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "対象変数は",
+                  "answer": "temperature_500hPa。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "単位は",
+                  "answer": "℃。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "気圧面は",
+                  "answer": "500hPa。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "入力変数数は",
+                  "answer": "2。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "必要入力数は",
+                  "answer": "48。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "モデルは",
+                  "answer": "ICON Global。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "種別は",
+                  "answer": "FCST。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日界は",
+                  "answer": "JST。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "対象時刻は",
+                  "answer": "0～23時。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "集約は",
+                  "answer": "24気温の最大−最小。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "欠測1件なら",
+                  "answer": "日全体を除外。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "地表気圧が対象面と等しければ",
+                  "answer": "他条件が有効なら受理。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "海面更正気圧を代用するか",
+                  "answer": "しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "現地実測か",
+                  "answer": "モデル予報。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "較差から極値時刻は分かるか",
+                  "answer": "分からない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "全時刻同じ有効値なら",
+                  "answer": "較差0℃。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "負の日較差は有効か",
+                  "answer": "有効な最大−最小ではない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "設備安全を単独判定できるか",
+                  "answer": "できない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "−28℃と−16℃の較差は",
+                  "answer": "12K。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "500hPa気温日較差は層厚日較差か",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "同じ上下気圧で暖かい気柱の層厚は",
+                  "answer": "大きくなる。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "700–500hPa層平均仮温度が5K変化した場合の層厚変化は",
+                  "answer": "約49.2m。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "熱風はどの風の差か",
+                  "answer": "上下の地衡風ベクトル差。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日較差から静的安定度を求められるか",
+                  "answer": "求められない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "地表気圧499hPaの標本があれば",
+                  "answer": "日全体を除外。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "ADV",
+                "MORE"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "definition": {
+            "path": "figures/UP.54/definition.svg",
+            "alt": "日較差",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図・仮想値"
+          },
+          "series": {
+            "path": "figures/UP.54/series.svg",
+            "alt": "仮想24時刻",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図・仮想値"
+          },
+          "physics": {
+            "path": "figures/UP.54/physics.svg",
+            "alt": "中層寒気・層厚公式・傾圧性・静的安定度",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図・仮想値"
+          },
+          "pipeline": {
+            "path": "figures/UP.54/pipeline.svg",
+            "alt": "取得条件",
+            "caption": "自作模式図・仮想条件。",
+            "source": "現行extra520.py"
+          },
+          "aggregate": {
+            "path": "figures/UP.54/aggregate.svg",
+            "alt": "順序の違い",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図・仮想値"
+          },
+          "comparison": {
+            "path": "figures/UP.54/comparison.svg",
+            "alt": "熱力学の模式図",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図・仮想値"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "API",
+          "organization": "Open-Meteo",
+          "title": "DWD ICON API",
+          "url": "https://open-meteo.com/en/docs/dwd-api",
+          "section": "気圧面変数の資料候補・今回本文未照合",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "CAT",
+          "organization": "NEXUS",
+          "title": "観測マスター",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/44a8e4a575724cc6da565212c9de9b5e3290c250/world500_catalog.json",
+          "section": "UP.54・カタログ照合",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "CODE",
+          "organization": "NEXUS",
+          "title": "extra520.py",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/44a8e4a575724cc6da565212c9de9b5e3290c250/world_backend/extra520.py",
+          "section": "om_upper520・forecast実コード",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "SCI",
+          "organization": "NOAA",
+          "title": "Constant Pressure Charts: Thickness",
+          "url": "https://www.noaa.gov/jetstream/upper-air-charts/constant-pressure-charts-thickness",
+          "section": "本文確認：気温と層厚の関係",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "ADV",
+          "organization": "NOAA/NWS",
+          "title": "Chart Comparison",
+          "url": "https://www.weather.gov/source/zhu/ZHU_Training_Page/Miscellaneous/chart_comparison/chart_comparison.htm",
+          "section": "本文抜粋確認：高層天気図と移流",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "MORE",
+          "organization": "American Meteorological Society",
+          "title": "500 mb - Contours, Isotherms, & Data",
+          "url": "https://edu.ametsoc.org/dstreme/extras/usr_guide/ua_500.html",
+          "section": "検索結果確認：500hPa等温線・高層観測",
+          "checked_at": "2026-12-09"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 2,
+          "theme": "中層寒気・層厚公式・傾圧性・静的安定度"
+        },
+        {
+          "id": "den",
+          "name": "電験二種・一次",
+          "stars": 2,
+          "theme": "熱・設備計測"
+        },
+        {
+          "id": "pe",
+          "name": "技術士・第一次",
+          "stars": 3,
+          "theme": "熱力学・統計"
+        },
+        {
+          "id": "arch",
+          "name": "一級建築士",
+          "stars": 2,
+          "theme": "温熱環境・空調"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "UP.51",
+          "relation": "気圧面温度・成層・熱力学の比較"
+        },
+        {
+          "id": "UP.52",
+          "relation": "気圧面温度・成層・熱力学の比較"
+        },
+        {
+          "id": "UP.53",
+          "relation": "気圧面温度・成層・熱力学の比較"
+        },
+        {
+          "id": "UP.55",
+          "relation": "気圧面温度・成層・熱力学の比較"
+        },
+        {
+          "id": "UP.44",
+          "relation": "気圧面温度・成層・熱力学の比較"
+        },
+        {
+          "id": "UP.48",
+          "relation": "気圧面温度・成層・熱力学の比較"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": true,
+        "description": "全48入力有効、全地表気圧≥500hPa。24時刻気温最大−最小、非負。FCST。"
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "500hPa気温 日較差です。",
+            "24時刻の最高気温から最低気温を引きます。",
+            "地上の実測日較差とは異なります。"
+          ],
+          "figures": [
+            "definition"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            }
+          ],
+          "refs": [
+            "API",
+            "CODE"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "temperature_500hPaとsurface_pressureの各24時刻を使用する。全48入力が有効で地表気圧が全時刻500hPa以上の場合のみ、24温度の最大から最小を引く。単位は℃、日界はJST、記録種別はFCSTである。負の気温でも較差は非負となる。",
+            "仮想の前半12標本が−28℃、後半12標本が−16℃なら日較差12K、平均−22℃となる。負の数の差は−16−(−28)=12である。後半が寒くなる逆順の系列も較差は同じなので、変化の符号や寒気流入時刻を復元できない。",
+            "500hPa面をいつも海抜5500mとみなさない。気圧面高度はその下の大気の温度・気圧の分布に依存する。気温の較差はジオポテンシャル高度の較差ではない。中層の強い寒気が見られることと大きな日較差を持つことも別の概念である。",
+            "地下気圧面は当該日を除外します。",
+            "原因の解析には同時刻の気象場を用います。"
+          ],
+          "figures": [
+            "definition",
+            "series",
+            "physics"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出"
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用"
+            }
+          ],
+          "refs": [
+            "API",
+            "SCI",
+            "CODE"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 科学法則・基礎原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定機器・データの取得原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 測定誤差・精度・不確かさ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 具体的な計算例・分析例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 実測例・具体的な事例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                },
+                {
+                  "index": 7,
+                  "type": "quiz"
+                },
+                {
+                  "index": 8,
+                  "type": "quiz"
+                },
+                {
+                  "index": 9,
+                  "type": "quiz"
+                },
+                {
+                  "index": 10,
+                  "type": "quiz"
+                },
+                {
+                  "index": 11,
+                  "type": "quiz"
+                },
+                {
+                  "index": 12,
+                  "type": "quiz"
+                },
+                {
+                  "index": 13,
+                  "type": "quiz"
+                },
+                {
+                  "index": 14,
+                  "type": "quiz"
+                },
+                {
+                  "index": 15,
+                  "type": "quiz"
+                },
+                {
+                  "index": 16,
+                  "type": "quiz"
+                },
+                {
+                  "index": 17,
+                  "type": "quiz"
+                },
+                {
+                  "index": 18,
+                  "type": "quiz"
+                },
+                {
+                  "index": 19,
+                  "type": "quiz"
+                },
+                {
+                  "index": 20,
+                  "type": "quiz"
+                },
+                {
+                  "index": 21,
+                  "type": "quiz"
+                },
+                {
+                  "index": 22,
+                  "type": "quiz"
+                },
+                {
+                  "index": 23,
+                  "type": "quiz"
+                },
+                {
+                  "index": 24,
+                  "type": "quiz"
+                },
+                {
+                  "index": 25,
+                  "type": "quiz"
+                },
+                {
+                  "index": 26,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "emphasis": {
+        "principle": [
+          "層厚公式",
+          "熱風関係"
+        ],
+        "definition": [
+          "日較差",
+          "気圧面"
+        ],
+        "contrast": [
+          "地表気圧",
+          "気温減率"
+        ],
+        "practice": [
+          "自治体電気職",
+          "現地"
+        ],
+        "critical": [
+          "欠測",
+          "実測"
+        ]
+      }
+    }
+  }
+}

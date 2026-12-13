@@ -1,4 +1,4 @@
-name: World Log periodic climate and society 5.1.5
+name: NEXUS - Periodic climate and social statistics
 on:
   schedule:
     - cron: '25 21 * * 1'
@@ -24,8 +24,16 @@ concurrency:
   group: world515-extra
   cancel-in-progress: false
 jobs:
+  configuration-conflict:
+    if: ${{ (vars.NEXUS_COLLECT_CLIMATE_SOCIAL_ENABLED != '' && vars.WORLD_515_ENABLED != '' && vars.NEXUS_COLLECT_CLIMATE_SOCIAL_ENABLED != vars.WORLD_515_ENABLED) }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Reject conflicting configuration aliases
+        run: |
+          echo '::error::NEXUS configuration aliases disagree. Check Repository Variables; no collection started.'
+          exit 1
   collect:
-    if: github.event_name == 'workflow_dispatch' || vars.WORLD_515_ENABLED == 'true'
+    if: ${{ !((vars.NEXUS_COLLECT_CLIMATE_SOCIAL_ENABLED != '' && vars.WORLD_515_ENABLED != '' && vars.NEXUS_COLLECT_CLIMATE_SOCIAL_ENABLED != vars.WORLD_515_ENABLED)) && (github.event_name == 'workflow_dispatch' || (vars.NEXUS_COLLECT_CLIMATE_SOCIAL_ENABLED || vars.WORLD_515_ENABLED) == 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
@@ -43,7 +51,7 @@ jobs:
         env:
           WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
           WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
-          WORLD_515_ENABLED: ${{ vars.WORLD_515_ENABLED }}
+          WORLD_515_ENABLED: ${{ (vars.NEXUS_COLLECT_CLIMATE_SOCIAL_ENABLED || vars.WORLD_515_ENABLED) }}
           MODE: ${{ inputs.mode || 'collect' }}
           PERIODS: ${{ inputs.periods || '12' }}
           SOURCE: ${{ matrix.source }}

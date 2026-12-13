@@ -49,3 +49,7 @@ UTF-8、BOMなし、厳密なJSON、重複キー禁止。スキーマ `item.sche
 5. 利用者がGitHubに追加する。複数IDは別ファイルなので共有JS/索引の上書きなし。同一IDの競合は解消後に適用。公開後、該当項目と整備一覧を確認。
 
 この契約は基盤更新ZIPを適用して初めて有効。現在の公開サイトへの反映・本番認証・同期・実SW更新は未試験。実装検証の詳細は基盤ZIPのCHANGELOG.md参照。
+
+## 5. 学習深度 v3.2（追加契約）
+
+個別entryの任意フィールド `learning_depth` は版1。L1/L2はseconds、paragraphs（プレーンテキスト）、figures（既存図ID）、chapters（tab/index/title）、refs（既存出典ID）。L3はseconds=900と順序付きchapters。各章にblocks（index/type）を指定し既存原本を再利用する。indexは0始まり。titleとtypeは参照ずれ検出用のガードであり、章・ブロックの並びを変更する場合は参照も同じrevisionで更新する。L4は従来の全章をそのまま表示する。旧記事ではL1〜L3は準備中となる。段階切替は学習記録を変更しない。本文・statusのrevisionを同時に更新すること。実機、出典原典、CIの確認前に検証済みへ昇格させない。

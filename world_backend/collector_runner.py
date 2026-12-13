@@ -1,4 +1,5 @@
 """Shared entry point for migrated collectors. No scheduling or database policy changes."""
+
 import argparse
 import json
 import os
@@ -23,8 +24,17 @@ def command(family, action, env, registry=None):
         raise ValueError("Unknown collector family")
     config = registry[family]
     if action == "test":
-        return [sys.executable, "-m", "unittest", "discover", "-s",
-                "world_backend", "-p", config["test"], "-v"]
+        return [
+            sys.executable,
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "world_backend",
+            "-p",
+            config["test"],
+            "-v",
+        ]
     if action != "collect":
         raise ValueError("Unknown runner action")
     window = config["window"]
@@ -37,15 +47,40 @@ def command(family, action, env, registry=None):
     if not quantity or not quantity.isascii() or not quantity.isdigit() or int(quantity) < 1:
         raise ValueError("Collection window must be a positive integer")
     source = env.get("SOURCE", "")
-    if not source or not source.isascii() or not all(
-        char.isalnum() or char in "_-" for char in source
-    ) or source.startswith("-"):
+    if (
+        not source
+        or not source.isascii()
+        or not all(char.isalnum() or char in "_-" for char in source)
+        or source.startswith("-")
+    ):
         raise ValueError("Invalid source ID")
-    return [sys.executable, "world_backend/" + config["adapter"],
-            "--mode", mode, "--" + window, quantity, "--source", source]
+    return [
+        sys.executable,
+        "world_backend/" + config["adapter"],
+        "--mode",
+        mode,
+        "--" + window,
+        quantity,
+        "--source",
+        source,
+    ]
+
+
+def direct_command(adapter, args):
+    data = json.loads((BACKEND / "collector_registry.json").read_text(encoding="utf-8"))
+    if adapter not in data["direct"].values():
+        raise ValueError("Unknown direct adapter")
+    return [sys.executable, "world_backend/" + adapter, *args]
 
 
 def main():
+    if len(sys.argv) >= 3 and sys.argv[1] == "direct":
+        try:
+            argv = direct_command(sys.argv[2], sys.argv[3:])
+        except ValueError as exc:
+            print(str(exc), file=sys.stderr)
+            return 2
+        return subprocess.run(argv, cwd=ROOT, check=False).returncode
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("family", choices=sorted(load_registry()))
     parser.add_argument("action", choices=("test", "collect"))

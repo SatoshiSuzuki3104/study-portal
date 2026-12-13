@@ -1,0 +1,89 @@
+name: NEXUS - Missing data recovery
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/world530-recovery.yml'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'probe = read only; collect = existing approved write gates only'
+        type: choice
+        options: [probe, collect]
+        default: probe
+permissions:
+  contents: read
+concurrency:
+  group: world530-recovery
+  cancel-in-progress: false
+jobs:
+  configuration-conflict:
+    if: ${{ (vars.NEXUS_COLLECT_INFRASTRUCTURE_INDUSTRY_ENABLED != '' && vars.WORLD_516_ENABLED != '' && vars.NEXUS_COLLECT_INFRASTRUCTURE_INDUSTRY_ENABLED != vars.WORLD_516_ENABLED) || (vars.NEXUS_COLLECT_POPULATION_SCIENCE_ENABLED != '' && vars.WORLD_518_ENABLED != '' && vars.NEXUS_COLLECT_POPULATION_SCIENCE_ENABLED != vars.WORLD_518_ENABLED) || (vars.NEXUS_COLLECT_TRADE_RESOURCES_ENABLED != '' && vars.WORLD_519_ENABLED != '' && vars.NEXUS_COLLECT_TRADE_RESOURCES_ENABLED != vars.WORLD_519_ENABLED) || (vars.NEXUS_COLLECT_RIVERS_RATES_WEATHER_ENABLED != '' && vars.WORLD_520_ENABLED != '' && vars.NEXUS_COLLECT_RIVERS_RATES_WEATHER_ENABLED != vars.WORLD_520_ENABLED) || (vars.NEXUS_COLLECT_MARINE_SPACE_FOREX_ENABLED != '' && vars.WORLD_521_ENABLED != '' && vars.NEXUS_COLLECT_MARINE_SPACE_FOREX_ENABLED != vars.WORLD_521_ENABLED) }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Reject conflicting configuration aliases
+        run: |
+          echo '::error::NEXUS configuration aliases disagree. Check Repository Variables; no collection started.'
+          exit 1
+  recovery:
+    if: ${{ !((vars.NEXUS_COLLECT_INFRASTRUCTURE_INDUSTRY_ENABLED != '' && vars.WORLD_516_ENABLED != '' && vars.NEXUS_COLLECT_INFRASTRUCTURE_INDUSTRY_ENABLED != vars.WORLD_516_ENABLED) || (vars.NEXUS_COLLECT_POPULATION_SCIENCE_ENABLED != '' && vars.WORLD_518_ENABLED != '' && vars.NEXUS_COLLECT_POPULATION_SCIENCE_ENABLED != vars.WORLD_518_ENABLED) || (vars.NEXUS_COLLECT_TRADE_RESOURCES_ENABLED != '' && vars.WORLD_519_ENABLED != '' && vars.NEXUS_COLLECT_TRADE_RESOURCES_ENABLED != vars.WORLD_519_ENABLED) || (vars.NEXUS_COLLECT_RIVERS_RATES_WEATHER_ENABLED != '' && vars.WORLD_520_ENABLED != '' && vars.NEXUS_COLLECT_RIVERS_RATES_WEATHER_ENABLED != vars.WORLD_520_ENABLED) || (vars.NEXUS_COLLECT_MARINE_SPACE_FOREX_ENABLED != '' && vars.WORLD_521_ENABLED != '' && vars.NEXUS_COLLECT_MARINE_SPACE_FOREX_ENABLED != vars.WORLD_521_ENABLED)) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - {family: '516', source: wb_economy516}
+          - {family: '516', source: wb_environment516}
+          - {family: '516', source: wb_energy516}
+          - {family: '516', source: wb_health516}
+          - {family: '518', source: wb_economy518}
+          - {family: '518', source: wb_digital518}
+          - {family: '518', source: wb_labor518}
+          - {family: '518', source: wb_agriculture518}
+          - {family: '518', source: wb_population518}
+          - {family: '518', source: wb_health518}
+          - {family: '518', source: wb_energy518}
+          - {family: '519', source: wb_economy519}
+          - {family: '519', source: wb_trade519}
+          - {family: '519', source: wb_wealth519}
+          - {family: '519', source: wb_urban519}
+          - {family: '519', source: wb_biodiversity519}
+          - {family: '519', source: wb_labor519}
+          - {family: '519', source: wb_health519}
+          - {family: '520', source: usgs_world520}
+          - {family: '520', source: usgs_japan520}
+          - {family: '520', source: treasury_nom520}
+          - {family: '520', source: treasury_real520}
+          - {family: '521', source: ecb_cross521}
+          - {family: '521', source: solar_plasma521}
+          - {family: '521', source: solar_mag521}
+          - {family: '521', source: solar_daily521}
+          - {family: '521', source: usgs_regions521}
+          - {family: '521', source: treasury_spread521}
+          - {family: '521', source: cpc_ao521}
+          - {family: '521', source: cpc_aao521}
+          - {family: '521', source: cpc_nao521}
+          - {family: '521', source: cpc_pna521}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Recovery and provider regression tests
+        env:
+          FAMILY: ${{ matrix.family }}
+        run: |
+          python3 -m unittest discover -s world_backend -p test_extra_recovery530.py -v
+          python3 -m unittest discover -s world_backend -p "test_extra${FAMILY}.py" -v
+      - name: Recover approved data and audit source-specific stored dates
+        env:
+          WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
+          WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
+          WORLD_516_ENABLED: ${{ (vars.NEXUS_COLLECT_INFRASTRUCTURE_INDUSTRY_ENABLED || vars.WORLD_516_ENABLED) }}
+          WORLD_518_ENABLED: ${{ (vars.NEXUS_COLLECT_POPULATION_SCIENCE_ENABLED || vars.WORLD_518_ENABLED) }}
+          WORLD_519_ENABLED: ${{ (vars.NEXUS_COLLECT_TRADE_RESOURCES_ENABLED || vars.WORLD_519_ENABLED) }}
+          WORLD_520_ENABLED: ${{ (vars.NEXUS_COLLECT_RIVERS_RATES_WEATHER_ENABLED || vars.WORLD_520_ENABLED) }}
+          WORLD_521_ENABLED: ${{ (vars.NEXUS_COLLECT_MARINE_SPACE_FOREX_ENABLED || vars.WORLD_521_ENABLED) }}
+          FAMILY: ${{ matrix.family }}
+          SOURCE: ${{ matrix.source }}
+          MODE: ${{ inputs.mode || 'collect' }}
+        run: python3 world_backend/recovery530.py

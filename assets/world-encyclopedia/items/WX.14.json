@@ -8,7 +8,7 @@
       "title_ja": "気圧前日差",
       "title_en": "Day-to-day change in daily mean sea-level pressure",
       "unit": "hPa",
-      "revision": 2,
+      "revision": 3,
       "content_status": "作成済み",
       "updated_at": "2026-12-08",
       "wikipedia": {
@@ -1119,7 +1119,293 @@
         "水位計測記録の背景調査"
       ],
       "municipal_relevance": "ポンプ場監視ログの時刻と圧力の基準を照合する。",
-      "electrical_relevance": "圧力伝送器の変換と監視盤への記録を追う。"
+      "electrical_relevance": "圧力伝送器の変換と監視盤への記録を追う。",
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "気圧前日差は、当日の海面更正気圧の日平均から前日の日平均を引いた値です。単位はhPaで、正なら上昇、負なら低下です。",
+            "日平均の差なので、現在の気圧が急低下しているかどうかや、前線の通過時刻までは分かりません。",
+            "Portalは同じモデル予報系列の二日を比較します。現地気圧との混合、日界のずれ、片方の欠測に注意します。"
+          ],
+          "figures": [
+            "slope"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 世界を変える一つの問い"
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 何を測っているのか"
+            }
+          ],
+          "refs": [
+            "OM",
+            "OS",
+            "PORTAL"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "気圧前日差は二つの日平均の変化を表します。仮に昨日1012hPa、今日1005hPaなら−7hPaです。ここで比較するのは海面更正気圧であり、標高に依存する現地気圧とは別です。現在の変化率、3時間の気圧変化、同じ対象日の予報更新差のいずれとも異なります。",
+            "方眼紙の横に二日、縦に海面気圧を取る。日ごとに、曲線の上にはみ出す面積と下に足りない面積がつり合う水平線を一本ずつ引く。この二本の高さの隔たりが前日差である。日内の振れ幅は曲線の山と谷の縦の距離に、低圧が続いた時間は谷の横幅に現れる。短い谷は、底が深くても一日の線を少ししか押し下げない。谷の底を知りたい当直者は時別のグラフへ戻る。",
+            "観測所で気圧を測る一例が静電容量式の電気式気圧計である。気圧に応じて薄い受圧部がわずかに変形し、電極間隔に応じて変わる電気量を測る。回路の出力から校正関係を通じて圧力値を求める。測る対象はその器械が置かれた高さでの圧力であり、センサー自体が海面の気圧を検出するわけではない。室内外の圧力差や受圧口の条件にも目を向けたい。",
+            "現行のextra506.pyはJSTの時別海面気圧24個がそろう二日間を日別に平均し、当日から前日を引くモデル予報由来の処理です。前日も当日も同じ出所の値が必要です。気象庁の海面気圧日平均から計算した例は別の観測統計に基づく教材です。",
+            "朝に「−4」と表示されたら、まず単位の横に比較窓を書き添える。前日差の欄がhPaなら、当日の日平均予報が前日分より4 hPa低いという読みになる。対象日の終了後に表示を開いた場合でも、種別がFCSTならその値を観測完了と扱えない。時刻の入った画面写真だけでは、何日を対象としたどの発表版かが分からないことがある。",
+            "学校の改修工事の朝、担当者に負の日差が届いた。対象日は翌日で、時別予報には作業時間外の低下も含まれている。そこで屋外作業の予定時間を取り出し、風と降水の予報、現地の判断手順を照合する。結果として工程を検討する時刻が絞れる。日差に一律の工事中止基準があると解釈すれば、作業条件に対する説明が抜け落ちる。"
+          ],
+          "figures": [
+            "slope",
+            "diaphragm",
+            "osakad"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 何を測っているのか"
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 現象を目で理解する"
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定器とデータの旅"
+            },
+            {
+              "tab": "evaluation",
+              "index": 0,
+              "title": "E01 数字を読む順序"
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 技術者のケーススタディ"
+            }
+          ],
+          "refs": [
+            "OM",
+            "PORTAL",
+            "SENSOR",
+            "USGS",
+            "OS"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 何を測っているのか",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "key"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 原理を導く",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                },
+                {
+                  "index": 5,
+                  "type": "figure"
+                },
+                {
+                  "index": 6,
+                  "type": "text"
+                },
+                {
+                  "index": 7,
+                  "type": "text"
+                },
+                {
+                  "index": 8,
+                  "type": "key"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定器とデータの旅",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "figure"
+                },
+                {
+                  "index": 5,
+                  "type": "key"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 誤差と不確かさ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "figure"
+                },
+                {
+                  "index": 6,
+                  "type": "key"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 計算・推論の実験室",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 データから発見する",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "figure"
+                },
+                {
+                  "index": 4,
+                  "type": "figure"
+                },
+                {
+                  "index": 5,
+                  "type": "text"
+                },
+                {
+                  "index": 6,
+                  "type": "key"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 技術者のケーススタディ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 5,
+                  "type": "key"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 25問で知識を自分のものに",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                },
+                {
+                  "index": 10,
+                  "type": "quiz"
+                },
+                {
+                  "index": 16,
+                  "type": "quiz"
+                },
+                {
+                  "index": 21,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      }
     }
   }
 }

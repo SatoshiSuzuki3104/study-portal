@@ -1,4 +1,4 @@
-name: World Log annual population science and resources 5.1.8
+name: NEXUS - Annual population and science statistics
 on:
   schedule:
     - cron: '43 21 * * 4'
@@ -24,8 +24,16 @@ concurrency:
   group: world518-extra
   cancel-in-progress: false
 jobs:
+  configuration-conflict:
+    if: ${{ (vars.NEXUS_COLLECT_POPULATION_SCIENCE_ENABLED != '' && vars.WORLD_518_ENABLED != '' && vars.NEXUS_COLLECT_POPULATION_SCIENCE_ENABLED != vars.WORLD_518_ENABLED) }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Reject conflicting configuration aliases
+        run: |
+          echo '::error::NEXUS configuration aliases disagree. Check Repository Variables; no collection started.'
+          exit 1
   collect:
-    if: github.event_name == 'workflow_dispatch' || vars.WORLD_518_ENABLED == 'true'
+    if: ${{ !((vars.NEXUS_COLLECT_POPULATION_SCIENCE_ENABLED != '' && vars.WORLD_518_ENABLED != '' && vars.NEXUS_COLLECT_POPULATION_SCIENCE_ENABLED != vars.WORLD_518_ENABLED)) && (github.event_name == 'workflow_dispatch' || (vars.NEXUS_COLLECT_POPULATION_SCIENCE_ENABLED || vars.WORLD_518_ENABLED) == 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 12
     strategy:
@@ -43,7 +51,7 @@ jobs:
         env:
           WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
           WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
-          WORLD_518_ENABLED: ${{ vars.WORLD_518_ENABLED }}
+          WORLD_518_ENABLED: ${{ (vars.NEXUS_COLLECT_POPULATION_SCIENCE_ENABLED || vars.WORLD_518_ENABLED) }}
           MODE: ${{ inputs.mode || 'collect' }}
           PERIODS: ${{ inputs.periods || '5' }}
           SOURCE: ${{ matrix.source }}

@@ -115,7 +115,7 @@
       "title_ja": "平均気温",
       "unit": "℃",
       "content_status": "作成中",
-      "revision": 4,
+      "revision": 5,
       "updated_at": "2026-12-08",
       "related_questions": [],
       "typical_range": null,
@@ -1417,6 +1417,377 @@
             "original_url": "https://www.jma.go.jp/jma/kishou/know/faq/tsufuto.png",
             "modified": false
           }
+        }
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "平均気温は、一定期間の空気の温度を平均した値です。日平均は一日の寒暖の傾向を一つの数字（℃）で表します。",
+            "気象庁の日平均は日本標準時1〜24時の正時値を使います。最高・最低の中点とは一般に一致しません。",
+            "仮想例では24時間10℃の日も、12時間−2℃・12時間22℃の日も平均10℃です。平均だけでは凍結や高温の危険は判断できません。実測・予報・再解析の区別、対象期間と欠測も確認しましょう。"
+          ],
+          "figures": [
+            "same_mean"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 世界を変える一つの問い｜平均の向こうにある一日"
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 何を測っているのか｜どの24時間を平均するか"
+            },
+            {
+              "tab": "evaluation",
+              "index": 0,
+              "title": "E01 数字を読む順序｜数値の身元を読む"
+            }
+          ],
+          "refs": [
+            "JMA",
+            "DAY",
+            "OM",
+            "ERA"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "平均気温は、ある地点や格子の気温を指定された期間について集約した値です。日平均は一日の寒暖を示しますが、複数地点の空間平均とは別です。空気の温度であって、道路の表面温度や体感温度ではありません。",
+            "地表は日射で温まり、夜間には放射によって冷えやすくなります。雲、風、地表の湿潤状態、地形、暖気や寒気の移動も熱交換や気温を変えます。同じ最高・最低でも、暖かい時間が長ければ平均は高くなります。仮に10℃が6時間、20℃が18時間続けば、平均は17.5℃で、中点15℃とは異なります。",
+            "通風筒は温度計への直射などの影響を抑え、外気との熱交換を促します。気象庁の日平均には日本標準時1〜24時の正時値を使います。モデルの2m気温や観測を同化した再解析は観測所の温度計の値そのものではありません。0〜23時を採用する系列とは日界が異なる可能性もあります。",
+            "数値を読む順序は単位、対象日、地点、データ種別、系列、集計条件、有効標本数です。昼の観測だけ欠ければ、残った値の平均が低く偏る場合があります。日途中の値も確定日値と区別します。前日や平年との比較では地点・系列・期間をそろえ、摂氏の百分率変化ではなく温度差を基本にします。",
+            "公共施設の空調電力量と日平均気温を照合すれば、季節の負荷や省エネ改修の効果を調べる入口になります。一方、凍結防止には最低気温と低温の継続時間、電気室の保全には室温・盤内ピーク・運転記録も必要です。平均気温のみで機器容量や安全性を決定してはいけません。"
+          ],
+          "figures": [
+            "same_extremes",
+            "sensor",
+            "missing"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 何を測っているのか｜どの24時間を平均するか"
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 現象を目で理解する｜曲線の面積を読む"
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 支配する法則｜時間平均と熱収支"
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定器とデータの旅｜測器から保存値まで"
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 誤差と不確かさ｜欠測と不確かさ"
+            },
+            {
+              "tab": "evaluation",
+              "index": 0,
+              "title": "E01 数字を読む順序｜数値の身元を読む"
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 技術者のケーススタディ｜五つの設備判断"
+            }
+          ],
+          "refs": [
+            "JMA",
+            "DAY",
+            "OBS",
+            "HEIGHT",
+            "OM",
+            "ERA",
+            "HEAT",
+            "PHY"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 何を測っているのか｜どの24時間を平均するか",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 4,
+                  "type": "key"
+                },
+                {
+                  "index": 5,
+                  "type": "key"
+                },
+                {
+                  "index": 6,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 原理を導く｜積分から標本平均へ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "text"
+                },
+                {
+                  "index": 6,
+                  "type": "key"
+                },
+                {
+                  "index": 7,
+                  "type": "math"
+                },
+                {
+                  "index": 8,
+                  "type": "math"
+                },
+                {
+                  "index": 9,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定器とデータの旅｜測器から保存値まで",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                },
+                {
+                  "index": 4,
+                  "type": "text"
+                },
+                {
+                  "index": 5,
+                  "type": "key"
+                },
+                {
+                  "index": 6,
+                  "type": "figure"
+                },
+                {
+                  "index": 7,
+                  "type": "figure"
+                },
+                {
+                  "index": 8,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 誤差と不確かさ｜欠測と不確かさ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                },
+                {
+                  "index": 5,
+                  "type": "key"
+                },
+                {
+                  "index": 6,
+                  "type": "key"
+                },
+                {
+                  "index": 7,
+                  "type": "math"
+                },
+                {
+                  "index": 8,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 0,
+              "title": "E01 数字を読む順序｜数値の身元を読む",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "text"
+                },
+                {
+                  "index": 4,
+                  "type": "key"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 データから発見する｜大阪の実測値を再計算する",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "text"
+                },
+                {
+                  "index": 4,
+                  "type": "text"
+                },
+                {
+                  "index": 5,
+                  "type": "text"
+                },
+                {
+                  "index": 6,
+                  "type": "text"
+                },
+                {
+                  "index": 7,
+                  "type": "key"
+                },
+                {
+                  "index": 10,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 0,
+              "title": "P01 社会と産業を支える仕組み｜社会を動かす温度の積算",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 4,
+                  "type": "key"
+                },
+                {
+                  "index": 5,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 技術者のケーススタディ｜五つの設備判断",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                },
+                {
+                  "index": 5,
+                  "type": "key"
+                },
+                {
+                  "index": 6,
+                  "type": "figure"
+                },
+                {
+                  "index": 7,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 25問で知識を自分のものに",
+              "blocks": [
+                {
+                  "index": 1,
+                  "type": "quiz"
+                },
+                {
+                  "index": 8,
+                  "type": "quiz"
+                },
+                {
+                  "index": 10,
+                  "type": "quiz"
+                },
+                {
+                  "index": 13,
+                  "type": "quiz"
+                },
+                {
+                  "index": 19,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
         }
       }
     }

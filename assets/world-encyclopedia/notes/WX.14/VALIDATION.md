@@ -67,3 +67,34 @@
 ## 表示試験
 現行GitHubコードの隔離コピーに個別資産を配置し、実アプリのWX.14ボタンと百科事典ローダーを使用。現行基盤単体ではタグを文字表示し、意味色は単色。既存のNEXUS_Encyclopedia_5Color_Update.zipのworld-encyclopedia.jsを加えた構成で、360px明色、390px暗色、1280px明色をChromiumで検証。全幅でWikipedia導入、4タブ×5章、15図のデコード、5式のMathJax SVG組版、25問の描画と解答展開、キーボードのHome、閉じる操作、横溢れなしを確認。5種の実効文字色を取得して明暗別の契約色に一致。取得なし表示、隔離した学習状態の変更と再表示、本文Cache Storage登録、再取得失敗時の本文再表示を確認。Service Workerを介する完全オフライン再起動、実機Safari、クラウド同期、本番の保存値・公開デプロイは対象外。
 判定：本文作成済み／構造PASS／編集機械PASS／適用前表示試験PASS（5色基盤併用）。既存の5色更新を含まない現行コードに対して五色表示を保証しない。公開承認・本番反映なし。
+
+---
+
+# WX.14 気圧前日差 r3 検証
+
+基準main 4d43303e47180b4e1800b6ca6fb216a80740d5a9。単位 hPa、revision 2→3、status 作成済み。
+
+| 段階 | 字数（数式・問題含む場合あり） | 図 | 問題 | 数式 |
+|---|---:|---:|---:|---:|
+| L1 | 156 | 1 | — | — |
+| L2 | 876 | 3 | — | — |
+| L3 | 4291 | 5 | 5 | 3 |
+| L4 | 15619 | 15 | 25 | 5 |
+
+4タブ20章を保持。章・ブロック・図ID・出典参照、本文/statusの整合、段階字数、原本とreferencesの完全一致を検査。基準mainで全図版パスの実在確認済み。既存出典の気象庁原典ページを2026-12-08に再取得し一部数値を照合。全数値・出典・図の権利の独立再監査は未完。現行台帳の系列とアダプタを確認し、実測とモデル・派生値を区別。現在保存値の真正性は保証しない。既存図版を利用、新規素材なし。
+
+品質90点以上・完成認定は保留（原典・図版・実画面の独立監査未完）。ローカルvalidate.py・Node・Playwright未実行（GitHub直接clone不可）。CIはPRで別途確認。PC/iPad/スマホ実機・テーマ・Pages未確認。
+
+変更：items/WX.14.json、status/WX.14.json、notes/WX.14/CHANGELOG.md、notes/WX.14/VALIDATION.mdのみ。
+
+出典：
+- Weather Forecast API: https://open-meteo.com/en/docs
+- 大阪 2024年9月 日ごとの値: https://ds.data.jma.go.jp/obd/stats/etrn/view/daily_s1.php?block_no=47772&day=&month=9&prec_no=62&view=a2s&year=2024
+- 地上気象観測: https://www.jma.go.jp/jma/kishou/know/chijyou/surf.html
+- 航空気象観測の気圧計: https://www.jma.go.jp/jma/kishou/know/kouku/2_kannsoku/22_amos/index2.html
+- 船舶気象観測指針（改訂第8版）: https://www.data.jma.go.jp/marine/brochure/guide-jp.pdf
+- Glossary: Pressure Tendency: https://marine.weather.gov/glossary.php?word=pressure+tendency
+- 気圧: https://ja.wikipedia.org/wiki/%E6%B0%97%E5%9C%A7
+- Atmospheric pressure: https://en.wikipedia.org/wiki/Atmospheric_pressure
+- Use of Submersible Pressure Transducers in Water-Resources Investigations: https://pubs.usgs.gov/twri/twri8a3/index.html
+- Study Portal 地上気象モデル取得処理: https://github.com/SatoshiSuzuki3104/study-portal/blob/da2e62b5936f8abbb8b7da6970e5fdbfbe8e81f0/world_backend/extra506.py

@@ -1,0 +1,34 @@
+name: NEXUS Osaka Bay observed salinity and oxygen
+on:
+  push:
+    branches: [main, 'fix/nexus-sea-*']
+    paths:
+      - 'world_backend/sea_water.py'
+      - '.github/workflows/world-sea-water.yml'
+  schedule:
+    - cron: '35 4 * * 2'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: world-sea-water
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m pip install openpyxl==3.1.5
+      - run: python3 -m unittest discover -s world_backend -p test_extra_sea_water.py -v
+      - name: Validate source and collect on approved main only
+        env:
+          WORLD_SEA_ENABLED: ${{ vars.WORLD_SEA_ENABLED }}
+          WORLD_SUPABASE_URL: ${{ github.ref == 'refs/heads/main' && vars.WORLD_SUPABASE_URL || '' }}
+          WORLD_SUPABASE_SECRET: ${{ github.ref == 'refs/heads/main' && secrets.WORLD_SUPABASE_SECRET || '' }}
+        run: |
+          if [ "$GITHUB_REF" = refs/heads/main ] && [ "$WORLD_SEA_ENABLED" = true ]; then
+            python3 world_backend/sea_water.py --mode collect
+          else
+            python3 world_backend/sea_water.py --mode probe
+          fi

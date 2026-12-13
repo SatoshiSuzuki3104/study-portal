@@ -1,4 +1,4 @@
-name: World Log climate rotation and markets 5.1.0
+name: NEXUS - Climate, Earth rotation and markets
 on:
   schedule:
     - cron: '55 22 * * *'
@@ -24,8 +24,16 @@ concurrency:
   group: world510-extra
   cancel-in-progress: false
 jobs:
+  configuration-conflict:
+    if: ${{ (vars.NEXUS_COLLECT_CLIMATE_ROTATION_MARKET_ENABLED != '' && vars.WORLD_510_ENABLED != '' && vars.NEXUS_COLLECT_CLIMATE_ROTATION_MARKET_ENABLED != vars.WORLD_510_ENABLED) || (vars.NEXUS_MARKET_DATA_ALLOWED != '' && vars.WORLD_510_MARKET_ALLOWED != '' && vars.NEXUS_MARKET_DATA_ALLOWED != vars.WORLD_510_MARKET_ALLOWED) }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Reject conflicting configuration aliases
+        run: |
+          echo '::error::NEXUS configuration aliases disagree. Check Repository Variables; no collection started.'
+          exit 1
   collect:
-    if: github.event_name == 'workflow_dispatch' || vars.WORLD_510_ENABLED == 'true'
+    if: ${{ !((vars.NEXUS_COLLECT_CLIMATE_ROTATION_MARKET_ENABLED != '' && vars.WORLD_510_ENABLED != '' && vars.NEXUS_COLLECT_CLIMATE_ROTATION_MARKET_ENABLED != vars.WORLD_510_ENABLED) || (vars.NEXUS_MARKET_DATA_ALLOWED != '' && vars.WORLD_510_MARKET_ALLOWED != '' && vars.NEXUS_MARKET_DATA_ALLOWED != vars.WORLD_510_MARKET_ALLOWED)) && (github.event_name == 'workflow_dispatch' || (vars.NEXUS_COLLECT_CLIMATE_ROTATION_MARKET_ENABLED || vars.WORLD_510_ENABLED) == 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 12
     strategy:
@@ -42,15 +50,15 @@ jobs:
         if: github.event_name == 'schedule' || inputs.source == 'all' || inputs.source == matrix.source
         run: python3 world_backend/collector_runner.py 510 test
       - name: Market data write disabled until terms confirmed
-        if: startsWith(matrix.source, 'gmo_') && (github.event_name == 'schedule' || inputs.mode == 'collect') && vars.WORLD_510_MARKET_ALLOWED != 'true' && (github.event_name == 'schedule' || inputs.source == 'all' || inputs.source == matrix.source)
+        if: startsWith(matrix.source, 'gmo_') && (github.event_name == 'schedule' || inputs.mode == 'collect') && (vars.NEXUS_MARKET_DATA_ALLOWED || vars.WORLD_510_MARKET_ALLOWED) != 'true' && (github.event_name == 'schedule' || inputs.source == 'all' || inputs.source == matrix.source)
         run: echo 'SKIPPED market data write; review terms for public database access first.'
       - name: Probe or save public data
-        if: (github.event_name == 'schedule' || inputs.source == 'all' || inputs.source == matrix.source) && (!startsWith(matrix.source, 'gmo_') || inputs.mode == 'probe' || vars.WORLD_510_MARKET_ALLOWED == 'true')
+        if: (github.event_name == 'schedule' || inputs.source == 'all' || inputs.source == matrix.source) && (!startsWith(matrix.source, 'gmo_') || inputs.mode == 'probe' || (vars.NEXUS_MARKET_DATA_ALLOWED || vars.WORLD_510_MARKET_ALLOWED) == 'true')
         env:
           WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
           WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
-          WORLD_510_ENABLED: ${{ vars.WORLD_510_ENABLED }}
-          WORLD_510_MARKET_ALLOWED: ${{ vars.WORLD_510_MARKET_ALLOWED }}
+          WORLD_510_ENABLED: ${{ (vars.NEXUS_COLLECT_CLIMATE_ROTATION_MARKET_ENABLED || vars.WORLD_510_ENABLED) }}
+          WORLD_510_MARKET_ALLOWED: ${{ (vars.NEXUS_MARKET_DATA_ALLOWED || vars.WORLD_510_MARKET_ALLOWED) }}
           MODE: ${{ inputs.mode || 'collect' }}
           DAYS: ${{ inputs.days || '14' }}
           SOURCE: ${{ matrix.source }}

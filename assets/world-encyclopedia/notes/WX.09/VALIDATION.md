@@ -353,3 +353,37 @@ python editorial_validate.py --snapshot --pack /tmp/wx09rev/pack
 }
 
 ```
+
+---
+
+# WX.09 絶対湿度 r2 検証
+
+基準main 4d43303e47180b4e1800b6ca6fb216a80740d5a9。単位 g/m³、revision 1→2、status 作成済み。
+
+| 段階 | 字数（数式・問題含む場合あり） | 図 | 問題 | 数式 |
+|---|---:|---:|---:|---:|
+| L1 | 169 | 1 | — | — |
+| L2 | 962 | 3 | — | — |
+| L3 | 4968 | 6 | 5 | 6 |
+| L4 | 17402 | 17 | 25 | 10 |
+
+4タブ20章を保持。章・ブロック・図ID・出典参照、本文/statusの整合、段階字数、原本とreferencesの完全一致を検査。基準mainで全図版パスの実在確認済み。既存出典の気象庁原典ページを2026-12-08に再取得し一部数値を照合。全数値・出典・図の権利の独立再監査は未完。現行台帳の系列とアダプタを確認し、実測とモデル・派生値を区別。現在保存値の真正性は保証しない。既存図版を利用、新規素材なし。
+
+品質90点以上・完成認定は保留（原典・図版・実画面の独立監査未完）。ローカルvalidate.py・Node・Playwright未実行（GitHub直接clone不可）。CIはPRで別途確認。PC/iPad/スマホ実機・テーマ・Pages未確認。
+
+変更：items/WX.09.json、status/WX.09.json、notes/WX.09/CHANGELOG.md、notes/WX.09/VALIDATION.mdのみ。
+
+出典：
+- 気温、湿度（予報用語）: https://www.jma.go.jp/jma/kishou/know/yougo_hp/kion.html
+- 地上気象観測: https://www.jma.go.jp/jma/kishou/know/chijyou/surf.html
+- 温度計・露点温度計: https://www.data.jma.go.jp/naha-airport/kansoku/atdt/atdt.html
+- 大阪 2025年8月1日 1時間ごとの値: https://www.data.jma.go.jp/stats/etrn/view/hourly_s1.php?block_no=47772&day=01&month=8&prec_no=62&view=&year=2025
+- Weather Forecast API: https://open-meteo.com/en/docs
+- HMP155 Calculation formulas: https://docs.vaisala.com/r/M210912EN-J/en-US/GUID-8F8C9ECE-FFD9-4F6F-9F11-D94CF9122735
+- How do I convert between dew point and relative humidity?: https://www.npl.co.uk/resources/q-a/dew-point-and-relative-humidity
+- HUMICAP Technology: https://www.vaisala.com/en/vaisala-humicapr-technology
+- Dew Point vs Humidity: https://www.weather.gov/arx/why_dewpoint_vs_humidity
+- Moisture Control Guidance for Building Design, Construction and Maintenance: https://www.epa.gov/indoor-air-quality-iaq/moisture-control-guidance-building-design-construction-and-maintenance-0
+- Chemistry 2e §9.3 Stoichiometry of Gaseous Substances: https://openstax.org/books/chemistry/pages/9-3-stoichiometry-of-gaseous-substances-mixtures-and-reactions
+- The many faces of water vapor: https://www.vaisala.com/en/application-note/many-faces-of-water-vapor-relative-humidity-dewpoint-mixing-ratio
+- Hygrometers: https://www.nist.gov/pml/sensor-science/thermodynamic-metrology/hygrometers

@@ -1,0 +1,30 @@
+name: Upper-air gap validation
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'world_backend/upper_air_gap_probe.py'
+      - 'world_backend/test_upper_air_gap_probe.py'
+      - '.github/workflows/upper-air-gap-validation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Offline regression
+        run: python -m unittest discover -s world_backend -p test_upper_air_gap_probe.py -v
+      - name: ECMWF real forecast probe
+        run: |
+          python world_backend/upper_air_gap_probe.py --source vertical > /tmp/upper-air-vertical.json
+          python -c "import json; r=json.load(open('/tmp/upper-air-vertical.json')); assert r and {x['metric_id'] for x in r} == {'UP.21'}; print('Validated forecast rows:', len(r))"
+      - name: NOAA IGRA real archive probe
+        run: |
+          python world_backend/upper_air_gap_probe.py --source igra --station 47778 --days 366 > /tmp/upper-air-igra.json
+          python -c "import json; r=json.load(open('/tmp/upper-air-igra.json')); assert {x['metric_id'] for x in r} == {'UP.28','UP.29'}; print('Validated derived rows:', len(r))"

@@ -37,4 +37,4 @@ jobs:
           MODE: ${{ inputs.mode || 'collect' }}
           DAYS: ${{ inputs.days || '30' }}
           SOURCES: ${{ inputs.sources || '' }}
-        run: python3 world_backend/collect.py --mode "$MODE" --days "$DAYS" --sources "$SOURCES"
+        run: python3 world_backend/collector_runner.py direct collect.py --mode "$MODE" --days "$DAYS" --sources "$SOURCES"

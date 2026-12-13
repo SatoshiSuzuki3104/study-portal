@@ -34,4 +34,4 @@ jobs:
           WORLD_TIDE_ENABLED: ${{ vars.WORLD_TIDE_ENABLED }}
           MODE: ${{ inputs.mode || 'collect' }}
           DAYS: ${{ inputs.days || '7' }}
-        run: python3 world_backend/tide505.py --mode "$MODE" --days "$DAYS"
+        run: python3 world_backend/collector_runner.py direct tide505.py --mode "$MODE" --days "$DAYS"

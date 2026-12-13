@@ -1,4 +1,4 @@
-name: World Log solar, marine and thermodynamics 5.1.3
+name: NEXUS - Solar radiation, marine and thermodynamics
 on:
   schedule:
     - cron: '45 9 * * *'
@@ -24,8 +24,16 @@ concurrency:
   group: world513-extra
   cancel-in-progress: false
 jobs:
+  configuration-conflict:
+    if: ${{ (vars.NEXUS_COLLECT_SOLAR_MARINE_THERMO_ENABLED != '' && vars.WORLD_513_ENABLED != '' && vars.NEXUS_COLLECT_SOLAR_MARINE_THERMO_ENABLED != vars.WORLD_513_ENABLED) }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Reject conflicting configuration aliases
+        run: |
+          echo '::error::NEXUS configuration aliases disagree. Check Repository Variables; no collection started.'
+          exit 1
   collect:
-    if: github.event_name == 'workflow_dispatch' || vars.WORLD_513_ENABLED == 'true'
+    if: ${{ !((vars.NEXUS_COLLECT_SOLAR_MARINE_THERMO_ENABLED != '' && vars.WORLD_513_ENABLED != '' && vars.NEXUS_COLLECT_SOLAR_MARINE_THERMO_ENABLED != vars.WORLD_513_ENABLED)) && (github.event_name == 'workflow_dispatch' || (vars.NEXUS_COLLECT_SOLAR_MARINE_THERMO_ENABLED || vars.WORLD_513_ENABLED) == 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 8
     strategy:
@@ -43,7 +51,7 @@ jobs:
         env:
           WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
           WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
-          WORLD_513_ENABLED: ${{ vars.WORLD_513_ENABLED }}
+          WORLD_513_ENABLED: ${{ (vars.NEXUS_COLLECT_SOLAR_MARINE_THERMO_ENABLED || vars.WORLD_513_ENABLED) }}
           MODE: ${{ inputs.mode || 'collect' }}
           DAYS: ${{ inputs.days || '7' }}
           SOURCE: ${{ matrix.source }}

@@ -1,4 +1,4 @@
-name: World Log power and Dst 5.0.8
+name: NEXUS - Power and geomagnetic data
 on:
   schedule:
     - cron: '45 22 * * *'
@@ -25,8 +25,16 @@ concurrency:
   group: world508-extra
   cancel-in-progress: false
 jobs:
+  configuration-conflict:
+    if: ${{ (vars.NEXUS_COLLECT_POWER_GEOMAGNETIC_ENABLED != '' && vars.WORLD_508_ENABLED != '' && vars.NEXUS_COLLECT_POWER_GEOMAGNETIC_ENABLED != vars.WORLD_508_ENABLED) }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Reject conflicting configuration aliases
+        run: |
+          echo '::error::NEXUS configuration aliases disagree. Check Repository Variables; no collection started.'
+          exit 1
   collect:
-    if: github.event_name == 'workflow_dispatch' || vars.WORLD_508_ENABLED == 'true'
+    if: ${{ !((vars.NEXUS_COLLECT_POWER_GEOMAGNETIC_ENABLED != '' && vars.WORLD_508_ENABLED != '' && vars.NEXUS_COLLECT_POWER_GEOMAGNETIC_ENABLED != vars.WORLD_508_ENABLED)) && (github.event_name == 'workflow_dispatch' || (vars.NEXUS_COLLECT_POWER_GEOMAGNETIC_ENABLED || vars.WORLD_508_ENABLED) == 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 12
     strategy:
@@ -44,7 +52,7 @@ jobs:
         env:
           WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
           WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
-          WORLD_508_ENABLED: ${{ vars.WORLD_508_ENABLED }}
+          WORLD_508_ENABLED: ${{ (vars.NEXUS_COLLECT_POWER_GEOMAGNETIC_ENABLED || vars.WORLD_508_ENABLED) }}
           MODE: ${{ inputs.mode || 'collect' }}
           DAYS: ${{ inputs.days || '7' }}
           SOURCE: ${{ matrix.source }}

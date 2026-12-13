@@ -1,4 +1,5 @@
 """Regression checks for the compatibility facade and isolated record construction."""
+
 import datetime as dt
 import unittest
 from unittest.mock import patch
@@ -16,21 +17,43 @@ class AdapterTests(unittest.TestCase):
     def test_record_contract(self):
         location = {"id": "sample-station"}
         row = c.record(
-            "om_forecast", "WX.01", self.day, "FCST", 15.0, "℃",
-            self.now, "fixture", "https://example.invalid", location, "fixture",
-            snapshot="sample", extra={"raw_unit": "°C"},
+            "om_forecast",
+            "WX.01",
+            self.day,
+            "FCST",
+            15.0,
+            "℃",
+            self.now,
+            "fixture",
+            "https://example.invalid",
+            location,
+            "fixture",
+            snapshot="sample",
+            extra={"raw_unit": "°C"},
         )
         expected = build_record(
-            "om_forecast", "WX.01", self.day, "FCST", 15.0, "℃",
-            self.now, "fixture", "https://example.invalid", location, "fixture",
-            snapshot="sample", extra={"raw_unit": "°C"},
-            docs_url=c.DOC["om_forecast"], attribution=c.ATTR["om_forecast"],
+            "om_forecast",
+            "WX.01",
+            self.day,
+            "FCST",
+            15.0,
+            "℃",
+            self.now,
+            "fixture",
+            "https://example.invalid",
+            location,
+            "fixture",
+            snapshot="sample",
+            extra={"raw_unit": "°C"},
+            docs_url=c.DOC["om_forecast"],
+            attribution=c.ATTR["om_forecast"],
             adapter_version=c.VERSION,
         )
         self.assertEqual(row, expected)
-        self.assertEqual(row["record_id"], c.sha(
-            ["om_forecast", "WX.01", "sample-station", "2026-12-08", "FCST", "sample"]
-        ))
+        self.assertEqual(
+            row["record_id"],
+            c.sha(["om_forecast", "WX.01", "sample-station", "2026-12-08", "FCST", "sample"]),
+        )
         self.assertEqual(row["valid_from"], "2026-12-07T15:00:00Z")
         self.assertEqual(row["valid_to"], "2026-12-08T15:00:00Z")
         self.assertEqual(row["status"], "FORECAST")
@@ -39,9 +62,19 @@ class AdapterTests(unittest.TestCase):
     def test_dynamic_source_registration(self):
         with patch.dict(c.DOC, {"test-provider": "https://example.invalid/docs"}):
             with patch.dict(c.ATTR, {"test-provider": "fixture"}):
-                row = c.record("test-provider", "WX.01", self.day, "OBS",
-                               12, "℃", self.now, "fixture",
-                               "https://example.invalid", {"id": "test"}, "fixture")
+                row = c.record(
+                    "test-provider",
+                    "WX.01",
+                    self.day,
+                    "OBS",
+                    12,
+                    "℃",
+                    self.now,
+                    "fixture",
+                    "https://example.invalid",
+                    {"id": "test"},
+                    "fixture",
+                )
         self.assertEqual(row["docs_url"], "https://example.invalid/docs")
         self.assertEqual(row["attribution"], "fixture")
 

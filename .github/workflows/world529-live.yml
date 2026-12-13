@@ -31,4 +31,4 @@ jobs:
           WORLD_ENABLED_SOURCES: ${{ vars.WORLD_ENABLED_SOURCES }}
           MODE: ${{ inputs.mode || 'collect' }}
           DAYS: ${{ inputs.days || '2' }}
-        run: python3 world_backend/jma_temperature_live.py --mode "$MODE" --days "$DAYS"
+        run: python3 world_backend/collector_runner.py direct jma_temperature_live.py --mode "$MODE" --days "$DAYS"

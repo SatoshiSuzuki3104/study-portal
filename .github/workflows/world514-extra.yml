@@ -1,4 +1,4 @@
-name: World Log air, wind, stability and water 5.1.4
+name: NEXUS - Air, wind, stability and water
 on:
   schedule:
     - cron: '50 9 * * *'
@@ -24,8 +24,16 @@ concurrency:
   group: world514-extra
   cancel-in-progress: false
 jobs:
+  configuration-conflict:
+    if: ${{ (vars.NEXUS_COLLECT_AIR_WIND_WATER_ENABLED != '' && vars.WORLD_514_ENABLED != '' && vars.NEXUS_COLLECT_AIR_WIND_WATER_ENABLED != vars.WORLD_514_ENABLED) }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Reject conflicting configuration aliases
+        run: |
+          echo '::error::NEXUS configuration aliases disagree. Check Repository Variables; no collection started.'
+          exit 1
   collect:
-    if: github.event_name == 'workflow_dispatch' || vars.WORLD_514_ENABLED == 'true'
+    if: ${{ !((vars.NEXUS_COLLECT_AIR_WIND_WATER_ENABLED != '' && vars.WORLD_514_ENABLED != '' && vars.NEXUS_COLLECT_AIR_WIND_WATER_ENABLED != vars.WORLD_514_ENABLED)) && (github.event_name == 'workflow_dispatch' || (vars.NEXUS_COLLECT_AIR_WIND_WATER_ENABLED || vars.WORLD_514_ENABLED) == 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 8
     strategy:
@@ -43,7 +51,7 @@ jobs:
         env:
           WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
           WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
-          WORLD_514_ENABLED: ${{ vars.WORLD_514_ENABLED }}
+          WORLD_514_ENABLED: ${{ (vars.NEXUS_COLLECT_AIR_WIND_WATER_ENABLED || vars.WORLD_514_ENABLED) }}
           MODE: ${{ inputs.mode || 'collect' }}
           DAYS: ${{ inputs.days || '7' }}
           SOURCE: ${{ matrix.source }}
