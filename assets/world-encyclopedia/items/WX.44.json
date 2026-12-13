@@ -1,0 +1,1112 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "WX",
+  "items": {
+    "WX.44": {
+      "metric_id": "WX.44",
+      "title_ja": "暖房度日 基準18℃",
+      "title_en": "Heating degree days, base 18 °C",
+      "unit": "℃・日",
+      "content_status": "作成中",
+      "revision": 2,
+      "updated_at": "2026-12-10",
+      "wikipedia": {
+        "summary": "毎正時気温の日平均が18℃を下回る差を、1日について積算した暖房需要の気候指標。外皮・換気の熱損失は単純化すると室内外温度差と時間に比例する。基準温度は建物の内部発熱や日射を含む熱平衡温度を近似する。 熱損失係数が200 W/Kなら10℃・日の理想化熱量は48kWh（電力量ではない）。",
+        "scope": "英語版の関連概念記事を確認。日本語版の直接対応記事は未確認。",
+        "difference": "一般概念の解説とNEXUS固有の平均後に18℃との差の正部分を取る・モデル系列は別。",
+        "checked_at": "2026-12-08",
+        "ja": null,
+        "en": {
+          "title": "Heating degree day",
+          "url": "https://en.wikipedia.org/wiki/Heating_degree_day"
+        },
+        "attribution": "Wikipedia contributors（英語版、参考概念リンク）。本文は独自記述であり引用・転載なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "暖房度日 基準18℃",
+        "lead": "毎正時気温の日平均が18℃を下回る差を、1日について積算した暖房需要の気候指標。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 世界を変える一つの問い",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "熱損失係数が200 W/Kなら10℃・日の理想化熱量は48kWh（電力量ではない）。"
+                },
+                {
+                  "type": "text",
+                  "text": "毎正時気温の日平均が18℃を下回る差を、1日について積算した暖房需要の気候指標。"
+                },
+                {
+                  "type": "figure",
+                  "id": "series"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation",
+                "science"
+              ]
+            },
+            {
+              "title": "B02 何を測っているのか",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "毎正時気温の日平均が18℃を下回る差を、1日について積算した暖房需要の気候指標。"
+                },
+                {
+                  "type": "key",
+                  "text": "最重要｜暖房度日は消費電力量ではなく、設定室温や建物の熱平衡温度とも必ずしも一致しない。機器効率・日射・稼働時間を別途扱う。"
+                },
+                {
+                  "type": "text",
+                  "text": "正式単位は℃・日。入力はtemperature_2m、現行集計は平均後に18℃との差の正部分を取る。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation",
+                "science"
+              ]
+            },
+            {
+              "title": "B03 現象を目で理解する",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "外皮・換気の熱損失は単純化すると室内外温度差と時間に比例する。基準温度は建物の内部発熱や日射を含む熱平衡温度を近似する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "comparison"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想例2：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 7、10、14、9 ℃ とする。平均後に18℃との差の正部分を取るとすると 8 ℃・日 となる。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation",
+                "science"
+              ]
+            },
+            {
+              "title": "B04 誤解を解く・歴史をたどる",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "暖房度日は消費電力量ではなく、設定室温や建物の熱平衡温度とも必ずしも一致しない。機器効率・日射・稼働時間を別途扱う。"
+                },
+                {
+                  "type": "text",
+                  "text": "従来の観測・物理量をモデル格子の時系列から日集計する場合は、計測の定義とデータ配信の定義を区別する。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation",
+                "science"
+              ]
+            },
+            {
+              "title": "B05 知識の地図",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "外気温センサーや同一モデル格子の日平均を使う。最高・最低の単純平均を用いる別方式もあるので混用しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "WX.45との関連：基準の異なる冷房度日との比較。"
+                },
+                {
+                  "type": "text",
+                  "text": "熱損失係数が200 W/Kなら10℃・日の理想化熱量は48kWh（電力量ではない）。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation",
+                "science"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 支配する法則",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "外皮・換気の熱損失は単純化すると室内外温度差と時間に比例する。基準温度は建物の内部発熱や日射を含む熱平衡温度を近似する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "HDD_{18}=\\max(0,18-\\overline{T})\\cdot1\\,\\mathrm{day}",
+                  "note": "Tは24時刻の平均気温℃。基準18℃、出力℃・日。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation",
+                "science"
+              ]
+            },
+            {
+              "title": "T02 原理を導く",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "物理式で各時刻または区間の入力を定義した後、日集計は別の演算として実行する。平均後に18℃との差の正部分を取る。"
+                },
+                {
+                  "type": "text",
+                  "text": "Tは24時刻の平均気温℃。基準18℃、出力℃・日。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想例3：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 7、12、8、5 ℃ とする。平均後に18℃との差の正部分を取るとすると 10 ℃・日 となる。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\overline T=\\frac1{24}\\sum_{i=0}^{23}T_i",
+                  "note": "NEXUSの日平均気温。NWSの最高最低平均などと区別。"
+                },
+                {
+                  "type": "math",
+                  "latex": "HDD_N=\\sum_{d=1}^N\\max(0,18-\\overline T_d)\\cdot1\\,\\mathrm{day}",
+                  "note": "期間暖房度日[K·日]。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\sum_i\\max(0,18-T_i)\\Delta t\\ge24\\,\\mathrm{h}\\max(0,18-\\overline T)",
+                  "note": "時間別暖房度時と日平均方式の比較。Δt=1h。"
+                },
+                {
+                  "type": "text",
+                  "text": "基準18℃はNEXUS固有の比較条件で、室内設定温度や全建物の熱平衡温度とは限らない。NWSで多用される65°F（約18.33℃）とも区別する。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation",
+                "science"
+              ]
+            },
+            {
+              "title": "T03 測定器とデータの旅",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "外気温センサーや同一モデル格子の日平均を使う。最高・最低の単純平均を用いる別方式もあるので混用しない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "aggregation"
+                },
+                {
+                  "type": "text",
+                  "text": "現行マスターは adapter_unverified（予報コードあり、実通信・保存は未検証）である。temperature_2m をモデルAPIから取得する経路をコードで確認したが、地点・モデル実行時刻・対象日時・保存値と原典応答の突合は今回未実施。表示値の存在だけで観測の事実を保証しない。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation",
+                "science"
+              ]
+            },
+            {
+              "title": "T04 誤差と不確かさ",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "暖房度日は消費電力量ではなく、設定室温や建物の熱平衡温度とも必ずしも一致しない。機器効率・日射・稼働時間を別途扱う。"
+                },
+                {
+                  "type": "text",
+                  "text": "比較時はモデル名・格子/標高・地点・発表時刻/リードタイム・有効時刻・日界・単位・集計方式・欠測の扱いを揃える。取得時刻と有効時刻は別。実測、速報、解析、再解析、予報を同一の時系列として混ぜない。"
+                },
+                {
+                  "type": "text",
+                  "text": "全入力が揃わない日は値を作らず欠測とし、センサー誤差やモデル格子による代表性の限界を別に記録する。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation",
+                "science"
+              ]
+            },
+            {
+              "title": "T05 計算・推論の実験室",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想例1：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 5、8、12、7 ℃ とする。平均後に18℃との差の正部分を取るとすると 10 ℃・日 となる。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想例2：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 7、10、14、9 ℃ とする。平均後に18℃との差の正部分を取るとすると 8 ℃・日 となる。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想例3：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 7、12、8、5 ℃ とする。平均後に18℃との差の正部分を取るとすると 10 ℃・日 となる。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想例4：12正時10℃、12正時26℃なら日平均18℃、HDD18=0。一方、時別の18℃基準暖房度時は96K·h。日平均方式は日内の暖冷房切替を表現しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想例5：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 3、6、10、5 ℃ とする。平均後に18℃との差の正部分を取るとすると 12 ℃・日 となる。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation",
+                "science"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 数字を読む順序",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "比較時はモデル名・格子/標高・地点・発表時刻/リードタイム・有効時刻・日界・単位・集計方式・欠測の扱いを揃える。取得時刻と有効時刻は別。実測、速報、解析、再解析、予報を同一の時系列として混ぜない。"
+                },
+                {
+                  "type": "text",
+                  "text": "現行マスターは adapter_unverified（予報コードあり、実通信・保存は未検証）である。temperature_2m をモデルAPIから取得する経路をコードで確認したが、地点・モデル実行時刻・対象日時・保存値と原典応答の突合は今回未実施。表示値の存在だけで観測の事実を保証しない。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation",
+                "science"
+              ]
+            },
+            {
+              "title": "E02 比較のものさし",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "単位℃・日、同じ計算法で比較する。基準の異なる冷房度日との比較は補完関係であり、数値が同じ意味になるわけではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "暖房度日は消費電力量ではなく、設定室温や建物の熱平衡温度とも必ずしも一致しない。機器効率・日射・稼働時間を別途扱う。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation",
+                "science"
+              ]
+            },
+            {
+              "title": "E03 データから発見する",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "figure",
+                  "id": "comparison"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想例1：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 5、8、12、7 ℃ とする。平均後に18℃との差の正部分を取るとすると 10 ℃・日 となる。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想例2：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 7、10、14、9 ℃ とする。平均後に18℃との差の正部分を取るとすると 8 ℃・日 となる。"
+                },
+                {
+                  "type": "text",
+                  "text": "日値の変化は -2 ℃・日。この変化は図の仮想入力にのみ基づく。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation",
+                "science"
+              ]
+            },
+            {
+              "title": "E04 異常・限界・反例",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "熱損失係数が200 W/Kなら10℃・日の理想化熱量は48kWh（電力量ではない）。"
+                },
+                {
+                  "type": "text",
+                  "text": "暖房度日は消費電力量ではなく、設定室温や建物の熱平衡温度とも必ずしも一致しない。機器効率・日射・稼働時間を別途扱う。"
+                },
+                {
+                  "type": "text",
+                  "text": "日集計が同じでも時間分布が異なる場合がある。日値だけで個別の事故や設備異常を推定しない。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation",
+                "science"
+              ]
+            },
+            {
+              "title": "E05 判断のチェックリスト",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "確認項目：①地点・日界 ②入力と単位 ③欠測 ④モデル/実測の区別 ⑤取得時刻と有効時刻 ⑥用途に合う時間分解能。"
+                },
+                {
+                  "type": "key",
+                  "text": "暖房度日は消費電力量ではなく、設定室温や建物の熱平衡温度とも必ずしも一致しない。機器効率・日射・稼働時間を別途扱う。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation",
+                "science"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 社会と産業を支える仕組み",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "庁舎暖房の年比較、公共施設エネルギー原単位補正、熱源更新効果の評価に利用できる気象指標である。"
+                },
+                {
+                  "type": "text",
+                  "text": "熱損失係数が200 W/Kなら10℃・日の理想化熱量は48kWh（電力量ではない）。"
+                },
+                {
+                  "type": "text",
+                  "text": "運転・施工の判断は施設の現地センサー、運用規程、安全管理基準と組み合わせる。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation",
+                "science"
+              ]
+            },
+            {
+              "title": "P02 技術者のケーススタディ",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想ケース：庁舎暖房の年比較、公共施設エネルギー原単位補正、熱源更新効果の評価を担当し、同じモデル・地点で日1と日2の値を比較した。日1は10 ℃・日、日2は8 ℃・日。"
+                },
+                {
+                  "type": "text",
+                  "text": "差だけで設備容量や警報基準を決めない。暖房度日は消費電力量ではなく、設定室温や建物の熱平衡温度とも必ずしも一致しない。機器効率・日射・稼働時間を別途扱う。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation",
+                "science"
+              ]
+            },
+            {
+              "title": "P03 公共施設・設計・維持管理",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "対象業務：庁舎暖房の年比較、公共施設エネルギー原単位補正、熱源更新効果の評価。施設側の点検記録と同じ時刻基準で突合し、外気条件と設備側の異常を切り分ける。"
+                },
+                {
+                  "type": "text",
+                  "text": "比較時はモデル名・格子/標高・地点・発表時刻/リードタイム・有効時刻・日界・単位・集計方式・欠測の扱いを揃える。取得時刻と有効時刻は別。実測、速報、解析、再解析、予報を同一の時系列として混ぜない。"
+                },
+                {
+                  "type": "text",
+                  "text": "設計値・法令上の判断基準・メーカー指定条件は個別資料で確認する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "H_{\\mathrm{tr}}=\\sum_jU_jA_j",
+                  "note": "外皮熱損失係数W/K。"
+                },
+                {
+                  "type": "math",
+                  "latex": "Q_h\\simeq24H\\,HDD/1000",
+                  "note": "H[W/K]一定・基準温度が熱平衡温度に相当する仮定で熱需要kWh。Hは換気等を含む熱損失係数。"
+                },
+                {
+                  "type": "math",
+                  "latex": "E_{\\mathrm{el}}=Q_h/COP",
+                  "note": "一定COPを仮定したヒートポンプ電力量kWh。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想庁舎の熱損失係数500W/K、期間HDD=100K·日なら熱需要1200kWh、COP3なら電力量400kWh。実績の予測には運用時間、日射、内部発熱、機器効率変動を別途考慮する。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation",
+                "science"
+              ]
+            },
+            {
+              "title": "P04 国家資格と次の学び",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "気象予報士：外皮・換気の熱損失は単純化すると室内外温度差と時間に比例する。基準温度は建物の内部発熱や日射を含む熱平衡温度を近似する。 技術士：数値の品質管理と工学判断。関連過去問番号は確認していないため記載しない。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation",
+                "science"
+              ]
+            },
+            {
+              "title": "P05 確認問題（25問）",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "quiz",
+                  "question": "基礎：WX.44は何を表し、単位は何か。",
+                  "answer": "毎正時気温の日平均が18℃を下回る差を、1日について積算した暖房需要の気候指標。 単位は℃・日。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "原理：この指標の変化を気温だけで説明できるか。",
+                  "answer": "外皮・換気の熱損失は単純化すると室内外温度差と時間に比例する。基準温度は建物の内部発熱や日射を含む熱平衡温度を近似する。 指標固有の入力と条件を確認する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "計算：仮想例1：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 5、8、12、7 ℃ とする。日値はいくらか。",
+                  "answer": "平均後に18℃との差の正部分を取るにより10 ℃・日。Tは24時刻の平均気温℃。基準18℃、出力℃・日。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "実務：この日値からどのような施設管理に役立てられるか。",
+                  "answer": "庁舎暖房の年比較、公共施設エネルギー原単位補正、熱源更新効果の評価の参考になる。ただし暖房度日は消費電力量ではなく、設定室温や建物の熱平衡温度とも必ずしも一致しない。機器効率・日射・稼働時間を別途扱う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "考察：保存値があれば現地実測と判断してよいか。",
+                  "answer": "いいえ。現行マスターは adapter_unverified（予報コードあり、実通信・保存は未検証）である。temperature_2m をモデルAPIから取得する経路をコードで確認したが、地点・モデル実行時刻・対象日時・保存値と原典応答の突合は今回未実施。表示値の存在だけで観測の事実を保証しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日平均10℃ならHDD18は。",
+                  "answer": "8K·日。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日平均18℃なら。",
+                  "answer": "0。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日平均22℃なら。",
+                  "answer": "0。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日平均−2℃なら。",
+                  "answer": "20K·日。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日値3、5、0の期間合計は。",
+                  "answer": "8K·日。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "HDD18は設定温度18℃を義務付けるか。",
+                  "answer": "しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "NWSの65°F基準は18℃と厳密に同じか。",
+                  "answer": "異なる。約18.33℃。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "24正時平均と最高最低平均は常に等しいか。",
+                  "answer": "等しくない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "12正時10℃、12正時26℃の平均は。",
+                  "answer": "18℃。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "そのHDD18は。",
+                  "answer": "0。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "同じ系列の暖房度時は。",
+                  "answer": "96K·h。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "欠測1正時の扱いは。",
+                  "answer": "現行契約では欠測。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "U値の単位は。",
+                  "answer": "W/(m²·K)。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "UAの単位は。",
+                  "answer": "W/K。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "H500、HDD100の熱需要は。",
+                  "answer": "1200kWh。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "COP3なら電力量は。",
+                  "answer": "400kWh。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "COPが低下すれば同一熱需要の電力量は。",
+                  "answer": "増加。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日射は暖房負荷に影響するか。",
+                  "answer": "する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "HDDだけで最大暖房容量を決められるか。",
+                  "answer": "不可。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "異なる建物の電力量比較に必要な条件は。",
+                  "answer": "面積、外皮、運用、効率など。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation",
+                "science"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "series": {
+            "path": "figures/WX.44/series.svg",
+            "alt": "暖房度日 基準18℃の仮想4区分入力",
+            "caption": "仮想例1：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 5、8、12、7 ℃ とする。平均後に18℃との差の正部分を取るとすると 10 ℃・日 となる。",
+            "source": "自作の仮想数値図。実測ではない。現行日集計を例示。"
+          },
+          "aggregation": {
+            "path": "figures/WX.44/aggregation.svg",
+            "alt": "temperature_2mからWX.44を算出する手順",
+            "caption": "モデル入力を平均後に18℃との差の正部分を取るして日値を算出。日界を統一する。",
+            "source": "自作模式図／NEXUS現行取得コード"
+          },
+          "comparison": {
+            "path": "figures/WX.44/comparison.svg",
+            "alt": "暖房度日 基準18℃の仮想2日比較",
+            "caption": "仮想日1 10 ℃・日、仮想日2 8 ℃・日。",
+            "source": "自作の仮想数値図。実測ではない。"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "provider",
+          "organization": "Open-Meteo",
+          "title": "Weather forecast API documentation",
+          "url": "https://open-meteo.com/en/docs/dwd-api",
+          "section": "temperature_2m",
+          "checked_at": "2026-12-08"
+        },
+        {
+          "id": "implementation",
+          "organization": "NEXUS",
+          "title": "extra513.py",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/e49017746d677eb7f83d01d40e21fa4539bdd295/world_backend/extra513.py",
+          "section": "WX.44 route / daily aggregation",
+          "checked_at": "2026-12-08"
+        },
+        {
+          "id": "science",
+          "organization": "NOAA/NWS",
+          "title": "Heating and Cooling Degree Days",
+          "url": "https://www.weather.gov/key/climate_heat_cool",
+          "section": "物理原理と比較条件",
+          "checked_at": "2026-12-08"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 4,
+          "theme": "一般・専門：暖房度日 基準18℃の定義、観測と予報の区別"
+        },
+        {
+          "id": "pe",
+          "name": "技術士・第一次",
+          "stars": 3,
+          "theme": "庁舎暖房の年比較、公共施設エネルギー原単位補正、熱源更新効果の評価"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "WX.45",
+          "relation": "基準の異なる冷房度日との比較"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": true,
+        "description": "比較時はモデル名・格子/標高・地点・発表時刻/リードタイム・有効時刻・日界・単位・集計方式・欠測の扱いを揃える。取得時刻と有効時刻は別。実測、速報、解析、再解析、予報を同一の時系列として混ぜない。 暖房度日は消費電力量ではなく、設定室温や建物の熱平衡温度とも必ずしも一致しない。機器効率・日射・稼働時間を別途扱う。"
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "毎正時気温の日平均が18℃を下回る差を、1日について積算した暖房需要の気候指標。",
+            "熱損失係数が200 W/Kなら10℃・日の理想化熱量は48kWh（電力量ではない）。",
+            "現行NEXUSは予報由来。暖房度日は消費電力量ではなく、設定室温や建物の熱平衡温度とも必ずしも一致しない。機器効率・日射・稼働時間を別途扱う。"
+          ],
+          "figures": [
+            "series"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 何を測っているのか"
+            }
+          ],
+          "refs": [
+            "provider",
+            "implementation",
+            "science"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "毎正時気温の日平均が18℃を下回る差を、1日について積算した暖房需要の気候指標。",
+            "外皮・換気の熱損失は単純化すると室内外温度差と時間に比例する。基準温度は建物の内部発熱や日射を含む熱平衡温度を近似する。",
+            "外気温センサーや同一モデル格子の日平均を使う。最高・最低の単純平均を用いる別方式もあるので混用しない。",
+            "仮想例1：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 5、8、12、7 ℃ とする。平均後に18℃との差の正部分を取るとすると 10 ℃・日 となる。 熱損失係数が200 W/Kなら10℃・日の理想化熱量は48kWh（電力量ではない）。",
+            "庁舎暖房の年比較、公共施設エネルギー原単位補正、熱源更新効果の評価に活用できる。暖房度日は消費電力量ではなく、設定室温や建物の熱平衡温度とも必ずしも一致しない。機器効率・日射・稼働時間を別途扱う。",
+            "現行マスターは adapter_unverified（予報コードあり、実通信・保存は未検証）である。temperature_2m をモデルAPIから取得する経路をコードで確認したが、地点・モデル実行時刻・対象日時・保存値と原典応答の突合は今回未実施。表示値の存在だけで観測の事実を保証しない。",
+            "比較時はモデル名・格子/標高・地点・発表時刻/リードタイム・有効時刻・日界・単位・集計方式・欠測の扱いを揃える。取得時刻と有効時刻は別。実測、速報、解析、再解析、予報を同一の時系列として混ぜない。"
+          ],
+          "figures": [
+            "series",
+            "aggregation",
+            "comparison"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 現象を目で理解する"
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定器とデータの旅"
+            },
+            {
+              "tab": "practice",
+              "index": 0,
+              "title": "P01 社会と産業を支える仕組み"
+            }
+          ],
+          "refs": [
+            "provider",
+            "implementation",
+            "science"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 世界を変える一つの問い",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 何を測っているのか",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "key"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 支配する法則",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 原理を導く",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                },
+                {
+                  "index": 5,
+                  "type": "math"
+                },
+                {
+                  "index": 6,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定器とデータの旅",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 誤差と不確かさ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 計算・推論の実験室",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "text"
+                },
+                {
+                  "index": 4,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 データから発見する",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "figure"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 3,
+              "title": "E04 異常・限界・反例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・設計・維持管理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                },
+                {
+                  "index": 5,
+                  "type": "math"
+                },
+                {
+                  "index": 6,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 確認問題（25問）",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "quiz"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                },
+                {
+                  "index": 7,
+                  "type": "quiz"
+                },
+                {
+                  "index": 8,
+                  "type": "quiz"
+                },
+                {
+                  "index": 9,
+                  "type": "quiz"
+                },
+                {
+                  "index": 10,
+                  "type": "quiz"
+                },
+                {
+                  "index": 11,
+                  "type": "quiz"
+                },
+                {
+                  "index": 12,
+                  "type": "quiz"
+                },
+                {
+                  "index": 13,
+                  "type": "quiz"
+                },
+                {
+                  "index": 14,
+                  "type": "quiz"
+                },
+                {
+                  "index": 15,
+                  "type": "quiz"
+                },
+                {
+                  "index": 16,
+                  "type": "quiz"
+                },
+                {
+                  "index": 17,
+                  "type": "quiz"
+                },
+                {
+                  "index": 18,
+                  "type": "quiz"
+                },
+                {
+                  "index": 19,
+                  "type": "quiz"
+                },
+                {
+                  "index": 20,
+                  "type": "quiz"
+                },
+                {
+                  "index": 21,
+                  "type": "quiz"
+                },
+                {
+                  "index": 22,
+                  "type": "quiz"
+                },
+                {
+                  "index": 23,
+                  "type": "quiz"
+                },
+                {
+                  "index": 24,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}
