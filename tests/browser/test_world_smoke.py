@@ -1916,6 +1916,21 @@ def check_analysis_auxiliary_plots(page):
             return details;
         };
         try {
+            const tide = api.makeCards().find(c => c.id === 'SEA.07');
+            const ids = {metric_id:'SEA.07', source_id:'jma_tide',
+                location_id:'tide:fixture', data_type:'CALC', local_date:'2024-03-01'};
+            const hourly_values = Array.from({length:24}, (_,i) => i === 8 ? null : i * 2 - 10);
+            const data = [{...ids, revision:1, payload:{...ids, status:'CALCULATED',
+                canonical_unit:'cm', value_text:'24時間の推算値',
+                extra:{hourly_values}, fetched_at:'2024-03-02T00:00:00Z'}}];
+            api.appendEventLedger(root, api.collectEvents(data,tide,'CALC'));
+            const tidePlot = root.querySelector('.world500-event-ledger svg');
+            const recordedHours = [...tidePlot.querySelectorAll('[data-point-marker] title')];
+            const tideOK = tide.style === 'event' && recordedHours.length === 23
+                && recordedHours.some(node => node.textContent.includes('05:00 JST ｜ 0 cm'))
+                && recordedHours.every(node => !node.textContent.includes('08:00'))
+                && tidePlot.querySelector('path').getAttribute('d').split('M').length === 3;
+            root.replaceChildren();
             const monthly = ['2024-01-31', '2024-03-31'];
             api.draw(root, series(['SEA.29'], '℃', monthly), chart('SEA.29', 'month'),
                 monthly[0], monthly[1], true, () => {});
@@ -1937,7 +1952,7 @@ def check_analysis_auxiliary_plots(page):
             const bins = distribution.querySelectorAll('svg rect title').length;
             const correlation = await open('系列間相関行列');
             const matrix = [...correlation.querySelectorAll('td button')];
-            return {cells, profiles, bins, matrix: matrix.length > 1 &&
+            return {tideOK, cells, profiles, bins, matrix: matrix.length > 1 &&
                 matrix.every(button => getComputedStyle(button).backgroundColor === 'rgb(255, 255, 255)')};
         } finally {
             root.remove();
@@ -1949,8 +1964,10 @@ def check_analysis_auxiliary_plots(page):
         "2024-03-31",
     ], result
     assert "欠測" in result["cells"][1] and all(result["profiles"]), result
-    assert result["bins"] == 2 and result["matrix"], result
-    print("PASS: period heatmap, four log-pressure profiles, histogram and readable matrix")
+    assert result["tideOK"] and result["bins"] == 2 and result["matrix"], result
+    print(
+        "PASS: hourly tide, period heatmap, four log-pressure profiles, histogram and readable matrix"
+    )
 
 
 def check_market_and_seismic_plots(page):
