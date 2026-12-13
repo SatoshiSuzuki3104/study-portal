@@ -2001,14 +2001,39 @@ def check_observation_cache_migration(browser):
         await new Promise((resolve, reject) => {
             const tx = old.transaction('days', 'readwrite');
             tx.objectStore('days').put({
-                key: 'legacy', cachedAt: '2026-01-01T00:00:00.000Z', records: [123]
+                key: 'legacy', cachedAt: '2026-01-01T00:00:00.000Z', records: [123],
+                runs: [{status: 'failed', error: 'SYNTHETIC_LEGACY_DIAGNOSTIC'}]
             });
             tx.oncomplete = resolve;
             tx.onerror = () => reject(tx.error);
         });
         old.close();
+        const v2 = await new Promise((resolve, reject) => {
+            const request = indexedDB.open(name, 2);
+            request.onupgradeneeded = () =>
+                request.transaction.objectStore('days').createIndex('cachedAt', 'cachedAt');
+            request.onsuccess = () => resolve(request.result);
+            request.onerror = () => reject(request.error);
+        });
+        const beforeUpgrade = await new Promise((resolve, reject) => {
+            const request = v2.transaction('days').objectStore('days').get('legacy');
+            request.onsuccess = () => resolve(request.result);
+            request.onerror = () => reject(request.error);
+        });
+        v2.close();
         const repo = createObservationRepository();
         const legacy = await repo.cacheGet('legacy');
+        const db = await new Promise((resolve, reject) => {
+            const request = indexedDB.open(name, 3);
+            request.onsuccess = () => resolve(request.result);
+            request.onerror = () => reject(request.error);
+        });
+        const storedDay = (key) => new Promise((resolve, reject) => {
+            const request = db.transaction('days').objectStore('days').get(key);
+            request.onsuccess = () => resolve(request.result);
+            request.onerror = () => reject(request.error);
+        });
+        const migratedDay = await storedDay('legacy');
         let payloadScans = 0;
         const original = IDBObjectStore.prototype.getAll;
         IDBObjectStore.prototype.getAll = function(...args) {
@@ -2019,15 +2044,13 @@ def check_observation_cache_migration(browser):
             await repo.cachePut({
                 key: 'day-' + i,
                 cachedAt: new Date(Date.UTC(2026, 0, i + 2)).toISOString(),
-                records: [i]
+                records: [i],
+                runs: [{status: 'partial', error: 'SYNTHETIC_STALE_RESPONSE'},
+                       {status: 'failed', error: 'HTTP_429'}]
             });
         }
         IDBObjectStore.prototype.getAll = original;
-        const db = await new Promise((resolve, reject) => {
-            const r = indexedDB.open(name, 2);
-            r.onsuccess = () => resolve(r.result);
-            r.onerror = () => reject(r.error);
-        });
+        const newlyStored = await storedDay('day-30');
         const count = await new Promise((resolve, reject) => {
             const r = db.transaction('days').objectStore('days').count();
             r.onsuccess = () => resolve(r.result);
@@ -2036,6 +2059,12 @@ def check_observation_cache_migration(browser):
         db.close();
         return {
             legacyPreserved: legacy?.records?.[0] === 123,
+            legacyPresentBeforeUpgrade:
+                beforeUpgrade?.runs?.[0]?.error === 'SYNTHETIC_LEGACY_DIAGNOSTIC',
+            legacySafeOnRead: legacy?.runs?.[0]?.error === 'COLLECTION_ERROR',
+            legacySafeOnDisk: migratedDay?.runs?.[0]?.error === 'COLLECTION_ERROR',
+            newRunSafeOnDisk: newlyStored?.runs?.[0]?.error === 'PARTIAL_COVERAGE',
+            fixedCodePreserved: newlyStored?.runs?.[1]?.error === 'HTTP_429',
             count,
             oldestPruned: (await repo.cacheGet('legacy')) === undefined &&
                 (await repo.cacheGet('day-0')) === undefined,
@@ -2045,6 +2074,11 @@ def check_observation_cache_migration(browser):
     }""")
     assert result == {
         "legacyPreserved": True,
+        "legacyPresentBeforeUpgrade": True,
+        "legacySafeOnRead": True,
+        "legacySafeOnDisk": True,
+        "newRunSafeOnDisk": True,
+        "fixedCodePreserved": True,
         "count": 30,
         "oldestPruned": True,
         "newestPreserved": True,
