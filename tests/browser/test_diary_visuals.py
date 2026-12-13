@@ -94,6 +94,12 @@ def main():
             == 12
         )
         assert "全12項目" in page.locator("#diary418Stats").inner_text()
+        print(
+            "DIARY_GOOD_DOM",
+            page.locator(".diary418-kind-good").evaluate_all(
+                "(nodes) => nodes.map((node) => ({text: node.innerText, html: node.innerHTML}))"
+            ),
+        )
         assert "良：" in page.locator(".diary418-kind-good").first.inner_text()
         assert page.locator(".diary418-kind-bad strong").count() == 2
         assert page.locator(".diary418-kind-next strong").count() == 2
