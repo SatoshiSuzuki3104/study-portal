@@ -89,7 +89,7 @@ def main():
         page.add_script_tag(path=str(ROOT / "diary418.js"))
         page.evaluate("diary418Render()")
         assert page.locator("#diary418Metric").input_value() == "all"
-                assert page.locator("#diary418Chart svg circle").count() == 48
+        assert page.locator("#diary418Chart svg circle").count() == 48
         assert (
             page.locator("#diary418Chart .diary418-chart-legend > .diary418-legend-item").count()
             == 12
