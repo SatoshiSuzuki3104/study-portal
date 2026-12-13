@@ -67,6 +67,8 @@ jobs:
           for test in test_nexus_core.py test_nexus_catalog.py test_nexus_data_quality.py test_nexus_dispatch.py test_nexus_collection_plan.py test_nexus_adapters.py test_collector_runner.py test_bundle_common.py test_osaka_air_all.py test_collect.py test_expanded.py; do
             python -m unittest discover -s world_backend -p "$test" -v || exit 1
           done
+      - name: World Intelligence collector contracts
+        run: python -m unittest discover -s tests -p test_world_intelligence.py -v
       - name: JMA regression tests
         run: |
           python test_jma_temperature_live.py .
@@ -96,6 +98,8 @@ jobs:
         env:
           NEXUS_ANALYSIS_AUDIT_DIR: /tmp/nexus-analysis-audit
         run: python tests/browser/test_world_smoke.py
+      - name: World Intelligence desktop and touch layouts (synthetic public data)
+        run: python tests/browser/test_world_intelligence.py
       - name: Publish isolated analysis category audit
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4

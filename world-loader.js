@@ -25,7 +25,9 @@
     retry.className = 'small';
     retry.textContent = '再試行';
     retry.hidden = true;
-    retry.onclick = () => load();
+    retry.onclick = () => {
+      loading = load();
+    };
     root.append(message, retry);
     pane.prepend(root);
     return { root, message, retry };
@@ -34,6 +36,7 @@
   let state = 'idle';
   let catalogLoaded = false;
   let selectedDate = '';
+  let loading;
   function show(message, canRetry = false) {
     for (const status of statuses) {
       status.root.hidden = !message;
@@ -68,7 +71,7 @@
     }
   }
   const enter = (tab) => {
-    if (Object.hasOwn(panes, tab) && !panes[tab].hidden && state === 'idle') load();
+    if (Object.hasOwn(panes, tab) && !panes[tab].hidden && state === 'idle') loading = load();
   };
   function open(tab, date) {
     rememberDate(date);
@@ -84,6 +87,14 @@
   window.world527Enter = enter;
   window.world500OpenLog = openLog;
   window.world500OpenDiary = openDiary;
+  const openEncyclopedia = async (id) => {
+    if (panes.log.hidden) setMode40('world');
+    if (state === 'idle' || state === 'failed') loading = load();
+    await loading;
+    if (window.nexusWorldEncyclopedia === openEncyclopedia) throw Error('百科事典の読み込み失敗');
+    if (!panes.log.hidden) await window.nexusWorldEncyclopedia(id, byId('modeWorld'));
+  };
+  window.nexusWorldEncyclopedia = openEncyclopedia;
 
   async function load() {
     if (state !== 'idle' && state !== 'failed') return;
@@ -102,7 +113,7 @@
         catalogLoaded = true;
       }
       await script(
-        'world500.js?v=6.0-regression-8-clock-axis-10-mobile-layout-audit-analysis-chart-datum-gaps-audit-collapse-finite-event-ledger-chart-details-egress485-analytics-layers',
+        'world500.js?v=6.0-regression-8-clock-axis-10-mobile-layout-audit-analysis-chart-datum-gaps-audit-collapse-finite-event-ledger-chart-details-egress485-analytics-layers-intelligence',
       );
     } catch (_) {
       state = 'failed';
@@ -127,5 +138,5 @@
     if (tab) window.world527Enter(tab);
   }
 
-  if (visibleTab()) load();
+  if (visibleTab()) loading = load();
 })();
