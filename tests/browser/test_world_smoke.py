@@ -2987,7 +2987,14 @@ def main():
         lag.select_option("0")
         assert page.locator(".world500-analysis-warning").count() == 0
         check_correlation_options()
+        assert page.get_by_text("Spearman ρ =", exact=False).is_visible()
+        page.get_by_role("button", name="時間差相関グラフを計算").click()
+        assert page.get_by_role("img", name="時間差別Pearson相関").is_visible()
         page.get_by_text("分野横断・時間差相関（読み込み済み系列）", exact=True).click()
+        first.get_by_text("基礎統計・系列条件・相関", exact=True).click()
+        first.get_by_text("分布・箱ひげ図・ヒストグラム", exact=True).click()
+        assert first.get_by_role("img", name="箱ひげ図とヒストグラム").is_visible()
+        first.get_by_text("基礎統計・系列条件・相関", exact=True).click()
         plot.evaluate("(node) => { node.dataset.layoutTest = 'preserved'; }")
         for width, height in [(320, 844), (390, 844), (768, 1024), (1024, 768), (1800, 900)]:
             page.set_viewport_size({"width": width, "height": height})
