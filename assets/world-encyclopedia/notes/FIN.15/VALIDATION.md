@@ -1,0 +1,2 @@
+# Revision 1
+base 792eed2cba5ca476e25bb534f43c8bd6c78789ae。対象マスター、旧教材、既存パス、取得元、取得コード、FRED/EIA原典定義・日英Wikipedia・ECCJ確認。{"id":"FIN.15","chars":4718,"wiki":249,"fig":6,"math":7,"quiz":25,"refs":8,"ok":true}。市場時系列の転載は共有条件確認まで保留。仮想値と自作図を使用。正式validator、独立校閲、端末表示、CI、マージ・公開未確認。
