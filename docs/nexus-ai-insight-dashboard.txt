@@ -427,7 +427,7 @@ Deno.serve(async (req) => {
   const auth = req.headers.get('authorization');
   if (!auth?.startsWith('Bearer ')) return reply(401, { error: 'login_required' });
   let stage = 'auth_request';
-  let discovery = false;
+  let input: ReturnType<typeof validateDiscoveryInput> | ReturnType<typeof validateInput> | undefined;
   try {
     const user = await fetch(url + '/auth/v1/user', { headers: { apikey: anon, Authorization: auth }, signal: AbortSignal.any([req.signal, AbortSignal.timeout(8000)]), redirect: 'error' });
     stage = 'auth_response';
@@ -448,12 +448,11 @@ Deno.serve(async (req) => {
     const bytes = new Uint8Array(size);
     let offset = 0;
     for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.length; }
-    let input;
     try {
       const body = JSON.parse(new TextDecoder().decode(bytes));
-      discovery = body?.profile === 'discovery_dialogue';
-      if (body?.profile !== undefined && !discovery) return reply(400, { error: 'invalid_input' });
-      input = discovery ? validateDiscoveryInput(body) : validateInput(body);
+      if (body?.profile === 'discovery_dialogue') input = validateDiscoveryInput(body);
+      else if (body?.profile === undefined) input = validateInput(body);
+      else return reply(400, { error: 'invalid_input' });
     }
     catch { return reply(400, { error: 'invalid_input' }); }
     if (req.signal.aborted) return reply(408, { error: 'request_cancelled' });
@@ -476,7 +475,7 @@ Deno.serve(async (req) => {
     const upstream = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + MODEL + ':generateContent', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-      body: JSON.stringify(discovery ? makeDiscoveryGeminiBody(input) : makeGeminiBody(contract, input)),
+      body: JSON.stringify('item' in input ? makeDiscoveryGeminiBody(input) : makeGeminiBody(contract, input)),
       signal: AbortSignal.any([req.signal, AbortSignal.timeout(35000)]),
       redirect: 'error',
     });
@@ -490,7 +489,7 @@ Deno.serve(async (req) => {
     const raw = candidate.content?.parts?.filter((p: { thought?: boolean }) => !p.thought).map((p: { text?: string }) => p.text || '').join('');
     const parsed = JSON.parse(raw);
     stage = 'output_contract';
-    if (discovery) {
+    if ('item' in input) {
       const answer = validateDiscoveryOutput(parsed, input);
       return reply(200, { profile: 'discovery_dialogue', itemId: input.item.id, answer });
     }
@@ -498,7 +497,7 @@ Deno.serve(async (req) => {
     return reply(200, { sections, provider: 'Google Gemini', model: typeof data.modelVersion === 'string' ? data.modelVersion : MODEL + ' (設定モデル)', promptVersion: contract.version });
   } catch (error) {
     if (req.signal.aborted) return reply(408, { error: 'request_cancelled' });
-    if (discovery && error instanceof DOMException && error.name === 'TimeoutError')
+    if (input && 'item' in input && error instanceof DOMException && error.name === 'TimeoutError')
       return reply(504, { error: 'request_timeout' });
     // Only fixed stage identifiers are exposed. Never log tokens, input, raw output or exceptions.
     console.warn('nexus_ai_failure_stage', stage);
