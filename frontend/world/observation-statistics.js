@@ -16,11 +16,10 @@ function createObservationStatistics(metricMap, periodicIds) {
     t
       ? new Date(t).toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo', hour12: false })
       : '原典未提供';
-  const validDate = (s) =>
-    /^\d{4}-\d{2}-\d{2}$/.test(s) &&
-    !isNaN(Date.parse(s)) &&
-    new Date(s + 'T00:00:00Z').toISOString().slice(0, 10) === s;
+  const validDate = (date) => Number.isFinite(utcDayNumber(date));
   function referenceDateLabel(date, selectedDate, periodLabel = '') {
+    if (!periodLabel && selectedDate === today() && date === shift(selectedDate, -1))
+      return date + '（昨日のデータ）';
     const suffix = periodLabel || date !== selectedDate ? '（選択日とは別）' : '';
     return (periodLabel || date) + suffix;
   }

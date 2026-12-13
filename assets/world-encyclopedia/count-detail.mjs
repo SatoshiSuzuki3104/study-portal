@@ -31,6 +31,72 @@ function countDetail(c, { body, E, section, safeLink, table }) {
     if (c.m.candidate_url) body.append(safeLink(c.m.candidate_url, '提供元候補 ↗'));
     return;
   }
+  if (c.id === 'EQ.16' && c.r.source_id === 'usgs_world520') {
+    const start = Date.parse(p.valid_from),
+      end = Date.parse(p.valid_to);
+    if (Number.isFinite(start) && end > start) {
+      const url = new URL('https://earthquake.usgs.gov/fdsnws/event/1/query');
+      url.search = new URLSearchParams({
+        format: 'geojson',
+        starttime: new Date(start).toISOString(),
+        endtime: new Date(end - 1).toISOString(),
+        minmagnitude: '5',
+        eventtype: 'earthquake',
+        orderby: 'time-asc',
+      });
+      const records = E('div');
+      const load = E('button', '震源地と発生時刻を照合');
+      load.type = 'button';
+      load.onclick = async () => {
+        load.disabled = true;
+        records.textContent = 'USGSを照合中…';
+        try {
+          const response = await fetch(url, { credentials: 'omit' });
+          if (!response.ok) throw new Error();
+          const data = await response.json();
+          if (
+            data.type !== 'FeatureCollection' ||
+            !Array.isArray(data.features) ||
+            data.metadata?.count !== data.features.length
+          )
+            throw new Error();
+          const list = E('ul');
+          for (const event of data.features) {
+            const { time, mag, place } = event.properties;
+            if (
+              !Number.isFinite(time) ||
+              time < start ||
+              time >= end ||
+              !Number.isFinite(mag) ||
+              mag < 5
+            )
+              throw new Error();
+            const location =
+              place ||
+              (event.geometry?.coordinates || []).slice(0, 2).reverse().join(', ') ||
+              '場所未記録';
+            list.append(
+              E(
+                'li',
+                c.b.dateFmt(new Date(time).toISOString()) + ' ｜ M' + mag + ' ｜ ' + location,
+              ),
+            );
+          }
+          records.replaceChildren(
+            E(
+              'strong',
+              '保存値 ' + c.b.value(c.r) + ' ／ 現在のUSGS ' + data.features.length + '件',
+            ),
+            list,
+          );
+        } catch {
+          records.textContent = 'USGSの個別明細を照合できませんでした。';
+          load.disabled = false;
+        }
+      };
+      body.append(load, records, safeLink(url.href, '同じ期間・条件のUSGS明細 ↗'));
+    }
+  }
   const period =
     extra.period_label ||
     (extra.period_start || extra.period_end_exclusive
@@ -196,6 +262,14 @@ export function hourly525(c, { body, E, table, fmt }) {
         fmt(x),
       );
     }
+    const hasGap = globalThis.nexusChartLayers?.(put, [
+      {
+        points: v.flatMap((value, i) =>
+          Number.isFinite(value) ? [{ x: xx(i), y: yy(value), step: i }] : [],
+        ),
+        canBridge: () => true,
+      },
+    ]);
     for (let i = 0; i < 24; i++) {
       if (!Number.isFinite(v[i])) continue;
       if (i > 0 && Number.isFinite(v[i - 1]))
@@ -207,7 +281,13 @@ export function hourly525(c, { body, E, table, fmt }) {
           stroke: '#239786',
           'stroke-width': 2,
         });
-      put('circle', { cx: xx(i), cy: yy(v[i]), r: 3, fill: '#239786' });
+      put('circle', {
+        cx: xx(i),
+        cy: yy(v[i]),
+        r: 3,
+        fill: '#239786',
+        class: 'nexus-chart-marker',
+      });
     }
     for (let i of [0, 6, 12, 18, 23])
       put(
@@ -216,6 +296,7 @@ export function hourly525(c, { body, E, table, fmt }) {
         i + '時',
       );
     body.append(svg);
+    if (hasGap) body.append(E('small', '灰色の破線：欠測時刻（補間なし）'));
   }
   table(
     body,

@@ -283,6 +283,126 @@ export function measurementLineage(c) {
   );
 }
 
+// General study content is independent of the availability of an observation row.
+export function generalMeasurementStudy(id) {
+  if (!['RIV.01', 'RIV.02'].includes(id)) return null;
+  return {
+    title: '水位観測の一般原理（保存データ不要）',
+    note: '以下は代表的な方式の学習教材。枚方観測所の採用型式・当日の観測値を証明するものではない。',
+    topics: [
+      [
+        'フロート式：機械変位の検出',
+        '河川と導水管でつながる観測井に浮子を置き、滑車と回転検出部で上下変位を測る。導水管の閉塞や浮子の固着に注意する。',
+      ],
+      [
+        '水圧式：圧力を水深へ換算',
+        '受圧膜と感圧素子で圧力を信号へ変換する。静水圧の近似では h＝(p−pₐ)/(ρg)。淡水をρ＝1000 kg/m³、g＝9.81 m/s²とすると、ゲージ圧9.81 kPaは水深1 mに相当する。水温・大気圧補正・設置標高に注意する。',
+      ],
+      [
+        '超音波式・電波式：非接触距離測定',
+        '送受波器から水面への往復時間Δtを計測するパルス方式では d＝vΔt/2。超音波の伝搬速度は気温に依存し、電波の速度は空気中で概ね光速に等しい。反射物や波立ち、設置角度に注意する。',
+      ],
+      [
+        '基準面と水位',
+        '基準面の標高をZ₀、水面標高をZとすれば H＝Z−Z₀。水圧式ではセンサー標高＋水深、非接触式では送受波器標高−距離からZを算出する。河床からの水深と観測所水位は異なる。',
+      ],
+      [
+        '観測から公開まで',
+        'センサー → 信号変換・校正 → データロガー → テレメータ（無線・有線） → 管理局 → 公開情報。NEXUSの取得・保存・表示は公表された系列に依存する。',
+      ],
+      [
+        '自治体電気職の点検',
+        '電源・蓄電池、接地、雷保護、端子の腐食、通信障害、基準水位標との比較、時刻と欠測を確認する。実際の仕様書・機器台帳と照合して点検計画を作る。',
+      ],
+      [
+        id === 'RIV.02' ? '派生値の計算' : '数値例（仮想）',
+        id === 'RIV.02'
+          ? '同一観測所・基準面の当日0時と前日0時（JST）の水位差 ΔH＝H当日−H前日。仮に2.40 mと2.10 mなら＋0.30 m。片方が欠測なら差は未算出とする。'
+          : '零点高が仮に1.20 m、水面標高が3.40 mなら水位H＝2.20 m。これは測定原理を示す仮想値であり、枚方の実測値ではない。',
+      ],
+    ],
+    links: [
+      [
+        '国土交通省：水位計の種類・測定原理・公式図解',
+        'https://city.river.go.jp/kawabou/reference/index02.html',
+      ],
+      [
+        '江戸川河川事務所：水位観測とテレメータ',
+        'https://www.ktr.mlit.go.jp/edogawa/edogawa00104.html',
+      ],
+    ],
+  };
+}
+
+function renderRiverStudy(box, study, { E, section, safeLink }) {
+  const group = E('section');
+  group.append(E('h3', study.title), E('p', study.note, 'world526-key'));
+  const figure = E('figure');
+  const img = E('img');
+  img.alt =
+    '水圧式と非接触式の模式図。水中の受圧部から水面までの水深h、上部送受波器から水面までの距離d、共通基準面を示す。';
+  img.style.width = '100%';
+  img.style.maxWidth = '640px';
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 310">
+<rect width="600" height="310" rx="12" fill="#f1f5f9"/>
+<g font-family="sans-serif" font-size="17" fill="#173b53">
+<text x="25" y="30">水圧式（接触）</text><text x="320" y="30">距離式（非接触）</text>
+<path d="M18 145H582V255H18Z" fill="#bfe5f3"/><path d="M18 145H582" stroke="#08769d" stroke-width="3"/>
+<text x="22" y="135">水面 Z</text><rect x="65" y="218" width="58" height="24" rx="4" fill="#28546c"/>
+<path d="M94 218V68H160" fill="none" stroke="#28546c" stroke-width="3"/><text x="166" y="73">信号</text>
+<path d="M145 145V230M137 145H153M137 230H153" fill="none" stroke="#c2410c" stroke-width="3"/><text x="155" y="195">h</text>
+<text x="24" y="211">受圧部</text><rect x="411" y="52" width="64" height="22" rx="4" fill="#28546c"/>
+<path d="M430 78V139L441 126M430 139L419 126M458 139V78L447 91M458 78L469 91" fill="none" stroke="#08769d" stroke-width="3"/>
+<path d="M500 74V145M492 74H508M492 145H508" fill="none" stroke="#c2410c" stroke-width="3"/><text x="513" y="115">d</text>
+<path d="M18 270H582" stroke="#475569" stroke-width="2" stroke-dasharray="8 5"/>
+<text x="22" y="295">基準面 Z₀　　H＝Z−Z₀</text></g></svg>`;
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  figure.append(img, E('figcaption', '自作模式図：寸法・機種・配置は実設備を示さない。'));
+  group.append(figure);
+  for (const [title, body] of study.topics) section(group, title, body, true);
+  for (const [label, url] of study.links) group.append(safeLink(url, label));
+  const media = [
+    {
+      label: '観測局内の実物写真（米国ユタ州 Ogden River 支流、枚方ではない）',
+      caption:
+        'データロガー・圧力変換器・GOES衛星通信装置の設備例。出典：USGS（Public Domain、2021年公開）。',
+      page: 'https://www.usgs.gov/media/images/modern-equipment-currently-use-streamgage-ogden-river',
+      url: 'https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/styles/medium/public/thumbnails/image/equipment.08182014%20%281%29.jpg?itok=tMuDmYM0',
+    },
+    {
+      label: '河川観測所の設備構成図（米国の気泡式の例）',
+      caption:
+        '局舎、気泡式計測系、取水管、衛星アンテナの関係。作図：Althea Archer / USGS（Public Domain、2026年公開）。',
+      page: 'https://www.usgs.gov/media/images/diagram-a-typical-streamgage-installation-equipment',
+      url: 'https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/styles/medium/public/thumbnails/image/streamgage.jpg?itok=L0IamVZU',
+    },
+  ];
+  for (const item of media) {
+    const panel = E('figure');
+    const load = E('button', '画像を読み込む：' + item.label);
+    load.type = 'button';
+    panel.append(load, E('figcaption', item.caption), safeLink(item.page, '画像の原典・利用条件'));
+    load.addEventListener('click', () => {
+      if (load.disabled) return;
+      load.disabled = true;
+      const photo = E('img');
+      photo.alt = item.label;
+      photo.referrerPolicy = 'no-referrer';
+      photo.style.width = '100%';
+      photo.style.maxWidth = '440px';
+      photo.addEventListener('error', () => {
+        photo.remove();
+        load.disabled = false;
+        load.textContent = '画像取得失敗：再試行（または原典リンクを開く）';
+      });
+      panel.append(photo);
+      photo.src = item.url;
+    });
+    group.append(panel);
+  }
+  box.append(group);
+}
+
 export function renderMeasurementLineage(c, { E, section, safeLink }) {
   const d = measurementLineage(c);
   const box = E('section', null, 'world526-article world-measurement-lineage');
@@ -292,7 +412,7 @@ export function renderMeasurementLineage(c, { E, section, safeLink }) {
   section(box, '観測から表示値まで', d.process, true);
   section(box, '測定・計算上の限界', d.limits, true);
   if (c.id === 'RIV.02' && c.r?.source_id === 'mlit_hirakata_gauge_probe') {
-    const e = c.r.payload.extra || {};
+    const e = c.r.payload?.extra || {};
     const valid = Number.isFinite(e.current_m) && Number.isFinite(e.previous_m);
     section(
       box,
@@ -303,6 +423,8 @@ export function renderMeasurementLineage(c, { E, section, safeLink }) {
     );
   }
   for (const [label, url] of d.links) box.append(safeLink(url, label), E('small', '技術資料'));
-  if (c.r?.payload.source_url) box.append(safeLink(c.r.payload.source_url, '選択系列の原典'));
+  if (c.r?.payload?.source_url) box.append(safeLink(c.r.payload.source_url, '選択系列の原典'));
+  const study = generalMeasurementStudy(c.id);
+  if (study) renderRiverStudy(box, study, { E, section, safeLink });
   return box;
 }

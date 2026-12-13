@@ -1,17 +1,11 @@
 /* Exploratory daily spectrum and additive seasonal decomposition. No imputation. */
 function createSciencePeriodicAnalysis() {
-  const dayMs = 86400000;
   function daily(values) {
     const rows = [...values]
       .map(([date, value]) => {
-        const ms =
-          typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date)
-            ? Date.parse(date + 'T00:00:00Z')
-            : NaN;
-        if (!Number.isFinite(ms) || new Date(ms).toISOString().slice(0, 10) !== date) {
-          throw new RangeError('invalid date');
-        }
-        return { date, day: ms / dayMs, value };
+        const day = utcDayNumber(date);
+        if (!Number.isFinite(day)) throw new RangeError('invalid date');
+        return { date, day, value };
       })
       .sort((a, b) => a.day - b.day);
     if (rows.some((p, i) => !Number.isFinite(p.value) || (i && p.day !== rows[i - 1].day + 1))) {
