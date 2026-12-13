@@ -226,21 +226,21 @@ function diary418AppendRichText(target, value) {
     return target;
   }
   target.classList.add('diary418-richline');
-  const tokenPattern = /(最優先|重要|重大|緊急|要確認|要対応|注意|未確認|未解決|保留|故障|障害|不具合|失敗|遅延|中断|停止|復旧|完了|合格|成功|達成|解決|改善|修正|正式マージ|マージ済み|公開|登録|実施|確保|(?:PR|Issue)\s*#?\d+|#\d{2,}|20\d{2}[/-]\d{1,2}[/-]\d{1,2}|\d+(?:\.\d+)?\s*(?:件|問|項目|分|時間|GB|MB|円|%|％|回|社|人|日|か月|ヶ月))/giu;
+  const tokenPattern =
+    /(最優先|重要|重大|緊急|要確認|要対応|注意|未確認|未解決|保留|故障|障害|不具合|失敗|遅延|中断|停止|復旧|完了|合格|成功|達成|解決|改善|修正|正式マージ|マージ済み|公開|登録|実施|確保|(?:PR|Issue)\s*#?\d+|#\d{2,}|20\d{2}[/-]\d{1,2}[/-]\d{1,2}|\d+(?:\.\d+)?\s*(?:件|問|項目|分|時間|GB|MB|円|%|％|回|社|人|日|か月|ヶ月))/giu;
   let cursor = 0;
   for (const match of text.matchAll(tokenPattern)) {
     const token = match[0];
     const index = match.index ?? cursor;
     if (index > cursor) target.append(document.createTextNode(text.slice(cursor, index)));
     const strong = document.createElement('strong');
-    const className =
-      /最優先|重要|重大|緊急|要確認|要対応|注意|未確認|保留/.test(token)
-        ? 'diary418-highlight-priority'
-        : /故障|障害|不具合|失敗|遅延|中断|停止|未解決/.test(token)
-          ? 'diary418-highlight-risk'
-          : /完了|合格|成功|達成|解決|改善|修正|正式マージ|マージ済み|公開|登録|実施|確保/.test(token)
-            ? 'diary418-highlight-success'
-            : 'diary418-highlight-meta';
+    const className = /最優先|重要|重大|緊急|要確認|要対応|注意|未確認|保留/.test(token)
+      ? 'diary418-highlight-priority'
+      : /故障|障害|不具合|失敗|遅延|中断|停止|未解決/.test(token)
+        ? 'diary418-highlight-risk'
+        : /完了|合格|成功|達成|解決|改善|修正|正式マージ|マージ済み|公開|登録|実施|確保/.test(token)
+          ? 'diary418-highlight-success'
+          : 'diary418-highlight-meta';
     strong.className = className;
     strong.textContent = token;
     target.append(strong);
@@ -251,7 +251,9 @@ function diary418AppendRichText(target, value) {
 }
 function diary418MetricAverage(values) {
   return values.length
-    ? values.length + '日・平均' + (values.reduce((sum, value) => sum + value, 0) / values.length).toFixed(1)
+    ? values.length +
+      '日・平均' +
+      (values.reduce((sum, value) => sum + value, 0) / values.length).toFixed(1)
     : '記録なし';
 }
 function diary418Draw(rows) {
@@ -320,8 +322,18 @@ function diary418Draw(rows) {
     );
 
   const palette = [
-    '#277da1', '#f3722c', '#43aa8b', '#9b5de5', '#f9c74f', '#577590',
-    '#f94144', '#00a6a6', '#bc6c25', '#6a994e', '#c9184a', '#4361ee',
+    '#277da1',
+    '#f3722c',
+    '#43aa8b',
+    '#9b5de5',
+    '#f9c74f',
+    '#577590',
+    '#f94144',
+    '#00a6a6',
+    '#bc6c25',
+    '#6a994e',
+    '#c9184a',
+    '#4361ee',
   ];
   const series = metricEntries.flatMap(([metricKey, [metricName]], metricIndex) =>
     [
@@ -427,17 +439,24 @@ function diary418Draw(rows) {
   }
   if (useAll) {
     $('diary418Stats').textContent =
-      first + '～' + end +
+      first +
+      '～' +
+      end +
       ' ｜ 全12項目を表示 ｜ 実線：自己評価・破線：AI推定 ｜ 欠測は補間しません。疲労感・ストレスは高いほど負荷が強い項目です。';
   } else {
     const item = metricEntries[0];
     const stats = series
-      .map((value) =>
-        value.label + '：' + diary418MetricAverage(seriesValues(value.kind, value.metricKey)),
+      .map(
+        (value) =>
+          value.label + '：' + diary418MetricAverage(seriesValues(value.kind, value.metricKey)),
       )
       .filter((value, index, values) => values.indexOf(value) === index);
     $('diary418Stats').textContent =
-      first + '～' + end + ' ｜ ' + stats.join(' ｜ ') +
+      first +
+      '～' +
+      end +
+      ' ｜ ' +
+      stats.join(' ｜ ') +
       (hasGap ? ' ｜ 灰色の破線：欠測（補間なし）。' : ' ｜ 欠測は補間しません。') +
       item[1][1];
   }
