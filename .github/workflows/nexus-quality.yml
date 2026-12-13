@@ -145,6 +145,9 @@ jobs:
           npm ci --ignore-scripts --no-audit --no-fund
       - name: Formatting and naming baseline
         run: python scripts/code_quality.py --check
+      - name: Show diary test formatting diff on failure
+        if: failure()
+        run: ruff format --diff tests/browser/test_diary_visuals.py || true
 
   provider-regression:
     runs-on: ubuntu-24.04
