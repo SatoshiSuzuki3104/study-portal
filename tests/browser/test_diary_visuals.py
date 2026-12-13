@@ -106,11 +106,15 @@ def main():
         page.locator("#diary418Source").select_option("self")
         page.evaluate("diary418Render()")
         assert page.locator("#diary418Chart svg circle").count() == 24
-        assert "AI推定" not in page.locator("#diary418Chart .diary418-chart-legend").inner_text()
+        assert "AI推定" not in page.locator(
+            "#diary418Chart .diary418-chart-legend"
+        ).inner_text()
         page.locator("#diary418Source").select_option("ai")
         page.evaluate("diary418Render()")
         assert page.locator("#diary418Chart svg circle").count() == 24
-        assert "自己評価" not in page.locator("#diary418Chart .diary418-chart-legend").inner_text()
+        assert "自己評価" not in page.locator(
+            "#diary418Chart .diary418-chart-legend"
+        ).inner_text()
         page.locator("#diary418Source").select_option("both")
         page.evaluate("diary418Render()")
         page.locator("#diary418Metric").select_option("mood")
