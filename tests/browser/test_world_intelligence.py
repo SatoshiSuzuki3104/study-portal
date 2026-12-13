@@ -69,7 +69,21 @@ def check(browser, width, device):
         elif key == "daily.json":
             body = {
                 **base,
-                "items": [NEWS],
+                "items": [
+                    NEWS,
+                    {
+                        **NEWS,
+                        "id": "synthetic-sports-item",
+                        "source": "nhk-sports",
+                        "title": "スポーツ分野の表示テスト",
+                    },
+                    {
+                        **NEWS,
+                        "id": "synthetic-world-item",
+                        "source": "nhk-world",
+                        "title": "国際分野の表示テスト",
+                    },
+                ],
                 "recaps": [{"from": "2026-12-12", "to": "2026-12-12", "days": 1, "count": 1}],
                 "status": {
                     "meti": {"state": "ok"},
@@ -117,6 +131,22 @@ def check(browser, width, device):
         home.get_by_role("button", name="世界知識を開く").click()
         expect(pane.get_by_role("link", name=NEWS["title"])).to_be_visible()
         assert set(traffic) == {"home.json", "daily.json"}
+        sport_checkbox = pane.get_by_role("checkbox", name="スポーツ")
+        expect(sport_checkbox).not_to_be_checked()
+        expect(pane.get_by_role("checkbox", name="経済")).to_be_checked()
+        expect(pane.get_by_role("link", name="スポーツ分野の表示テスト")).to_have_count(0)
+        expect(pane.get_by_role("link", name="国際分野の表示テスト")).to_be_visible()
+        sport_checkbox.check()
+        expect(pane.get_by_role("link", name="スポーツ分野の表示テスト")).to_be_visible()
+        page.reload()
+        home = page.locator("#worldIntelligenceHome")
+        expect(home.get_by_text("経済産業省 · 太陽光発電の配信テスト")).to_be_visible()
+        home.get_by_role("button", name="世界知識を開く").click()
+        pane = page.locator("#worldIntelligencePane")
+        expect(pane.get_by_role("checkbox", name="スポーツ")).to_be_checked()
+        expect(pane.get_by_role("link", name="スポーツ分野の表示テスト")).to_be_visible()
+        pane.get_by_role("checkbox", name="スポーツ").uncheck()
+        expect(pane.get_by_role("link", name="スポーツ分野の表示テスト")).to_have_count(0)
         assert pane.locator("article img").count() == 0
         assert pane.get_by_label("資格").locator('option[value="patent"]').count() == 0
         assert pane.get_by_label("資格").locator('option[value="gasC"]').count() == 1
