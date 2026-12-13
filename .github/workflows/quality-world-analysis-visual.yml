@@ -10,6 +10,10 @@ on:
       - 'tests/browser/world_analysis_visual.py'
       - 'tests/browser/test_world_analysis_visual.py'
       - '.github/workflows/quality-world-analysis-visual.yml'
+concurrency:
+  # Only the newest visual review of a given PR is relevant to its head.
+  group: world-analysis-visual-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:

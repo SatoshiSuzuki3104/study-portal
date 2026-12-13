@@ -13,7 +13,7 @@ from test_pwa_worker import PREFIX, WORKER, FixtureHandler
 
 
 def check_encyclopedia_cache_update(browser):
-    asset = "world-encyclopedia.js?v=6.0"
+    asset = "world-encyclopedia.js?v=6.0-chart-layers"
     asset_path = PREFIX + "world-encyclopedia.js"
     entry = re.search(r"^const ENTRY = '([^']+)';$", WORKER, re.M).group(1)
     old = b"/* synthetic encyclopedia version A */"
@@ -79,8 +79,9 @@ def check_encyclopedia_cache_update(browser):
             assert read_script(page) == [200, digest(body)]
             assert requests[-1][0] == status, requests
 
-        verify(old, 200)
+        assert requests == [(200, None, len(old))], requests
         verify(old, 304)
+        assert requests[-1][1:] == ('"' + digest(old) + '"', 0), requests
         state["body"] = new
         verify(new, 200)
         assert requests[-1][1] == '"' + digest(old) + '"', requests
@@ -96,7 +97,7 @@ def check_encyclopedia_cache_update(browser):
                 return [keys.map(k => k.url), await (await cache.match(keys[0])).text()];
             }"""
         )
-        assert cached == [[base + "world-encyclopedia.js"], new.decode("utf-8")], cached
+        assert cached == [[base + asset], new.decode("utf-8")], cached
         server.unavailable = True
         verify(new, 503)
         page.close()
