@@ -123,7 +123,7 @@ def check(browser, local, width, height, device):
         layout_fits = """el => {
                 const weather = el.querySelector('#startupWeather').getBoundingClientRect();
                 const note = el.querySelector('.nx-startup-note').getBoundingClientRect();
-                return el.scrollWidth <= innerWidth && note.bottom <= weather.top &&
+                return el.scrollWidth <= innerWidth && weather.bottom <= note.top && Math.abs(weather.left - (innerWidth - weather.width) / 2) < 12 &&
                     weather.bottom <= innerHeight;
             }"""
         assert startup.evaluate(layout_fits)

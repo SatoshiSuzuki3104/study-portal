@@ -418,6 +418,8 @@ def check_study_navigation_drafts(browser):
             page.on("dialog", confirm)
             serve_portal(page)
             page.locator("#storageStartup").wait_for(state="hidden")
+            assert page.locator("#modeHome").get_attribute("aria-pressed") == "true"
+            page.locator("#modeQual").click()
             page.locator("#next").click()
             selection = page.evaluate("({...state.sel})")
             assert selection["q"] == 2 and not dialogs

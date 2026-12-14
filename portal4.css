@@ -3377,3 +3377,50 @@ button.world500-ai-button:focus-visible {
   stroke-dasharray: 3 4;
   opacity: 0.5;
 }
+
+body.home-mode .layout {
+  grid-template-columns: minmax(0, 1fr);
+}
+body.home-mode aside,
+body.home-mode main > :not(#homePane),
+#homePane[hidden] {
+  display: none !important;
+}
+#homePane {
+  max-width: 1120px;
+  margin: auto;
+}
+#homeWeather .nx-startup-weather {
+  margin: 0 auto 16px;
+  padding: clamp(12px, 2vw, 24px);
+  width: 100%;
+}
+.home-columns {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 390px), 1fr));
+}
+#homeChanges {
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+#homeChanges > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+}
+#homeChanges strong {
+  border-radius: 6px;
+  padding: 2px 6px;
+  background: #ffe6e6;
+  color: #a31724;
+}
+#homeChanges .home-fall {
+  background: #e1efff;
+  color: #124ba8;
+}
+.nexus-command-center #studyModes .nexus-module[data-module='home'] {
+  --module-accent: #18aa94;
+}

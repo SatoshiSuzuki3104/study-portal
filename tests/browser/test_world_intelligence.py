@@ -126,7 +126,7 @@ def check(browser, width, device):
         pane = page.locator("#worldIntelligencePane")
         assert page.locator("#modeIntelligence + #modeWorld").count() == 1
         expect(pane).to_be_hidden()
-        expect(page.locator("#modeQual")).to_have_attribute("aria-pressed", "true")
+        expect(page.locator("#modeHome")).to_have_attribute("aria-pressed", "true")
         state_before = page.evaluate(
             "JSON.stringify([state.records, state.answers, state.v15, state.sel])"
         )
@@ -141,6 +141,18 @@ def check(browser, width, device):
         sport_checkbox.check()
         expect(pane.get_by_role("link", name="スポーツ分野の表示テスト")).to_be_visible()
         page.locator("#modeQual").click()
+        expect(home).to_be_hidden()
+        expect(page.locator("#homeWeather")).to_be_hidden()
+        page.evaluate("""() => localStorage.setItem('nexus.home.changes', JSON.stringify({
+            date: '2026-12-13', items: [
+                { label: '気温テスト', text: '↑ +4 ℃', direction: 'up' },
+                { label: '気圧テスト', text: '↓ -6 hPa', direction: 'down' }
+            ]
+        }))""")
+        page.locator("#modeHome").click()
+        expect(page.locator("#homeWeather")).to_be_visible()
+        expect(page.locator("#homeChanges .home-rise")).to_have_text("↑ +4 ℃")
+        expect(page.locator("#homeChanges .home-fall")).to_have_text("↓ -6 hPa")
         page.reload()
         home = page.locator("#worldIntelligenceHome")
         expect(home.get_by_text("経済産業省 · 太陽光発電の配信テスト")).to_be_visible()
@@ -178,7 +190,7 @@ def check(browser, width, device):
             pane.get_by_role("button", name="百科事典・教材（30秒／3分／15分）").click()
             expect(page.locator("dialog.world523-dialog")).to_be_visible(timeout=12000)
             page.keyboard.press("Escape")
-        page.locator("#modeQual").click()
+        page.locator("#modeHome").click()
         expect(home).to_be_visible()
         assert (
             page.evaluate("JSON.stringify([state.records, state.answers, state.v15, state.sel])")
