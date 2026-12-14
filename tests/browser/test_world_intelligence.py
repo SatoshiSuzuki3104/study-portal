@@ -243,6 +243,14 @@ def check(browser, width, device):
         page.reload()
         expect(home.get_by_text("取得失敗。端末の保存分", exact=False)).to_be_visible()
         expect(home.get_by_text("経済産業省 · 太陽光発電の配信テスト")).to_be_visible()
+        page.locator("#modeQual").click()
+        page.locator("#modeHome").click()
+        home.get_by_role("button", name="この指標と周辺項目を見る").first.click()
+        metric_group = page.locator('#world500Catalog details[data-category="WX"]')
+        expect(metric_group).to_have_attribute("open", "")
+        expect(
+            page.locator('#world500Catalog .world500-item[data-metric-id="WX.01"]')
+        ).to_be_visible(timeout=12000)
         print(f"PASS {width}px, public JSON response bytes {traffic}")
     finally:
         context.close()
