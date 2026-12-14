@@ -157,7 +157,8 @@ def check(browser, width, device):
         page.locator("#modeQual").click()
         expect(home).to_be_hidden()
         expect(page.locator("#homeWeather")).to_be_hidden()
-        page.evaluate("""() => localStorage.setItem('nexus.home.changes', JSON.stringify({
+        page.evaluate(
+            """() => localStorage.setItem('nexus.home.changes', JSON.stringify({
             date: '2026-12-13', items: [
                 {
                     metricId: 'WX.01', metricName: '気温テスト', categoryName: '地上気象',
@@ -170,7 +171,8 @@ def check(browser, width, device):
                     text: '↓ -6 hPa', direction: 'down'
                 }
             ]
-        }))""")
+        }))""",
+        )
         page.locator("#modeHome").click()
         expect(page.locator("#homeWeather")).to_be_visible()
         expect(page.locator("#homeChanges .home-rise")).to_have_text("↑ +4 ℃")
