@@ -120,14 +120,19 @@ def check(browser, local, width, height, device):
         expect(weather.locator("[data-weather-icon]").first).to_have_text("☔")
         expect(startup.locator(".nx-startup-visual svg")).to_be_visible()
         expect(startup.locator(".nx-startup-note")).to_be_visible()
-        assert startup.evaluate(
-            """el => {
+        layout_fits = """el => {
                 const weather = el.querySelector('#startupWeather').getBoundingClientRect();
                 const note = el.querySelector('.nx-startup-note').getBoundingClientRect();
                 return el.scrollWidth <= innerWidth && note.bottom <= weather.top &&
                     weather.bottom <= innerHeight;
             }"""
-        )
+        assert startup.evaluate(layout_fits)
+        if width == 390:
+            # Keep the random theme check and exercise a long scientific note every run.
+            fact = startup.locator(".nx-art-fact")
+            fact.evaluate("el => el.append('観測条件によって値は変化します。'.repeat(4))")
+            assert startup.evaluate(layout_fits)
+            fact.evaluate("el => el.lastChild.remove()")
         assert len(requests) == 3
         hold_cloud = False
         page.evaluate("window.releaseStartupFixture()")
