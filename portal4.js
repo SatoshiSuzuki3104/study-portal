@@ -2583,6 +2583,12 @@ if (homePane) {
   new MutationObserver(syncHomeWeather).observe(weatherPanel, { childList: true, subtree: true });
 }
 
+function legacyHomeCurrentValue(item) {
+  const parts = String(item?.label || '').split(' · ');
+  if (parts.length < 3 || !/^\\d{4}-\\d{2}-\\d{2} 比$/.test(parts.at(-1))) return '';
+  return parts.at(-2) || '';
+}
+
 function renderHomeChanges() {
   const root = $('homeChanges');
   let snapshot;
@@ -2591,9 +2597,15 @@ function renderHomeChanges() {
   } catch (_) {}
   if (!Array.isArray(snapshot?.items)) return;
   root.replaceChildren();
+  const legacyCount = snapshot.items.filter(
+    (item) => item && (!item.metricId || !item.currentValue || !item.baselineValue),
+  ).length;
   const label = document.createElement('p');
   label.className = 'muted';
-  label.textContent = snapshot.date + ' の保存分 · 読込済みの系列で比較';
+  label.textContent =
+    snapshot.date +
+    ' の保存分 · 読込済みの系列で比較' +
+    (legacyCount ? ' · 旧形式の保存値 ' + legacyCount + '件（世界観測で再照合が必要）' : '');
   root.append(label);
   if (!snapshot.items.length) {
     root.append('比較できた範囲に急変はありません。');
@@ -2606,9 +2618,13 @@ function renderHomeChanges() {
     const heading = document.createElement('strong');
     heading.className = 'home-change-name';
     heading.textContent = item.metricName || item.label || item.metricId || '観測項目';
+    const legacyValue = !item.currentValue ? legacyHomeCurrentValue(item) : '';
+    const currentValue = item.currentValue || legacyValue;
     const current = document.createElement('strong');
     current.className = 'home-current-value';
-    current.textContent = item.currentValue ? '現在値：' + item.currentValue : '現在値：未確認';
+    current.textContent = currentValue
+      ? '現在値：' + currentValue + (legacyValue ? '（旧保存ラベルから復元）' : '')
+      : '現在値：未確認';
     const change = document.createElement('strong');
     change.className = item.direction === 'up' ? 'home-rise' : 'home-fall';
     change.textContent = item.text || '変化量未確認';
@@ -2625,20 +2641,25 @@ function renderHomeChanges() {
     baseline.className = 'home-change-baseline';
     baseline.textContent = item.baselineValue
       ? (item.comparisonDate || '比較日') + ' の基準値：' + item.baselineValue
-      : '比較基準値：未確認';
+      : legacyValue
+        ? '比較基準値：旧形式には未保存。世界観測で再照合してください'
+        : '比較基準値：未確認';
     const actions = document.createElement('div');
     actions.className = 'home-change-actions';
     const open = document.createElement('button');
     open.type = 'button';
     open.className = 'small';
     open.textContent = 'この指標と周辺項目を見る';
-    open.disabled = !item.metricId;
-    open.title = item.metricId ? item.metricId : '旧形式の保存項目には指標IDがありません';
+    open.disabled = !item.metricId && !item.label;
+    open.title = item.metricId
+      ? item.metricId
+      : '旧形式の場合は項目名から照合します。曖昧な場合は移動しません。';
     open.addEventListener('click', () => {
       let attempts = 0;
       const focusMetric = () => {
         if (typeof window.world500OpenMetric === 'function') {
-          window.world500OpenMetric(item.metricId, snapshot.date);
+          const opened = window.world500OpenMetric(item.metricId || item.label, snapshot.date);
+          if (!opened) toast('この保存項目を一意に特定できません。世界観測から項目を検索してください。');
           return;
         }
         attempts += 1;
