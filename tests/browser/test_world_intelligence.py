@@ -182,6 +182,11 @@ def check(browser, width, device):
                         "text": "↓ -6 hPa",
                         "direction": "down",
                     },
+                    {
+                        "label": "最高気温 · 大阪 · 実測 · 18 ℃ · 2026-12-12 比",
+                        "text": "↑ +4 ℃",
+                        "direction": "up",
+                    },
                 ],
             },
         )
@@ -243,9 +248,12 @@ def check(browser, width, device):
         expect(home.get_by_text("経済産業省 · 太陽光発電の配信テスト")).to_be_visible()
         page.locator("#modeQual").click()
         page.locator("#modeHome").click()
-        page.locator("#homeChanges").get_by_role(
-            "button", name="この指標と周辺項目を見る"
-        ).first.click()
+        legacy_row = page.locator("#homeChanges .home-change-item").last
+        expect(legacy_row).to_contain_text("現在値：18 ℃（旧保存ラベルから復元）")
+        expect(legacy_row).to_contain_text("比較基準値：旧形式には未保存")
+        legacy_button = legacy_row.get_by_role("button", name="この指標と周辺項目を見る")
+        expect(legacy_button).to_be_enabled()
+        legacy_button.click()
         metric_group = page.locator('#world500Catalog details[data-category="WX"]')
         expect(metric_group).to_have_attribute("open", "", timeout=12000)
         expect(
