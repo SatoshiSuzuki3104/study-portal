@@ -479,7 +479,38 @@ def check_origin(page):
     with page.expect_response(lambda r: r.url.endswith("/functions/v1/nexus-origin")):
         brand.evaluate(tap, 1)
     assert not dialog.count()
+    page.evaluate("""() => {
+        const fetch = window.fetch;
+        window.fetch = async (...args) => {
+            const response = await fetch(...args);
+            if (!response.url.endsWith('/functions/v1/nexus-origin')) return response;
+            window.fetch = fetch;
+            const data = await response.json();
+            await new Promise(resolve => { window.releaseOrigin = resolve; });
+            return { ok: response.ok, status: response.status, json: async () => data };
+        };
+    }""")
     brand.evaluate(tap, 7)
+    page.wait_for_function("typeof window.releaseOrigin === 'function'")
+    page.locator("#modeQual").click()
+    page.locator("#homePane").wait_for(state="hidden")
+    page.locator("#modeHome").click()
+    page.locator("#homePane").wait_for(state="visible")
+    loads = []
+
+    def record_archive_load(request):
+        if request.url.endswith("/archive.mjs"):
+            loads.append(request.url)
+
+    page.on("request", record_archive_load)
+    page.evaluate("""async () => {
+        window.releaseOrigin();
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    }""")
+    page.remove_listener("request", record_archive_load)
+    assert not loads and not dialog.count(), "A cancelled gesture reopened ORIGIN"
+    for _ in range(7):
+        brand.click()
     dialog.wait_for()
     assert "1 問" in dialog.inner_text()
     assert dialog.locator(".origin-day").count() == 14
@@ -562,7 +593,9 @@ def check_cloud_restore(browser):
 
     def open_device(width):
         context = browser.new_context(
-            viewport={"width": width, "height": 844}, service_workers="block"
+            viewport={"width": width, "height": 844},
+            has_touch=width < 600,
+            service_workers="block",
         )
         page = context.new_page()
         page.on("dialog", lambda dialog: dialog.accept())
@@ -611,7 +644,7 @@ def check_cloud_restore(browser):
         assert saved_records(desktop, ACCOUNT) == remote["payload"]["records"]
         desktop.wait_for_function("portalDiscoveryContext()?.completed === 1")
         check_origin(desktop)
-        assert len(checks) == 3
+        assert len(checks) == 4
         full_body = poll_bodies[-1]
 
         def poll():
@@ -674,6 +707,13 @@ def check_cloud_restore(browser):
             )
             assert saved_records(phone, ACCOUNT) == saved_records(desktop, ACCOUNT)
             assert len(saved_records(phone, ACCOUNT)) == 2 and commits == [7]
+            for _ in range(7):
+                phone.locator(".sp41brand").tap()
+            archive = phone.locator("#nx-origin")
+            archive.wait_for()
+            assert archive.evaluate("node => node.scrollWidth <= node.clientWidth")
+            archive.get_by_text("閉じる", exact=True).tap()
+            archive.wait_for(state="detached")
         finally:
             phone_context.close()
     finally:

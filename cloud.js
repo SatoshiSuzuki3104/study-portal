@@ -326,6 +326,7 @@
     let taps = 0,
       last = 0,
       opening = false,
+      originGeneration = 0,
       archiveDialog;
     brand.tabIndex = 0;
     brand.setAttribute('role', 'button');
@@ -334,6 +335,7 @@
     brand.style.userSelect = 'none';
     function resetOrigin() {
       taps = 0;
+      originGeneration++;
       archiveDialog?.close();
     }
     new MutationObserver(resetOrigin).observe(home, {
@@ -358,8 +360,10 @@
       if (taps < 7) return;
       taps = 0;
       opening = true;
+      const generation = originGeneration;
       const scope = restoreScope();
       const valid = () =>
+        generation === originGeneration &&
         !home.hidden &&
         !transition &&
         !blocked &&
@@ -392,7 +396,7 @@
           valid,
         );
       } catch {
-        toast('本人確認または展示の読み込みに失敗しました。');
+        if (valid()) toast('本人確認または展示の読み込みに失敗しました。');
       } finally {
         opening = false;
       }
