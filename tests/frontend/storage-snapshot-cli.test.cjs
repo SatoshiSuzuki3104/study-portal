@@ -65,3 +65,31 @@ test('storage snapshot CLI compares files and rejects invalid inputs', () => {
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('storage snapshot CLI rejects impossible calendar dates', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nexus-storage-date-'));
+  try {
+    const before = path.join(dir, 'before.json');
+    const after = path.join(dir, 'after.json');
+    fs.writeFileSync(before, JSON.stringify(fixture('1899-12-31T00:00:00Z', 1)));
+    for (const date of [
+      '2026-02-29T00:00:00Z',
+      '2026-02-30T00:00:00Z',
+      '2026-04-31T00:00:00Z',
+      '1900-02-29T00:00:00Z',
+      '2026-06-31T00:00:00+09:00',
+    ]) {
+      fs.writeFileSync(after, JSON.stringify(fixture(date, 2)));
+      const result = run([before, after]);
+      assert.equal(result.status, 1, date);
+      assert.match(result.stderr, /Invalid measurement calendar date/);
+      assert.equal(result.stdout, '');
+    }
+    for (const date of ['2000-02-29T00:00:00Z', '2024-02-29T00:00:00Z', '2026-04-30T00:00:00Z']) {
+      fs.writeFileSync(after, JSON.stringify(fixture(date, 2)));
+      assert.equal(run([before, after]).status, 0, date);
+    }
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});

@@ -529,6 +529,145 @@ function direct414BookmarkFunction(destination) {
     manual('分類検索エラー：' + String(e.message || e).slice(0, 180));
   }
 }
+/* Select a later unanswered question without wrapping or changing scope. */
+function direct414NextQuestion(current, count, hasAnswer) {
+  if (!Number.isInteger(current) || !Number.isInteger(count) || current < 1 || current > count)
+    return null;
+  for (let q = current + 1; q <= count; q++) {
+    if (!hasAnswer(q)) return q;
+  }
+  return null;
+}
+/* Review candidates stay within the currently selected, visible question range. */
+function direct414ReviewQuestion(current, count, matches) {
+  if (
+    !Number.isInteger(current) ||
+    !Number.isInteger(count) ||
+    current < 1 ||
+    current > count ||
+    count > 200
+  ) {
+    return null;
+  }
+  for (let offset = 1; offset < count; offset++) {
+    const q = ((current - 1 + offset) % count) + 1;
+    if (matches(q)) return q;
+  }
+  return null;
+}
+/* Batch requests use only known, unanswered questions and never wrap. */
+function direct414BatchQuestions(current, count, hasAnswer) {
+  if (!Number.isInteger(current) || !Number.isInteger(count)) return [];
+  if (current < 1 || current > count || count > 200) return [];
+  const result = [];
+  for (let q = current; q <= count && result.length < 3; q++) {
+    if (!hasAnswer(q)) result.push(q);
+  }
+  return result;
+}
+/* Presentation only: never change the learning records or existing visibility flags. */
+function direct414InstallFocus(
+  doc,
+  storage,
+  canRecord = () => false,
+  selectReview = null,
+  requestBatch = null,
+) {
+  const hint = doc.getElementById('quickStudyHint');
+  if (!hint || !doc.head || !doc.documentElement?.classList) return;
+  if (doc.getElementById('direct414FocusControls')) return;
+  const root = doc.documentElement;
+  const preference = 'sp414.focusQualification';
+  const className = 'sp414-qualification-focus';
+  const hiddenSections = [
+    'recommendPanel',
+    'dailyActivityPanel',
+    'sp32Review',
+    'v15Dashboard',
+    'sp32Knowledge',
+    'sp32Heat',
+    'dailyActivityHistoryPanel',
+  ];
+  const style = doc.createElement('style');
+  style.textContent =
+    hiddenSections.map((id) => '.' + className + ' #' + id).join(',') + '{display:none!important}';
+  doc.head.append(style);
+  const controls = doc.createElement('div');
+  controls.id = 'direct414FocusControls';
+  controls.className = 'row';
+  const toggle = doc.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'small';
+  controls.append(toggle);
+  const shortcuts = doc.createElement('span');
+  shortcuts.className = 'row';
+  controls.append(shortcuts);
+  function addShortcut(label, id, scrollOnly = false, recordsLearning = false) {
+    if (!doc.getElementById(id)) return;
+    const button = doc.createElement('button');
+    button.type = 'button';
+    button.className = 'small';
+    button.textContent = label;
+    button.addEventListener('click', () => {
+      if (!enabled || (recordsLearning && !canRecord())) return;
+      const target = doc.getElementById(id);
+      if (!target || target.disabled) return;
+      if (scrollOnly) target?.scrollIntoView({ block: 'start' });
+      else target?.click();
+    });
+    shortcuts.append(button);
+  }
+  addShortcut('過去問を開く ↗', 'openQuestion');
+  addShortcut('学習記録へ ↓', 'studyRecord', true);
+  addShortcut('要復習にする', 'review', false, true);
+  addShortcut('理解済みにする', 'done', false, true);
+  if (selectReview) {
+    for (const [label, kind] of [
+      ['未閲覧の解説へ', 'unseen'],
+      ['要復習の問題へ', 'review'],
+    ]) {
+      const button = doc.createElement('button');
+      button.type = 'button';
+      button.className = 'small';
+      button.textContent = label;
+      button.addEventListener('click', () => {
+        if (enabled && canRecord()) selectReview(kind);
+      });
+      shortcuts.append(button);
+    }
+  }
+  if (requestBatch) {
+    const button = doc.createElement('button');
+    button.type = 'button';
+    button.className = 'small';
+    button.textContent = '未解説を最大3問まとめて依頼 ↗';
+    button.addEventListener('click', () => {
+      if (enabled && canRecord()) requestBatch();
+    });
+    shortcuts.append(button);
+  }
+  let enabled = false;
+  try {
+    enabled = storage?.getItem(preference) === 'on';
+  } catch (_) {}
+  function apply() {
+    root.classList.toggle(className, enabled);
+    toggle.textContent = enabled ? '集中学習：ON（全機能を表示）' : '集中学習：OFF';
+    toggle.setAttribute('aria-pressed', String(enabled));
+    shortcuts.hidden = !enabled;
+    // Inline display prevents a shared .row rule overriding the hidden attribute.
+    shortcuts.style.display = enabled ? '' : 'none';
+  }
+  toggle.addEventListener('click', () => {
+    enabled = !enabled;
+    apply();
+    try {
+      storage?.setItem(preference, enabled ? 'on' : 'off');
+    } catch (_) {}
+  });
+  hint.before(controls);
+  apply();
+}
 /* Direct handoff: only the existing Portal tab writes through the normal importer. */
 (() => {
   'use strict';
@@ -542,6 +681,71 @@ function direct414BookmarkFunction(destination) {
   }
   const link = document.getElementById('direct414Bookmark');
   if (!link) return;
+  let focusStorage;
+  try {
+    focusStorage = window.localStorage;
+  } catch (_) {}
+  function canStudyRecord() {
+    if (
+      mode40 !== 'qual' ||
+      busy40 ||
+      !window.portalDB?.ready ||
+      window.portalDB.fault ||
+      !$('storageStartup').hidden ||
+      $('global40').inert
+    ) {
+      toast('学習記録を保存できる状態になってから操作してください。');
+      return false;
+    }
+    if (!window.portalHasDraft || window.portalHasDraft()) {
+      toast('未保存の入力を先に保存してください。');
+      return false;
+    }
+    return true;
+  }
+  function selectStudyReview(kind) {
+    const next = direct414ReviewQuestion(state.sel.q, visibleQuestionCount(), (q) => {
+      const key = recordKey(q);
+      if (!answerEntries(key).length) return false;
+      return kind === 'review' ? getrec(q).status === 'review' : questionViewStats(key).zero > 0;
+    });
+    if (next === null) {
+      toast('この科目・年度に他の対象問題はありません。');
+      return;
+    }
+    state.sel.q = next;
+    render();
+  }
+  function requestStudyBatch() {
+    if (studySourceMode() === 'attachment') {
+      toast('添付優先の科目は通常の依頼から全対象の画像・PDFを添付してください。');
+      return;
+    }
+    const questions = direct414BatchQuestions(state.sel.q, sub().count, (q) =>
+      Boolean(answerEntries(recordKey(q)).length),
+    );
+    if (!questions.length) {
+      toast('この科目・年度に後続の未解説問題がないか、問数が未確認です。');
+      return;
+    }
+    const labels = questions.map((q) => '問' + printedQuestion(q)).join('、');
+    if (!window.confirm(target() + '\n依頼対象：' + labels + '\nまとめて依頼しますか？')) return;
+    const instruction =
+      '\n\n【一括依頼の補足】公開資料で照合する対象は ' +
+      labels +
+      '。添付がある場合は従来の全添付・全問照合規則を優先する。' +
+      '事前照合ゲートを緩和せず、解説できた問題のみ分類登録コードのrowsに含める。' +
+      '各問を独立して解説し、回答上限で未解説の問題は登録しない。';
+    copyGenreText(gen() + instruction);
+    openUrl(state.chat[qual().id] || 'https://chatgpt.com/');
+  }
+  direct414InstallFocus(
+    document,
+    focusStorage,
+    canStudyRecord,
+    selectStudyReview,
+    requestStudyBatch,
+  );
   const supported =
     (location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname)) &&
     typeof BroadcastChannel === 'function';
@@ -567,6 +771,31 @@ function direct414BookmarkFunction(destination) {
     toast('このリンクをブックマークバーへドラッグしてください');
   };
   document.getElementById('direct414Copy').onclick = () => copyGenreText(code);
+  const nextKey = 'sp414.continuousQualification';
+  const hint = document.getElementById('quickStudyHint');
+  let continuous = null;
+  let continuousStatus = null;
+  if (hint) {
+    const label = document.createElement('label');
+    label.style.cssText = 'display:block;margin:8px 0;font-size:0.9em';
+    continuous = document.createElement('input');
+    continuous.type = 'checkbox';
+    try {
+      continuous.checked = localStorage.getItem(nextKey) === 'on';
+    } catch (_) {}
+    continuous.addEventListener('change', () => {
+      try {
+        localStorage.setItem(nextKey, continuous.checked ? 'on' : 'off');
+      } catch (_) {}
+    });
+    label.append(continuous, ' 新規解説の保存後、同じ科目・年度の次の未解説問題へ');
+    hint.before(label);
+    continuousStatus = document.createElement('div');
+    continuousStatus.setAttribute('role', 'status');
+    continuousStatus.className = 'muted';
+    continuousStatus.hidden = true;
+    label.after(continuousStatus);
+  }
   const channel = new BroadcastChannel(CHANNEL),
     tab = id(),
     offers = new Map(),
@@ -611,10 +840,72 @@ function direct414BookmarkFunction(destination) {
       const p = sp40Packet(d.packet);
       if (!['qual', 'text'].includes(p.kind) || !p.url)
         throw Error('資格またはテキストの分類コードと会話URLが必要です。');
+      if (continuousStatus) {
+        continuousStatus.hidden = true;
+        continuousStatus.textContent = '';
+      }
+      let follow = null;
       if (p.kind === 'text') text417Plan(p);
-      else sp40QualPlan(p); // Validate scope and rows before any mutation.
+      else {
+        const plan = sp40QualPlan(p); // Validate scope and rows before any mutation.
+        const current = state.sel;
+        if (
+          continuous?.checked &&
+          $('auto40').checked &&
+          current.id === plan.sel.id &&
+          current.sub === plan.sel.sub &&
+          current.year === plan.sel.year &&
+          plan.rows.some((r) => r.n === current.q)
+        ) {
+          const key = recordKey(current.q);
+          if (!answerEntries(key).some((e) => sp47Conversation(e.url) === plan.url)) {
+            follow = {
+              scope: p.meta.scope,
+              current: current.q,
+              first: plan.rows[0].n,
+              key,
+              url: plan.url,
+            };
+          }
+        }
+      }
       const ok = await sp40Register(d.packet, 'direct414');
-      reply(ok === true, $('status40').textContent);
+      let message = $('status40').textContent;
+      // Navigation is optional; it must never turn a completed save into a failed registration.
+      if (ok === true && follow && continuous?.checked && $('auto40').checked) {
+        try {
+          if (
+            recordKey() === follow.scope + '|' + follow.first &&
+            !window.portalHasDraft?.() &&
+            answerEntries(follow.key).some((e) => sp47Conversation(e.url) === follow.url)
+          ) {
+            const next = direct414NextQuestion(
+              follow.current,
+              sub().count,
+              (q) => answerEntries(follow.scope + '|' + q).length > 0,
+            );
+            if (next !== null) {
+              sp40Move({ mode: 'qual', id: follow.scope + '|' + next });
+              const notice = '次の未解説問題を選択しました。AI解説を依頼するだけで続けられます。';
+              message += '｜' + notice;
+              if (continuousStatus) {
+                continuousStatus.textContent = notice;
+                continuousStatus.hidden = false;
+              }
+            } else {
+              const notice = '同じ科目・年度に後続の未解説問題はありません';
+              message += '｜' + notice;
+              if (continuousStatus) {
+                continuousStatus.textContent = notice;
+                continuousStatus.hidden = false;
+              }
+            }
+          }
+        } catch (_) {
+          message += '｜保存済み・次問の選択はできませんでした';
+        }
+      }
+      reply(ok === true, message);
     } catch (e) {
       reply(false, e.message || String(e));
     }

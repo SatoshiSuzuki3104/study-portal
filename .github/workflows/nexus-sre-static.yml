@@ -1,0 +1,39 @@
+name: NEXUS static production health
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/nexus_sre_static_probe.py'
+      - '.github/workflows/nexus-sre-static.yml'
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: nexus-sre-static-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  offline-test:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/nexus_sre_static_probe.py --self-test
+  production-probe:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run bounded anonymous static probe
+        run: python3 scripts/nexus_sre_static_probe.py
+      - name: Save probe evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexus-sre-static-report
+          path: nexus-sre-report.json
+          retention-days: 7
+          if-no-files-found: error
