@@ -162,7 +162,7 @@ test('library rejects duplicates, count overflow, and total-size overflow', () =
   assert.throws(() => sandbox.paperResearchLibraryCheck({ a: 'x'.repeat(256000) }, canonical));
 });
 test('account guard refuses writes before touching the active data', async () => {
-  sandbox.window = { portalDiscoveryContext: () => ({ scope: 'new-account' }) };
+  sandbox.window = { portalExpansionAccount: { owner: () => 'new-account' } };
   let touched = false;
   sandbox.paperData = () => {
     touched = true;
@@ -175,7 +175,7 @@ test('account guard refuses writes before touching the active data', async () =>
 test('account-scoped persistence preserves old state on immediate failure', async () => {
   const data = { researchNotes: { original: { savedAt: '2026-12-09', note } } };
   sandbox.window = {
-    portalDiscoveryContext: () => ({ scope: 'account' }),
+    portalExpansionAccount: { owner: () => 'account' },
     sp414RegistrationBlock: () => '',
     portalDB: { flush: async () => {} },
   };
@@ -211,7 +211,7 @@ test('research writes reuse the existing registration guard and fail closed', as
   sandbox.storageOK = true;
   for (const guard of [undefined, () => '同期競合中', () => '認証状態変更']) {
     sandbox.window = {
-      portalDiscoveryContext: () => ({ scope: 'account' }),
+      portalExpansionAccount: { owner: () => 'account' },
       sp414RegistrationBlock: guard,
       portalDB: {
         flush: async () => {

@@ -15,6 +15,7 @@ function normalizePractice(x) {
     items: sp40Map(o.items),
     events: sp40Map(o.events),
     projects: sp40Map(o.projects),
+    expCheckpoints: sp40Map(o.expCheckpoints),
   };
 }
 function workData() {
@@ -2556,6 +2557,8 @@ function workRows() {
     .filter(([, r]) => r.name && !r.deleted);
 }
 const homePane = $('homePane');
+let expansionPortal;
+let expansionLoading;
 let mode40 = paperMode ? 'paper' : homePane ? 'home' : 'qual',
   workSelected = '',
   workLimit = 30,
@@ -2696,6 +2699,7 @@ function setMode40(mode) {
   cancelModeScroll40();
   if (mode40 !== mode) modeScroll40.set(mode40, Math.max(0, window.scrollY));
   mode40 = mode;
+  expansionPortal?.modeChanged();
   paperSetMode(mode === 'paper');
   document.body.classList.toggle('practice-mode', mode === 'practice');
   document.body.classList.toggle('memory-mode', mode === 'memory');
@@ -5057,6 +5061,105 @@ function sp40SearchRows() {
     });
   return a;
 }
+async function loadExpansionPortal() {
+  if (!expansionLoading) {
+    expansionLoading = import('./frontend/expansion/portal-expansion.mjs')
+      .then(({ installExpansion }) => {
+        expansionPortal = installExpansion({
+          document,
+          events: window,
+          account: window.portalExpansionAccount,
+          checkpoints: window.portalExpansionCheckpoint,
+          portalDB: () => window.portalDB,
+          storage: navigator.storage,
+          getMode: () => mode40,
+          navigate(mode, control) {
+            if (
+              mode !== mode40 &&
+              window.portalHasDraft?.(control) &&
+              !confirm('未保存の入力があります。画面を切り替えますか？')
+            )
+              return false;
+            setMode40(mode);
+            return true;
+          },
+          worldReady: () => window.nexusExpansionWorldReady?.(),
+          worldData: () => window.nexusExpansionWorld?.(),
+          openNote: paperOpenExpansionDraft,
+          openSearch() {
+            $('global40').open = true;
+            $('search40').closest('details').open = true;
+            $('search40').focus();
+          },
+          study: {
+            todayJST,
+            sp32ReviewRows,
+            sp40SearchRows,
+            sp40Move,
+            learn,
+            activityDateLabel,
+            paperRows,
+            paperKeywords,
+            paperDue,
+            workRows,
+            text417Rows,
+            text417Label,
+            hasDraft: () => window.portalHasDraft?.(),
+            confirm: (message) => window.confirm(message),
+          },
+        });
+        return expansionPortal;
+      })
+      .catch((error) => {
+        expansionLoading = null;
+        throw error;
+      });
+  }
+  return expansionLoading;
+}
+function attachExpansionEntry(container, id, label, feature) {
+  if (!container) return;
+  const section = el('section', '', 'card');
+  section.style.minWidth = '0';
+  section.style.overflowWrap = 'anywhere';
+  const root = el('div');
+  const notice = el('p', '', 'muted');
+  notice.setAttribute('role', 'status');
+  const button = el('button', label, 'small');
+  button.type = 'button';
+  button.id = id;
+  button.onclick = async () => {
+    if (!window.portalExpansionAccount?.owner()) {
+      notice.textContent = 'アカウントと保存状態を確認してください。';
+      return;
+    }
+    const scope = window.portalExpansionAccount.owner();
+    const mode = mode40;
+    button.disabled = true;
+    try {
+      const expansion = await loadExpansionPortal();
+      if (mode !== mode40 || window.portalExpansionAccount.owner() !== scope) return;
+      notice.textContent = (await expansion.open(feature, root, button))
+        ? ''
+        : '現在は利用できません。';
+    } catch (_) {
+      notice.textContent = 'EXPを読み込めませんでした。';
+    } finally {
+      button.disabled = false;
+    }
+  };
+  section.append(button, notice, root);
+  if (container.tagName === 'DETAILS') container.append(section);
+  else container.prepend(section);
+}
+attachExpansionEntry(homePane, 'exp-home-open', '研究・実務演習の今日の要約', 'EX10');
+attachExpansionEntry($('practicePane'), 'exp-ojt-open', '実務判断訓練', 'EX04');
+attachExpansionEntry($('dataManagement'), 'exp-monitor-open', '保存容量の診断', 'EX09');
+attachExpansionEntry($('sp32Plan'), 'exp-recall-open', '横断復習候補', 'EX08');
+attachExpansionEntry($('world527LogPane'), 'exp-EX02-open', '観測品質と変化', 'EX02');
+attachExpansionEntry($('world527StatsPane'), 'exp-EX06-open', '異分野横断研究', 'EX06');
+attachExpansionEntry($('diary418Pane'), 'exp-EX05-open', '過去の今日', 'EX05');
+
 function sp40RenderResults() {
   let root = $('results40');
   if (!root.closest('details')?.open) return;
@@ -5089,6 +5192,24 @@ function sp40RenderResults() {
     );
     b.onclick = () => sp40Move(r);
     root.append(b);
+    if (window.portalExpansionAccount?.owner()) {
+      const related = el('button', '関連知識', 'small');
+      related.type = 'button';
+      related.setAttribute('aria-label', '関連知識：' + r.label);
+      const output = el('div');
+      related.onclick = async () => {
+        const scope = window.portalExpansionAccount.owner();
+        if (!scope || !related.isConnected) return;
+        try {
+          const expansion = await loadExpansionPortal();
+          if (related.isConnected && window.portalExpansionAccount.owner() === scope)
+            expansion.related(r, output);
+        } catch (_) {
+          if (related.isConnected) toast('関連知識を読み込めませんでした。');
+        }
+      };
+      root.append(related, output);
+    }
   }
   $('more40').hidden = rows.length <= searchLimit40;
 }

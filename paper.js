@@ -1260,7 +1260,7 @@ function paperResearchLibraryCheck(map, note) {
     throw Error('研究ノート容量上限に達しました。書き出して整理してください。');
 }
 function paperResearchLibraryScope() {
-  return window.portalDiscoveryContext?.()?.scope || null;
+  return window.portalExpansionAccount?.owner() || null;
 }
 async function paperResearchLibraryPersist(scope, mutate) {
   if (!scope || paperResearchLibraryScope() !== scope) throw Error('保存先を確認できません。');
@@ -1479,6 +1479,24 @@ function paperRenderResearchNotes(panel) {
   actions.append(verify, save, keep, clear);
   box.append(title, note, label, actions, status, preview, libraryStatus, library);
   panel.append(box);
+}
+
+// EXP only prepares a draft. The existing library owns validation and saving.
+function paperOpenExpansionDraft(scope, raw, navigate) {
+  if (!scope || paperResearchLibraryScope() !== scope) return false;
+  const note = paperResearchParseNote(raw);
+  const old = $('paperResearchNoteInput');
+  if (old?.value.trim() && !window.confirm('入力中の研究ノートを置き換えますか？')) return false;
+  if (paperResearchLibraryScope() !== scope || !navigate()) return false;
+  paperRenderResearchLab();
+  const box = $('paperResearchNotes');
+  const input = $('paperResearchNoteInput');
+  if (!box || !input || paperResearchLibraryScope() !== scope) return false;
+  box.open = true;
+  input.value = JSON.stringify(note, null, 2);
+  input.dispatchEvent(new Event('input'));
+  input.focus();
+  return true;
 }
 
 function paperResearchChartContext(panel) {
@@ -2679,4 +2697,11 @@ if (paperMode)
   } catch (_) {}
 window.addEventListener('pageshow', () => {
   if (paperMode && !$('paperPane').hidden) paperRender();
+});
+
+let paperResearchOwner = null;
+window.addEventListener('nexus-discovery-context', () => {
+  const next = paperResearchLibraryScope();
+  if (paperResearchOwner && paperResearchOwner !== next) $('paperResearchLab')?.remove();
+  paperResearchOwner = next;
 });

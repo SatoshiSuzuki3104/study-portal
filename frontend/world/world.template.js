@@ -942,6 +942,7 @@
     if (!validDate(s)) return;
     $('world500Date').value = s;
     $('diary418Date').value = s;
+    window.dispatchEvent(new Event('nexus-exp-world-date'));
     if (!refresh) return;
     if (tab === 'log') load();
     else if (tab === 'stats') chart();
@@ -6987,6 +6988,20 @@
     sharedHistory: sharedObservationHistory,
     isHistorical: (date) => date < today(),
     onRefresh: () => encHistoryCache.clear(),
+  });
+  window.nexusExpansionWorld = () => ({
+    catalog: { metrics: WORLD500_CATALOG },
+    getDate: () => $('world500Date').value,
+    readCurrent: () => ({
+      date: currentDate,
+      loaded: !!lastFresh,
+      loadedAt: lastFresh,
+      rows: current,
+    }),
+    analysis: {
+      dashboard: observationDashboard,
+      analyzeExports: window.NexusDiscovery?.analyzeExports,
+    },
   });
   function chart() {
     return observationDashboard.render();
