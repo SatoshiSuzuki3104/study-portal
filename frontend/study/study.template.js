@@ -175,7 +175,7 @@ function renderHomeChanges() {
 }
 // Scroll history is tab-local and never changes the stored learning records.
 const modeScroll40 = new Map();
-let cancelModeScroll40 = () => {};
+let cancelModeScroll40 = null;
 function restoreModeScroll40(mode) {
   const y = modeScroll40.get(mode) || 0;
   let frame = 0;
@@ -187,9 +187,17 @@ function restoreModeScroll40(mode) {
     clearTimeout(timeout);
     observer?.disconnect();
     for (const event of events) {
-      window.removeEventListener(event, cancel, true);
+      window.removeEventListener(event, cancelOnInput, true);
     }
-    cancelModeScroll40 = () => {};
+    cancelModeScroll40 = null;
+  }
+  function cancelOnInput(event) {
+    const activatesModule =
+      event.target.closest?.('#studyModes button[data-module]') &&
+      (event.type === 'pointerdown' ||
+        event.type === 'touchstart' ||
+        (event.type === 'keydown' && (event.key === 'Enter' || event.key === ' ')));
+    if (!activatesModule) cancel();
   }
   function attempt() {
     if (mode40 !== mode) return cancel();
@@ -198,7 +206,7 @@ function restoreModeScroll40(mode) {
   }
   cancelModeScroll40 = cancel;
   for (const event of events) {
-    window.addEventListener(event, cancel, { capture: true, passive: true });
+    window.addEventListener(event, cancelOnInput, { capture: true, passive: true });
   }
   // World data may enlarge the page after the initial mode switch.
   if (typeof ResizeObserver === 'function') {
@@ -210,8 +218,11 @@ function restoreModeScroll40(mode) {
 }
 function setMode40(mode) {
   if (mode === 'home' && !homePane) mode = 'qual';
-  cancelModeScroll40();
-  if (mode40 !== mode) modeScroll40.set(mode40, Math.max(0, window.scrollY));
+  // The shorter loading view may temporarily clamp the previous scroll position.
+  if (mode40 !== mode && !cancelModeScroll40) {
+    modeScroll40.set(mode40, Math.max(0, window.scrollY));
+  }
+  cancelModeScroll40?.();
   mode40 = mode;
   paperSetMode(mode === 'paper');
   document.body.classList.toggle('practice-mode', mode === 'practice');
