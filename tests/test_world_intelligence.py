@@ -1,6 +1,6 @@
 """Synthetic feed and observation contracts. Live provider probes run separately."""
 
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 import sys
 import unittest
@@ -116,15 +116,53 @@ class IntelligenceTest(unittest.TestCase):
             }
             for index in range(12)
         ]
+        now = "2026-12-14T12:00:00+09:00"
         result = intelligence.home_digest_items(
             [daily[0], daily[1]],
             daily,
             {"feed": self.source},
+            now,
         )
         self.assertEqual(len(result), 10)
         self.assertEqual(len({item["id"] for item in result}), 10)
         self.assertEqual([item["id"] for item in result[:2]], ["item-0", "item-1"])
         self.assertTrue(all(item["publisher"] == "Fixture publisher" for item in result))
+
+    def test_home_digest_uses_latest_24_hours_without_falsifying_publish_day(self):
+        recent = [
+            {
+                "id": "recent",
+                "source": "feed",
+                "title": "直近記事",
+                "day": "2026-12-13",
+                "published": "2026-12-13T14:30:00+09:00",
+                "url": "https://news.example/recent",
+            },
+            {
+                "id": "old",
+                "source": "feed",
+                "title": "24時間より古い記事",
+                "day": "2026-12-13",
+                "published": "2026-12-13T10:30:00+09:00",
+                "url": "https://news.example/old",
+            },
+            {
+                "id": "date-only-today",
+                "source": "feed",
+                "title": "本日公開・時刻なし",
+                "day": "2026-12-14",
+                "published": None,
+                "url": "https://news.example/today",
+            },
+        ]
+        result = intelligence.home_digest_items(
+            [], recent, {"feed": self.source}, "2026-12-14T12:00:00+09:00"
+        )
+        self.assertEqual(
+            [item["id"] for item in result], ["recent", "date-only-today"]
+        )
+        self.assertEqual(result[0]["day"], "2026-12-13")
+        self.assertEqual(result[0]["published"], "2026-12-13T14:30:00+09:00")
 
     def test_keyword_catalog_is_unique_and_aligns_with_qualifications(self):
         catalog = intelligence.read_json(intelligence.CATALOG / "keywords.json")
