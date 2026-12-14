@@ -47,7 +47,7 @@
       ],
       "title_ja": "電離圏TEC",
       "unit": "TECU",
-      "revision": 2,
+      "revision": 3,
       "updated_at": "2026-12-14",
       "wikipedia": {
         "summary": "電離層には太陽放射などの作用で生じた電離成分がある。自由電子の密度は高度や地方時、季節、地磁気活動に応じて変化する。電波の伝搬経路に沿って電子密度を積分した値を全電子数と呼び、衛星測位の伝搬補正や宇宙天気の追跡に利用する。航空・測量などで使う位置情報では、電離層の影響を他の測位誤差要因と区別して評価する。",
@@ -95,6 +95,14 @@
           "title": "現行観測カタログ",
           "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/3bde3ade2b9e6971789bdefeb2ca9b94ea15c00f/world500_catalog.json",
           "section": "SW.20の正式名称、単位、系列候補",
+          "checked_at": "2026-12-14"
+        },
+        {
+          "id": "ESA",
+          "organization": "ESA",
+          "title": "Ionospheric Delay",
+          "url": "https://gssc.esa.int/navipedia/index.php/Ionospheric_Delay",
+          "section": "一次群遅延の係数、経路積分、搬送波位相との符号差",
           "checked_at": "2026-12-14"
         }
       ],
@@ -160,13 +168,18 @@
                 },
                 {
                   "type": "math",
-                  "latex": "\\Delta\\rho\\simeq 40.3\\,\\frac{\\mathrm{STEC}}{f^2}",
-                  "note": "一次近似。STECは個/m²、fはHz、Δρはm。TECUのまま代入せず10¹⁶を掛けて換算する。"
+                  "latex": "\\Delta\\rho_{\\mathrm{group}}\\simeq 40.3\\,\\frac{\\mathrm{STEC}}{f^2}",
+                  "note": "一次の群遅延の距離換算。STECは個/m²、fはHz、Δρはm。1 TECU = 10¹⁶ 個/m²。搬送波位相への一次効果は逆符号。"
+                },
+                {
+                  "type": "text",
+                  "text": "同じ斜め経路に10 TECUあると仮定する。GPS L1の周波数1,575.42 MHzをHzに直し、10×10¹⁶ 個/m²を使うと群遅延の距離換算は約+1.62 m。これは仮想の一次近似で、特定時刻の測位誤差や電離圏の直接観測値ではない。"
                 }
               ],
               "refs": [
                 "TEC",
-                "NCEI"
+                "NCEI",
+                "ESA"
               ]
             }
           ],
@@ -326,6 +339,10 @@
                 {
                   "index": 1,
                   "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
                 }
               ]
             },
