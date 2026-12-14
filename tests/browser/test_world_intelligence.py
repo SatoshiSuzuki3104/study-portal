@@ -1,0 +1,174 @@
+"""Full app navigation with synthetic public snapshots and no production data."""
+
+import argparse
+from datetime import datetime, timezone
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import json
+from pathlib import Path
+from threading import Thread
+from urllib.parse import quote, urlsplit
+
+from playwright.sync_api import expect, sync_playwright
+
+ROOT = Path(__file__).resolve().parents[2]
+ORIGIN = "https://raw.githubusercontent.com/SatoshiSuzuki3104/study-portal/world-intelligence-data/"
+STAMP = "2026-12-13T10:00:00+09:00"
+DAY = "2026-12-13"
+NEWS = {
+    "id": "synthetic-item",
+    "source": "meti",
+    "title": "太陽光発電の配信テスト",
+    "summary": "<img src=x onerror=alert(1)>",
+    "url": "https://www.meti.go.jp/fixture.html",
+    "day": DAY,
+    "published": STAMP,
+    "dateKind": "published",
+    "keywords": ["solar"],
+}
+
+
+class FixtureServer(SimpleHTTPRequestHandler):
+    def log_message(self, format, *args):
+        pass
+
+
+def check(browser, width, device):
+    context = browser.new_context(
+        viewport={"width": width, "height": 800},
+        is_mobile=device,
+        has_touch=device,
+        service_workers="block",
+    )
+    page = context.new_page()
+    page.clock.set_fixed_time(datetime(2026, 12, 13, 6, tzinfo=timezone.utc))
+    server = ThreadingHTTPServer(("127.0.0.1", 0), partial(FixtureServer, directory=ROOT))
+    thread = Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    local = f"http://127.0.0.1:{server.server_port}/"
+    traffic = {}
+    external = []
+    offline = False
+
+    def handle(route):
+        url = route.request.url
+        if url.startswith(local):
+            route.continue_()
+            return
+        if not url.startswith(ORIGIN):
+            external.append(urlsplit(url).hostname)
+            route.abort()
+            return
+        key = url.removeprefix(ORIGIN)
+        if offline:
+            route.abort()
+            return
+        base = {"schema": 1, "day": DAY, "generatedAt": STAMP}
+        if key == "home.json":
+            body = {**base, "items": [{**NEWS, "publisher": "経済産業省"}], "counts": {"ok": 1}}
+        elif key == "daily.json":
+            body = {
+                **base,
+                "items": [NEWS],
+                "recaps": [{"from": "2026-12-12", "to": "2026-12-12", "days": 1, "count": 1}],
+                "status": {
+                    "meti": {"state": "ok"},
+                    "digital": {"state": "ok"},
+                    "fsa": {"state": "failed"},
+                    "osaka": {"state": "waiting"},
+                },
+            }
+        elif key == "observations/solar.json":
+            body = {
+                "schema": 1,
+                "keyword": "solar",
+                "metadata": {"id": "Q123", "labels": {"ja": "太陽光発電"}, "aliases": {}},
+                "series": {
+                    "wikipedia_ja": {
+                        "state": "ok",
+                        "points": [["2026-09", 12], ["2026-11", 0]],
+                        "url": "https://wikimedia.org/api/fixture",
+                    },
+                    "wikipedia_en": {"state": "failed"},
+                },
+            }
+        else:
+            route.fulfill(status=404, headers={"Access-Control-Allow-Origin": "*"})
+            return
+        data = json.dumps(body, ensure_ascii=False).encode()
+        traffic[key] = traffic.get(key, 0) + len(data)
+        route.fulfill(
+            body=data, content_type="application/json", headers={"Access-Control-Allow-Origin": "*"}
+        )
+
+    try:
+        page.route("**/*", handle)
+        page.goto(local + quote("技術資格 Study Portal Ver.2.6.html"))
+        home = page.locator("#worldIntelligenceHome")
+        expect(home.get_by_text("経済産業省 · 太陽光発電の配信テスト")).to_be_visible()
+        assert set(traffic) == {"home.json"} and traffic["home.json"] < 1024
+        pane = page.locator("#worldIntelligencePane")
+        assert page.locator("#modeIntelligence + #modeWorld").count() == 1
+        expect(pane).to_be_hidden()
+        expect(page.locator("#modeQual")).to_have_attribute("aria-pressed", "true")
+        state_before = page.evaluate(
+            "JSON.stringify([state.records, state.answers, state.v15, state.sel])"
+        )
+        home.get_by_role("button", name="世界知識を開く").click()
+        expect(pane.get_by_role("link", name=NEWS["title"])).to_be_visible()
+        assert set(traffic) == {"home.json", "daily.json"}
+        assert pane.locator("article img").count() == 0
+        assert pane.get_by_label("資格").locator('option[value="patent"]').count() == 0
+        assert pane.get_by_label("資格").locator('option[value="gasC"]').count() == 1
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        pane.get_by_role("button", name="GOVERNMENT").click()
+        pane.get_by_label("発表元").select_option("金融庁")
+        expect(pane.get_by_role("status").last).to_have_text(
+            "取得失敗・一部取得の発表元があります。"
+        )
+        pane.get_by_label("発表元").select_option("大阪府")
+        expect(pane.get_by_role("status").last).to_have_text("収集待ち")
+        pane.get_by_label("発表元").select_option("デジタル庁")
+        expect(pane.get_by_role("status").last).to_have_text("関連情報なし")
+        pane.get_by_label("発表元").select_option("経済産業省")
+        pane.get_by_role("button", name="太陽光発電", exact=True).click()
+        expect(pane.locator("svg.intelligence-chart")).to_be_visible()
+        assert set(traffic) == {"home.json", "daily.json", "observations/solar.json"}
+        pane.get_by_text("月別の値（回）").click()
+        expect(pane.get_by_text("2026-11 · 0 回")).to_be_visible()
+        expect(pane.get_by_role("button", name="百科事典・教材（30秒／3分／15分）")).to_be_visible()
+        pane.get_by_role("button", name="CHRONOS").click()
+        expect(pane.get_by_text("収集実施 1 日。", exact=False)).to_be_visible()
+        pane.get_by_role("button", name="KNOWLEDGE").click()
+        expect(pane.get_by_role("button", name="電験二種・一次", exact=True)).to_be_visible()
+        if width == 1280:
+            pane.get_by_role("button", name="百科事典・教材（30秒／3分／15分）").click()
+            expect(page.locator("dialog.world523-dialog")).to_be_visible(timeout=12000)
+            page.keyboard.press("Escape")
+        page.locator("#modeQual").click()
+        expect(home).to_be_visible()
+        assert (
+            page.evaluate("JSON.stringify([state.records, state.answers, state.v15, state.sel])")
+            == state_before
+        )
+        offline = True
+        page.reload()
+        expect(home.get_by_text("取得失敗。端末の保存分", exact=False)).to_be_visible()
+        expect(home.get_by_text("経済産業省 · 太陽光発電の配信テスト")).to_be_visible()
+        print(f"PASS {width}px, public JSON response bytes {traffic}")
+    finally:
+        context.close()
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=5)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--engine", choices=("chromium", "webkit"), default="chromium")
+    args = parser.parse_args()
+    with sync_playwright() as playwright:
+        browser = getattr(playwright, args.engine).launch(headless=True)
+        for width, device in ((1280, False), (820, True), (390, True)):
+            check(browser, width, device)
+        browser.close()

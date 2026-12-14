@@ -123,12 +123,15 @@ def gauge_samples(row):
     out = {}
     for item in row.get("extra", {}).get("hourly_samples") or []:
         stamp = dt.datetime.fromisoformat(item["at"].replace("Z", "+00:00"))
+        if stamp.utcoffset() is None:
+            raise ValueError("gauge sample timestamp must include a timezone")
+        local = stamp.astimezone(JST)
         value = item["value"]
         if (
-            stamp.astimezone(JST).date().isoformat() != row["local_date"]
-            or stamp.minute
-            or stamp.second
-            or stamp.microsecond
+            local.date().isoformat() != row["local_date"]
+            or local.minute
+            or local.second
+            or local.microsecond
             or not isinstance(value, (float, int))
             or isinstance(value, bool)
             or not -30 <= value <= 40
@@ -144,11 +147,17 @@ def prepare_gauge(rows, stored, now):
     # infer a 24-hour difference from two daily maxima/latest observations.
     by_date = {row["local_date"]: row for row in stored}
     samples = {}
-    for row in stored:
+    datums = {}
+    gauge_rows = [row for row in rows if row["metric_id"] == "RIV.01"]
+    for row in [*stored, *gauge_rows]:
+        date = row["local_date"]
+        datum = row.get("extra", {}).get("datum")
+        if not isinstance(datum, str) or not datum.strip():
+            datum = None
+        if date in datums and (datum is None or datum != datums[date]):
+            raise ValueError("cannot combine hourly observations with different or unknown datums")
+        datums[date] = datum
         samples.update(gauge_samples(row))
-    for row in rows:
-        if row["metric_id"] == "RIV.01":
-            samples.update(gauge_samples(row))
     out = []
     for row in rows:
         day = dt.date.fromisoformat(row["local_date"])
@@ -166,45 +175,58 @@ def prepare_gauge(rows, stored, now):
                 row["extra"] = dict(old["extra"])
             row["extra"]["hourly_samples"] = day_samples
             out.append(row)
-            # Stable reference time: 00:00 JST today versus 00:00 JST yesterday.
-            # It is not the change of the latest daily value.
-            stamp = dt.datetime.combine(day, dt.time(), JST)
-            previous = stamp - dt.timedelta(days=1)
-            a, b = samples.get(iso(stamp)), samples.get(iso(previous))
-            if a is not None and b is not None and stamp <= now:
-                delta = float(Decimal(str(a["value"])) - Decimal(str(b["value"])))
-                out.append(
-                    build_record(
-                        GAUGE,
-                        "RIV.02",
-                        day,
-                        "DERIVED",
-                        delta,
-                        "m",
-                        now,
-                        a["raw_hash"],
-                        row["source_url"],
-                        row["location"],
-                        "PROVISIONAL_PAIRED_OBSERVATIONS",
-                        docs_url=row["docs_url"],
-                        attribution=row["attribution"],
-                        adapter_version=VERSION,
-                        extra={
-                            "definition": "枚方観測所・当日0時−前日0時（JST）",
-                            "observed_at": iso(stamp),
-                            "previous_at": iso(previous),
-                            "current_m": a["value"],
-                            "previous_m": b["value"],
-                            "previous_raw_hash": b["raw_hash"],
-                            "datum": row["extra"]["datum"],
-                        },
-                    )
-                )
         elif row["metric_id"] == "RIV.15":
             old = by_date.get(row["local_date"])
             # Do not overwrite a newer danger class with an older snapshot.
             if not old or old["extra"]["observed_at"] <= row["extra"]["observed_at"]:
                 out.append(row)
+    # Recover every exact midnight pair available from the retained observations,
+    # even if the live 24-hour response no longer contains that calendar day.
+    candidates = dict(by_date)
+    candidates.update({row["local_date"]: row for row in out if row["metric_id"] == "RIV.01"})
+    for date, row in sorted(candidates.items()):
+        day = dt.date.fromisoformat(date)
+        # Stable reference time: 00:00 JST today versus 00:00 JST yesterday.
+        # It is not the change of the latest daily value.
+        stamp = dt.datetime.combine(day, dt.time(), JST)
+        previous = stamp - dt.timedelta(days=1)
+        a, b = samples.get(iso(stamp)), samples.get(iso(previous))
+        datum = datums[date]
+        if (
+            a is not None
+            and b is not None
+            and stamp <= now
+            and datum is not None
+            and datum == datums.get(previous.date().isoformat())
+        ):
+            delta = float(Decimal(str(a["value"])) - Decimal(str(b["value"])))
+            out.append(
+                build_record(
+                    GAUGE,
+                    "RIV.02",
+                    day,
+                    "DERIVED",
+                    delta,
+                    "m",
+                    now,
+                    a["raw_hash"],
+                    row["source_url"],
+                    row["location"],
+                    "PROVISIONAL_PAIRED_OBSERVATIONS",
+                    docs_url=row["docs_url"],
+                    attribution=row["attribution"],
+                    adapter_version=VERSION,
+                    extra={
+                        "definition": "枚方観測所・当日0時−前日0時（JST）",
+                        "observed_at": iso(stamp),
+                        "previous_at": iso(previous),
+                        "current_m": a["value"],
+                        "previous_m": b["value"],
+                        "previous_raw_hash": b["raw_hash"],
+                        "datum": datum,
+                    },
+                )
+            )
     return validate(out, GAUGE, now)
 
 
@@ -285,7 +307,7 @@ def main():
             metrics = sorted({row["metric_id"] for row in rows})
             print(source, "validated", len(rows), "readback", accepted, "metrics", metrics)
             if source == GAUGE and "RIV.02" not in metrics:
-                print("RIV.02 missing exact pair; no substitute saved")
+                print("RIV.02 no exact pair with a shared datum; no substitute saved")
         except Exception as exc:
             err = type(exc).__name__ + ": " + str(exc)[:250]
             print(source, err, file=sys.stderr)

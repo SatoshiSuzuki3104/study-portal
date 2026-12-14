@@ -11,7 +11,7 @@ python scripts/check_world_icons.py --json
 python -m unittest discover -s tests -p test_world_icons.py -v
 ```
 
-The NEXUS quality gate runs this check for pull requests. Missing or unexpected PNGs, duplicate IDs or byte-identical files, corrupt images, wrong format/size/mode, animated images, and fully opaque or empty images fail the check. Files over 64 KiB are reported as warnings rather than rejected. Image dimensions are 120 × 120 pixels, RGBA. The catalog is read dynamically: adding a metric requires adding its icon.
+The NEXUS quality gate runs this check for pull requests. Missing or unexpected PNGs, duplicate IDs or byte-identical files, corrupt images, wrong format/size/mode, animated images, and fully opaque or empty images fail the check. Files over 32 KiB trigger a warning; files over 64 KiB or total icon bytes over 16 MiB fail the check. Image dimensions are 120 × 120 pixels, RGBA. The catalog is read dynamically: adding a metric requires adding its icon.
 
 This is a structural check, not an assessment of scientific meaning, geographic accuracy, stylistic similarity, contrast, or real-device rendering. Those require separate visual review. Existing browser icon loading already uses lazy loading and asynchronous decoding.
 
@@ -57,3 +57,10 @@ not a finding that the numerical data are incorrect, and not a completed review 
 
 Keep the approved E-style palette and transparent 120 px dimensions. Any revised icon must
 pass structural CI and be visually reviewed again. No image change is included in this PR.
+
+## Capacity gate
+
+The current 700-file set is approximately 12 MB. CI reports the total, largest file and
+remaining bytes under a 16 MiB budget for the canonical icon directory. The budget is
+an explicit engineering limit, not a browser quota or a Supabase limit. Raise it only
+with an intentional capacity review; do not reduce image quality to force a pass.

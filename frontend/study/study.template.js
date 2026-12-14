@@ -89,6 +89,9 @@ function setMode40(mode) {
   $('diary418Pane').hidden = mode !== 'diary';
   document.body.classList.toggle('world527-log-mode', mode === 'world');
   document.body.classList.toggle('world527-stats-mode', mode === 'worldStats');
+  document.body.classList.toggle('intelligence-mode', mode === 'intelligence');
+  $('worldIntelligenceHome').hidden = mode !== 'qual';
+  $('worldIntelligencePane').hidden = mode !== 'intelligence';
   $('world527LogPane').hidden = mode !== 'world';
   $('world527StatsPane').hidden = mode !== 'worldStats';
   $('practicePane').hidden = mode !== 'practice';
@@ -99,6 +102,7 @@ function setMode40(mode) {
     ['modeMemory', 'memory'],
     ['modeText', 'text'],
     ['modeDiary', 'diary'],
+    ['modeIntelligence', 'intelligence'],
     ['modeWorld', 'world'],
     ['modeWorldStats', 'worldStats'],
   ]) {
@@ -110,6 +114,8 @@ function setMode40(mode) {
   if (mode === 'diary') {
     window.world527Enter?.('diary');
     diary418Render();
+  } else if (mode === 'intelligence') {
+    window.nexusIntelligenceEnter?.();
   } else if (mode === 'world') {
     window.world527Enter?.('log');
   } else if (mode === 'worldStats') {
@@ -126,6 +132,7 @@ for (let [id, m] of [
   ['modeMemory', 'memory'],
   ['modeText', 'text'],
   ['modeDiary', 'diary'],
+  ['modeIntelligence', 'intelligence'],
   ['modeWorld', 'world'],
   ['modeWorldStats', 'worldStats'],
 ])
@@ -1087,6 +1094,26 @@ for (let name of flow40) {
   let r = PRACTICE_SEEDS.find((x) => x.name === name);
   if (r) flow.append(answerAction(name, () => workChoose(r.id)));
 }
+function sp40ActivitySeries(events, days, cumulative, kinds) {
+  const counts = new Map(kinds.map((kind) => [kind, { byDay: new Map(), prior: 0 }]));
+  for (const event of events) {
+    const series = counts.get(event.kind);
+    if (!series) continue;
+    const date = event.date;
+    if (cumulative && date < days[0]) series.prior++;
+    series.byDay.set(date, (series.byDay.get(date) || 0) + 1);
+  }
+  return new Map(
+    [...counts].map(([kind, { byDay, prior }]) => {
+      let total = prior;
+      const nums = days.map((day) => {
+        const count = byDay.get(day) || 0;
+        return cumulative ? (total += count) : count;
+      });
+      return [kind, nums];
+    }),
+  );
+}
 function workProgress() {
   let rows = workRows(),
     events = Object.values(workData().events),
@@ -1118,21 +1145,20 @@ function workProgress() {
       ['審査演習実施', 'reviewDone'],
     ];
   let cum = $('workCumulative').value === 'cumulative';
+  const workSeries = sp40ActivitySeries(
+    events,
+    days,
+    cum,
+    defs.map(([, kind]) => kind),
+  );
   sp40Draw(
     $('workChart'),
     days,
-    defs.map(([label, kind], i) => {
-      let es = events.filter((e) => e.kind === kind),
-        n = cum ? es.filter((e) => e.date < days[0]).length : 0;
-      return {
-        label,
-        color: sp40Colors[i],
-        nums: days.map((d) => {
-          let a = es.filter((e) => e.date === d).length;
-          return cum ? (n += a) : a;
-        }),
-      };
-    }),
+    defs.map(([label, kind], i) => ({
+      label,
+      color: sp40Colors[i],
+      nums: workSeries.get(kind),
+    })),
     (d) => {
       date.value = d;
       workProgress();
@@ -1541,6 +1567,20 @@ function sp40Draw(root, days, series, onDay) {
       'stroke-opacity': '.5',
       'stroke-dasharray': '4 4',
     });
+  const comparable =
+    root.id === 'activityChart' ||
+    root.id === 'workChart' ||
+    (root.id === 'paperActivityChart' && $('paperActivityScope')?.value !== 'combined');
+  if (comparable && active.length > 1) {
+    globalThis.nexusChartLayers?.(
+      add,
+      active.map((v) => ({
+        color: v.color,
+        points: v.nums.map((n, i) => ({ x: x(i), y: y(n), step: i })),
+      })),
+      { fill: true },
+    );
+  }
   for (let v of active) {
     let color = v.color;
     add('polyline', {
@@ -1561,8 +1601,7 @@ function sp40Draw(root, days, series, onDay) {
         cy: y(n),
         r: i === si ? 4 : 2.8,
         fill: color,
-        stroke: 'var(--field)',
-        'stroke-width': 1,
+        class: 'nexus-chart-marker',
       });
       let t = document.createElementNS(ns, 'title');
       t.textContent = days[i] + ' ' + v.label + ' ' + n;
@@ -1937,26 +1976,23 @@ function paperProgress40() {
         }),
       });
     }
+    const workEvents = Object.values(workData().events);
+    const workSeries = sp40ActivitySeries(workEvents, days, cum, ['register', 'view']);
     for (let [i, k, label] of [
       [5, 'register', '実務教材登録'],
       [6, 'view', '実務閲覧'],
     ]) {
-      let ev = Object.values(workData().events).filter((e) => e.kind === k),
-        n = cum ? ev.filter((e) => e.date < days[0]).length : 0;
       series.push({
         label,
         color: sp40Colors[i],
-        nums: days.map((d) => {
-          let a = ev.filter((e) => e.date === d).length;
-          return cum ? (n += a) : a;
-        }),
+        nums: workSeries.get(k),
       });
     }
     let q = qdays.get(date.value);
     detail.append(
       el(
         'p',
-        `同日の資格：新規 ${q?.registered.size || 0}問・閲覧 ${q?.opened.size || 0}問｜実務：${Object.values(workData().events).filter((e) => e.date === date.value).length}活動`,
+        `同日の資格：新規 ${q?.registered.size || 0}問・閲覧 ${q?.opened.size || 0}問｜実務：${workEvents.filter((e) => e.date === date.value).length}活動`,
         'muted',
       ),
     );
@@ -3797,7 +3833,17 @@ render = function () {
   sp40RenderResults();
 };
 setMode40(
-  ['qual', 'paper', 'practice', 'memory', 'text', 'diary', 'world', 'worldStats'].includes(mode40)
+  [
+    'qual',
+    'paper',
+    'practice',
+    'memory',
+    'text',
+    'diary',
+    'intelligence',
+    'world',
+    'worldStats',
+  ].includes(mode40)
     ? mode40
     : 'qual',
 );
