@@ -1459,7 +1459,7 @@ def check_climate_indices(page, enter):
     assert location.input_value() == "__sampled__"
     assert sheet.get_by_label("保存種別").input_value() == "ANALYSIS"
     paths = sheet.locator('svg.world500-main-plot path[stroke-width="1.7"]')
-    paths.last.wait_for()
+    paths.first.wait_for()
     assert paths.count() == 4
     colors = paths.evaluate_all("nodes => nodes.map(node => node.getAttribute('stroke'))")
     assert len(set(colors)) == 4
@@ -1480,6 +1480,11 @@ def check_climate_indices(page, enter):
         "nodes => nodes.map(node => node.getAttribute('d').split('M').length - 1)"
     )
     assert sorted(segments) == [1, 1, 1, 2]
+    # Two isolated PNA points have no connecting stroke or path bounding box.
+    gap = segments.index(2)
+    assert all(paths.nth(i).is_visible() for i in range(4) if i != gap)
+    points = sheet.locator(f'svg.world500-main-plot [data-point-marker][fill="{colors[gap]}"]')
+    assert points.count() == 2 and all(point.is_visible() for point in points.all())
     assert len(set(location.locator('option[value^="cpc-"]').all_text_contents())) == 4
 
     pna = sheet.get_by_role("checkbox", name="太平洋・北米パターン PNA 日指数", exact=False)
