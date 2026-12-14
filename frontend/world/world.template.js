@@ -1178,6 +1178,7 @@
       (m.id + ' ' + m.name + ' ' + WORLD500_GROUPS[m.category]).toLowerCase().includes(query)
     );
   }
+  let homeComparisonRows;
   function auditPanel(root, grouped) {
     const previousPanel = root.querySelector(':scope > .world517-audit');
     const panel = previousPanel || el('details', '', 'world503-group world517-audit');
@@ -1320,17 +1321,48 @@
       rs = astronomyRows(m.id, rs, astronomySelection);
       return rs;
     }
-    function metricSeverity(rows) {
-      let score = 0;
+    function strongestChange(rows) {
+      let best = null;
       for (const row of rows) {
         for (const [, date] of compareDates(row)) {
           if (!date) continue;
           const base = comparisonIndex.get(JSON.stringify([date, comparisonKey(row)]));
           const result = changeResult(row, base);
-          if (Number.isFinite(result.severity)) score = Math.max(score, result.severity);
+          if (Number.isFinite(result.severity) && result.severity > (best?.score || 0)) {
+            best = { score: result.severity, row, date, result };
+          }
         }
       }
-      return score;
+      return best;
+    }
+    if (
+      currentDate === today() &&
+      !fromCache &&
+      lastFresh &&
+      comparisonRows.length &&
+      comparisonRows !== homeComparisonRows
+    ) {
+      homeComparisonRows = comparisonRows;
+      const items = WORLD500_CATALOG.filter((m) => grouped.has(m.id))
+        .map((m) => ({ m, best: strongestChange(auditRows(m)) }))
+        .filter(({ best }) => best)
+        .sort((a, b) => b.best.score - a.best.score)
+        .slice(0, 5)
+        .map(({ m, best: { row, date, result } }) => ({
+          label: [
+            m.name,
+            row.payload.location?.name || row.location_id,
+            types[row.data_type],
+            displayValue(row),
+            date + ' 比',
+          ].join(' · '),
+          text: result.text,
+          direction: result.direction,
+        }));
+      try {
+        localStorage.setItem('nexus.home.changes', JSON.stringify({ date: currentDate, items }));
+      } catch (_) {}
+      if (!$('homePane')?.hidden) window.renderHomeChanges?.();
     }
     const recentByMetric = groupObservationRows(recentReference);
     function auditFallbackRows(m, has, period) {
@@ -1573,7 +1605,7 @@
       const top = new Map();
       if (f === 'top') {
         const ranked = WORLD500_CATALOG.filter((m) => matchesObservation(m, q))
-          .map((m) => ({ id: m.id, score: metricSeverity(auditRows(m)) }))
+          .map((m) => ({ id: m.id, score: strongestChange(auditRows(m))?.score || 0 }))
           .filter((m) => m.score > 0)
           .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))
           .slice(0, 10);
