@@ -8428,7 +8428,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           const base = comparisonIndex.get(JSON.stringify([date, comparisonKey(row)]));
           const result = changeResult(row, base);
           if (Number.isFinite(result.severity) && result.severity > (best?.score || 0)) {
-            best = { score: result.severity, row, date, result };
+            best = { score: result.severity, row, date, result, baseline: base };
           }
         }
       }
@@ -8446,17 +8446,28 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
         .map((m) => ({ m, best: strongestChange(auditRows(m)) }))
         .filter(({ best }) => best)
         .sort((a, b) => b.best.score - a.best.score)
-        .slice(0, 5)
-        .map(({ m, best: { row, date, result } }) => ({
+        .slice(0, 10)
+        .map(({ m, best }) => ({
+          metricId: m.id,
+          metricName: m.name,
+          category: m.category,
+          categoryName: WORLD500_GROUPS[m.category] || m.category,
+          location: best.row.payload.location?.name || best.row.location_id,
+          dataType: types[best.row.data_type] || best.row.data_type,
+          currentValue: displayValue(best.row),
+          baselineValue: best.baseline ? displayValue(best.baseline) : '',
+          comparisonDate: best.date,
+          source: sources[best.row.source_id]?.[0] || best.row.source_id,
+          unit: best.row.payload.canonical_unit || m.unit || '',
           label: [
             m.name,
-            row.payload.location?.name || row.location_id,
-            types[row.data_type],
-            displayValue(row),
-            date + ' 比',
+            best.row.payload.location?.name || best.row.location_id,
+            types[best.row.data_type],
+            displayValue(best.row),
+            best.date + ' 比',
           ].join(' · '),
-          text: result.text,
-          direction: result.direction,
+          text: best.result.text,
+          direction: best.result.direction,
         }));
       try {
         localStorage.setItem('nexus.home.changes', JSON.stringify({ date: currentDate, items }));
@@ -13482,6 +13493,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
       appendObservationDetailOnOpen(d, (fragment) => {
         for (let m of ms) {
           let x = el('div', '', 'world500-item');
+          x.dataset.metricId = m.id;
           x.append(
             observationCardHeader(m, 'strong'),
             el('small', m.stage === 'adapter_unverified' ? '取得コードあり・運用未検証' : '未実装'),
@@ -14339,6 +14351,39 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     if (typeof setMode40 === 'function') setMode40('world');
     else setTab('log');
     window.scrollTo(0, 0);
+  };
+  window.world500OpenMetric = (id, date) => {
+    const metric = metricMap.get(id);
+    if (!metric) return false;
+    window.world500OpenLog(date || today());
+    $('world500Search').value = '';
+    $('world500Filter').value = 'all';
+    renderCatalog();
+    const catalog = $('world500Catalog');
+    const group = [...catalog.querySelectorAll('details[data-category]')].find(
+      (node) => node.dataset.category === metric.category,
+    );
+    if (!group) return false;
+    group.open = true;
+    const reveal = (attempt = 0) => {
+      const target = [...group.querySelectorAll('.world500-item')].find(
+        (node) => node.dataset.metricId === id,
+      );
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        target.style.outline = '2px solid var(--accent)';
+        target.style.outlineOffset = '4px';
+        setTimeout(() => {
+          target.style.outline = '';
+          target.style.outlineOffset = '';
+        }, 2600);
+        return true;
+      }
+      if (attempt < 8) requestAnimationFrame(() => reveal(attempt + 1));
+      return false;
+    };
+    requestAnimationFrame(() => reveal());
+    return true;
   };
   window.addEventListener('focus', () => {
     if (
