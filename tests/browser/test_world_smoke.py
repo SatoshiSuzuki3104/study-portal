@@ -31,6 +31,7 @@ def check_command_center(browser, document):
     page.set_content(markup)
     page.add_style_tag(content=(ROOT / "portal4.css").read_text(encoding="utf-8"))
     expected = {
+        "modeHome": "HOME",
         "modeQual": "技術学習",
         "modePractice": "技術実務",
         "modePaper": "学術探究",

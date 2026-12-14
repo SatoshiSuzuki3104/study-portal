@@ -2555,7 +2555,7 @@ function workRows() {
     .map((id) => [id, { ...workSeedMap.get(id), ...x[id] }])
     .filter(([, r]) => r.name && !r.deleted);
 }
-let mode40 = paperMode ? 'paper' : 'qual',
+let mode40 = paperMode ? 'paper' : 'home',
   workSelected = '',
   workLimit = 30,
   searchLimit40 = 30,
@@ -2567,6 +2567,40 @@ const status40 = (t, err = false) => {
   $('status40').classList.toggle('g40error', err);
 };
 // Scroll history is tab-local and never changes the stored learning records.
+$('homeObservation').onclick = () => $('modeWorld').click();
+$('homeAnalysis').onclick = () => $('modeWorldStats').click();
+const weatherPanel = $('startupWeather');
+function syncHomeWeather() {
+  const copy = weatherPanel.cloneNode(true);
+  copy.removeAttribute('id');
+  $('homeWeather').replaceChildren(copy);
+}
+syncHomeWeather();
+new MutationObserver(syncHomeWeather).observe(weatherPanel, { childList: true, subtree: true });
+
+function renderHomeChanges() {
+  const root = $('homeChanges');
+  let snapshot;
+  try {
+    snapshot = JSON.parse(localStorage.getItem('nexus.home.changes'));
+  } catch (_) {}
+  if (!Array.isArray(snapshot?.items)) return;
+  root.replaceChildren();
+  const label = document.createElement('p');
+  label.className = 'muted';
+  label.textContent = snapshot.date + ' の保存分 · 読込済みの系列で比較';
+  root.append(label);
+  if (!snapshot.items.length) root.append('比較できた範囲に急変はありません。');
+  for (const item of snapshot.items.slice(0, 5)) {
+    if (!item) continue;
+    const row = document.createElement('div');
+    const change = document.createElement('strong');
+    change.className = item.direction === 'up' ? 'home-rise' : 'home-fall';
+    change.textContent = item.text;
+    row.append(String(item.label), change);
+    root.append(row);
+  }
+}
 const modeScroll40 = new Map();
 let cancelModeScroll40 = () => {};
 function restoreModeScroll40(mode) {
@@ -2616,12 +2650,15 @@ function setMode40(mode) {
   document.body.classList.toggle('world527-log-mode', mode === 'world');
   document.body.classList.toggle('world527-stats-mode', mode === 'worldStats');
   document.body.classList.toggle('intelligence-mode', mode === 'intelligence');
-  $('worldIntelligenceHome').hidden = mode !== 'qual';
+  document.body.classList.toggle('home-mode', mode === 'home');
+  $('homePane').hidden = mode !== 'home';
+  if (mode === 'home') renderHomeChanges();
   $('worldIntelligencePane').hidden = mode !== 'intelligence';
   $('world527LogPane').hidden = mode !== 'world';
   $('world527StatsPane').hidden = mode !== 'worldStats';
   $('practicePane').hidden = mode !== 'practice';
   for (let [id, m] of [
+    ['modeHome', 'home'],
     ['modeQual', 'qual'],
     ['modePaper', 'paper'],
     ['modePractice', 'practice'],
@@ -2652,6 +2689,7 @@ function setMode40(mode) {
   } catch (_) {}
 }
 for (let [id, m] of [
+  ['modeHome', 'home'],
   ['modeQual', 'qual'],
   ['modePaper', 'paper'],
   ['modePractice', 'practice'],
@@ -6597,6 +6635,7 @@ render = function () {
 };
 setMode40(
   [
+    'home',
     'qual',
     'paper',
     'practice',

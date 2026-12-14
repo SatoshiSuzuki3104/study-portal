@@ -781,7 +781,7 @@
       observer.disconnect();
       renderHome();
     });
-    observer.observe(home);
+    observer.observe(forElement('homePane') || home);
   } else {
     renderHome();
   }
