@@ -2956,8 +2956,7 @@
       author: '鹿児島地方気象台',
       license: 'P-DATA-1.0',
       date: '2012-09-24',
-      caption:
-        '桜島・昭和火口の噴火で飛散した噴石（黒神河原から撮影。過去の記録写真・現在の状況ではない）',
+      caption: '桜島・昭和火口の噴火（黒神河原から撮影。過去の記録写真・現在の状況ではない）',
     },
   ];
   // Classification is separate from identity: Fuji belongs to both catalogues.
