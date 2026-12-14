@@ -1757,7 +1757,10 @@ function createEncyclopediaValidator() {
         (f) =>
           obj528(f) &&
           typeof f.path === 'string' &&
-          f.path.startsWith('figures/' + m.id + '/') &&
+          f.path.startsWith('figures/' + (f.shared_from ?? m.id) + '/') &&
+          (f.shared_from === undefined ||
+            (ID528.test(f.shared_from) &&
+              e.related_metrics.some((r) => r?.id === f.shared_from))) &&
           /^figures\/[A-Z]+\.\d+\/[a-z0-9_-]+\.(svg|png|jpg|jpeg|webp)$/.test(f.path) &&
           str528(f.alt) &&
           str528(f.caption) &&

@@ -1,0 +1,984 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "SW",
+  "items": {
+    "SW.03": {
+      "metric_id": "SW.03",
+      "title_ja": "太陽X線フラックス",
+      "title_en": "Daily observed maximum solar soft X-ray flux",
+      "unit": "W/m²",
+      "revision": 1,
+      "content_status": "作成中",
+      "updated_at": "2026-12-09",
+      "wikipedia": {
+        "summary": "太陽フレアは太陽大気に蓄えられた磁気エネルギーが急激に解放され、電磁波の増加やプラズマの加熱などを伴う現象である。地球付近の衛星で観測する軟X線の一定波長帯のピーク値に基づき、A、B、C、M、Xの階級を定める。隣の階級の基準値は十倍ずつ異なる。X線は昼側の電離圏下部の電離に影響し、短波通信の吸収を増大させる場合がある。フレア、コロナ質量放出、粒子放射、地磁気嵐は別の現象である。日内の取得済み最大値は時間平均、エネルギー積分、公式警報ではない。観測衛星の変更や欠測、標本時間を確認して評価する。",
+        "scope": "独自概念要約。Wikipediaリンクと原文対応未確認。",
+        "difference": "固定118番 SW.03 太陽X線フラックス W/m²。extra507.py。GOESの0.1〜0.8nm帯の取得済み観測点から求めたJST暦日内最大放射照度。OBS、本番保存未確認。",
+        "checked_at": "2026-12-09",
+        "ja": {
+          "title": "太陽フレア",
+          "url": "https://ja.wikipedia.org/wiki/%E5%A4%AA%E9%99%BD%E3%83%95%E3%83%AC%E3%82%A2"
+        },
+        "en": {
+          "title": "Solar flare",
+          "url": "https://en.wikipedia.org/wiki/Solar_flare"
+        },
+        "attribution": "独自要約。転載なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "太陽X線フラックス：定義・科学原理・データ品質",
+        "lead": "GOESの0.1〜0.8nm帯の取得済み観測点から求めたJST暦日内最大放射照度",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 このパラメータを学ぶ意味",
+              "depth": "入門",
+              "refs": [
+                "X",
+                "L",
+                "B"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "GOESの軟X線系列から急激な放射増加を学ぶ。日内取得最大は磁気エネルギー全体や一つのフレアの総放射エネルギーではない。共通解説は AST.29「B01 このパラメータを学ぶ意味」を参照。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "定義は。",
+                  "answer": "GOESの0.1〜0.8nm帯の取得済み観測点から求めたJST暦日内最大放射照度"
+                }
+              ]
+            },
+            {
+              "title": "B02 定義・単位・測定対象",
+              "depth": "入門",
+              "refs": [
+                "X",
+                "L",
+                "B"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "W/m²は帯域の放射照度。0.1〜0.8nmは1〜8Å。別帯域0.05〜0.4nmと区別し、1分平均と瞬間値、帯域積分とスペクトル密度を混同しない。共通解説は AST.29「B02 定義・単位・測定対象」を参照。"
+                },
+                {
+                  "type": "figure",
+                  "id": "definition"
+                },
+                {
+                  "type": "quiz",
+                  "question": "単位・型は。",
+                  "answer": "W/m²"
+                }
+              ]
+            },
+            {
+              "title": "B03 視覚的な理解",
+              "depth": "入門",
+              "refs": [
+                "X",
+                "L",
+                "B"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "背景から増加、ピーク、減衰の仮想時系列を描く。A、B、C、M、X基準は10⁻⁸、10⁻⁷、10⁻⁶、10⁻⁵、10⁻⁴ W/m²。日内最大からイベント開始終了は決まらない。共通解説は AST.29「B03 視覚的な理解」を参照。"
+                },
+                {
+                  "type": "figure",
+                  "id": "concept"
+                },
+                {
+                  "type": "quiz",
+                  "question": "図は観測写真か。",
+                  "answer": "いいえ。"
+                }
+              ]
+            },
+            {
+              "title": "B04 よくある誤解・歴史的背景",
+              "depth": "標準",
+              "refs": [
+                "X",
+                "L",
+                "B"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "M2は2×10⁻⁵、X2は2×10⁻⁴ W/m²で10倍。日内最大がM2相当でも公式フレア一覧の認定イベントと一致する保証はない。共通解説は AST.29「B04 よくある誤解・歴史的背景」を参照。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "対象帯域は。",
+                  "answer": "0.1〜0.8nm。"
+                }
+              ]
+            },
+            {
+              "title": "B05 関連分野・知識地図",
+              "depth": "標準",
+              "refs": [
+                "X",
+                "L",
+                "B"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "フレア、X線、EUV、電離圏D領域、短波吸収、CME、粒子放射、地磁気嵐を区別する。X線は電磁波であり粒子フラックスではない。共通解説は AST.29「B05 関連分野・知識地図」を参照。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "関連量と同じ量か。",
+                  "answer": "区別する。"
+                }
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 科学法則・基礎原理",
+              "depth": "標準",
+              "refs": [
+                "X",
+                "L",
+                "B"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "光子エネルギーE=hc/λ。0.1nmは約12.4keV、0.8nmは約1.55keV。帯域端の換算であり、実際のスペクトルの測定ではない。共通解説は AST.29「T01 科学法則・基礎原理」を参照。"
+                },
+                {
+                  "type": "math",
+                  "latex": "E=hc/\\lambda",
+                  "note": "光子エネルギー"
+                },
+                {
+                  "type": "math",
+                  "latex": "1\\mathrm{nm}=10^{-9}\\mathrm m",
+                  "note": "波長換算"
+                },
+                {
+                  "type": "math",
+                  "latex": "E(0.1\\mathrm{nm})\\approx12.4\\mathrm{keV}",
+                  "note": "帯域端"
+                },
+                {
+                  "type": "quiz",
+                  "question": "M2相当は。",
+                  "answer": "2×10⁻⁵ W/m²。"
+                }
+              ]
+            },
+            {
+              "title": "T02 数式・理論の導出",
+              "depth": "標準",
+              "refs": [
+                "X",
+                "L",
+                "B"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Fを時間積分するとJ/m²。仮に2×10⁻⁵W/m²が60秒一定なら0.0012J/m²。日内最大値だけでは積分できず全時系列が必要。共通解説は AST.29「T02 数式・理論の導出」を参照。仮に10分間の1分平均が10点揃う場合と3点しかない場合を比較する。取得最大値が同じでも観測されていない時間に別のピークがあった可能性は残る。欠測の補間曲線から真のピークを確定しない。フレアの総エネルギーを研究する場合は時系列積分、波長帯、観測位置、放射の幾何、背景の扱いなどを別途検討する。日内最大値とイベントエネルギーは異なる量である。"
+                },
+                {
+                  "type": "math",
+                  "latex": "E(0.8\\mathrm{nm})\\approx1.55\\mathrm{keV}",
+                  "note": "帯域端"
+                },
+                {
+                  "type": "math",
+                  "latex": "F_{max}=\\max_{i\\in valid}F_i",
+                  "note": "取得済み最大"
+                },
+                {
+                  "type": "math",
+                  "latex": "F_{M2}=2\\times10^{-5}\\mathrm{W/m^2}",
+                  "note": "M2相当"
+                },
+                {
+                  "type": "quiz",
+                  "question": "X2/M2は。",
+                  "answer": "10。"
+                }
+              ]
+            },
+            {
+              "title": "T03 測定機器・データの取得原理",
+              "depth": "標準",
+              "refs": [
+                "X",
+                "L",
+                "B"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "GOES primary xrays-7-day.jsonのenergyが0.1-0.8nmに一致する点を選ぶ。fluxとtime_tagを採用しUTCからJST日付へ変換。取得点の最大を保存する。共通解説は AST.29「T03 測定機器・データの取得原理」を参照。"
+                },
+                {
+                  "type": "figure",
+                  "id": "inputs"
+                },
+                {
+                  "type": "quiz",
+                  "question": "種別は。",
+                  "answer": "OBS。"
+                }
+              ]
+            },
+            {
+              "title": "T04 測定誤差・精度・不確かさ",
+              "depth": "標準",
+              "refs": [
+                "X",
+                "L",
+                "B"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "欠測や衛星変更、観測品質、1分平均によりピークの評価が変わる。過去の日も開始終了近傍に点があれば全標本が揃うとは限らない。共通解説は AST.29「T04 測定誤差・精度・不確かさ」を参照。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "表示桁は精度か。",
+                  "answer": "保証しない。"
+                }
+              ]
+            },
+            {
+              "title": "T05 具体的な計算例・分析例",
+              "depth": "標準",
+              "refs": [
+                "X",
+                "L",
+                "B"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想3点8、20、9×10⁻⁶ W/m²で取得最大20×10⁻⁶。欠測中に50×10⁻⁶があったなら真の最大は違う。実観測として掲載しない。共通解説は AST.29「T05 具体的な計算例・分析例」を参照。"
+                },
+                {
+                  "type": "math",
+                  "latex": "F_{X2}/F_{M2}=10",
+                  "note": "階級比"
+                },
+                {
+                  "type": "math",
+                  "latex": "Q=\\int F(t)dt",
+                  "note": "J/m²"
+                },
+                {
+                  "type": "math",
+                  "latex": "Q=60\\times2\\times10^{-5}=0.0012\\mathrm{J/m^2}",
+                  "note": "仮想一定値"
+                },
+                {
+                  "type": "figure",
+                  "id": "calculation"
+                },
+                {
+                  "type": "quiz",
+                  "question": "集計はUTCかJSTか。",
+                  "answer": "JST。"
+                }
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 データを読む順序",
+              "depth": "標準",
+              "refs": [
+                "X",
+                "L",
+                "B"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "peak_time、satellite_at_peak、channel、samples、from、throughを保存する。ローリング窓の古い日を除外し、complete_time_window=falseを保持する。共通解説は AST.29「E01 データを読む順序」を参照。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "本番保存は確認済みか。",
+                  "answer": "未確認。"
+                }
+              ]
+            },
+            {
+              "title": "E02 比較基準・評価方法",
+              "depth": "標準",
+              "refs": [
+                "X",
+                "L",
+                "B"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "UTC 12/8 15時はJST 12/9 0時。SW.01・02はUTC日付公表値、SW.03はJST集計。日付ラベルだけで同じ窓と判断しない。共通解説は AST.29「E02 比較基準・評価方法」を参照。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "時間窓を揃えるか。",
+                  "answer": "必要。"
+                }
+              ]
+            },
+            {
+              "title": "E03 実測例・具体的な事例",
+              "depth": "標準",
+              "refs": [
+                "X",
+                "L",
+                "B"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "NOAAのGOES公開説明で1分平均と二つの波長帯、フレア分類帯域を確認した。実日付のJSON観測値は未取得。仮想計算とコードの対応だけ確認。共通解説は AST.29「E03 実測例・具体的な事例」を参照。日内最大が保存されるとき、点数だけでは標本間隔が均一か判断できない。品質監査では元の時刻配列を取り出して欠測区間を求め、開始・終了の近傍だけで完全日と認定しない。衛星が交代した時刻と値の変化が一致する場合には出典の品質情報も照合する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "details"
+                },
+                {
+                  "type": "quiz",
+                  "question": "公表資料と本番証跡は同じか。",
+                  "answer": "別。"
+                }
+              ]
+            },
+            {
+              "title": "E04 解釈の限界・注意事項",
+              "depth": "標準",
+              "refs": [
+                "X",
+                "L",
+                "B"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "X線は昼側D領域の電離と短波吸収に関係する。地磁気嵐や粒子放射を一意に決めない。SW.17のR相当導出値は公式警報そのものではない。共通解説は AST.29「E04 解釈の限界・注意事項」を参照。"
+                },
+                {
+                  "type": "figure",
+                  "id": "limits"
+                },
+                {
+                  "type": "quiz",
+                  "question": "公式警報か。",
+                  "answer": "いいえ。"
+                }
+              ]
+            },
+            {
+              "title": "E05 科学的判断のチェックリスト",
+              "depth": "標準",
+              "refs": [
+                "X",
+                "L",
+                "B"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "品質確認では波長帯、JST日付、元UTC、衛星、ピーク、標本数、取得範囲、欠測、OBSを検査する。欠測を0とせず完全日と認定しない。共通解説は AST.29「E05 科学的判断のチェックリスト」を参照。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "欠測を0で補うか。",
+                  "answer": "不可。"
+                }
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 社会・産業における活用",
+              "depth": "発展",
+              "refs": [
+                "X",
+                "L",
+                "B"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "研究では時系列、公式フレアイベント、太陽風、磁場、電離圏観測を比較する。通信障害の地点、周波数、時刻と観測を対応させる。共通解説は AST.29「P01 社会・産業における活用」を参照。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "単独指標で現地の状態が決まるか。",
+                  "answer": "不可。"
+                }
+              ]
+            },
+            {
+              "title": "P02 具体的な実務事例",
+              "depth": "発展",
+              "refs": [
+                "X",
+                "L",
+                "B"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "自治体の防災通信では短波伝搬への影響と公式情報の参照を学ぶ。日内最大だけで設備を停止しない。周波数、仕様、受信状態、正式手順を優先する。共通解説は AST.29「P02 具体的な実務事例」を参照。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "設備制御の直接閾値とするか。",
+                  "answer": "しない。"
+                }
+              ]
+            },
+            {
+              "title": "P03 公共施設・自治体業務への応用",
+              "depth": "発展",
+              "refs": [
+                "X",
+                "L",
+                "B"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "中央監視ではX線W/m²、ピークUTC、JST日、R相当、公式警報、受信信号を別に記録。部分日更新を設備異常としない。衛星交代を残す。共通解説は AST.29「P03 公共施設・自治体業務への応用」を参照。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "元の出典と品質を残すか。",
+                  "answer": "はい。"
+                }
+              ]
+            },
+            {
+              "title": "P04 関連国家資格・学習分野",
+              "depth": "発展",
+              "refs": [
+                "X",
+                "L",
+                "B"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "気象・電気電子の補助として光子エネルギー、波長、電離、帯域積分、対数目盛を扱う。過去問の転載ではなく独自問題。正式出題範囲は未照合。共通解説は AST.29「P04 関連国家資格・学習分野」を参照。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "過去問と照合済みか。",
+                  "answer": "未照合。"
+                }
+              ]
+            },
+            {
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "depth": "発展",
+              "refs": [
+                "X",
+                "L",
+                "B"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "0.1〜0.8nm、W/m²、JST取得最大、1分平均、A〜X階級、欠測と公式警報の違いを説明する。仮想最大を実日付観測とみなさない。共通解説は AST.29「P05 確認問題・ひっかけ・解答解説」を参照。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "例は。",
+                  "answer": "仮想点8、20、9×10⁻⁶ W/m²の取得最大は2×10⁻⁵ W/m²、M2相当。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "仮想入力は実測か。",
+                  "answer": "いいえ。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "発行時刻を保存するか。",
+                  "answer": "はい。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "観測と計算を区別するか。",
+                  "answer": "はい。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "正式検証済みか。",
+                  "answer": "未完了。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "独立実行比較は。",
+                  "answer": "未完了。"
+                }
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "definition": {
+            "path": "figures/SW.03/definition.svg",
+            "alt": "太陽X線フラックスの定義",
+            "caption": "概念図、縮尺なし。",
+            "source": "X"
+          },
+          "concept": {
+            "path": "figures/SW.03/concept.svg",
+            "alt": "GOES軟X線階級",
+            "caption": "定義と仮想条件の比較。",
+            "source": "X"
+          },
+          "calculation": {
+            "path": "figures/SW.03/calculation.svg",
+            "alt": "仮想取得済み最大",
+            "caption": "仮想値、実観測ではない。",
+            "source": "X"
+          },
+          "inputs": {
+            "path": "figures/SW.03/inputs.svg",
+            "alt": "現行取得・計算経路",
+            "caption": "現行ソースコードの経路。実行確認未実施。",
+            "source": "X"
+          },
+          "details": {
+            "path": "figures/SW.03/details.svg",
+            "alt": "検算と比較の条件",
+            "caption": "仮想例または公表値の換算。",
+            "source": "X"
+          },
+          "limits": {
+            "path": "figures/SW.03/limits.svg",
+            "alt": "指標と現実の違い",
+            "caption": "適用限界。",
+            "source": "X"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "X",
+          "organization": "NOAA SWPC",
+          "title": "GOES X-ray Flux",
+          "url": "https://www.spaceweather.gov/products/goes-x-ray-flux",
+          "section": "1分平均・波長帯",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "L",
+          "organization": "NOAA SWPC",
+          "title": "Solar Flares (Radio Blackouts)",
+          "url": "https://www.spaceweather.gov/phenomena/solar-flares-radio-blackouts",
+          "section": "階級",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "B",
+          "organization": "NOAA SWPC",
+          "title": "Global D-Region Absorption Prediction Documentation",
+          "url": "https://www.spaceweather.gov/content/global-d-region-absorption-prediction-documentation",
+          "section": "D領域吸収",
+          "checked_at": "2026-12-09"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 2,
+          "theme": "一般知識の補助：太陽放射・大気・天体運動"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "SW.01",
+          "relation": "太陽活動・宇宙天気"
+        },
+        {
+          "id": "SW.02",
+          "relation": "太陽活動・宇宙天気"
+        },
+        {
+          "id": "SW.05",
+          "relation": "太陽活動・宇宙天気"
+        },
+        {
+          "id": "SW.12",
+          "relation": "太陽活動・宇宙天気"
+        },
+        {
+          "id": "AST.24",
+          "relation": "太陽活動・宇宙天気"
+        },
+        {
+          "id": "AST.29",
+          "relation": "共通解説・図版"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": false,
+        "description": "固定118番 SW.03 太陽X線フラックス W/m²。extra507.py。GOESの0.1〜0.8nm帯の取得済み観測点から求めたJST暦日内最大放射照度。OBS、本番保存未確認。"
+      },
+      "emphasis": {
+        "principle": [
+          "日内最大"
+        ],
+        "critical": [
+          "欠測"
+        ],
+        "contrast": [
+          "公式警報"
+        ],
+        "practice": [
+          "中央監視"
+        ]
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "GOESの0.1〜0.8nm帯の取得済み観測点から求めたJST暦日内最大放射照度。",
+            "仮想点8、20、9×10⁻⁶ W/m²の取得最大は2×10⁻⁵ W/m²、M2相当。",
+            "計算、予報、観測を区別する。"
+          ],
+          "figures": [
+            "definition"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            }
+          ],
+          "refs": [
+            "X",
+            "L"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "GOESの軟X線系列から急激な放射増加を学ぶ。日内取得最大は磁気エネルギー全体や一つのフレアの総放射エネルギーではない。",
+            "M2は2×10⁻⁵、X2は2×10⁻⁴ W/m²で10倍。日内最大がM2相当でも公式フレア一覧の認定イベントと一致する保証はない。",
+            "仮想点8、20、9×10⁻⁶ W/m²の取得最大は2×10⁻⁵ W/m²、M2相当。",
+            "X線は昼側D領域の電離と短波吸収に関係する。地磁気嵐や粒子放射を一意に決めない。SW.17のR相当導出値は公式警報そのものではない。",
+            "設備判断は現地測定と正式条件を用いる。"
+          ],
+          "figures": [
+            "concept",
+            "calculation",
+            "details"
+          ],
+          "chapters": [
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 科学法則・基礎原理"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出"
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 実測例・具体的な事例"
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用"
+            }
+          ],
+          "refs": [
+            "X",
+            "L",
+            "B"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 3,
+              "title": "B04 よくある誤解・歴史的背景",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 科学法則・基礎原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定機器・データの取得原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 具体的な計算例・分析例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "figure"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 0,
+              "title": "E01 データを読む順序",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 実測例・具体的な事例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 3,
+              "title": "E04 解釈の限界・注意事項",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 具体的な実務事例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

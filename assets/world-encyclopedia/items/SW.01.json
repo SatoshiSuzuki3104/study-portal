@@ -1,0 +1,984 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "SW",
+  "items": {
+    "SW.01": {
+      "metric_id": "SW.01",
+      "title_ja": "太陽黒点数",
+      "title_en": "Daily SESC sunspot number",
+      "unit": "個",
+      "revision": 1,
+      "content_status": "作成中",
+      "updated_at": "2026-12-09",
+      "wikipedia": {
+        "summary": "太陽黒点は光球上で周囲より暗く見える領域であり、強い磁場が対流によるエネルギー輸送を抑えることに関係する。黒点活動を表す相対黒点数は黒点群数と個々の黒点数を組み合わせて観測所補正を行う指数であり、単純な個数とは異なる。活動はおよそ十一年の周期を持つが周期の長さや大きさは一定ではない。黒点の出現、消滅、太陽自転による見かけの変化が日々の指数に関係する。黒点数と面積、磁場の構造、太陽フレア、太陽風は異なる物理量であり、単一の指数から個別の地磁気嵐を予報できない。日次値と平滑値、異なる機関の系列を区別する。",
+        "scope": "独自概念要約。Wikipediaリンクと原文対応未確認。",
+        "difference": "固定116番 SW.01 太陽黒点数 個。extra506.py。NOAA Daily Solar DataのUTC暦日別SESC黒点指数。OBS、本番保存未確認。",
+        "checked_at": "2026-12-09",
+        "ja": {
+          "title": "太陽黒点",
+          "url": "https://ja.wikipedia.org/wiki/%E5%A4%AA%E9%99%BD%E9%BB%92%E7%82%B9"
+        },
+        "en": {
+          "title": "Sunspot",
+          "url": "https://en.wikipedia.org/wiki/Sunspot"
+        },
+        "attribution": "独自要約。転載なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "太陽黒点数：定義・科学原理・データ品質",
+        "lead": "NOAA Daily Solar DataのUTC暦日別SESC黒点指数",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 このパラメータを学ぶ意味",
+              "depth": "入門",
+              "refs": [
+                "D",
+                "S",
+                "C"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "黒点は光球の周囲より温度が低く暗く見える領域であり磁場と対流の関係を学ぶ入口になる。約11年周期の活動と日々の活動領域の変動は異なる時間尺度である。共通解説は AST.29「B01 このパラメータを学ぶ意味」を参照。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "定義は。",
+                  "answer": "NOAA Daily Solar DataのUTC暦日別SESC黒点指数"
+                }
+              ]
+            },
+            {
+              "title": "B02 定義・単位・測定対象",
+              "depth": "入門",
+              "refs": [
+                "D",
+                "S",
+                "C"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "固定単位は個だがSESC黒点指数は実個数と違う。代表的な相対数R=k(10g+s)でgは群数、sは個数、kは観測所補正。指数から群数と個数を一意に逆算できない。共通解説は AST.29「B02 定義・単位・測定対象」を参照。"
+                },
+                {
+                  "type": "figure",
+                  "id": "definition"
+                },
+                {
+                  "type": "quiz",
+                  "question": "単位・型は。",
+                  "answer": "個"
+                }
+              ]
+            },
+            {
+              "title": "B03 視覚的な理解",
+              "depth": "入門",
+              "refs": [
+                "D",
+                "S",
+                "C"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "同じs=12でもg=1とg=3、k=1なら22と42。太陽円盤の図で群と点を区別する。実際の群の識別は観測条件・分類規約に従う。共通解説は AST.29「B03 視覚的な理解」を参照。"
+                },
+                {
+                  "type": "figure",
+                  "id": "concept"
+                },
+                {
+                  "type": "quiz",
+                  "question": "図は観測写真か。",
+                  "answer": "いいえ。"
+                }
+              ]
+            },
+            {
+              "title": "B04 よくある誤解・歴史的背景",
+              "depth": "標準",
+              "refs": [
+                "D",
+                "S",
+                "C"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "黒点指数が大きいだけで個別の大フレアや地磁気嵐の発生を決定しない。面積、磁場の配置、CMEの伝播方向等が関係する。黒点ゼロは有効な値である。共通解説は AST.29「B04 よくある誤解・歴史的背景」を参照。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "相対数の式は。",
+                  "answer": "R=k(10g+s)。"
+                }
+              ]
+            },
+            {
+              "title": "B05 関連分野・知識地図",
+              "depth": "標準",
+              "refs": [
+                "D",
+                "S",
+                "C"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "F10.7、黒点面積、新活動領域数、X線、太陽風、Kpと関連する。個数、面積、電波フラックス、磁束密度は別の物理量であり単位を揃えずに比較しない。共通解説は AST.29「B05 関連分野・知識地図」を参照。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "関連量と同じ量か。",
+                  "answer": "区別する。"
+                }
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 科学法則・基礎原理",
+              "depth": "標準",
+              "refs": [
+                "D",
+                "S",
+                "C"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "g=3、s=24、k=1ならR=54。k=0.8なら43.2。仮想例であってSESC公表値を再現したものではない。観測所補正や群分類の規約が必要である。共通解説は AST.29「T01 科学法則・基礎原理」を参照。"
+                },
+                {
+                  "type": "math",
+                  "latex": "R=k(10g+s)",
+                  "note": "代表的な相対黒点数"
+                },
+                {
+                  "type": "math",
+                  "latex": "R=10\\times3+24=54",
+                  "note": "仮想k=1"
+                },
+                {
+                  "type": "math",
+                  "latex": "R=0.8\\times54=43.2",
+                  "note": "仮想補正"
+                },
+                {
+                  "type": "quiz",
+                  "question": "g=3,s=24,k=1なら。",
+                  "answer": "54。"
+                }
+              ]
+            },
+            {
+              "title": "T02 数式・理論の導出",
+              "depth": "標準",
+              "refs": [
+                "D",
+                "S",
+                "C"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "磁気圧B²/(2μ0)の仮想計算で0.1Tなら約3979Pa、0.2Tなら約15915Pa。磁場2倍で4倍になる。黒点指数だけで磁場や圧力は求められない。共通解説は AST.29「T02 数式・理論の導出」を参照。磁気圧を流体の圧力と比較するときは単位Paを確認する。仮想の0.1Tは1000ガウスに相当するが、黒点指数が54であることからその磁束密度を推定したわけではない。磁気流体力学では磁場の張力や流体の運動、エネルギー輸送が関係する。磁気圧のスカラーだけで黒点面積や温度差、磁気エネルギーの解放量を求めない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "p_B=B^2/(2\\mu_0)",
+                  "note": "SI磁気圧"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\mu_0\\approx1.256637\\times10^{-6}\\mathrm{H/m}",
+                  "note": "真空透磁率"
+                },
+                {
+                  "type": "math",
+                  "latex": "p_B(0.1\\mathrm T)\\approx3979\\mathrm{Pa}",
+                  "note": "仮想磁場"
+                },
+                {
+                  "type": "quiz",
+                  "question": "公表値12/7、8 UTCは。",
+                  "answer": "96、86。"
+                }
+              ]
+            },
+            {
+              "title": "T03 測定機器・データの取得原理",
+              "depth": "標準",
+              "refs": [
+                "D",
+                "S",
+                "C"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "DSDのヘッダと16列を検査しa[4]を整数抽出。重複日はエラー、負値は除外、0〜5000がコードの採用範囲。これは物理学上の最大値の宣言ではない。共通解説は AST.29「T03 測定機器・データの取得原理」を参照。"
+                },
+                {
+                  "type": "figure",
+                  "id": "inputs"
+                },
+                {
+                  "type": "quiz",
+                  "question": "種別は。",
+                  "answer": "OBS。"
+                }
+              ]
+            },
+            {
+              "title": "T04 測定誤差・精度・不確かさ",
+              "depth": "標準",
+              "refs": [
+                "D",
+                "S",
+                "C"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "観測所、群分類、機器、補正、速報改訂が比較に影響する。SESC日次と国際黒点数、月平均、13か月平滑値をそのまま連結しない。数値一致だけでは同一系列といえない。共通解説は AST.29「T04 測定誤差・精度・不確かさ」を参照。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "表示桁は精度か。",
+                  "answer": "保証しない。"
+                }
+              ]
+            },
+            {
+              "title": "T05 具体的な計算例・分析例",
+              "depth": "標準",
+              "refs": [
+                "D",
+                "S",
+                "C"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "2026年12/7の96と8日の86から差−10、相対−10/96≈−10.42%。F10.7は同日125と121。二点の変化だけで太陽周期の位相を確定しない。共通解説は AST.29「T05 具体的な計算例・分析例」を参照。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Delta R=86-96=-10",
+                  "note": "公表値差分"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Delta R/96\\approx-0.1042",
+                  "note": "相対変化"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\bar R=\\sum R_i/N",
+                  "note": "有効標本の平均"
+                },
+                {
+                  "type": "figure",
+                  "id": "calculation"
+                },
+                {
+                  "type": "quiz",
+                  "question": "差分は。",
+                  "answer": "−10。"
+                }
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 データを読む順序",
+              "depth": "標準",
+              "refs": [
+                "D",
+                "S",
+                "C"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "provider_date、date_basis=UTC、valid_from、valid_toを保存する。12/8 UTCはJST 12/8 9時〜9日9時。GOESのJST日内最大と同じ時間窓ではない。共通解説は AST.29「E01 データを読む順序」を参照。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "本番保存は確認済みか。",
+                  "answer": "未確認。"
+                }
+              ]
+            },
+            {
+              "title": "E02 比較基準・評価方法",
+              "depth": "標準",
+              "refs": [
+                "D",
+                "S",
+                "C"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "移動平均は有効標本数を明示する。欠測日を0にすれば平均が低くなる。前日0の相対変化率は定義できないので差分と割合を区別する。共通解説は AST.29「E02 比較基準・評価方法」を参照。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "時間窓を揃えるか。",
+                  "answer": "必要。"
+                }
+              ]
+            },
+            {
+              "title": "E03 実測例・具体的な事例",
+              "depth": "標準",
+              "refs": [
+                "D",
+                "S",
+                "C"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "2026/12/9 08:25 UT発行のNOAA DSD原文の12/7・8のSESC列を実際に確認した。公表資料の確認とNEXUSアダプターの実行・保存は別である。共通解説は AST.29「E03 実測例・具体的な事例」を参照。公表原文の発行時刻は12月9日08:25 UTでありJSTでは同日17:25となる。対象の12月7日と8日UTCの値は発行日そのものの値ではない。翌日に取得した公表ファイルを対象日へ紐付ける際にはprovider_dateと取得時刻を別に管理する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "details"
+                },
+                {
+                  "type": "quiz",
+                  "question": "公表資料と本番証跡は同じか。",
+                  "answer": "別。"
+                }
+              ]
+            },
+            {
+              "title": "E04 解釈の限界・注意事項",
+              "depth": "標準",
+              "refs": [
+                "D",
+                "S",
+                "C"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "磁場の配置や太陽風の地球磁場との結合は黒点指数から一意には決まらない。公式宇宙天気情報と別の観測量を参照する。地磁気嵐の規模をこの指数だけで予報しない。共通解説は AST.29「E04 解釈の限界・注意事項」を参照。"
+                },
+                {
+                  "type": "figure",
+                  "id": "limits"
+                },
+                {
+                  "type": "quiz",
+                  "question": "単純な個数か。",
+                  "answer": "いいえ。"
+                }
+              ]
+            },
+            {
+              "title": "E05 科学的判断のチェックリスト",
+              "depth": "標準",
+              "refs": [
+                "D",
+                "S",
+                "C"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "品質確認は日付、SESC列、整数、重複、負の欠測、UTC、OBS、出典発行時点を確認する。0と未取得を区別する。速報の改訂を追跡する。共通解説は AST.29「E05 科学的判断のチェックリスト」を参照。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "欠測を0で補うか。",
+                  "answer": "不可。"
+                }
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 社会・産業における活用",
+              "depth": "発展",
+              "refs": [
+                "D",
+                "S",
+                "C"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "長期分析には十分な期間と月平均・平滑法の定義が必要である。F10.7と統計比較する場合は同一UTC日付・系列定義、有効標本を揃える。共通解説は AST.29「P01 社会・産業における活用」を参照。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "単独指標で現地の状態が決まるか。",
+                  "answer": "不可。"
+                }
+              ]
+            },
+            {
+              "title": "P02 具体的な実務事例",
+              "depth": "発展",
+              "refs": [
+                "D",
+                "S",
+                "C"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "自治体の通信、測位、電力設備の学習で太陽活動を背景情報として扱う。黒点数による設備停止や保護設定の直接変更はしない。実測と正式情報を優先する。共通解説は AST.29「P02 具体的な実務事例」を参照。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "設備制御の直接閾値とするか。",
+                  "answer": "しない。"
+                }
+              ]
+            },
+            {
+              "title": "P03 公共施設・自治体業務への応用",
+              "depth": "発展",
+              "refs": [
+                "D",
+                "S",
+                "C"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "中央監視に黒点指数とX線W/m²、電波sfu、Kp、設備状態を別項目で保存する。取得不能は機器故障と別の状態。UTCとJSTの区切りを保持する。共通解説は AST.29「P03 公共施設・自治体業務への応用」を参照。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "元の出典と品質を残すか。",
+                  "answer": "はい。"
+                }
+              ]
+            },
+            {
+              "title": "P04 関連国家資格・学習分野",
+              "depth": "発展",
+              "refs": [
+                "D",
+                "S",
+                "C"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "気象予報士の補助として太陽放射と大気の関係、電気電子の補助として磁束密度と磁気圧を学ぶ。資格の正式範囲を認定しない。独自問題で復習する。共通解説は AST.29「P04 関連国家資格・学習分野」を参照。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "過去問と照合済みか。",
+                  "answer": "未照合。"
+                }
+              ]
+            },
+            {
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "depth": "発展",
+              "refs": [
+                "D",
+                "S",
+                "C"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "相対数の式、単純個数との差、SESCの公表値、UTC、欠測、平滑値の違いを説明する。公開原文の取得は確認したが本番保存は認定しない。共通解説は AST.29「P05 確認問題・ひっかけ・解答解説」を参照。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "例は。",
+                  "answer": "2026/12/7 UTC 96、12/8 UTC 86（12/9 08:25 UT発行）、差−10。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "仮想入力は実測か。",
+                  "answer": "いいえ。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "発行時刻を保存するか。",
+                  "answer": "はい。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "観測と計算を区別するか。",
+                  "answer": "はい。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "正式検証済みか。",
+                  "answer": "未完了。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "独立実行比較は。",
+                  "answer": "未完了。"
+                }
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "definition": {
+            "path": "figures/SW.01/definition.svg",
+            "alt": "太陽黒点数の定義",
+            "caption": "概念図、縮尺なし。",
+            "source": "D"
+          },
+          "concept": {
+            "path": "figures/SW.01/concept.svg",
+            "alt": "相対指数の仮想計算",
+            "caption": "定義と仮想条件の比較。",
+            "source": "D"
+          },
+          "calculation": {
+            "path": "figures/SW.01/calculation.svg",
+            "alt": "SESC公表日次指数",
+            "caption": "NOAA DSD 2026/12/9 08:25 UT発行。",
+            "source": "D"
+          },
+          "inputs": {
+            "path": "figures/SW.01/inputs.svg",
+            "alt": "現行取得・計算経路",
+            "caption": "現行ソースコードの経路。実行確認未実施。",
+            "source": "D"
+          },
+          "details": {
+            "path": "figures/SW.01/details.svg",
+            "alt": "検算と比較の条件",
+            "caption": "仮想例または公表値の換算。",
+            "source": "D"
+          },
+          "limits": {
+            "path": "figures/SW.01/limits.svg",
+            "alt": "指標と現実の違い",
+            "caption": "適用限界。",
+            "source": "D"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "D",
+          "organization": "NOAA SWPC",
+          "title": "Daily Solar Data",
+          "url": "https://services.swpc.noaa.gov/text/daily-solar-indices.txt",
+          "section": "10.7 cm・SESC列と2026年12月7–8日UTC行（12月14日02:25 UT発行版で値を再照合）",
+          "checked_at": "2026-12-14"
+        },
+        {
+          "id": "S",
+          "organization": "NOAA SWPC",
+          "title": "Space Weather Glossary",
+          "url": "https://www.spaceweather.gov/content/space-weather-glossary",
+          "section": "相対黒点数",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "C",
+          "organization": "NOAA SWPC",
+          "title": "Solar Cycle Progression",
+          "url": "https://www.spaceweather.gov/products/solar-cycle-progression",
+          "section": "観測・予測・平滑系列",
+          "checked_at": "2026-12-09"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 2,
+          "theme": "一般知識の補助：太陽放射・大気・天体運動"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "SW.02",
+          "relation": "太陽活動・宇宙天気"
+        },
+        {
+          "id": "SW.03",
+          "relation": "太陽活動・宇宙天気"
+        },
+        {
+          "id": "SW.05",
+          "relation": "太陽活動・宇宙天気"
+        },
+        {
+          "id": "SW.12",
+          "relation": "太陽活動・宇宙天気"
+        },
+        {
+          "id": "AST.24",
+          "relation": "太陽活動・宇宙天気"
+        },
+        {
+          "id": "AST.29",
+          "relation": "共通解説・図版"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": false,
+        "description": "固定116番 SW.01 太陽黒点数 個。extra506.py。NOAA Daily Solar DataのUTC暦日別SESC黒点指数。OBS、本番保存未確認。"
+      },
+      "emphasis": {
+        "principle": [
+          "黒点指数"
+        ],
+        "critical": [
+          "欠測"
+        ],
+        "contrast": [
+          "単純個数"
+        ],
+        "practice": [
+          "中央監視"
+        ]
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "NOAA Daily Solar DataのUTC暦日別SESC黒点指数。",
+            "2026/12/7 UTC 96、12/8 UTC 86（12/9 08:25 UT発行）、差−10。",
+            "計算、予報、観測を区別する。"
+          ],
+          "figures": [
+            "definition"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            }
+          ],
+          "refs": [
+            "D",
+            "S"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "黒点は光球の周囲より温度が低く暗く見える領域であり磁場と対流の関係を学ぶ入口になる。約11年周期の活動と日々の活動領域の変動は異なる時間尺度である。",
+            "黒点指数が大きいだけで個別の大フレアや地磁気嵐の発生を決定しない。面積、磁場の配置、CMEの伝播方向等が関係する。黒点ゼロは有効な値である。",
+            "2026/12/7 UTC 96、12/8 UTC 86（12/9 08:25 UT発行）、差−10。",
+            "磁場の配置や太陽風の地球磁場との結合は黒点指数から一意には決まらない。公式宇宙天気情報と別の観測量を参照する。地磁気嵐の規模をこの指数だけで予報しない。",
+            "設備判断は現地測定と正式条件を用いる。"
+          ],
+          "figures": [
+            "concept",
+            "calculation",
+            "details"
+          ],
+          "chapters": [
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 科学法則・基礎原理"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出"
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 実測例・具体的な事例"
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用"
+            }
+          ],
+          "refs": [
+            "D",
+            "S",
+            "C"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 3,
+              "title": "B04 よくある誤解・歴史的背景",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 科学法則・基礎原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定機器・データの取得原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 具体的な計算例・分析例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "figure"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 0,
+              "title": "E01 データを読む順序",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 実測例・具体的な事例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 3,
+              "title": "E04 解釈の限界・注意事項",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 具体的な実務事例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}
