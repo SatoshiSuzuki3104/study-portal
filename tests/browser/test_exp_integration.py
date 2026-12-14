@@ -91,7 +91,8 @@ def check_browser(browser, width):
     lab.get_by_role("heading", name="判断 1/3：", exact=False).wait_for()
     lab.get_by_role("button", name="立入・操作を制限し、責任者に連絡して影響を確認する。").click()
     lab.get_by_role("heading", name="判断 2/3：", exact=False).wait_for()
-    lab.get_by_role("button", name="演習記録を保存する").click()
+    with page.expect_response(lambda r: r.url.endswith("/rpc/study_portal_commit")):
+        lab.get_by_role("button", name="演習記録を保存する").click()
     lab.get_by_text("保存を照合しました。", exact=True).wait_for()
     page.wait_for_function(
         "key => Object.keys(portalDB.read(key).state.practiceStudy.expCheckpoints).length === 1",
@@ -99,6 +100,8 @@ def check_browser(browser, width):
     )
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
+    page.wait_for_function("document.getElementById('syncBadge').textContent === '同期済み'")
+    assert remote["payload"]["practiceStudy"]["expCheckpoints"]
     page.reload(wait_until="domcontentloaded")
     page.wait_for_function("window.portalExpansionAccount?.owner() === 'synthetic'")
     page.locator("#modePractice").click()
@@ -114,9 +117,12 @@ def check_browser(browser, width):
     notes.locator("summary").click()
     notes.locator("textarea").first.fill(json.dumps(NOTE, ensure_ascii=False))
     notes.get_by_role("button", name="形式検査", exact=False).click()
-    notes.get_by_role("button", name="研究ライブラリに保存").click()
+    with page.expect_response(lambda r: r.url.endswith("/rpc/study_portal_commit")):
+        notes.get_by_role("button", name="研究ライブラリに保存").click()
     notes.get_by_role("button", name="読込：" + NOTE["question"]).wait_for()
 
+    page.wait_for_function("document.getElementById('syncBadge').textContent === '同期済み'")
+    assert remote["payload"]["paperStudy"]["researchNotes"]
     page.reload(wait_until="domcontentloaded")
     page.wait_for_function("window.portalExpansionAccount?.owner() === 'synthetic'")
     page.locator("#modePaper").click()
