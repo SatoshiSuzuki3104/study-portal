@@ -8,13 +8,13 @@
       "title_ja": "二十四節気",
       "title_en": "Twenty-four solar terms",
       "unit": "節気",
-      "revision": 1,
+      "revision": 2,
       "content_status": "作成中",
       "updated_at": "2026-12-14",
       "wikipedia": {
         "summary": "二十四節気は一年を太陽の見かけの運動に基づいて区分し、季節の目印とする伝統的な暦の体系である。現在の定気法では春分を太陽の視黄経零度とし、十五度ごとの位置に対応する名称が定められる。夏至、秋分、冬至はそれぞれ九十度、百八十度、二百七十度に対応する。地球の公転速度は一定でないため節気の間隔も厳密には一定ではない。節気の時刻とその時刻を含む暦日、ある時点が属する区間は区別される。季節の目安であって、実際の気温や降水、生物の変化を直接示す観測値ではない。計算時刻と分類の規約を明示し、地域ごとの気象資料と組み合わせて理解する。",
         "scope": "独自概念要約。Wikipediaリンク到達・原文対応未確認。",
-        "difference": "固定112番 AST.27 二十四節気 節気。astro504.py: TERMS[int((SunPosition(noon).elon % 360)//15)]。CALC、固定版実行比較未確認。",
+        "difference": "固定112番 AST.27 二十四節気 節気。astro504.py: TERMS[int((SunPosition(noon).elon % 360)//15)]。CALC、固定版2.1.19・2026年の代表境界を再計算済み。",
         "checked_at": "2026-12-09",
         "ja": {
           "title": "二十四節気",
@@ -371,6 +371,10 @@
                   "type": "quiz",
                   "question": "公表分表示から秒単位の精度を認定するか。",
                   "answer": "不可。"
+                },
+                {
+                  "type": "text",
+                  "text": "2026年の国立天文台暦要項24境界をAstronomy Engine 2.1.19で独立再計算し、最大差は59.46秒だった。各境界の前日・翌日12時JSTの48標本はコードの等角区分と一致した。公表時刻は分単位で、推算値との秒単位の一致を意味しない。"
                 }
               ]
             },
@@ -598,9 +602,9 @@
           "id": "A",
           "organization": "Astronomy Engine",
           "title": "Python programming reference",
-          "url": "https://github.com/cosinekitty/astronomy/blob/master/source/python/README.md",
-          "section": "現行コードが呼ぶ関数の参照候補（固定版実行未照合）",
-          "checked_at": "2026-12-09"
+          "url": "https://github.com/cosinekitty/astronomy/blob/61dc07020aaa6885d2c7f688a4d82beaf6edb9ef/source/python/README.md",
+          "section": "計算版2.1.19のSunPositionと太陽視黄経",
+          "checked_at": "2026-12-14"
         },
         {
           "id": "S",
@@ -675,7 +679,7 @@
       ],
       "evaluation_rules": {
         "scalar": false,
-        "description": "固定112番 AST.27 二十四節気 節気。astro504.py: TERMS[int((SunPosition(noon).elon % 360)//15)]。CALC、固定版実行比較未確認。"
+        "description": "固定112番 AST.27 二十四節気 節気。astro504.py: TERMS[int((SunPosition(noon).elon % 360)//15)]。CALC、固定版2.1.19・2026年の代表境界を再計算済み。"
       },
       "emphasis": {
         "principle": [

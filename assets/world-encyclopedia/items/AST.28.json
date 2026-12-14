@@ -8,13 +8,13 @@
       "title_ja": "七十二候",
       "title_en": "Seventy-two pentads",
       "unit": "",
-      "revision": 1,
+      "revision": 2,
       "content_status": "作成中",
       "updated_at": "2026-12-14",
       "wikipedia": {
         "summary": "七十二候は一年の季節を細かな候に区分し、自然の変化を表す伝統的な暦の体系である。二十四節気をおおむね三つに分けることで一年を七十二の区分として扱う。名称は中国から伝わった体系をもとに日本の暦でも改訂されてきた。区分方法は歴史的に一つではなく、現在の計算では太陽黄経を五度ずつ区切る方法などが用いられる。植物や動物、気象現象を表す名称が多いが、各地でその現象が実際に観測される日を意味しない。暦の名称と生物季節観測や気象の記録を区別し、使用した候名の版、計算法、評価時刻を明示する必要がある。",
         "scope": "独自概念要約。Wikipediaリンク到達・原文対応未確認。",
-        "difference": "固定113番 AST.28 七十二候 単位なし。extra509.py: KOU[int(((lon-315)%360)//5)]。CALC、固定版実行比較未確認。",
+        "difference": "固定113番 AST.28 七十二候 単位なし。extra509.py: KOU[int(((lon-315)%360)//5)]。CALC、固定版2.1.19・2026年の代表境界を再計算済み。",
         "checked_at": "2026-12-09",
         "ja": {
           "title": "七十二候",
@@ -384,6 +384,10 @@
                   "type": "quiz",
                   "question": "公表分表示から秒単位の精度を認定するか。",
                   "answer": "不可。"
+                },
+                {
+                  "type": "text",
+                  "text": "Astronomy Engine 2.1.19の2026年2月3・4・9・14日12時JSTで太陽視黄経は314.28042°・315.29436°・320.35988°・325.41859°。実装の候名は順に鶏始乳・東風解凍・黄鶯睍睆・魚上氷。略本暦名によるモデル分類で、実季節の観測日ではない。"
                 }
               ]
             },
@@ -619,9 +623,9 @@
           "id": "A",
           "organization": "Astronomy Engine",
           "title": "Python programming reference",
-          "url": "https://github.com/cosinekitty/astronomy/blob/master/source/python/README.md",
-          "section": "現行コードが呼ぶ関数の参照候補（固定版実行未照合）",
-          "checked_at": "2026-12-09"
+          "url": "https://github.com/cosinekitty/astronomy/blob/61dc07020aaa6885d2c7f688a4d82beaf6edb9ef/source/python/README.md",
+          "section": "計算版2.1.19のSunPositionと太陽視黄経",
+          "checked_at": "2026-12-14"
         },
         {
           "id": "S",
@@ -704,7 +708,7 @@
       ],
       "evaluation_rules": {
         "scalar": false,
-        "description": "固定113番 AST.28 七十二候 単位なし。extra509.py: KOU[int(((lon-315)%360)//5)]。CALC、固定版実行比較未確認。"
+        "description": "固定113番 AST.28 七十二候 単位なし。extra509.py: KOU[int(((lon-315)%360)//5)]。CALC、固定版2.1.19・2026年の代表境界を再計算済み。"
       },
       "emphasis": {
         "principle": [
