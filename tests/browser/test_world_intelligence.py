@@ -132,6 +132,8 @@ def check(browser, width, device):
         page.route("**/*", handle)
         page.goto(local + quote("技術資格 Study Portal Ver.2.6.html"))
         home = page.locator("#worldIntelligenceHome")
+        page.locator("#homeAiInsight").click()
+        expect(page.locator("#toast")).to_contain_text("AI考察は準備中")
         expect(home.get_by_text("経済産業省 · 太陽光発電の配信テスト")).to_be_visible()
         assert home.locator("li").count() == 10
         assert set(traffic) == {"home.json"} and traffic["home.json"] < 8192
