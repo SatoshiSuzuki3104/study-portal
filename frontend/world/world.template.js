@@ -7260,8 +7260,15 @@
     window.scrollTo(0, 0);
   };
   window.world500OpenMetric = (id, date) => {
-    const metric = metricMap.get(id);
+    let metric = metricMap.get(id);
+    if (!metric && typeof id === 'string') {
+      const matches = WORLD500_CATALOG.filter((candidate) =>
+        id.startsWith(candidate.name + ' · '),
+      );
+      if (matches.length === 1) metric = matches[0];
+    }
     if (!metric) return false;
+    const metricId = metric.id;
     homeMetricFocus = metric.category;
     window.world500OpenLog(date || today());
     $('world500Search').value = '';
@@ -7275,7 +7282,7 @@
     group.open = true;
     const reveal = (attempt = 0) => {
       const target = [...group.querySelectorAll('.world500-item')].find(
-        (node) => node.dataset.metricId === id,
+        (node) => node.dataset.metricId === metricId,
       );
       if (target) {
         target.scrollIntoView({ behavior: 'smooth', block: 'center' });
