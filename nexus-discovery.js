@@ -14,6 +14,8 @@
     unknown: '掲載画像の種別未確認',
   };
   const dialogueHistory = new Map();
+  let dialoguePanel;
+  let selectedCard;
   let closeDialogue;
   const types = ['V', 'T', 'P'];
   const labels = {
@@ -623,7 +625,7 @@
         ),
       );
       addRecordControls(item, 'lab:' + id);
-      addDialogueButton(item, {
+      addDialogueTarget(item, {
         id: 'lab:' + id,
         title,
         category: '研究設備',
@@ -762,22 +764,67 @@
     });
     return el;
   }
-  function addDialogueButton(article, item) {
-    const ask = action('AIに質問する', () => openDialogue(item, ask));
-    ask.className = 'world500-ai-button';
-    ask.dataset.itemId = item.id;
-    article.append(ask);
+  function markDialogueCard(card, selected) {
+    card.toggleAttribute('data-dialogue-selected', selected);
+    card.querySelector('.nx-discovery-topic').setAttribute('aria-pressed', String(selected));
   }
-  function openDialogue(item, trigger) {
-    if (closeDialogue) return;
+  function addDialogueTarget(article, item) {
+    article.dataset.dialogueItem = item.id;
+    const topic = action(item.title, () => {
+      const keyboardFocus = topic.matches(':focus-visible');
+      selectDialogue(article, item);
+      if (keyboardFocus) dialoguePanel.summary.focus();
+    });
+    topic.className = 'nx-discovery-topic';
+    topic.setAttribute('aria-controls', 'nx-discovery-ai-body');
+    topic.setAttribute('aria-pressed', 'false');
+    article.querySelector('h3').replaceChildren(topic);
+    article.addEventListener('click', (event) => {
+      if (!scopeMatches() || event.target.closest('a,button,details,input,label,select,textarea'))
+        return;
+      if (doc.defaultView.getSelection()?.toString()) return;
+      selectDialogue(article, item);
+    });
+    if (dialoguePanel.body.dataset.itemId === item.id) {
+      selectedCard = article;
+      markDialogueCard(article, true);
+    }
+  }
+  function buildDialoguePanel() {
+    const dock = node('details', 'nx-discovery-ai');
+    const summary = node('summary', '', 'AI科学対話');
+    const target = node('span', 'nx-discovery-ai-target', 'カードを選択');
+    target.setAttribute('aria-live', 'polite');
+    summary.append(target);
+    const body = node('div', 'nx-discovery-ai-body');
+    body.id = 'nx-discovery-ai-body';
+    body.append(node('p', '', 'カードを選ぶと、ここから質問できます。'));
+    dock.append(summary, body);
+    dock.open = doc.defaultView.matchMedia('(min-width: 900px)').matches;
+    return { dock, summary, target, body };
+  }
+  function reconcileDialogueSelection() {
+    if (!selectedCard || selectedCard.isConnected) return;
+    closeDialogue();
+    selectedCard = null;
+    delete dialoguePanel.body.dataset.itemId;
+    dialoguePanel.target.textContent = 'カードを選択';
+    dialoguePanel.body.replaceChildren(node('p', '', 'カードを選ぶと、ここから質問できます。'));
+  }
+  function selectDialogue(article, item) {
+    if (article === selectedCard) return;
+    if (selectedCard) markDialogueCard(selectedCard, false);
+    closeDialogue?.();
+    selectedCard = article;
+    markDialogueCard(article, true);
+
     const scope = activeScope;
     const storageId = storageKey(scope, dialogueKey) + ':' + encodeURIComponent(item.id);
     const view = doc.defaultView;
-    const panel = node('dialog', 'nx-discovery-ai');
-    panel.setAttribute('aria-labelledby', 'nx-discovery-ai-title');
+    const panel = dialoguePanel.body;
+    dialoguePanel.target.textContent = item.title;
     panel.dataset.itemId = item.id;
-    const title = node('h2', '', item.title + ' に質問');
-    title.id = 'nx-discovery-ai-title';
+    panel.scrollTop = 0;
     const status = node('p', '', '');
     status.setAttribute('role', 'status');
     const transcript = node('div', 'nx-discovery-ai-transcript');
@@ -825,7 +872,7 @@
     }
     let pending;
     let failed;
-    const send = node('button', 'world500-ai-button', '送信');
+    const send = node('button', '', '送信');
     send.type = 'submit';
     const cancel = action('取消', () => pending?.abort('cancel'));
     cancel.disabled = true;
@@ -865,8 +912,9 @@
           transcript.append(node('h3', '', '推論・不確実性'), node('p', '', answer.inference));
       }
     }
+    const isActive = () => closeDialogue === dispose && dialog?.open && scopeMatches();
     async function submit(draft) {
-      if (pending || !panel.open || !scopeMatches() || !draft.question) return;
+      if (pending || !isActive() || !draft.question) return;
       failed = draft;
       retry.hidden = true;
       if (view.navigator.onLine === false) {
@@ -903,7 +951,7 @@
           controller.signal,
         );
         if (controller.signal.aborted) throw Error('AI request aborted');
-        if (!panel.open || !scopeMatches()) return;
+        if (!isActive()) return;
         if (
           data?.profile !== 'discovery_dialogue' ||
           data.itemId !== item.id ||
@@ -918,7 +966,7 @@
         renderTurns();
         saveTurns();
       } catch (error) {
-        if (!panel.open || !scopeMatches() || controller.signal.reason === 'clear') return;
+        if (!isActive() || controller.signal.reason === 'clear') return;
         status.textContent =
           controller.signal.reason === 'timeout' || error?.status === 504
             ? '応答がタイムアウトしました。'
@@ -962,36 +1010,27 @@
     const controls = node('div', 'nx-discovery-ai-controls');
     controls.append(depth, send, cancel, retry, clear);
     form.append(question, controls, saveLabel);
-    const heading = node('div', 'nx-discovery-head');
-    heading.append(
-      title,
-      action('図鑑に戻る', () => panel.close()),
-    );
-    panel.append(
-      heading,
+    const source = disclosure('図鑑の記載', node('p', '', item.description));
+    if (item.source) source.append(externalLink('カードの原典を開く', item.source));
+    panel.replaceChildren(
       node('p', '', item.category + ' ｜ ' + imageKinds[item.imageKind]),
-      disclosure('図鑑の記載', node('p', '', item.description)),
       node(
         'p',
         'nx-discovery-sub',
         '原典・画像はAI未確認。カードの概要、質問、直近3往復をGeminiに送信します。',
       ),
+      form,
+      status,
+      transcript,
+      disclosure('質問例', suggestions),
+      source,
     );
-    if (item.source) panel.append(externalLink('カードの原典を開く', item.source));
-    panel.append(transcript, suggestions, form, status);
     function dispose() {
-      if (closeDialogue !== dispose) return;
-      pending?.abort('close');
-      panel.remove();
+      pending?.abort('selection');
       closeDialogue = null;
-      if (dialog?.open) trigger.focus();
     }
     closeDialogue = dispose;
-    panel.addEventListener('close', dispose, { once: true });
-    dialog.append(panel);
     renderTurns();
-    panel.showModal();
-    question.focus();
   }
   async function persist({ progress, records }) {
     if (!scopeMatches()) return false;
@@ -2133,7 +2172,7 @@
       article.append(save);
     }
     addRecordControls(article, item.id);
-    addDialogueButton(article, {
+    addDialogueTarget(article, {
       id: item.id,
       title: item.title,
       category: item.category,
@@ -3132,7 +3171,7 @@
         const id = 'planet:' + p.pl_name;
         addRecordControls(article, id);
         if (planetRows === planetSeed || planetRows === snapshotRows)
-          addDialogueButton(article, {
+          addDialogueTarget(article, {
             id,
             title: p.pl_name,
             category: '太陽系外惑星',
@@ -3147,6 +3186,7 @@
         list.append(article);
       }
       if (!rows.length) list.append(node('p', '', '一致する惑星はありません。'));
+      if (list.isConnected) reconcileDialogueSelection();
     }
     draw();
   }
@@ -3418,7 +3458,7 @@
         externalLink('公的資料・原典', item.source),
         node('small', '', '共通テーマ：' + (natureTopics[item.id] || []).join('・')),
       );
-      addDialogueButton(article, {
+      addDialogueTarget(article, {
         id: 'nature:' + item.id,
         title: item.name,
         category: natureLabels[natureKind(item)],
@@ -3546,6 +3586,7 @@
         list.append(node('p', '', '気になる施設を見つけたら、ここに保存できます。'));
     }
     content.append(list);
+    reconcileDialogueSelection();
     updateNotice();
   }
   function close() {
@@ -3558,6 +3599,8 @@
     const current = dialog;
     dialog = null;
     closeDialogue?.();
+    selectedCard = null;
+    dialoguePanel = null;
     dialogueHistory.clear();
     comparison = null;
     comparisonStatus = '';
@@ -3621,21 +3664,36 @@
 #nx-discovery .nx-discovery-head h1{font-size:clamp(20px,4vw,30px);margin:0;color:var(--txt, #fff)}
 #nx-discovery p{font-size:14px;line-height:1.7;color:var(--txt, #e0eeee);margin:8px 0}
 #nx-discovery nav{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0}
-#nx-discovery button{border-width:1px;border-style:solid;border-radius:8px;padding:8px 10px;white-space:normal;cursor:pointer}
-#nx-discovery button:where(:not(.world500-ai-button)){border-color:var(--line, #557e87);background:var(--field, #1d3944);color:var(--txt, #fff)}
-#nx-discovery button:where(:not(.world500-ai-button)):hover{border-color:var(--accent, #9ed8bf)}
-#nx-discovery .nx-discovery-ai{box-sizing:border-box;width:min(680px,calc(100% - 20px));max-height:calc(100% - 20px);overflow:auto;overscroll-behavior:contain;padding:clamp(12px,3vw,24px);border:1px solid var(--line,#557e87);border-radius:14px;background:var(--bg,#10232c);color:var(--txt,#fff);overflow-wrap:anywhere}
-#nx-discovery .nx-discovery-ai::backdrop{background:rgb(0 0 0 / .65)}
-#nx-discovery .nx-discovery-ai h2{margin:0;font-size:clamp(16px,4vw,24px)}
+#nx-discovery button{border:1px solid var(--line, #557e87);border-radius:8px;padding:8px 10px;white-space:normal;cursor:pointer;background:var(--field, #1d3944);color:var(--txt, #fff)}
+#nx-discovery button:hover{border-color:var(--accent, #9ed8bf)}
+#nx-discovery .nx-discovery-content{min-width:0}
+#nx-discovery .nx-discovery-ai{position:sticky;top:0;z-index:2;min-width:0;border:1px solid var(--line,#557e87);border-radius:12px;background:var(--bg,#10232c);color:inherit;overflow-wrap:anywhere}
+#nx-discovery .nx-discovery-ai>summary{cursor:pointer;padding:12px;line-height:1.4;font-weight:700}
+#nx-discovery .nx-discovery-ai-target{color:var(--mut,#c5dce0);margin-inline-start:8px;font-weight:400}
+#nx-discovery .nx-discovery-ai-body{padding:0 12px 12px;max-height:48vh;max-height:48dvh;overflow:auto;overscroll-behavior:contain}
+@media(min-width:900px){
+  #nx-discovery .nx-discovery-workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,32%);gap:16px;align-items:start}
+  #nx-discovery .nx-discovery-ai{grid-area:1/2}
+  #nx-discovery .nx-discovery-content{grid-area:1/1}
+  #nx-discovery .nx-discovery-ai-body{max-height:68vh;max-height:68dvh}
+}
 #nx-discovery .nx-discovery-ai-transcript p{white-space:pre-wrap}
 #nx-discovery .nx-discovery-ai-controls{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 #nx-discovery .nx-discovery-ai textarea{box-sizing:border-box;width:100%;resize:vertical;min-height:4rem;background:var(--field,#1d3944);color:inherit;font:inherit}
+#nx-discovery .nx-discovery-ai select{max-width:100%;background:var(--field,#1d3944);color:inherit;border:1px solid var(--line,#557e87);border-radius:8px;font:inherit}
 #nx-discovery .nx-discovery-ai-save{display:flex;align-items:center;gap:6px}
 #nx-discovery button[aria-pressed=true]{background:var(--active-bg, #286758);border-color:var(--active-border, #9ed8bf);color:var(--done-ink, #fff)}
-#nx-discovery button:focus-visible,#nx-discovery a:focus-visible{outline:2px solid var(--blue, #cde9ab);outline-offset:3px}
+#nx-discovery button:focus-visible,#nx-discovery a:focus-visible,#nx-discovery summary:focus-visible{outline:2px solid var(--blue, #cde9ab);outline-offset:3px}
 #nx-discovery .nx-discovery-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;align-items:start}
 #nx-discovery .nx-discovery-section h2{font-size:15px;color:var(--mut, #c4e5df);margin:6px 0 9px}
 #nx-discovery .nx-discovery-card{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line, #3c5a64);border-radius:14px;background:var(--panel, #1b3540);padding:12px;min-width:0;overflow-wrap:anywhere}
+#nx-discovery .nx-discovery-card[data-dialogue-item]{cursor:pointer}
+#nx-discovery .nx-discovery-card[data-dialogue-selected]{border-color:#c59945}
+#nx-discovery .nx-discovery-card button.nx-discovery-topic{padding:4px 0;min-height:32px;border:0;background:none;font:inherit;color:inherit;text-align:start;overflow-wrap:anywhere}
+#nx-discovery .nx-discovery-card button.nx-discovery-topic:hover{text-decoration:underline}
+@media(pointer:coarse){
+  #nx-discovery .nx-discovery-card button.nx-discovery-topic{min-height:44px}
+}
 #nx-discovery .nx-discovery-card h3{font-size:18px;color:var(--txt, #fff);margin:0}
 #nx-discovery .nx-discovery-card p{margin:0}
 #nx-discovery a{color:var(--blue, #b5efd9);text-decoration:underline}
@@ -3656,13 +3714,16 @@
     const dismiss = action('閉じる', () => dialog.close());
     header.append(heading, dismiss);
     nav = buildNavigation();
-    content = node('div');
+    content = node('div', 'nx-discovery-content');
+    dialoguePanel = buildDialoguePanel();
+    const workspace = node('div', 'nx-discovery-workspace');
+    workspace.append(dialoguePanel.dock, content);
     notice = node('p', 'nx-discovery-notice');
     dialog.append(
       header,
       node('p', '', '今日は何に出会えるかな。学習を完了しなくても、自由に楽しめます。'),
       nav,
-      content,
+      workspace,
       notice,
     );
     dialog.append(
