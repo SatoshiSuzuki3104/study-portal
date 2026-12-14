@@ -3425,20 +3425,19 @@ body.home-mode main > :not(#homePane),
   --module-accent: #18aa94;
 }
 
-
 /* HOME weather follows the selected Appearance palette. */
-:is(#storageStartup,#homeWeather) .nx-startup-weather {
+:is(#storageStartup, #homeWeather) .nx-startup-weather {
   border-color: var(--line);
   color: var(--txt);
   background: var(--card);
 }
-:is(#storageStartup,#homeWeather) .nx-startup-weather-days > [data-weather-day] {
+:is(#storageStartup, #homeWeather) .nx-startup-weather-days > [data-weather-day] {
   background: var(--inset);
 }
-:is(#storageStartup,#homeWeather) .nx-startup-weather-source {
+:is(#storageStartup, #homeWeather) .nx-startup-weather-source {
   color: var(--mut);
 }
-:is(#storageStartup,#homeWeather) .nx-startup-weather-source a {
+:is(#storageStartup, #homeWeather) .nx-startup-weather-source a {
   color: var(--accent);
 }
 
