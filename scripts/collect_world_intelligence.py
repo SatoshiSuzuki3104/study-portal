@@ -597,10 +597,7 @@ def collect(output, *, observations=True, clock=None):
                 state: sum(row["state"] == state for row in status.values())
                 for state in ("ok", "failed", "waiting", "partial")
             },
-            "items": [
-                {**item, "publisher": sources[item["source"]]["name"]}
-                for item in (top or daily)[:4]
-            ],
+            "items": home_digest_items(top, daily, sources),
         },
     )
     collect_law_history(output, now)
@@ -609,6 +606,24 @@ def collect(output, *, observations=True, clock=None):
     print(f"{today}: news={len(daily)} archive={len(retained)}")
     for source_id, source_status in status.items():
         print(source_id, source_status["state"], source_status.get("reason", ""))
+
+
+def home_digest_items(top, daily, sources):
+    """Build a ten-item HOME digest, retaining category highlights before filling gaps."""
+    result = []
+    seen = set()
+    for item in [*top, *daily]:
+        item_id = item.get("id")
+        if not item_id or item_id in seen:
+            continue
+        source = sources.get(item.get("source"))
+        if not source:
+            continue
+        seen.add(item_id)
+        result.append({**item, "publisher": source["name"]})
+        if len(result) == 10:
+            break
+    return result
 
 
 if __name__ == "__main__":

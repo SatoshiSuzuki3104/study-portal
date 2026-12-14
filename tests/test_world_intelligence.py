@@ -106,6 +106,26 @@ class IntelligenceTest(unittest.TestCase):
             _, status, _ = intelligence.collect_source(self.source, {}, when, when, now, self.terms)
         self.assertEqual(status["state"], "failed")
 
+    def test_home_digest_fills_to_ten_without_duplicates(self):
+        daily = [
+            {
+                "id": f"item-{index}",
+                "source": "feed",
+                "title": f"記事 {index}",
+                "day": "2026-12-14",
+            }
+            for index in range(12)
+        ]
+        result = intelligence.home_digest_items(
+            [daily[0], daily[1]],
+            daily,
+            {"feed": self.source},
+        )
+        self.assertEqual(len(result), 10)
+        self.assertEqual(len({item["id"] for item in result}), 10)
+        self.assertEqual([item["id"] for item in result[:2]], ["item-0", "item-1"])
+        self.assertTrue(all(item["publisher"] == "Fixture publisher" for item in result))
+
     def test_keyword_catalog_is_unique_and_aligns_with_qualifications(self):
         catalog = intelligence.read_json(intelligence.CATALOG / "keywords.json")
         ids = [row["id"] for row in catalog]

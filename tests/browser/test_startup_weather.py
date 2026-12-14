@@ -110,6 +110,15 @@ def check(browser, local, width, height, device):
         expect(weather.get_by_text("現在 0 ℃（12/14 00:20 観測）")).to_be_visible()
         expect(weather.get_by_text("今日 12/14")).to_be_visible()
         expect(weather.get_by_text("明日 12/15")).to_be_visible()
+        assert page.evaluate("""() => {
+            const weather = document.querySelector('#storageStartup .nx-startup-weather');
+            const probe = document.createElement('div');
+            probe.style.backgroundColor = 'var(--card)';
+            document.body.append(probe);
+            const expected = getComputedStyle(probe).backgroundColor;
+            probe.remove();
+            return getComputedStyle(weather).backgroundColor === expected;
+        }""")
         expect(weather.get_by_text("雨　昼前　から　くもり")).to_be_visible()
         expect(weather.get_by_text("00–06時 0%")).to_be_visible()
         expect(weather.get_by_text("12–18時 –")).to_be_visible()
