@@ -15,7 +15,7 @@
 - 各定期枠の時刻内に限り、HOMEの直近24時間の最大10記事を一括で送る。記事ID・見出し・発表元・抜粋を使い、並び順を除いた入力のハッシュが前回成功分と同じなら省略する。本文の追加取得は行わない。
 - 呼び出し前に公開データブランチの `home-ai-attempts.json` へ当日の枠を記録する。通常のGit pushが成功した実行だけが、その枠を1回使える。失敗・タイムアウト・429時も枠は消費済みとし、再実行・有料モデルへの切替は行わない。
 - 最新の成功結果と作成日時を `home.json` に保持する。記事が空のときや失敗時も保持される。HOMEは既存のHTTPキャッシュとIndexedDBで同じJSONを取得する。
-- 運用開始前に、課金を無効にした要約専用のGoogle AI Studioプロジェクトで、Gemini 3.1 Flash-Liteの無料枠と利用条件を確認する。専用キーをActions Secret `WORLD_INTELLIGENCE_GEMINI_API_KEY` に登録し、確認後にRepository Variable `WORLD_INTELLIGENCE_AI_FREE_ONLY=1` を設定する。いずれかが欠けていれば呼び出さない。1枠1リクエスト・JST日あたり最大3リクエスト、1応答512出力トークン。停止時やプロジェクトの課金設定を変更する前は、この変数を解除する。
+- Gemini 3.1 Flash-Liteには既存のGoogle AI Studioプロジェクト `NEXUS-AI` を使う。課金無効と無料枠を確認したキーをActions Secret `NEXUS_GEMINI_API_KEY` から参照し、確認後にRepository Variable `WORLD_INTELLIGENCE_AI_FREE_ONLY=1` を設定する。SupabaseのSecretはGitHub Actionsに自動連携しない。いずれかが欠けていれば呼び出さない。1枠1リクエスト・JST日あたり最大3リクエスト、1応答512出力トークン。提供元のプロジェクト単位の無料枠は既存AI機能と共通。提供元が上限を返した枠の再試行は行わない。課金設定を変更する前は、この変数を解除する。
 - 要約のみを停止するには `WORLD_INTELLIGENCE_AI_FREE_ONLY` を解除する。リリースを戻す場合はマージコミットのrevert PRを使う。保存済みの要約と実行枠の履歴はデータブランチに保持する。
 
 ## 指標

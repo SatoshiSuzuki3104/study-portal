@@ -83,7 +83,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           DIGEST_SCHEDULE: ${{ github.event.schedule }}
           WORLD_INTELLIGENCE_AI_FREE_ONLY: ${{ vars.WORLD_INTELLIGENCE_AI_FREE_ONLY }}
-          WORLD_INTELLIGENCE_GEMINI_API_KEY: ${{ secrets.WORLD_INTELLIGENCE_GEMINI_API_KEY }}
+          NEXUS_GEMINI_API_KEY: ${{ secrets.NEXUS_GEMINI_API_KEY }}
         run: python scripts/summarize_home_digest.py
       - name: Publish data-only branch
         env:

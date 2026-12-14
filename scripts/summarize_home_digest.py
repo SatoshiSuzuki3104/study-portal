@@ -106,7 +106,7 @@ def persist_reservation(output):
 
 def summarize(output, env, *, clock, reserve, generate):
     if env.get("WORLD_INTELLIGENCE_AI_FREE_ONLY") != "1" or not (
-        api_key := env.get("WORLD_INTELLIGENCE_GEMINI_API_KEY", "").strip()
+        api_key := env.get("NEXUS_GEMINI_API_KEY", "").strip()
     ):
         return "free tier not configured"
     now = clock()

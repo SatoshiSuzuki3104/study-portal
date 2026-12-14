@@ -214,7 +214,7 @@ class ScheduledHomeSummaryTest(unittest.TestCase):
         self.home = self.output / "home.json"
         self.env = {
             "WORLD_INTELLIGENCE_AI_FREE_ONLY": "1",
-            "WORLD_INTELLIGENCE_GEMINI_API_KEY": "fixture-only",
+            "NEXUS_GEMINI_API_KEY": "fixture-only",
             "GITHUB_EVENT_NAME": "schedule",
             "GITHUB_RUN_ATTEMPT": "1",
         }
@@ -249,7 +249,7 @@ class ScheduledHomeSummaryTest(unittest.TestCase):
             {"env": {"GITHUB_EVENT_NAME": "workflow_dispatch"}},
             {"env": {"GITHUB_RUN_ATTEMPT": "2"}},
             {"env": {"WORLD_INTELLIGENCE_AI_FREE_ONLY": "0"}},
-            {"env": {"WORLD_INTELLIGENCE_GEMINI_API_KEY": ""}},
+            {"env": {"NEXUS_GEMINI_API_KEY": ""}},
             {"hour": 7},
             {"schedule": "0 0 * * *"},
         ):
