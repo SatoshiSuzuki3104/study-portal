@@ -2435,6 +2435,9 @@ function createObservationDashboard({
     if (id?.startsWith('naoj-astro:') && name && name !== id) {
       return name.replace(/（標高\s*0\s*m）/g, '');
     }
+    if (name && /^cpc-(ao|aao|nao|pna)$/.test(id)) {
+      return name + '（' + id.slice(4).toUpperCase() + '）';
+    }
     if (name && name !== id) return name;
     return id ? '地点名未確認（' + id + '）' : '地点不明';
   }
@@ -6059,7 +6062,8 @@ function createObservationDashboard({
             const compare =
               card.integrated ||
               card.style === 'index' ||
-              (['EQ', 'RIV', 'SEA', 'GLB'].includes(card.category) && card.metrics.length > 1);
+              (['CLM', 'EQ', 'RIV', 'SEA', 'GLB'].includes(card.category) &&
+                card.metrics.length > 1);
             const options = locs.map((loc) => [loc, displayLocation(loc, locationNames.get(loc))]);
             if (compare && sampledLocations.length > 1)
               options.unshift(['__sampled__', '候補地点を比較（最大12地点）']);

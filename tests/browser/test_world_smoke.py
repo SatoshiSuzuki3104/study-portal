@@ -1386,6 +1386,97 @@ def check_upper_station_rows(browser):
     page.close()
 
 
+def check_climate_indices(page, enter):
+    """Exercise observation and analysis with synthetic NOAA CPC-shaped rows."""
+    page.evaluate("""() => {
+        window.__mockConfig = JSON.stringify({
+            url: 'https://climate-fixture.supabase.co', key: 'sb_publishable_fixture'
+        });
+        const rows = ['ao', 'aao', 'nao', 'pna'].flatMap((index, i) =>
+            ['2024-02-28', '2024-02-29', '2024-03-01'].flatMap((local_date, day) => {
+                if (index === 'pna' && day === 1) return [];
+                const key = {
+                    metric_id: 'CLM.0' + (i + 1), source_id: 'cpc_' + index + '521',
+                    location_id: 'cpc-' + index, local_date, data_type: 'ANALYSIS'
+                };
+                return [{...key, record_id: 'fixture:' + index + ':' + local_date, revision: 1,
+                    payload: {...key, schema_version: 1, canonical_unit: '指数',
+                        value_numeric: i + day - 2, fetched_at: '2024-03-02T00:00:00Z',
+                        location: {name: 'NOAA CPC 大気循環解析', kind: 'global'},
+                        extra: {date_basis: 'CPC analysis date UTC', product: 'CDAS',
+                            column: index + '_index_cdas'}}}];
+            }));
+        const matches = (filter, value) => !filter ||
+            (filter.startsWith('eq.') && value === filter.slice(3)) ||
+            (filter.startsWith('neq.') && value !== filter.slice(4)) ||
+            (filter.startsWith('in.(') &&
+                filter.slice(4, -1).split(',').some(item => item === value ||
+                    item === JSON.stringify(value))) ||
+            (filter.startsWith('gte.') && value >= filter.slice(4));
+        window.fetch = async url => {
+            const request = new URL(url), params = request.searchParams;
+            const data = request.pathname.endsWith('/world500_records') ? rows.filter(row =>
+                ['local_date', 'metric_id', 'source_id', 'location_id', 'data_type'].every(
+                    field => matches(params.get(field), row[field])
+                )) : [];
+            return {ok: true, json: async () => data};
+        };
+    }""")
+    enter("log")
+    page.wait_for_function(
+        "document.getElementById('world500Status').textContent.includes('表示用 4行')"
+    )
+    catalog = page.locator("#world500Catalog")
+    for number in range(1, 5):
+        metric = f"CLM.0{number}"
+        page.locator("#world500Search").fill(metric)
+        assert catalog.locator(f'[data-icon-metric="{metric}"]').count() == 1
+        card = page.locator(f'#world500Metrics article:has([data-icon-metric="{metric}"])')
+        assert "（解析・再解析値）" in card.locator(".world-metric-kind").inner_text()
+        assert f"{number - 1} 指数" in card.inner_text()
+    page.locator("#world500Search").clear()
+
+    enter("stats")
+    root = page.locator("#world500Chart")
+    root.get_by_label("分野", exact=True).select_option("CLM")
+    root.get_by_label("グラフ検索").fill("CLM.04")
+    assert root.locator(".world500-picker-row:visible").count() == 1
+    root.get_by_role("button", name="表示候補をすべて選択", exact=True).click()
+    card = root.locator('[data-chart-id="CLM.01"]')
+    card.get_by_role("button", name="気候循環指数の詳細・設定を開く").click()
+    sheet = page.get_by_role("dialog")
+    location = sheet.get_by_label("地点", exact=True)
+    assert location.input_value() == "__sampled__"
+    assert sheet.get_by_label("保存種別").input_value() == "ANALYSIS"
+    paths = sheet.locator('svg.world500-main-plot path[stroke-width="1.7"]')
+    paths.last.wait_for()
+    assert paths.count() == 4
+    colors = paths.evaluate_all("nodes => nodes.map(node => node.getAttribute('stroke'))")
+    assert len(set(colors)) == 4
+    assert "0 指数" in sheet.locator(".world500-chart-readout").inner_text()
+    segments = paths.evaluate_all(
+        "nodes => nodes.map(node => node.getAttribute('d').split('M').length - 1)"
+    )
+    assert sorted(segments) == [1, 1, 1, 2]
+    assert len(set(location.locator('option[value^="cpc-"]').all_text_contents())) == 4
+
+    pna = sheet.get_by_role("checkbox", name="太平洋・北米パターン PNA 日指数", exact=False)
+    assert pna.is_checked()
+    pna.uncheck()
+    assert paths.count() == 3
+    location.select_option("cpc-pna")
+    page.wait_for_function(
+        "document.querySelector('[data-chart-id=\"CLM.01\"] .world500-card-status')"
+        ".textContent.includes('有効系列：1 系列')"
+    )
+    location.select_option("__sampled__")
+    pna.wait_for()
+    assert not pna.is_checked()
+    assert paths.count() == 3
+    page.keyboard.press("Escape")
+    print("PASS: CLM.01–04 observation search, default comparison, gaps and saved series choice")
+
+
 def check_analysis_category_audit(page):
     """Check common card structure across all categories without a live database."""
     root = page.locator("#world500Chart")
@@ -3406,6 +3497,7 @@ def main():
         check_market_and_seismic_plots(page)
         check_analysis_auxiliary_plots(page)
         check_catalog_numeric_plots(page)
+        check_climate_indices(page, enter)
         page.set_viewport_size({"width": 390, "height": 844})
         page.evaluate("document.body.classList.remove('world527-stats-mode')")
         enter("diary")
