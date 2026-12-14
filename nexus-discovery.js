@@ -2663,7 +2663,7 @@
     ['PDS 70 b', 'eso1821a', '観測画像', 'ESO/A. Müller et al.'],
     ['AB Pic b', 'eso0515d', '観測画像', 'ESO'],
     ['2MASS J12073346-3932539 b', 'eso0515a', '観測画像', 'ESO'],
-    ['bet Pic b', 'eso1024b', '想像図', 'ESO/L. Calçada'],
+    ['bet Pic b', 'eso1024c', '観測画像', 'ESO/A.-M. Lagrange'],
   ]) {
     planetImages.set(name, {
       file,
@@ -2673,11 +2673,12 @@
       license: 'https://creativecommons.org/licenses/by/4.0/',
     });
   }
-  function galleryRank(planet) {
+  function directPlanetImage(planet) {
     const image = planetImages.get(planet.pl_name);
-    if (!image) return 3;
-    if (image.kind === '観測画像') return 0;
-    return 1;
+    return image?.kind === '観測画像' ? image : undefined;
+  }
+  function galleryRank(planet) {
+    return directPlanetImage(planet) ? 0 : 3;
   }
   function discoveryPhoto(alt, attributes) {
     return Object.assign(node('img', 'nx-discovery-photo'), { alt }, attributes, {
@@ -2698,7 +2699,7 @@
       { once: true },
     );
     photo.src = './assets/exoplanets/gallery/' + image.file + '.webp';
-    art.append(photo, node('span', 'nx-discovery-art-label', image.kind));
+    art.append(photo);
     return art;
   }
   function selectPlanets(data, keyword, method, radius, sort) {
@@ -3029,11 +3030,13 @@
     ];
     let methodSource;
     let planetRecordIds;
+    let planetImageCount;
     function draw() {
       const keyword = planetView.search.trim().toLowerCase();
       if (methodSource !== planetRows) {
         methodSource = planetRows;
         planetRecordIds = planetRows.map((p) => 'planet:' + p.pl_name);
+        planetImageCount = planetRows.filter(directPlanetImage).length;
         const methods = [
           ...new Set(planetRows.map((p) => p.discoverymethod).filter(Boolean)),
         ].sort();
@@ -3061,11 +3064,15 @@
       planetView.page = Math.max(0, Math.min(planetView.page, pages - 1));
       summary.textContent =
         planetStatus +
-        '｜全 ' +
-        planetRows.length +
-        ' 件・該当 ' +
-        rows.length +
-        ' 件｜' +
+        '｜既存収録惑星' +
+        planetRows.length.toLocaleString('ja-JP') +
+        '天体｜該当' +
+        rows.length.toLocaleString('ja-JP') +
+        '天体｜直接撮像掲載' +
+        planetImageCount.toLocaleString('ja-JP') +
+        '天体・未収録' +
+        (planetRows.length - planetImageCount).toLocaleString('ja-JP') +
+        '天体｜' +
         (planetView.page + 1) +
         ' / ' +
         pages +
@@ -3077,14 +3084,22 @@
       list.replaceChildren();
       for (const p of rows.slice(planetView.page * 24, (planetView.page + 1) * 24)) {
         const article = node('article', 'nx-discovery-card');
-        const image = planetImages.get(p.pl_name);
+        const image = directPlanetImage(p);
         article.append(image ? planetImageCard(p, image) : planetSizeDiagram(p));
         if (image) {
           article.append(
             externalLink(image.kind + '・' + image.credit + '（原典）', image.source),
             externalLink('CC BY 4.0', image.license),
+            externalLink('画像を拡大', './assets/exoplanets/gallery/' + image.file + '.webp'),
             node('small', '', '掲載用WebP変換画像'),
+            node('small', '', '直接撮像による観測画像。惑星表面の写真ではありません。'),
           );
+          if (image.file === 'eso1024c')
+            article.append(
+              node('small', '', 'ESOが注記した合成画像。惑星の信号は2003年と2009年のNACO観測。'),
+            );
+        } else {
+          article.append(node('small', '', '直接撮像画像未収録・大きさ比較は模式図'));
         }
         article.append(
           node('small', 'nx-discovery-category', '太陽系外惑星'),
@@ -3127,11 +3142,7 @@
               '。発見方法：' +
               (p.discoverymethod || '未収録'),
             source: archiveUrl,
-            imageKind: !image
-              ? 'schematic'
-              : image.kind === '観測画像'
-                ? 'observation'
-                : 'illustration',
+            imageKind: image ? 'observation' : 'schematic',
           });
         list.append(article);
       }
@@ -3407,6 +3418,14 @@
         externalLink('公的資料・原典', item.source),
         node('small', '', '共通テーマ：' + (natureTopics[item.id] || []).join('・')),
       );
+      addDialogueButton(article, {
+        id: 'nature:' + item.id,
+        title: item.name,
+        category: natureLabels[natureKind(item)],
+        description: item.stats + '。' + item.summary,
+        source: item.source,
+        imageKind: 'photograph',
+      });
       if (item.id === 'M001') {
         const otherKind = kind === 'volcanoes' ? 'mountains' : 'volcanoes';
         article.append(

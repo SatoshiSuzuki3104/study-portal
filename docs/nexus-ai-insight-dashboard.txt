@@ -320,7 +320,7 @@ function validateDiscoveryInput(body) {
   const item = body?.item;
   assert(
     str(item?.id, 170, true) &&
-      /^(?:[VTP][0-9]{2,3}|lab:[a-zA-Z0-9]+|planet:[^\x00-\x1f\x7f]+)$/.test(item.id) &&
+      /^(?:[VTP][0-9]{2,3}|lab:[a-zA-Z0-9]+|nature:[MRV][0-9]{3}|planet:[^\x00-\x1f\x7f]+)$/.test(item.id) &&
       str(item.title, 200, true) &&
       str(item.category, 200, true) &&
       str(item.description, 2000, true) &&
