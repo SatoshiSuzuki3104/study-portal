@@ -71,8 +71,64 @@ export function openOrigin(days, key, completed, valid) {
     history.append(row);
   }
   const value = exhibit('04　資産価値試算');
-  const estimate = el('strong', '');
-  const inputs = ['再開発時間（時間）', '時間単価（円）'].map((label) => {
+  value.classList.add('origin-wide');
+  // Snapshot at fdb2227e. Person-days are assumptions, not Git-derived time.
+  const work = [
+    ['学習・実務・研究・文献（4モード）', 60],
+    ['世界知識・観測・解析（3モード）とデータ収集', 130],
+    ['HOME・人生記録・認知訓練（3モード）', 70],
+    ['認証・同期・復元・オフライン対応', 50],
+    ['結合テスト・端末検証・配備', 50],
+  ];
+  const hours = work.reduce((sum, [, days]) => sum + days * 8, 0);
+  const format = (n) => n.toLocaleString('ja-JP');
+  const scenarios = el('div', '', 'origin-costs');
+  value.append(
+    el('p', 'NEXUS の機能を一から作り直す場合の概算です。売却価格や実際の支出は含みません。'),
+    scenarios,
+  );
+  const rate = 8000;
+  for (const [name, time, price] of [
+    ['保守的', 10 * 160, 6000],
+    ['標準', hours, rate],
+    ['高水準', 30 * 160, 10000],
+  ]) {
+    const item = el('div', '');
+    item.append(
+      el('b', name),
+      el('strong', format((time * price) / 10000) + '万円'),
+      el('small', format(time) + '時間 × ' + format(price) + '円／時'),
+    );
+    scenarios.append(item);
+  }
+  const basis = el('details', '');
+  basis.append(
+    el('summary', '標準の内訳と試算の根拠'),
+    el('p', '主要10モードと共通機能を対象に、1人日を8時間として見積もりました。'),
+  );
+  for (const [name, days] of work) {
+    basis.append(
+      el('div', name + '　' + days + '人日（' + format((days * 8 * rate) / 10000) + '万円）'),
+    );
+  }
+  basis.append(
+    el(
+      'p',
+      '2026年12月14日時点（fdb2227e）。主要JSの行数は学習3,996行、世界観測・解析14,594行、百科事典5,277行、同期・保存・オフライン2,286行。',
+    ),
+    el(
+      'small',
+      '学習と百科事典は各テンプレート、世界はfrontend/worldのJS、同期等はcloud.js・storage.js・sw.jsを集計。',
+    ),
+    el(
+      'p',
+      '01の開発履歴にはマージも含まれるため、コミット数や行数を作業時間に換算していません。人日と単価は仮定です。保守的は既存部品を再利用して10人月、高水準は設計・検証を厚くして30人月と仮定（各月160時間）。教材の新規執筆や運用費は対象外です。',
+    ),
+  );
+  const custom = el('details', '');
+  custom.append(el('summary', '条件を変えて試算する（任意）'));
+  const estimate = el('output', '');
+  const inputs = ['再開発時間（時間）', '時間単価（円）'].map((label, index) => {
     const field = el('label', label);
     const input = el('input', '');
     input.type = 'number';
@@ -80,21 +136,20 @@ export function openOrigin(days, key, completed, valid) {
     input.min = '1';
     input.max = '10000000';
     input.required = true;
+    input.defaultValue = String(index ? rate : hours);
     input.oninput = updateEstimate;
     field.append(input);
-    value.append(field);
+    custom.append(field);
     return input;
   });
   function updateEstimate() {
     estimate.textContent = inputs.every((input) => input.validity.valid)
-      ? '推定　¥' + (inputs[0].valueAsNumber * inputs[1].valueAsNumber).toLocaleString('ja-JP')
-      : '未検証 · 正の整数を入力';
+      ? '再開発費　¥' + format(inputs[0].valueAsNumber * inputs[1].valueAsNumber)
+      : '1〜10,000,000の整数を入力してください。';
   }
   updateEstimate();
-  value.append(
-    estimate,
-    el('p', '仮定した時間 × 単価による再開発費。市場価格は未検証。入力値は保存しません。'),
-  );
+  custom.append(estimate, el('p', '入力値は保存しません。'));
+  value.append(basis, custom);
   const first = exhibit('05　初期画面');
   const image = el('img', '');
   image.loading = 'lazy';
