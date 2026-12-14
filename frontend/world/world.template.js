@@ -121,6 +121,7 @@
     });
   }
   const metricMap = new Map(WORLD500_CATALOG.map((x) => [x.id, x]));
+  let homeMetricFocus = '';
   const catalogByCategory = new Map(Object.keys(WORLD500_GROUPS).map((code) => [code, []]));
   for (const metric of WORLD500_CATALOG) catalogByCategory.get(metric.category)?.push(metric);
   const pendingAuditDetails = new WeakMap();
@@ -6378,7 +6379,12 @@
       if (!ms.length) continue;
       let d = el('details', '', 'world500-cat');
       d.dataset.category = code;
-      d.open = opens.has(code) || !!q || filter === 'available';
+      d.open = opens.has(code) || !!q || filter === 'available' || homeMetricFocus === code;
+      if (homeMetricFocus === code) {
+        d.addEventListener('toggle', () => {
+          if (!d.open && homeMetricFocus === code) homeMetricFocus = '';
+        });
+      }
       const available = ms.filter((m) => grouped.has(m.id) || periods.has(m.id)).length;
       const pending = periodStatus
         ? ms.filter((m) => periodicIds.has(m.id) && !periods.has(m.id)).length
@@ -7256,6 +7262,7 @@
   window.world500OpenMetric = (id, date) => {
     const metric = metricMap.get(id);
     if (!metric) return false;
+    homeMetricFocus = metric.category;
     window.world500OpenLog(date || today());
     $('world500Search').value = '';
     $('world500Filter').value = 'all';
