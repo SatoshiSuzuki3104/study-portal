@@ -49,6 +49,7 @@ body:is(
     .memory-mode,
     .text-mode,
     .diary-mode,
+    .intelligence-mode,
     .world527-log-mode,
     .world527-stats-mode
   )
@@ -60,6 +61,7 @@ body:is(
     .memory-mode,
     .text-mode,
     .diary-mode,
+    .intelligence-mode,
     .world527-log-mode,
     .world527-stats-mode
   )
@@ -2545,6 +2547,7 @@ body:is(
 }
 
 /* 5.2.7: independent observation and statistics workspaces. */
+body.intelligence-mode main > :not(#worldIntelligencePane),
 body.world527-log-mode main > :not(#world527LogPane):not(#global40),
 body.world527-stats-mode main > :not(#world527StatsPane):not(#global40) {
   display: none !important;
@@ -2648,6 +2651,9 @@ header.nexus-command-center {
 .nexus-command-center #studyModes .nexus-module[data-module='chronicle'] {
   --module-accent: #d394a2;
 }
+.nexus-command-center #studyModes .nexus-module[data-module='intelligence'] {
+  --module-accent: #8dc5b0;
+}
 .nexus-command-center #studyModes .nexus-module[data-module='observatory'] {
   --module-accent: #73bcaa;
 }
@@ -2730,6 +2736,12 @@ header.nexus-command-center {
   #studyModes
   .nexus-module[data-module='chronicle'] {
   --module-accent: #ce6384;
+}
+:root:is([data-theme='light'], [data-theme='green'], [data-theme='sepia'])
+  .nexus-command-center
+  #studyModes
+  .nexus-module[data-module='intelligence'] {
+  --module-accent: #20665a;
 }
 :root:is([data-theme='light'], [data-theme='green'], [data-theme='sepia'])
   .nexus-command-center
@@ -3331,5 +3343,155 @@ button.world500-ai-button:focus-visible {
 
   .world517-strip:not(:has(.world517-up, .world517-down)) {
     display: none;
+  }
+}
+
+#worldIntelligencePane,
+#worldIntelligenceHome {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#worldIntelligenceSections {
+  row-gap: 8px;
+}
+#worldIntelligenceContent article {
+  padding-block: 12px;
+  border-block-end: 1px solid var(--line);
+}
+#worldIntelligenceContent article:last-of-type {
+  border-block-end: 0;
+}
+#worldIntelligenceContent article h3 {
+  margin-block: 4px;
+}
+#worldIntelligenceContent .intelligence-chart {
+  display: block;
+  width: 100%;
+  max-width: 640px;
+  height: auto;
+  color: var(--accent);
+}
+#worldIntelligenceContent .intelligence-chart .nexus-chart-missing {
+  fill: none;
+  stroke: currentColor;
+  stroke-dasharray: 3 4;
+  opacity: 0.5;
+}
+
+body.home-mode .layout {
+  grid-template-columns: minmax(0, 1fr);
+}
+body.home-mode aside,
+body.home-mode main > :not(#homePane),
+#homePane[hidden] {
+  display: none !important;
+}
+#homePane {
+  max-width: 1120px;
+  margin: auto;
+}
+#homeWeather .nx-startup-weather {
+  margin: 0 auto 16px;
+  padding: clamp(12px, 2vw, 24px);
+  width: 100%;
+}
+.home-columns {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 390px), 1fr));
+}
+#homeChanges {
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+#homeChanges > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+}
+#homeChanges strong {
+  border-radius: 6px;
+  padding: 2px 6px;
+  background: #ffe6e6;
+  color: #a31724;
+}
+#homeChanges .home-fall {
+  background: #e1efff;
+  color: #124ba8;
+}
+.nexus-command-center #studyModes .nexus-module[data-module='home'] {
+  --module-accent: #18aa94;
+}
+
+/* HOME weather follows the selected Appearance palette. */
+:is(#storageStartup, #homeWeather) .nx-startup-weather {
+  border-color: var(--line);
+  color: var(--txt);
+  background: var(--card);
+}
+:is(#storageStartup, #homeWeather) .nx-startup-weather-days > [data-weather-day] {
+  background: var(--inset);
+}
+:is(#storageStartup, #homeWeather) .nx-startup-weather-source {
+  color: var(--mut);
+}
+:is(#storageStartup, #homeWeather) .nx-startup-weather-source a {
+  color: var(--accent);
+}
+
+/* HOME: make rapid changes readable without hiding comparable values. */
+#homeChanges .home-change-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 5px 12px;
+  align-items: center;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+#homeChanges .home-change-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 650;
+}
+#homeChanges .home-current-value {
+  justify-self: end;
+  color: var(--txt);
+  font-size: 13px;
+  text-align: right;
+}
+#homeChanges .home-rise,
+#homeChanges .home-fall {
+  justify-self: end;
+  border-radius: 6px;
+  padding: 2px 7px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+#homeChanges .home-rise {
+  background: #ffe6e6;
+  color: #a31724;
+}
+#homeChanges .home-fall {
+  background: #e1efff;
+  color: #124ba8;
+}
+#homeChanges .home-change-meta,
+#homeChanges .home-change-baseline {
+  grid-column: 1 / -1;
+  overflow-wrap: anywhere;
+}
+#homeChanges .home-change-actions {
+  grid-column: 1 / -1;
+}
+@media (max-width: 560px) {
+  #homeChanges .home-change-item {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #homeChanges .home-current-value,
+  #homeChanges .home-rise,
+  #homeChanges .home-fall {
+    justify-self: start;
   }
 }

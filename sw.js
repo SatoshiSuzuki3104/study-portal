@@ -1,29 +1,36 @@
 const CACHE =
-  'study-portal-v6.0-shared-ui-final-3-statistics-6-range-integrity-7-regression-8-clock-axis-5-startup-gallery-6-layout433-watercolor-logo-20261209-discovery-39-eso-gallery-planets-size-lazy-memory1-lazy-world6-axis10-etag1-restore512-backup521-restore521-mobile-layout-discovery40-audit-v91-css-air-intervals-discovery-history-utc-chart-datum-gaps-photos228-card-backup521-review-first95-study-protection-discovery-preservation-audit-collapse-finite-event-ledger-chart-details-attempt-backup-egress485-analytics-layers-dialogue545';
+  'study-portal-v6.0-shared-ui-final-3-statistics-6-range-integrity-7-regression-8-clock-axis-5-startup-gallery-6-layout433-watercolor-logo-20261209-discovery-39-eso-gallery-planets-size-lazy-memory1-lazy-world6-axis10-etag1-restore512-backup521-restore521-mobile-layout-discovery40-audit-v91-css-air-intervals-discovery-history-utc-chart-datum-gaps-photos228-card-backup521-review-first95-study-protection-discovery-preservation-audit-collapse-finite-event-ledger-chart-details-attempt-backup-egress485-analytics-layers-observation-cards-backdrop566-observation-quality-intelligence-home-storage-startup-weather1-news-fields-nature517-home-weather-research-legacy-snapshot-origin2';
 const ICON_CACHE = 'nexus-world-icons-v1';
 const ENTRY = './%E6%8A%80%E8%A1%93%E8%B3%87%E6%A0%BC%20Study%20Portal%20Ver.2.6.html';
 const ASSETS = [
   ENTRY,
-  './cloud.js?v=6.0-compact-status-discovery-1-restore512-card-backup521-study-protection-attempt-backup-egress485-dialogue545',
+  './cloud.js?v=6.0-compact-status-discovery-1-restore512-card-backup521-study-protection-attempt-backup-egress485-origin2',
   './storage.js',
   './nexus-startup-art.js?v=6-layout433',
-  './nexus-discovery.js?v=43-dialogue545',
+  './nexus-startup-weather.js?v=1',
+  './nexus-dialog-backdrop.js?v=1',
+  './nexus-discovery.js?v=44-nature517',
+  './frontend/intelligence/intelligence.js?v=3-home',
+  './frontend/intelligence/sources.json?v=1',
+  './frontend/intelligence/keywords.json?v=1',
   './nexus-discovery-lab.mjs?v=1',
   './nexus-discovery-catalog.json?v=24',
   './paper.js',
-  './portal4.js?v=6.0-shared-ui-final',
+  './research-routes/guided-routes.mjs',
+  './frontend/expansion/research/observation-handoff.mjs',
+  './portal4.js?v=6.0-shared-ui-intelligence-home-legacy-snapshot',
   './text417.js',
   './diary418.js',
-  './world-loader.js?v=21',
+  './world-loader.js?v=25-intelligence-home-legacy-snapshot',
   './world500-catalog.js?v=6.0',
-  './world500.js?v=6.0-regression-8-clock-axis-10-mobile-layout-audit-analysis-chart-datum-gaps-audit-collapse-finite-event-ledger-chart-details-egress485-analytics-layers',
-  './world-encyclopedia.js?v=6.0-chart-layers',
+  './world500.js?v=6.0-regression-8-clock-axis-10-mobile-layout-audit-analysis-chart-datum-gaps-audit-collapse-finite-event-ledger-chart-details-egress485-analytics-layers-observation-cards-backdrop566-observation-quality-intelligence-home-legacy-snapshot',
+  './world-encyclopedia.js?v=6.0-chart-layers-backdrop566',
   './memory-loader.js?v=1',
   './memory.js?v=6.0-voice11',
   './direct414.js',
   './register414.html',
   './practice-data.js',
-  './portal4.css?v=6.0-shared-ui-final-v112',
+  './portal4.css?v=6.0-shared-ui-final-v113-home',
   './chart-layers.js?v=3',
   './manifest.webmanifest?v=6.0-watercolor-20261209',
   './icon-192.png?v=20261209-watercolor',
@@ -133,6 +140,8 @@ const REVALIDATABLE = new Set(
     './nexus-discovery-lab.mjs',
     './nexus-discovery-catalog.json',
     './chart-layers.js',
+    './nexus-dialog-backdrop.js',
+    './nexus-startup-weather.js',
   ].map((asset) => new URL(asset, APP_ROOT).pathname),
 );
 

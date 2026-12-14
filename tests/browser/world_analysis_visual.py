@@ -332,7 +332,12 @@ def capture_mode_styles(browser, root, themes):
                     const nodes = [document.body, main, main.closest('.layout'),
                         document.querySelector('aside'), ...main.children,
                         ...workspace.querySelectorAll('.card,h2,h3,.titlebar,input,select,textarea,button')];
-                    const result = nodes.filter(Boolean).map(node => {
+                    // The new workspace and digest have their own browser
+                    // regression. Keep them in the DOM so the styles of the
+                    // existing nodes still reflect the production layout.
+                    const existing = nodes.filter(node => node && !node.closest(
+                        '#homePane, #worldIntelligenceHome, #worldIntelligencePane'));
+                    const result = existing.map(node => {
                         const style = getComputedStyle(node);
                         return [node.id || node.tagName, ...properties.map(key => style[key])];
                     });

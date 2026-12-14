@@ -19,6 +19,25 @@ PREFIX = "/study-portal/"
 WORKER = (ROOT / "sw.js").read_text(encoding="utf-8")
 HTML = (ROOT / "技術資格 Study Portal Ver.2.6.html").read_text(encoding="utf-8")
 STUDY_SCRIPT = re.search(r'src="(portal4\.js\?v=[^"]+)"', HTML).group(1)
+STUDY_STYLE = re.search(r'href="(portal4\.css\?v=[^"]+)"', HTML).group(1)
+INTELLIGENCE_SCRIPT = re.search(
+    r'src="(frontend/intelligence/intelligence\.js\?v=[^"]+)"', HTML
+).group(1)
+DISCOVERY_SCRIPT = re.search(r'src="(nexus-discovery\.js\?v=[^"]+)"', HTML).group(1)
+WORLD_LOADER = re.findall(r'src="(world-loader\.js\?v=[^"]+)"', HTML)
+WORLD_BUNDLE = re.findall(
+    r"'(world500\.js\?v=[^']+)'", (ROOT / "world-loader.js").read_text(encoding="utf-8")
+)
+CACHE_NAME = re.search(r"^const CACHE =\s*'([^']+)';", WORKER, re.M).group(1)
+PREVIOUS_CACHE = "study-portal-pre-home-fixture"
+
+
+def world_asset_urls():
+    assert len(WORLD_LOADER) == len(WORLD_BUNDLE) == 1, (WORLD_LOADER, WORLD_BUNDLE)
+    loader, bundle = WORLD_LOADER[0], WORLD_BUNDLE[0]
+    for asset in (loader, bundle):
+        assert WORKER.count(f"'./{asset}'") == 1, asset
+    return loader, bundle
 
 
 class FixtureHandler(BaseHTTPRequestHandler):
@@ -28,7 +47,8 @@ class FixtureHandler(BaseHTTPRequestHandler):
             self.send_error(404)
             return
         if path == PREFIX + "sw.js":
-            body, mime = WORKER, "application/javascript"
+            body = getattr(self.server, "worker", WORKER)
+            mime = "application/javascript"
         elif self.server.unavailable:
             self.send_error(503)
             return
@@ -90,14 +110,19 @@ def check_asset_payload_traffic(browser, validators=False):
     )
     assert len(catalog_urls) == 1, catalog_urls
     assert catalog_urls[0] in urls, (catalog_urls, urls)
+    _, world_bundle = world_asset_urls()
+    startup_weather = re.search(r'src="(nexus-startup-weather\.js\?v=[^"]+)" async', HTML).group(1)
+    assert ("./" + startup_weather) in urls, (startup_weather, urls)
     targets = (
         "world500-catalog.js?v=6.0",
-        "world500.js?v=6.0-regression-8-clock-axis-10-mobile-layout-audit-analysis-chart-datum-gaps-audit-collapse-finite-event-ledger-chart-details-egress485-analytics-layers",
-        "world-encyclopedia.js?v=6.0-chart-layers",
+        world_bundle,
+        "world-encyclopedia.js?v=6.0-chart-layers-backdrop566",
         "memory.js?v=6.0-voice11",
         "nexus-discovery-lab.mjs?v=1",
         catalog_urls[0].removeprefix("./"),
         "chart-layers.js?v=3",
+        "nexus-dialog-backdrop.js?v=1",
+        startup_weather,
     )
     expected = {
         asset: [
@@ -271,6 +296,9 @@ def check_asset_payload_traffic(browser, validators=False):
 def main():
     server = ThreadingHTTPServer(("127.0.0.1", 0), FixtureHandler)
     server.unavailable = False
+    server.worker = WORKER.replace(CACHE_NAME, PREVIOUS_CACHE).replace(
+        STUDY_SCRIPT, "portal4.js?v=pre-home"
+    )
     thread = Thread(target=server.serve_forever, daemon=True)
     thread.start()
     base = f"http://127.0.0.1:{server.server_port}{PREFIX}"
@@ -281,13 +309,24 @@ def main():
             page.goto(base + "fixture.html")
             page.evaluate(
                 """async () => {
-                const old = await caches.open('study-portal-v6.0-stability3');
-                await old.put('./portal4.js', new Response('/* old study chart */'));
                 await navigator.serviceWorker.register('./sw.js');
                 await navigator.serviceWorker.ready;
             }"""
             )
             page.wait_for_function("!!navigator.serviceWorker.controller")
+            assert page.evaluate(
+                "async name => (await caches.keys()).includes(name)", PREVIOUS_CACHE
+            )
+            page.evaluate("() => { window.previousWorker = navigator.serviceWorker.controller; }")
+            server.worker = WORKER
+            page.evaluate("async () => (await navigator.serviceWorker.ready).update()")
+            page.wait_for_function(
+                """() => navigator.serviceWorker.controller !== window.previousWorker &&
+                    navigator.serviceWorker.controller?.state === 'activated'"""
+            )
+            assert page.evaluate(
+                "async name => !(await caches.keys()).includes(name)", PREVIOUS_CACHE
+            )
             cached = page.evaluate(
                 """async () => {
                 const keys = await caches.keys();
@@ -297,10 +336,8 @@ def main():
             }"""
             )
             assert cached >= 15, cached
-            assert "./" + STUDY_SCRIPT in WORKER
-            assert page.evaluate(
-                """async () => !(await caches.keys()).includes('study-portal-v6.0-stability3')"""
-            )
+            for asset in (STUDY_SCRIPT, STUDY_STYLE, INTELLIGENCE_SCRIPT, DISCOVERY_SCRIPT):
+                assert WORKER.count(f"'./{asset}'") == 1, asset
             server.unavailable = True
             study_content = page.evaluate(
                 """async path => {
@@ -317,13 +354,17 @@ def main():
             }"""
             )
             assert content == [200, "/* offline fixture asset */"], content
+            world_loader, world_bundle = world_asset_urls()
             for asset in (
+                INTELLIGENCE_SCRIPT,
+                DISCOVERY_SCRIPT,
                 "chart-layers.js?v=3",
                 "memory-loader.js?v=1",
                 "memory.js?v=6.0-voice11",
+                world_loader,
                 "world-loader.js?v=21",
                 "world500-catalog.js?v=6.0",
-                "world500.js?v=6.0-regression-8-clock-axis-10-mobile-layout-audit-analysis-chart-datum-gaps-audit-collapse-finite-event-ledger-chart-details-egress485-analytics-layers",
+                world_bundle,
             ):
                 content = page.evaluate(
                     """async path => {

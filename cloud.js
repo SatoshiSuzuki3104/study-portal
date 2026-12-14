@@ -319,6 +319,97 @@
     }
     return { scope, completed };
   };
+  // Seven consecutive HOME activations. Never trust cached user claims.
+  const brand = document.querySelector('.sp41brand');
+  const home = $('homePane');
+  if (brand && home) {
+    let taps = 0,
+      last = 0,
+      opening = false,
+      originGeneration = 0,
+      archiveDialog;
+    brand.tabIndex = 0;
+    brand.setAttribute('role', 'button');
+    brand.setAttribute('aria-label', 'NEXUS');
+    brand.style.touchAction = 'manipulation';
+    brand.style.userSelect = 'none';
+    function resetOrigin() {
+      taps = 0;
+      originGeneration++;
+      archiveDialog?.close();
+    }
+    new MutationObserver(resetOrigin).observe(home, {
+      attributes: true,
+      attributeFilter: ['hidden'],
+    });
+    window.addEventListener('pagehide', resetOrigin);
+    window.addEventListener('storage', (event) => {
+      if (!event.key || event.key === AUTH || event.key === CFG) resetOrigin();
+    });
+    brand.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        if (!event.repeat) brand.click();
+      }
+    });
+    brand.addEventListener('click', async () => {
+      if (opening || home.hidden) return;
+      const now = performance.now();
+      taps = now - last > 1500 ? 1 : taps + 1;
+      last = now;
+      if (taps < 7) return;
+      taps = 0;
+      if (!session) return toast('「設定・ログイン」からログインしてください。');
+      if (restorePending() || transition || blocked || pausedStorage)
+        return toast('同期・復元・端末保存の状態を確認してください。');
+      opening = true;
+      const generation = originGeneration;
+      const scope = restoreScope();
+      const valid = () =>
+        generation === originGeneration &&
+        !home.hidden &&
+        !transition &&
+        !blocked &&
+        !pausedStorage &&
+        !restorePending() &&
+        sameRestoreScope(scope);
+      let loadingArchive = false;
+      try {
+        if (!valid()) return;
+        // Pin the existing WORLD_SUPABASE_URL deployment before sending credentials.
+        const digest = await crypto.subtle.digest(
+          'SHA-256',
+          new TextEncoder().encode(scope.project),
+        );
+        const project = Array.from(new Uint8Array(digest), (b) =>
+          b.toString(16).padStart(2, '0'),
+        ).join('');
+        if (!valid()) return;
+        if (project !== '0335fc01dd0cca2cb3629f5206e77adf9e3b8199b42ddf2a46f80a74ea7f93a7')
+          return toast('クラウドの接続先が一致しません。');
+        const archive = await api('/functions/v1/nexus-origin');
+        if (!valid()) return;
+        if (archive?.owner !== scope.user || !Array.isArray(archive.days))
+          return toast('本人確認の応答を確認できませんでした。');
+        loadingArchive = true;
+        const { openOrigin } = await import('./frontend/origin/archive.mjs');
+        if (!valid()) return;
+        archiveDialog = openOrigin(
+          archive.days,
+          scope.key + '.origin',
+          window.portalDiscoveryContext()?.completed,
+          valid,
+        );
+      } catch (error) {
+        if (!valid()) return;
+        if (loadingArchive) return toast('展示ファイルの読み込みに失敗しました。');
+        const status = Number.isInteger(error?.status) ? '（HTTP ' + error.status + '）' : '';
+        toast('本人確認に失敗しました' + status + '。');
+      } finally {
+        opening = false;
+      }
+    });
+  }
   function redraw(s) {
     state = normalize(s);
     answerEdit = null;
