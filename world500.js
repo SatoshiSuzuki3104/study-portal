@@ -14364,9 +14364,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
   window.world500OpenMetric = (id, date) => {
     let metric = metricMap.get(id);
     if (!metric && typeof id === 'string') {
-      const matches = WORLD500_CATALOG.filter((candidate) =>
-        id.startsWith(candidate.name + ' · '),
-      );
+      const matches = WORLD500_CATALOG.filter((candidate) => id.startsWith(candidate.name + ' · '));
       if (matches.length === 1) metric = matches[0];
     }
     if (!metric) return false;
