@@ -157,31 +157,36 @@ export function createObservationResearchHandoff({
     };
     const draft = buildObservationResearchDraft(selection, catalog);
     if (!draft) return 'unsupported';
-    if (!active() || openResearch() !== true || !active()) return 'unavailable';
-    const question = document.getElementById('paperResearchQuestion');
-    const context = document.getElementById('paperResearchContext');
-    const EventClass = document.defaultView?.Event;
-    if (!question || !context || typeof EventClass !== 'function') return 'unavailable';
-    if (
-      (question.value.trim() || context.value.trim()) &&
-      (question.value !== draft.question || context.value !== draft.context) &&
-      !confirmReplace()
-    ) {
-      return 'cancelled';
-    }
-    if (!active()) return 'unavailable';
-    if (
-      document.getElementById('paperResearchQuestion') !== question ||
-      document.getElementById('paperResearchContext') !== context
-    ) {
-      return 'unavailable';
-    }
-    question.value = draft.question;
-    context.value = draft.context;
-    question.dispatchEvent(new EventClass('input', { bubbles: true }));
-    question.focus();
-    return 'ready';
+    return applyResearchDraft(draft, { active, openResearch, document, confirmReplace });
   };
+}
+
+// Shared by verified selections and the title-only local chart shortcut.
+export function applyResearchDraft(draft, { active, openResearch, document, confirmReplace }) {
+  if (!active() || openResearch() !== true || !active()) return 'unavailable';
+  const question = document.getElementById('paperResearchQuestion');
+  const context = document.getElementById('paperResearchContext');
+  const EventClass = document.defaultView?.Event;
+  if (!question || !context || typeof EventClass !== 'function') return 'unavailable';
+  if (
+    (question.value.trim() || context.value.trim()) &&
+    (question.value !== draft.question || context.value !== draft.context) &&
+    !confirmReplace()
+  ) {
+    return 'cancelled';
+  }
+  if (!active()) return 'unavailable';
+  if (
+    document.getElementById('paperResearchQuestion') !== question ||
+    document.getElementById('paperResearchContext') !== context
+  ) {
+    return 'unavailable';
+  }
+  question.value = draft.question;
+  context.value = draft.context;
+  question.dispatchEvent(new EventClass('input', { bubbles: true }));
+  question.focus();
+  return 'ready';
 }
 
 const mountedActions = new WeakSet();
