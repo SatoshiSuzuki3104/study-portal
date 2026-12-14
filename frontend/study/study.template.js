@@ -57,10 +57,15 @@ if (homePane) {
   new MutationObserver(syncHomeWeather).observe(weatherPanel, { childList: true, subtree: true });
 }
 
-function legacyHomeCurrentValue(item) {
+function legacyHomeSnapshotParts(item) {
   const parts = String(item?.label || '').split(' · ');
-  if (parts.length < 3 || !/^\d{4}-\d{2}-\d{2} 比$/.test(parts.at(-1))) return '';
-  return parts.at(-2) || '';
+  if (parts.length < 5 || !/^\d{4}-\d{2}-\d{2} 比$/.test(parts.at(-1))) return null;
+  return {
+    metricName: parts.slice(0, -4).join(' · '),
+    location: parts.at(-4) || '',
+    dataType: parts.at(-3) || '',
+    currentValue: parts.at(-2) || '',
+  };
 }
 
 function renderHomeChanges() {
@@ -89,10 +94,12 @@ function renderHomeChanges() {
     if (!item) continue;
     const row = document.createElement('div');
     row.className = 'home-change-item';
+    const legacyParts = !item.metricId ? legacyHomeSnapshotParts(item) : null;
     const heading = document.createElement('strong');
     heading.className = 'home-change-name';
-    heading.textContent = item.metricName || item.label || item.metricId || '観測項目';
-    const legacyValue = !item.currentValue ? legacyHomeCurrentValue(item) : '';
+    heading.textContent =
+      item.metricName || legacyParts?.metricName || item.label || item.metricId || '観測項目';
+    const legacyValue = !item.currentValue ? legacyParts?.currentValue || '' : '';
     const currentValue = item.currentValue || legacyValue;
     const current = document.createElement('strong');
     current.className = 'home-current-value';
@@ -106,8 +113,8 @@ function renderHomeChanges() {
     meta.className = 'home-change-meta';
     meta.textContent = [
       item.categoryName || item.category || '',
-      item.location || '',
-      item.dataType || '',
+      item.location || legacyParts?.location || '',
+      item.dataType || legacyParts?.dataType || '',
     ]
       .filter(Boolean)
       .join(' · ');
