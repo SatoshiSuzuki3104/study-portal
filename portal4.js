@@ -2571,6 +2571,8 @@ const status40 = (t, err = false) => {
 if (homePane) {
   $('homeObservation').onclick = () => $('modeWorld').click();
   $('homeAnalysis').onclick = () => $('modeWorldStats').click();
+  $('homeAiInsight').onclick = () =>
+    toast('AI考察は準備中です。AI分析の公開確認後に利用できます。');
   const weatherPanel = $('startupWeather');
   const syncHomeWeather = () => {
     const copy = weatherPanel.cloneNode(true);
