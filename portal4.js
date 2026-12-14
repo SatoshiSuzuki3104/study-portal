@@ -2612,7 +2612,11 @@ function renderHomeChanges() {
     change.textContent = item.text || '変化量未確認';
     const meta = document.createElement('small');
     meta.className = 'home-change-meta';
-    meta.textContent = [item.categoryName || item.category || '', item.location || '', item.dataType || '']
+    meta.textContent = [
+      item.categoryName || item.category || '',
+      item.location || '',
+      item.dataType || '',
+    ]
       .filter(Boolean)
       .join(' · ');
     const baseline = document.createElement('small');
