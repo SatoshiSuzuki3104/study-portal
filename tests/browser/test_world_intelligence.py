@@ -249,6 +249,8 @@ def check(browser, width, device):
         page.locator("#modeQual").click()
         page.locator("#modeHome").click()
         legacy_row = page.locator("#homeChanges .home-change-item").last
+        expect(legacy_row.locator(".home-change-name")).to_have_text("最高気温")
+        expect(legacy_row.locator(".home-change-meta")).to_contain_text("大阪")
         expect(legacy_row).to_contain_text("現在値：18 ℃（旧保存ラベルから復元）")
         expect(legacy_row).to_contain_text("比較基準値：旧形式には未保存")
         legacy_button = legacy_row.get_by_role(
