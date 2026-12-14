@@ -161,6 +161,9 @@ html:has(#storageStartup:not([hidden])){overflow:hidden}
   #storageStartup .nx-launch-art,#storageStartup #startupHelp{grid-column:1/-1}
 }
 @media(max-width:699px){
+  #storageStartup .nexus-startup-content:has(>.nx-startup-weather)>.nx-launch-art:has(>.nx-startup-visual){
+    grid-template-rows:minmax(min-content,1fr) auto;
+  }
   #storageStartup .nexus-startup-content:has(>.nx-launch-art):has(>.nx-startup-weather){
     grid-template-rows:minmax(min-content,1fr) auto auto;
   }
