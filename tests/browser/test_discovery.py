@@ -467,11 +467,13 @@ def run(browser, width):
     assert panel.locator("svg [data-equipment=microscope]").count() == 1
     assert panel.locator("svg [data-equipment=globe]").count() == 0
     assert panel.locator("svg [data-equipment=map]").count() == 0
+    page.wait_for_function("localStorage.getItem('nexus.discovery.v1.account.account-A')")
     page.evaluate("switchFixture('account-B')")
     panel.wait_for(state="detached")
     launch.click()
     panel.get_by_role("button", name="自分だけの研究室").click()
     assert panel.locator("svg [data-equipment]").count() == 1
+    page.wait_for_function("localStorage.getItem('nexus.discovery.v1.account.account-B')")
     page.evaluate("switchFixture(null)")
     panel.wait_for(state="detached")
     launch.click()
@@ -701,9 +703,10 @@ def run_nature_pilot(browser, width):
         panel.get_by_role("button", name=tab_name, exact=True).click()
         cards = panel.locator("article[data-nature-id]")
         assert cards.evaluate_all("els => els.map(el => el.dataset.natureId)") == ids
-        assert cards.get_by_role("button", name="AIに質問する").evaluate_all(
-            "buttons => buttons.map(button => button.dataset.itemId)"
-        ) == ["nature:" + item_id for item_id in ids]
+        assert cards.evaluate_all("els => els.map(el => el.dataset.dialogueItem)") == [
+            "nature:" + item_id for item_id in ids
+        ]
+        assert cards.locator("button.world500-ai-button").count() == 0
         assert panel.evaluate("el => el.scrollWidth <= el.clientWidth + 1")
         for card in cards.all():
             assert card.get_by_role("link", name="写真原典", exact=True).count() == 1
@@ -997,14 +1000,15 @@ def verify_earth_history_privacy(browser):
 
 
 def verify_science_dialogue(browser, width):
-    page, launch, discovery, _requests = setup_page(browser, width, set())
+    context = browser.new_context(viewport={"width": width, "height": 850}, has_touch=width < 900)
+    page, launch, discovery, _requests = setup_page(browser, width, set(), context=context)
     page.add_style_tag(content=(ROOT / "portal4.css").read_text(encoding="utf-8"))
     page.evaluate("switchFixture('account-A')")
     page.add_script_tag(
         content="""(() => {
         const config = {url: location.origin, key: 'synthetic-anon'};
         const session = {project: config.url, access: 'synthetic-session', expires: Date.now() + 10000};
-        window.aiFixture = {calls: [], status: 200, hang: false, html: false};
+        window.aiFixture = {calls: [], cancelled: [], status: 200, hang: false, html: false};
         const originalFetch = window.fetch;
         window.fetch = async (url, options) => {
             if (url !== location.origin + '/functions/v1/nexus-ai-insight')
@@ -1014,8 +1018,10 @@ def verify_science_dialogue(browser, width):
                 apikey: options.headers.apikey, authorization: options.headers.Authorization});
             if (aiFixture.hang) {
                 await new Promise((resolve, reject) => {
-                    options.signal.addEventListener('abort', () => reject(options.signal.reason),
-                        {once: true});
+                    options.signal.addEventListener('abort', () => {
+                        aiFixture.cancelled.push(body.item.id);
+                        reject(options.signal.reason);
+                    }, {once: true});
                 });
             }
             if (aiFixture.status !== 200) return new Response('{}', {status: aiFixture.status});
@@ -1038,20 +1044,43 @@ def verify_science_dialogue(browser, width):
         + "\n}; })();"
     )
     launch.click()
+    dock = discovery.locator("details.nx-discovery-ai")
+    expect(dock).to_have_count(1)
     for tab, prefix in (("絶景一覧", "V"), ("技術探訪", "T"), ("現象図鑑", "P")):
         discovery.get_by_role("button", name=tab, exact=True).click()
-        buttons = discovery.get_by_role("button", name="AIに質問する", exact=True)
-        assert set(buttons.evaluate_all("(all) => all.map(b => b.dataset.itemId)")) == {
+        assert discovery.get_by_role("button", name="AIに質問する", exact=True).count() == 0
+        cards = discovery.locator("article[data-dialogue-item]")
+        assert set(cards.evaluate_all("(all) => all.map(card => card.dataset.dialogueItem)")) == {
             f"{prefix}{i:02}" for i in range(1, 101)
         }
     assert page.evaluate("aiFixture.calls.length") == 0
-    trigger = discovery.locator('button[data-item-id="P01"]')
-    assert trigger.evaluate("(b) => getComputedStyle(b).backgroundColor") == "rgb(244, 196, 107)"
-    trigger.click()
-    panel = page.locator(".nx-discovery-ai")
+    assert discovery.locator("[data-dialogue-selected]").count() == 0
+    panel = discovery.locator("#nx-discovery-ai-body")
     question = panel.get_by_role("textbox", name="質問", exact=True)
     send = panel.get_by_role("button", name="送信", exact=True)
     status = panel.get_by_role("status")
+
+    def select(number):
+        card = discovery.locator(f'article[data-dialogue-item="P{number:02}"]')
+        topic = card.locator("button.nx-discovery-topic")
+        if width < 900:
+            topic.tap()
+        else:
+            topic.click()
+        expect(topic).to_have_attribute("aria-pressed", "true")
+        expect(discovery.locator("[data-dialogue-selected]")).to_have_count(1)
+        expect(panel).to_have_attribute("data-item-id", f"P{number:02}")
+
+    first_card = discovery.locator('article[data-dialogue-item="P01"]')
+    select(1)
+    assert (
+        first_card.evaluate("(card) => getComputedStyle(card).borderTopColor")
+        == "rgb(197, 153, 69)"
+    )
+    if not dock.evaluate("(element) => element.open"):
+        dock.locator("summary").first.tap()
+    expect(question).to_be_visible()
+    assert page.evaluate("aiFixture.calls.length") == 0
     question.fill("幻日はなぜ見えますか？")
     send.click()
     expect(status).to_contain_text("未設定")
@@ -1065,7 +1094,9 @@ def verify_science_dialogue(browser, width):
     assert panel.bounding_box()["width"] < width
     page.evaluate("aiFixture.html = true")
     panel.get_by_role("combobox", name="回答の詳しさ").select_option("detailed")
+    panel.get_by_text("質問例", exact=True).click()
     panel.get_by_role("button", name="数式で説明できますか？").click()
+    assert page.evaluate("aiFixture.calls.length") == 1
     send.click()
     expect(
         panel.get_by_text("<img src=x onerror=window.aiInjected=true>", exact=True)
@@ -1085,12 +1116,15 @@ def verify_science_dialogue(browser, width):
     assert page.evaluate("Object.keys(localStorage).every(k => !k.includes('.dialogue.'))")
     panel.get_by_role("checkbox", name="この端末に対話履歴を保存").check()
     assert page.evaluate("Object.keys(localStorage).some(k => k.includes('.dialogue.'))")
-    panel.get_by_role("button", name="図鑑に戻る").click()
-    expect(trigger).to_be_focused()
     catalog_titles = {item["id"]: item["title"] for item in json.loads(CATALOG)}
     for number in range(2, 10):
         item_id = f"P{number:02}"
-        discovery.locator(f'button[data-item-id="{item_id}"]').click()
+        call_count = page.evaluate("aiFixture.calls.length")
+        select(number)
+        expect(first_card.locator("button.nx-discovery-topic")).to_have_attribute(
+            "aria-pressed", "false"
+        )
+        assert page.evaluate("aiFixture.calls.length") == call_count
         assert panel.get_by_text("幻日はなぜ見えますか？", exact=True).count() == 0
         question.fill("この現象の原理は？")
         send.click()
@@ -1098,8 +1132,16 @@ def verify_science_dialogue(browser, width):
         body = page.evaluate("aiFixture.calls.at(-1).body")
         assert body["item"]["id"] == item_id and body["turns"] == []
         assert body["item"]["title"] == catalog_titles[item_id]
-        panel.get_by_role("button", name="図鑑に戻る").click()
-    trigger.click()
+
+    discovery.get_by_role("button", name="今日の3つ", exact=True).click()
+    assert discovery.locator("[data-dialogue-selected]").count() == 0
+    assert panel.get_attribute("data-item-id") is None
+    expect(dock).to_have_count(1)
+    discovery.get_by_role("button", name="現象図鑑", exact=True).click()
+    topic = first_card.locator("button.nx-discovery-topic")
+    topic.focus()
+    topic.press("Enter")
+    expect(dock.locator("summary").first).to_be_focused()
     expect(panel.get_by_text("幻日はなぜ見えますか？", exact=True)).to_be_visible()
     question.fill("429を試験")
     page.evaluate("aiFixture.status = 429")
@@ -1125,9 +1167,37 @@ def verify_science_dialogue(browser, width):
     expect(status).to_contain_text("取り消しました")
     panel.get_by_role("button", name="履歴クリア").click()
     assert panel.get_by_text("幻日はなぜ見えますか？", exact=True).count() == 0
+    question.fill("対象切替時に取消")
+    send.click()
+    expect(send).to_be_disabled()
+    select(2)
+    assert page.evaluate("aiFixture.cancelled.at(-1)") == "P01"
+    expect(send).to_be_enabled()
+    assert panel.get_by_text("対象切替時に取消", exact=True).count() == 0
+    assert page.evaluate("aiFixture.calls.at(-1).body.item.id") == "P01"
+    page.evaluate("""() => {
+        const key = 'nexus.discovery.dialogue.v1.account.' +
+          encodeURIComponent(portalDiscoveryContext().scope) + ':P10';
+        localStorage.setItem(key, JSON.stringify([
+          {question: '保存済みの質問', answer: {general: '保存済みの応答', inference: ''}}
+        ]));
+    }""")
+    discovery.get_by_role("button", name="閉じる", exact=True).click()
+    expect(discovery).to_have_count(0)
+    launch.click()
+    discovery.get_by_role("button", name="現象図鑑", exact=True).click()
+    select(10)
+    if not dock.evaluate("(element) => element.open"):
+        dock.locator("summary").first.tap()
+    expect(panel.get_by_text("保存済みの質問", exact=True)).to_be_visible()
+    assert page.evaluate("aiFixture.calls.at(-1).body.item.id") == "P01"
     page.evaluate("switchFixture('account-B')")
     expect(discovery).to_have_count(0)
-    page.close()
+    launch.click()
+    discovery.get_by_role("button", name="現象図鑑", exact=True).click()
+    select(10)
+    assert panel.get_by_text("保存済みの質問", exact=True).count() == 0
+    context.close()
 
 
 if __name__ == "__main__":
