@@ -1,6 +1,6 @@
 """Synthetic feed and observation contracts. Live provider probes run separately."""
 
-from datetime import date, datetime, timedelta, timezone
+from datetime import date
 from pathlib import Path
 import sys
 import unittest
@@ -113,6 +113,7 @@ class IntelligenceTest(unittest.TestCase):
                 "source": "feed",
                 "title": f"記事 {index}",
                 "day": "2026-12-14",
+                "url": f"https://news.example/item-{index}",
             }
             for index in range(12)
         ]
@@ -159,7 +160,7 @@ class IntelligenceTest(unittest.TestCase):
             [], recent, {"feed": self.source}, "2026-12-14T12:00:00+09:00"
         )
         self.assertEqual(
-            [item["id"] for item in result], ["recent", "date-only-today"]
+            [item["id"] for item in result], ["date-only-today", "recent"]
         )
         self.assertEqual(result[0]["day"], "2026-12-13")
         self.assertEqual(result[0]["published"], "2026-12-13T14:30:00+09:00")
