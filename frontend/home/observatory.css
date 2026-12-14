@@ -1,0 +1,221 @@
+#nx-observatory {
+  display: none;
+}
+body:has(#homePane:not([hidden])) header.nexus-command-center:has(#nx-observatory) {
+  --edge: clamp(10px, 1.1vw, 22px);
+  padding: 12px var(--edge);
+  background: linear-gradient(110deg, #0a3158, #385e9c 65%, #6a91d0);
+  position: relative;
+  isolation: isolate;
+}
+body:has(#homePane:not([hidden]))
+  header:has(#nx-observatory)
+  :is(h1, .nexus-command-label, .theme-control > span) {
+  color: white;
+}
+body:has(#homePane:not([hidden])) header:has(#nx-observatory) h1 {
+  font-size: clamp(20px, 2.3vw, 34px);
+}
+body:has(#homePane:not([hidden])) #nx-observatory {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  margin-inline: calc(-1 * var(--edge));
+  padding: 12px 1.6% 12px 28%;
+  min-height: clamp(162px, 16vw, 325px);
+  box-sizing: border-box;
+  background: #183969 url('../../assets/startup/observatory.webp') center 45% / cover no-repeat;
+  border-top: 1px solid #ffffff80;
+  box-shadow: inset 0 -7px 10px -8px #fff;
+}
+.nx-greeting {
+  position: relative;
+  white-space: pre-line;
+  line-height: 1.52;
+  font-weight: 650;
+  padding: 14px clamp(14px, 1.7vw, 32px) 10px;
+  border-radius: 20px;
+  background: linear-gradient(#fff, #e4eefff5);
+  color: #142648;
+  box-shadow: 0 3px 14px #0e284a55;
+  border: 2px solid white;
+  font-size: clamp(13px, 1.28vw, 21px);
+}
+.nx-greeting::before {
+  content: '';
+  position: absolute;
+  right: 100%;
+  top: 43%;
+  border: 10px solid transparent;
+  border-right: 17px solid #f3f7ff;
+}
+.nx-greeting b {
+  position: absolute;
+  top: -16px;
+  left: 12px;
+  border-radius: 24px;
+  border: 2px solid white;
+  padding: 1px 20px;
+  color: white;
+  background: linear-gradient(#508bd8, #164987);
+  font-size: 0.83em;
+}
+.nx-clock {
+  display: grid;
+  justify-items: center;
+  background: #11245299;
+  color: white;
+  border: 1px solid #fff4;
+  box-shadow: 0 5px 18px #0b244536;
+  border-radius: 15px;
+  padding: 10px 1.6%;
+  font: 600 clamp(13px, 1.45vw, 24px)/1.35 system-ui;
+  font-variant-numeric: tabular-nums;
+}
+.nx-clock strong {
+  font: inherit;
+  font-size: 2.6em;
+  line-height: 1.22;
+}
+#nx-observatory .nx-clock small {
+  font-size: 0.94em;
+  color: white;
+}
+body:has(#homePane:not([hidden])) #nx-observatory + #studyModes::before {
+  content: '';
+  position: absolute;
+  inset: -12px calc(-1 * var(--edge)) -12px;
+  background: var(--panel);
+  z-index: -1;
+}
+body:has(#homePane:not([hidden])) #nx-observatory + #studyModes {
+  position: relative;
+  isolation: isolate;
+}
+:root[data-theme='light'] body:has(#homePane:not([hidden])) #studyModes .nexus-module {
+  background: linear-gradient(
+    145deg,
+    #fff 24%,
+    color-mix(in srgb, var(--module-accent) 13%, white)
+  );
+  border-color: color-mix(in srgb, var(--module-accent) 46%, white);
+  box-shadow: 0 2px 4px #28476714;
+}
+:root[data-theme='light'] body:has(#homePane:not([hidden])) #studyModes #modeHome {
+  background: linear-gradient(135deg, #3397f2, #1356ac 68%, #459ce5);
+  border-color: #4c9fea;
+}
+:root[data-theme='light'] body:has(#homePane:not([hidden])) #studyModes #modeHome :is(span, svg) {
+  color: white;
+}
+:root[data-theme='light'] #homeWeather .nx-startup-weather {
+  width: 100%;
+  max-width: none;
+  color: #142c50;
+  border-color: #b6d3f6;
+  background:
+    linear-gradient(110deg, #f8fbffed, #d7ebffdf, #ffffffed),
+    url('../../assets/startup/observatory.webp') center top / 195% auto no-repeat #b6d9fa;
+  padding: clamp(9px, 1.5vw, 22px);
+}
+:root[data-theme='light']
+  #homeWeather
+  :is(.nx-startup-weather-head, .nx-startup-weather-source, .nx-startup-weather-source a) {
+  color: #164880;
+}
+:root[data-theme='light'] #homeWeather [data-weather-day] {
+  background: #ffffffb8;
+  border: 1px solid #fff;
+  box-shadow: 0 3px 12px #2765ab18;
+  border-radius: 12px;
+}
+@media (min-width: 900px) {
+  body:has(#homePane:not([hidden])) #nx-observatory + #studyModes {
+    gap: 12px;
+  }
+  body:has(#homePane:not([hidden])) #studyModes .nexus-module {
+    justify-content: center;
+    padding: 10px 10px 10px 27%;
+    min-height: 70px;
+  }
+  body:has(#homePane:not([hidden])) #studyModes .nexus-module-top svg {
+    position: absolute;
+    left: 8%;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 13%;
+    height: 36px;
+  }
+  body:has(#homePane:not([hidden])) #studyModes .nexus-module-number {
+    position: absolute;
+    top: 6px;
+    right: 10px;
+    font-size: 12px;
+  }
+  body:has(#homePane:not([hidden])) #studyModes .nexus-module-name {
+    font-size: clamp(16px, 1.55vw, 22px);
+  }
+  body:has(#homePane:not([hidden])) #studyModes .nexus-module-en {
+    font-size: clamp(10px, 1vw, 14px);
+  }
+}
+@media (max-width: 680px) {
+  body:has(#homePane:not([hidden])) #nx-observatory {
+    min-height: 144px;
+    background-position: 12% center;
+    padding: 50px 8px 10px 38%;
+  }
+  .nx-greeting {
+    font-size: 12px;
+    padding: 12px 8px 8px;
+    border-radius: 13px;
+    white-space: normal;
+  }
+  .nx-clock {
+    position: absolute;
+    right: 12px;
+    top: 5px;
+    display: flex;
+    gap: 6px;
+    padding: 3px 6px;
+    border-radius: 7px;
+    font-size: 11px;
+  }
+  .nx-clock strong {
+    font-size: 1.4em;
+  }
+  #nx-observatory .nx-clock small {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nx-greeting {
+    animation: nx-welcome 0.38s ease-out;
+  }
+  @keyframes nx-welcome {
+    from {
+      opacity: 0;
+      transform: translateY(5px);
+    }
+  }
+}
+#nx-observatory .nx-labo {
+  position: absolute;
+  left: 6%;
+  bottom: 2%;
+  width: 20%;
+  height: 96%;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 6px #08193377);
+}
+@media (max-width: 680px) {
+  #nx-observatory .nx-labo {
+    left: 1%;
+    width: 33%;
+    height: 89%;
+    bottom: 4%;
+  }
+}
