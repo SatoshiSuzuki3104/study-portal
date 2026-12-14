@@ -10,19 +10,19 @@ const code =
   fs.readFileSync('frontend/science/pearson-samples.js', 'utf8') +
   '\n' +
   [
-  'daily-analysis-contract',
-  'analysis-engine',
-  'method-registry',
-  'partial-correlation',
-  'autocorrelation-profile',
-  'periodic-analysis',
-  'multiple-regression',
-  'structure-analysis',
-  'reproducibility-manifest',
-  'analysis-session',
-]
-  .map((name) => fs.readFileSync('frontend/science/' + name + '.js', 'utf8'))
-  .join('\n');
+    'daily-analysis-contract',
+    'analysis-engine',
+    'method-registry',
+    'partial-correlation',
+    'autocorrelation-profile',
+    'periodic-analysis',
+    'multiple-regression',
+    'structure-analysis',
+    'reproducibility-manifest',
+    'analysis-session',
+  ]
+    .map((name) => fs.readFileSync('frontend/science/' + name + '.js', 'utf8'))
+    .join('\n');
 const factory = vm.runInNewContext(code + '\ncreateScienceAnalysisSession', { TextEncoder });
 const dates = Array.from({ length: 64 }, (_, i) =>
   new Date(Date.UTC(2024, 0, i + 1)).toISOString().slice(0, 10),
