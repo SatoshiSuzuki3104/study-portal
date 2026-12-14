@@ -198,7 +198,7 @@ def check(browser, width, device):
         expect(page.locator("#homeChanges")).to_contain_text("2026-12-12 の基準値：14 ℃")
         expect(
             page.locator("#homeChanges").get_by_role("button", name="この指標と周辺項目を見る")
-        ).to_have_count(2)
+        ).to_have_count(3)
         page.reload()
         home = page.locator("#worldIntelligenceHome")
         expect(home.get_by_text("経済産業省 · 太陽光発電の配信テスト")).to_be_visible()
@@ -251,7 +251,9 @@ def check(browser, width, device):
         legacy_row = page.locator("#homeChanges .home-change-item").last
         expect(legacy_row).to_contain_text("現在値：18 ℃（旧保存ラベルから復元）")
         expect(legacy_row).to_contain_text("比較基準値：旧形式には未保存")
-        legacy_button = legacy_row.get_by_role("button", name="この指標と周辺項目を見る")
+        legacy_button = legacy_row.get_by_role(
+            "button", name="この指標と周辺項目を見る"
+        )
         expect(legacy_button).to_be_enabled()
         legacy_button.click()
         metric_group = page.locator('#world500Catalog details[data-category="WX"]')
