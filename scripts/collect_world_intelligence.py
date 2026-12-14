@@ -597,7 +597,7 @@ def collect(output, *, observations=True, clock=None):
                 state: sum(row["state"] == state for row in status.values())
                 for state in ("ok", "failed", "waiting", "partial")
             },
-            "items": home_digest_items(top, daily, sources),
+            "items": home_digest_items(top, retained, sources, now),
         },
     )
     collect_law_history(output, now)
@@ -608,20 +608,46 @@ def collect(output, *, observations=True, clock=None):
         print(source_id, source_status["state"], source_status.get("reason", ""))
 
 
-def home_digest_items(top, daily, sources):
-    """Build a ten-item HOME digest, retaining category highlights before filling gaps."""
+def home_digest_items(top, retained, sources, now, *, limit=10, window_hours=24):
+    """Build a ten-item digest from source-validated stories published in the last 24 hours."""
+    current = datetime.fromisoformat(now)
+    if current.tzinfo is None:
+        raise ValueError("HOME digest clock must include a timezone")
+    cutoff = current - timedelta(hours=window_hours)
+    today = current.date().isoformat()
+    eligible = []
+    for item in retained:
+        source = sources.get(item.get("source"))
+        if not source or not item.get("id") or not item.get("url"):
+            continue
+        published = item.get("published")
+        if item.get("dateKind") == "updated" and item.get("day") != today:
+            continue
+        if isinstance(published, str) and published:
+            try:
+                stamp = datetime.fromisoformat(published.replace("Z", "+00:00"))
+            except ValueError:
+                continue
+            if stamp.tzinfo is None or not cutoff <= stamp <= current:
+                continue
+        elif not published and item.get("day") == today:
+            stamp = current.replace(hour=0, minute=0, second=0, microsecond=0)
+        else:
+            continue
+        eligible.append((stamp.timestamp(), item))
+    eligible.sort(key=lambda entry: (entry[0], entry[1]["id"]), reverse=True)
+    by_id = {item["id"]: item for _, item in eligible}
+    ordered = [*top, *(item for _, item in eligible)]
     result = []
     seen = set()
-    for item in [*top, *daily]:
+    for item in ordered:
         item_id = item.get("id")
-        if not item_id or item_id in seen:
+        if item_id not in by_id or item_id in seen:
             continue
-        source = sources.get(item.get("source"))
-        if not source:
-            continue
+        source = sources[item["source"]]
         seen.add(item_id)
-        result.append({**item, "publisher": source["name"]})
-        if len(result) == 10:
+        result.append({**by_id[item_id], "publisher": source["name"]})
+        if len(result) >= limit:
             break
     return result
 

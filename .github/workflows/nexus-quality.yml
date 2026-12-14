@@ -156,11 +156,13 @@ jobs:
         if: failure()
         run: |
           ruff format --diff tests/browser/test_world_intelligence.py tests/test_world_intelligence.py scripts/collect_world_intelligence.py || true
-      - name: Show HOME JavaScript and CSS Prettier diff on failure
+      - name: Show HOME and world JavaScript Prettier diff on failure
         if: failure()
         run: |
           node node_modules/prettier/bin/prettier.cjs frontend/study/study.template.js > /tmp/study.template.formatted.js
           diff -u frontend/study/study.template.js /tmp/study.template.formatted.js || true
+          node node_modules/prettier/bin/prettier.cjs frontend/world/world.template.js > /tmp/world.template.formatted.js
+          diff -u frontend/world/world.template.js /tmp/world.template.formatted.js || true
           node node_modules/prettier/bin/prettier.cjs portal4.css > /tmp/portal4.formatted.css
           diff -u portal4.css /tmp/portal4.formatted.css || true
 
