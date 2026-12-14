@@ -16,6 +16,29 @@ import unicodedata
 
 SOURCE = "https://tenbou.nies.go.jp/download/"
 FORMAT = "https://tenbou.nies.go.jp/download/TM_manu.pdf"
+STATION_HEADER_FIELDS = {
+    0: "年度",
+    1: "国環研局番",
+    3: "自治体局番_1",
+    4: "自治体局番_2",
+    5: "測定局名",
+    6: "8文字名",
+    7: "自治体名",
+    9: "緯度_度",
+    10: "緯度_分",
+    11: "緯度_秒",
+    12: "経度_度",
+    13: "経度_分",
+    14: "経度_秒",
+    16: "都道府県コード",
+    20: "市区町村名",
+    22: "住所",
+    26: "測定局区分",
+    29: "継続状況",
+    33: "廃止_年",
+    34: "廃止_月",
+    35: "廃止_日",
+}
 
 
 def norm(value):
@@ -32,10 +55,17 @@ def degrees(d, m, s, maximum):
 def parse_station_file(raw, year):
     """Keep invalid/missing coordinates as explicit issues, not guessed locations."""
     stations = {}
+    first_nonblank_row = True
     for row in csv.reader(io.StringIO(raw.decode("cp932")), strict=True):
         if not row or not any(x.strip() for x in row):
             continue
         row = [norm(x) for x in row]
+        if first_nonblank_row:
+            first_nonblank_row = False
+            if len(row) >= 36 and all(
+                row[i] == label for i, label in STATION_HEADER_FIELDS.items()
+            ):
+                continue
         if len(row) < 36 or row[0] != str(year) or row[16] != "27":
             raise ValueError("wrong year, prefecture or station file layout")
         code = row[1]

@@ -19,6 +19,7 @@ PREFIX = "/study-portal/"
 WORKER = (ROOT / "sw.js").read_text(encoding="utf-8")
 HTML = (ROOT / "技術資格 Study Portal Ver.2.6.html").read_text(encoding="utf-8")
 STUDY_SCRIPT = re.search(r'src="(portal4\.js\?v=[^"]+)"', HTML).group(1)
+DISCOVERY_SCRIPT = re.search(r'src="(nexus-discovery\.js\?v=[^"]+)"', HTML).group(1)
 WORLD_LOADER = re.findall(r'src="(world-loader\.js\?v=[^"]+)"', HTML)
 WORLD_BUNDLE = re.findall(
     r"'(world500\.js\?v=[^']+)'", (ROOT / "world-loader.js").read_text(encoding="utf-8")
@@ -310,6 +311,7 @@ def main():
             )
             assert cached >= 15, cached
             assert "./" + STUDY_SCRIPT in WORKER
+            assert "./" + DISCOVERY_SCRIPT in WORKER
             assert page.evaluate(
                 """async () => !(await caches.keys()).includes('study-portal-v6.0-stability3')"""
             )
@@ -332,6 +334,7 @@ def main():
             world_loader, world_bundle = world_asset_urls()
             for asset in (
                 "frontend/intelligence/intelligence.js?v=3",
+                DISCOVERY_SCRIPT,
                 "chart-layers.js?v=3",
                 "memory-loader.js?v=1",
                 "memory.js?v=6.0-voice11",
