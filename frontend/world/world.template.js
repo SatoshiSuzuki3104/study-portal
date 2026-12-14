@@ -756,6 +756,8 @@
     fromCache = false;
   /* @NEXUS_REPOSITORY@ */
   /* @NEXUS_CHART_SHEET@ */
+  /* @NEXUS_SCIENCE@ */
+  /* @NEXUS_RESEARCH_CONTROLS@ */
   /* @NEXUS_DASHBOARD@ */
   const { cfg, req, allRows, cacheGet, cachePut } = createObservationRepository();
   const observationLoadGate = createObservationLoadGate();

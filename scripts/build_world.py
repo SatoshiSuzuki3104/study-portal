@@ -1,6 +1,7 @@
 """Generate the compatibility browser entrypoint from the maintained source files."""
 
 import argparse
+import hashlib
 from pathlib import Path
 from bundle_common import compose, write_if_changed
 
@@ -13,7 +14,26 @@ HEADER = (
 
 
 def build():
-    return compose(
+    modules = (
+        "pearson-samples",
+        "daily-analysis-contract",
+        "analysis-engine",
+        "method-registry",
+        "partial-correlation",
+        "autocorrelation-profile",
+        "periodic-analysis",
+        "multiple-regression",
+        "structure-analysis",
+        "reproducibility-manifest",
+        "analysis-session",
+    )
+    science = "\n".join(
+        (SRC / "science" / f"{name}.js").read_text(encoding="utf-8").rstrip() for name in modules
+    )
+    revision = hashlib.sha256(
+        (science + (SRC / "shared/utc-day.js").read_text(encoding="utf-8")).encode()
+    ).hexdigest()
+    bundle = compose(
         SRC,
         "world/world.template.js",
         HEADER,
@@ -22,9 +42,16 @@ def build():
             ("/* @NEXUS_STATISTICS@ */", "world/observation-statistics.js"),
             ("/* @NEXUS_REPOSITORY@ */", "world/observation-repository.js"),
             ("/* @NEXUS_CHART_SHEET@ */", "ui/chart-bottom-sheet.js"),
+            ("/* @NEXUS_RESEARCH_CONTROLS@ */", "world/research-controls.js"),
             ("/* @NEXUS_DASHBOARD@ */", "world/observation-dashboard.js"),
             ("/* @NEXUS_OSAKA_REPRESENTATIVES@ */", "world/osaka-representatives.js"),
         ),
+    )
+
+    if bundle.count("/* @NEXUS_SCIENCE@ */") != 1:
+        raise SystemExit("Expected one science placeholder")
+    return bundle.replace(
+        "/* @NEXUS_SCIENCE@ */", science + f"\nconst SCIENCE_REVISION = '{revision}';"
     )
 
 
