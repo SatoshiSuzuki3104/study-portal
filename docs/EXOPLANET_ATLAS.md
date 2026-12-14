@@ -30,3 +30,16 @@ NASA PSCompPars の確認済み惑星（候補天体を除く）の公開デー�
 ## 半径比較模式図
 
 半径が有限正の惑星に地球との同一縮尺の円を表示。各カード内で最大半径を44 SVG単位とし、円の比は公式半径比に一致。カード間で縮尺は異なる。色は模式表現で外観・組成・温度を示さない。半径欠測時は図を表示しない。収録版6,426件の比率を全件検査、50件は欠測。追加画像ファイル・APIなし。
+
+## 惑星カードの直接撮像画像
+
+固定の収録データ6,476天体のうち、原典で対象惑星の信号を照合した4天体に画像を接続する。未収録6,472天体には表示上の未収録を明示し、半径がある場合は既存の同一縮尺模式図を表示する。
+
+| 天体 | ESO原典 | 画像の種別・帰属 |
+| --- | --- | --- |
+| PDS 70 b | [eso1821a](https://www.eso.org/public/images/eso1821a/) | SPHERE直接撮像。ESO/A. Müller et al. |
+| AB Pic b | [eso0515d](https://www.eso.org/public/images/eso0515d/) | NACOコロナグラフ観測。ESO |
+| 2MASS J12073346-3932539 b | [eso0515a](https://www.eso.org/public/images/eso0515a/) | 2M1207と惑星伴星の観測。ESO |
+| β Pictoris b | [eso1024c](https://www.eso.org/public/images/eso1024c/) | 注記付き合成。中心部は2003・2009年NACOの惑星観測。ESO/A.-M. Lagrange |
+
+確認日 2026-12-14。掲載は [ESOのCC BY 4.0利用条件](https://www.eso.org/public/outreach/copyright/) に従う。β Pictoris b はESOの配信用JPEGを1280×823のままWebPへ変換し、惑星位置と尺度の注記を保持した。既存の想像図 `eso1024b.webp` は履歴資産として保持する。
