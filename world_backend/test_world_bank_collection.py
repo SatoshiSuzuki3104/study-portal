@@ -50,7 +50,7 @@ class AnnualCollection(unittest.TestCase):
         fetch = Mock(side_effect=[(b"fixture", "hash"), ValueError("offline")])
         parse = Mock(return_value=([{"metric_id": "a"}], ["warning"]))
         result = run_annual(self.routes, "source", "now", 5, request_url, fetch, parse)
-        self.assertEqual(result, ([{"metric_id": "a"}], ["warning", "b ValueError offline"]))
+        self.assertEqual(result, ([{"metric_id": "a"}], ["warning", "b INVALID_DATA"]))
         parse.assert_called_once_with("source", "a", b"fixture", "hash", "A", "now", 5)
 
     def test_run_empty_and_parser_failure(self):
@@ -60,9 +60,7 @@ class AnnualCollection(unittest.TestCase):
         fetch = Mock(return_value=(b"fixture", "hash"))
         parse = Mock(side_effect=[([], ["invalid"]), ValueError("x" * 200)])
         result = run_annual(self.routes, "source", "now", 5, request_url, fetch, parse)
-        self.assertEqual(
-            result, ([], ["invalid", "a no valid annual values", "b ValueError " + "x" * 180])
-        )
+        self.assertEqual(result, ([], ["invalid", "a no valid annual values", "b INVALID_DATA"]))
 
     def test_request_url_error_is_not_swallowed(self):
         request_url = Mock(side_effect=ValueError("url"))

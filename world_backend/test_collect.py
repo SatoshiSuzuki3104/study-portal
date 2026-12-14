@@ -3,6 +3,7 @@ import collect as c
 import io
 import json
 import os
+import runpy
 from pathlib import Path
 import subprocess
 import sys
@@ -147,6 +148,57 @@ class Test(unittest.TestCase):
         self.assertEqual(body["p_run"]["accepted"], 1)
         self.assertEqual(body["p_run"]["error"], "PARTIAL_COVERAGE")
         self.assertNotIn(marker, stdout.getvalue() + json.dumps(body))
+
+    def test_river_cli_sanitizes_caught_provider_failure(self):
+        import river_collect as river
+
+        marker = "SYNTHETIC_PRIVATE_PROVIDER_ERROR"
+        error = HTTPError("https://fixture.invalid/" + marker, 429, marker, {}, None)
+        with (
+            patch.object(
+                sys, "argv", ["river_collect.py", "--mode", "collect", "--group", "gauge"]
+            ),
+            patch.dict(os.environ, {"WORLD_RIVER_ENABLED": "true"}),
+            patch.object(river, "fetch", side_effect=error),
+            patch.object(c, "db_request") as db,
+            patch.object(sys, "stderr", io.StringIO()) as stderr,
+            self.assertRaises(SystemExit) as exit_status,
+        ):
+            c.run_public_cli(river.main)
+        self.assertEqual(exit_status.exception.code, 1)
+        self.assertEqual(stderr.getvalue().split(), [river.GAUGE, "HTTP_429"])
+        db.assert_called_once()
+        endpoint, payload = db.call_args.args
+        self.assertEqual(endpoint, "rpc/world500_log")
+        self.assertEqual(payload["p_run"]["error"], "HTTP_429")
+        self.assertEqual(payload["p_run"]["status"], "failed")
+        self.assertEqual(payload["p_run"]["accepted"], 0)
+        self.assertNotIn(marker, json.dumps(payload))
+
+    def test_eq_cli_suppresses_traceback_when_run_log_fails(self):
+        import extra509
+
+        marker = "SYNTHETIC_PRIVATE_WRITE_ERROR"
+        error = HTTPError("https://fixture.invalid/" + marker, 503, marker, {}, None)
+        with (
+            patch.dict(
+                os.environ,
+                {"SOURCE": "jma_longperiod509", "MODE": "collect", "WORLD_509_ENABLED": "true"},
+            ),
+            patch.object(extra509, "install"),
+            patch.object(extra509, "run", side_effect=ValueError(marker)),
+            patch.object(c, "db_request", side_effect=error) as db,
+            patch.object(sys, "stderr", io.StringIO()) as stderr,
+            self.assertRaises(SystemExit) as exit_status,
+        ):
+            runpy.run_path(str(Path(c.__file__).with_name("eq_live_audit.py")), run_name="__main__")
+        self.assertEqual(exit_status.exception.code, 1)
+        self.assertEqual(stderr.getvalue(), "HTTP_503\n")
+        db.assert_called_once()
+        endpoint, payload = db.call_args.args
+        self.assertEqual(endpoint, "rpc/world500_log")
+        self.assertEqual(payload["p_run"]["error"], "INVALID_DATA")
+        self.assertNotIn(marker, json.dumps(payload))
 
     def test_database_transport_enforces_public_code_allowlist(self):
         marker = "SYNTHETIC_PRIVATE_LEGACY_ERROR"

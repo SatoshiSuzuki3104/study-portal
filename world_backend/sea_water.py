@@ -304,7 +304,7 @@ def main():
                 accepted += int(json.loads(response))
             print("DB readback verified", readback(rows))
         except Exception as exc:
-            error = type(exc).__name__
+            error = c.public_error_code(exc)
             raise
         finally:
             c.db_request(
@@ -326,4 +326,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    c.run_public_cli(main)

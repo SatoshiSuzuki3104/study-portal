@@ -172,7 +172,7 @@ def main():
                 accepted += int(c.db_request("rpc/world500_ingest", {"p_rows": batch}))
             audit_marine_rows(rows)
     except Exception as e:
-        err = type(e).__name__ + ": " + str(e)[:180]
+        err = c.public_error_code(e)
         print(err, file=sys.stderr)
     if o.mode == "collect":
         c.db_request(
@@ -195,4 +195,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    c.run_public_cli(main)

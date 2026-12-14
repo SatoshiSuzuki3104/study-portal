@@ -49,6 +49,34 @@ test('HTTP errors do not become empty success', async () => {
   await assert.rejects(r.req('rows', {}, r.cfg()), /503/);
 });
 
+test('run history replaces legacy errors and preserves fixed codes and run metadata', async () => {
+  const rows = [
+    { source_id: 'fixture', status: 'failed', accepted: 0, error: 'SYNTHETIC_DIAGNOSTIC' },
+    { source_id: 'fixture', status: 'partial', accepted: 1, error: 'HTTP_429\n' },
+    { status: 'failed', error: 'HTTP_429' },
+    { status: 'failed', error: 'HTTP_600' },
+    { status: 'failed', error: 'NETWORK_ERROR' },
+    { status: 'success', error: null },
+    { status: 'success' },
+  ];
+  const r = repo(
+    { url: 'https://example.supabase.co', key: 'sb_publishable_example' },
+    async () => ({
+      ok: true,
+      json: async () => rows,
+    }),
+  );
+  const runs = await r.req('world500_runs', {}, r.cfg());
+  assert.deepEqual(JSON.parse(JSON.stringify(runs)), [
+    { ...rows[0], error: 'COLLECTION_ERROR' },
+    { ...rows[1], error: 'PARTIAL_COVERAGE' },
+    rows[2],
+    { ...rows[3], error: 'COLLECTION_ERROR' },
+    ...rows.slice(4),
+  ]);
+  assert.equal((await r.req('world500_records', {}, r.cfg()))[0].error, rows[0].error);
+});
+
 test('JMA live extrema source is admitted by the world observation registry', () => {
   const template = fs.readFileSync(
     path.join(__dirname, '../../frontend/world/world.template.js'),

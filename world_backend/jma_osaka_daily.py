@@ -282,7 +282,7 @@ def main():
                 # Keep verified observations, but never report incomplete coverage as success.
                 verify_completeness(layout, rows)
             except Exception as exc:
-                error = f"{type(exc).__name__}: {exc}"[:400]
+                error = c.public_error_code(exc)
                 failures.append((str(day), layout, error))
             if args.mode == "collect":
                 c.db_request(
@@ -305,4 +305,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    c.run_public_cli(main)

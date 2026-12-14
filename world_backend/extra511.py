@@ -347,7 +347,7 @@ def main():
                 c.db_request("rpc/world500_ingest", {"p_rows": rows[i : i + 100]})
                 accepted += len(rows[i : i + 100])
     except Exception as e:
-        err = type(e).__name__ + ": " + str(e)[:500]
+        err = c.public_error_code(e)
         print(err, file=sys.stderr)
     if o.mode == "collect":
         c.db_request(
@@ -370,4 +370,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    c.run_public_cli(main)

@@ -286,7 +286,7 @@ def main():
             now = dt.datetime.now(c.UTC)
             digest = save_raw(raw, url, now, folder, str(day) + "_allstations", "html")
         except Exception as e:
-            errors[OBS].append(str(day) + ": " + str(e))
+            errors[OBS].append(f"{day}: {c.public_error_code(e)}")
             continue
         for s in CAT["stations"]:
             if s["code"] == "252" and a.mode == "collect":
@@ -305,7 +305,7 @@ def main():
                 rows.append(r)
                 print(day, s["name"], r["coverage"]["valid_hours"], "hours")
             except Exception as e:
-                errors[OBS].append(str(day) + " " + s["code"] + ": " + str(e))
+                errors[OBS].append(f"{day} {s['code']}: {c.public_error_code(e)}")
     if a.forecast == "yes":
         for point in CAT["forecast_points"]:
             if point.get("legacy") and a.mode == "collect":
@@ -320,7 +320,7 @@ def main():
                 rows += rr
                 print(point["name"], len(rr), "days", rr[0]["location"]["id"])
             except Exception as e:
-                errors[FCST].append(point["id"] + ": " + str(e))
+                errors[FCST].append(f"{point['id']}: {c.public_error_code(e)}")
     for s in (OBS, FCST):
         subset = [r for r in rows if r["source_id"] == s]
         counts[s] = len(subset)
@@ -335,8 +335,9 @@ def main():
                         c.db_request("rpc/world500_ingest", {"p_rows": subset[i : i + 100]})
                     )
             except Exception as e:
-                db_error = str(e)
+                db_error = c.public_error_code(e)
                 errors[s].append(db_error)
+            status = "failed" if db_error or not subset else "partial" if errors[s] else "success"
             c.db_request(
                 "rpc/world500_log",
                 {
@@ -345,13 +346,14 @@ def main():
                         "source_id": s,
                         "start_at": c.iso(start),
                         "end_at": c.iso(dt.datetime.now(c.UTC)),
-                        "status": "failed"
-                        if db_error or not subset
-                        else "partial"
-                        if errors[s]
-                        else "success",
+                        "status": status,
                         "accepted": accepted,
-                        "error": "; ".join(errors[s])[:500] or None,
+                        "error": db_error
+                        or (
+                            ("PARTIAL_COVERAGE" if status == "partial" else "COLLECTION_ERROR")
+                            if errors[s]
+                            else None
+                        ),
                         "adapter_version": VERSION,
                     }
                 },
@@ -362,4 +364,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    c.run_public_cli(main)

@@ -2,7 +2,7 @@
 
 import argparse, datetime as dt, hashlib, json, math, os, re, sys, time, random, urllib.request, urllib.error, urllib.parse
 from collections import defaultdict
-from nexus_core import UTC, JST, iso, span, sha, number
+from nexus_core import UTC, JST, iso, span, sha, number, public_error_code
 from nexus_records import build_record
 from nexus_collection_plan import parse_source_ids, select_sources
 from nexus_dispatch import dispatch_source
@@ -197,21 +197,13 @@ PUBLIC_RUN_CODES = frozenset(
 )
 
 
-def public_error_code(error):
-    """Classify an exception without using its message, URL, or response body."""
-    if isinstance(error, urllib.error.HTTPError):
-        status = error.code
-        if type(status) is int and 100 <= status <= 599:
-            return f"HTTP_{status}"
-    if isinstance(error, urllib.error.URLError):
-        return "TIMEOUT" if isinstance(error.reason, TimeoutError) else "NETWORK_ERROR"
-    if isinstance(error, TimeoutError):
-        return "TIMEOUT"
-    if isinstance(error, OSError):
-        return "NETWORK_ERROR"
-    if isinstance(error, ValueError):
-        return "INVALID_DATA"
-    return "COLLECTION_ERROR"
+def run_public_cli(main):
+    """Keep unexpected collector tracebacks out of public job output."""
+    try:
+        return main()
+    except Exception as exc:
+        print(public_error_code(exc), file=sys.stderr)
+        raise SystemExit(1) from None
 
 
 def public_run_payload(payload):
@@ -498,4 +490,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    run_public_cli(main)
