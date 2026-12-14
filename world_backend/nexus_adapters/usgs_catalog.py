@@ -21,7 +21,7 @@ def parse_usgs(ctx, data, digest, url, now, start, end, *, external_count=None):
     f = data.get("features")
     meta = data.get("metadata", {})
     if data.get("type") != "FeatureCollection":
-        raise USGSIncomplete("USGS unexpected response type " + repr(data.get("type"))[:60])
+        raise USGSIncomplete("USGS unexpected response type")
     if not isinstance(f, list):
         raise USGSIncomplete("USGS features is not a list")
     if not isinstance(meta, dict):
@@ -30,9 +30,7 @@ def parse_usgs(ctx, data, digest, url, now, start, end, *, external_count=None):
     if count is None and external_count is not None:
         count = external_count
     if type(count) is not int or count != len(f):
-        raise USGSIncomplete(
-            "USGS count mismatch: metadata.count=" + repr(count)[:40] + ", features=" + str(len(f))
-        )
+        raise USGSIncomplete("USGS metadata count does not match the feature count")
     if len(f) >= 20000:
         raise USGSIncomplete("USGS result reached 20000-event limit")
     buckets = defaultdict(list)
@@ -218,8 +216,8 @@ def usgs(ctx, now, days, start_override=None, end_override=None):
             rows = parse_usgs(
                 *response, now, lo, hi, external_count=count_proof["count"] if count_proof else None
             )
-        except USGSIncomplete as e:
-            print("usgs validation " + str(lo) + ".." + str(hi) + ": " + str(e), file=sys.stderr)
+        except USGSIncomplete:
+            print(f"usgs validation {lo}..{hi}: USGSIncomplete", file=sys.stderr)
             if lo >= hi:
                 raise
             mid = lo + (hi - lo) // 2

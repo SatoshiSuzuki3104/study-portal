@@ -1,0 +1,1153 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "UP",
+  "items": {
+    "UP.39": {
+      "metric_id": "UP.39",
+      "title_ja": "300hPa相対湿度 日平均",
+      "title_en": "Daily mean relative humidity at 300 hPa",
+      "unit": "%",
+      "content_status": "作成中",
+      "revision": 2,
+      "updated_at": "2026-12-09",
+      "wikipedia": {
+        "summary": "相対湿度は空気中の水蒸気圧が同温度の飽和水蒸気圧に対してどの程度の割合であるかを示す量である。温度によって飽和水蒸気圧が変わるため、水蒸気量が一定でも湿度は変化する。氷点下では液体の水と氷に対する飽和状態が異なることがあり、相対湿度の基準を確認する必要がある。大気の鉛直構造を調べる際には指定気圧面の温度、湿度、風、高度などを組み合わせる。時間平均した相対湿度は水蒸気の絶対量や雲量を表さず、観測とモデルの推定値も区別する。",
+        "scope": "関連概念：湿度",
+        "difference": "NEXUSはrelative_humidity_300hPaとsurface_pressureのJST24時刻を検査し日平均を求める予報指標。現地実測ではない。",
+        "checked_at": "2026-12-09",
+        "ja": {
+          "title": "湿度",
+          "url": "https://ja.wikipedia.org/wiki/湿度"
+        },
+        "en": {
+          "title": "Relative humidity",
+          "url": "https://en.wikipedia.org/wiki/Relative_humidity"
+        },
+        "attribution": "専門資料に基づく独自説明。日英Wikipediaリンク候補、本文未照合。逐語引用なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "300hPa相対湿度 日平均 — 氷面飽和・上層雲・対流圏界面",
+        "lead": "氷面飽和・上層雲・対流圏界面を取得仕様・科学理論・施設実務から学ぶ。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 このパラメータを学ぶ意味",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "300hPa面の相対湿度は対流圏上層の湿潤状態を調べる指標である。上層雲や大規模な上昇・下降運動、対流圏界面付近の構造に関係する。気圧面の高度や圏界面の位置は一定ではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "気圧面は空気の圧力が指定値となる面であり、固定した幾何学高度の面ではない。地形や気象の変化によって地上からの距離も変わる。気象庁の高層天気図と数値予報の格子値を比較するときには観測・解析・予報の違いを明示する。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV"
+              ]
+            },
+            {
+              "title": "B02 定義・単位・測定対象",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "relative_humidity_300hPaの24時刻のモデル値を平均し、単位%で記録する。地表気圧も24時刻の入力として必要である。300hPa未満の地表気圧が一つでもある日は除外され、入力の欠測も許容されない。"
+                },
+                {
+                  "type": "text",
+                  "text": "extra514.pyのom_stability514はICON Globalの予報を用い、対象変数とsurface_pressureをJST0時から23時まで各24標本取得する。全48入力が有効であり、地表気圧がすべて対象気圧以上の場合にのみ出力する。欠測をゼロに置換しない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\bar X=\\frac1{24}\\sum_{i=0}^{23}X_i",
+                  "note": "JST24時刻、全入力有効、全地表気圧≥300hPa。"
+                }
+              ],
+              "refs": [
+                "API",
+                "CAT",
+                "CODE"
+              ]
+            },
+            {
+              "title": "B03 視覚的な理解",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の12時刻が20%、残る12時刻が80%なら日平均50%となる。上層に湿潤域が通過する時間帯や巻雲の存在はこの平均だけから特定できない。気温や上層の風と同時刻に照合する。"
+                },
+                {
+                  "type": "text",
+                  "text": "図表の数値は学習用に設定した仮想条件であり、実際の塚本周辺の予報や観測を示すものではない。気圧の単位hPaとPa、高さの単位m、温度の単位Kと℃、湿度の百分率を区別し、計算の前提を記録する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "definition"
+                },
+                {
+                  "type": "figure",
+                  "id": "series"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV"
+              ]
+            },
+            {
+              "title": "B04 よくある誤解・歴史的背景",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "氷点下では水面飽和水蒸気圧と氷面飽和水蒸気圧が異なる。水面に対する相対湿度が100%未満でも氷面に対して過飽和となることがある。APIの定義が水面、氷面、混合相のどれかは今回未確認である。"
+                },
+                {
+                  "type": "text",
+                  "text": "高層の気象要素を地上の要素に直接置き換えることはできない。地表面との熱や水蒸気の交換、地形、局所的な風によって異なる値になり得る。指定気圧面の物理量と施設の現地計測の代表範囲を分けて扱う。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV"
+              ]
+            },
+            {
+              "title": "B05 関連分野・知識地図",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "UP.38は下層925hPaの湿度であり、同じ相対湿度でも気温と気圧が異なるため水蒸気の量は大きく異なる。UP.42の500hPa風向や上層気温、ジェット気流、雲の観測などを組み合わせる。"
+                },
+                {
+                  "type": "text",
+                  "text": "関連する気象指標を調べる際は同じ地点、対象時刻、モデル、取得日時で揃える。異なる日や時刻の平均値を組み合わせて瞬時の鉛直構造を復元しない。各変数の平均期間と気圧面、単位の確認が必要である。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 科学法則・基礎原理",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "水面と氷面の飽和水蒸気圧をそれぞれesw、esiとすれば同一水蒸気圧eに対してRHw=100e/esw、RHi=100e/esiと表される。氷点下でesiがeswより低ければRHiはRHwより高い。"
+                },
+                {
+                  "type": "text",
+                  "text": "大気の熱力学では乾燥空気、水蒸気、凝結した水の扱いに応じて状態方程式や保存量を選ぶ。仮温度を用いる近似や静力学平衡の成立条件を明示し、説明用の単純化されたモデルを実際の数値予報内部の計算と同一視しない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "RH_w=100e/e_{sw}(T)",
+                  "note": "水面基準。"
+                },
+                {
+                  "type": "math",
+                  "latex": "RH_i=100e/e_{si}(T)",
+                  "note": "氷面基準。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV"
+              ]
+            },
+            {
+              "title": "T02 数式・理論の導出",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の−40℃では飽和水蒸気圧を水面約0.19hPa、氷面約0.13hPaと近似できる。e=0.15hPaなら水面RH約79%、氷面RH約115%となる。相の基準だけで同じ空気の数値が変わる例である。"
+                },
+                {
+                  "type": "text",
+                  "text": "計算例の数値を再現するためには入力条件、定数、単位、丸め方を明記する。絶対温度で扱う式に摂氏温度を代入しない。気圧比の対数を取るときは分子と分母の単位を揃え、相対湿度は百分率と小数を区別する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "physics"
+                },
+                {
+                  "type": "math",
+                  "latex": "RH_i=RH_w\\,e_{sw}/e_{si}",
+                  "note": "同じ気温・水蒸気圧。"
+                },
+                {
+                  "type": "math",
+                  "latex": "100\\times0.15/0.13\\simeq115.4",
+                  "note": "仮想氷面基準%。"
+                },
+                {
+                  "type": "text",
+                  "text": "氷面と水面の飽和水蒸気圧の温度依存性はClausius–Clapeyronの関係によって説明できる。理想水蒸気、凝結相の比体積を無視する近似では、対数飽和水蒸気圧の温度微分は潜熱を水蒸気の気体定数と絶対温度の二乗で割った値となる。液体水への凝結と氷への昇華凝結では対応する潜熱が異なる。低温の湿度比較には相の定義と温度の正確な記録が必要である。"
+                },
+                {
+                  "type": "math",
+                  "latex": "d\\ln e_s/dT\\simeq L/(R_v T^2)",
+                  "note": "理想水蒸気、凝結相の比体積を無視。相に応じた潜熱L。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV"
+              ]
+            },
+            {
+              "title": "T03 測定機器・データの取得原理",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "高層の湿度観測では低温、センサの応答時間、放射による加熱などが誤差に関係し得る。ラジオゾンデや衛星推定の方式、観測位置、時刻、品質情報を確認する。モデル値を直接観測と扱わない。"
+                },
+                {
+                  "type": "text",
+                  "text": "取得コードでは返却座標、UTCオフセット、時刻列、各変数の単位と値域を検査する。地表気圧は300～1100hPaの入力範囲で、予報は最大3日分である。モデル指定はicon_global、陸上格子選択を行う。実通信は今回検証していない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "pipeline"
+                }
+              ],
+              "refs": [
+                "API",
+                "CAT",
+                "CODE"
+              ]
+            },
+            {
+              "title": "T04 測定誤差・精度・不確かさ",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "水蒸気の少ない上層では小さな水蒸気圧の差が相対湿度へ大きく反映される場合がある。仮にes=0.15hPaでeの誤差が0.01hPaならRHの誤差は約6.7ポイントである。温度誤差の影響も別に加わる。"
+                },
+                {
+                  "type": "text",
+                  "text": "入力範囲の検査は科学的品質の全てを保証するものではない。観測機器の誤差、モデルの鉛直分解能、気圧面への補間、予報の更新によって差が生じ得る。数値検査の上限や下限は設備や気象の安全基準ではない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Delta RH\\simeq100\\Delta e/e_s",
+                  "note": "温度固定の微小誤差、ポイント。"
+                },
+                {
+                  "type": "text",
+                  "text": "氷晶の成長と昇華を考えるときは氷面に対する過飽和または未飽和が重要となる。液体水に対する湿度を氷面に換算するにはその温度における両飽和水蒸気圧が必要になる。ECMWFのUERRAには混合相を使う定義が明示されているが、別モデルであるICON Globalの定義をそれから推定しない。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV"
+              ]
+            },
+            {
+              "title": "T05 具体的な計算例・分析例",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の300hPaでe=0.15hPaなら混合比は約0.311g/kgとなる。相対湿度が高くても低温の上層では水蒸気の絶対量が少ない場合がある。下層との比較では混合比などを利用する。"
+                },
+                {
+                  "type": "text",
+                  "text": "日平均は24時刻の標本を等しい重みで平均した値である。時刻別のピーク、継続時間、変化の順序は保持しない。非線形な物理式では平均を先に取る場合と各時刻の計算値を平均する場合で結果が異なる可能性がある。"
+                },
+                {
+                  "type": "figure",
+                  "id": "aggregate"
+                },
+                {
+                  "type": "math",
+                  "latex": "r=0.622e/(p-e)",
+                  "note": "混合比kg/kg。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想の気圧300hPaで気温−40℃、乾燥空気近似なら密度は約0.448kg/m³となる。水蒸気量の評価では質量混合比と単位体積当たりの濃度の違いにも注意する。上層雲の光学的性質は氷晶の形や個数、厚さによって変わるため、気体の相対湿度だけでは放射の減衰量を求められない。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 データを読む順序",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "300hPaの湿潤域を読むには温度、風、上層の渦や発散、衛星雲画像を確認する。圏界面の気圧は変動するので、300hPa面が常に対流圏界面と一致すると仮定しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "データを読むときは観測量名、気圧面、単位、対象日、取得日時、モデル名、全標本の有効性を確認する。記録種別はFCSTであり、高層実況図やラジオゾンデの測定結果ではない。予報更新で同じ日付の値も変わり得る。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV"
+              ]
+            },
+            {
+              "title": "E02 比較基準・評価方法",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "氷晶雲が生じる条件には過飽和状態に加えて氷晶核、温度、上昇運動などが関係する。相対湿度の単独値を雲量の閾値としない。巻雲や飛行機雲の持続を判断するには別の物理条件も必要となる。"
+                },
+                {
+                  "type": "text",
+                  "text": "公的な気象判断に利用する場合は気象庁などの観測や発表資料を確認する。この指標のみで天候、警報、作業可否を決定しない。特定の時刻に関する解析と日平均の予報指標の違いを理解する。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV"
+              ]
+            },
+            {
+              "title": "E03 実測例・具体的な事例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の水面基準RHが70%、esw/esi=1.5なら氷面基準RHは105%となる。現行コードが受け入れる0～100%の範囲は数値検査の仕様であり、物理的な氷面過飽和の存在を否定するものではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想計算例は実際の予報精度の証拠ではない。正式な観測との比較を行う場合は観測所、放球時刻、観測位置、気圧面、測器の方式、欠測、データの時刻を記録する。数値が一致するかだけでなく代表性の違いも確認する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "comparison"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV"
+              ]
+            },
+            {
+              "title": "E04 解釈の限界・注意事項",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "上層の湿潤域は下層の湿潤域とは異なる輸送や対流過程の影響を受ける。湿度の高い一日の値だけから上昇速度や降水量、特定雲の形状を決定できない。鉛直プロファイルと時間変化が必要である。"
+                },
+                {
+                  "type": "text",
+                  "text": "単一気圧面の値から大気柱全体の鉛直分布を求めることはできない。複数の気圧面の温度、湿度、風、高度を適切な時刻で揃えて解析する。地形によって対象面が地下になる場合の扱いも別に検討する。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮に水面相対湿度70%に対して飽和水蒸気圧の水面と氷面の比が1.5なら氷面相対湿度105%となる。この状態を現行コードの受入上限100%と比較する際には、実際のAPIがどの基準相を採用するかをまず確認する。氷面の値が100%を超える可能性は、コードの数値制約とは独立の物理的事実である。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV"
+              ]
+            },
+            {
+              "title": "E05 科学的判断のチェックリスト",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "300hPaの相対湿度、地表気圧、モデル版、日時、単位を記録する。氷面過飽和を扱う研究ではAPI値の定義と0～100の検査範囲を確認し、別データの氷面基準値と無条件に比較しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "検証記録には元の24標本、対応する地表気圧、欠測理由、集約式、対象日時、地点座標、モデル版を残す。地表気圧が基準に等しい場合は現行コードでは除外しないが、地形との物理的な関係は別途確認する。"
+                },
+                {
+                  "type": "text",
+                  "text": "データ比較では元の時刻列を保存して、予報更新による値の変化と実際の観測による変化を区別する。地表気圧の条件を満たさない日を平均対象から除く現行仕様では、有効日だけを使った長期統計が地形や気象条件による選択偏差を持つ可能性がある。欠測日数とその理由を記録し、欠測をゼロと解釈せず比較対象の期間を統一する。"
+                }
+              ],
+              "refs": [
+                "API",
+                "CAT",
+                "CODE"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 社会・産業における活用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "上層雲は日射や長波放射に影響するが、その影響は雲の光学的厚さや高度、氷晶の性状によって変化する。300hPaの湿度だけを太陽光発電量の補正係数にしない。日射予報や現地計測も確認する。"
+                },
+                {
+                  "type": "text",
+                  "text": "気象データを施設管理に活用する場合には広域予報と現地の計測条件を区別する。空調や電気設備の設計、保守、安全管理は施設仕様、所管部署の基準、現場の計測によって行う。気圧面の値は背景理解に利用する。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV"
+              ]
+            },
+            {
+              "title": "P02 具体的な実務事例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の天空から受ける放射照度が600W/m²から450W/m²へ変化すれば25%低下である。これを300hPa湿度の差へ直接対応づけることはできない。雲と放射の関係を調べるには同時刻の観測を用いる。"
+                },
+                {
+                  "type": "text",
+                  "text": "設備に関する計算例では入力条件と対象機器の境界を明示し、物理量の次元を確認する。学習上の仮定による値を実機の保証値や保護設定として扱わない。機器ごとの仕様や現地測定が必要になる。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV"
+              ]
+            },
+            {
+              "title": "P03 公共施設・自治体業務への応用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "自治体電気職の太陽光発電設備の調査では発電量、傾斜面日射、セル温度、影、汚れ、運転制限の記録を確認する。上層湿度は広域の気象状況を理解する補助であり、機器性能の直接測定値ではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "自治体の計測設備ではセンサの電源、校正、測定範囲、通信、記録周期、時刻同期を確認する。通信断と物理現象による変動を分けて記録する。予報データの利用は独立した保護機能や点検の代替ではない。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV"
+              ]
+            },
+            {
+              "title": "P04 関連国家資格・学習分野",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "気象予報士の氷晶過程・高層気象・放射、技術士一次の熱力学、電験二種一次の太陽光発電、建築士の放射環境に関連する。湿度基準面の違いと温度依存性を理解する。"
+                },
+                {
+                  "type": "text",
+                  "text": "関連資格の名称とIDは直近のマスター照合結果を用いるが、個別試験問題の出題実績は今回照合していない。気象学の原理を電気設備や建築環境へつなげる学習例であり、法定資格要件を述べるものではない。"
+                }
+              ],
+              "refs": [
+                "CAT"
+              ]
+            },
+            {
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "発展課題は異なる温度で水面・氷面飽和水蒸気圧を比較し、同じeの相対湿度を計算することである。数値検査で100%超が除外されることと物理現象としての過飽和の違いも説明する。"
+                },
+                {
+                  "type": "text",
+                  "text": "確認問題では指定気圧面と地表気圧、単位、集約順序、物理法則、適用範囲、設備応用を確認する。正答の数値だけでなく、仮定と必要な追加資料を説明する。仮想例を実測の結果として報告しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "対象変数は",
+                  "answer": "relative_humidity_300hPa。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "単位は",
+                  "answer": "%。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "対象気圧面は",
+                  "answer": "300hPa。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "モデルは",
+                  "answer": "ICON Global。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "種別は",
+                  "answer": "FCST。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日界は",
+                  "answer": "JST。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "入力数は",
+                  "answer": "2変数各24、計48。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "対象時刻は",
+                  "answer": "0～23時。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "集約は",
+                  "answer": "算術平均。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "欠測1件なら",
+                  "answer": "当該日を出力しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "地表気圧が対象面未満なら",
+                  "answer": "当該日を出力しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "地表気圧が対象面に等しい場合は",
+                  "answer": "現行コードでは他条件が有効なら受理。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "海面更正気圧で代用するか",
+                  "answer": "しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "現地実測か",
+                  "answer": "モデル予報。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日平均から極値時刻が分かるか",
+                  "answer": "分からない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "気圧面は固定高度か",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "入力値域は安全基準か",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "施設の安全を単独判定できるか",
+                  "answer": "できない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "300hPaは常に圏界面か",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "氷点下で通常esiとeswの大小は",
+                  "answer": "esiが小さい。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "e=0.15、esi=0.13hPaの氷面RHは",
+                  "answer": "約115%。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "コードは100%超を受理するか",
+                  "answer": "受理しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "物理的な氷面過飽和を否定するか",
+                  "answer": "否定しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "e=0.15hPa、p=300hPaの混合比は",
+                  "answer": "約0.311g/kg。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "20%と80%各半日の平均は",
+                  "answer": "50%。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OBS",
+                "SCI",
+                "ADV"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "definition": {
+            "path": "figures/UP.39/definition.svg",
+            "alt": "気圧面と地形",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図・仮想値"
+          },
+          "series": {
+            "path": "figures/UP.39/series.svg",
+            "alt": "仮想24標本",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図・仮想値"
+          },
+          "physics": {
+            "path": "figures/UP.39/physics.svg",
+            "alt": "氷面飽和・上層雲・対流圏界面",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図・仮想値"
+          },
+          "pipeline": {
+            "path": "figures/UP.39/pipeline.svg",
+            "alt": "地下気圧面除外",
+            "caption": "自作模式図・仮想条件。",
+            "source": "現行extra514.py"
+          },
+          "aggregate": {
+            "path": "figures/UP.39/aggregate.svg",
+            "alt": "仮想集約",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図・仮想値"
+          },
+          "comparison": {
+            "path": "figures/UP.39/comparison.svg",
+            "alt": "比較条件",
+            "caption": "自作模式図・仮想条件。",
+            "source": "自作図・仮想値"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "API",
+          "organization": "Open-Meteo",
+          "title": "DWD ICON API",
+          "url": "https://open-meteo.com/en/docs/dwd-api",
+          "section": "気圧面変数・単位",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "JMA",
+          "organization": "気象庁",
+          "title": "高層天気図について",
+          "url": "https://www.jma.go.jp/jma/kishou/know/kurashi/upper_map.html",
+          "section": "指定気圧面の天気図",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "OBS",
+          "organization": "気象庁",
+          "title": "高層気象情報カタログ",
+          "url": "https://www.data.jma.go.jp/suishin/cgi-bin/catalogue/make_product_page.cgi?id=KosoKish",
+          "section": "指定気圧面・高層気象要素",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "SCI",
+          "organization": "NOAA/NWS",
+          "title": "Dew and Frost Development",
+          "url": "https://www.weather.gov/source/zhu/ZHU_Training_Page/fog_stuff/Dew_Frost/Dew_Frost.htm",
+          "section": "飽和基準または層厚",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "ADV",
+          "organization": "ECMWF",
+          "title": "Relative humidity (pressure level) – UERRA",
+          "url": "https://confluence.ecmwf.int/spaces/UER/pages/51711725/Relative%2Bhumidity%2Bpressure%2Blevel",
+          "section": "別モデルの混合相基準例。ICONの定義とは未照合",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "CAT",
+          "organization": "NEXUS",
+          "title": "観測マスター",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/2d8256e07dc3b61b3968cf97fae7d3b1ab6bb8f9/world500_catalog.json",
+          "section": "UP.38–40",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "CODE",
+          "organization": "NEXUS",
+          "title": "extra514.py",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/2d8256e07dc3b61b3968cf97fae7d3b1ab6bb8f9/world_backend/extra514.py",
+          "section": "om_stability514、day_values、parse、run",
+          "checked_at": "2026-12-09"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 2,
+          "theme": "氷面飽和・上層雲・対流圏界面"
+        },
+        {
+          "id": "den",
+          "name": "電験二種・一次",
+          "stars": 2,
+          "theme": "環境計測・設備保守"
+        },
+        {
+          "id": "pe",
+          "name": "技術士・第一次",
+          "stars": 3,
+          "theme": "大気熱力学・流体"
+        },
+        {
+          "id": "arch",
+          "name": "一級建築士",
+          "stars": 2,
+          "theme": "熱湿気・環境工学"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "UP.38",
+          "relation": "気圧面・熱力学・鉛直構造の比較"
+        },
+        {
+          "id": "UP.40",
+          "relation": "気圧面・熱力学・鉛直構造の比較"
+        },
+        {
+          "id": "UP.43",
+          "relation": "気圧面・熱力学・鉛直構造の比較"
+        },
+        {
+          "id": "UP.44",
+          "relation": "気圧面・熱力学・鉛直構造の比較"
+        },
+        {
+          "id": "UP.45",
+          "relation": "気圧面・熱力学・鉛直構造の比較"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": true,
+        "description": "JST全24時刻の2変数が有効で、地表気圧が全て300hPa以上のICON Global予報のみ。算術平均。実測ではない。"
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "300hPa相対湿度 日平均です。",
+            "対象気圧面の24時刻のモデル値を平均します。",
+            "地表気圧が対象気圧未満の時刻があれば日全体を除外します。"
+          ],
+          "figures": [
+            "definition"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            }
+          ],
+          "refs": [
+            "API",
+            "CODE"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "relative_humidity_300hPaの24時刻のモデル値を平均し、単位%で記録する。地表気圧も24時刻の入力として必要である。300hPa未満の地表気圧が一つでもある日は除外され、入力の欠測も許容されない。",
+            "仮想の12時刻が20%、残る12時刻が80%なら日平均50%となる。上層に湿潤域が通過する時間帯や巻雲の存在はこの平均だけから特定できない。気温や上層の風と同時刻に照合する。",
+            "氷点下では水面飽和水蒸気圧と氷面飽和水蒸気圧が異なる。水面に対する相対湿度が100%未満でも氷面に対して過飽和となることがある。APIの定義が水面、氷面、混合相のどれかは今回未確認である。",
+            "現地実測・固定高度の値ではありません。",
+            "物理量の比較には同時刻の気温や他の気圧面が必要です。"
+          ],
+          "figures": [
+            "definition",
+            "series",
+            "physics"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出"
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用"
+            }
+          ],
+          "refs": [
+            "API",
+            "SCI",
+            "CODE"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 科学法則・基礎原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                },
+                {
+                  "index": 5,
+                  "type": "text"
+                },
+                {
+                  "index": 6,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定機器・データの取得原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 測定誤差・精度・不確かさ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 実測例・具体的な事例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                },
+                {
+                  "index": 7,
+                  "type": "quiz"
+                },
+                {
+                  "index": 8,
+                  "type": "quiz"
+                },
+                {
+                  "index": 9,
+                  "type": "quiz"
+                },
+                {
+                  "index": 10,
+                  "type": "quiz"
+                },
+                {
+                  "index": 11,
+                  "type": "quiz"
+                },
+                {
+                  "index": 12,
+                  "type": "quiz"
+                },
+                {
+                  "index": 13,
+                  "type": "quiz"
+                },
+                {
+                  "index": 14,
+                  "type": "quiz"
+                },
+                {
+                  "index": 15,
+                  "type": "quiz"
+                },
+                {
+                  "index": 16,
+                  "type": "quiz"
+                },
+                {
+                  "index": 17,
+                  "type": "quiz"
+                },
+                {
+                  "index": 18,
+                  "type": "quiz"
+                },
+                {
+                  "index": 19,
+                  "type": "quiz"
+                },
+                {
+                  "index": 20,
+                  "type": "quiz"
+                },
+                {
+                  "index": 21,
+                  "type": "quiz"
+                },
+                {
+                  "index": 22,
+                  "type": "quiz"
+                },
+                {
+                  "index": 23,
+                  "type": "quiz"
+                },
+                {
+                  "index": 24,
+                  "type": "quiz"
+                },
+                {
+                  "index": 25,
+                  "type": "quiz"
+                },
+                {
+                  "index": 26,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "emphasis": {
+        "principle": [
+          "飽和水蒸気圧",
+          "相対湿度"
+        ],
+        "definition": [
+          "気圧面",
+          "日平均"
+        ],
+        "contrast": [
+          "地表気圧"
+        ],
+        "practice": [
+          "自治体電気職",
+          "現地計測"
+        ],
+        "critical": [
+          "欠測",
+          "実測"
+        ]
+      }
+    }
+  }
+}
