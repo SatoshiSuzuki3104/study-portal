@@ -6978,6 +6978,7 @@
     cfg,
     validate,
     numeric,
+    metricDataKind,
     partialRecord,
     shift,
     validDate,

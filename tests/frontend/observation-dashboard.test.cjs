@@ -18,6 +18,7 @@ const d = factory({
   groups: { WX: '気象', X: 'その他' },
   validate: (r) => r,
   numeric: (r) => Number.isFinite(r.payload.value_numeric),
+  metricDataKind: (r) => (r.payload.extra?.estimate ? 'ESTIMATE' : r.data_type),
   partialRecord: (r) => r.payload.partial === true,
 });
 const row = (id, v, date = '2026-01-01', extra = {}, other = {}) => ({
@@ -1162,4 +1163,30 @@ test('distribution guards numeric range and retains representable histogram edge
     large.bins.reduce((sum, bin) => sum + bin.n, 0),
     2,
   );
+});
+
+test('cross-domain matrix accepts sourced daily observations, including zero, and excludes period summaries', () => {
+  const card = d.makeCards()[0];
+  const [daily] = d.collectSeries([row('WX.01', 0)], card, 'OBS');
+  assert.equal(daily.values.get('2026-01-01'), 0);
+  assert.equal(d.crossDomainObservation(daily), true);
+  assert.equal(d.crossDomainObservation({ ...daily, unit: '°' }), false);
+  assert.equal(d.crossDomainObservation({ ...daily, location: '' }), false);
+  assert.equal(d.crossDomainObservation({ ...daily, source: '' }), false);
+  assert.equal(d.crossDomainObservation({ ...daily, kind: 'FCST' }), false);
+  assert.equal(d.crossDomainObservation({ ...daily, kind: 'ANALYSIS' }), false);
+  assert.equal(d.crossDomainObservation({ ...daily, rawValues: daily.values }), false);
+  const [estimated] = d.collectSeries(
+    [row('WX.01', 0, '2026-01-01', { estimate: true })],
+    card,
+    'OBS',
+  );
+  assert.equal(estimated.kind, 'OBS');
+  assert.equal(d.crossDomainObservation(estimated), false);
+  const [monthly] = d.collectSeries(
+    [row('WX.01', 0, '2026-01-01', { period_type: 'month' })],
+    card,
+    'OBS',
+  );
+  assert.equal(d.crossDomainObservation(monthly), false);
 });
