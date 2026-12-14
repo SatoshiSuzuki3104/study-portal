@@ -47,7 +47,7 @@ class FixtureHandler(BaseHTTPRequestHandler):
             self.send_error(404)
             return
         if path == PREFIX + "sw.js":
-            body = self.server.worker
+            body = getattr(self.server, "worker", WORKER)
             mime = "application/javascript"
         elif self.server.unavailable:
             self.send_error(503)
