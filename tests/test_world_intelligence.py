@@ -167,9 +167,7 @@ class IntelligenceTest(unittest.TestCase):
         result = intelligence.home_digest_items(
             [], recent, {"feed": self.source}, "2026-12-14T12:00:00+09:00"
         )
-        self.assertEqual(
-            [item["id"] for item in result], ["utc-new", "recent", "date-only-today"]
-        )
+        self.assertEqual([item["id"] for item in result], ["utc-new", "recent", "date-only-today"])
         self.assertEqual(result[0]["day"], "2026-12-13")
         self.assertEqual(result[0]["published"], "2026-12-13T14:30:00+09:00")
 
