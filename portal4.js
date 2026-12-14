@@ -2572,6 +2572,7 @@ const status40 = (t, err = false) => {
 };
 // During a PWA update the cached pre-HOME document can load this bundle.
 if (homePane) {
+  $('homeStudy')?.addEventListener('click', () => $('modeQual').click());
   $('homeObservation').onclick = () => $('modeWorld').click();
   $('homeAnalysis').onclick = () => $('modeWorldStats').click();
   $('homeAiInsight').onclick = () =>
@@ -2597,6 +2598,7 @@ function legacyHomeSnapshotParts(item) {
   };
 }
 
+let homeMetricTimer;
 function renderHomeChanges() {
   const root = $('homeChanges');
   let snapshot;
@@ -2692,7 +2694,7 @@ function renderHomeChanges() {
           toast('世界観測の読み込みに時間がかかっています。もう一度お試しください。');
           return;
         }
-        window.setTimeout(focusMetric, 50);
+        homeMetricTimer = window.setTimeout(focusMetric, 50);
       };
       if (typeof window.world500OpenMetric !== 'function') $('homeObservation').click();
       focusMetric();
@@ -2738,6 +2740,7 @@ function restoreModeScroll40(mode) {
   frame = requestAnimationFrame(attempt);
 }
 function setMode40(mode) {
+  window.clearTimeout(homeMetricTimer);
   if (mode === 'home' && !homePane) mode = 'qual';
   cancelModeScroll40();
   if (mode40 !== mode) modeScroll40.set(mode40, Math.max(0, window.scrollY));
