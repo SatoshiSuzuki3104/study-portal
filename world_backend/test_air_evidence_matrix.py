@@ -1,8 +1,14 @@
 import copy
 import datetime as dt
+import io
+import json
+import tempfile
 import unittest
+from contextlib import redirect_stdout
+from pathlib import Path
+from unittest.mock import patch
 
-from air_evidence_matrix import matrix, verify_osaka
+from air_evidence_matrix import main, matrix, verify_osaka
 from nexus_core import JST
 
 
@@ -117,11 +123,42 @@ class EvidenceTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     verify_osaka(row)
 
+    def test_cli_writes_unverified_evidence_and_fails_for_empty_input(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "audit.json"
+            with (
+                patch("sys.argv", ["audit", "--output", str(output)]),
+                patch("air_evidence_matrix.fetch_rows", return_value=[]),
+                redirect_stdout(io.StringIO()),
+                self.assertRaises(SystemExit) as raised,
+            ):
+                main()
+            self.assertEqual(raised.exception.code, 1)
+            result = json.loads(output.read_text(encoding="utf-8"))
+            self.assertEqual(result["audit_status"], "unverified_no_arithmetic_evidence")
+            self.assertEqual(result["total_metrics"], 32)
+            self.assertEqual(result["arithmetic_verified_metrics"], 0)
+            self.assertEqual(result["arithmetic_failed_rows"], 0)
+
+    def test_cli_succeeds_with_verified_saved_cells(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "audit.json"
+            with (
+                patch("sys.argv", ["audit", "--output", str(output)]),
+                patch("air_evidence_matrix.fetch_rows", return_value=[fixture()]),
+                redirect_stdout(io.StringIO()),
+            ):
+                main()
+            result = json.loads(output.read_text(encoding="utf-8"))
+            self.assertEqual(result["audit_status"], "arithmetic_checked")
+            self.assertEqual(result["arithmetic_verified_metrics"], 1)
+
     def test_matrix_separates_evidence_levels(self):
         row = fixture()
         wrong = copy.deepcopy(row)
         wrong["payload"]["value_numeric"] = 999
         result = matrix([row, wrong])
+        self.assertEqual(result["audit_status"], "arithmetic_failed")
         self.assertEqual(result["total_metrics"], 32)
         self.assertEqual(result["valid_metrics"], 1)
         self.assertEqual(result["arithmetic_supported_metrics"], 12)

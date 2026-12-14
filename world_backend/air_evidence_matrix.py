@@ -165,18 +165,29 @@ def matrix(rows):
                 )
         else:
             item["arithmetic_" + level] += 1
+    verified = sum(
+        bool(item["arithmetic_complete"] or item["arithmetic_partial"])
+        and not item["arithmetic_failed"]
+        for item in items.values()
+    )
+    failed = sum(item["arithmetic_failed"] for item in items.values())
+    if failed:
+        audit_status = "arithmetic_failed"
+    elif verified:
+        audit_status = "arithmetic_checked"
+    else:
+        audit_status = "unverified_no_arithmetic_evidence"
+
     return {
+        "audit_status": audit_status,
         "scope": "saved-cell arithmetic only; no independent original-source numeric verification",
         "total_metrics": len(items),
         "valid_metrics": sum(
             bool(i["valid_observation"] or i["valid_forecast"]) for i in items.values()
         ),
         "arithmetic_supported_metrics": len(SPECS),
-        "arithmetic_verified_metrics": sum(
-            bool(i["arithmetic_complete"] or i["arithmetic_partial"]) and not i["arithmetic_failed"]
-            for i in items.values()
-        ),
-        "arithmetic_failed_rows": sum(i["arithmetic_failed"] for i in items.values()),
+        "arithmetic_verified_metrics": verified,
+        "arithmetic_failed_rows": failed,
         "metrics": items,
     }
 
@@ -194,7 +205,7 @@ def main():
     summary.update(start=start.isoformat(), end=today.isoformat())
     args.output.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps({k: v for k, v in summary.items() if k != "metrics"}, ensure_ascii=False))
-    if summary["arithmetic_failed_rows"]:
+    if summary["audit_status"] != "arithmetic_checked":
         raise SystemExit(1)
 
 
