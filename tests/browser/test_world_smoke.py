@@ -2589,6 +2589,82 @@ def check_recall_nonzero_days(browser, document):
     page.close()
 
 
+def check_cross_observation_matrix(page):
+    chart = page.locator("#world500Chart")
+    section = chart.locator(":scope > details", has_text="分野横断・時間差相関")
+    method = section.get_by_label("相関分析の方法")
+    append_plots = """() => {
+        const api = window.__fixturePlotAudit;
+        const cards = api.makeCards(WORLD500_CATALOG.filter(m => ['WX.01', 'AIR.01'].includes(m.id)));
+        const chart = document.getElementById('world500Chart');
+        chart.querySelector('[data-cross-analysis-fixture]')?.remove();
+        const fixture = document.createElement('div');
+        fixture.dataset.crossAnalysisFixture = '';
+        chart.append(fixture);
+        const dates = ['2024-02-28', '2024-02-29', '2024-03-01'];
+        const rows = [];
+        for (let index = 0; index < 14; index++) {
+            const data_type = index < 13 ? 'OBS' : 'ANALYSIS';
+            const metric_id = index === 1 ? 'AIR.01' : 'WX.01';
+            const source_id = index === 1 ? 'osaka_air_all_obs' :
+                data_type === 'OBS' ? 'jma_osaka_daily' : 'om_archive';
+            const location_id = 'correlation-fixture-' + index;
+            for (const [offset, local_date] of dates.entries()) {
+                if (index === 1 && offset === 1) continue;
+                const identity = {metric_id, source_id, location_id, local_date, data_type};
+                rows.push({...identity, record_id: location_id + local_date, payload: {
+                    ...identity, canonical_unit: index === 1 ? 'µg/m³' : '℃',
+                    value_numeric: offset * (index + 1),
+                    location: {name: '相関試験 ' + String(index).padStart(2, '0')},
+                    extra: {aggregation: '日別集計の試験値'}
+                }});
+            }
+        }
+        for (const card of cards) {
+            for (const kind of ['OBS', 'ANALYSIS']) {
+                const series = api.collectSeries(rows, card, kind);
+                if (series.length) api.draw(fixture, series, card, dates[0], dates[2], true);
+            }
+        }
+    }"""
+    page.evaluate(append_plots)
+    section.locator("summary").click()
+    method.select_option("matrix")
+    choices = section.get_by_role("checkbox", name="相関試験")
+    assert choices.count() == 13
+    assert "日別集計の試験値" in section.inner_text()
+    assert "相関試験 13" not in section.inner_text()
+    assert section.get_by_role("table").count() == 0
+    for index in range(12):
+        section.get_by_role("checkbox", name=f"相関試験 {index:02}").check()
+    assert section.get_by_role("checkbox", name="相関試験 12").is_disabled()
+    assert section.get_by_text("選択 12 / 12", exact=True).is_visible()
+    assert section.get_by_role("button", name="r=—、共通日 n=2").count() >= 1
+    assert section.get_by_role("button", name="r=1.00、共通日 n=3").count() >= 1
+    for width in (390, 1200):
+        page.set_viewport_size({"width": width, "height": 844})
+        assert section.evaluate("(node) => node.scrollWidth <= node.clientWidth + 1"), width
+    assert section.get_by_role("button", name="比較候補を更新").evaluate(
+        "(button) => { const before = window.climateFetches; button.click(); "
+        "return window.climateFetches === before; }"
+    )
+    assert section.get_by_text("選択 12 / 12", exact=True).is_visible()
+    assert page.evaluate("""() => {
+        const api = window.__fixturePlotAudit;
+        const restored = api.parseSeriesPreferences(
+            localStorage.getItem('nexus.world.analysis.seriesSelection.v1')
+        );
+        return restored.get('crossAnalysis')?.[0] === 'matrix' &&
+            restored.get('crossAnalysis.observations')?.length === 12;
+    }""")
+    page.evaluate("window.__fixturePlotAudit.render()")
+    page.evaluate(append_plots)
+    section.locator("summary").click()
+    assert method.input_value() == "matrix"
+    assert section.get_by_text("選択 12 / 12", exact=True).is_visible()
+    assert page.evaluate("window.__aiReleaseRequests") == 0
+
+
 def main():
     document = BeautifulSoup(HTML.read_text(encoding="utf-8"), "html.parser")
     scripts = [tag.get("src", "") for tag in document.find_all("script", src=True)]
@@ -2638,7 +2714,14 @@ def main():
         page.goto(fixture_url)
         assert page.evaluate("document.baseURI") == fixture_url
         page.evaluate("""() => {
-            Object.defineProperty(window,'localStorage',{value:{getItem:key=>key==='techStudyPortal.v2.config'?(window.__mockConfig||null):key==='techStudyPortal.v2.session'?(window.__mockAiSession||null):null}});
+            const settings = 'nexus.world.analysis.seriesSelection.v1';
+            const storage = window.localStorage;
+            Object.defineProperty(window, 'localStorage', {value: {
+                getItem: key => key === 'techStudyPortal.v2.config' ? window.__mockConfig || null :
+                    key === 'techStudyPortal.v2.session' ? window.__mockAiSession || null :
+                    key === settings ? storage.getItem(key) : null,
+                setItem: (key, value) => { if (key === settings) storage.setItem(key, value); },
+            }});
             Object.defineProperty(window,'indexedDB',{value:{open:()=>{throw Error('fixture storage disabled')}}});
         }""")
         for filename in ("world500-catalog.js", "world500.js"):
@@ -3365,6 +3448,8 @@ def main():
             "(select) => !select.disabled && [...select.options].every(option => "
             "option.value === '' || option.disabled)"
         )
+        page.get_by_role("button", name="比較候補を更新").click()
+        assert lag.input_value() == "30"
         lag.select_option("0")
         assert page.locator(".world500-analysis-warning").count() == 0
         check_correlation_options()
@@ -3528,6 +3613,7 @@ def main():
         check_analysis_auxiliary_plots(page)
         check_catalog_numeric_plots(page)
         check_climate_indices(page, enter)
+        check_cross_observation_matrix(page)
         page.set_viewport_size({"width": 390, "height": 844})
         page.evaluate("document.body.classList.remove('world527-stats-mode')")
         enter("diary")

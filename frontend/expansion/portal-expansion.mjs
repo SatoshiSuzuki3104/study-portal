@@ -1,5 +1,4 @@
 import { createStudyPortalAlpha } from './knowledge/study-portal-adapter.mjs';
-import { createRelationshipGraph } from './knowledge/relationship-graph.mjs';
 import { analysisNote } from './research/analysis-note.mjs';
 import { createExpansionHost } from './system/exp-gamma-host.mjs';
 import { restoreAttempt } from './system/engineering-lab.mjs';
@@ -17,7 +16,7 @@ export function installExpansion(host) {
   let owner = account.owner();
   let world = null;
   let worldTicket = 0;
-  let recall = null;
+  const alphaRoots = new Map();
   let gammaRoot = null;
   let gammaKind = null;
   let summaries = [];
@@ -116,12 +115,11 @@ export function installExpansion(host) {
   function closePrivate() {
     closeWorld();
     alpha.onAccountChange();
-    recall = null;
+    alphaRoots.clear();
     gamma.close();
     gammaKind = null;
     gammaRoot = null;
     summaries = [];
-    for (const root of document.querySelectorAll('[data-exp-related]')) root.remove();
   }
 
   function accountChanged() {
@@ -145,12 +143,12 @@ export function installExpansion(host) {
     const mode = getMode();
     if (!WORLD_MODES.has(mode)) closeWorld(true);
     else world?.refresh();
-    if (recall && mode !== 'qual') {
-      alpha.unmount('recall');
-      recall = null;
+    if (mode !== 'paper') {
+      for (const kind of alphaRoots.keys()) alpha.unmount(kind);
+      alphaRoots.clear();
     }
     if (
-      (gammaKind === 'EX10' && mode !== 'home') ||
+      ((gammaKind === 'EX10' || gammaKind === 'EX09') && mode !== 'paper') ||
       (gammaKind === 'EX04' && mode !== 'practice')
     ) {
       gamma.close();
@@ -196,14 +194,16 @@ export function installExpansion(host) {
     accountChanged();
     if (!scopeContext()) return false;
     if (Object.hasOwn(ROUTES, feature)) return openWorld(feature, control);
-    if (feature === 'EX08') {
-      if (recall === root) return true;
-      await alpha.mount('recall', root);
-      if (getMode() !== 'qual') {
-        alpha.unmount('recall');
+    if (feature === 'EX01' || feature === 'EX08') {
+      const kind = feature === 'EX01' ? 'knowledge' : 'recall';
+      if (getMode() !== 'paper') return false;
+      if (alphaRoots.get(kind) === root) return true;
+      await alpha.mount(kind, root);
+      if (getMode() !== 'paper' || !scopeContext()) {
+        alpha.unmount(kind);
         return false;
       }
-      recall = root;
+      alphaRoots.set(kind, root);
       return true;
     }
     if (gammaRoot === root && gammaKind === feature) {
@@ -221,7 +221,7 @@ export function installExpansion(host) {
     if (feature === 'EX01') {
       if (navigate('qual')) host.openSearch();
     } else if (feature === 'EX08') {
-      if (navigate('qual')) document.getElementById('exp-recall-open')?.click();
+      if (navigate('paper')) document.getElementById('exp-recall-open')?.click();
     } else if (feature === 'EX04') {
       if (navigate('practice')) document.getElementById('exp-ojt-open')?.click();
     } else if (Object.hasOwn(ROUTES, feature) && navigate(ROUTES[feature][0])) {
@@ -229,19 +229,5 @@ export function installExpansion(host) {
     }
   }
 
-  function related(target, root) {
-    accountChanged();
-    if (!scopeContext()) return false;
-    const kind = { qual: 'qualification', paper: 'paper', practice: 'engineering', text: 'book' }[
-      target.mode
-    ];
-    const edges = alpha.related(kind, target.id);
-    root.dataset.expRelated = '';
-    root.replaceChildren(
-      createRelationshipGraph(document, { kind, id: target.id, title: target.label }, edges),
-    );
-    return true;
-  }
-
-  return { open, related, modeChanged };
+  return { open, modeChanged };
 }

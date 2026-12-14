@@ -1,5 +1,6 @@
 """Run real IndexedDB migration, queued writes and cross-tab conflict tests."""
 
+import hashlib
 import json
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
@@ -41,6 +42,13 @@ def serve_portal(page, storage_override=None, cloud=None):
         asset = ROOT / ("技術資格 Study Portal Ver.2.6.html" if name == "startup.html" else name)
         if not asset.is_file() or not asset.resolve().is_relative_to(ROOT):
             route.abort()
+        elif name == "cloud.js" and cloud:
+            # Map only the deployment fingerprint to the isolated test origin.
+            script = asset.read_text().replace(
+                "0335fc01dd0cca2cb3629f5206e77adf9e3b8199b42ddf2a46f80a74ea7f93a7",
+                hashlib.sha256(PROJECT.encode()).hexdigest(),
+            )
+            route.fulfill(content_type="application/javascript", body=script)
         elif name == "storage.js" and storage_override:
             route.fulfill(content_type="application/javascript", body=storage_override)
         else:
@@ -253,6 +261,9 @@ def check_guest_restore(browser):
     )
     serve_portal(page)
     page.locator("#storageStartup").wait_for(state="hidden")
+    page.locator(".sp41brand").evaluate("node => { for(let i=0; i<7; i++) node.click(); }")
+    assert "ログインしてください" in page.locator("#toast").inner_text()
+    assert not page.locator("#nx-origin").count()
     invalid = [
         {},
         {**incoming, "records": {}},
@@ -462,7 +473,85 @@ def check_study_navigation_drafts(browser):
             assert len(dialogs) == 6 and page.evaluate("state.sel.sub") == 1
 
 
+def check_origin(page):
+    brand = page.locator(".sp41brand")
+    dialog = page.locator("#nx-origin")
+    tap = "(node,n) => { for(let i=0; i<n; i++) node.click(); }"
+    brand.evaluate(tap, 6)
+    assert not dialog.count()
+    with page.expect_response(lambda r: r.url.endswith("/functions/v1/nexus-origin")):
+        brand.evaluate(tap, 1)
+    page.get_by_text("本人確認の応答を確認できませんでした。", exact=True).wait_for()
+    assert not dialog.count()
+    page.evaluate("""() => {
+        const fetch = window.fetch;
+        window.fetch = async (...args) => {
+            const response = await fetch(...args);
+            if (!response.url.endsWith('/functions/v1/nexus-origin')) return response;
+            window.fetch = fetch;
+            const data = await response.json();
+            await new Promise(resolve => { window.releaseOrigin = resolve; });
+            return { ok: response.ok, status: response.status, json: async () => data };
+        };
+    }""")
+    brand.evaluate(tap, 7)
+    page.wait_for_function("typeof window.releaseOrigin === 'function'")
+    page.locator("#modeQual").click()
+    page.locator("#homePane").wait_for(state="hidden")
+    page.locator("#modeHome").click()
+    page.locator("#homePane").wait_for(state="visible")
+    loads = []
+
+    def record_archive_load(request):
+        if request.url.endswith("/archive.mjs"):
+            loads.append(request.url)
+
+    page.on("request", record_archive_load)
+    page.evaluate("""async () => {
+        window.releaseOrigin();
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    }""")
+    page.remove_listener("request", record_archive_load)
+    assert not loads and not dialog.count(), "A cancelled gesture reopened ORIGIN"
+    for _ in range(7):
+        brand.click()
+    dialog.wait_for()
+    assert "1 問" in dialog.inner_text()
+    assert dialog.locator(".origin-day").count() == 14
+    for width in (390, 820, 1200):
+        page.set_viewport_size({"width": width, "height": 844})
+        assert dialog.evaluate("node => node.scrollWidth <= node.clientWidth")
+    fields = dialog.locator('input[type="number"]')
+    for amount in ("960万円", "2,304万円", "4,800万円"):
+        assert dialog.get_by_text(amount, exact=True).is_visible()
+    assert not fields.first.is_visible()
+    dialog.get_by_text("標準の内訳と試算の根拠").click()
+    assert "130人日" in dialog.inner_text()
+    dialog.get_by_text("条件を変えて試算する（任意）").click()
+    assert fields.first.input_value() == "2880" and fields.last.input_value() == "8000"
+    fields.first.fill("0")
+    assert "整数を入力" in dialog.inner_text()
+    fields.first.fill("20")
+    fields.last.fill("3000")
+    assert "60,000" in dialog.inner_text()
+    dialog.locator("textarea").fill("synthetic letter")
+    dialog.locator('input[type="password"]').fill("synthetic phrase")
+    dialog.get_by_text("暗号化して保存", exact=True).click()
+    dialog.get_by_text("この端末に保存しました。").wait_for()
+    assert "synthetic letter" not in json.dumps(page.evaluate("portalDB.exportAll()"))
+    page.keyboard.press("Escape")
+    dialog.wait_for(state="detached")
+    brand.evaluate(tap, 7)
+    dialog.locator('input[type="password"]').fill("synthetic phrase")
+    dialog.get_by_text("手紙を開く", exact=True).click()
+    dialog.locator("textarea").wait_for()
+    assert dialog.locator("textarea").input_value() == "synthetic letter"
+    dialog.get_by_text("閉じる", exact=True).click()
+    dialog.wait_for(state="detached")
+
+
 def check_cloud_restore(browser):
+    checks = []
     remote = {
         "revision": 7,
         "updated_at": "2026-12-11T00:00:00Z",
@@ -486,6 +575,15 @@ def check_cloud_restore(browser):
         }
         if route.request.method == "OPTIONS":
             route.fulfill(status=204, headers=headers)
+        elif path == "/functions/v1/nexus-origin":
+            checks.append(True)
+            route.fulfill(
+                headers=headers,
+                json={
+                    "owner": "synthetic" if len(checks) > 1 else "another",
+                    "days": [[16, "synthetic", "fixture"]],
+                },
+            )
         elif path == "/rest/v1/study_portal_state":
             columns = parse_qs(urlsplit(route.request.url).query)["select"][0].split(",")
             reads.append(columns)
@@ -508,7 +606,9 @@ def check_cloud_restore(browser):
 
     def open_device(width):
         context = browser.new_context(
-            viewport={"width": width, "height": 844}, service_workers="block"
+            viewport={"width": width, "height": 844},
+            has_touch=width < 600,
+            service_workers="block",
         )
         page = context.new_page()
         page.on("dialog", lambda dialog: dialog.accept())
@@ -556,6 +656,8 @@ def check_cloud_restore(browser):
         desktop.wait_for_function("document.querySelector('#syncBadge').textContent === '同期済み'")
         assert saved_records(desktop, ACCOUNT) == remote["payload"]["records"]
         desktop.wait_for_function("portalDiscoveryContext()?.completed === 1")
+        check_origin(desktop)
+        assert len(checks) == 4
         full_body = poll_bodies[-1]
 
         def poll():
@@ -618,6 +720,13 @@ def check_cloud_restore(browser):
             )
             assert saved_records(phone, ACCOUNT) == saved_records(desktop, ACCOUNT)
             assert len(saved_records(phone, ACCOUNT)) == 2 and commits == [7]
+            for _ in range(7):
+                phone.locator(".sp41brand").tap()
+            archive = phone.locator("#nx-origin")
+            archive.wait_for()
+            assert archive.evaluate("node => node.scrollWidth <= node.clientWidth")
+            archive.get_by_text("閉じる", exact=True).tap()
+            archive.wait_for(state="detached")
         finally:
             phone_context.close()
     finally:

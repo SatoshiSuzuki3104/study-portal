@@ -130,12 +130,15 @@ def check_browser(browser, width):
     notes.get_by_role("button", name="読込：" + NOTE["question"]).click()
     assert NOTE["question"] in notes.locator("textarea").first.input_value()
 
-    page.locator("#cloudSettings").evaluate("node => node.open = true")
-    page.locator("#dataManagement").evaluate("node => node.open = true")
+    research = page.locator("#exp-research")
+    research.locator("summary").click()
+    research.get_by_role("button", name="教材と関連知識").click()
+    research.get_by_role("heading", name="知識相関マップ").wait_for()
+    research.get_by_role("button", name="横断復習候補").click()
+    research.get_by_role("heading", name="統合復習").wait_for()
     page.locator("#exp-monitor-open").click()
     page.get_by_role("button", name="端末保存状態を確認する").click()
     page.get_by_text("端末全体の概算：", exact=False).wait_for()
-    page.locator("#cloudSettings").evaluate("node => node.open = false")
 
     page.locator("#modeDiary").click()
     page.locator("#exp-EX05-open").click()
@@ -144,7 +147,9 @@ def check_browser(browser, width):
     timeline.get_by_text("一部の記録のみ確認できました。").wait_for()
 
     page.locator("#modeHome").click()
-    page.locator("#exp-home-open").click()
+    assert page.locator("#homePane #exp-research").count() == 0
+    page.locator("#modePaper").click()
+    page.locator("#exp-summary-open").click()
     page.get_by_role("button", name="詳細を開く：今日の実務学習").wait_for()
     page.get_by_role("button", name="共通横断検索", exact=True).click()
     assert page.locator("#search40").evaluate("node => node === document.activeElement")
@@ -173,4 +178,6 @@ if __name__ == "__main__":
             with getattr(playwright, name).launch(**options) as browser:
                 for width in (320, 390):
                     check_browser(browser, width)
-                    print(f"PASS {name} {width}px: auth, OJT and research persistence, HOME search")
+                    print(
+                        f"PASS {name} {width}px: auth, OJT and research persistence, research search"
+                    )
