@@ -2635,11 +2635,21 @@ function renderHomeChanges() {
     open.disabled = !item.metricId;
     open.title = item.metricId ? item.metricId : '旧形式の保存項目には指標IDがありません';
     open.addEventListener('click', () => {
-      if (typeof window.world500OpenMetric === 'function') {
-        window.world500OpenMetric(item.metricId, snapshot.date);
-      } else {
-        $('homeObservation').click();
-      }
+      let attempts = 0;
+      const focusMetric = () => {
+        if (typeof window.world500OpenMetric === 'function') {
+          window.world500OpenMetric(item.metricId, snapshot.date);
+          return;
+        }
+        attempts += 1;
+        if (attempts >= 100) {
+          toast('世界観測の読み込みに時間がかかっています。もう一度お試しください。');
+          return;
+        }
+        window.setTimeout(focusMetric, 50);
+      };
+      if (typeof window.world500OpenMetric !== 'function') $('homeObservation').click();
+      focusMetric();
     });
     actions.append(open);
     row.append(heading, current, change, meta, baseline, actions);
