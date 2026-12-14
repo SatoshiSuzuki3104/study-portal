@@ -467,6 +467,7 @@ def check_module_scroll(browser, width=390, touch=False):
     page.add_script_tag(
         content="""
         let mode40 = 'qual';
+        let homeMetricTimer;
         const homePane = document.createElement('section');
         const paperSetMode = () => {};
         const expansionPortal = { modeChanged() {} };
