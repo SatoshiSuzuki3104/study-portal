@@ -158,7 +158,7 @@ def check(browser, width, device):
         expect(home).to_be_hidden()
         expect(page.locator("#homeWeather")).to_be_hidden()
         page.evaluate(
-            "snapshot => localStorage.setItem('nexus.home.changes', JSON.stringify(snapshot))",
+            "s => localStorage.setItem('nexus.home.changes', JSON.stringify(s))",
             {
                 "date": "2026-12-13",
                 "items": [
