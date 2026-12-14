@@ -469,6 +469,7 @@ def check_module_scroll(browser, width=390, touch=False):
         let mode40 = 'qual';
         const homePane = document.createElement('section');
         const paperSetMode = () => {};
+        const expansionPortal = { modeChanged() {} };
         const $ = id => document.getElementById(id) || document.createElement('div');
     """
         + script[start:end]

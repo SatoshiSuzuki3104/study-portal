@@ -1496,6 +1496,24 @@ function paperRenderResearchNotes(panel) {
   panel.append(box);
 }
 
+// EXP only prepares a draft. The existing library owns validation and saving.
+function paperOpenExpansionDraft(scope, raw, navigate) {
+  if (!scope || window.portalExpansionAccount?.owner() !== scope) return false;
+  const note = paperResearchParseNote(raw);
+  const old = $('paperResearchNoteInput');
+  if (old?.value.trim() && !window.confirm('入力中の研究ノートを置き換えますか？')) return false;
+  if (window.portalExpansionAccount?.owner() !== scope || !navigate()) return false;
+  paperRenderResearchLab();
+  const box = $('paperResearchNotes');
+  const input = $('paperResearchNoteInput');
+  if (!box || !input || window.portalExpansionAccount?.owner() !== scope) return false;
+  box.open = true;
+  input.value = JSON.stringify(note, null, 2);
+  input.dispatchEvent(new Event('input'));
+  input.focus();
+  return true;
+}
+
 function paperResearchChartContext(panel) {
   const title = paperText(panel.querySelector('h4')?.textContent, 400);
   const id = paperText(panel.dataset.chartId, 150);
@@ -2700,4 +2718,11 @@ if (paperMode)
   } catch (_) {}
 window.addEventListener('pageshow', () => {
   if (paperMode && !$('paperPane').hidden) paperRender();
+});
+
+let paperResearchOwner = null;
+window.addEventListener('nexus-discovery-context', () => {
+  const next = window.portalExpansionAccount?.owner() || null;
+  if (paperResearchOwner && paperResearchOwner !== next) $('paperResearchLab')?.remove();
+  paperResearchOwner = next;
 });
