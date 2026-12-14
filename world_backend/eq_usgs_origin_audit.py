@@ -15,7 +15,7 @@ from collections import Counter
 from dataclasses import dataclass
 
 from collect import OPENER
-from eq_inventory import catalog, previous_day_rows
+from eq_inventory import NOT_APPLICABLE, catalog, is_no_event, previous_day_rows
 from nexus_core import JST
 
 BASE = "https://earthquake.usgs.gov/fdsnws/event/1/"
@@ -34,7 +34,6 @@ REGIONS = (
     (-30, -12, -180, -170),
 )
 IDS = {"EQ.01", "EQ.02", "EQ.05", "EQ.08", "EQ.09", *[f"EQ.{i:02}" for i in range(16, 50)]}
-EXPLICIT_NO_EVENT = {"EQ.05", "EQ.08", "EQ.09"}
 
 
 @dataclass(frozen=True)
@@ -155,24 +154,19 @@ def recalculate(world, japan):
 
 def classify(metric_id, expected, row, event_id):
     if row is None:
-        if expected is None and metric_id not in EXPLICIT_NO_EVENT:
+        if expected is None and metric_id not in NOT_APPLICABLE:
             return "NO_EVENT_MATCH"
         return "MISSING"
     payload = row["payload"]
     if payload.get("coverage", {}).get("complete_time_window") is not True:
         return "INCOMPLETE_WINDOW"
     if expected is None:
-        if (
-            metric_id in EXPLICIT_NO_EVENT
-            and payload.get("status") == "NOT_APPLICABLE"
-            and payload.get("value_numeric") is None
-            and payload.get("coverage", {}).get("events") == 0
-        ):
+        if is_no_event(metric_id, payload):
             return "NO_EVENT_MATCH"
         return "REVIEW_DIFFERENCE"
     if payload.get("status") == "NOT_APPLICABLE":
         return "REVIEW_DIFFERENCE"
-    if metric_id in EXPLICIT_NO_EVENT and payload.get("extra", {}).get("event_id") != event_id:
+    if metric_id in NOT_APPLICABLE and payload.get("extra", {}).get("event_id") != event_id:
         return "REVIEW_DIFFERENCE"
     actual = payload.get("value_text" if isinstance(expected, str) else "value_numeric")
     if isinstance(expected, str):
