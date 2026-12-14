@@ -116,7 +116,9 @@ class IntelligenceTest(unittest.TestCase):
             }
             for index in range(12)
         ]
-        result = intelligence.home_digest_items([daily[0], daily[1]], daily, {"feed": self.source})
+        result = intelligence.home_digest_items(
+            [daily[0], daily[1]], daily, {"feed": self.source}
+        )
         self.assertEqual(len(result), 10)
         self.assertEqual(len({item["id"] for item in result}), 10)
         self.assertEqual([item["id"] for item in result[:2]], ["item-0", "item-1"])
