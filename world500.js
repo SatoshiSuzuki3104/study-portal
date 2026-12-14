@@ -1465,7 +1465,7 @@ function createSharedObservationHistory(now = Date.now) {
       if (previousFocus?.isConnected) previousFocus.focus();
       previousFocus = null;
     }
-    function open({ title = 'グラフの詳細', content, trigger, onClose } = {}) {
+    function open({ title = 'グラフの詳細', content, trigger, onClose, host } = {}) {
       close();
       installStyles();
       previousFocus = trigger || document.activeElement;
@@ -1496,7 +1496,7 @@ function createSharedObservationHistory(now = Date.now) {
       if (content instanceof Node) body.append(content);
       else if (typeof content === 'string') body.textContent = content;
       sheet.append(header, body);
-      (document.fullscreenElement || document.body).append(overlay, sheet);
+      (host || document.fullscreenElement || document.body).append(overlay, sheet);
       onKeydown = (event) => {
         if (event.key === 'Escape') {
           event.preventDefault();
@@ -4473,8 +4473,14 @@ function createObservationDashboard({
     #world500Chart .world500-scientific-insight [hidden] { display:none !important; }
     #world500Chart .world500-chart-card:fullscreen { overflow:auto; background:Canvas; color:CanvasText; padding:24px; }
     #world500Chart .world500-chart-card { container-type:inline-size; min-width:0; padding:20px; border:1px solid rgba(127,127,127,.24); border-radius:12px; overflow-wrap:anywhere; }
-    #world500Chart .world500-chart-card { cursor:pointer; }
-    #world500Chart .world500-chart-details-button { min-height:44px; margin:6px 0; border:1px solid #aebbc8; border-radius:9px; background:Canvas; color:CanvasText; padding:8px 14px; cursor:pointer; }
+    #world500Chart .world500-chart-preview { position:relative; min-height:44px; }
+    #world500Chart .world500-chart-preview .world500-event-history,
+    #world500Chart .world500-chart-preview :is(div, section) > :not(.world500-main-plot, :has(.world500-main-plot)),
+    #world500Chart .world500-chart-preview > .world500-card-status { display:none !important; }
+    #world500Chart .world500-chart-preview:not(:has(.world500-main-plot))::before { content:"グラフ未表示（タップで詳細）"; font-size:13px; }
+    #world500Chart .world500-chart-details-button { position:absolute; inset:0; width:100%; height:100%; border:none; background:transparent; box-shadow:none; cursor:pointer; z-index:1; }
+    #world500Chart .world500-chart-details-button:focus-visible { outline:2px solid currentColor; }
+    #world500Chart .nexus-chart-sheet { cursor:auto; box-sizing:border-box; }
     #world500Chart .world500-chart-detail-content[hidden] { display:none; }
     #world500Chart .world500-chart-card h4 { margin:0 0 10px; font-size:15px; line-height:1.55; }
     #world500Chart .world500-chart-card details { margin:10px 0; }
@@ -5963,6 +5969,7 @@ function createObservationDashboard({
         ),
       );
     const svg = analysisSvg(300, card.title);
+    svg.classList.add('world500-main-plot');
     const put = (tag, attrs, text) => svgNode(svg, tag, attrs, text);
     if (style === 'rose') {
       const count = Array(16).fill(0);
@@ -6634,6 +6641,7 @@ function createObservationDashboard({
         hourLabel(hour) + ' JST ｜ ' + fmtNumber(value) + ' ' + payload.canonical_unit,
       );
     }
+    svg.classList.add('world500-main-plot');
     parent.append(svg);
     return true;
   }
@@ -7224,23 +7232,33 @@ function createObservationDashboard({
         const content = el('div', '', 'world500-chart-detail-content');
         content.hidden = true;
         content.append(actions, metricDetails, holder);
-        const detailsButton = el('button', '詳細・設定', 'world500-chart-details-button');
+        const preview = el('div', '', 'world500-chart-preview');
+        const detailsButton = el('button', '', 'world500-chart-details-button');
         detailsButton.type = 'button';
         detailsButton.setAttribute('aria-label', card.title + 'の詳細・設定を開く');
         detailsButton.setAttribute('aria-haspopup', 'dialog');
-        panel.append(detailsButton, content, msg, chart);
+        chart.inert = true;
+        preview.append(detailsButton, msg, chart);
+        panel.append(preview, content);
         function openChartDetails() {
           chartDetails ||= window.NexusChartBottomSheet.create();
           chartDetails.close();
           detailsPanel = panel;
+          preview.style.height = preview.offsetHeight + 'px';
+          chart.inert = false;
+          content.append(msg, chart);
           content.hidden = false;
           chartDetails.open({
             title: card.title + ' の詳細・設定',
             content,
+            host: panel,
             trigger: detailsButton,
             onClose() {
               content.hidden = true;
-              panel.insertBefore(content, msg);
+              chart.inert = true;
+              preview.append(msg, chart);
+              preview.style.height = '';
+              panel.append(content);
               detailsPanel = null;
             },
           });
@@ -7248,11 +7266,6 @@ function createObservationDashboard({
           void drawReadyPanels();
         }
         detailsButton.onclick = openChartDetails;
-        panel.addEventListener('click', (event) => {
-          if (event.target.closest('button, input, select, textarea, label, a, summary, svg'))
-            return;
-          openChartDetails();
-        });
         panel.addEventListener('fullscreenchange', () => {
           if (detailsPanel === panel) chartDetails.close();
         });
