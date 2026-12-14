@@ -121,6 +121,7 @@
     });
   }
   const metricMap = new Map(WORLD500_CATALOG.map((x) => [x.id, x]));
+  let homeMetricFocus = '';
   const catalogByCategory = new Map(Object.keys(WORLD500_GROUPS).map((code) => [code, []]));
   for (const metric of WORLD500_CATALOG) catalogByCategory.get(metric.category)?.push(metric);
   const pendingAuditDetails = new WeakMap();
@@ -755,6 +756,8 @@
     fromCache = false;
   /* @NEXUS_REPOSITORY@ */
   /* @NEXUS_CHART_SHEET@ */
+  /* @NEXUS_SCIENCE@ */
+  /* @NEXUS_RESEARCH_CONTROLS@ */
   /* @NEXUS_DASHBOARD@ */
   const { cfg, req, allRows, cacheGet, cachePut } = createObservationRepository();
   const observationLoadGate = createObservationLoadGate();
@@ -1178,6 +1181,7 @@
       (m.id + ' ' + m.name + ' ' + WORLD500_GROUPS[m.category]).toLowerCase().includes(query)
     );
   }
+  let homeComparisonRows;
   function auditPanel(root, grouped) {
     const previousPanel = root.querySelector(':scope > .world517-audit');
     const panel = previousPanel || el('details', '', 'world503-group world517-audit');
@@ -1320,17 +1324,62 @@
       rs = astronomyRows(m.id, rs, astronomySelection);
       return rs;
     }
-    function metricSeverity(rows) {
-      let score = 0;
+    function strongestChange(rows) {
+      let best = null;
       for (const row of rows) {
         for (const [, date] of compareDates(row)) {
           if (!date) continue;
           const base = comparisonIndex.get(JSON.stringify([date, comparisonKey(row)]));
           const result = changeResult(row, base);
-          if (Number.isFinite(result.severity)) score = Math.max(score, result.severity);
+          if (Number.isFinite(result.severity) && result.severity > (best?.score || 0)) {
+            best = { score: result.severity, row, date, result, baseline: base };
+          }
         }
       }
-      return score;
+      return best;
+    }
+    if (
+      currentDate === today() &&
+      !fromCache &&
+      lastFresh &&
+      comparisonRows.length &&
+      comparisonRows !== homeComparisonRows
+    ) {
+      homeComparisonRows = comparisonRows;
+      const items = WORLD500_CATALOG.filter((m) => grouped.has(m.id))
+        .map((m) => ({ m, best: strongestChange(auditRows(m)) }))
+        .filter(({ best }) => best)
+        .sort((a, b) => b.best.score - a.best.score)
+        .slice(0, 10)
+        .map(({ m, best }) => ({
+          metricId: m.id,
+          metricName: m.name,
+          category: m.category,
+          categoryName: WORLD500_GROUPS[m.category] || m.category,
+          location: best.row.payload.location?.name || best.row.location_id,
+          dataType: types[best.row.data_type] || best.row.data_type,
+          currentValue: displayValue(best.row),
+          baselineValue: best.baseline ? displayValue(best.baseline) : '',
+          comparisonDate: best.date,
+          source: sources[best.row.source_id]?.[0] || best.row.source_id,
+          unit: best.row.payload.canonical_unit || m.unit || '',
+          label: [
+            m.name,
+            best.row.payload.location?.name || best.row.location_id,
+            types[best.row.data_type],
+            displayValue(best.row),
+            best.date + ' 比',
+          ].join(' · '),
+          text: best.result.text,
+          direction: best.result.direction,
+        }));
+      try {
+        localStorage.setItem(
+          'nexus.home.changes',
+          JSON.stringify({ schema: 2, date: currentDate, items }),
+        );
+      } catch (_) {}
+      if (!$('homePane')?.hidden) window.renderHomeChanges?.();
     }
     const recentByMetric = groupObservationRows(recentReference);
     function auditFallbackRows(m, has, period) {
@@ -1573,7 +1622,7 @@
       const top = new Map();
       if (f === 'top') {
         const ranked = WORLD500_CATALOG.filter((m) => matchesObservation(m, q))
-          .map((m) => ({ id: m.id, score: metricSeverity(auditRows(m)) }))
+          .map((m) => ({ id: m.id, score: strongestChange(auditRows(m))?.score || 0 }))
           .filter((m) => m.score > 0)
           .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))
           .slice(0, 10);
@@ -6335,7 +6384,12 @@
       if (!ms.length) continue;
       let d = el('details', '', 'world500-cat');
       d.dataset.category = code;
-      d.open = opens.has(code) || !!q || filter === 'available';
+      d.open = opens.has(code) || !!q || filter === 'available' || homeMetricFocus === code;
+      if (homeMetricFocus === code) {
+        d.addEventListener('toggle', () => {
+          if (!d.open && homeMetricFocus === code) homeMetricFocus = '';
+        });
+      }
       const available = ms.filter((m) => grouped.has(m.id) || periods.has(m.id)).length;
       const pending = periodStatus
         ? ms.filter((m) => periodicIds.has(m.id) && !periods.has(m.id)).length
@@ -6351,6 +6405,7 @@
       appendObservationDetailOnOpen(d, (fragment) => {
         for (let m of ms) {
           let x = el('div', '', 'world500-item');
+          x.dataset.metricId = m.id;
           x.append(
             observationCardHeader(m, 'strong'),
             el('small', m.stage === 'adapter_unverified' ? '取得コードあり・運用未検証' : '未実装'),
@@ -6926,6 +6981,7 @@
     cfg,
     validate,
     numeric,
+    metricDataKind,
     partialRecord,
     shift,
     validDate,
@@ -7208,6 +7264,40 @@
     if (typeof setMode40 === 'function') setMode40('world');
     else setTab('log');
     window.scrollTo(0, 0);
+  };
+  window.world500OpenMetric = (id, date) => {
+    const metric = metricMap.get(id);
+    if (!metric) return false;
+    homeMetricFocus = metric.category;
+    window.world500OpenLog(date || today());
+    $('world500Search').value = '';
+    $('world500Filter').value = 'all';
+    renderCatalog();
+    const catalog = $('world500Catalog');
+    const group = [...catalog.querySelectorAll('details[data-category]')].find(
+      (node) => node.dataset.category === metric.category,
+    );
+    if (!group) return false;
+    group.open = true;
+    const reveal = (attempt = 0) => {
+      const target = [...group.querySelectorAll('.world500-item')].find(
+        (node) => node.dataset.metricId === id,
+      );
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        target.style.outline = '2px solid var(--accent)';
+        target.style.outlineOffset = '4px';
+        setTimeout(() => {
+          target.style.outline = '';
+          target.style.outlineOffset = '';
+        }, 2600);
+        return true;
+      }
+      if (attempt < 8) requestAnimationFrame(() => reveal(attempt + 1));
+      return false;
+    };
+    requestAnimationFrame(() => reveal());
+    return true;
   };
   window.addEventListener('focus', () => {
     if (

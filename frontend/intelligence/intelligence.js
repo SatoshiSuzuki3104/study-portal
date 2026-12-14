@@ -243,8 +243,8 @@
   async function renderHome() {
     const result = await publicData(
       'home.json',
-      12000,
-      (value) => isSnapshot(value) && value.items.length <= 4 && value.counts,
+      32000,
+      (value) => isSnapshot(value) && value.items.length <= 10 && value.counts,
     );
     home.replaceChildren();
     status(home, snapshotNotice(result));
@@ -781,7 +781,7 @@
       observer.disconnect();
       renderHome();
     });
-    observer.observe(home);
+    observer.observe(forElement('homePane') || home);
   } else {
     renderHome();
   }

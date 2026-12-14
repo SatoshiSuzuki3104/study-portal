@@ -2555,7 +2555,8 @@ function workRows() {
     .map((id) => [id, { ...workSeedMap.get(id), ...x[id] }])
     .filter(([, r]) => r.name && !r.deleted);
 }
-let mode40 = paperMode ? 'paper' : 'qual',
+const homePane = $('homePane');
+let mode40 = paperMode ? 'paper' : homePane ? 'home' : 'qual',
   workSelected = '',
   workLimit = 30,
   searchLimit40 = 30,
@@ -2566,6 +2567,138 @@ const status40 = (t, err = false) => {
   $('status40').textContent = t;
   $('status40').classList.toggle('g40error', err);
 };
+// During a PWA update the cached pre-HOME document can load this bundle.
+if (homePane) {
+  $('homeObservation').onclick = () => $('modeWorld').click();
+  $('homeAnalysis').onclick = () => $('modeWorldStats').click();
+  $('homeAiInsight').onclick = () =>
+    toast('AI考察は準備中です。AI分析の公開確認後に利用できます。');
+  const weatherPanel = $('startupWeather');
+  const syncHomeWeather = () => {
+    const copy = weatherPanel.cloneNode(true);
+    copy.removeAttribute('id');
+    $('homeWeather').replaceChildren(copy);
+  };
+  syncHomeWeather();
+  new MutationObserver(syncHomeWeather).observe(weatherPanel, { childList: true, subtree: true });
+}
+
+function legacyHomeSnapshotParts(item) {
+  const parts = String(item?.label || '').split(' · ');
+  if (parts.length < 5 || !/^\d{4}-\d{2}-\d{2} 比$/.test(parts.at(-1))) return null;
+  return {
+    metricName: parts.slice(0, -4).join(' · '),
+    location: parts.at(-4) || '',
+    dataType: parts.at(-3) || '',
+    currentValue: parts.at(-2) || '',
+  };
+}
+
+function renderHomeChanges() {
+  const root = $('homeChanges');
+  let snapshot;
+  try {
+    snapshot = JSON.parse(localStorage.getItem('nexus.home.changes'));
+  } catch (_) {}
+  if (!Array.isArray(snapshot?.items)) return;
+  root.replaceChildren();
+  const legacyCount = snapshot.items.filter(
+    (item) => item && (!item.metricId || !item.currentValue || !item.baselineValue),
+  ).length;
+  const label = document.createElement('p');
+  label.className = 'muted';
+  label.textContent =
+    snapshot.date +
+    ' の保存分 · 読込済みの系列で比較' +
+    (legacyCount ? ' · 旧形式の保存値 ' + legacyCount + '件（世界観測で再照合が必要）' : '');
+  root.append(label);
+  if (!snapshot.items.length) {
+    root.append('比較できた範囲に急変はありません。');
+    return;
+  }
+  for (const item of snapshot.items.slice(0, 10)) {
+    if (!item) continue;
+    const row = document.createElement('div');
+    row.className = 'home-change-item';
+    const legacyParts = !item.metricId ? legacyHomeSnapshotParts(item) : null;
+    const heading = document.createElement('strong');
+    heading.className = 'home-change-name';
+    heading.textContent =
+      item.metricName || legacyParts?.metricName || item.label || item.metricId || '観測項目';
+    const legacyValue = !item.currentValue ? legacyParts?.currentValue || '' : '';
+    const currentValue = item.currentValue || legacyValue;
+    const current = document.createElement('strong');
+    current.className = 'home-current-value';
+    current.textContent = currentValue
+      ? '現在値：' + currentValue + (legacyValue ? '（旧保存ラベルから復元）' : '')
+      : '現在値：未確認';
+    const change = document.createElement('strong');
+    change.className = item.direction === 'up' ? 'home-rise' : 'home-fall';
+    change.textContent = item.text || '変化量未確認';
+    const meta = document.createElement('small');
+    meta.className = 'home-change-meta';
+    meta.textContent = [
+      item.categoryName || item.category || '',
+      item.location || legacyParts?.location || '',
+      item.dataType || legacyParts?.dataType || '',
+    ]
+      .filter(Boolean)
+      .join(' · ');
+    const baseline = document.createElement('small');
+    baseline.className = 'home-change-baseline';
+    baseline.textContent = item.baselineValue
+      ? (item.comparisonDate || '比較日') + ' の基準値：' + item.baselineValue
+      : legacyValue
+        ? '比較基準値：旧形式には未保存。世界観測で再照合してください'
+        : '比較基準値：未確認';
+    const actions = document.createElement('div');
+    actions.className = 'home-change-actions';
+    const open = document.createElement('button');
+    open.type = 'button';
+    open.className = 'small';
+    open.textContent = 'この指標と周辺項目を見る';
+    open.disabled = !item.metricId && !legacyParts?.metricName;
+    open.title = item.metricId
+      ? item.metricId
+      : '旧形式の場合は項目名から照合します。曖昧な場合は移動しません。';
+    open.addEventListener('click', async () => {
+      let metricId = item.metricId;
+      if (!metricId) {
+        try {
+          metricId = await window.world500ResolveLegacyMetricName(legacyParts.metricName);
+        } catch (_) {
+          toast('観測項目の台帳を読み込めませんでした。もう一度お試しください。');
+          return;
+        }
+        if (homePane.hidden || !open.isConnected) return;
+        if (!metricId) {
+          toast('この保存項目を一意に特定できません。世界観測から項目を検索してください。');
+          return;
+        }
+      }
+      let attempts = 0;
+      const focusMetric = () => {
+        if (typeof window.world500OpenMetric === 'function') {
+          const opened = window.world500OpenMetric(metricId, snapshot.date);
+          if (!opened)
+            toast('この保存項目を一意に特定できません。世界観測から項目を検索してください。');
+          return;
+        }
+        attempts += 1;
+        if (attempts >= 100) {
+          toast('世界観測の読み込みに時間がかかっています。もう一度お試しください。');
+          return;
+        }
+        window.setTimeout(focusMetric, 50);
+      };
+      if (typeof window.world500OpenMetric !== 'function') $('homeObservation').click();
+      focusMetric();
+    });
+    actions.append(open);
+    row.append(heading, current, change, meta, baseline, actions);
+    root.append(row);
+  }
+}
 // Scroll history is tab-local and never changes the stored learning records.
 const modeScroll40 = new Map();
 let cancelModeScroll40 = () => {};
@@ -2602,6 +2735,7 @@ function restoreModeScroll40(mode) {
   frame = requestAnimationFrame(attempt);
 }
 function setMode40(mode) {
+  if (mode === 'home' && !homePane) mode = 'qual';
   cancelModeScroll40();
   if (mode40 !== mode) modeScroll40.set(mode40, Math.max(0, window.scrollY));
   mode40 = mode;
@@ -2616,12 +2750,16 @@ function setMode40(mode) {
   document.body.classList.toggle('world527-log-mode', mode === 'world');
   document.body.classList.toggle('world527-stats-mode', mode === 'worldStats');
   document.body.classList.toggle('intelligence-mode', mode === 'intelligence');
-  $('worldIntelligenceHome').hidden = mode !== 'qual';
+  document.body.classList.toggle('home-mode', mode === 'home');
+  if (homePane) homePane.hidden = mode !== 'home';
+  else $('worldIntelligenceHome').hidden = mode !== 'qual';
+  if (mode === 'home') renderHomeChanges();
   $('worldIntelligencePane').hidden = mode !== 'intelligence';
   $('world527LogPane').hidden = mode !== 'world';
   $('world527StatsPane').hidden = mode !== 'worldStats';
   $('practicePane').hidden = mode !== 'practice';
   for (let [id, m] of [
+    ['modeHome', 'home'],
     ['modeQual', 'qual'],
     ['modePaper', 'paper'],
     ['modePractice', 'practice'],
@@ -2632,8 +2770,8 @@ function setMode40(mode) {
     ['modeWorld', 'world'],
     ['modeWorldStats', 'worldStats'],
   ]) {
-    $(id).classList.toggle('primary', m === mode);
-    $(id).setAttribute('aria-pressed', String(m === mode));
+    $(id)?.classList.toggle('primary', m === mode);
+    $(id)?.setAttribute('aria-pressed', String(m === mode));
   }
   if (mode === 'practice') workRender();
   if (mode === 'text') text417Render();
@@ -2652,6 +2790,7 @@ function setMode40(mode) {
   } catch (_) {}
 }
 for (let [id, m] of [
+  ['modeHome', 'home'],
   ['modeQual', 'qual'],
   ['modePaper', 'paper'],
   ['modePractice', 'practice'],
@@ -2661,17 +2800,21 @@ for (let [id, m] of [
   ['modeIntelligence', 'intelligence'],
   ['modeWorld', 'world'],
   ['modeWorldStats', 'worldStats'],
-])
-  $(id).onclick = () => {
+]) {
+  const button = $(id);
+  if (!button) continue;
+  button.onclick = () => {
     if (m === mode40) return;
     setMode40(m);
     restoreModeScroll40(m);
   };
+}
 try {
   workSelected = sessionStorage.getItem('sp40.workSelected') || '';
   $('auto40').checked = localStorage.getItem('sp40.auto') !== 'off';
   mode40 = sessionStorage.getItem('sp40.mode') || mode40;
 } catch (_) {}
+if (mode40 === 'home') renderHomeChanges();
 $('auto40').onchange = () => {
   try {
     localStorage.setItem('sp40.auto', $('auto40').checked ? 'on' : 'off');
@@ -6597,6 +6740,7 @@ render = function () {
 };
 setMode40(
   [
+    'home',
     'qual',
     'paper',
     'practice',

@@ -336,7 +336,7 @@ def capture_mode_styles(browser, root, themes):
                     // regression. Keep them in the DOM so the styles of the
                     // existing nodes still reflect the production layout.
                     const existing = nodes.filter(node => node && !node.closest(
-                        '#worldIntelligenceHome, #worldIntelligencePane'));
+                        '#homePane, #worldIntelligenceHome, #worldIntelligencePane'));
                     const result = existing.map(node => {
                         const style = getComputedStyle(node);
                         return [node.id || node.tagName, ...properties.map(key => style[key])];

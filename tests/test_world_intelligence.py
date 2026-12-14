@@ -106,6 +106,88 @@ class IntelligenceTest(unittest.TestCase):
             _, status, _ = intelligence.collect_source(self.source, {}, when, when, now, self.terms)
         self.assertEqual(status["state"], "failed")
 
+    def test_home_digest_fills_to_ten_without_duplicates(self):
+        daily = [
+            {
+                "id": f"item-{index}",
+                "source": "feed",
+                "title": f"記事 {index}",
+                "day": "2026-12-14",
+                "url": f"https://news.example/item-{index}",
+            }
+            for index in range(12)
+        ]
+        now = "2026-12-14T12:00:00+09:00"
+        result = intelligence.home_digest_items(
+            [daily[0], daily[1]],
+            daily,
+            {"feed": self.source},
+            now,
+        )
+        self.assertEqual(len(result), 10)
+        self.assertEqual(len({item["id"] for item in result}), 10)
+        self.assertEqual([item["id"] for item in result[:2]], ["item-0", "item-1"])
+        self.assertTrue(all(item["publisher"] == "Fixture publisher" for item in result))
+
+    def test_home_digest_uses_latest_24_hours_without_falsifying_publish_day(self):
+        recent = [
+            {
+                "id": "recent",
+                "source": "feed",
+                "title": "直近記事",
+                "day": "2026-12-13",
+                "published": "2026-12-13T14:30:00+09:00",
+                "url": "https://news.example/recent",
+            },
+            {
+                "id": "old",
+                "source": "feed",
+                "title": "24時間より古い記事",
+                "day": "2026-12-13",
+                "published": "2026-12-13T10:30:00+09:00",
+                "url": "https://news.example/old",
+            },
+            {
+                "id": "utc-new",
+                "source": "feed",
+                "title": "UTC表記の新しい記事",
+                "day": "2026-12-14",
+                "published": "2026-12-14T02:00:00Z",
+                "url": "https://news.example/utc-new",
+            },
+            {
+                "id": "updated-yesterday",
+                "source": "feed",
+                "title": "昨日は更新時刻のみ確認",
+                "day": "2026-12-13",
+                "published": "2026-12-13T18:00:00+09:00",
+                "dateKind": "updated",
+                "url": "https://news.example/updated-yesterday",
+            },
+            {
+                "id": "future",
+                "source": "feed",
+                "title": "まだ公開時刻に達していない記事",
+                "day": "2026-12-14",
+                "published": "2026-12-14T12:01:00+09:00",
+                "url": "https://news.example/future",
+            },
+            {
+                "id": "date-only-today",
+                "source": "feed",
+                "title": "本日公開・時刻なし",
+                "day": "2026-12-14",
+                "published": None,
+                "url": "https://news.example/today",
+            },
+        ]
+        result = intelligence.home_digest_items(
+            [], recent, {"feed": self.source}, "2026-12-14T12:00:00+09:00"
+        )
+        self.assertEqual([item["id"] for item in result], ["utc-new", "date-only-today", "recent"])
+        self.assertEqual(result[2]["day"], "2026-12-13")
+        self.assertEqual(result[2]["published"], "2026-12-13T14:30:00+09:00")
+
     def test_keyword_catalog_is_unique_and_aligns_with_qualifications(self):
         catalog = intelligence.read_json(intelligence.CATALOG / "keywords.json")
         ids = [row["id"] for row in catalog]

@@ -34,7 +34,7 @@
   });
 
   let state = 'idle';
-  let catalogLoaded = false;
+  let catalogLoading;
   let selectedDate = '';
   let loading;
   function show(message, canRetry = false) {
@@ -57,6 +57,18 @@
       document.head.append(tag);
     });
   }
+  function loadCatalog() {
+    catalogLoading ??= script('world500-catalog.js?v=6.0').catch((error) => {
+      catalogLoading = undefined;
+      throw error;
+    });
+    return catalogLoading;
+  }
+  window.world500ResolveLegacyMetricName = async (name) => {
+    await loadCatalog();
+    const matches = WORLD500_CATALOG.filter((metric) => metric.name === name);
+    return matches.length === 1 ? matches[0].id : null;
+  };
   function visibleTab() {
     return Object.keys(panes).find((key) => !panes[key].hidden);
   }
@@ -103,17 +115,14 @@
     selectedDate = selectedDate || byId('diary418Date')?.value || '';
     show('世界観測・解析を読み込み中…');
     try {
-      if (!catalogLoaded) {
-        await script('world500-catalog.js?v=6.0');
-        if (typeof WORLD500_CATALOG === 'undefined') {
-          state = 'broken';
-          show('観測台帳の初期化に失敗しました。ページを再読み込みしてください。');
-          return;
-        }
-        catalogLoaded = true;
+      await loadCatalog();
+      if (typeof WORLD500_CATALOG === 'undefined') {
+        state = 'broken';
+        show('観測台帳の初期化に失敗しました。ページを再読み込みしてください。');
+        return;
       }
       await script(
-        'world500.js?v=6.0-regression-8-clock-axis-10-mobile-layout-audit-analysis-chart-datum-gaps-audit-collapse-finite-event-ledger-chart-details-egress485-analytics-layers-observation-cards-backdrop566-observation-quality-intelligence',
+        'world500.js?v=6.0-regression-8-clock-axis-10-mobile-layout-audit-analysis-chart-datum-gaps-audit-collapse-finite-event-ledger-chart-details-egress485-analytics-layers-observation-cards-backdrop566-observation-quality-intelligence-home-legacy-snapshot',
       );
     } catch (_) {
       state = 'failed';

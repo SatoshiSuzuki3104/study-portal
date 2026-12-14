@@ -31,6 +31,7 @@ def check_command_center(browser, document):
     page.set_content(markup)
     page.add_style_tag(content=(ROOT / "portal4.css").read_text(encoding="utf-8"))
     expected = {
+        "modeHome": "HOME",
         "modeQual": "技術学習",
         "modePractice": "技術実務",
         "modePaper": "学術探究",
@@ -1406,6 +1407,13 @@ def check_climate_indices(page, enter):
                         extra: {date_basis: 'CPC analysis date UTC', product: 'CDAS',
                             column: index + '_index_cdas'}}}];
             }));
+        // Reproduce a previously saved AAO-only selection before opening all charts.
+        const legacyKey = JSON.stringify(['CLM.01', '指数',
+            [...new Set(rows.map(row => row.location_id))].sort(), 'ANALYSIS']);
+        const audit = window.__fixturePlotAudit;
+        audit.selectedSeriesByCard.set(legacyKey, [
+            audit.identity(rows.find(row => row.metric_id === 'CLM.02'))
+        ]);
         const matches = (filter, value) => !filter ||
             (filter.startsWith('eq.') && value === filter.slice(3)) ||
             (filter.startsWith('neq.') && value !== filter.slice(4)) ||
@@ -1413,7 +1421,9 @@ def check_climate_indices(page, enter):
                 filter.slice(4, -1).split(',').some(item => item === value ||
                     item === JSON.stringify(value))) ||
             (filter.startsWith('gte.') && value >= filter.slice(4));
+        window.climateFetches = 0;
         window.fetch = async url => {
+            window.climateFetches++;
             const request = new URL(url), params = request.searchParams;
             const data = request.pathname.endsWith('/world500_records') ? rows.filter(row =>
                 ['local_date', 'metric_id', 'source_id', 'location_id', 'data_type'].every(
@@ -1449,7 +1459,7 @@ def check_climate_indices(page, enter):
     assert location.input_value() == "__sampled__"
     assert sheet.get_by_label("保存種別").input_value() == "ANALYSIS"
     paths = sheet.locator('svg.world500-main-plot path[stroke-width="1.7"]')
-    paths.last.wait_for()
+    paths.first.wait_for()
     assert paths.count() == 4
     colors = paths.evaluate_all("nodes => nodes.map(node => node.getAttribute('stroke'))")
     assert len(set(colors)) == 4
@@ -1470,6 +1480,11 @@ def check_climate_indices(page, enter):
         "nodes => nodes.map(node => node.getAttribute('d').split('M').length - 1)"
     )
     assert sorted(segments) == [1, 1, 1, 2]
+    # Two isolated PNA points have no connecting stroke or path bounding box.
+    gap = segments.index(2)
+    assert all(paths.nth(i).is_visible() for i in range(4) if i != gap)
+    points = sheet.locator(f'svg.world500-main-plot [data-point-marker][fill="{colors[gap]}"]')
+    assert points.count() == 2 and all(point.is_visible() for point in points.all())
     assert len(set(location.locator('option[value^="cpc-"]').all_text_contents())) == 4
 
     pna = sheet.get_by_role("checkbox", name="太平洋・北米パターン PNA 日指数", exact=False)
@@ -1481,8 +1496,10 @@ def check_climate_indices(page, enter):
         "document.querySelector('[data-chart-id=\"CLM.01\"] .world500-card-status')"
         ".textContent.includes('有効系列：1 系列')"
     )
+    requests = page.evaluate("climateFetches")
     location.select_option("__sampled__")
     pna.wait_for()
+    assert page.evaluate("climateFetches") == requests
     assert not pna.is_checked()
     assert paths.count() == 3
     page.keyboard.press("Escape")
@@ -2572,13 +2589,90 @@ def check_recall_nonzero_days(browser, document):
     page.close()
 
 
+def check_cross_observation_matrix(page):
+    chart = page.locator("#world500Chart")
+    section = chart.locator(":scope > details", has_text="分野横断・時間差相関")
+    method = section.get_by_label("相関分析の方法")
+    append_plots = """() => {
+        const api = window.__fixturePlotAudit;
+        const cards = api.makeCards(WORLD500_CATALOG.filter(m => ['WX.01', 'AIR.01'].includes(m.id)));
+        const chart = document.getElementById('world500Chart');
+        chart.querySelector('[data-cross-analysis-fixture]')?.remove();
+        const fixture = document.createElement('div');
+        fixture.dataset.crossAnalysisFixture = '';
+        chart.append(fixture);
+        const dates = ['2024-02-28', '2024-02-29', '2024-03-01'];
+        const rows = [];
+        for (let index = 0; index < 14; index++) {
+            const data_type = index < 13 ? 'OBS' : 'ANALYSIS';
+            const metric_id = index === 1 ? 'AIR.01' : 'WX.01';
+            const source_id = index === 1 ? 'osaka_air_all_obs' :
+                data_type === 'OBS' ? 'jma_osaka_daily' : 'om_archive';
+            const location_id = 'correlation-fixture-' + index;
+            for (const [offset, local_date] of dates.entries()) {
+                if (index === 1 && offset === 1) continue;
+                const identity = {metric_id, source_id, location_id, local_date, data_type};
+                rows.push({...identity, record_id: location_id + local_date, payload: {
+                    ...identity, canonical_unit: index === 1 ? 'µg/m³' : '℃',
+                    value_numeric: offset * (index + 1),
+                    location: {name: '相関試験 ' + String(index).padStart(2, '0')},
+                    extra: {aggregation: '日別集計の試験値'}
+                }});
+            }
+        }
+        for (const card of cards) {
+            for (const kind of ['OBS', 'ANALYSIS']) {
+                const series = api.collectSeries(rows, card, kind);
+                if (series.length) api.draw(fixture, series, card, dates[0], dates[2], true);
+            }
+        }
+    }"""
+    page.evaluate(append_plots)
+    section.locator("summary").click()
+    method.select_option("matrix")
+    choices = section.get_by_role("checkbox", name="相関試験")
+    assert choices.count() == 13
+    assert "日別集計の試験値" in section.inner_text()
+    assert "相関試験 13" not in section.inner_text()
+    assert section.get_by_role("table").count() == 0
+    for index in range(12):
+        section.get_by_role("checkbox", name=f"相関試験 {index:02}").check()
+    assert section.get_by_role("checkbox", name="相関試験 12").is_disabled()
+    assert section.get_by_text("選択 12 / 12", exact=True).is_visible()
+    assert section.get_by_role("button", name="r=—、共通日 n=2").count() >= 1
+    assert section.get_by_role("button", name="r=1.00、共通日 n=3").count() >= 1
+    for width in (390, 1200):
+        page.set_viewport_size({"width": width, "height": 844})
+        assert section.evaluate("(node) => node.scrollWidth <= node.clientWidth + 1"), width
+    assert section.get_by_role("button", name="比較候補を更新").evaluate(
+        "(button) => { const before = window.climateFetches; button.click(); "
+        "return window.climateFetches === before; }"
+    )
+    assert section.get_by_text("選択 12 / 12", exact=True).is_visible()
+    assert page.evaluate("""() => {
+        const api = window.__fixturePlotAudit;
+        const restored = api.parseSeriesPreferences(
+            localStorage.getItem('nexus.world.analysis.seriesSelection.v1')
+        );
+        return restored.get('crossAnalysis')?.[0] === 'matrix' &&
+            restored.get('crossAnalysis.observations')?.length === 12;
+    }""")
+    page.evaluate("window.__fixturePlotAudit.render()")
+    page.evaluate(append_plots)
+    section.locator("summary").click()
+    assert method.input_value() == "matrix"
+    assert section.get_by_text("選択 12 / 12", exact=True).is_visible()
+    assert page.evaluate("window.__aiReleaseRequests") == 0
+
+
 def main():
     document = BeautifulSoup(HTML.read_text(encoding="utf-8"), "html.parser")
     scripts = [tag.get("src", "") for tag in document.find_all("script", src=True)]
     world_loader, _ = world_asset_urls()
     assert scripts.count(world_loader) == 1
     assert not any(src.split("?")[0] in ("world500.js", "world500-catalog.js") for src in scripts)
-    assert scripts.index(world_loader) < scripts.index("portal4.js?v=6.0-shared-ui-intelligence")
+    (study_script,) = (src for src in scripts if src.split("?")[0] == "portal4.js")
+    assert scripts.index(world_loader) < scripts.index(study_script)
     assert document.find("script", src=world_loader).has_attr("defer")
     pane_ids = ("diary418Pane", "world527LogPane", "world527StatsPane")
     panes = [document.find(id=pid) for pid in pane_ids]
@@ -2620,7 +2714,14 @@ def main():
         page.goto(fixture_url)
         assert page.evaluate("document.baseURI") == fixture_url
         page.evaluate("""() => {
-            Object.defineProperty(window,'localStorage',{value:{getItem:key=>key==='techStudyPortal.v2.config'?(window.__mockConfig||null):key==='techStudyPortal.v2.session'?(window.__mockAiSession||null):null}});
+            const settings = 'nexus.world.analysis.seriesSelection.v1';
+            const storage = window.localStorage;
+            Object.defineProperty(window, 'localStorage', {value: {
+                getItem: key => key === 'techStudyPortal.v2.config' ? window.__mockConfig || null :
+                    key === 'techStudyPortal.v2.session' ? window.__mockAiSession || null :
+                    key === settings ? storage.getItem(key) : null,
+                setItem: (key, value) => { if (key === settings) storage.setItem(key, value); },
+            }});
             Object.defineProperty(window,'indexedDB',{value:{open:()=>{throw Error('fixture storage disabled')}}});
         }""")
         for filename in ("world500-catalog.js", "world500.js"):
@@ -2633,7 +2734,7 @@ def main():
                     "  function chart() {\n    return observationDashboard.render();\n  }"
                 )
                 assert content.count(export_anchor) == content.count(instance_anchor) == 1
-                fixture_export = "  return {\n    draw,\n    appendScatter,\n    appendEventLedger,\n    makeCards,\n"
+                fixture_export = "  return {\n    selectedSeriesByCard,\n    draw,\n    appendScatter,\n    appendEventLedger,\n    makeCards,\n"
                 content = content.replace(export_anchor, fixture_export)
                 content = content.replace(
                     instance_anchor,
@@ -3347,6 +3448,8 @@ def main():
             "(select) => !select.disabled && [...select.options].every(option => "
             "option.value === '' || option.disabled)"
         )
+        page.get_by_role("button", name="比較候補を更新").click()
+        assert lag.input_value() == "30"
         lag.select_option("0")
         assert page.locator(".world500-analysis-warning").count() == 0
         check_correlation_options()
@@ -3510,6 +3613,7 @@ def main():
         check_analysis_auxiliary_plots(page)
         check_catalog_numeric_plots(page)
         check_climate_indices(page, enter)
+        check_cross_observation_matrix(page)
         page.set_viewport_size({"width": 390, "height": 844})
         page.evaluate("document.body.classList.remove('world527-stats-mode')")
         enter("diary")
