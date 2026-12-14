@@ -233,6 +233,7 @@ try {
   $('auto40').checked = localStorage.getItem('sp40.auto') !== 'off';
   mode40 = sessionStorage.getItem('sp40.mode') || mode40;
 } catch (_) {}
+if (mode40 === 'home') renderHomeChanges();
 $('auto40').onchange = () => {
   try {
     localStorage.setItem('sp40.auto', $('auto40').checked ? 'on' : 'off');
