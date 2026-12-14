@@ -1,0 +1,8 @@
+{
+  "contract_version": 1,
+  "metric_id": "SOC.21",
+  "title_ja": "日本 5歳未満死亡率（年次）",
+  "unit": "件/出生千人",
+  "revision": 2,
+  "status": "作成中"
+}

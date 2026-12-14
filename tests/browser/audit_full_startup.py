@@ -91,9 +91,9 @@ def audit_pair(browser, width, pair):
             page.wait_for_function(
                 """() => {
                     const startup = document.getElementById('storageStartup');
-                    const qual = document.getElementById('modeQual');
+                    const home = document.getElementById('modeHome');
                     return startup?.hidden && window.portalDB?.ready &&
-                        !window.portalDB.fault && qual?.getAttribute('aria-pressed') === 'true' &&
+                        !window.portalDB.fault && home?.getAttribute('aria-pressed') === 'true' &&
                         !document.querySelector('main').inert;
                 }""",
                 timeout=30000,

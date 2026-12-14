@@ -1,0 +1,291 @@
+"""Full app navigation with synthetic public snapshots and no production data."""
+
+import argparse
+from datetime import datetime, timezone
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import json
+from pathlib import Path
+from threading import Thread
+from urllib.parse import quote, urlsplit
+
+from playwright.sync_api import expect, sync_playwright
+
+ROOT = Path(__file__).resolve().parents[2]
+ORIGIN = "https://raw.githubusercontent.com/SatoshiSuzuki3104/study-portal/world-intelligence-data/"
+STAMP = "2026-12-13T10:00:00+09:00"
+DAY = "2026-12-13"
+NEWS = {
+    "id": "synthetic-item",
+    "source": "meti",
+    "title": "太陽光発電の配信テスト",
+    "summary": "<img src=x onerror=alert(1)>",
+    "url": "https://www.meti.go.jp/fixture.html",
+    "day": DAY,
+    "published": STAMP,
+    "dateKind": "published",
+    "keywords": ["solar"],
+}
+
+
+class FixtureServer(SimpleHTTPRequestHandler):
+    def log_message(self, format, *args):
+        pass
+
+
+def check(browser, width, device):
+    context = browser.new_context(
+        viewport={"width": width, "height": 800},
+        is_mobile=device,
+        has_touch=device,
+        service_workers="block",
+    )
+    page = context.new_page()
+    page.clock.set_fixed_time(datetime(2026, 12, 13, 6, tzinfo=timezone.utc))
+    server = ThreadingHTTPServer(("127.0.0.1", 0), partial(FixtureServer, directory=ROOT))
+    thread = Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    local = f"http://127.0.0.1:{server.server_port}/"
+    traffic = {}
+    external = []
+    offline = False
+
+    def handle(route):
+        url = route.request.url
+        if url.startswith(local):
+            route.continue_()
+            return
+        if not url.startswith(ORIGIN):
+            external.append(urlsplit(url).hostname)
+            route.abort()
+            return
+        key = url.removeprefix(ORIGIN)
+        if offline:
+            route.abort()
+            return
+        base = {"schema": 1, "day": DAY, "generatedAt": STAMP}
+        if key == "home.json":
+            items = [
+                {
+                    **NEWS,
+                    "id": f"home-item-{index}",
+                    "title": NEWS["title"] if index == 0 else f"ダイジェスト配信テスト {index + 1}",
+                    "publisher": "経済産業省",
+                }
+                for index in range(10)
+            ]
+            body = {**base, "items": items, "counts": {"ok": 10}}
+        elif key == "daily.json":
+            body = {
+                **base,
+                "items": [
+                    NEWS,
+                    {
+                        **NEWS,
+                        "id": "synthetic-sports-item",
+                        "source": "nhk-sports",
+                        "url": "https://news.web.nhk/fixture-sports.html",
+                        "title": "スポーツ分野の表示テスト",
+                    },
+                    {
+                        **NEWS,
+                        "id": "synthetic-world-item",
+                        "source": "nhk-world",
+                        "url": "https://news.web.nhk/fixture-world.html",
+                        "title": "国際分野の表示テスト",
+                    },
+                ],
+                "recaps": [{"from": "2026-12-12", "to": "2026-12-12", "days": 1, "count": 1}],
+                "status": {
+                    "meti": {"state": "ok"},
+                    "digital": {"state": "ok"},
+                    "fsa": {"state": "failed"},
+                    "osaka": {"state": "waiting"},
+                },
+            }
+        elif key == "observations/solar.json":
+            body = {
+                "schema": 1,
+                "keyword": "solar",
+                "metadata": {"id": "Q123", "labels": {"ja": "太陽光発電"}, "aliases": {}},
+                "series": {
+                    "wikipedia_ja": {
+                        "state": "ok",
+                        "points": [["2026-09", 12], ["2026-11", 0]],
+                        "url": "https://wikimedia.org/api/fixture",
+                    },
+                    "wikipedia_en": {"state": "failed"},
+                },
+            }
+        else:
+            route.fulfill(status=404, headers={"Access-Control-Allow-Origin": "*"})
+            return
+        data = json.dumps(body, ensure_ascii=False).encode()
+        traffic[key] = traffic.get(key, 0) + len(data)
+        route.fulfill(
+            body=data,
+            content_type="application/json",
+            headers={"Access-Control-Allow-Origin": "*"},
+        )
+
+    try:
+        page.route("**/*", handle)
+        page.goto(local + quote("技術資格 Study Portal Ver.2.6.html"))
+        home = page.locator("#worldIntelligenceHome")
+        page.locator("#homeAiInsight").click()
+        expect(page.locator("#toast")).to_contain_text("AI考察は準備中")
+        expect(home.get_by_text("経済産業省 · 太陽光発電の配信テスト")).to_be_visible()
+        assert home.locator("li").count() == 10
+        assert set(traffic) == {"home.json"} and traffic["home.json"] < 8192
+        pane = page.locator("#worldIntelligencePane")
+        assert page.locator("#modeIntelligence + #modeWorld").count() == 1
+        expect(pane).to_be_hidden()
+        expect(page.locator("#modeHome")).to_have_attribute("aria-pressed", "true")
+        state_before = page.evaluate(
+            "JSON.stringify([state.records, state.answers, state.v15, state.sel])"
+        )
+        home.get_by_role("button", name="世界知識を開く").click()
+        expect(pane.get_by_role("link", name=NEWS["title"])).to_be_visible()
+        assert set(traffic) == {"home.json", "daily.json"}
+        sport_checkbox = pane.get_by_role("checkbox", name="スポーツ")
+        expect(sport_checkbox).not_to_be_checked()
+        expect(pane.get_by_role("checkbox", name="経済")).to_be_checked()
+        expect(pane.get_by_role("link", name="スポーツ分野の表示テスト")).to_have_count(0)
+        expect(pane.get_by_role("link", name="国際分野の表示テスト")).to_be_visible()
+        sport_checkbox.check()
+        expect(pane.get_by_role("link", name="スポーツ分野の表示テスト")).to_be_visible()
+        page.locator("#modeQual").click()
+        expect(home).to_be_hidden()
+        expect(page.locator("#homeWeather")).to_be_hidden()
+        page.evaluate(
+            "s => localStorage.setItem('nexus.home.changes', JSON.stringify(s))",
+            {
+                "date": "2026-12-13",
+                "items": [
+                    {
+                        "metricId": "WX.01",
+                        "metricName": "気温テスト",
+                        "categoryName": "地上気象",
+                        "currentValue": "18 ℃",
+                        "baselineValue": "14 ℃",
+                        "comparisonDate": "2026-12-12",
+                        "text": "↑ +4 ℃",
+                        "direction": "up",
+                    },
+                    {
+                        "metricId": "WX.02",
+                        "metricName": "気圧テスト",
+                        "categoryName": "地上気象",
+                        "currentValue": "1008 hPa",
+                        "baselineValue": "1014 hPa",
+                        "comparisonDate": "2026-12-12",
+                        "text": "↓ -6 hPa",
+                        "direction": "down",
+                    },
+                    {
+                        "label": "未登録の指標 · 大阪 · 実測 · 18 ℃ · 2026-12-12 比",
+                        "text": "↑ +4 ℃",
+                        "direction": "up",
+                    },
+                    {
+                        "label": "最高気温 · 大阪 · 実測 · 18 ℃ · 2026-12-12 比",
+                        "text": "↑ +4 ℃",
+                        "direction": "up",
+                    },
+                ],
+            },
+        )
+        page.locator("#modeHome").click()
+        expect(page.locator("#homeWeather")).to_be_visible()
+        expect(page.locator("#homeChanges .home-rise").first).to_have_text("↑ +4 ℃")
+        expect(page.locator("#homeChanges .home-fall")).to_have_text("↓ -6 hPa")
+        expect(page.locator("#homeChanges")).to_contain_text("現在値：18 ℃")
+        expect(page.locator("#homeChanges")).to_contain_text("2026-12-12 の基準値：14 ℃")
+        expect(
+            page.locator("#homeChanges").get_by_role("button", name="この指標と周辺項目を見る")
+        ).to_have_count(4)
+        missing_row = page.locator("#homeChanges .home-change-item").nth(2)
+        missing_row.get_by_role("button", name="この指標と周辺項目を見る").click()
+        expect(page.locator("#toast")).to_contain_text("この保存項目を一意に特定できません")
+        expect(page.locator("#modeHome")).to_have_attribute("aria-pressed", "true")
+        assert not page.evaluate("typeof window.world500OpenMetric === 'function'")
+        assert page.evaluate("!JSON.parse(localStorage.getItem('nexus.home.changes')).schema")
+        page.reload()
+        home = page.locator("#worldIntelligenceHome")
+        expect(home.get_by_text("経済産業省 · 太陽光発電の配信テスト")).to_be_visible()
+        home.get_by_role("button", name="世界知識を開く").click()
+        pane = page.locator("#worldIntelligencePane")
+        expect(pane.get_by_role("checkbox", name="スポーツ")).to_be_checked()
+        expect(pane.get_by_role("link", name="スポーツ分野の表示テスト")).to_be_visible()
+        pane.get_by_role("checkbox", name="スポーツ").uncheck()
+        expect(pane.get_by_role("link", name="スポーツ分野の表示テスト")).to_have_count(0)
+        assert pane.locator("article img").count() == 0
+        assert pane.get_by_label("資格").locator('option[value="patent"]').count() == 0
+        assert pane.get_by_label("資格").locator('option[value="gasC"]').count() == 1
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        pane.get_by_role("button", name="GOVERNMENT").click()
+        pane.get_by_label("発表元").select_option("金融庁")
+        expect(pane.get_by_role("status").last).to_have_text(
+            "取得失敗・一部取得の発表元があります。"
+        )
+        pane.get_by_label("発表元").select_option("大阪府")
+        expect(pane.get_by_role("status").last).to_have_text("収集待ち")
+        pane.get_by_label("発表元").select_option("デジタル庁")
+        expect(pane.get_by_role("status").last).to_have_text("関連情報なし")
+        pane.get_by_label("発表元").select_option("経済産業省")
+        pane.get_by_role("button", name="太陽光発電", exact=True).click()
+        expect(pane.locator("svg.intelligence-chart")).to_be_visible()
+        assert set(traffic) == {"home.json", "daily.json", "observations/solar.json"}
+        pane.get_by_text("月別の値（回）").click()
+        expect(pane.get_by_text("2026-11 · 0 回")).to_be_visible()
+        expect(pane.get_by_role("button", name="百科事典・教材（30秒／3分／15分）")).to_be_visible()
+        pane.get_by_role("button", name="CHRONOS").click()
+        expect(pane.get_by_text("収集実施 1 日。", exact=False)).to_be_visible()
+        pane.get_by_role("button", name="KNOWLEDGE").click()
+        expect(pane.get_by_role("button", name="電験二種・一次", exact=True)).to_be_visible()
+        if width == 1280:
+            pane.get_by_role("button", name="百科事典・教材（30秒／3分／15分）").click()
+            expect(page.locator("dialog.world523-dialog")).to_be_visible(timeout=12000)
+            page.keyboard.press("Escape")
+        page.locator("#modeHome").click()
+        expect(home).to_be_visible()
+        assert (
+            page.evaluate("JSON.stringify([state.records, state.answers, state.v15, state.sel])")
+            == state_before
+        )
+        offline = True
+        page.reload()
+        expect(home.get_by_text("取得失敗。端末の保存分", exact=False)).to_be_visible()
+        expect(home.get_by_text("経済産業省 · 太陽光発電の配信テスト")).to_be_visible()
+        page.locator("#modeQual").click()
+        page.locator("#modeHome").click()
+        legacy_row = page.locator("#homeChanges .home-change-item").last
+        expect(legacy_row.locator(".home-change-name")).to_have_text("最高気温")
+        expect(legacy_row.locator(".home-change-meta")).to_contain_text("大阪")
+        expect(legacy_row).to_contain_text("現在値：18 ℃（旧保存ラベルから復元）")
+        expect(legacy_row).to_contain_text("比較基準値：旧形式には未保存")
+        legacy_button = legacy_row.get_by_role("button", name="この指標と周辺項目を見る")
+        expect(legacy_button).to_be_enabled()
+        legacy_button.click()
+        metric_group = page.locator('#world500Catalog details[data-category="WX"]')
+        expect(metric_group).to_have_attribute("open", "", timeout=12000)
+        expect(
+            page.locator('#world500Catalog .world500-item[data-metric-id="WX.01"]')
+        ).to_be_visible(timeout=12000)
+        print(f"PASS {width}px, public JSON response bytes {traffic}")
+    finally:
+        context.close()
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=5)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--engine", choices=("chromium", "webkit"), default="chromium")
+    args = parser.parse_args()
+    with sync_playwright() as playwright:
+        browser = getattr(playwright, args.engine).launch(headless=True)
+        for width, device in ((1280, False), (820, True), (390, True)):
+            check(browser, width, device)
+        browser.close()

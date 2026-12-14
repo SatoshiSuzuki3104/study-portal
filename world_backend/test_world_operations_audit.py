@@ -111,6 +111,87 @@ class TestOperationsAudit(unittest.TestCase):
         self.assertEqual(followup["categories"]["WX"]["all_routes_need_review"], 1)
         self.assertEqual(len(followup["review_source_ids"]), 3)
 
+    def test_diagnostics_distinguish_zero_and_positive_acceptance(self):
+        for status, accepted, expected in (
+            ("success", 0, "success_zero"),
+            ("partial", 4, "partial_positive"),
+            ("failed", 0, "failed_zero"),
+        ):
+            with self.subTest(status=status, accepted=accepted):
+
+                def fetch(source, accepted_only):
+                    return [] if accepted_only else [row(source, 5, status, accepted)]
+
+                result = inspect_source("a", NOW, fetch)["diagnostics"]
+                self.assertEqual(result["state"], expected)
+                self.assertEqual(result["hours_since_attempt"], 1)
+                self.assertEqual(result["publication_deadline_status"], "not_verified")
+
+    def test_diagnostic_signals_do_not_copy_raw_message(self):
+        def fetch(source, accepted_only):
+            if accepted_only:
+                return []
+            return [
+                {
+                    **row(source, 5, "partial", 0),
+                    "error": "CPC CDAS dates not yet available: SECRET_FIXTURE; license hold; not saved",
+                }
+            ]
+
+        result = inspect_source("a", NOW, fetch)
+        self.assertEqual(
+            result["diagnostics"]["signals"], ["provider_dates_unavailable", "license_hold"]
+        )
+        self.assertNotIn("SECRET_FIXTURE", str(result))
+        self.assertEqual(result["diagnostics"]["publication_deadline_status"], "not_verified")
+
+    def test_unknown_log_message_and_transport_are_not_publication_proof(self):
+        for message, expected in (
+            ("HTTPError: HTTP Error 429: Too Many Requests", "http_rate_limit"),
+            ("URLError: network failure", "transport_error"),
+            ("HTTPError: HTTP Error 401", "http_access"),
+            ("HTTPError: HTTP Error 403", "http_access"),
+            ("HTTPError: HTTP Error 404", "http_not_found"),
+            ("HTTPError: HTTP Error 503", "http_server"),
+            ("TimeoutError: timed out", "transport_error"),
+            ("ConnectionError: disconnected", "transport_error"),
+            ("HTTPError: HTTP Error 4290", "unclassified_message"),
+            ("new failure mode", "unclassified_message"),
+        ):
+            with self.subTest(message=message):
+
+                def fetch(source, accepted_only):
+                    if accepted_only:
+                        return []
+                    return [{**row(source, 5, "failed", 0), "error": message}]
+
+                result = inspect_source("a", NOW, fetch)
+                self.assertEqual(result["diagnostics"]["signals"], [expected])
+                self.assertEqual(
+                    result["diagnostics"]["publication_deadline_status"], "not_verified"
+                )
+
+    def test_zero_acceptance_remains_in_followup(self):
+        for positive in (False, True):
+            with self.subTest(positive=positive):
+
+                def fetch(source, accepted_only):
+                    if source == "another":
+                        return [] if accepted_only else [row(source, 5, "success", 0)]
+                    if source == "om_archive" and positive:
+                        return [row(source, 5, "success", 1)]
+                    return []
+
+                result = audit([metric()], NOW, fetch)
+                followup = result["followup"]
+                self.assertIn("another", followup["review_source_ids"])
+                self.assertEqual(
+                    followup["all_routes_need_review_metric_ids"],
+                    [] if positive else ["WX.01"],
+                )
+                self.assertEqual(result["metrics"][0]["source_log_states"]["another"], "success")
+                self.assertEqual(result["diagnostic_state_counts"]["success_zero"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

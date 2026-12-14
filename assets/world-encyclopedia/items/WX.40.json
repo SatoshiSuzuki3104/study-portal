@@ -1,0 +1,1092 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "WX",
+  "items": {
+    "WX.40": {
+      "metric_id": "WX.40",
+      "title_ja": "降水時間数（0.1mm以上）",
+      "title_en": "Hours with precipitation ≥ 0.1 mm",
+      "unit": "h",
+      "content_status": "作成中",
+      "revision": 2,
+      "updated_at": "2026-12-10",
+      "wikipedia": {
+        "summary": "前1時間の降水量が0.1mm以上であった時間区間の個数。日内の降水の頻度を表す。同じ日降水量でも短時間豪雨と長雨では影響が異なる。雨や雪の水換算を含む総降水を時間区間ごとに集計する。 日降水量から降水時間数を逆算することはできない。",
+        "scope": "英語版の関連概念記事を確認。日本語版の直接対応記事は未確認。",
+        "difference": "一般概念の解説とNEXUS固有の前1時間降水量0.1mm以上の区間を数える・モデル系列は別。",
+        "checked_at": "2026-12-08",
+        "ja": null,
+        "en": {
+          "title": "Precipitation",
+          "url": "https://en.wikipedia.org/wiki/Precipitation"
+        },
+        "attribution": "Wikipedia contributors（英語版、参考概念リンク）。本文は独自記述であり引用・転載なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "降水時間数（0.1mm以上）",
+        "lead": "前1時間の降水量が0.1mm以上であった時間区間の個数。日内の降水の頻度を表す。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 世界を変える一つの問い",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "日降水量から降水時間数を逆算することはできない。"
+                },
+                {
+                  "type": "text",
+                  "text": "前1時間の降水量が0.1mm以上であった時間区間の個数。日内の降水の頻度を表す。"
+                },
+                {
+                  "type": "figure",
+                  "id": "series"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation"
+              ]
+            },
+            {
+              "title": "B02 何を測っているのか",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "前1時間の降水量が0.1mm以上であった時間区間の個数。日内の降水の頻度を表す。"
+                },
+                {
+                  "type": "key",
+                  "text": "最重要｜0.1mm未満の降水は数えない。一時間のうち数分降った場合も該当すれば1時間と数えるため、連続した降水の実時間とは異なる。"
+                },
+                {
+                  "type": "text",
+                  "text": "正式単位はh。入力はprecipitation、現行集計は前1時間降水量0.1mm以上の区間を数える。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation"
+              ]
+            },
+            {
+              "title": "B03 現象を目で理解する",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "同じ日降水量でも短時間豪雨と長雨では影響が異なる。雨や雪の水換算を含む総降水を時間区間ごとに集計する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "comparison"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想例2：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 0、0、0.5、0 mm/時 とする。前1時間降水量0.1mm以上の区間を数えるとすると 6 h となる。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation"
+              ]
+            },
+            {
+              "title": "B04 誤解を解く・歴史をたどる",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "0.1mm未満の降水は数えない。一時間のうち数分降った場合も該当すれば1時間と数えるため、連続した降水の実時間とは異なる。"
+                },
+                {
+                  "type": "text",
+                  "text": "従来の観測・物理量をモデル格子の時系列から日集計する場合は、計測の定義とデータ配信の定義を区別する。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation"
+              ]
+            },
+            {
+              "title": "B05 知識の地図",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "転倒ます雨量計や重量式降水計で積算し、区間時刻を整えて数える。雪や強風で捕捉率が変化する。"
+                },
+                {
+                  "type": "text",
+                  "text": "WX.19との関連：量と時間頻度の違い。"
+                },
+                {
+                  "type": "text",
+                  "text": "日降水量から降水時間数を逆算することはできない。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 支配する法則",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "同じ日降水量でも短時間豪雨と長雨では影響が異なる。雨や雪の水換算を含む総降水を時間区間ごとに集計する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "H=\\sum_{i=1}^{24}\\mathbf{1}(P_i\\geq0.1)\\cdot1\\,\\mathrm{h}",
+                  "note": "P_iは各1時間の降水量mm、境界0.1mmを含む。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation"
+              ]
+            },
+            {
+              "title": "T02 原理を導く",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "物理式で各時刻または区間の入力を定義した後、日集計は別の演算として実行する。前1時間降水量0.1mm以上の区間を数える。"
+                },
+                {
+                  "type": "text",
+                  "text": "P_iは各1時間の降水量mm、境界0.1mmを含む。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想例3：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 0.05、0.6、0.1、0 mm/時 とする。前1時間降水量0.1mm以上の区間を数えるとすると 12 h となる。"
+                },
+                {
+                  "type": "math",
+                  "latex": "P_d=\\sum_{i=1}^{24}P_i",
+                  "note": "日降水量mm。降水時間数とは異なる。"
+                },
+                {
+                  "type": "math",
+                  "latex": "H_c=\\Delta t\\sum_{i=1}^{24}\\mathbf1(P_i\\ge c),\\quad c=0.1\\,\\mathrm{mm}",
+                  "note": "NEXUSの閾値cと区間幅Δt=1h。"
+                },
+                {
+                  "type": "math",
+                  "latex": "0\\le H_c\\le24\\,\\mathrm h",
+                  "note": "24個の完全な入力がある場合。"
+                },
+                {
+                  "type": "text",
+                  "text": "0.1mmはNEXUSモデル集計用の閾値であり、気象庁の転倒ます型雨量計の1転倒0.5mmとは別。前1時間量が閾値以上でも、その1時間ずっと降雨が続いたことは意味しない。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation",
+                "jma"
+              ]
+            },
+            {
+              "title": "T03 測定器とデータの旅",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "転倒ます雨量計や重量式降水計で積算し、区間時刻を整えて数える。雪や強風で捕捉率が変化する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "aggregation"
+                },
+                {
+                  "type": "text",
+                  "text": "現行マスターは adapter_unverified（予報コードあり、実通信・保存は未検証）である。precipitation をモデルAPIから取得する経路をコードで確認したが、地点・モデル実行時刻・対象日時・保存値と原典応答の突合は今回未実施。表示値の存在だけで観測の事実を保証しない。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation"
+              ]
+            },
+            {
+              "title": "T04 誤差と不確かさ",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "0.1mm未満の降水は数えない。一時間のうち数分降った場合も該当すれば1時間と数えるため、連続した降水の実時間とは異なる。"
+                },
+                {
+                  "type": "text",
+                  "text": "比較時はモデル名・格子/標高・地点・発表時刻/リードタイム・有効時刻・日界・単位・集計方式・欠測の扱いを揃える。取得時刻と有効時刻は別。実測、速報、解析、再解析、予報を同一の時系列として混ぜない。"
+                },
+                {
+                  "type": "text",
+                  "text": "全入力が揃わない日は値を作らず欠測とし、センサー誤差やモデル格子による代表性の限界を別に記録する。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation"
+              ]
+            },
+            {
+              "title": "T05 計算・推論の実験室",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想例1：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 0、0.1、0.6、0.05 mm/時 とする。前1時間降水量0.1mm以上の区間を数えるとすると 12 h となる。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想例2：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 0、0、0.5、0 mm/時 とする。前1時間降水量0.1mm以上の区間を数えるとすると 6 h となる。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想例3：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 0.05、0.6、0.1、0 mm/時 とする。前1時間降水量0.1mm以上の区間を数えるとすると 12 h となる。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想例4：24区間のうち12区間に各0.5mm降る日と、1区間だけ6mm降る日を比較する。どちらも日合計6mmだが降水時間数は12hと1h。降水の集中を区別できる一方、実際の分単位の継続は不明。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想例5：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 0、0.12、0.72、0.06 mm/時 とする。前1時間降水量0.1mm以上の区間を数えるとすると 12 h となる。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 数字を読む順序",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "比較時はモデル名・格子/標高・地点・発表時刻/リードタイム・有効時刻・日界・単位・集計方式・欠測の扱いを揃える。取得時刻と有効時刻は別。実測、速報、解析、再解析、予報を同一の時系列として混ぜない。"
+                },
+                {
+                  "type": "text",
+                  "text": "現行マスターは adapter_unverified（予報コードあり、実通信・保存は未検証）である。precipitation をモデルAPIから取得する経路をコードで確認したが、地点・モデル実行時刻・対象日時・保存値と原典応答の突合は今回未実施。表示値の存在だけで観測の事実を保証しない。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation"
+              ]
+            },
+            {
+              "title": "E02 比較のものさし",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "単位h、同じ計算法で比較する。量と時間頻度の違いは補完関係であり、数値が同じ意味になるわけではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "0.1mm未満の降水は数えない。一時間のうち数分降った場合も該当すれば1時間と数えるため、連続した降水の実時間とは異なる。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation"
+              ]
+            },
+            {
+              "title": "E03 データから発見する",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "figure",
+                  "id": "comparison"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想例1：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 0、0.1、0.6、0.05 mm/時 とする。前1時間降水量0.1mm以上の区間を数えるとすると 12 h となる。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想例2：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 0、0、0.5、0 mm/時 とする。前1時間降水量0.1mm以上の区間を数えるとすると 6 h となる。"
+                },
+                {
+                  "type": "text",
+                  "text": "日値の変化は -6 h。この変化は図の仮想入力にのみ基づく。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation"
+              ]
+            },
+            {
+              "title": "E04 異常・限界・反例",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "日降水量から降水時間数を逆算することはできない。"
+                },
+                {
+                  "type": "text",
+                  "text": "0.1mm未満の降水は数えない。一時間のうち数分降った場合も該当すれば1時間と数えるため、連続した降水の実時間とは異なる。"
+                },
+                {
+                  "type": "text",
+                  "text": "日集計が同じでも時間分布が異なる場合がある。日値だけで個別の事故や設備異常を推定しない。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation"
+              ]
+            },
+            {
+              "title": "E05 判断のチェックリスト",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "確認項目：①地点・日界 ②入力と単位 ③欠測 ④モデル/実測の区別 ⑤取得時刻と有効時刻 ⑥用途に合う時間分解能。"
+                },
+                {
+                  "type": "key",
+                  "text": "0.1mm未満の降水は数えない。一時間のうち数分降った場合も該当すれば1時間と数えるため、連続した降水の実時間とは異なる。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 社会と産業を支える仕組み",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "屋外作業日程、学校行事、路面湿潤や排水設備の巡視計画に利用できる気象指標である。"
+                },
+                {
+                  "type": "text",
+                  "text": "日降水量から降水時間数を逆算することはできない。"
+                },
+                {
+                  "type": "text",
+                  "text": "運転・施工の判断は施設の現地センサー、運用規程、安全管理基準と組み合わせる。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation"
+              ]
+            },
+            {
+              "title": "P02 技術者のケーススタディ",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想ケース：屋外作業日程、学校行事、路面湿潤や排水設備の巡視計画を担当し、同じモデル・地点で日1と日2の値を比較した。日1は12 h、日2は6 h。"
+                },
+                {
+                  "type": "text",
+                  "text": "差だけで設備容量や警報基準を決めない。0.1mm未満の降水は数えない。一時間のうち数分降った場合も該当すれば1時間と数えるため、連続した降水の実時間とは異なる。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation"
+              ]
+            },
+            {
+              "title": "P03 公共施設・設計・維持管理",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "対象業務：屋外作業日程、学校行事、路面湿潤や排水設備の巡視計画。施設側の点検記録と同じ時刻基準で突合し、外気条件と設備側の異常を切り分ける。"
+                },
+                {
+                  "type": "text",
+                  "text": "比較時はモデル名・格子/標高・地点・発表時刻/リードタイム・有効時刻・日界・単位・集計方式・欠測の扱いを揃える。取得時刻と有効時刻は別。実測、速報、解析、再解析、予報を同一の時系列として混ぜない。"
+                },
+                {
+                  "type": "text",
+                  "text": "設計値・法令上の判断基準・メーカー指定条件は個別資料で確認する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "I_i=P_i/\\Delta t",
+                  "note": "区間平均降水強度mm/h。瞬間強度ではない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "V_r=\\frac{CAP_d}{1000}",
+                  "note": "流出係数C一定とした概算流出体積m³。面積A[m²]、P_d[mm]。"
+                },
+                {
+                  "type": "math",
+                  "latex": "H_c\\le \\frac{P_d}{c}\\Delta t",
+                  "note": "P_i≥0かつc>0。同じ日降水入力での上限。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想の公共施設屋根1000m²、日降水6mm、流出係数0.8なら概算流出体積4.8m³。降水時間数1hと12hではピーク流量が異なり得るため、排水ポンプや雨水槽の設計には短時間降水強度・流入流出の時間変化・現地条件を確認する。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation",
+                "jma"
+              ]
+            },
+            {
+              "title": "P04 国家資格と次の学び",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "気象予報士：同じ日降水量でも短時間豪雨と長雨では影響が異なる。雨や雪の水換算を含む総降水を時間区間ごとに集計する。 技術士：数値の品質管理と工学判断。関連過去問番号は確認していないため記載しない。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation"
+              ]
+            },
+            {
+              "title": "P05 確認問題（25問）",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "quiz",
+                  "question": "基礎：WX.40は何を表し、単位は何か。",
+                  "answer": "前1時間の降水量が0.1mm以上であった時間区間の個数。日内の降水の頻度を表す。 単位はh。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "原理：この指標の変化を気温だけで説明できるか。",
+                  "answer": "同じ日降水量でも短時間豪雨と長雨では影響が異なる。雨や雪の水換算を含む総降水を時間区間ごとに集計する。 指標固有の入力と条件を確認する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "計算：仮想例1：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 0、0.1、0.6、0.05 mm/時 とする。日値はいくらか。",
+                  "answer": "前1時間降水量0.1mm以上の区間を数えるにより12 h。P_iは各1時間の降水量mm、境界0.1mmを含む。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "実務：この日値からどのような施設管理に役立てられるか。",
+                  "answer": "屋外作業日程、学校行事、路面湿潤や排水設備の巡視計画の参考になる。ただし0.1mm未満の降水は数えない。一時間のうち数分降った場合も該当すれば1時間と数えるため、連続した降水の実時間とは異なる。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "考察：保存値があれば現地実測と判断してよいか。",
+                  "answer": "いいえ。現行マスターは adapter_unverified（予報コードあり、実通信・保存は未検証）である。precipitation をモデルAPIから取得する経路をコードで確認したが、地点・モデル実行時刻・対象日時・保存値と原典応答の突合は今回未実施。表示値の存在だけで観測の事実を保証しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "閾値0.1mmちょうどは数えるか。",
+                  "answer": "数える。以上の条件。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "0.099mmは数えるか。",
+                  "answer": "数えない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "全24値が0.1mmなら時間数は。",
+                  "answer": "24h。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "全24値が0なら時間数は。",
+                  "answer": "0h。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "1区間欠測なら。",
+                  "answer": "現行契約では日値欠測。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "終端0時の前1時間量はどの日の区間か。",
+                  "answer": "前日の23〜24時。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日内24入力の終端は。",
+                  "answer": "当日1時から翌日0時。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "1時間0.5mmは1時間連続降雨を意味するか。",
+                  "answer": "意味しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "12区間各0.5mmの日合計は。",
+                  "answer": "6mm。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "1区間6mmの日の時間数は。",
+                  "answer": "1h。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "上の2日の日合計は同じか。",
+                  "answer": "同じ6mm。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "気象庁の転倒ます1回相当は。",
+                  "answer": "0.5mm。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "NEXUSの0.1mmを気象庁観測分解能とみなせるか。",
+                  "answer": "不可。別の定義。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "降水量には雪の水換算が含まれ得るか。",
+                  "answer": "含まれる。総降水の定義を確認。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "1時間6mmの平均強度は。",
+                  "answer": "6mm/h。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "その瞬間最大強度は確定するか。",
+                  "answer": "しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "屋根1000m²に6mmの水量は。",
+                  "answer": "6m³。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "流出係数0.8の概算流出量は。",
+                  "answer": "4.8m³。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "降水時間数だけで排水ポンプ容量を決められるか。",
+                  "answer": "不可。流入ピークなどが必要。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日降水量1mmで閾値0.1mmの時間数上限は。",
+                  "answer": "10h。非負の同一入力を仮定。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "series": {
+            "path": "figures/WX.40/series.svg",
+            "alt": "降水時間数（0.1mm以上）の仮想4区分入力",
+            "caption": "仮想例1：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 0、0.1、0.6、0.05 mm/時 とする。前1時間降水量0.1mm以上の区間を数えるとすると 12 h となる。",
+            "source": "自作の仮想数値図。実測ではない。現行日集計を例示。"
+          },
+          "aggregation": {
+            "path": "figures/WX.40/aggregation.svg",
+            "alt": "precipitationからWX.40を算出する手順",
+            "caption": "モデル入力を前1時間降水量0.1mm以上の区間を数えるして日値を算出。日界を統一する。",
+            "source": "自作模式図／NEXUS現行取得コード"
+          },
+          "comparison": {
+            "path": "figures/WX.40/comparison.svg",
+            "alt": "降水時間数（0.1mm以上）の仮想2日比較",
+            "caption": "仮想日1 12 h、仮想日2 6 h。",
+            "source": "自作の仮想数値図。実測ではない。"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "provider",
+          "organization": "Open-Meteo",
+          "title": "Weather forecast API documentation",
+          "url": "https://open-meteo.com/en/docs",
+          "section": "precipitation",
+          "checked_at": "2026-12-08"
+        },
+        {
+          "id": "implementation",
+          "organization": "NEXUS",
+          "title": "extra512.py",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/e49017746d677eb7f83d01d40e21fa4539bdd295/world_backend/extra512.py",
+          "section": "WX.40 route / daily aggregation",
+          "checked_at": "2026-12-08"
+        },
+        {
+          "id": "jma",
+          "organization": "気象庁",
+          "title": "観測機器について",
+          "url": "https://www.jma.go.jp/jma/kishou/know/faq/faq11.html",
+          "section": "転倒ます型雨量計",
+          "checked_at": "2026-12-10"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 4,
+          "theme": "一般・専門：降水時間数（0.1mm以上）の定義、観測と予報の区別"
+        },
+        {
+          "id": "pe",
+          "name": "技術士・第一次",
+          "stars": 3,
+          "theme": "屋外作業日程、学校行事、路面湿潤や排水設備の巡視計画"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "WX.19",
+          "relation": "量と時間頻度の違い"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": true,
+        "description": "比較時はモデル名・格子/標高・地点・発表時刻/リードタイム・有効時刻・日界・単位・集計方式・欠測の扱いを揃える。取得時刻と有効時刻は別。実測、速報、解析、再解析、予報を同一の時系列として混ぜない。 0.1mm未満の降水は数えない。一時間のうち数分降った場合も該当すれば1時間と数えるため、連続した降水の実時間とは異なる。"
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "前1時間の降水量が0.1mm以上であった時間区間の個数。日内の降水の頻度を表す。",
+            "日降水量から降水時間数を逆算することはできない。",
+            "現行NEXUSは予報由来。0.1mm未満の降水は数えない。一時間のうち数分降った場合も該当すれば1時間と数えるため、連続した降水の実時間とは異なる。"
+          ],
+          "figures": [
+            "series"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 何を測っているのか"
+            }
+          ],
+          "refs": [
+            "provider",
+            "implementation"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "前1時間の降水量が0.1mm以上であった時間区間の個数。日内の降水の頻度を表す。",
+            "同じ日降水量でも短時間豪雨と長雨では影響が異なる。雨や雪の水換算を含む総降水を時間区間ごとに集計する。",
+            "転倒ます雨量計や重量式降水計で積算し、区間時刻を整えて数える。雪や強風で捕捉率が変化する。",
+            "仮想例1：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 0、0.1、0.6、0.05 mm/時 とする。前1時間降水量0.1mm以上の区間を数えるとすると 12 h となる。 日降水量から降水時間数を逆算することはできない。",
+            "屋外作業日程、学校行事、路面湿潤や排水設備の巡視計画に活用できる。0.1mm未満の降水は数えない。一時間のうち数分降った場合も該当すれば1時間と数えるため、連続した降水の実時間とは異なる。",
+            "現行マスターは adapter_unverified（予報コードあり、実通信・保存は未検証）である。precipitation をモデルAPIから取得する経路をコードで確認したが、地点・モデル実行時刻・対象日時・保存値と原典応答の突合は今回未実施。表示値の存在だけで観測の事実を保証しない。",
+            "比較時はモデル名・格子/標高・地点・発表時刻/リードタイム・有効時刻・日界・単位・集計方式・欠測の扱いを揃える。取得時刻と有効時刻は別。実測、速報、解析、再解析、予報を同一の時系列として混ぜない。"
+          ],
+          "figures": [
+            "series",
+            "aggregation",
+            "comparison"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 現象を目で理解する"
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定器とデータの旅"
+            },
+            {
+              "tab": "practice",
+              "index": 0,
+              "title": "P01 社会と産業を支える仕組み"
+            }
+          ],
+          "refs": [
+            "provider",
+            "implementation"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 世界を変える一つの問い",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 何を測っているのか",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "key"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 支配する法則",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 原理を導く",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                },
+                {
+                  "index": 5,
+                  "type": "math"
+                },
+                {
+                  "index": 6,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定器とデータの旅",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 誤差と不確かさ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 計算・推論の実験室",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "text"
+                },
+                {
+                  "index": 4,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 データから発見する",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "figure"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 3,
+              "title": "E04 異常・限界・反例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・設計・維持管理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                },
+                {
+                  "index": 5,
+                  "type": "math"
+                },
+                {
+                  "index": 6,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 確認問題（25問）",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "quiz"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                },
+                {
+                  "index": 7,
+                  "type": "quiz"
+                },
+                {
+                  "index": 8,
+                  "type": "quiz"
+                },
+                {
+                  "index": 9,
+                  "type": "quiz"
+                },
+                {
+                  "index": 10,
+                  "type": "quiz"
+                },
+                {
+                  "index": 11,
+                  "type": "quiz"
+                },
+                {
+                  "index": 12,
+                  "type": "quiz"
+                },
+                {
+                  "index": 13,
+                  "type": "quiz"
+                },
+                {
+                  "index": 14,
+                  "type": "quiz"
+                },
+                {
+                  "index": 15,
+                  "type": "quiz"
+                },
+                {
+                  "index": 16,
+                  "type": "quiz"
+                },
+                {
+                  "index": 17,
+                  "type": "quiz"
+                },
+                {
+                  "index": 18,
+                  "type": "quiz"
+                },
+                {
+                  "index": 19,
+                  "type": "quiz"
+                },
+                {
+                  "index": 20,
+                  "type": "quiz"
+                },
+                {
+                  "index": 21,
+                  "type": "quiz"
+                },
+                {
+                  "index": 22,
+                  "type": "quiz"
+                },
+                {
+                  "index": 23,
+                  "type": "quiz"
+                },
+                {
+                  "index": 24,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}
