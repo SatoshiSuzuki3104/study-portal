@@ -1532,6 +1532,936 @@ function createSharedObservationHistory(now = Date.now) {
   }
   global.NexusChartBottomSheet = { create: createChartBottomSheet };
 })(window);
+  /* Operate on aligned, finite samples; callers decide eligibility and minimum coverage. */
+function centerScaledSamples(values) {
+  const scale = values.reduce((max, value) => Math.max(max, Math.abs(value)), 0);
+  if (!scale) return values;
+  const scaled = values.map((value) => value / scale);
+  const mean = scaled.reduce((sum, value) => sum + value, 0) / scaled.length;
+  return scaled.map((value) => value - mean);
+}
+
+function sampleDot(a, b) {
+  return a.reduce((sum, value, index) => sum + value * b[index], 0);
+}
+
+function centeredPearson(a, b) {
+  const denom = Math.sqrt(sampleDot(a, a)) * Math.sqrt(sampleDot(b, b));
+  return denom > 0 ? Math.max(-1, Math.min(1, sampleDot(a, b) / denom)) : null;
+}
+/* Shared daily-analysis input contract. Source eligibility is verified by the caller. */
+function prepareScienceDailyInput(series, start, end) {
+  function day(date) {
+    const number = utcDayNumber(date);
+    if (!Number.isFinite(number)) throw new RangeError('invalid date');
+    return number;
+  }
+  const first = day(start);
+  const last = day(end);
+  if (last < first || last - first >= 8192) throw new RangeError('invalid period');
+  if (!Array.isArray(series) || series.length < 1 || series.length > 12) {
+    throw new RangeError('invalid series count');
+  }
+  const ids = new Set();
+  let seriesKind = null;
+  const expectedDays = last - first + 1;
+  const prepared = series.map((s) => {
+    for (const key of ['id', 'unit', 'location', 'source', 'aggregation', 'kind']) {
+      if (typeof s[key] !== 'string' || !s[key].trim()) throw new TypeError('missing ' + key);
+    }
+    if (seriesKind === null) seriesKind = s.kind;
+    if (s.kind !== seriesKind) throw new TypeError('mixed series kinds');
+    if (ids.has(s.id)) throw new TypeError('duplicate series id');
+    ids.add(s.id);
+    if (s.aggregation !== 'daily') throw new TypeError('daily aggregation required');
+    const seen = new Set();
+    const values = new Map();
+    for (const record of s.records) {
+      const t = day(record.date);
+      if (t < first || t > last) continue;
+      if (record.kind !== undefined && record.kind !== s.kind) {
+        throw new TypeError('record kind differs from series kind');
+      }
+      if (seen.has(t)) throw new TypeError('duplicate date');
+      seen.add(t);
+      if (record.quality === 'valid' && Number.isFinite(record.value)) {
+        values.set(t, record.value);
+      }
+    }
+    return {
+      id: s.id,
+      unit: s.unit,
+      location: s.location,
+      source: s.source,
+      aggregation: s.aggregation,
+      kind: s.kind,
+      values,
+      suppliedDays: seen.size,
+      validDays: values.size,
+      coverage: values.size / expectedDays,
+    };
+  });
+  const dates = [];
+  const rows = [];
+  for (let t = first; t <= last; t++) {
+    if (!prepared.every((s) => s.values.has(t))) continue;
+    dates.push(new Date(t * UTC_DAY_MS).toISOString().slice(0, 10));
+    rows.push(prepared.map((s) => s.values.get(t)));
+  }
+  const metadata = prepared.map(({ values, ...info }) => info);
+  const dailySeries = prepared.map((s) => {
+    const entries = Array.from(s.values, ([t, value]) => {
+      return [new Date(t * UTC_DAY_MS).toISOString().slice(0, 10), value];
+    });
+    return entries.sort((a, b) => a[0].localeCompare(b[0]));
+  });
+  return {
+    schema: 'nexus.daily-analysis.v1',
+    start,
+    end,
+    expectedDays,
+    metadata,
+    dailySeries,
+    dates,
+    rows,
+    completeDays: rows.length,
+    completeCoverage: rows.length / expectedDays,
+    contiguous: rows.length === expectedDays,
+  };
+}
+/* Explicit dependency injection; no implicit loading or statistical inference. */
+function createScienceAnalysisEngine({ prepare, methods }) {
+  if (typeof prepare !== 'function') throw new TypeError('input adapter required');
+  const registry = new Map();
+  for (const method of methods) {
+    if (
+      typeof method.id !== 'string' ||
+      !method.id ||
+      registry.has(method.id) ||
+      typeof method.revision !== 'string' ||
+      !method.revision ||
+      typeof method.run !== 'function' ||
+      !Number.isInteger(method.minSeries) ||
+      !Number.isInteger(method.maxSeries) ||
+      method.minSeries < 1 ||
+      method.maxSeries > 12 ||
+      method.minSeries > method.maxSeries ||
+      !Number.isInteger(method.minDays) ||
+      method.minDays < 1 ||
+      !Number.isFinite(method.minCoverage) ||
+      method.minCoverage < 0 ||
+      method.minCoverage > 1
+    ) {
+      throw new TypeError('invalid method registration');
+    }
+    registry.set(method.id, Object.freeze({ ...method }));
+  }
+  async function run({ methodId, series, start, end, parameters = {} }) {
+    const method = registry.get(methodId);
+    const base = { schema: 'nexus.analysis-result.v1', methodId };
+    if (!method) return { ...base, status: 'unavailable', result: null };
+    const info = { ...base, revision: method.revision, start, end };
+    if (!Array.isArray(series)) return { ...info, status: 'invalid_input', result: null };
+    if (series.length < method.minSeries || series.length > method.maxSeries) {
+      return { ...info, status: 'invalid_series_count', result: null };
+    }
+    let input;
+    try {
+      input = prepare(series, start, end);
+    } catch (error) {
+      if (error?.name !== 'TypeError' && error?.name !== 'RangeError') throw error;
+      return { ...info, status: 'invalid_input', result: null };
+    }
+    if (
+      !input ||
+      !Number.isInteger(input.expectedDays) ||
+      input.expectedDays < 1 ||
+      !Number.isInteger(input.completeDays) ||
+      input.completeDays < 0 ||
+      input.completeDays > input.expectedDays ||
+      input.completeCoverage !== input.completeDays / input.expectedDays ||
+      input.contiguous !== (input.completeDays === input.expectedDays) ||
+      !Array.isArray(input.metadata)
+    ) {
+      return { ...info, status: 'invalid_input_quality', result: null };
+    }
+    const quality = {
+      expectedDays: input.expectedDays,
+      completeDays: input.completeDays,
+      completeCoverage: input.completeCoverage,
+      contiguous: input.contiguous,
+      metadata: input.metadata,
+    };
+    const response = { ...info, quality, parameters };
+    if (
+      input.completeDays < method.minDays ||
+      input.completeCoverage < method.minCoverage ||
+      (method.requiresContiguous && !input.contiguous)
+    ) {
+      return { ...response, status: 'insufficient_data', result: null };
+    }
+    const result = await method.run(input, parameters);
+    if (!result || typeof result.status !== 'string') {
+      throw new TypeError('method must return explicit status');
+    }
+    return {
+      ...response,
+      status: result.status,
+      result,
+      warnings: ['exploratory_only', 'causality_not_established'],
+    };
+  }
+  return { run, availableMethods: () => [...registry.keys()] };
+}
+/* Explicit adapters for the independently developed research methods. */
+function createScienceMethodRegistry(dependencies) {
+  const methods = [];
+  const add = (id, minSeries, maxSeries, minDays, requiresContiguous, run) => {
+    methods.push({
+      id,
+      revision: '1',
+      minSeries,
+      maxSeries,
+      minDays,
+      minCoverage: 0.8,
+      requiresContiguous,
+      run,
+    });
+  };
+  const single = (input) => new Map(input.dailySeries[0]);
+  const parameterObject = (parameters) =>
+    parameters !== null && typeof parameters === 'object' && !Array.isArray(parameters);
+  const integerInRange = (value, min, max) =>
+    Number.isInteger(value) && value >= min && value <= max;
+  const invalidParameters = () => ({ status: 'invalid_parameters' });
+  if (typeof dependencies.partial === 'function') {
+    add('partial-correlation', 3, 3, 10, false, (input) => {
+      const rows = input.rows.map(([x, y, z]) => ({ x, y, z }));
+      const result = dependencies.partial(rows);
+      return { ...result, status: result.reason || 'descriptive_only' };
+    });
+  }
+  if (typeof dependencies.autocorrelation === 'function') {
+    add('autocorrelation', 1, 1, 10, false, (input, parameters) => {
+      if (!parameterObject(parameters)) return invalidParameters();
+      const maxLag = parameters.maxLag === undefined ? 30 : parameters.maxLag;
+      if (!integerInRange(maxLag, 1, 366)) return invalidParameters();
+      const values = single(input);
+      const { start, end } = input;
+      const result = dependencies.autocorrelation(values, start, end, maxLag);
+      const available = result.profile.filter((point) => Number.isFinite(point.r)).length;
+      let status = 'partial_result';
+      if (available === 0) status = 'insufficient_data';
+      else if (available === result.profile.length) status = 'descriptive_only';
+      return { ...result, status };
+    });
+  }
+  if (typeof dependencies.spectrum === 'function') {
+    add('fft', 1, 1, 16, true, (input) => dependencies.spectrum(single(input)));
+  }
+  if (typeof dependencies.seasonal === 'function') {
+    add('seasonal-decomposition', 1, 1, 6, true, (input, parameters) => {
+      if (!parameterObject(parameters) || !integerInRange(parameters.period, 2, 366)) {
+        return invalidParameters();
+      }
+      return dependencies.seasonal(single(input), parameters.period);
+    });
+  }
+  if (typeof dependencies.regression === 'function') {
+    add('multiple-regression', 2, 12, 10, false, (input) => {
+      const count = input.metadata.length - 1;
+      const rows = input.rows.map(([y, ...x]) => ({ y, x }));
+      return dependencies.regression(rows, count, Math.max(10, count + 2));
+    });
+  }
+  if (typeof dependencies.pca === 'function') {
+    add('pca', 2, 12, 10, false, (input) => dependencies.pca(input.rows, input.metadata.length));
+  }
+  if (typeof dependencies.meanShift === 'function') {
+    add('mean-shift', 1, 1, 20, true, (input, parameters) => {
+      if (!parameterObject(parameters)) return invalidParameters();
+      const minSegment = parameters.minSegment === undefined ? 10 : parameters.minSegment;
+      if (!Number.isSafeInteger(minSegment) || minSegment < 2) return invalidParameters();
+      const values = input.rows.map(([value]) => value);
+      return dependencies.meanShift(values, minSegment);
+    });
+  }
+  return methods;
+}
+/* Exploratory partial correlation on explicitly aligned, quality-screened triples. */
+function sciencePartialCorrelation(rows, minPairs = 10) {
+  if (!Number.isInteger(minPairs) || minPairs < 4) throw new RangeError('minPairs');
+  const valid = rows.filter((p) => [p.x, p.y, p.z].every(Number.isFinite));
+  const n = valid.length;
+  const info = { n, excluded: rows.length - n, r: null, partial: null };
+  if (n < minPairs) return { ...info, reason: 'insufficient_pairs' };
+  const [x, y, z] = ['x', 'y', 'z'].map((key) =>
+    centerScaledSamples(valid.map((point) => point[key])),
+  );
+  const r = centeredPearson(x, y);
+  if (r === null || !(sampleDot(z, z) > 0)) return { ...info, r, reason: 'constant_series' };
+  const residual = (a) => {
+    const slope = sampleDot(a, z) / sampleDot(z, z);
+    return a.map((v, i) => v - slope * z[i]);
+  };
+  const rx = residual(x);
+  const ry = residual(y);
+  const tolerance = 1e-12;
+  if (
+    sampleDot(rx, rx) <= tolerance * sampleDot(x, x) ||
+    sampleDot(ry, ry) <= tolerance * sampleDot(y, y)
+  ) {
+    return { ...info, r, reason: 'near_collinear_control' };
+  }
+  return { ...info, r, partial: centeredPearson(rx, ry), reason: null };
+}
+/* Pairwise lag Pearson profile for daily scalar observations, not a classical ACF estimator. */
+function scienceAutocorrelationProfile(values, start, end, maxLag = 30, minPairs = 10) {
+  const first = utcDayNumber(start);
+  const last = utcDayNumber(end);
+  if (!Number.isFinite(first) || !Number.isFinite(last) || last < first) {
+    throw new RangeError('invalid period');
+  }
+  if (!Number.isInteger(maxLag) || maxLag < 1 || maxLag > 366) {
+    throw new RangeError('invalid maxLag');
+  }
+  if (!Number.isInteger(minPairs) || minPairs < 3) throw new RangeError('invalid minPairs');
+  const span = last - first + 1;
+  const observed = new Map();
+  for (const [date, value] of values) {
+    const t = utcDayNumber(date);
+    if (Number.isFinite(value) && t >= first && t <= last) observed.set(t, value);
+  }
+  const profile = [];
+  for (let lag = 1; lag <= Math.min(maxLag, span - 1); lag++) {
+    const pairs = [];
+    for (const [t, x] of observed) {
+      if (observed.has(t + lag)) pairs.push([x, observed.get(t + lag)]);
+    }
+    const n = pairs.length;
+    const expected = span - lag;
+    const info = { lag, n, expected, coverage: n / expected, r: null };
+    if (n < minPairs || info.coverage < 0.8) {
+      profile.push({ ...info, status: 'insufficient_data' });
+      continue;
+    }
+    const [x, y] = [0, 1].map((index) => centerScaledSamples(pairs.map((pair) => pair[index])));
+    const r = centeredPearson(x, y);
+    profile.push({ ...info, r, status: r === null ? 'constant_series' : 'descriptive_only' });
+  }
+  return { start, end, validDays: observed.size, expectedDays: span, profile };
+}
+/* Exploratory daily spectrum and additive seasonal decomposition. No imputation. */
+function createSciencePeriodicAnalysis() {
+  function daily(values) {
+    const rows = [...values]
+      .map(([date, value]) => {
+        const day = utcDayNumber(date);
+        if (!Number.isFinite(day)) throw new RangeError('invalid date');
+        return { date, day, value };
+      })
+      .sort((a, b) => a.day - b.day);
+    if (rows.some((p, i) => !Number.isFinite(p.value) || (i && p.day !== rows[i - 1].day + 1))) {
+      return null;
+    }
+    return rows;
+  }
+
+  function spectrum(values) {
+    const rows = daily(values);
+    if (!rows) return { status: 'missing_or_nonconsecutive' };
+    const n = rows.length;
+    if (n < 16 || n > 8192) return { status: 'unsupported_length', n };
+    if ((n & (n - 1)) !== 0) return { status: 'power_of_two_required', n };
+    const scale = rows.reduce((m, p) => Math.max(m, Math.abs(p.value)), 0) || 1;
+    const real = rows.map((p) => p.value / scale);
+    const mean = real.reduce((s, v) => s + v, 0) / n;
+    for (let i = 0; i < n; i++) real[i] -= mean;
+    const energy = real.reduce((s, v) => s + v * v, 0);
+    if (!(energy > 0)) return { status: 'constant_series', n };
+    const imag = new Array(n).fill(0);
+    for (let i = 1, j = 0; i < n; i++) {
+      let bit = n >> 1;
+      while (j & bit) {
+        j ^= bit;
+        bit >>= 1;
+      }
+      j ^= bit;
+      if (i < j) [real[i], real[j]] = [real[j], real[i]];
+    }
+    for (let size = 2; size <= n; size *= 2) {
+      for (let start = 0; start < n; start += size) {
+        for (let k = 0; k < size / 2; k++) {
+          const angle = (-2 * Math.PI * k) / size;
+          const a = start + k;
+          const b = a + size / 2;
+          const r = real[b] * Math.cos(angle) - imag[b] * Math.sin(angle);
+          const q = real[b] * Math.sin(angle) + imag[b] * Math.cos(angle);
+          real[b] = real[a] - r;
+          imag[b] = imag[a] - q;
+          real[a] += r;
+          imag[a] += q;
+        }
+      }
+    }
+    const bins = Array.from({ length: n / 2 }, (_, i) => {
+      const k = i + 1;
+      const weight = k === n / 2 ? 1 : 2;
+      return {
+        frequency: k / n,
+        periodDays: n / k,
+        powerFraction: (weight * (real[k] ** 2 + imag[k] ** 2)) / (n * energy),
+      };
+    });
+    return { status: 'descriptive_only', n, resolution: 1 / n, bins };
+  }
+
+  function seasonal(values, period) {
+    if (!Number.isInteger(period) || period < 2 || period > 366) {
+      throw new RangeError('invalid period');
+    }
+    const rows = daily(values);
+    if (!rows) return { status: 'missing_or_nonconsecutive' };
+    if (rows.length < 3 * period) return { status: 'insufficient_cycles' };
+    const n = rows.length;
+    const half = Math.floor(period / 2);
+    const trend = new Array(n).fill(null);
+    for (let i = half; i < n - half; i++) {
+      let sum = 0;
+      for (let j = -half; j <= half; j++) {
+        const weight = period % 2 === 0 && Math.abs(j) === half ? 0.5 : 1;
+        sum += (rows[i + j].value / period) * weight;
+      }
+      trend[i] = sum;
+    }
+    const sums = new Array(period).fill(0);
+    const counts = new Array(period).fill(0);
+    for (let i = 0; i < n; i++) {
+      if (trend[i] === null) continue;
+      sums[i % period] += rows[i].value - trend[i];
+      counts[i % period]++;
+    }
+    const raw = sums.map((v, i) => v / counts[i]);
+    const center = raw.reduce((s, v) => s + v / period, 0);
+    const factors = raw.map((v) => v - center);
+    const points = rows.map((p, i) => ({
+      date: p.date,
+      observed: p.value,
+      trend: trend[i],
+      seasonal: factors[i % period],
+      residual: trend[i] === null ? null : p.value - trend[i] - factors[i % period],
+    }));
+    if (
+      points.some(
+        (p) =>
+          !Number.isFinite(p.seasonal) ||
+          (p.trend !== null && (!Number.isFinite(p.trend) || !Number.isFinite(p.residual))),
+      )
+    ) {
+      return { status: 'numeric_overflow' };
+    }
+    return { status: 'descriptive_only', period, points };
+  }
+  return { spectrum, seasonal };
+}
+/* Exploratory OLS on aligned, quality-screened complete cases. No causal inference. */
+function scienceMultipleRegression(rows, predictorCount, minPairs = 10) {
+  if (!Number.isInteger(predictorCount) || predictorCount < 1 || predictorCount > 12) {
+    throw new RangeError('invalid predictor count');
+  }
+  if (!Number.isInteger(minPairs) || minPairs < predictorCount + 2) {
+    throw new RangeError('invalid minimum sample count');
+  }
+  const valid = rows.filter(
+    (r) =>
+      Array.isArray(r.x) &&
+      r.x.length === predictorCount &&
+      r.x.every(Number.isFinite) &&
+      Number.isFinite(r.y),
+  );
+  const n = valid.length;
+  const info = { n, excluded: rows.length - n, predictorCount };
+  if (n < minPairs) return { ...info, status: 'insufficient_samples' };
+  const dot = (a, b) => a.reduce((sum, v, i) => sum + v * b[i], 0);
+  function standardize(values) {
+    const scale = values.reduce((m, v) => Math.max(m, Math.abs(v)), 0) || 1;
+    const a = values.map((v) => v / scale);
+    const mean = a.reduce((sum, v) => sum + v, 0) / n;
+    const centered = a.map((v) => v - mean);
+    const sd = Math.sqrt(dot(centered, centered) / n);
+    return sd > 0 ? centered.map((v) => v / sd) : null;
+  }
+  const y = standardize(valid.map((r) => r.y));
+  const columns = Array.from({ length: predictorCount }, (_, i) =>
+    standardize(valid.map((r) => r.x[i])),
+  );
+  if (!y || columns.some((c) => c === null)) return { ...info, status: 'constant_series' };
+  const q = [];
+  const r = Array.from({ length: predictorCount }, () => new Array(predictorCount).fill(0));
+  for (let j = 0; j < predictorCount; j++) {
+    let v = [...columns[j]];
+    for (let pass = 0; pass < 2; pass++) {
+      for (let i = 0; i < j; i++) {
+        const projection = dot(q[i], v);
+        r[i][j] += projection;
+        v = v.map((a, k) => a - projection * q[i][k]);
+      }
+    }
+    const norm = Math.sqrt(dot(v, v));
+    if (!(norm > 1e-8 * Math.sqrt(n))) return { ...info, status: 'near_collinear_predictors' };
+    r[j][j] = norm;
+    q.push(v.map((a) => a / norm));
+  }
+  const beta = new Array(predictorCount).fill(0);
+  for (let i = predictorCount - 1; i >= 0; i--) {
+    let value = dot(q[i], y);
+    for (let j = i + 1; j < predictorCount; j++) value -= r[i][j] * beta[j];
+    beta[i] = value / r[i][i];
+  }
+  const residuals = y.map((v, i) => v - columns.reduce((sum, c, j) => sum + c[i] * beta[j], 0));
+  const sse = dot(residuals, residuals);
+  const r2 = Math.max(0, Math.min(1, 1 - sse / dot(y, y)));
+  const adjustedR2 = 1 - (1 - r2) * ((n - 1) / (n - predictorCount - 1));
+  const rmseStandardized = Math.sqrt(sse / n);
+  if (![...beta, r2, adjustedR2, rmseStandardized].every(Number.isFinite)) {
+    return { ...info, status: 'numeric_failure' };
+  }
+  return {
+    ...info,
+    status: 'descriptive_only',
+    standardizedCoefficients: beta,
+    r2,
+    adjustedR2,
+    rmseStandardized,
+  };
+}
+/* Exploratory standardized PCA and single mean-shift candidate. */
+function createScienceStructureAnalysis() {
+  function finiteDense(values) {
+    for (let i = 0; i < values.length; i++) {
+      if (!Object.hasOwn(values, i) || !Number.isFinite(values[i])) return false;
+    }
+    return true;
+  }
+
+  function scaledCentered(values) {
+    const scale = values.reduce((m, value) => Math.max(m, Math.abs(value)), 0) || 1;
+    const origin = values[0];
+    const shifted = values.map((value) => {
+      const delta = value - origin;
+      return Number.isFinite(delta) ? delta / scale : value / scale - origin / scale;
+    });
+    const mean = shifted.reduce((sum, value) => sum + value, 0) / values.length;
+    return shifted.map((value) => value - mean);
+  }
+
+  function pca(rows, dimensions) {
+    if (!Number.isInteger(dimensions) || dimensions < 2 || dimensions > 12) {
+      throw new RangeError('invalid dimensions');
+    }
+    const valid = rows.filter(
+      (row) => Array.isArray(row) && row.length === dimensions && finiteDense(row),
+    );
+    const n = valid.length;
+    const info = { n, excluded: rows.length - n };
+    if (n < Math.max(10, dimensions + 1)) return { ...info, status: 'insufficient_samples' };
+    const dot = (a, b) => a.reduce((sum, v, i) => sum + v * b[i], 0);
+    const columns = Array.from({ length: dimensions }, (_, j) => {
+      const centered = scaledCentered(valid.map((row) => row[j]));
+      const norm = Math.sqrt(dot(centered, centered));
+      return norm > 0 ? centered.map((v) => v / norm) : null;
+    });
+    if (columns.some((c) => c === null)) return { ...info, status: 'constant_series' };
+    const a = columns.map((x) => columns.map((y) => dot(x, y)));
+    const v = Array.from({ length: dimensions }, (_, i) =>
+      Array.from({ length: dimensions }, (_, j) => Number(i === j)),
+    );
+    let converged = false;
+    for (let step = 0; step < 100 * dimensions ** 2; step++) {
+      let p = 0;
+      let q = 1;
+      for (let i = 0; i < dimensions; i++) {
+        for (let j = i + 1; j < dimensions; j++) {
+          if (Math.abs(a[i][j]) > Math.abs(a[p][q])) [p, q] = [i, j];
+        }
+      }
+      if (Math.abs(a[p][q]) < 1e-12) {
+        converged = true;
+        break;
+      }
+      const angle = 0.5 * Math.atan2(2 * a[p][q], a[q][q] - a[p][p]);
+      const c = Math.cos(angle);
+      const s = Math.sin(angle);
+      const pp = a[p][p];
+      const qq = a[q][q];
+      const pq = a[p][q];
+      for (let k = 0; k < dimensions; k++) {
+        if (k !== p && k !== q) {
+          const kp = a[k][p];
+          const kq = a[k][q];
+          a[k][p] = a[p][k] = c * kp - s * kq;
+          a[k][q] = a[q][k] = s * kp + c * kq;
+        }
+        const vp = v[k][p];
+        const vq = v[k][q];
+        v[k][p] = c * vp - s * vq;
+        v[k][q] = s * vp + c * vq;
+      }
+      a[p][p] = c * c * pp - 2 * c * s * pq + s * s * qq;
+      a[q][q] = s * s * pp + 2 * c * s * pq + c * c * qq;
+      a[p][q] = a[q][p] = 0;
+    }
+    if (!converged) return { ...info, status: 'nonconvergence' };
+    const components = a.map((row, j) => ({
+      eigenvalue: Math.max(0, row[j]),
+      explainedFraction: Math.max(0, row[j]) / dimensions,
+      weights: v.map((r) => r[j]),
+    }));
+    components.sort((x, y) => y.eigenvalue - x.eigenvalue);
+    return { ...info, status: 'descriptive_only', components };
+  }
+
+  function meanShift(values, minSegment = 10) {
+    if (!Number.isInteger(minSegment) || minSegment < 2) throw new RangeError('invalid segment');
+    const n = values.length;
+    if (n < 2 * minSegment) return { status: 'insufficient_samples', n };
+    if (!finiteDense(values)) return { status: 'missing_values', n };
+    const centered = scaledCentered(values);
+    const total = centered.reduce((s, a) => s + a * a, 0);
+    if (!(total > 0)) return { status: 'constant_series', n };
+    let prefix = 0;
+    let best = null;
+    for (let i = 1; i < n; i++) {
+      prefix += centered[i - 1];
+      if (i < minSegment || n - i < minSegment) continue;
+      const reduction = prefix ** 2 * (1 / i + 1 / (n - i));
+      if (!best || reduction > best.reduction) best = { index: i, reduction };
+    }
+    return {
+      status: 'candidate_only',
+      n,
+      index: best.index,
+      explainedFraction: Math.min(1, best.reduction / total),
+    };
+  }
+  return { pca, meanShift };
+}
+/* Canonical JSON and content digests for reproducible analysis records. */
+function createScienceReproducibility(cryptoProvider) {
+  function ownData(value, key) {
+    const descriptor = Object.getOwnPropertyDescriptor(value, key);
+    if (!descriptor || !descriptor.enumerable || !Object.hasOwn(descriptor, 'value')) {
+      throw new TypeError('enumerable data properties required');
+    }
+    return descriptor.value;
+  }
+
+  function canonical(value) {
+    if (value === null || typeof value === 'boolean' || typeof value === 'string') {
+      return JSON.stringify(value);
+    }
+    if (typeof value === 'number' && Number.isFinite(value)) {
+      if (Object.is(value, -0)) throw new TypeError('negative zero is not supported');
+      return JSON.stringify(value);
+    }
+    if (Array.isArray(value)) {
+      if (Reflect.ownKeys(value).length !== value.length + 1) {
+        throw new TypeError('array must contain only dense elements');
+      }
+      const entries = [];
+      for (let i = 0; i < value.length; i++) {
+        if (!Object.hasOwn(value, i)) throw new TypeError('sparse array');
+        entries.push(canonical(ownData(value, i)));
+      }
+      return '[' + entries.join(',') + ']';
+    }
+    if (value && typeof value === 'object') {
+      const proto = Object.getPrototypeOf(value);
+      if (proto !== null && Object.getPrototypeOf(proto) !== null) {
+        throw new TypeError('plain records required');
+      }
+      const keys = Reflect.ownKeys(value);
+      if (keys.some((key) => typeof key !== 'string')) {
+        throw new TypeError('symbol keys are not supported');
+      }
+      if (Object.prototype.toString.call(value) !== '[object Object]') {
+        throw new TypeError('plain records required');
+      }
+      return (
+        '{' +
+        keys
+          .sort()
+          .map((key) => JSON.stringify(key) + ':' + canonical(ownData(value, key)))
+          .join(',') +
+        '}'
+      );
+    }
+    throw new TypeError('unsupported JSON value');
+  }
+
+  async function digest(value) {
+    const bytes = new TextEncoder().encode(canonical(value));
+    const result = await cryptoProvider.subtle.digest('SHA-256', bytes);
+    return Array.from(new Uint8Array(result), (v) => v.toString(16).padStart(2, '0')).join('');
+  }
+
+  async function manifest({ method, revision, sourceRevision, parameters, input, result }) {
+    for (const value of [method, revision, sourceRevision]) {
+      if (typeof value !== 'string' || !value.trim()) throw new TypeError('missing identity');
+    }
+    const record = {
+      schema: 'nexus.analysis.v1',
+      method,
+      revision,
+      sourceRevision,
+      parameters: JSON.parse(canonical(parameters)),
+      input: JSON.parse(canonical(input)),
+      result: JSON.parse(canonical(result)),
+    };
+    const inputHash = await digest(record.input);
+    const resultHash = await digest(record.result);
+    const body = { ...record, inputHash, resultHash };
+    return { ...body, manifestHash: await digest(body) };
+  }
+
+  async function verify(record) {
+    let snapshot;
+    try {
+      snapshot = JSON.parse(canonical(record));
+    } catch (error) {
+      if (error?.name !== 'TypeError' && error?.name !== 'RangeError') throw error;
+      return false;
+    }
+    const required = [
+      'schema',
+      'method',
+      'revision',
+      'sourceRevision',
+      'parameters',
+      'input',
+      'result',
+      'inputHash',
+      'resultHash',
+      'manifestHash',
+    ];
+    if (
+      !snapshot ||
+      snapshot.schema !== 'nexus.analysis.v1' ||
+      Object.keys(snapshot).length !== required.length ||
+      !required.every((key) => Object.hasOwn(snapshot, key)) ||
+      ![snapshot.method, snapshot.revision, snapshot.sourceRevision].every(
+        (value) => typeof value === 'string' && value.trim(),
+      ) ||
+      ![snapshot.inputHash, snapshot.resultHash, snapshot.manifestHash].every(
+        (value) => typeof value === 'string' && /^[0-9a-f]{64}$/.test(value),
+      )
+    ) {
+      return false;
+    }
+    const { manifestHash, ...body } = snapshot;
+    return (
+      (await digest(body.input)) === body.inputHash &&
+      (await digest(body.result)) === body.resultHash &&
+      (await digest(body)) === manifestHash
+    );
+  }
+
+  return { canonical, digest, manifest, verify };
+}
+/* Compose the existing science modules; no network, DOM or persistence. */
+function createScienceAnalysisSession({ cryptoProvider, sourceRevision }) {
+  if (typeof sourceRevision !== 'string' || !sourceRevision.trim()) {
+    throw new TypeError('source revision required');
+  }
+  const replay = createScienceReproducibility(cryptoProvider);
+  const engine = createScienceAnalysisEngine({
+    prepare: prepareScienceDailyInput,
+    methods: createScienceMethodRegistry({
+      partial: sciencePartialCorrelation,
+      autocorrelation: scienceAutocorrelationProfile,
+      ...createSciencePeriodicAnalysis(),
+      regression: scienceMultipleRegression,
+      ...createScienceStructureAnalysis(),
+    }),
+  });
+  const snapshot = (value) => JSON.parse(replay.canonical(value));
+  async function run({ methodId, series, start, end, parameters = {} }) {
+    // The caller supplies only selected public observation records and their provenance.
+    const request = snapshot({ methodId, series, start, end, parameters });
+    const analysis = await engine.run(request);
+    if (
+      !analysis.result ||
+      !['descriptive_only', 'partial_result', 'candidate_only'].includes(analysis.status)
+    ) {
+      return { analysis, createRecord: null, recordUnavailableReason: 'analysis_not_recordable' };
+    }
+    let result;
+    try {
+      result = snapshot(analysis);
+    } catch (error) {
+      if (error?.name !== 'TypeError' && error?.name !== 'RangeError') throw error;
+      return { analysis, createRecord: null, recordUnavailableReason: 'noncanonical_result' };
+    }
+    // Hash only when explicitly requested. The record is not a storage operation.
+    const createRecord = () =>
+      replay.manifest({
+        method: result.methodId,
+        revision: result.revision,
+        sourceRevision,
+        parameters: request.parameters,
+        input: { series: request.series, start: request.start, end: request.end },
+        result,
+      });
+    return { analysis, createRecord, recordUnavailableReason: null };
+  }
+  return { run, availableMethods: engine.availableMethods, verifyRecord: replay.verify };
+}
+const SCIENCE_REVISION = 'd207af77507432b42ffae3e83e6fe02d09b3810f2020b377e057a1eb266aed4c';
+  // The dashboard has already rejected blocked, partial and nonnumeric rows.
+function appendResearchControls(root, catalog, selection, daily, active) {
+  const { series, start, end, style } = selection;
+  const raw = ['line', 'bar', 'point', 'stack', 'snapshot'].includes(style);
+  const box = el('details');
+  box.append(el('summary', '文献探究・研究分析'));
+  root.append(box);
+  const current = () => box.isConnected && active();
+  box.addEventListener('toggle', () => {
+    if (!box.open || box.childElementCount > 1 || !current()) return;
+    const host = el('div');
+    box.append(host);
+    paperMountChartResearch(
+      host,
+      catalog,
+      () => current() && (raw ? selection : { titleOnly: true }),
+    ).catch(() => {
+      host.textContent = '文献探究を読み込めません。';
+    });
+    if (!raw || !daily || series.some((item) => item.kind !== 'OBS')) return;
+
+    const session = createScienceAnalysisSession({
+      cryptoProvider: globalThis.crypto,
+      sourceRevision: SCIENCE_REVISION,
+    });
+    const labels = {
+      'partial-correlation': '偏相関（3系列・3番目を制御）',
+      autocorrelation: '自己相関（1系列）',
+      fft: '周波数解析 FFT（1系列）',
+      'seasonal-decomposition': '季節分解（1系列）',
+      'multiple-regression': '重回帰（2〜12系列・先頭が目的変数）',
+      pca: '主成分分析（2〜12系列）',
+      'mean-shift': '平均変化点（1系列）',
+    };
+    const method = el('select');
+    method.setAttribute('aria-label', '分析手法');
+    for (const id of session.availableMethods()) method.add(new Option(labels[id], id));
+    if (series.length === 1) method.value = 'autocorrelation';
+    else if (series.length !== 3) method.value = 'pca';
+    const periodLabel = el('label', '周期（日）');
+    const period = el('input');
+    period.type = 'number';
+    period.min = '2';
+    period.max = '366';
+    period.value = '7';
+    periodLabel.append(period);
+    const run = el('button', '選択系列を分析');
+    const save = el('button', '再現性記録をJSONで保存');
+    run.type = save.type = 'button';
+    const output = el('pre');
+    output.style.cssText =
+      'white-space:pre-wrap;overflow-wrap:anywhere;max-height:20rem;overflow:auto';
+    const status = el('p');
+    status.setAttribute('role', 'status');
+    let record;
+    function reset() {
+      record = null;
+      save.hidden = true;
+      periodLabel.hidden = method.value !== 'seasonal-decomposition';
+      status.textContent = output.textContent = '';
+    }
+    method.onchange = period.oninput = reset;
+    reset();
+    run.onclick = async () => {
+      if (!current()) return;
+      reset();
+      run.disabled = method.disabled = period.disabled = true;
+      try {
+        const result = await session.run({
+          methodId: method.value,
+          start,
+          end,
+          parameters: periodLabel.hidden ? {} : { period: period.valueAsNumber },
+          series: series.map(({ key, id, unit, source, location, kind, values, dateMap }) => ({
+            key,
+            id,
+            unit,
+            source,
+            location,
+            kind,
+            aggregation: 'daily',
+            records: [...values].map(([date, value]) => {
+              const row = dateMap.get(date);
+              return {
+                date,
+                value,
+                quality: 'valid',
+                qualityFlag: row.payload.quality_flag ?? null,
+                recordId: row.record_id ?? null,
+                revision: row.revision ?? null,
+                fetchedAt: row.payload.fetched_at ?? null,
+              };
+            }),
+          })),
+        });
+        if (!current()) return;
+        const { analysis } = result;
+        const reasons = {
+          invalid_series_count: '表示系列数を手法に合わせてください。',
+          insufficient_data: '有効日数・連続性が不足しています。',
+          invalid_input: '期間と系列IDの重複を確認してください。',
+          invalid_parameters: '周期は2〜366日の整数です。',
+        };
+        status.textContent = reasons[analysis.status] || analysis.status;
+        output.textContent = JSON.stringify(analysis, null, 2);
+        record = result.createRecord;
+        save.hidden = !record;
+      } catch {
+        status.textContent = 'この条件では分析できません。';
+      } finally {
+        run.disabled = method.disabled = period.disabled = false;
+      }
+    };
+    save.onclick = async () => {
+      if (!current() || !record) return;
+      const requested = record;
+      save.disabled = true;
+      try {
+        const manifest = await requested();
+        if (current() && requested === record)
+          download(
+            'nexus-analysis-' + method.value + '.json',
+            JSON.stringify(manifest, null, 2),
+            'application/json',
+          );
+      } catch {
+        status.textContent = '再現性記録を作成できません。';
+      } finally {
+        save.disabled = false;
+      }
+    };
+    box.append(
+      el(
+        'p',
+        start + ' ～ ' + end + '｜表示中の日別観測値を探索的に分析します。因果関係は示しません。',
+      ),
+      method,
+      periodLabel,
+      run,
+      status,
+      save,
+      output,
+    );
+  });
+}
   /* Observation dashboard: explicit chart families, strict series identity, bounded requests. */
 function createObservationDashboard({
   catalog,
@@ -1540,6 +2470,7 @@ function createObservationDashboard({
   cfg,
   validate,
   numeric,
+  metricDataKind = (row) => row.data_type,
   partialRecord,
   shift,
   validDate,
@@ -3380,15 +4311,125 @@ function createObservationDashboard({
     details.append(section);
   }
   const analysisPlots = new WeakMap();
+  const crossAnalysisPreferences = 'crossAnalysis';
+  const crossMatrixPreferences = 'crossAnalysis.observations';
+  const correlationSeriesLimit = 12;
+  function crossDomainObservation(series) {
+    const row = series.dateMap?.values().next().value;
+    const metadata = row?.payload.extra;
+    return Boolean(
+      row &&
+      series.kind === 'OBS' &&
+      metricDataKind(row) === 'OBS' &&
+      !series.rawValues &&
+      series.unit &&
+      series.location &&
+      series.source &&
+      (!metadata?.period_type || metadata.period_type === 'day') &&
+      !/^(°|度|deg|JST 時|JST)$/.test(series.unit),
+    );
+  }
+  function crossSeriesLabel(series) {
+    const metadata = series.dateMap?.values().next().value?.payload.extra || {};
+    const basis = [
+      metadata.date_basis,
+      metadata.aggregation_timezone,
+      metadata.aggregation,
+      metadata.aggregation_method,
+      metadata.aggregation_window,
+      metadata.time_basis,
+    ].filter(Boolean);
+    return (
+      labelSeries(series) +
+      ' ｜ ' +
+      series.unit +
+      ' ｜ ' +
+      (basis.join(' / ') || '集計条件の記録なし')
+    );
+  }
+  function appendCrossObservationMatrix(root, list) {
+    const candidates = list.filter(crossDomainObservation);
+    if (candidates.length < 2) {
+      root.append(el('p', '比較には読み込み済みの日別実測が2系列以上必要です。', 'muted'));
+      return;
+    }
+    const saved = new Set(selectedSeriesByCard.get(crossMatrixPreferences) || []);
+    const chosen = new Set(
+      candidates
+        .filter((item) => saved.has(item.key))
+        .slice(0, correlationSeriesLimit)
+        .map((item) => item.key),
+    );
+    const options = el('div');
+    options.style.cssText = 'max-height:220px;overflow:auto;overflow-wrap:anywhere';
+    const status = el('p', '', 'muted');
+    status.setAttribute('role', 'status');
+    const matrix = el('div');
+    const controls = candidates.map((item) => {
+      const label = el('label');
+      label.style.display = 'block';
+      const input = el('input');
+      input.type = 'checkbox';
+      input.onchange = () => {
+        if (input.checked && chosen.size < correlationSeriesLimit) chosen.add(item.key);
+        if (!input.checked) chosen.delete(item.key);
+        persistSeriesPreferences(crossMatrixPreferences, chosen);
+        paint();
+      };
+      label.append(input, document.createTextNode(' ' + crossSeriesLabel(item)));
+      options.append(label);
+      return [input, item];
+    });
+    function paint() {
+      for (const [input, item] of controls) {
+        input.checked = chosen.has(item.key);
+        input.disabled = chosen.size >= correlationSeriesLimit && !input.checked;
+      }
+      status.textContent = '選択 ' + chosen.size + ' / ' + correlationSeriesLimit;
+      matrix.replaceChildren();
+      if (chosen.size >= 2) {
+        drawCorrelationMatrix(
+          matrix,
+          candidates.filter((item) => chosen.has(item.key)),
+          crossSeriesLabel,
+        );
+      }
+    }
+    root.append(
+      el('p', '日付ラベルが一致する実測値を比較。観測・集計時刻の一致は保証しません。', 'muted'),
+      options,
+      status,
+      matrix,
+    );
+    paint();
+  }
   function appendCrossAnalysis(root) {
     const section = el('details');
     section.append(el('summary', '分野横断・時間差相関（読み込み済み系列）'));
     const refresh = el('button', '比較候補を更新');
     refresh.type = 'button';
     const area = el('div');
+    const controls = el('div');
+    const saved = () => selectedSeriesByCard.get(crossAnalysisPreferences) || [];
+    let method = saved()[0] === 'matrix' ? 'matrix' : 'lag';
+    addSelect(
+      controls,
+      '相関分析の方法',
+      [
+        ['lag', '時間差相関'],
+        ['matrix', '日別実測の相関行列'],
+      ],
+      method,
+      (value) => {
+        method = value;
+        persistSeriesPreferences(crossAnalysisPreferences, [method, ...saved().slice(1)]);
+        populate();
+      },
+    );
+    controls.append(refresh);
     section.append(
       el('p', '読み込み後に候補を更新。同じ保存種別の日別数値を比較。', 'muted'),
-      refresh,
+      controls,
       area,
     );
     function populate() {
@@ -3401,14 +4442,32 @@ function createObservationDashboard({
         }
       }
       const list = [...candidates.values()];
+      if (method === 'matrix') {
+        appendCrossObservationMatrix(area, list);
+        return;
+      }
       if (list.length < 2) {
         area.append(el('p', '比較には読み込み済みの2系列以上が必要です。', 'muted'));
         return;
       }
       const items = list.map((item, i) => [String(i), labelSeries(item) + ' ｜ ' + item.unit]);
-      let ai = '0';
-      let bi = '1';
-      let lag = '0';
+      const [, savedA, savedB, savedLag] = saved();
+      function restoredIndex(key, fallback) {
+        const index = list.findIndex((item) => item.key === key);
+        return index < 0 ? fallback : String(index);
+      }
+      let ai = restoredIndex(savedA, '0');
+      let bi = restoredIndex(savedB, '1');
+      const offsets = Array.from({ length: 61 }, (_, i) => [String(i - 30), String(i - 30) + '日']);
+      let lag = offsets.some(([value]) => value === savedLag) ? savedLag : '0';
+      function savePair() {
+        persistSeriesPreferences(crossAnalysisPreferences, [
+          method,
+          list[Number(ai)].key,
+          bi === '' ? '' : list[Number(bi)].key,
+          lag,
+        ]);
+      }
       const output = el('p');
       output.setAttribute('role', 'status');
       const availability = el('p', '', 'muted');
@@ -3496,15 +4555,17 @@ function createObservationDashboard({
       addSelect(area, '比較系列A', items, ai, (value) => {
         ai = value;
         updateCandidates();
+        savePair();
       });
       const selectB = addSelect(area, '比較系列B', items, bi, (value) => {
         bi = value;
         calculate();
+        savePair();
       });
-      const offsets = Array.from({ length: 61 }, (_, i) => [String(i - 30), String(i - 30) + '日']);
       addSelect(area, '時間差（Bの日付－Aの日付）', offsets, lag, (value) => {
         lag = value;
         updateCandidates();
+        savePair();
       });
       const note = el('small', '最大200系列。欠測補完なし・対応日3日以上。', 'muted');
       lagButton.onclick = () => {
@@ -3526,7 +4587,7 @@ function createObservationDashboard({
     root.append(section);
   }
   function correlationMatrix(series) {
-    const selected = series.slice(0, 12);
+    const selected = series.slice(0, correlationSeriesLimit);
     return selected.map((a) =>
       selected.map((b) => {
         const count = [...a.values].filter(([d, x]) => {
@@ -3546,72 +4607,76 @@ function createObservationDashboard({
     section.append(el('summary', '系列間相関行列'));
     section.addEventListener('toggle', () => {
       if (!section.open || section.childElementCount > 1) return;
-      const selected = eligible.slice(0, 12);
-      const matrix = correlationMatrix(selected);
-      section.append(el('p', 'Pearson r：共通日だけで計算。因果関係を示しません。', 'muted'));
-      section.append(el('p', '灰色：算出不可（3日未満または定数系列）。', 'muted'));
-      if (eligible.length > 12) section.append(el('p', '先頭12系列を表示。', 'muted'));
-      selected.forEach((s, i) => {
-        section.append(el('p', String(i + 1) + '：' + labelSeries(s), 'muted'));
-      });
-      const wrap = el('div');
-      wrap.style.overflowX = 'auto';
-      const table = el('table');
-      const head = el('tr');
-      head.append(el('th', 'r'));
-      selected.forEach((s, i) => {
-        const th = el('th', String(i + 1));
-        th.scope = 'col';
-        th.title = labelSeries(s);
-        head.append(th);
-      });
-      const thead = el('thead');
-      thead.append(head);
-      table.append(thead);
-      const tbody = el('tbody');
-      matrix.forEach((row, i) => {
-        const tr = el('tr');
-        const th = el('th', String(i + 1));
-        th.scope = 'row';
-        tr.append(th);
-        row.forEach(({ n, r }, j) => {
-          const td = el('td');
-          const coefficient = r === null ? '—' : r.toFixed(2);
-          const button = el('button', coefficient + ' / ' + n);
-          button.type = 'button';
-          button.style.whiteSpace = 'nowrap';
-          button.style.color = '#111827';
-          const opacity = r === null ? 0 : Math.abs(r) * 0.65;
-          const rgb = r < 0 ? '59,130,246' : '239,68,68';
-          button.style.background =
-            r === null
-              ? '#d1d5db'
-              : 'linear-gradient(rgba(' +
-                rgb +
-                ',' +
-                opacity +
-                '),rgba(' +
-                rgb +
-                ',' +
-                opacity +
-                ')),#fff';
-          const label = labelSeries(selected[i]) + ' × ' + labelSeries(selected[j]);
-          button.title = label + '：r=' + coefficient + '、共通日 n=' + n;
-          button.setAttribute('aria-label', button.title);
-          button.addEventListener('click', () => {
-            readout.textContent = button.title;
-          });
-          td.append(button);
-          tr.append(td);
-        });
-        tbody.append(tr);
-      });
-      const readout = el('p', 'セルを選択すると系列名と共通日数を表示します。', 'muted');
-      table.append(tbody);
-      wrap.append(table);
-      section.append(wrap, readout);
+      if (eligible.length > correlationSeriesLimit) {
+        section.append(el('p', '先頭12系列を表示。', 'muted'));
+      }
+      drawCorrelationMatrix(section, eligible.slice(0, correlationSeriesLimit));
     });
     details.append(section);
+  }
+  function drawCorrelationMatrix(section, selected, seriesLabel = labelSeries) {
+    const matrix = correlationMatrix(selected);
+    section.append(el('p', 'Pearson r：共通日だけで計算。因果関係を示しません。', 'muted'));
+    section.append(el('p', '灰色：算出不可（3日未満または定数系列）。', 'muted'));
+    selected.forEach((s, i) => {
+      section.append(el('p', String(i + 1) + '：' + seriesLabel(s), 'muted'));
+    });
+    const wrap = el('div');
+    wrap.style.overflowX = 'auto';
+    const table = el('table');
+    const head = el('tr');
+    head.append(el('th', 'r'));
+    selected.forEach((s, i) => {
+      const th = el('th', String(i + 1));
+      th.scope = 'col';
+      th.title = seriesLabel(s);
+      head.append(th);
+    });
+    const thead = el('thead');
+    thead.append(head);
+    table.append(thead);
+    const tbody = el('tbody');
+    matrix.forEach((row, i) => {
+      const tr = el('tr');
+      const th = el('th', String(i + 1));
+      th.scope = 'row';
+      tr.append(th);
+      row.forEach(({ n, r }, j) => {
+        const td = el('td');
+        const coefficient = r === null ? '—' : r.toFixed(2);
+        const button = el('button', coefficient + ' / ' + n);
+        button.type = 'button';
+        button.style.whiteSpace = 'nowrap';
+        button.style.color = '#111827';
+        const opacity = r === null ? 0 : Math.abs(r) * 0.65;
+        const rgb = r < 0 ? '59,130,246' : '239,68,68';
+        button.style.background =
+          r === null
+            ? '#d1d5db'
+            : 'linear-gradient(rgba(' +
+              rgb +
+              ',' +
+              opacity +
+              '),rgba(' +
+              rgb +
+              ',' +
+              opacity +
+              ')),#fff';
+        const label = seriesLabel(selected[i]) + ' × ' + seriesLabel(selected[j]);
+        button.title = label + '：r=' + coefficient + '、共通日 n=' + n;
+        button.setAttribute('aria-label', button.title);
+        button.addEventListener('click', () => {
+          readout.textContent = button.title;
+        });
+        td.append(button);
+        tr.append(td);
+      });
+      tbody.append(tr);
+    });
+    const readout = el('p', 'セルを選択すると系列名と共通日数を表示します。', 'muted');
+    table.append(tbody);
+    wrap.append(table);
+    section.append(wrap, readout);
   }
   // Readable numeric ticks, preserving all finite values and zero for magnitude bars.
   function niceAxisStep(span, integerCounts) {
@@ -5240,6 +6305,7 @@ function createObservationDashboard({
     controls.append(el('summary', '期間拡大'));
     if (card.period === 'day')
       controls.append(el('p', 'PC：Shift＋ドラッグでも日付範囲を拡大できます。', 'muted'));
+    const chartGeneration = generation;
     const from = el('input');
     const to = el('input');
     for (const [input, label, date] of [
@@ -5292,6 +6358,22 @@ function createObservationDashboard({
         averages,
         zoomAxis: view.zoomAxis,
       });
+      if (visible.length && typeof paperMountChartResearch === 'function') {
+        const selection = {
+          series: visible,
+          start: a,
+          end: b,
+          period: card.period,
+          style: card.style,
+        };
+        appendResearchControls(
+          plot,
+          byId,
+          selection,
+          visible.every((item) => isDailyScalar(item, card)),
+          () => chartGeneration === generation && plot.isConnected,
+        );
+      }
     }
     apply.onclick = paint;
     reset.onclick = () => {
@@ -7798,6 +8880,7 @@ function createObservationDashboard({
     summary,
     correlation,
     correlationMatrix,
+    crossDomainObservation,
     movingAverage,
     averagesInRange,
     dailyTrend,
@@ -8471,7 +9554,10 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           direction: best.result.direction,
         }));
       try {
-        localStorage.setItem('nexus.home.changes', JSON.stringify({ date: currentDate, items }));
+        localStorage.setItem(
+          'nexus.home.changes',
+          JSON.stringify({ schema: 2, date: currentDate, items }),
+        );
       } catch (_) {}
       if (!$('homePane')?.hidden) window.renderHomeChanges?.();
     }
@@ -14075,6 +15161,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     cfg,
     validate,
     numeric,
+    metricDataKind,
     partialRecord,
     shift,
     validDate,

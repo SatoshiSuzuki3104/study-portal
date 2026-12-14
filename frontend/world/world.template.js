@@ -756,6 +756,8 @@
     fromCache = false;
   /* @NEXUS_REPOSITORY@ */
   /* @NEXUS_CHART_SHEET@ */
+  /* @NEXUS_SCIENCE@ */
+  /* @NEXUS_RESEARCH_CONTROLS@ */
   /* @NEXUS_DASHBOARD@ */
   const { cfg, req, allRows, cacheGet, cachePut } = createObservationRepository();
   const observationLoadGate = createObservationLoadGate();
@@ -1372,7 +1374,10 @@
           direction: best.result.direction,
         }));
       try {
-        localStorage.setItem('nexus.home.changes', JSON.stringify({ date: currentDate, items }));
+        localStorage.setItem(
+          'nexus.home.changes',
+          JSON.stringify({ schema: 2, date: currentDate, items }),
+        );
       } catch (_) {}
       if (!$('homePane')?.hidden) window.renderHomeChanges?.();
     }
@@ -6976,6 +6981,7 @@
     cfg,
     validate,
     numeric,
+    metricDataKind,
     partialRecord,
     shift,
     validDate,
