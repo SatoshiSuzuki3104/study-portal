@@ -65,7 +65,16 @@ def check(browser, width, device):
             return
         base = {"schema": 1, "day": DAY, "generatedAt": STAMP}
         if key == "home.json":
-            body = {**base, "items": [{**NEWS, "publisher": "経済産業省"}], "counts": {"ok": 1}}
+            items = [
+                {
+                    **NEWS,
+                    "id": f"home-item-{index}",
+                    "title": NEWS["title"] if index == 0 else f"ダイジェスト配信テスト {index + 1}",
+                    "publisher": "経済産業省",
+                }
+                for index in range(10)
+            ]
+            body = {**base, "items": items, "counts": {"ok": 10}}
         elif key == "daily.json":
             body = {
                 **base,
@@ -122,7 +131,8 @@ def check(browser, width, device):
         page.goto(local + quote("技術資格 Study Portal Ver.2.6.html"))
         home = page.locator("#worldIntelligenceHome")
         expect(home.get_by_text("経済産業省 · 太陽光発電の配信テスト")).to_be_visible()
-        assert set(traffic) == {"home.json"} and traffic["home.json"] < 1024
+        assert home.locator("li").count() == 10
+        assert set(traffic) == {"home.json"} and traffic["home.json"] < 8192
         pane = page.locator("#worldIntelligencePane")
         assert page.locator("#modeIntelligence + #modeWorld").count() == 1
         expect(pane).to_be_hidden()
@@ -145,14 +155,25 @@ def check(browser, width, device):
         expect(page.locator("#homeWeather")).to_be_hidden()
         page.evaluate("""() => localStorage.setItem('nexus.home.changes', JSON.stringify({
             date: '2026-12-13', items: [
-                { label: '気温テスト', text: '↑ +4 ℃', direction: 'up' },
-                { label: '気圧テスト', text: '↓ -6 hPa', direction: 'down' }
+                {
+                    metricId: 'WX.01', metricName: '気温テスト', categoryName: '地上気象',
+                    currentValue: '18 ℃', baselineValue: '14 ℃', comparisonDate: '2026-12-12',
+                    text: '↑ +4 ℃', direction: 'up'
+                },
+                {
+                    metricId: 'WX.02', metricName: '気圧テスト', categoryName: '地上気象',
+                    currentValue: '1008 hPa', baselineValue: '1014 hPa', comparisonDate: '2026-12-12',
+                    text: '↓ -6 hPa', direction: 'down'
+                }
             ]
         }))""")
         page.locator("#modeHome").click()
         expect(page.locator("#homeWeather")).to_be_visible()
         expect(page.locator("#homeChanges .home-rise")).to_have_text("↑ +4 ℃")
         expect(page.locator("#homeChanges .home-fall")).to_have_text("↓ -6 hPa")
+        expect(page.locator("#homeChanges")).to_contain_text("現在値：18 ℃")
+        expect(page.locator("#homeChanges")).to_contain_text("2026-12-12 の基準値：14 ℃")
+        expect(page.locator("#homeChanges").get_by_role("button", name="この指標と周辺項目を見る")).to_have_count(2)
         page.reload()
         home = page.locator("#worldIntelligenceHome")
         expect(home.get_by_text("経済産業省 · 太陽光発電の配信テスト")).to_be_visible()
