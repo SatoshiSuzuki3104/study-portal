@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import unquote
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = (ROOT / "nexus-discovery.js").read_text(encoding="utf-8")
@@ -23,6 +23,9 @@ BRIDGE = CLOUD[START:END]
 RESTORE_GUARD_START = CLOUD.index("  function restorePending()")
 RESTORE_GUARD_END = CLOUD.index("  function restoreBlocked(", RESTORE_GUARD_START)
 RESTORE_GUARD = CLOUD[RESTORE_GUARD_START:RESTORE_GUARD_END]
+AI_TRANSPORT = CLOUD[
+    CLOUD.index("  async function request(") : CLOUD.index("  function saveSession(")
+]
 
 
 def setup_page(browser, width, successful_photo_urls, automatic=True, *, context=None):
@@ -40,7 +43,7 @@ def setup_page(browser, width, successful_photo_urls, automatic=True, *, context
         url = route.request.url
         if url.startswith("https://fixture.test/assets/exoplanets/gallery/"):
             name = url.rsplit("/", 1)[1]
-            if name in {"eso1821a.webp", "eso0515d.webp", "eso0515a.webp", "eso1024b.webp"}:
+            if name in {"eso1821a.webp", "eso0515d.webp", "eso0515a.webp", "eso1024c.webp"}:
                 route.fulfill(
                     path=ROOT / "assets/exoplanets/gallery" / name, content_type="image/webp"
                 )
@@ -206,7 +209,7 @@ def verify_planet_gallery(page, panel):
         "PDS 70 b": ("eso1821a", "観測画像", "ESO/A. Müller et al."),
         "AB Pic b": ("eso0515d", "観測画像", "ESO"),
         "2MASS J12073346-3932539 b": ("eso0515a", "観測画像", "ESO"),
-        "bet Pic b": ("eso1024b", "想像図", "ESO/L. Calçada"),
+        "bet Pic b": ("eso1024c", "観測画像", "ESO/A.-M. Lagrange"),
     }
     assert panel.locator("article img").count() == 4
     assert panel.locator("article").first.locator("img").get_attribute("alt").endswith("観測画像")
@@ -227,15 +230,29 @@ def verify_planet_gallery(page, panel):
         license_link = card.get_by_role("link", name="CC BY 4.0", exact=True)
         assert license_link.get_attribute("href") == "https://creativecommons.org/licenses/by/4.0/"
         assert card.get_by_text("掲載用WebP変換画像", exact=True).is_visible()
+        assert photo.evaluate("el => getComputedStyle(el).objectFit") == "contain"
+        assert card.get_by_text("惑星表面の写真ではありません。", exact=False).is_visible()
+        zoom = card.get_by_role("link", name="画像を拡大", exact=True)
+        assert zoom.get_attribute("href") == photo.get_attribute("src")
+        assert zoom.get_attribute("rel") == "noopener noreferrer"
         card.get_by_text("地球との大きさ比較", exact=True).click()
         assert card.locator("details .nx-discovery-art").is_visible()
+    assert panel.get_by_text("直接撮像掲載4天体・未収録6,472天体", exact=False).is_visible()
     first_art = panel.locator("article").first.locator(".nx-discovery-art").first
-    first_art.locator("img").evaluate(
-        "el => { el.src = './assets/exoplanets/gallery/invalid.webp'; }"
-    )
+    image = first_art.locator("img")
+    image.scroll_into_view_if_needed()
+    image.evaluate("el => { el.src = './assets/exoplanets/gallery/invalid.webp'; }")
     first_art.get_by_text("画像を読み込めませんでした", exact=True).wait_for()
     assert first_art.get_by_role("img", name="地球と対象惑星の同一縮尺半径比較").is_visible()
     assert first_art.locator("img").count() == 0
+    search = panel.get_by_role("searchbox", name="太陽系外惑星を検索")
+    search.fill("11 Com b")
+    unrepresented = panel.locator("article").filter(
+        has=page.get_by_role("heading", name="11 Com b", exact=True)
+    )
+    assert unrepresented.locator("img").count() == 0
+    assert unrepresented.get_by_text("直接撮像画像未収録・大きさ比較は模式図").is_visible()
+    search.fill("")
     sort = panel.get_by_role("combobox", name="惑星を並べ替える")
     sort.select_option("")
     first = panel.locator("article").first
@@ -317,7 +334,7 @@ def run(browser, width):
         assert len(requests) == 2, requests
     # Verified bundled archive and synthetic mass-import exercise pagination.
     panel.get_by_role("button", name="太陽系外惑星図鑑", exact=True).click()
-    panel.get_by_text("全 6476 件・該当 6476 件", exact=False).wait_for()
+    panel.get_by_text("既存収録惑星6,476天体｜該当6,476天体", exact=False).wait_for()
     assert panel.locator("article").count() == 24
     assert len(requests) == 3, requests
     verify_planet_gallery(page, panel)
@@ -343,13 +360,13 @@ def run(browser, width):
     assert panel.get_by_text("密度・重力・脱出速度の計算は保留。", exact=False).is_visible()
     search.fill("")
     method.select_option("Transit")
-    panel.get_by_text("該当 4801 件", exact=False).wait_for()
+    panel.get_by_text("該当4,801天体", exact=False).wait_for()
     method.select_option("")
     radius = panel.get_by_role("combobox", name="半径で絞り込む")
     radius.select_option("earth4")
-    panel.get_by_text("該当 2108 件", exact=False).wait_for()
+    panel.get_by_text("該当2,108天体", exact=False).wait_for()
     radius.select_option("unknown")
-    panel.get_by_text("該当 50 件", exact=False).wait_for()
+    panel.get_by_text("該当50天体", exact=False).wait_for()
     assert panel.get_by_text("半径不明・比較図なし", exact=True).count() == 24
     radius.select_option("")
     sort = panel.get_by_role("combobox", name="惑星を並べ替える")
@@ -357,7 +374,7 @@ def run(browser, width):
     nearest = panel.locator("article").first
     assert nearest.get_by_role("heading", name="Proxima Cen b", exact=True).count() == 1
     panel.get_by_role("button", name="絞り込みを解除").click()
-    panel.get_by_text("該当 6476 件", exact=False).wait_for()
+    panel.get_by_text("該当6,476天体", exact=False).wait_for()
     method.select_option("Transit")
     payload = [
         {
@@ -684,6 +701,9 @@ def run_nature_pilot(browser, width):
         panel.get_by_role("button", name=tab_name, exact=True).click()
         cards = panel.locator("article[data-nature-id]")
         assert cards.evaluate_all("els => els.map(el => el.dataset.natureId)") == ids
+        assert cards.get_by_role("button", name="AIに質問する").evaluate_all(
+            "buttons => buttons.map(button => button.dataset.itemId)"
+        ) == ["nature:" + item_id for item_id in ids]
         assert panel.evaluate("el => el.scrollWidth <= el.clientWidth + 1")
         for card in cards.all():
             assert card.get_by_role("link", name="写真原典", exact=True).count() == 1
@@ -976,6 +996,140 @@ def verify_earth_history_privacy(browser):
     page.close()
 
 
+def verify_science_dialogue(browser, width):
+    page, launch, discovery, _requests = setup_page(browser, width, set())
+    page.add_style_tag(content=(ROOT / "portal4.css").read_text(encoding="utf-8"))
+    page.evaluate("switchFixture('account-A')")
+    page.add_script_tag(
+        content="""(() => {
+        const config = {url: location.origin, key: 'synthetic-anon'};
+        const session = {project: config.url, access: 'synthetic-session', expires: Date.now() + 10000};
+        window.aiFixture = {calls: [], status: 200, hang: false, html: false};
+        const originalFetch = window.fetch;
+        window.fetch = async (url, options) => {
+            if (url !== location.origin + '/functions/v1/nexus-ai-insight')
+                return originalFetch(url, options);
+            const body = JSON.parse(options.body);
+            aiFixture.calls.push({body, method: options.method, redirect: options.redirect,
+                apikey: options.headers.apikey, authorization: options.headers.Authorization});
+            if (aiFixture.hang) {
+                await new Promise((resolve, reject) => {
+                    options.signal.addEventListener('abort', () => reject(options.signal.reason),
+                        {once: true});
+                });
+            }
+            if (aiFixture.status !== 200) return new Response('{}', {status: aiFixture.status});
+            return Response.json({profile: 'discovery_dialogue', itemId: body.item.id, answer: {
+                general: aiFixture.html ? '<img src=x onerror=window.aiInjected=true>' : '合成応答',
+                inference: '合成の推論',
+            }});
+        };
+        const realTimeout = window.setTimeout;
+        window.setTimeout = (callback, limit, ...args) => {
+            if (limit === 55000) aiFixture.expire = callback;
+            return realTimeout(callback, limit, ...args);
+        };
+        """
+        + AI_TRANSPORT
+        + "\nwindow.enableFixtureAi = () => {\n"
+        + AI_TRANSPORT.replace(
+            "const discoveryAiReleaseApproved = false", "const discoveryAiReleaseApproved = true"
+        )
+        + "\n}; })();"
+    )
+    launch.click()
+    for tab, prefix in (("絶景一覧", "V"), ("技術探訪", "T"), ("現象図鑑", "P")):
+        discovery.get_by_role("button", name=tab, exact=True).click()
+        buttons = discovery.get_by_role("button", name="AIに質問する", exact=True)
+        assert set(buttons.evaluate_all("(all) => all.map(b => b.dataset.itemId)")) == {
+            f"{prefix}{i:02}" for i in range(1, 101)
+        }
+    assert page.evaluate("aiFixture.calls.length") == 0
+    trigger = discovery.locator('button[data-item-id="P01"]')
+    assert trigger.evaluate("(b) => getComputedStyle(b).backgroundColor") == "rgb(244, 196, 107)"
+    trigger.click()
+    panel = page.locator(".nx-discovery-ai")
+    question = panel.get_by_role("textbox", name="質問", exact=True)
+    send = panel.get_by_role("button", name="送信", exact=True)
+    status = panel.get_by_role("status")
+    question.fill("幻日はなぜ見えますか？")
+    send.click()
+    expect(status).to_contain_text("未設定")
+    assert page.evaluate("aiFixture.calls.length") == 0
+    page.evaluate("enableFixtureAi()")
+    panel.get_by_role("button", name="再試行").click()
+    expect(status).to_have_text("回答を受信しました。")
+    expect(panel.get_by_text("推論・不確実性", exact=True)).to_be_visible()
+    expect(panel.get_by_text("原典・画像はAI未確認", exact=False)).to_be_visible()
+    assert panel.evaluate("(e) => e.scrollWidth <= e.clientWidth + 1")
+    assert panel.bounding_box()["width"] < width
+    page.evaluate("aiFixture.html = true")
+    panel.get_by_role("combobox", name="回答の詳しさ").select_option("detailed")
+    panel.get_by_role("button", name="数式で説明できますか？").click()
+    send.click()
+    expect(
+        panel.get_by_text("<img src=x onerror=window.aiInjected=true>", exact=True)
+    ).to_be_visible()
+    assert panel.locator("img").count() == 0 and not page.evaluate("window.aiInjected")
+    first, followup = page.evaluate("aiFixture.calls")
+    assert first["method"] == "POST" and first["redirect"] == "error"
+    assert first["apikey"] == "synthetic-anon"
+    assert first["authorization"] == "Bearer synthetic-session"
+    assert first["body"]["item"]["id"] == "P01"
+    assert first["body"]["item"]["source"].startswith("https://")
+    assert first["body"]["turns"] == []
+    assert followup["body"]["depth"] == "detailed"
+    assert followup["body"]["turns"] == [
+        {"question": "幻日はなぜ見えますか？", "answer": "合成応答\n合成の推論"}
+    ]
+    assert page.evaluate("Object.keys(localStorage).every(k => !k.includes('.dialogue.'))")
+    panel.get_by_role("checkbox", name="この端末に対話履歴を保存").check()
+    assert page.evaluate("Object.keys(localStorage).some(k => k.includes('.dialogue.'))")
+    panel.get_by_role("button", name="図鑑に戻る").click()
+    expect(trigger).to_be_focused()
+    catalog_titles = {item["id"]: item["title"] for item in json.loads(CATALOG)}
+    for number in range(2, 10):
+        item_id = f"P{number:02}"
+        discovery.locator(f'button[data-item-id="{item_id}"]').click()
+        assert panel.get_by_text("幻日はなぜ見えますか？", exact=True).count() == 0
+        question.fill("この現象の原理は？")
+        send.click()
+        expect(status).to_have_text("回答を受信しました。")
+        body = page.evaluate("aiFixture.calls.at(-1).body")
+        assert body["item"]["id"] == item_id and body["turns"] == []
+        assert body["item"]["title"] == catalog_titles[item_id]
+        panel.get_by_role("button", name="図鑑に戻る").click()
+    trigger.click()
+    expect(panel.get_by_text("幻日はなぜ見えますか？", exact=True)).to_be_visible()
+    question.fill("429を試験")
+    page.evaluate("aiFixture.status = 429")
+    send.click()
+    expect(status).to_contain_text("利用上限")
+    page.evaluate("aiFixture.status = 502")
+    panel.get_by_role("button", name="再試行").click()
+    expect(status).to_contain_text("取得できません")
+    page.evaluate("Object.defineProperty(navigator, 'onLine', {configurable: true, value: false})")
+    request_count = page.evaluate("aiFixture.calls.length")
+    panel.get_by_role("button", name="再試行").click()
+    expect(status).to_contain_text("オフライン")
+    assert page.evaluate("aiFixture.calls.length") == request_count
+    page.evaluate("delete navigator.onLine; aiFixture.status = 200; aiFixture.hang = true")
+    panel.get_by_role("button", name="再試行").click()
+    expect(send).to_be_disabled()
+    panel.locator("form").evaluate("(f) => f.dispatchEvent(new Event('submit', {cancelable:true}))")
+    assert page.evaluate("aiFixture.calls.length") == request_count + 1
+    page.evaluate("aiFixture.expire()")
+    expect(status).to_contain_text("タイムアウト")
+    panel.get_by_role("button", name="再試行").click()
+    panel.get_by_role("button", name="取消", exact=True).click()
+    expect(status).to_contain_text("取り消しました")
+    panel.get_by_role("button", name="履歴クリア").click()
+    assert panel.get_by_text("幻日はなぜ見えますか？", exact=True).count() == 0
+    page.evaluate("switchFixture('account-B')")
+    expect(discovery).to_have_count(0)
+    page.close()
+
+
 def verify_cosmos(browser, width):
     page = browser.new_page(viewport={"width": width, "height": 850})
     assets = {
@@ -1049,10 +1203,12 @@ if __name__ == "__main__":
             verify_storage_write_retry(browser)
             verify_history_rollback(browser)
             verify_earth_history_privacy(browser)
+            for width in (390, 768, 1200):
+                verify_science_dialogue(browser, width)
             page, launch, panel, _requests = setup_page(browser, 768, set())
             launch.click()
             panel.get_by_role("button", name="太陽系外惑星図鑑", exact=True).click()
-            panel.get_by_text("全 6476 件・該当 6476 件", exact=False).wait_for()
+            panel.get_by_text("既存収録惑星6,476天体｜該当6,476天体", exact=False).wait_for()
             verify_planet_gallery(page, panel)
             page.close()
             page, launch, panel, _requests = setup_page(browser, 390, set())
@@ -1063,10 +1219,10 @@ if __name__ == "__main__":
                 "公式収録を読み込めません。暫定データを表示しています。", exact=False
             )
             status.wait_for()
-            totals = re.search(r"全 (\d+) 件・該当 (\d+) 件", status.inner_text())
+            totals = re.search(r"既存収録惑星([\d,]+)天体｜該当([\d,]+)天体", status.inner_text())
             assert totals and totals.group(1) == totals.group(2)
             panel.get_by_role("searchbox", name="太陽系外惑星を検索").fill("TRAPPIST-1")
-            assert status.inner_text().count(f"全 {totals.group(1)} 件") == 1
-            assert "該当 7 件" in status.inner_text()
+            assert status.inner_text().count(f"既存収録惑星{totals.group(1)}天体") == 1
+            assert "該当7天体" in status.inner_text()
             page.close()
             browser.close()

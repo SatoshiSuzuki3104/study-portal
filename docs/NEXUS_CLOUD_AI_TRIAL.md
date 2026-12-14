@@ -28,3 +28,9 @@ A production synthetic request returned HTTP 502 `ai_unavailable` after the owne
 
 ## Output-contract follow-up
 The owner reported a diagnostic production trial: 502, 6.40 s, stage output_contract. This confirms successful provider response and JSON decoding, not semantic validity. Align the world-only request schema with profile maxSections, permitted kinds and actual input evidence IDs; retain all existing output acceptance rules. Add fixed validation reason codes, never raw model output. The shared prompt contract remains unchanged. This is a candidate fix, not proof of the exact failed predicate or production success. No retries or quota bypass.
+
+## DISCOVERY dialogue candidate (#545)
+
+The same Edge Function accepts the explicit `discovery_dialogue` profile alongside the existing world insight contract. It shares the owner gate, free-tier attestation, atomic quota, model and timeouts. No provider search, external-page fetch or image upload occurs. The browser displays the card's original link and labels the general knowledge and inference returned by Gemini. The request includes only the selected card metadata, question and up to three preceding exchanges. Uploaded observation CSV contents and imported planet records stay local.
+
+The browser gate remains disabled pending the reviewed release. Verify the deployed profile with the owner account only after checking the existing quota and free-tier settings. A failed or cancelled send can still consume an existing attempt. The UI offers a manual retry. Conversations are held on the device, with persistence available by explicit opt-in for each item and account. Roll back through a reviewed revert and restore the previous Edge Function revision if it was deployed.
