@@ -8,9 +8,9 @@
       "title_ja": "太陽X線フラックス",
       "title_en": "Daily observed maximum solar soft X-ray flux",
       "unit": "W/m²",
-      "revision": 1,
+      "revision": 2,
       "content_status": "作成中",
-      "updated_at": "2026-12-09",
+      "updated_at": "2026-12-14",
       "wikipedia": {
         "summary": "太陽フレアは太陽大気に蓄えられた磁気エネルギーが急激に解放され、電磁波の増加やプラズマの加熱などを伴う現象である。地球付近の衛星で観測する軟X線の一定波長帯のピーク値に基づき、A、B、C、M、Xの階級を定める。隣の階級の基準値は十倍ずつ異なる。X線は昼側の電離圏下部の電離に影響し、短波通信の吸収を増大させる場合がある。フレア、コロナ質量放出、粒子放射、地磁気嵐は別の現象である。日内の取得済み最大値は時間平均、エネルギー積分、公式警報ではない。観測衛星の変更や欠測、標本時間を確認して評価する。",
         "scope": "独自概念要約。Wikipediaリンクと原文対応未確認。",
@@ -343,12 +343,13 @@
               "refs": [
                 "X",
                 "L",
-                "B"
+                "B",
+                "G7"
               ],
               "blocks": [
                 {
                   "type": "text",
-                  "text": "NOAAのGOES公開説明で1分平均と二つの波長帯、フレア分類帯域を確認した。実日付のJSON観測値は未取得。仮想計算とコードの対応だけ確認。共通解説は AST.29「E03 実測例・具体的な事例」を参照。日内最大が保存されるとき、点数だけでは標本間隔が均一か判断できない。品質監査では元の時刻配列を取り出して欠測区間を求め、開始・終了の近傍だけで完全日と認定しない。衛星が交代した時刻と値の変化が一致する場合には出典の品質情報も照合する。"
+                  "text": "NOAAのGOES一次配信の7日JSONを確認日のスナップショットとして取得した。2026年12月12日JSTの0.1〜0.8 nm帯には0:00〜23:59の重複なし1分点が1,440点あった。現行コードが読む補正系列のfluxの最大は9.70520432019839×10⁻⁶ W/m²、時刻は09:35 JST（00:35 UTC）、衛星番号は18。observed_fluxは9.716530257719569×10⁻⁶ W/m²で別の欄である。これは取得ファイルの再計算例で、本番保存値や公式フレア事象の分類の確認とは区別する。"
                 },
                 {
                   "type": "figure",
@@ -597,6 +598,14 @@
           "url": "https://www.spaceweather.gov/content/global-d-region-absorption-prediction-documentation",
           "section": "D領域吸収",
           "checked_at": "2026-12-09"
+        },
+        {
+          "id": "G7",
+          "organization": "NOAA SWPC",
+          "title": "GOES primary X-ray flux 7-day JSON",
+          "url": "https://services.swpc.noaa.gov/json/goes/primary/xrays-7-day.json",
+          "section": "2026年12月12日JSTの0.1〜0.8 nm帯、時刻・flux・observed_flux",
+          "checked_at": "2026-12-14"
         }
       ],
       "qualifications": [
@@ -714,7 +723,8 @@
           "refs": [
             "X",
             "L",
-            "B"
+            "B",
+            "G7"
           ]
         },
         "L3": {
