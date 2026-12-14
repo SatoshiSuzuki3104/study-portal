@@ -2585,7 +2585,7 @@ if (homePane) {
 
 function legacyHomeCurrentValue(item) {
   const parts = String(item?.label || '').split(' · ');
-  if (parts.length < 3 || !/^\\d{4}-\\d{2}-\\d{2} 比$/.test(parts.at(-1))) return '';
+  if (parts.length < 3 || !/^\d{4}-\d{2}-\d{2} 比$/.test(parts.at(-1))) return '';
   return parts.at(-2) || '';
 }
 
