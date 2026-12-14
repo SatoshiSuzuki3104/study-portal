@@ -611,6 +611,8 @@ def collect(output, *, observations=True, clock=None):
 def home_digest_items(top, retained, sources, now, *, limit=10, window_hours=24):
     """Build a ten-item digest from source-validated stories published in the last 24 hours."""
     current = datetime.fromisoformat(now)
+    if current.tzinfo is None:
+        raise ValueError("HOME digest clock must include a timezone")
     cutoff = current - timedelta(hours=window_hours)
     eligible = []
     for item in retained:
@@ -625,20 +627,17 @@ def home_digest_items(top, retained, sources, now, *, limit=10, window_hours=24)
                 continue
             if stamp.tzinfo is None or stamp < cutoff or stamp > current + timedelta(minutes=5):
                 continue
-        elif item.get("day") != current.date().isoformat():
+        elif item.get("day") == current.date().isoformat():
+            stamp = current.replace(hour=0, minute=0, second=0, microsecond=0)
+        else:
             continue
-        eligible.append(item)
-    eligible.sort(
-        key=lambda item: (
-            item.get("published") or item.get("day") or "",
-            item.get("id") or "",
-        ),
-        reverse=True,
-    )
-    by_id = {item["id"]: item for item in eligible}
+        eligible.append((stamp.timestamp(), item))
+    eligible.sort(key=lambda entry: (entry[0], entry[1]["id"]), reverse=True)
+    by_id = {item["id"]: item for _, item in eligible}
+    ordered = [*top, *(item for _, item in eligible)]
     result = []
     seen = set()
-    for item in [*top, *eligible]:
+    for item in ordered:
         item_id = item.get("id")
         if item_id not in by_id or item_id in seen:
             continue
