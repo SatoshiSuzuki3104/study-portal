@@ -4,7 +4,10 @@ const test = require('node:test'),
   vm = require('node:vm'),
   { webcrypto } = require('node:crypto');
 
-const code = [
+const code =
+  fs.readFileSync('frontend/shared/utc-day.js', 'utf8') +
+  '\n' +
+  [
   'daily-analysis-contract',
   'analysis-engine',
   'method-registry',
