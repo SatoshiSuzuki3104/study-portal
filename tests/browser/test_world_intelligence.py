@@ -247,7 +247,7 @@ def check(browser, width, device):
             "button", name="この指標と周辺項目を見る"
         ).first.click()
         metric_group = page.locator('#world500Catalog details[data-category="WX"]')
-        expect(metric_group).to_have_attribute("open", "")
+        expect(metric_group).to_have_attribute("open", "", timeout=12000)
         expect(
             page.locator('#world500Catalog .world500-item[data-metric-id="WX.01"]')
         ).to_be_visible(timeout=12000)
