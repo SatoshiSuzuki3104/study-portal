@@ -33,7 +33,7 @@ const sandbox = {
 vm.createContext(sandbox);
 vm.runInContext(source.slice(start, chartStart), sandbox);
 vm.runInContext(
-  source.slice(chartStart, end).replace('paperResearchObserveCharts();', ''),
+  source.slice(chartStart, source.indexOf('let paperResearchEpoch', chartStart)),
   sandbox,
 );
 const prompt = (lens, level, question = 'なぜ変動する？') =>
@@ -229,4 +229,47 @@ test('research writes reuse the existing registration guard and fail closed', as
   assert.equal(touched, 0);
   assert.equal(writes, 0);
   assert.equal(flushes, 0);
+});
+
+test('150 disciplines, 1540 distinct themes, stable daily rotation and unseen-first selection', () => {
+  const catalog = source.slice(source.indexOf('const PAPER_DAILY_TOPICS ='), start);
+  const context = { paperNorm: (value) => value.normalize('NFKC').toLowerCase().trim() };
+  const { groups, fields, daily, pool } = vm.runInNewContext(
+    catalog +
+      '\n({groups:PAPER_DAILY_TOPICS, fields:PAPER_DISCOVERY_FIELDS, daily:paperDailyTopics, pool:paperDiscoveryPool})',
+    context,
+  );
+  assert.equal(fields.flat().length, 150);
+  const topics = groups.flatMap((group, index) => pool(group, index, 3, new Set()));
+  assert.equal(topics.length, 1540);
+  assert.equal(new Set(topics.map((topic) => context.paperNorm(topic[1]))).size, 1540);
+  const today = daily('2026-12-14');
+  assert.equal(today.length, 10);
+  assert.deepEqual(daily('2026-12-14', 1), daily('2026-12-15'));
+  const learned = new Set(today.map((topic) => context.paperNorm(topic[1])));
+  assert.ok(
+    daily('2026-12-14', 0, 3, learned).every((topic) => !learned.has(context.paperNorm(topic[1]))),
+  );
+});
+
+test('legacy paper study data, unknown fields and research notes survive JSON round trips', () => {
+  const normalize = vm.runInNewContext(
+    source.slice(
+      source.indexOf('function normalizePaperStudy('),
+      source.indexOf('function paperData('),
+    ) + '\nnormalizePaperStudy',
+    { sp32Map: (value) => value || {} },
+  );
+  const legacy = {
+    items: { a: { title: '旧論文' } },
+    reviews: { r: { level: 3 } },
+    events: {},
+    fields: {},
+    aliases: {},
+    extra: { flag: true },
+  };
+  const roundTrip = (value) => JSON.parse(JSON.stringify(normalize(value)));
+  assert.deepEqual(roundTrip(legacy), { ...legacy, researchNotes: {} });
+  const extended = { ...legacy, researchNotes: { first: { note, savedAt: '2026-12-14' } } };
+  assert.deepEqual(roundTrip(extended), extended);
 });

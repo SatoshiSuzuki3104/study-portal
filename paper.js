@@ -1132,6 +1132,21 @@ function paperRenderResearchLab() {
   };
   actions.append(generate);
   panel.append(heading, note, questionLabel, contextLabel, controls, actions, status);
+  const routes = document.createElement('details');
+  const summary = document.createElement('summary');
+  summary.textContent = 'ガイド付き研究ルート';
+  const host = document.createElement('div');
+  routes.append(summary, host);
+  routes.addEventListener('toggle', async () => {
+    if (!routes.open || host.childElementCount) return;
+    try {
+      const { mountResearchRoutes } = await import('./research-routes/guided-routes.mjs');
+      if (!host.childElementCount) mountResearchRoutes(host);
+    } catch {
+      host.textContent = 'ルートを読み込めません。開き直してください。';
+    }
+  });
+  panel.append(routes);
   paperRenderResearchNotes(panel);
   anchor.before(panel);
 }
@@ -1507,59 +1522,65 @@ function paperResearchChartContext(panel) {
       .join('\n'),
   };
 }
-function paperResearchChartOpen(panel) {
-  // Capture before navigation: leaving world observations can remove the chart DOM.
-  const input = paperResearchChartContext(panel);
+let paperResearchEpoch = 0;
+window.addEventListener('nexus-discovery-context', () => paperResearchEpoch++);
+function paperResearchSession() {
+  const scope = paperResearchLibraryScope();
+  return {
+    scope,
+    authorized: !!scope && scope !== 'guest' && scope !== 'public',
+    epoch: paperResearchEpoch,
+  };
+}
+
+function paperOpenResearch() {
   const mode = $('modePaper');
-  if (!input || !mode) return;
+  if (!mode || mode.disabled) return false;
   mode.click();
   paperRenderResearchLab();
-  const question = $('paperResearchQuestion');
-  const context = $('paperResearchContext');
-  const lens = $('paperResearchLens');
-  if (!question || !context || !lens) return;
-  const hasDraft = question.value.trim() || context.value.trim();
-  if (
-    hasDraft &&
-    !window.confirm('科学探究ラボの入力中の問い・背景を、このグラフの内容に置き換えますか？')
-  )
-    return;
-  question.value = input.question.slice(0, question.maxLength);
-  context.value = input.context.slice(0, context.maxLength);
-  lens.value = 'observation';
-  question.dispatchEvent(new Event('input', { bubbles: true }));
-  $('paperResearchLab').scrollIntoView({ block: 'start' });
+  return !!$('paperResearchLab') && !$('paperResearchLab').closest('[hidden], [inert]');
 }
-function paperResearchAttachChart(panel) {
-  const actions = panel.querySelector(':scope > .world500-chart-actions');
-  if (!actions || actions.querySelector('[data-paper-research-chart]')) return;
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.dataset.paperResearchChart = 'true';
-  button.textContent = 'このグラフを科学探究';
-  button.onclick = () => paperResearchChartOpen(panel);
-  actions.append(button);
-}
-function paperResearchObserveCharts() {
-  const root = $('world500Chart');
-  if (!root || typeof MutationObserver !== 'function') return;
-  const selector = 'section.world500-chart-card[data-chart-id]';
-  const attach = (node) => {
-    if (node.nodeType !== 1) return;
-    if (node.matches(selector)) paperResearchAttachChart(node);
-    for (const panel of node.querySelectorAll(selector)) paperResearchAttachChart(panel);
-  };
-  attach(root);
-  const observer = new MutationObserver((records) => {
-    for (const record of records) {
-      // Ignore mutations within mounted cards, including chart repaints and our own button.
-      if (record.target.closest?.(selector)) continue;
-      for (const node of record.addedNodes) attach(node);
-    }
+
+async function paperMountChartResearch(host, catalog, readSelection) {
+  const confirmReplace = () =>
+    window.confirm('科学探究ラボの入力中の問い・背景を、このグラフの内容に置き換えますか？');
+  const initial = paperResearchSession();
+  const panel = host.closest('[data-chart-id]');
+  const { applyResearchDraft, createObservationResearchHandoff, mountObservationResearchAction } =
+    await import('./frontend/expansion/research/observation-handoff.mjs');
+  if (!host.isConnected) return;
+  const transfer = createObservationResearchHandoff({
+    catalog,
+    document,
+    getSession: paperResearchSession,
+    openResearch: paperOpenResearch,
+    confirmReplace,
   });
-  observer.observe(root, { childList: true, subtree: true });
+  mountObservationResearchAction(host, {
+    readSelection,
+    handoff(selection) {
+      if (!selection || initial.scope !== paperResearchLibraryScope()) return 'unavailable';
+      let result;
+      if (initial.scope === 'guest' || selection.titleOnly) {
+        // Local mode and transformed charts can use the title, never series metadata.
+        const input = panel && paperResearchChartContext(panel);
+        if (!initial.scope || !input) return 'unavailable';
+        const { scope, epoch } = paperResearchSession();
+        result = applyResearchDraft(input, {
+          document,
+          confirmReplace,
+          openResearch: paperOpenResearch,
+          active: () => scope === paperResearchLibraryScope() && epoch === paperResearchEpoch,
+        });
+      } else result = transfer(selection);
+      if (result === 'ready') {
+        $('paperResearchLens').value = 'observation';
+        $('paperResearchLab').scrollIntoView({ block: 'start' });
+      }
+      return result;
+    },
+  });
 }
-paperResearchObserveCharts();
 
 function paperRenderDaily() {
   const date = todayJST();

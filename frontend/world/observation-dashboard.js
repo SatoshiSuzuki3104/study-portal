@@ -3706,6 +3706,7 @@ function createObservationDashboard({
     controls.append(el('summary', '期間拡大'));
     if (card.period === 'day')
       controls.append(el('p', 'PC：Shift＋ドラッグでも日付範囲を拡大できます。', 'muted'));
+    const chartGeneration = generation;
     const from = el('input');
     const to = el('input');
     for (const [input, label, date] of [
@@ -3758,6 +3759,22 @@ function createObservationDashboard({
         averages,
         zoomAxis: view.zoomAxis,
       });
+      if (visible.length && typeof paperMountChartResearch === 'function') {
+        const selection = {
+          series: visible,
+          start: a,
+          end: b,
+          period: card.period,
+          style: card.style,
+        };
+        appendResearchControls(
+          plot,
+          byId,
+          selection,
+          visible.every((item) => isDailyScalar(item, card)),
+          () => chartGeneration === generation && plot.isConnected,
+        );
+      }
     }
     apply.onclick = paint;
     reset.onclick = () => {

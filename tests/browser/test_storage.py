@@ -6,6 +6,8 @@ from urllib.parse import parse_qs, unquote, urlsplit
 
 from playwright.sync_api import sync_playwright
 
+from test_research_workspace import check_workspace
+
 ROOT = Path(__file__).resolve().parents[2]
 URL = "https://mock.nexus.test/storage-fixture.html"
 SCRIPT = (ROOT / "storage.js").read_text(encoding="utf-8")
@@ -741,6 +743,8 @@ def main():
         check_study_navigation_drafts(browser)
         check_cloud_restore(browser)
         browser.close()
+        for engine in (p.chromium, p.webkit):
+            check_workspace(engine, serve_portal)
     print("PASS: real IndexedDB migration, single initialization, queue, conflict, backup, reload")
 
 
