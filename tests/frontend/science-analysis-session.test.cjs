@@ -7,6 +7,8 @@ const test = require('node:test'),
 const code =
   fs.readFileSync('frontend/shared/utc-day.js', 'utf8') +
   '\n' +
+  fs.readFileSync('frontend/science/pearson-samples.js', 'utf8') +
+  '\n' +
   [
   'daily-analysis-contract',
   'analysis-engine',
