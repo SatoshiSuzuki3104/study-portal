@@ -9,8 +9,8 @@
       "title_en": "GNI (current US$)",
       "unit": "USD",
       "content_status": "作成中",
-      "revision": 2,
-      "updated_at": "2026-12-09",
+      "revision": 3,
+      "updated_at": "2026-12-14",
       "wikipedia": {
         "summary": "国民総所得（GNI）は一定期間に経済領域の居住者に帰属する第一次所得の総額を表す国民経済計算の概念である。国内総生産（GDP）を基に、海外から受け取る第一次所得と海外へ支払う第一次所得の差を調整して求める。雇用者報酬や財産所得などの国境を越える所得が関係するため、国内で生産された価値と居住者に帰属する所得は必ずしも一致しない。国籍による単純な集計ではなく統計上の居住性に従う。名目米ドル表示には物価や換算条件の影響も含まれる。総額と一人当たり、名目と実質、購買力平価やアトラス方式を区別し、目的に応じた系列を選択する必要がある。",
         "scope": "国民総所得の一般概念。",
@@ -606,9 +606,7 @@
             "path": "figures/FIN.41/actual.svg",
             "alt": "日本の名目GNIの公表値：2022、2023、2024、2025",
             "caption": "WDI転載FRED／兆USD・2026-07-07更新表示。2022 4.71107、2023 4.6371、2024 4.44504、2025 4.71513。本文の条件に基づく自作図。",
-            "source": "World Bank, Gross National Income for Japan [MKTGNIJPA646NWDB], retrieved from FRED, Federal Reserve Bank of St. Louis, 2026-12-09. 自作グラフ。",
-            "original_url": "https://fred.stlouisfed.org/series/MKTGNIJPA646NWDB",
-            "license": "World Bank WDI CC BY 4.0 / FRED series notes: citation requested"
+            "source": "World Bank, Gross National Income for Japan [MKTGNIJPA646NWDB], retrieved from FRED, Federal Reserve Bank of St. Louis, 2026-12-09. 自作グラフ。"
           },
           "procure": {
             "path": "figures/FIN.41/procure.svg",
@@ -644,7 +642,8 @@
           "url": "https://fred.stlouisfed.org/series/MKTGNIJPA646NWDB",
           "section": "2022–2025年値、2026-07-07 16:55 CDT更新、NY.GNP.MKTP.CD、年次・名目USD",
           "checked_at": "2026-12-09",
-          "supports": "世界銀行WDI転載系列。WDIの最新版APIの一致・本番保存は未確認。引用表記を維持。"
+          "supports": "世界銀行WDI転載系列。WDIの最新版APIの一致・本番保存は未確認。引用表記を維持。",
+          "license": "World Bank WDI CC BY 4.0 / FRED series notes: citation requested"
         },
         {
           "id": "SNA",
