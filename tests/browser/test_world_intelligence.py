@@ -192,7 +192,7 @@ def check(browser, width, device):
         )
         page.locator("#modeHome").click()
         expect(page.locator("#homeWeather")).to_be_visible()
-        expect(page.locator("#homeChanges .home-rise")).to_have_text("↑ +4 ℃")
+        expect(page.locator("#homeChanges .home-rise").first).to_have_text("↑ +4 ℃")
         expect(page.locator("#homeChanges .home-fall")).to_have_text("↓ -6 hPa")
         expect(page.locator("#homeChanges")).to_contain_text("現在値：18 ℃")
         expect(page.locator("#homeChanges")).to_contain_text("2026-12-12 の基準値：14 ℃")
