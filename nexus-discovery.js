@@ -3687,5 +3687,6 @@
   doc.defaultView.addEventListener('nexus-discovery-context', () => {
     if (dialog?.open && !scopeMatches()) dialog.close();
   });
+  doc.defaultView.NexusDiscovery = { analyzeExports };
   button.addEventListener('click', open);
 })(document);

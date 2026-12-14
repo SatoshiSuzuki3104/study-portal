@@ -131,6 +131,14 @@ jobs:
       - name: Real IndexedDB migration and conflict regression
         if: ${{ !cancelled() && steps.chromium_setup.outcome == 'success' }}
         run: python tests/browser/test_storage.py
+      - name: EXP authentication, save, restore and mobile regression
+        if: ${{ !cancelled() && steps.chromium_setup.outcome == 'success' && hashFiles('tests/browser/test_exp_integration.py') != '' }}
+        run: |
+          python tests/browser/test_exp_integration.py
+          python tests/browser/test_exp_alpha.py
+          python tests/browser/test_exp_beta_runtime.py
+          EXP_BETA_ENGINE=webkit python tests/browser/test_exp_beta_runtime.py
+          python tests/browser/test_exp_gamma.py
       - name: Encyclopedia revision and offline regression
         if: ${{ !cancelled() && steps.chromium_setup.outcome == 'success' }}
         run: python world_backend/test_encyclopedia_contract528.py

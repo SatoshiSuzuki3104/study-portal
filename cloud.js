@@ -319,6 +319,57 @@
     }
     return { scope, completed };
   };
+  // EXP uses the existing account authority and committed account envelope.
+  function expOwner() {
+    const target = restoreScope();
+    return target.user &&
+      !transition &&
+      !blocked &&
+      !pausedStorage &&
+      !restorePending() &&
+      !conflict &&
+      window.portalDB.ready &&
+      !window.portalDB.fault &&
+      sameRestoreScope(target)
+      ? target.user
+      : null;
+  }
+  function expReadableOwner() {
+    return !restoreInFlight && !window.portalDB.stats().pending ? expOwner() : null;
+  }
+  function expState(scope) {
+    return scope && expReadableOwner() === scope ? (read(accountKey)?.state ?? null) : null;
+  }
+  window.portalExpansionAccount = {
+    owner: expOwner,
+    readableOwner: expReadableOwner,
+    read: expState,
+  };
+  window.portalExpansionCheckpoint = {
+    read({ scope, id }) {
+      const saved = expState(scope);
+      if (!saved) return { status: 'unavailable' };
+      return saved.practiceStudy?.expCheckpoints?.[id] ?? { status: 'empty' };
+    },
+    async commit({ record, expectedRevision, revision }) {
+      const scope = record?.scope;
+      if (!expState(scope) || !/^w:ojt-trouble-(01|03|04|11)$/.test(record.id))
+        return { status: 'unavailable' };
+      const current = state.practiceStudy?.expCheckpoints?.[record.id];
+      if ((current?.revision ?? 0) !== expectedRevision || revision !== expectedRevision + 1)
+        return { status: 'conflict' };
+      const stored = { status: 'stored', revision, record: clone(record) };
+      const next = normalize(state);
+      next.practiceStudy.expCheckpoints[record.id] = stored;
+      const result = await withRestoreOperation(async () => {
+        await commitRestore(next, {}, (saved) => {
+          state = saved;
+        });
+        return stored;
+      });
+      return expOwner() === scope && result ? result : { status: 'unavailable' };
+    },
+  };
   // Seven consecutive HOME activations. Never trust cached user claims.
   const brand = document.querySelector('.sp41brand');
   const home = $('homePane');
@@ -411,6 +462,7 @@
     });
   }
   function redraw(s) {
+    window.dispatchEvent(new Event('nexus-exp-state-replacing'));
     state = normalize(s);
     answerEdit = null;
     answerFormKey = null;
@@ -747,7 +799,9 @@
       for (const x of [...l, ...r]) if (x?.k && !m.has(x.k)) m.set(x.k, x);
       return clone([...m.values()].slice(0, 15));
     }
-    if (plain(l) && plain(r) && (plain(b) || b === undefined)) {
+    const checkpoint =
+      path.length === 3 && path[0] === 'practiceStudy' && path[1] === 'expCheckpoints';
+    if (!checkpoint && plain(l) && plain(r) && (plain(b) || b === undefined)) {
       let out = {};
       for (const k of new Set([...Object.keys(b || {}), ...Object.keys(l), ...Object.keys(r)])) {
         let v = merge(b?.[k], l[k], r[k], [...path, k], items, choices);
@@ -1148,7 +1202,7 @@
     if (epoch(incoming) !== epoch(state)) throw Error('初期化世代が異なるため復元できません。');
     return incoming;
   }
-  async function commitRestore(next, synced) {
+  async function commitRestore(next, synced, publish = redraw) {
     const scope = restoreScope();
     const saved = normalize(next);
     const nextMeta = session ? { ...meta, ...synced, state: saved, stamp: uuid() } : null;
@@ -1166,7 +1220,7 @@
         meta = nextMeta;
         stamp = nextMeta.stamp;
       }
-      redraw(saved);
+      publish(saved);
       clearConflict();
       if (session) schedule(100);
       else label('ローカルモード', '復元した記録を端末に保存しました。');
