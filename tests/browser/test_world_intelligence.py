@@ -253,9 +253,7 @@ def check(browser, width, device):
         expect(legacy_row.locator(".home-change-meta")).to_contain_text("大阪")
         expect(legacy_row).to_contain_text("現在値：18 ℃（旧保存ラベルから復元）")
         expect(legacy_row).to_contain_text("比較基準値：旧形式には未保存")
-        legacy_button = legacy_row.get_by_role(
-            "button", name="この指標と周辺項目を見る"
-        )
+        legacy_button = legacy_row.get_by_role("button", name="この指標と周辺項目を見る")
         expect(legacy_button).to_be_enabled()
         legacy_button.click()
         metric_group = page.locator('#world500Catalog details[data-category="WX"]')
