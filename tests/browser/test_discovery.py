@@ -255,6 +255,19 @@ def run(browser, width):
     panel.wait_for(state="visible")
     assert panel.locator("article").count() == 3
     nav_buttons = panel.locator("nav button")
+    assert nav_buttons.evaluate_all("buttons => buttons.map(el => el.value)") == [
+        "today",
+        "V",
+        "T",
+        "P",
+        "planets",
+        "saved",
+        "lab",
+        "earth",
+        "mountains",
+        "rivers",
+        "volcanoes",
+    ]
     nav_buttons.evaluate_all("buttons => { fixture.navButtons = buttons; }")
     # The dialog must follow the actual application palette without reopening.
     theme_css = (ROOT / "技術資格 Study Portal Ver.2.6.html").read_text(encoding="utf-8")
@@ -425,7 +438,7 @@ def run(browser, width):
         assert panel.evaluate("el => el.scrollWidth <= el.clientWidth + 1")
     panel.get_by_role("button", name="基本研究室").click()
     assert nav_buttons.evaluate_all(
-        "buttons => buttons.length === 8 && buttons.every((el, i) => el === fixture.navButtons[i])"
+        "buttons => buttons.length === fixture.navButtons.length && buttons.every((el, i) => el === fixture.navButtons[i])"
     )
     assert panel.evaluate("el => el.scrollWidth <= el.clientWidth + 1")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
@@ -649,6 +662,88 @@ def run(browser, width):
             panel.get_by_role("button", name="閉じる").click()
             panel.wait_for(state="detached")
             page.close()
+
+
+def run_nature_pilot(browser, width):
+    """Test navigation, photo outcomes and read-only nature pilot with mocked network."""
+    fuji_url = (
+        "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/"
+        "Mount_Fuji_from_Lake_Kawaguchi_s2.jpg/330px-Mount_Fuji_from_Lake_Kawaguchi_s2.jpg"
+    )
+    page, launch, panel, requests = setup_page(browser, width, {fuji_url})
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    launch.click()
+    panel.wait_for(state="visible")
+    before = page.evaluate("JSON.stringify(localStorage)")
+    for tab_name, ids in (
+        ("日本百名山", ["M001", "M002"]),
+        ("一級河川図鑑", ["R001", "R002"]),
+        ("活火山図鑑", ["M001", "V001"]),
+    ):
+        panel.get_by_role("button", name=tab_name, exact=True).click()
+        cards = panel.locator("article[data-nature-id]")
+        assert cards.evaluate_all("els => els.map(el => el.dataset.natureId)") == ids
+        assert panel.evaluate("el => el.scrollWidth <= el.clientWidth + 1")
+        for card in cards.all():
+            assert card.get_by_role("link", name="写真原典", exact=True).count() == 1
+            assert card.get_by_role("link", name="公的資料・原典", exact=True).count() == 1
+    fuji = panel.locator('[data-nature-id="M001"]')
+    fuji.locator(".nx-discovery-art").scroll_into_view_if_needed()
+    fuji.locator("img").wait_for(state="visible")
+    page.wait_for_function(
+        """() => {
+            const img = document.querySelector('[data-nature-id="M001"] img');
+            return img && img.complete && img.naturalWidth > 0;
+        }"""
+    )
+    assert fuji.get_by_role("link", name="CC BY-SA 4.0", exact=True).count() == 1
+    assert fuji_url in requests
+    sakurajima = panel.locator('[data-nature-id="V001"]')
+    sakurajima.locator(".nx-discovery-art").scroll_into_view_if_needed()
+    sakurajima.get_by_role("button", name="取得できませんでした・再試行").wait_for()
+    assert sakurajima.get_by_text("現在の状況ではない", exact=False).count() == 1
+    fuji.get_by_role("button", name="富士山を日本百名山で見る").click()
+    assert panel.locator('[data-nature-id="M002"]').count() == 1
+    fuji.get_by_role("button", name="富士山を活火山で見る").click()
+    assert panel.locator('[data-nature-id="V001"]').count() == 1
+    panel.get_by_role("button", name="一級河川図鑑", exact=True).click()
+    yodo = panel.locator('[data-nature-id="R001"]')
+    yodo.get_by_text("関連情報・調査資料", exact=True).click()
+    assert yodo.get_by_text("河川の深さ", exact=True).is_visible()
+    assert yodo.get_by_text("橋梁：淀川大橋", exact=True).is_visible()
+    yodo.get_by_role("button", name=re.compile(r"^信濃川｜")).click()
+    assert panel.locator('[data-nature-id="R002"]').count() == 1
+    assert page.evaluate("JSON.stringify(localStorage)") == before
+    assert not errors, errors
+    panel.get_by_role("button", name="閉じる", exact=True).click()
+    panel.wait_for(state="detached")
+    page.close()
+    # Without IntersectionObserver, no photo is requested until a user acts.
+    allowed = set()
+    page, launch, panel, requests = setup_page(browser, width, allowed, automatic=False)
+    launch.click()
+    panel.get_by_role("button", name="日本百名山", exact=True).click()
+    fuji = panel.locator('[data-nature-id="M001"]')
+    assert panel.get_by_role("button", name="実写真を表示", exact=True).count() == 2
+    assert not any("wikimedia.org" in url for url in requests)
+    fuji.get_by_role("button", name="実写真を表示", exact=True).click()
+    retry = fuji.get_by_role("button", name="取得できませんでした・再試行")
+    retry.wait_for()
+    assert fuji_url in requests
+    allowed.add(fuji_url)
+    retry.click()
+    page.wait_for_function(
+        """() => {
+            const img = document.querySelector('[data-nature-id="M001"] img');
+            return img && img.complete && img.naturalWidth > 0;
+        }"""
+    )
+    assert requests.count(fuji_url) == 2
+    yari = panel.locator('[data-nature-id="M002"]')
+    assert yari.get_by_role("button", name="実写真を表示", exact=True).count() == 1
+    page.close()
+    print(json.dumps({"viewport": width, "nature_pilot": "passed", "network": "mocked"}))
 
 
 def verify_equipment_milestone(browser):
@@ -888,6 +983,7 @@ if __name__ == "__main__":
             for width in (390, 1200):
                 print(engine)
                 run(browser, width)
+                run_nature_pilot(browser, width)
             for width in (390, 768, 1200):
                 verify_backdrop_gestures(browser, width)
             verify_equipment_milestone(browser)
