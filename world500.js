@@ -1071,6 +1071,36 @@ function createObservationStatistics(metricMap, periodicIds) {
   /* Public observations repository. Owns Supabase requests and local cache. */
 function createObservationRepository() {
   let dbPromise;
+  const publicRunCodes = new Set([
+    'TIMEOUT',
+    'NETWORK_ERROR',
+    'INVALID_DATA',
+    'COLLECTION_ERROR',
+    'PARTIAL_COVERAGE',
+  ]);
+  function sanitizeRunErrors(rows) {
+    if (!Array.isArray(rows)) return rows;
+    let changed = false;
+    const sanitized = rows.map((row) => {
+      const error = row?.error;
+      if (
+        error == null ||
+        publicRunCodes.has(error) ||
+        (typeof error === 'string' && error.length === 8 && /^HTTP_[1-5][0-9]{2}$/.test(error))
+      )
+        return row;
+      changed = true;
+      return {
+        ...row,
+        error: row.status === 'partial' ? 'PARTIAL_COVERAGE' : 'COLLECTION_ERROR',
+      };
+    });
+    return changed ? sanitized : rows;
+  }
+  function sanitizeCachedDay(item) {
+    const runs = sanitizeRunErrors(item?.runs);
+    return runs === item?.runs ? item : { ...item, runs };
+  }
   function cfg() {
     try {
       let c = JSON.parse(localStorage.getItem('techStudyPortal.v2.config') || 'null');
@@ -1105,7 +1135,7 @@ function createObservationRepository() {
       let j = await r.json();
       if (ctl.signal.aborted) throw ctl.signal.reason;
       if (!Array.isArray(j)) throw Error('応答形式不正');
-      return j;
+      return table === 'world500_runs' ? sanitizeRunErrors(j) : j;
     } finally {
       signal?.removeEventListener('abort', abort);
       clearTimeout(timer);
@@ -1123,13 +1153,24 @@ function createObservationRepository() {
   function db() {
     if (!dbPromise) {
       dbPromise = new Promise((resolve, reject) => {
-        const r = indexedDB.open('study-portal-world500-cache', 2);
+        const r = indexedDB.open('study-portal-world500-cache', 3);
         let blocked = false;
-        r.onupgradeneeded = () => {
+        r.onupgradeneeded = (event) => {
           const store = r.result.objectStoreNames.contains('days')
             ? r.transaction.objectStore('days')
             : r.result.createObjectStore('days', { keyPath: 'key' });
           if (!store.indexNames.contains('cachedAt')) store.createIndex('cachedAt', 'cachedAt');
+          if (event.oldVersion > 0) {
+            const pending = store.openCursor();
+            pending.onsuccess = () => {
+              const cursor = pending.result;
+              if (!cursor) return;
+              const item = cursor.value;
+              const sanitized = sanitizeCachedDay(item);
+              if (sanitized !== item) cursor.update(sanitized);
+              cursor.continue();
+            };
+          }
         };
         r.onblocked = () => {
           blocked = true;
@@ -1160,7 +1201,7 @@ function createObservationRepository() {
       let d = await db();
       return await new Promise((resolve, reject) => {
         let r = d.transaction('days').objectStore('days').get(key);
-        r.onsuccess = () => resolve(r.result);
+        r.onsuccess = () => resolve(sanitizeCachedDay(r.result));
         r.onerror = () => reject(r.error);
       });
     } catch (_) {
@@ -1173,7 +1214,7 @@ function createObservationRepository() {
       await new Promise((resolve, reject) => {
         let t = d.transaction('days', 'readwrite'),
           s = t.objectStore('days');
-        s.put(item);
+        s.put(sanitizeCachedDay(item));
         // Indexed keys only: never deserialize every cached observation to prune.
         const r = s.index('cachedAt').openKeyCursor(null, 'prev');
         let skipped = false;

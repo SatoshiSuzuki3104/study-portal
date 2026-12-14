@@ -6,6 +6,8 @@ on:
       - 'world_backend/observation_access_audit.sql'
       - 'world_backend/setup.sql'
       - 'world_backend/migration_502.sql'
+      - 'world_backend/migration_525_run_error_retention.sql'
+      - 'tests/fixtures/world500_run_error_retention.sql'
       - '.github/workflows/observation-access-audit.yml'
   workflow_dispatch:
 permissions:
@@ -42,6 +44,8 @@ jobs:
           psql -X -v ON_ERROR_STOP=1 -c 'CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role;'
           psql -X -v ON_ERROR_STOP=1 -f world_backend/setup.sql
           psql -X -v ON_ERROR_STOP=1 -f world_backend/migration_502.sql
+      - name: Verify synthetic run error preservation and isolation
+        run: psql -X -v ON_ERROR_STOP=1 -f tests/fixtures/world500_run_error_retention.sql
       - name: Verify baseline and detect deliberate fixture misconfiguration
         run: |
           psql -X -q --csv -v ON_ERROR_STOP=1 -f world_backend/observation_access_audit.sql > /tmp/access-baseline.csv

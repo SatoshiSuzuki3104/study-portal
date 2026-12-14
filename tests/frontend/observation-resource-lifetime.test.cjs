@@ -147,7 +147,7 @@ function fakeDatabase() {
     indexedDB: {
       open(name, version) {
         assert.equal(name, 'study-portal-world500-cache');
-        assert.equal(version, 2);
+        assert.equal(version, 3);
         opens++;
         const request = { result: db };
         queueMicrotask(() => request.onsuccess());
