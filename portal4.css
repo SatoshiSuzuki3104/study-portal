@@ -3424,3 +3424,75 @@ body.home-mode main > :not(#homePane),
 .nexus-command-center #studyModes .nexus-module[data-module='home'] {
   --module-accent: #18aa94;
 }
+
+
+/* HOME weather follows the selected Appearance palette. */
+:is(#storageStartup,#homeWeather) .nx-startup-weather {
+  border-color: var(--line);
+  color: var(--txt);
+  background: var(--card);
+}
+:is(#storageStartup,#homeWeather) .nx-startup-weather-days > [data-weather-day] {
+  background: var(--inset);
+}
+:is(#storageStartup,#homeWeather) .nx-startup-weather-source {
+  color: var(--mut);
+}
+:is(#storageStartup,#homeWeather) .nx-startup-weather-source a {
+  color: var(--accent);
+}
+
+/* HOME: make rapid changes readable without hiding comparable values. */
+#homeChanges .home-change-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 5px 12px;
+  align-items: center;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+#homeChanges .home-change-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 650;
+}
+#homeChanges .home-current-value {
+  justify-self: end;
+  color: var(--txt);
+  font-size: 13px;
+  text-align: right;
+}
+#homeChanges .home-rise,
+#homeChanges .home-fall {
+  justify-self: end;
+  border-radius: 6px;
+  padding: 2px 7px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+#homeChanges .home-rise {
+  background: #ffe6e6;
+  color: #a31724;
+}
+#homeChanges .home-fall {
+  background: #e1efff;
+  color: #124ba8;
+}
+#homeChanges .home-change-meta,
+#homeChanges .home-change-baseline {
+  grid-column: 1 / -1;
+  overflow-wrap: anywhere;
+}
+#homeChanges .home-change-actions {
+  grid-column: 1 / -1;
+}
+@media (max-width: 560px) {
+  #homeChanges .home-change-item {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #homeChanges .home-current-value,
+  #homeChanges .home-rise,
+  #homeChanges .home-fall {
+    justify-self: start;
+  }
+}
