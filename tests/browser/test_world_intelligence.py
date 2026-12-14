@@ -12,7 +12,10 @@ from urllib.parse import quote, urlsplit
 from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[2]
-ORIGIN = "https://raw.githubusercontent.com/SatoshiSuzuki3104/study-portal/world-intelligence-data/"
+ORIGIN = (
+    "https://raw.githubusercontent.com/SatoshiSuzuki3104/study-portal/"
+    "world-intelligence-data/"
+)
 STAMP = "2026-12-13T10:00:00+09:00"
 DAY = "2026-12-13"
 NEWS = {
@@ -42,7 +45,9 @@ def check(browser, width, device):
     )
     page = context.new_page()
     page.clock.set_fixed_time(datetime(2026, 12, 13, 6, tzinfo=timezone.utc))
-    server = ThreadingHTTPServer(("127.0.0.1", 0), partial(FixtureServer, directory=ROOT))
+    server = ThreadingHTTPServer(
+        ("127.0.0.1", 0), partial(FixtureServer, directory=ROOT)
+    )
     thread = Thread(target=server.serve_forever, daemon=True)
     thread.start()
     local = f"http://127.0.0.1:{server.server_port}/"
@@ -99,7 +104,9 @@ def check(browser, width, device):
                         "title": "国際分野の表示テスト",
                     },
                 ],
-                "recaps": [{"from": "2026-12-12", "to": "2026-12-12", "days": 1, "count": 1}],
+                "recaps": [
+                    {"from": "2026-12-12", "to": "2026-12-12", "days": 1, "count": 1}
+                ],
                 "status": {
                     "meti": {"state": "ok"},
                     "digital": {"state": "ok"},
@@ -127,7 +134,9 @@ def check(browser, width, device):
         data = json.dumps(body, ensure_ascii=False).encode()
         traffic[key] = traffic.get(key, 0) + len(data)
         route.fulfill(
-            body=data, content_type="application/json", headers={"Access-Control-Allow-Origin": "*"}
+            body=data,
+            content_type="application/json",
+            headers={"Access-Control-Allow-Origin": "*"},
         )
 
     try:
@@ -236,7 +245,9 @@ def check(browser, width, device):
         page.locator("#modeHome").click()
         expect(home).to_be_visible()
         assert (
-            page.evaluate("JSON.stringify([state.records, state.answers, state.v15, state.sel])")
+            page.evaluate(
+                "JSON.stringify([state.records, state.answers, state.v15, state.sel])"
+            )
             == state_before
         )
         offline = True
