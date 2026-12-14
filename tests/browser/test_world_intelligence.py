@@ -132,6 +132,10 @@ def check(browser, width, device):
         page.route("**/*", handle)
         page.goto(local + quote("技術資格 Study Portal Ver.2.6.html"))
         home = page.locator("#worldIntelligenceHome")
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.get_by_role("button", name="資格学習を始める").click()
+        expect(page.locator("#modeQual")).to_have_attribute("aria-pressed", "true")
+        page.locator("#modeHome").click()
         page.locator("#homeAiInsight").click()
         expect(page.locator("#toast")).to_contain_text("AI考察は準備中")
         expect(home.get_by_text("経済産業省 · 太陽光発電の配信テスト")).to_be_visible()
@@ -210,6 +214,20 @@ def check(browser, width, device):
         expect(page.locator("#modeHome")).to_have_attribute("aria-pressed", "true")
         assert not page.evaluate("typeof window.world500OpenMetric === 'function'")
         assert page.evaluate("!JSON.parse(localStorage.getItem('nexus.home.changes')).schema")
+        # Leave before the lazy world module becomes available.
+        page.evaluate("""() => {
+          document.querySelector("#modeWorld").addEventListener("click", event => {
+            event.stopImmediatePropagation();
+            window.observationClicks = (window.observationClicks || 0) + 1;
+          }, { capture: true });
+          document.querySelector('#homeChanges button').click();
+          document.querySelector('#modeQual').click();
+          window.world500OpenMetric = () => document.querySelector('#modeWorld').click();
+        }""")
+        page.wait_for_timeout(150)
+        assert page.evaluate("window.observationClicks") == 1
+        expect(page.locator("#modeQual")).to_have_attribute("aria-pressed", "true")
+        page.locator("#modeHome").click()
         page.reload()
         home = page.locator("#worldIntelligenceHome")
         expect(home.get_by_text("経済産業省 · 太陽光発電の配信テスト")).to_be_visible()
