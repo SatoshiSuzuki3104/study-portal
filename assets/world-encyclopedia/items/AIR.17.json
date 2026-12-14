@@ -1,0 +1,1148 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "AIR",
+  "items": {
+    "AIR.17": {
+      "metric_id": "AIR.17",
+      "title_ja": "PM10 日最大（時別モデル値）",
+      "title_en": "Daily maximum hourly model PM10 concentration",
+      "unit": "μg/m³",
+      "content_status": "作成中",
+      "revision": 2,
+      "updated_at": "2026-12-09",
+      "wikipedia": {
+        "summary": "粒子状物質は空気中に存在する固体や液滴の集合であり、粒径に応じた区分で測定される。PM10は空気動力学径10μm付近を50%選別点とする粒径区分に対応する。微小粒子のほか、土壌や道路から巻き上げられる粉じん、海塩などの比較的大きな粒子も含まれ得る。日本の浮遊粒子状物質SPMは粒径選別の条件がPM10とは異なるため、同じ単位の濃度でも同一指標ではない。粒子の移動や除去には風、沈降、降水などが関係する。濃度を比較するときは粒径の定義と測定方法、時間集約の違いを確認する必要がある。",
+        "scope": "関連概念：粒子状物質",
+        "difference": "NEXUSはCAMS Globalのpm10のJST24時刻の最大値。公定測定や日平均環境基準とは異なる。",
+        "checked_at": "2026-12-09",
+        "ja": {
+          "title": "粒子状物質",
+          "url": "https://ja.wikipedia.org/wiki/粒子状物質"
+        },
+        "en": {
+          "title": "Particulate matter",
+          "url": "https://en.wikipedia.org/wiki/Particulates"
+        },
+        "attribution": "日英Wikipedia関連ページを閲覧、独自説明。環境基準は環境省資料に基づく。"
+      },
+      "article": {
+        "version": 1,
+        "title": "PM10 日最大（時別モデル値） — 粗大粒子・重力沈降・SPMとの区別",
+        "lead": "粗大粒子・重力沈降・SPMとの区別を、取得仕様・科学理論・環境基準・公共施設の実務から学ぶ。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 このパラメータを学ぶ意味",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "PM10は微小粒子に加え、巻き上げ粉じん、海塩、鉱物粒子などの比較的大きな粒子も含む粒径区分である。道路や工事現場、風による土壌粒子の輸送などを理解する手掛かりになるが、濃度だけで成分や発生源は分からない。"
+                },
+                {
+                  "type": "text",
+                  "text": "地域の大気環境を把握する場合は、予報の格子値と測定局の観測値を区別する。局所的な発生源の近くと広域の平均的な状態では値が異なる可能性がある。対象の物理量と時間尺度を明示することが科学的な比較の出発点になる。"
+                }
+              ],
+              "refs": [
+                "API",
+                "SCI"
+              ]
+            },
+            {
+              "title": "B02 定義・単位・測定対象",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "対象はpm10の時別モデル値であり、粒径10μmを50%選別点とする区分を扱う。日本のSPMは10μm以上を100%除く選別特性であり、PM10と同義ではない。単位μg/m³をmg/m³へ換算しても粒径選別の差は解消しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "現行extra514.pyはJSTの0時から23時までの24時刻のモデル濃度から最大を計算する。前1時間平均の翌00時ラベルを使う日射指標とは異なる。24時刻がすべて有効な日だけ出力し、欠測をゼロにしない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "C_{max}=\\max_{0\\le i\\le23}C_i",
+                  "note": "全24時刻有効のFCST。μg/m³。"
+                }
+              ],
+              "refs": [
+                "API",
+                "CAT",
+                "CODE"
+              ]
+            },
+            {
+              "title": "B03 視覚的な理解",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の23時刻が30、1時刻が100μg/m³なら日最大は100、標本平均は約32.92μg/m³である。時間集約の違いに加えてPM10とSPMの粒径選別が異なるので、日本のSPMの1時間値の基準をPM10へ直接適用できない。"
+                },
+                {
+                  "type": "text",
+                  "text": "図は学習用の仮想条件であり、塚本周辺の実際の予報値や観測値ではない。グラフの横軸はJST時刻、縦軸は質量濃度である。24標本の平均と最大を分けて計算し、統計量の意味の違いを確認する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "definition"
+                },
+                {
+                  "type": "figure",
+                  "id": "series"
+                }
+              ],
+              "refs": [
+                "CODE",
+                "ENV"
+              ]
+            },
+            {
+              "title": "B04 よくある誤解・歴史的背景",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "PM10からPM2.5を引いた値は同一地点・同一時刻・対応する粒径区分であれば粗大粒子成分の近似として考えられる。日最大同士は別時刻に生じることがあるため差を粗大粒子の日最大と呼ばない。測定誤差や選別特性にも注意する。"
+                },
+                {
+                  "type": "text",
+                  "text": "1μgは10⁻⁶g、1mgは1000μgである。濃度は空気の体積当たりの質量であり、空気を何時間吸入したかを含む量ではない。曝露評価には時間や活動等の別の条件が必要であり、濃度単独で個人の健康状態を推定しない。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "METHOD"
+              ]
+            },
+            {
+              "title": "B05 関連分野・知識地図",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "AIR.16はPM2.5、AIR.23は同じ日のPM2.5とPM10の日平均比を表す。エアロゾル光学的厚さは大気柱の光学的な減衰を表す別の量であり、地表付近の質量濃度と直接換算できない。黄砂の判断には別の観測も必要になる。"
+                },
+                {
+                  "type": "text",
+                  "text": "関連指標を比較する場合は地点、対象日、モデル、取得時刻、濃度単位をそろえる。異なる物質の濃度は同じ単位でも化学的意味や環境評価の条件が異なる。比率を求める場合も分母と分子の意味を明確にする。"
+                }
+              ],
+              "refs": [
+                "CAT",
+                "SCI"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 科学法則・基礎原理",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "球形粒子の小さなレイノルズ数における理想的な重力沈降では、ストークス抵抗と有効重力が釣り合う。終端速度は粒子密度と流体密度の差、重力、直径の二乗に比例し、粘性係数に反比例する。実粒子の形やすべり補正、乱流は別に考慮する。"
+                },
+                {
+                  "type": "text",
+                  "text": "濃度変化を調べる基本的な考え方は物質収支である。ある領域への流入、内部での生成、流出、除去によって蓄積量が変わる。現実の大気では風や乱流、化学反応、沈着が組み合わさるため、単一の過程に原因を固定しない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "v_s=\\frac{(\\rho_p-\\rho_a)gd^2}{18\\mu}",
+                  "note": "低レイノルズ数の球形粒子、すべり補正なし。m/s。"
+                },
+                {
+                  "type": "math",
+                  "latex": "Re=\\rho_a v_s d/\\mu",
+                  "note": "無次元。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "METHOD"
+              ]
+            },
+            {
+              "title": "T02 数式・理論の導出",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮に球の密度1000kg/m³、空気密度1.2kg/m³、粘性係数1.8×10⁻⁵Pa・s、直径10μmとすると沈降速度は約0.00302m/sとなる。直径2.5μmでは約0.000189m/sで、同条件で16分の1となる。静止空気の理想計算である。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想の定常濃度Cを持つ空気が流量Qで通過するとき、質量の通過率はCQで求められる。Cがμg/m³、Qがm³/hなら結果はμg/hとなる。濃度や流量が変化する場合は時間積分が必要であり、日最大濃度を24時間一定と仮定しない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "physics"
+                },
+                {
+                  "type": "math",
+                  "latex": "v_s(10\\ \\mu m)\\simeq0.00302",
+                  "note": "仮想静止空気、m/s。"
+                },
+                {
+                  "type": "math",
+                  "latex": "v_s(10)/v_s(2.5)=16",
+                  "note": "同一密度、同一粘度の仮想条件。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想の10μm球について計算した沈降速度0.00302m/sと空気密度1.2kg/m³、粘度1.8×10⁻⁵Pa・sから粒子レイノルズ数は約0.0020となる。これは低レイノルズ数という仮定の検算である。1m沈降する時間は静止空気なら約331秒だが、実際の大気中で同じ時間に除去されることを示さない。"
+                }
+              ],
+              "refs": [
+                "SCI"
+              ]
+            },
+            {
+              "title": "T03 測定機器・データの取得原理",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "分粒装置は流路中の粒子の慣性などを利用して粒径別の捕集特性を実現する。粒子の形や密度、流量が特性に関係するため、10μmで完全に切り分けるという単純なふるいとは異なる。測定器の規定流量や校正記録を確認する。"
+                },
+                {
+                  "type": "text",
+                  "text": "Open-Meteo Air Quality APIでdomains=cams_global、timezone=Asia/Tokyoを指定する。CAMS Globalの予報を最大3日分取得し、座標、UTCオフセット、時間列、μg/m³の単位、有限値と0～100000の値域を検査する。実通信と本番保存は未検証である。"
+                },
+                {
+                  "type": "figure",
+                  "id": "pipeline"
+                }
+              ],
+              "refs": [
+                "API",
+                "CODE",
+                "METHOD",
+                "CAMS"
+              ]
+            },
+            {
+              "title": "T04 測定誤差・精度・不確かさ",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "風が強いと地表から粒子が巻き上がる可能性がある一方、風によって濃度が希釈される場合もある。強風と高濃度を一律の因果関係としない。降水による除去や風上からの輸送、局所の工事の状況を併せて検討する。"
+                },
+                {
+                  "type": "text",
+                  "text": "コードの受入範囲0～100000μg/m³は入力の妥当性検査であり、人の健康や施設の安全を判断する閾値ではない。時別モデル値は提供元の時間補間を含む可能性があり、連続時間の真の最大や測定局の1時間平均とは限らない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\bar C=\\frac{1}{24}\\sum_iC_i",
+                  "note": "比較用の時別標本平均、公式日平均測定とは別。"
+                },
+                {
+                  "type": "text",
+                  "text": "沈降速度は理想条件では粒径の二乗に依存するが、粒径が小さいと空気の分子運動によるすべり補正が重要になる場合がある。仮想式から実粒子の沈降量を直接決定せず、粒子形状、密度、乱流、湿度を考慮する。"
+                },
+                {
+                  "type": "text",
+                  "text": "粗大粒子の差分を分析するときは同一時刻の二濃度が測定誤差により逆転する可能性も調べる。負の差を勝手にゼロにして集計すると統計量を変えるため、物理的整合性と測定条件を確認して欠測処理を定める。"
+                }
+              ],
+              "refs": [
+                "METHOD",
+                "API"
+              ]
+            },
+            {
+              "title": "T05 具体的な計算例・分析例",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想同時刻にPM10が70μg/m³、PM2.5が20μg/m³なら差は50μg/m³となる。一方二時刻でPM10が70、100、PM2.5が50、20なら差の最大は80で、最大値同士の差100−50=50とは一致しない。時刻の対応が不可欠である。"
+                },
+                {
+                  "type": "text",
+                  "text": "日最大は最大が起きた時刻や継続時間を保持しない。平均値が同じでも最大が異なる場合があり、逆も成り立つ。仮想の24時刻を用いて算術平均と最大を別々に求め、異なる集約操作を比較する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "aggregate"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\max_i(A_i-B_i)\\ne\\max_i A_i-\\max_i B_i",
+                  "note": "一般には等しくない。時刻対応の粒径区分。"
+                }
+              ],
+              "refs": [
+                "CODE",
+                "SCI"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 データを読む順序",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "日本のSPM環境基準は1時間値の日平均0.10mg/m³以下、かつ1時間値0.20mg/m³以下である。100と200μg/m³に換算できるが、これはSPMの基準であってPM10の日最大予報の基準ではない。国立環境研究所の粒径区分解説を参照する。"
+                },
+                {
+                  "type": "text",
+                  "text": "データの時刻はJSTであり、UTC日付の区間とは9時間異なる。予報を取得した時刻と濃度の予報対象時刻も別である。更新により同じ対象日の最大が変化しても、それだけで実際の大気の濃度変化を測ったことにはならない。"
+                }
+              ],
+              "refs": [
+                "ENV",
+                "EVAL"
+              ]
+            },
+            {
+              "title": "E02 比較基準・評価方法",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "PM10を日本のSPMへ単一係数で変換することはできない。粒径別質量分布と装置の選別曲線に依存するからである。本指標には日本のSPM環境基準に対応した自動合否区分を設定しない。正式な評価には対象物質の観測値が必要となる。"
+                },
+                {
+                  "type": "text",
+                  "text": "公的な基準を用いる場合は対象物質、単位、平均期間、測定法、地域、評価手順を照合する。環境基準と排出基準、警報、設備の運転設定は別の制度・条件である。本指標の値をそのまま法令上の適否判定に用いない。"
+                }
+              ],
+              "refs": [
+                "ENV",
+                "EVAL"
+              ]
+            },
+            {
+              "title": "E03 実測例・具体的な事例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の空気中に直径10μmの粒子と2.5μmの粒子が同じ密度で存在するとき、一粒の質量比は64になる。球を仮定した比較であり、実際のPM10濃度の内訳を示すものではない。質量分布と個数分布は別の観測量である。"
+                },
+                {
+                  "type": "text",
+                  "text": "今回の制作では実際のAPI応答や観測局の当日数値は取得していない。図表の数値は計算原理を学ぶための仮想値であり、予報の精度を実証するものではない。実測例の正式な追加には測定局、日時、取得元の確認が必要になる。"
+                },
+                {
+                  "type": "figure",
+                  "id": "comparison"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\bar C=(23C_b+C_p)/24",
+                  "note": "仮想32.917μg/m³。"
+                }
+              ],
+              "refs": [
+                "CODE",
+                "ENV"
+              ]
+            },
+            {
+              "title": "E04 解釈の限界・注意事項",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "重力沈降の理想式から大気中の滞留時間を単純に確定することはできない。乱流による再浮遊や鉛直混合、粒子の形状、湿性除去が影響する。モデル格子のPM10の増加を見ただけで、黄砂や工事粉じんを特定しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "広域モデルの格子には道路沿道、屋内、地表の微地形や局所排出源の濃度差が十分表現されない場合がある。モデルの濃度と個別の現場の濃度を同一視せず、観測場所とモデルの空間解像度を確認する。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想の一様な粒子濃度50μg/m³と沈降速度0.00302m/sの積は0.151μg/(m²・s)となる。これは単純な重力沈降流束であり、地表への実際の乾性沈着には乱流や地表の捕集条件も関係する。濃度と面積当たりの沈着量を区別する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "F_s=Cv_s",
+                  "note": "理想重力沈降流束、Cはμg/m³、v_sはm/s。仮想0.151μg/(m²・s)。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "METHOD"
+              ]
+            },
+            {
+              "title": "E05 科学的判断のチェックリスト",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "粒子区分の比較では同時刻のPM2.5とPM10を揃え、異なる地点や日付の最大値を混ぜない。観測器の粒径選別特性と気象条件も記録する。粗大粒子成分を差で推定する場合には測定誤差の影響を検討する。"
+                },
+                {
+                  "type": "text",
+                  "text": "検証記録には変数名、地点座標、JST対象日、予報取得日時、全24入力の完全性、単位、集約式を残す。欠測と有効なゼロを区別し、観測データを比較する場合は測器の校正と時刻の定義も確認する。"
+                }
+              ],
+              "refs": [
+                "CODE",
+                "METHOD"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 社会・産業における活用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "道路や公園、公共工事で粉じん対策を調べる場合は、現地の作業状況や風向、地表の湿り、散水条件、測定位置を確認する。モデルのPM10日最大は広域の状況を知る補助資料であり、個別工事の排出量の実測ではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "施設の環境管理では外気の濃度、建物の換気方式、内部発生源、設備の状態を別々に把握する。予報値は点検や測定を検討する補助資料であり、施設の安全性や個人の健康状態を直接判断するものではない。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "METHOD",
+                "EPA"
+              ]
+            },
+            {
+              "title": "P02 具体的な実務事例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の外気PM10濃度80μg/m³、風量2000m³/h、対象粒径に対する平均捕集効率75%なら捕集質量は120mg/hになる。実際のフィルタの圧力損失は蓄積粉じんの性状や風量にも依存し、捕集質量だけで交換時期を確定しない。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想設備計算では風量、圧力損失、効率、運転時間の単位を統一する。実際の機器仕様、系統抵抗、測定条件によって結果は変わる。計算した質量や電力量を現場の設計値・測定値と混同しない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\dot m=80\\times2000\\times0.75=120000",
+                  "note": "仮想μg/h、120mg/h。"
+                }
+              ],
+              "refs": [
+                "SCI"
+              ]
+            },
+            {
+              "title": "P03 公共施設・自治体業務への応用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "自治体電気職は環境施設や庁舎の外気取入口、フィルタ差圧、送風機の運転状況、粉じんによる汚損を点検する。電気盤の防じん性能は個別の保護等級と設置条件で評価する。広域PM10だけで盤内の堆積量や絶縁性能を決めない。"
+                },
+                {
+                  "type": "text",
+                  "text": "自治体の施設管理では設備台帳と点検記録、環境計測の時刻を照合する。計測器の故障、電源や通信の異常、環境の実際の変化は別の事象である。所管部署と現地調査の条件を共有し、根拠を記録する。"
+                }
+              ],
+              "refs": [
+                "CAT",
+                "CODE",
+                "EPA"
+              ]
+            },
+            {
+              "title": "P04 関連国家資格・学習分野",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "気象予報士の黄砂・エアロゾル輸送、技術士一次の流体力学、電験二種一次の送風機と機器保全、建築士の空気環境と関連する。粒径区分の異なる指標を単位だけで一致させないことが実務上も重要である。"
+                },
+                {
+                  "type": "text",
+                  "text": "関連資格のID・名称は直近の資格マスター照合結果を使用する。個別過去問の年度や出題実績は未照合である。関連分野の説明は学習のためのものであり、法的な資格要件や実際の試験出題を保証しない。"
+                }
+              ],
+              "refs": [
+                "CAT"
+              ]
+            },
+            {
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "発展課題は仮想の粒径を2.5、5、10μmに変えて理想沈降速度を計算することである。さらに時刻別PM10とPM2.5の差の最大を計算し、各日の最大同士の差とは異なる理由を確認する。"
+                },
+                {
+                  "type": "text",
+                  "text": "確認問題では単位、粒径または物質の定義、集計、欠測、環境基準との違い、設備への応用と限界を確認する。計算結果だけではなく、成立する条件と追加で必要な情報を説明できるようにする。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "対象変数は",
+                  "answer": "pm10。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "単位は",
+                  "answer": "μg/m³。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "対象モデルは",
+                  "answer": "CAMS Global。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "記録種別は",
+                  "answer": "FCST。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日界は",
+                  "answer": "JST。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "対象時刻は",
+                  "answer": "0時～23時の24時刻。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "集約は",
+                  "answer": "最大。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "欠測1件なら",
+                  "answer": "出力しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "欠測を0にするか",
+                  "answer": "しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "1mgは何μgか",
+                  "answer": "1000。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "入力上限100000は安全基準か",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "仮想系列の最大は",
+                  "answer": "100μg/m³。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "仮想系列の平均は",
+                  "answer": "32.917μg/m³。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "最大から継続時間が分かるか",
+                  "answer": "分からない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "モデル格子は現地実測か",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日最大と公定日平均は同じか",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "環境基準と排出基準は同じか",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "設備設定を予報単独で決めるか",
+                  "answer": "決めない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "PM10の10μmは何%選別点か",
+                  "answer": "50%。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日本のSPMの10μm以上の選別は",
+                  "answer": "100%カット。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "PM10をSPMと同一視できるか",
+                  "answer": "できない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "SPMの1時間値の基準は",
+                  "answer": "0.20mg/m³以下。PM10の基準ではない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "理想沈降速度と径の関係は",
+                  "answer": "直径の二乗。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "10μmと2.5μmの理想沈降速度比は",
+                  "answer": "16。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日最大PM10−日最大PM2.5は粗大成分日最大か",
+                  "answer": "一般に違う。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "CODE"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "definition": {
+            "path": "figures/AIR.17/definition.svg",
+            "alt": "対象物質の定義",
+            "caption": "自作模式図。",
+            "source": "自作模式図・仮想条件"
+          },
+          "series": {
+            "path": "figures/AIR.17/series.svg",
+            "alt": "時別モデル系列",
+            "caption": "仮想24標本の濃度。",
+            "source": "自作模式図・仮想条件"
+          },
+          "physics": {
+            "path": "figures/AIR.17/physics.svg",
+            "alt": "粗大粒子・重力沈降・SPMとの区別",
+            "caption": "仮想物理計算。",
+            "source": "自作模式図・仮想条件"
+          },
+          "pipeline": {
+            "path": "figures/AIR.17/pipeline.svg",
+            "alt": "予報の日最大取得",
+            "caption": "現行コードに基づく。",
+            "source": "自作図／現行extra514.py"
+          },
+          "aggregate": {
+            "path": "figures/AIR.17/aggregate.svg",
+            "alt": "最大・平均比較",
+            "caption": "仮想標本の集約値。",
+            "source": "自作模式図・仮想条件"
+          },
+          "comparison": {
+            "path": "figures/AIR.17/comparison.svg",
+            "alt": "環境基準との区別",
+            "caption": "日本の環境省告示を参照。",
+            "source": "自作図／環境省大気環境基準・現行コード"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "API",
+          "organization": "Open-Meteo",
+          "title": "Air Quality API",
+          "url": "https://open-meteo.com/en/docs/air-quality-api",
+          "section": "CAMS Global、時別濃度と変数",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "ENV",
+          "organization": "環境省",
+          "title": "大気汚染に係る環境基準",
+          "url": "https://www.env.go.jp/kijun/taiki.html",
+          "section": "対象物質・単位・平均期間",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "METHOD",
+          "organization": "国立環境研究所",
+          "title": "SPM，PM2.5，PM10，…，さまざまな粒子状物質",
+          "url": "https://www.nies.go.jp/pr/publications/news/20/20-5/20-5-05.html",
+          "section": "SPMとPM10の粒径区分",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "SCI",
+          "organization": "国立環境研究所",
+          "title": "環境基準等の設定に関する資料集",
+          "url": "https://www.nies.go.jp/eqsbasis/air.html",
+          "section": "環境基準と評価法",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "EVAL",
+          "organization": "国立環境研究所",
+          "title": "大気環境データの説明",
+          "url": "https://www.nies.go.jp/igreen/explain/air/kan.html",
+          "section": "評価手順",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "CAT",
+          "organization": "NEXUS",
+          "title": "観測マスター",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/f645ce5780715319eebfa9859b307b9215f3a3c9/world500_catalog.json",
+          "section": "AIR.16–18",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "CODE",
+          "organization": "NEXUS",
+          "title": "extra514.py",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/f645ce5780715319eebfa9859b307b9215f3a3c9/world_backend/extra514.py",
+          "section": "ROUTES、parse、day_values、rec、run",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "CAMS",
+          "organization": "ECMWF",
+          "title": "CAMS global atmospheric composition forecasts",
+          "url": "https://www.ecmwf.int/en/forecasts/datasets/cams-global-atmospheric-composition-forecasts-1",
+          "section": "大気組成の物理・化学予報",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "EPA",
+          "organization": "US EPA",
+          "title": "Guide to Air Cleaners in the Home",
+          "url": "https://www.epa.gov/indoor-air-quality-iaq/guide-air-cleaners-home",
+          "section": "粒子とガスのろ過の違い",
+          "checked_at": "2026-12-09"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 2,
+          "theme": "大気化学・拡散"
+        },
+        {
+          "id": "den",
+          "name": "電験二種・一次",
+          "stars": 2,
+          "theme": "送風機・環境計装"
+        },
+        {
+          "id": "pe",
+          "name": "技術士・第一次",
+          "stars": 3,
+          "theme": "粗大粒子・重力沈降・SPMとの区別"
+        },
+        {
+          "id": "arch",
+          "name": "一級建築士",
+          "stars": 2,
+          "theme": "空気環境・換気"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "AIR.16",
+          "relation": "大気汚染物質・時間集約または粒径区分の比較"
+        },
+        {
+          "id": "AIR.18",
+          "relation": "大気汚染物質・時間集約または粒径区分の比較"
+        },
+        {
+          "id": "AIR.19",
+          "relation": "大気汚染物質・時間集約または粒径区分の比較"
+        },
+        {
+          "id": "AIR.21",
+          "relation": "大気汚染物質・時間集約または粒径区分の比較"
+        },
+        {
+          "id": "AIR.23",
+          "relation": "大気汚染物質・時間集約または粒径区分の比較"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": true,
+        "description": "JST24時刻のモデル日最大。公定観測・環境基準の直接判定には使用しない。全時刻有効時のみ。"
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "PM10の時別モデル濃度の日最大です。",
+            "CAMS GlobalのJST24時刻から最大を求めます。",
+            "日本の環境基準の直接判定には使えません。"
+          ],
+          "figures": [
+            "definition"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            }
+          ],
+          "refs": [
+            "API",
+            "CODE",
+            "ENV"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "対象はpm10の時別モデル値であり、粒径10μmを50%選別点とする区分を扱う。日本のSPMは10μm以上を100%除く選別特性であり、PM10と同義ではない。単位μg/m³をmg/m³へ換算しても粒径選別の差は解消しない。",
+            "仮想の23時刻が30、1時刻が100μg/m³なら日最大は100、標本平均は約32.92μg/m³である。時間集約の違いに加えてPM10とSPMの粒径選別が異なるので、日本のSPMの1時間値の基準をPM10へ直接適用できない。",
+            "欠測時は当該日を出力しません。",
+            "環境基準は対象物質と平均期間・測定法を確認します。",
+            "施設の保守には現地測定と設備仕様が必要です。"
+          ],
+          "figures": [
+            "definition",
+            "series",
+            "physics"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出"
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用"
+            }
+          ],
+          "refs": [
+            "API",
+            "METHOD",
+            "CODE"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 科学法則・基礎原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                },
+                {
+                  "index": 5,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定機器・データの取得原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 測定誤差・精度・不確かさ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "text"
+                },
+                {
+                  "index": 4,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 実測例・具体的な事例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                },
+                {
+                  "index": 7,
+                  "type": "quiz"
+                },
+                {
+                  "index": 8,
+                  "type": "quiz"
+                },
+                {
+                  "index": 9,
+                  "type": "quiz"
+                },
+                {
+                  "index": 10,
+                  "type": "quiz"
+                },
+                {
+                  "index": 11,
+                  "type": "quiz"
+                },
+                {
+                  "index": 12,
+                  "type": "quiz"
+                },
+                {
+                  "index": 13,
+                  "type": "quiz"
+                },
+                {
+                  "index": 14,
+                  "type": "quiz"
+                },
+                {
+                  "index": 15,
+                  "type": "quiz"
+                },
+                {
+                  "index": 16,
+                  "type": "quiz"
+                },
+                {
+                  "index": 17,
+                  "type": "quiz"
+                },
+                {
+                  "index": 18,
+                  "type": "quiz"
+                },
+                {
+                  "index": 19,
+                  "type": "quiz"
+                },
+                {
+                  "index": 20,
+                  "type": "quiz"
+                },
+                {
+                  "index": 21,
+                  "type": "quiz"
+                },
+                {
+                  "index": 22,
+                  "type": "quiz"
+                },
+                {
+                  "index": 23,
+                  "type": "quiz"
+                },
+                {
+                  "index": 24,
+                  "type": "quiz"
+                },
+                {
+                  "index": 25,
+                  "type": "quiz"
+                },
+                {
+                  "index": 26,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "emphasis": {
+        "principle": [
+          "重力沈降",
+          "質量濃度"
+        ],
+        "definition": [
+          "日最大"
+        ],
+        "contrast": [
+          "日平均",
+          "測定法"
+        ],
+        "practice": [
+          "自治体電気職",
+          "設備台帳"
+        ],
+        "critical": [
+          "欠測",
+          "実測ではない"
+        ]
+      }
+    }
+  }
+}

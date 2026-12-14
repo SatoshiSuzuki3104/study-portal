@@ -1,0 +1,1164 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "AIR",
+  "items": {
+    "AIR.22": {
+      "metric_id": "AIR.22",
+      "title_ja": "エアロゾル光学的厚さ 日最大",
+      "title_en": "Daily maximum aerosol optical depth at 550 nm",
+      "unit": "1",
+      "content_status": "作成中",
+      "revision": 3,
+      "updated_at": "2026-12-09",
+      "wikipedia": {
+        "summary": "エアロゾルは気体中に微細な固体粒子や液滴が分散した系である。大気中の粒子は光を散乱または吸収し、放射の伝搬に影響する。エアロゾル光学的厚さは粒子による光の消散係数を大気の鉛直方向に積分した無次元量であり、波長によって変化する。衛星観測や地上の太陽光度計によって粒子の光学的性質を推定することができる。地上の粒子質量濃度とは物理量が異なり、粒子の鉛直分布や組成、湿度などの情報なしに一意に換算することはできない。放射伝達や広域の粒子輸送の理解に利用される。",
+        "scope": "関連概念：エアロゾル",
+        "difference": "NEXUSはCAMS Globalのaerosol_optical_depthを時別モデル日最大として集計する。",
+        "checked_at": "2026-12-09",
+        "ja": {
+          "title": "エアロゾル",
+          "url": "https://ja.wikipedia.org/wiki/エアロゾル"
+        },
+        "en": {
+          "title": "Aerosol",
+          "url": "https://en.wikipedia.org/wiki/Aerosol"
+        },
+        "attribution": "日英Wikipedia関連ページの取得成功を確認。独自説明は専門資料に基づく。Wikipedia本文の詳細照合・独立校閲は未実施。逐語引用なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "エアロゾル光学的厚さ 日最大 — AOD550・放射伝達・大気柱積分",
+        "lead": "AOD550・放射伝達・大気柱積分を取得仕様・科学理論・環境評価・公共施設実務から学ぶ。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 このパラメータを学ぶ意味",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "エアロゾル光学的厚さAODは粒子が大気柱を通る光をどれほど消散させるかという光学量である。砂じん、煙、海塩、硫酸塩などの輸送や太陽放射への影響を理解する手掛かりになる。地表付近の粒子の質量とは異なる。"
+                },
+                {
+                  "type": "text",
+                  "text": "地域の大気環境を把握する場合は、予報の格子値と測定局の観測値を区別する。局所的な発生源の近くと広域の平均的な状態では値が異なる可能性がある。対象の物理量と時間尺度を明示することが科学的な比較の出発点になる。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "CODE",
+                "WMO"
+              ]
+            },
+            {
+              "title": "B02 定義・単位・測定対象",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "現行extra514.pyはaerosol_optical_depthの550nmのモデル値を対象とし、JST24時刻の最大を返す。単位は無次元1である。元の入力単位が空文字、1、dimensionlessのいずれかであることを検査し、物理的な厚さをmで表す指標ではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "現行extra514.pyはJSTの0時から23時の24時刻から最大を選ぶ。前1時間平均の翌00時ラベルを使う日射指標とは異なる。24時刻がすべて有効な日だけ出力し、欠測をゼロにしない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "X_{max}=\\max_{0\\leq i\\leq23}X_i",
+                  "note": "JST24時刻完全時のみ。単位1。"
+                }
+              ],
+              "refs": [
+                "API",
+                "CAT",
+                "CODE"
+              ]
+            },
+            {
+              "title": "B03 視覚的な理解",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の鉛直消散係数0.0001m⁻¹が1000mにわたって一様ならAODは0.1である。2000mなら0.2になる。係数を一定とした模式的な例であり、現実の鉛直分布は高さで変化する。柱積分の意味を理解する。"
+                },
+                {
+                  "type": "text",
+                  "text": "図は学習用の仮想条件であり、塚本周辺の実際の予報値や観測値ではない。グラフの対象物理量、軸、単位、集約期間を確認する。仮想例は原理の理解のために用い、実測例の代わりとして報告しない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "definition"
+                },
+                {
+                  "type": "figure",
+                  "id": "series"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "CODE",
+                "WMO"
+              ]
+            },
+            {
+              "title": "B04 よくある誤解・歴史的背景",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "AOD0.5を光の50%が失われたことと解釈してはならない。単純な直達光の減衰では透過率はexp(−0.5)で約0.607である。散乱光が別の方向から到達することもあるため全天日射の透過率とは異なる。"
+                },
+                {
+                  "type": "text",
+                  "text": "AODは単位を持たない消散係数の鉛直積分値である。長さの単位であるnmは光の波長を表すものであり、AODの単位ではない。エアロゾル質量濃度の単位μg/m³とは異なる。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "CODE",
+                "WMO"
+              ]
+            },
+            {
+              "title": "B05 関連分野・知識地図",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "AIR.16、17は地表付近のPM質量濃度である。SOL.01の直達法線日射は大気の光学的状態にも影響される。AODは雲の光学的厚さ、気体吸収、レイリー散乱の全てを合計した光学的厚さではなく、エアロゾル成分に対応する。"
+                },
+                {
+                  "type": "text",
+                  "text": "関連指標を比較する場合は地点、対象日、モデル、取得時刻、濃度単位をそろえる。異なる物質の濃度は同じ単位でも化学的意味や環境評価の条件が異なる。比率を求める場合も分母と分子の意味を明確にする。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "CODE",
+                "WMO"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 科学法則・基礎原理",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "鉛直AODは消散係数βextを高さについて積分した値である。βextは散乱と吸収の係数の和であり、次元はm⁻¹である。積分の高さ単位をmに統一すればAODは無次元となる。波長550nmの指定が比較には重要である。"
+                },
+                {
+                  "type": "text",
+                  "text": "光が通過する経路上で消散係数を積分する際、散乱と吸収の両方を含める。直達光から除かれる量と、全方向の放射エネルギーが失われる量は同義ではない。散乱された放射が別方向に存在し得るからである。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\tau_a(\\lambda)=\\int\\beta_{ext,a}(z,\\lambda)\\,dz",
+                  "note": "βはm⁻¹、zはm、τは無次元。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\beta_{ext}=\\beta_{sca}+\\beta_{abs}",
+                  "note": "散乱係数と吸収係数、m⁻¹。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "CODE",
+                "WMO"
+              ]
+            },
+            {
+              "title": "T02 数式・理論の導出",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "単純な平行平板大気の仮定で直達光のエアロゾル減衰をexp(−mτa)とする。相対光学空気質量m=2、AOD0.3なら透過率は約0.549である。分子散乱や気体吸収などは別の光学的厚さを持ち、地平線付近の近似にも限界がある。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想計算では入力条件を記録し、数値結果だけではなくどの量が保存され、どの量を集約したか説明する。観測と異なるモデル化条件を適用する場合はその限界を明示する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "physics"
+                },
+                {
+                  "type": "math",
+                  "latex": "T_a=e^{-m\\tau_a}",
+                  "note": "直達光のエアロゾル減衰のみ。"
+                },
+                {
+                  "type": "text",
+                  "text": "大気柱の光学的厚さを多層で近似する場合は各層の平均消散係数と厚さの積を足す。例えば仮想の下層500mの係数0.0004m⁻¹と上層1500mの係数0.0001m⁻¹なら、それぞれの寄与は0.20と0.15で合計AODは0.35となる。各層を同じ重みで平均する方法ではこの無次元の積分値は得られない。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "CODE",
+                "WMO"
+              ]
+            },
+            {
+              "title": "T03 測定機器・データの取得原理",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "地上の太陽光度計は太陽直達放射の減衰を利用し、衛星観測では反射放射などから光学的厚さを推定する。NASA Deep Blueは陸上の衛星データからAODなどを推定する方式である。CAMSモデルの日最大は衛星の単独観測ではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "Open-Meteo Air Quality APIでdomains=cams_global、timezone=Asia/Tokyoを指定する。CAMS Globalの予報を最大3日分取得し、座標、UTCオフセット、時刻列、無次元入力、0～30の範囲を検査する。実通信と本番保存は未検証である。"
+                },
+                {
+                  "type": "figure",
+                  "id": "pipeline"
+                }
+              ],
+              "refs": [
+                "API",
+                "CAT",
+                "CODE"
+              ]
+            },
+            {
+              "title": "T04 測定誤差・精度・不確かさ",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "エアロゾル粒子の吸湿によって光散乱が変わる場合がある。粒子の粒径、形状、屈折率、鉛直分布もAODに影響する。衛星の推定は雲や地表反射の影響を受け得るため、データの品質フラグや観測条件を確認する。"
+                },
+                {
+                  "type": "text",
+                  "text": "コードの0～30という受入範囲は数値検査であり、科学的な精度や環境の安全性の判定ではない。提供元の時間解像度や空間解像度、観測同化の条件は別途調べる。"
+                },
+                {
+                  "type": "math",
+                  "latex": "e^{-2\\times0.3}\\simeq0.549",
+                  "note": "仮想透過率。"
+                },
+                {
+                  "type": "text",
+                  "text": "透過率の感度はT=e^(−mτ)をτで微分して−mTとなる。仮にm=2、τ=0.3の近傍でAODの不確かさが0.05なら透過率の一次近似の不確かさは約0.055である。これは空気質量を固定しエアロゾルによる直達光消散だけを扱う仮想計算で、衛星推定の保証精度ではない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\tau=\\sum_i\\beta_iL_i=0.20+0.15=0.35",
+                  "note": "仮想二層の消散積分、βはm⁻¹、Lはm。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\partial T/\\partial\\tau=-mT",
+                  "note": "直達光のエアロゾル減衰のみ、m固定。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "CODE",
+                "WMO"
+              ]
+            },
+            {
+              "title": "T05 具体的な計算例・分析例",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "波長依存性の簡略例としてÅngström指数αを用いるとτ(λ)=τ(λ₀)(λ/λ₀)^(−α)と表せる。仮想τ550=0.4、α=1.3ならτ440は約0.535である。一定の指数を仮定した例であり、粒径分布や組成の一意な推定ではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "日最大は24時刻のうち最も大きな標本であり、連続時間の最大を保証しない。最大値だけでは他の時刻のAODや継続時間を知ることができず、放射の時間積分も計算できない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "aggregate"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\overline X=\\sum_i X_i/24",
+                  "note": "仮想24標本の算術平均。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "CODE",
+                "WMO"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 データを読む順序",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "値を読む際は550nm、鉛直大気柱のエアロゾル消散、無次元、24時刻最大を確認する。衛星の別波長AOD、地表PM濃度、全天日射とは別に比較する。日最大だけでは高AODが続いた時間は分からない。"
+                },
+                {
+                  "type": "text",
+                  "text": "データの時刻はJSTであり、UTC日付の区間とは9時間異なる。予報を取得した時刻と濃度の予報対象時刻も別である。更新により同じ対象日の最大が変化しても、それだけで実際の大気の濃度変化を測ったことにはならない。"
+                }
+              ],
+              "refs": [
+                "ENV",
+                "EVAL",
+                "WMO"
+              ]
+            },
+            {
+              "title": "E02 比較基準・評価方法",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "本指標について日本の地表PMの環境基準に対応するAODの公式な合否区分は確認していない。コードの0～30は数値の受入範囲であって大気環境の安全基準ではない。局所の粒子濃度を判断するには地上測定を参照する。"
+                },
+                {
+                  "type": "text",
+                  "text": "公的な基準を用いる場合は対象物質、単位、平均期間、測定法、地域、評価手順を照合する。環境基準と排出基準、警報、設備の運転設定は別の制度・条件である。本指標の値をそのまま法令上の適否判定に用いない。"
+                }
+              ],
+              "refs": [
+                "ENV",
+                "EVAL",
+                "WMO"
+              ]
+            },
+            {
+              "title": "E03 実測例・具体的な事例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想のAOD0.4が高さ1000mの一様層で形成されるなら平均消散係数は0.0004m⁻¹である。4000mの一様層なら0.0001m⁻¹となる。同じAODでも鉛直分布は違い得るため地表PM濃度を一意に決められない。"
+                },
+                {
+                  "type": "text",
+                  "text": "今回の制作では実際のAPI応答や観測局の当日数値は取得していない。図表の数値は計算原理を学ぶための仮想値であり、予報の精度を実証するものではない。実測例の正式な追加には測定局、日時、取得元の確認が必要になる。"
+                },
+                {
+                  "type": "figure",
+                  "id": "comparison"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\overline X=(23X_b+X_p)/24",
+                  "note": "仮想0.22501。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "CODE",
+                "WMO"
+              ]
+            },
+            {
+              "title": "E04 解釈の限界・注意事項",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "高層を輸送される煙や砂じんによって大気柱の光学的厚さが増えても地表濃度が同じように増えるとは限らない。逆に浅い境界層で地表PMが高くなる場合もある。地上濃度、鉛直観測、湿度や境界層高度を組み合わせる。"
+                },
+                {
+                  "type": "text",
+                  "text": "大気柱と地表の測定対象は空間範囲が異なる。地上測定、衛星推定、モデル予報を比較する場合はそれぞれの代表範囲と時刻を明記し、同じ物理量であるかを先に確かめる。"
+                },
+                {
+                  "type": "text",
+                  "text": "光学的厚さの波長依存性を二波長で調べる場合、Ångström指数は光学的厚さが正で波長が異なるとき、−ln(τ₁/τ₂)/ln(λ₁/λ₂)で近似できる。粒径に関する参考情報となるが、吸収や粒子形状、複数粒径の混合によって変わる。単一の指数から詳細な粒径分布を復元できない。"
+                },
+                {
+                  "type": "text",
+                  "text": "波長550nmを固定した比較でも、吸湿による消散の変化と粒子の乾燥質量の変化を分けて考える。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "CODE",
+                "WMO"
+              ]
+            },
+            {
+              "title": "E05 科学的判断のチェックリスト",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "比較時は波長、全大気柱か特定層か、観測日時、雲処理、品質フラグ、地点を確認する。モデル日最大と衛星通過時の瞬間推定を同じ時刻の観測として扱わない。地上太陽光度計の観測条件も記録する。"
+                },
+                {
+                  "type": "text",
+                  "text": "検証記録には変数名、座標、JST対象日、予報取得日時、全24入力の完全性、単位、集約式を残す。欠測と有効なゼロを区別し、観測との比較条件を記録する。"
+                }
+              ],
+              "refs": [
+                "API",
+                "CAT",
+                "CODE"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 社会・産業における活用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "太陽光発電や日射資源評価ではエアロゾルによる直達放射の減衰が関係する。散乱によって放射の方向分布も変わり得る。AODだけで固定パネルの全受光量や発電量を求めず、雲、太陽位置、傾斜面日射を確認する。"
+                },
+                {
+                  "type": "text",
+                  "text": "施設の環境管理では外気の濃度、建物の換気方式、内部発生源、設備の状態を別々に把握する。予報値は点検や測定を検討する補助資料であり、施設の安全性や個人の健康状態を直接判断するものではない。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "CODE",
+                "WMO"
+              ]
+            },
+            {
+              "title": "P02 具体的な実務事例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の大気外に対応する直達入力800W/m²にAOD0.3、m=2のエアロゾル減衰だけを適用すると約439W/m²となる。他の消散や散乱による受光、地表反射を除いた教育用計算であり、実際の地表日射の予報ではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想設備計算では入力の物理量、単位、対象の測定条件を揃える。機器の性能や施設の設計値にはメーカー資料、現地計測、所管部署の手順が必要である。教材の例をそのまま実施設の設定値にしない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\tau(\\lambda)=\\tau(\\lambda_0)(\\lambda/\\lambda_0)^{-\\alpha}",
+                  "note": "Ångström近似、波長単位を統一。"
+                },
+                {
+                  "type": "math",
+                  "latex": "0.4(440/550)^{-1.3}\\simeq0.535",
+                  "note": "仮想AOD440。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "CODE",
+                "WMO"
+              ]
+            },
+            {
+              "title": "P03 公共施設・自治体業務への応用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "自治体電気職が公共施設の太陽光発電を管理する場合、発電記録と面日射、モジュール温度、影や汚れの状態を確認する。大気柱のAODをパネル表面への粉じん堆積量やフィルタ差圧へ換算せず、必要な現地測定を行う。"
+                },
+                {
+                  "type": "text",
+                  "text": "自治体の施設管理では設備台帳と点検記録、環境計測の時刻を照合する。計測器の故障、電源や通信の異常、環境の実際の変化は別の事象である。所管部署と現地調査の条件を共有し、根拠を記録する。"
+                },
+                {
+                  "type": "text",
+                  "text": "太陽光発電設備の汚れを調べるときは面日射計とモジュールの状態、清掃の前後の出力、気象条件を確認する。高層のエアロゾルによる放射減衰と、パネル表面の汚れによる損失を一つの現象として扱わない。AODは光路の消散量であり、表面への付着質量を測定する装置の値ではない。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "CODE",
+                "WMO"
+              ]
+            },
+            {
+              "title": "P04 関連国家資格・学習分野",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "気象予報士の放射伝達・エアロゾル、技術士一次の光学・環境、電験二種一次の光電計測・発電、建築士の日射環境に関連する。消散係数の単位と大気柱積分による無次元量の違いを理解する。"
+                },
+                {
+                  "type": "text",
+                  "text": "関連資格のID・名称は直近の資格マスター照合結果を使用する。個別過去問の年度や出題実績は未照合である。関連分野の説明は学習のためのものであり、法的な資格要件や実際の試験出題を保証しない。"
+                }
+              ],
+              "refs": [
+                "CAT"
+              ]
+            },
+            {
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "発展課題として二つの仮想鉛直分布のAODを計算し、積分値が同じでも分布が異なる例を構成する。さらに550nmと440nmのAODから波長依存性を比較し、PM質量濃度への換算に不足する情報を整理する。"
+                },
+                {
+                  "type": "text",
+                  "text": "確認問題では単位、粒径または物質の定義、集計、欠測、環境基準との違い、設備への応用と限界を確認する。計算結果だけではなく、成立する条件と追加で必要な情報を説明できるようにする。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "取得変数は",
+                  "answer": "aerosol_optical_depth。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "単位は",
+                  "answer": "1。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "モデルは",
+                  "answer": "CAMS Global。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "種別は",
+                  "answer": "FCST。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日界は",
+                  "answer": "JST。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "対象時刻は",
+                  "answer": "0時～23時。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "入力欠測時は",
+                  "answer": "当該日を出力しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "欠測を0で補うか",
+                  "answer": "補わない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "実測か",
+                  "answer": "モデル予報。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "地点条件を揃えるか",
+                  "answer": "揃える。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "取得時刻と対象時刻は同じか",
+                  "answer": "異なる。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "入力範囲は安全基準か",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "仮想例は実予報か",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日単位値から時系列を復元できるか",
+                  "answer": "できない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "環境基準の直接判定に使うか",
+                  "answer": "使わない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "施設設定を予報だけで決めるか",
+                  "answer": "決めない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "公定測定と取得コードの定義を区別するか",
+                  "answer": "区別する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "独立した観測確認が必要か",
+                  "answer": "必要。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "波長は",
+                  "answer": "550nm。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "AODの次元は",
+                  "answer": "無次元。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "消散係数の単位は",
+                  "answer": "m⁻¹。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "消散0.0001m⁻¹を1000m積分すると",
+                  "answer": "0.1。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "m=2、τ=0.3の仮想透過率は",
+                  "answer": "約0.549。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "AOD0.5は50%消散を意味するか",
+                  "answer": "違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "AODから地表PMを一意に求められるか",
+                  "answer": "求められない。"
+                }
+              ],
+              "refs": [
+                "SCI",
+                "CODE",
+                "WMO"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "definition": {
+            "path": "figures/AIR.22/definition.svg",
+            "alt": "大気柱の消散積分",
+            "caption": "自作の概念図または仮想数値を表示。",
+            "source": "自作模式図・仮想条件"
+          },
+          "series": {
+            "path": "figures/AIR.22/series.svg",
+            "alt": "仮想時別値",
+            "caption": "自作の概念図または仮想数値を表示。",
+            "source": "自作模式図・仮想条件"
+          },
+          "physics": {
+            "path": "figures/AIR.22/physics.svg",
+            "alt": "仮想AOD：異なる分布でも同値",
+            "caption": "自作の概念図または仮想数値を表示。",
+            "source": "自作模式図・仮想条件"
+          },
+          "pipeline": {
+            "path": "figures/AIR.22/pipeline.svg",
+            "alt": "現行取得仕様",
+            "caption": "現行extra514.pyの取得処理の模式図。",
+            "source": "NEXUS extra514.py"
+          },
+          "aggregate": {
+            "path": "figures/AIR.22/aggregate.svg",
+            "alt": "仮想集計",
+            "caption": "自作の概念図または仮想数値を表示。",
+            "source": "自作模式図・仮想条件"
+          },
+          "comparison": {
+            "path": "figures/AIR.22/comparison.svg",
+            "alt": "評価対象の区別",
+            "caption": "物理量と公定評価を区別する模式図。",
+            "source": "環境省告示・NEXUS定義"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "API",
+          "organization": "Open-Meteo",
+          "title": "Air Quality API",
+          "url": "https://open-meteo.com/en/docs/air-quality-api",
+          "section": "CAMS Global・時別変数",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "ENV",
+          "organization": "環境省",
+          "title": "大気の汚染に係る環境基準について",
+          "url": "https://www.env.go.jp/kijun/taiki1.html",
+          "section": "現行基準と測定法",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "SCI",
+          "organization": "NASA",
+          "title": "How Aerosols Are Measured: The Science of Deep Blue",
+          "url": "https://earth.gsfc.nasa.gov/climate/data/deep-blue/science",
+          "section": "対象物質・科学概念",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "EVAL",
+          "organization": "国立環境研究所",
+          "title": "環境基準等の設定に関する資料集",
+          "url": "https://www.nies.go.jp/eqsbasis/air.html",
+          "section": "環境基準と評価方法",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "CAT",
+          "organization": "NEXUS",
+          "title": "観測マスター",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/51f7834161179ef1358b6d0e492a41657a99dfe6/world500_catalog.json",
+          "section": "AIR.19–23",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "CODE",
+          "organization": "NEXUS",
+          "title": "extra514.py",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/51f7834161179ef1358b6d0e492a41657a99dfe6/world_backend/extra514.py",
+          "section": "ROUTES、parse、day_values、rec、run",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "WMO",
+          "organization": "WMO",
+          "title": "Aerosol Optical Depth [550nm]",
+          "url": "https://space.oscar.wmo.int/variables/view/aerosol_optical_depth_550nm",
+          "section": "550nm鉛直消散積分",
+          "checked_at": "2026-12-09"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 2,
+          "theme": "大気化学・放射・拡散"
+        },
+        {
+          "id": "den",
+          "name": "電験二種・一次",
+          "stars": 2,
+          "theme": "環境計装・設備維持管理"
+        },
+        {
+          "id": "pe",
+          "name": "技術士・第一次",
+          "stars": 3,
+          "theme": "AOD550・放射伝達・大気柱積分"
+        },
+        {
+          "id": "arch",
+          "name": "一級建築士",
+          "stars": 2,
+          "theme": "空気環境・日射・換気"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "AIR.16",
+          "relation": "大気化学・粒径区分・光学または集約方法の比較"
+        },
+        {
+          "id": "AIR.17",
+          "relation": "大気化学・粒径区分・光学または集約方法の比較"
+        },
+        {
+          "id": "AIR.18",
+          "relation": "大気化学・粒径区分・光学または集約方法の比較"
+        },
+        {
+          "id": "AIR.19",
+          "relation": "大気化学・粒径区分・光学または集約方法の比較"
+        },
+        {
+          "id": "AIR.20",
+          "relation": "大気化学・粒径区分・光学または集約方法の比較"
+        },
+        {
+          "id": "AIR.21",
+          "relation": "大気化学・粒径区分・光学または集約方法の比較"
+        },
+        {
+          "id": "AIR.23",
+          "relation": "大気化学・粒径区分・光学または集約方法の比較"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": true,
+        "description": "JST24時刻のモデル最大。全時刻有効時のみ。公定観測・環境基準の直接判定ではない。"
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "エアロゾル光学的厚さ 日最大です。",
+            "JST24時刻のモデル値の最大です。",
+            "現地実測・公定環境基準の直接判定とは異なります。"
+          ],
+          "figures": [
+            "definition"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            }
+          ],
+          "refs": [
+            "API",
+            "CODE"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "現行extra514.pyはaerosol_optical_depthの550nmのモデル値を対象とし、JST24時刻の最大を返す。単位は無次元1である。元の入力単位が空文字、1、dimensionlessのいずれかであることを検査し、物理的な厚さをmで表す指標ではない。",
+            "仮想の鉛直消散係数0.0001m⁻¹が1000mにわたって一様ならAODは0.1である。2000mなら0.2になる。係数を一定とした模式的な例であり、現実の鉛直分布は高さで変化する。柱積分の意味を理解する。",
+            "AOD0.5を光の50%が失われたことと解釈してはならない。単純な直達光の減衰では透過率はexp(−0.5)で約0.607である。散乱光が別の方向から到達することもあるため全天日射の透過率とは異なる。",
+            "欠測をゼロにしません。",
+            "現地計測とモデル値の違いを確認します。"
+          ],
+          "figures": [
+            "definition",
+            "series",
+            "physics"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出"
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用"
+            }
+          ],
+          "refs": [
+            "API",
+            "SCI",
+            "CODE"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 科学法則・基礎原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定機器・データの取得原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 測定誤差・精度・不確かさ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "text"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                },
+                {
+                  "index": 5,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 実測例・具体的な事例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                },
+                {
+                  "index": 7,
+                  "type": "quiz"
+                },
+                {
+                  "index": 8,
+                  "type": "quiz"
+                },
+                {
+                  "index": 9,
+                  "type": "quiz"
+                },
+                {
+                  "index": 10,
+                  "type": "quiz"
+                },
+                {
+                  "index": 11,
+                  "type": "quiz"
+                },
+                {
+                  "index": 12,
+                  "type": "quiz"
+                },
+                {
+                  "index": 13,
+                  "type": "quiz"
+                },
+                {
+                  "index": 14,
+                  "type": "quiz"
+                },
+                {
+                  "index": 15,
+                  "type": "quiz"
+                },
+                {
+                  "index": 16,
+                  "type": "quiz"
+                },
+                {
+                  "index": 17,
+                  "type": "quiz"
+                },
+                {
+                  "index": 18,
+                  "type": "quiz"
+                },
+                {
+                  "index": 19,
+                  "type": "quiz"
+                },
+                {
+                  "index": 20,
+                  "type": "quiz"
+                },
+                {
+                  "index": 21,
+                  "type": "quiz"
+                },
+                {
+                  "index": 22,
+                  "type": "quiz"
+                },
+                {
+                  "index": 23,
+                  "type": "quiz"
+                },
+                {
+                  "index": 24,
+                  "type": "quiz"
+                },
+                {
+                  "index": 25,
+                  "type": "quiz"
+                },
+                {
+                  "index": 26,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "emphasis": {
+        "principle": [
+          "消散係数",
+          "光学的厚さ"
+        ],
+        "definition": [
+          "日最大"
+        ],
+        "contrast": [],
+        "practice": [
+          "自治体電気職",
+          "現地測定"
+        ],
+        "critical": [
+          "欠測"
+        ]
+      }
+    }
+  }
+}

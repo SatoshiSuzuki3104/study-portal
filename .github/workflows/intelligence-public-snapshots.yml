@@ -1,0 +1,78 @@
+name: World Intelligence public snapshots
+on:
+  schedule:
+    - cron: '37 22 * * *'
+    - cron: '37 9 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: world-intelligence-public
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    # Standard Linux runners are free for public repositories. Never run after
+    # a visibility change or under a different owner or on a feature branch.
+    if: >-
+      github.repository == 'SatoshiSuzuki3104/study-portal' &&
+      toJSON(github.event.repository.private) == 'false' &&
+      github.ref == 'refs/heads/main' &&
+      vars.WORLD_INTELLIGENCE_PAUSED != '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      DATA_BRANCH: world-intelligence-data
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Read the previous public snapshot
+        run: |
+          DATA_REPO="$RUNNER_TEMP/world-intelligence"
+          printf 'DATA_REPO=%s\n' "$DATA_REPO" >> "$GITHUB_ENV"
+          git init -q -b "$DATA_BRANCH" "$DATA_REPO"
+          git -C "$DATA_REPO" remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          if git -C "$DATA_REPO" ls-remote --exit-code origin "refs/heads/$DATA_BRANCH"; then
+            git -C "$DATA_REPO" fetch --depth=1 origin "$DATA_BRANCH"
+            git -C "$DATA_REPO" switch -C "$DATA_BRANCH" FETCH_HEAD
+          else
+            result=$?
+            if [ "$result" -ne 2 ]; then exit "$result"; fi
+          fi
+      - name: Collect public metadata within the JST schedule
+        id: snapshot
+        run: |
+          now=$(TZ=Asia/Tokyo date +%F/%H)
+          today=${now%/*}
+          hour=${now#*/}
+          mode=()
+          if [ -f "$DATA_REPO/home.json" ]; then
+            last=$(jq -r '.generatedAt' "$DATA_REPO/home.json")
+            if [ "${last:0:10}" = "$today" ]; then
+              if [ "$((10#$hour))" -lt 12 ] || [ "$((10#${last:11:2}))" -ge 12 ]; then
+                exit 0
+              fi
+              mode=(--news-only)
+            fi
+          fi
+          python scripts/collect_world_intelligence.py "$DATA_REPO" "${mode[@]}"
+          echo "collected=true" >> "$GITHUB_OUTPUT"
+      - name: Publish data-only branch
+        if: steps.snapshot.outputs.collected == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git -C "$DATA_REPO" config user.name "github-actions[bot]"
+          git -C "$DATA_REPO" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C "$DATA_REPO" config credential.helper '!gh auth git-credential'
+          git -C "$DATA_REPO" add archive.json daily.json home.json observations law-history.json
+          git -C "$DATA_REPO" commit -m "Update public World Intelligence snapshot"
+          git -C "$DATA_REPO" push origin "HEAD:refs/heads/$DATA_BRANCH"
