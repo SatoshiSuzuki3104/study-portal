@@ -16,7 +16,7 @@ function verify(source) {
   const read = new Function(
     'document',
     source.slice(0, end).replace('(function startupArt', 'return (function startupArt') +
-      '\nreturn {rows,facts,appliedFacts,selectTheme,rareIds,probabilities};\n})(document,()=>0.5);',
+      '\nreturn {rows,facts,appliedFacts,selectTheme,rareIds,probabilities,observerPosition};\n})(document,()=>0.5);',
   );
   const data = read(doc);
   const { rows, facts, appliedFacts, selectTheme, rareIds, probabilities } = data;
@@ -24,6 +24,12 @@ function verify(source) {
   check(rows.length === facts.length && rows.length === appliedFacts.length, 'Metadata count');
   check(new Set(rareIds).size === rareIds.length, 'Duplicate rare IDs');
   check(rareIds.length === probabilities.length, 'Rare probability labels');
+  const midnight = Date.parse('2026-12-14T00:00:00+09:00');
+  const positions = Array.from({ length: 6 }, (_, day) =>
+    data.observerPosition(midnight + day * 86400000),
+  );
+  check(positions.join() === '100,0,20,40,60,80', 'Daily observer atlas order');
+  check(data.observerPosition(midnight - 1) === 80, 'Observer changes at JST midnight');
   const ids = new Set();
   const titles = new Set();
   const staticScenes = [];
