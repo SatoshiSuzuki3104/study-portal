@@ -3100,6 +3100,12 @@ header.nexus-command-center {
     min-width: 0;
     overflow-wrap: anywhere;
   }
+  #practicePane .g40filters > label {
+    overflow: clip;
+  }
+  #practicePane .g40filters > label > :is(select, input):focus-visible {
+    outline-offset: -2px;
+  }
   #ojt408Stages,
   #workList {
     display: grid;

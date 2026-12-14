@@ -96,6 +96,7 @@
     window.scrollTo(0, 0);
   };
   const openDiary = (date) => open('diary', date);
+  window.nexusExpansionWorldReady = () => loading;
   window.world527Enter = enter;
   window.world500OpenLog = openLog;
   window.world500OpenDiary = openDiary;
