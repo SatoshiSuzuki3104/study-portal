@@ -147,6 +147,11 @@ def check(browser, local, width, height, device):
         page.evaluate("window.releaseStartupFixture()")
         expect(startup).to_be_hidden()
         page.wait_for_function("window.portalDB.ready && !document.querySelector('main').inert")
+        scene = page.locator("#nx-observatory")
+        expect(scene).to_be_visible()
+        expect(scene.locator("strong")).to_have_text("00:25")
+        expect(scene.locator("small")).to_have_text("大阪 0 ℃")
+        assert scene.evaluate("el => el.scrollWidth <= el.clientWidth")
         learning = page.evaluate("JSON.stringify([state.records, state.answers, state.v15])")
 
         if not device:
@@ -162,6 +167,7 @@ def check(browser, local, width, height, device):
             page.reload(wait_until="load")
             expect(weather.get_by_text("現在気温 取得できません")).to_have_count(1)
             expect(weather.get_by_text("最高 0 ℃ ／ 最低 未提供")).to_have_count(1)
+            expect(scene.locator("small")).to_have_text("日本標準時")
             assert len(requests) == 5
 
             # Both entries expire. The page finishes normal startup while JMA is still pending.
