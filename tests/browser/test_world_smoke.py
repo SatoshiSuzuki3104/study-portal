@@ -1453,7 +1453,19 @@ def check_climate_indices(page, enter):
     assert paths.count() == 4
     colors = paths.evaluate_all("nodes => nodes.map(node => node.getAttribute('stroke'))")
     assert len(set(colors)) == 4
-    assert "0 指数" in sheet.locator(".world500-chart-readout").inner_text()
+    readout = sheet.locator(".world500-chart-readout")
+    heading = readout.locator(":scope > strong")
+    assert heading.inner_text() == "2024-03-01 UTC（原典日）"
+    assert "0 指数" in readout.inner_text()
+    plot = sheet.locator("svg.world500-interactive-plot")
+    plot.press("ArrowLeft")
+    assert heading.inner_text() == "2024-02-29 UTC（原典日）"
+    assert "欠測" in readout.inner_text()
+    plot.evaluate(
+        "node => node.dispatchEvent(new CustomEvent('nexus-chart-date', {detail:'1900-01-01'}))"
+    )
+    assert heading.inner_text() == "1900-01-01 UTC（原典日）（表示期間外）"
+    plot.press("End")
     segments = paths.evaluate_all(
         "nodes => nodes.map(node => node.getAttribute('d').split('M').length - 1)"
     )
@@ -3007,7 +3019,7 @@ def main():
         assert first.locator("svg polygon[data-range-band]").count() == 1
         plot = first.locator("svg.world500-interactive-plot")
         readout = first.locator(".world500-chart-readout")
-        assert "2024-03-01" in readout.inner_text()
+        assert readout.locator(":scope > strong").inner_text() == "2024-03-01 JST"
         assert "30 ℃" in readout.inner_text()
         assert plot.evaluate("""svg => {
             const paths = [...svg.querySelectorAll('path[stroke-width="1.7"]')];

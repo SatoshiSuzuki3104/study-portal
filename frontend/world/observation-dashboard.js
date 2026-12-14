@@ -924,6 +924,7 @@ function createObservationDashboard({
           model: p.extra?.model || '',
           kind,
           window,
+          dateBasis: p.extra?.date_basis,
           context: JSON.stringify([
             p.dataset_id || '',
             p.adapter_version || '',
@@ -3219,6 +3220,9 @@ function createObservationDashboard({
         ? Array.from({ length: calendarDays + 1 }, (_, i) => shift(start, i))
         : [...new Set(series.flatMap((s) => [...s.values.keys()]))].sort();
     if (!dates.length) return;
+    const dateSuffix = series.every((s) => s.dateBasis === 'CPC analysis date UTC')
+      ? ' UTC（原典日）'
+      : ' JST';
     const latest = [...new Set(series.flatMap((s) => [...s.values.keys()]))].sort().at(-1);
     const readout = el('div', '', 'world500-chart-readout');
     const heading = el('strong');
@@ -3254,7 +3258,7 @@ function createObservationDashboard({
       if (!date) return;
       if (date < start || date > end) {
         selected = null;
-        heading.textContent = date + ' JST（表示期間外）';
+        heading.textContent = date + dateSuffix + '（表示期間外）';
         readout.dataset.date = date;
         guide.setAttribute('visibility', 'hidden');
         values.replaceChildren(el('span', 'このグラフの表示範囲外です。', 'muted'));
@@ -3264,7 +3268,7 @@ function createObservationDashboard({
       if (date === selected) return;
       selected = date;
       guide.removeAttribute('visibility');
-      heading.textContent = date + ' JST';
+      heading.textContent = date + dateSuffix;
       readout.dataset.date = date;
       guide.setAttribute('x1', x(date));
       guide.setAttribute('x2', x(date));
