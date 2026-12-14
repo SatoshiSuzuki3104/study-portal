@@ -1,0 +1,351 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "AIR",
+  "items": {
+    "AIR.01": {
+      "metric_id": "AIR.01",
+      "title_en": "Fine particulate matter (PM2.5)",
+      "content_status": "作成中",
+      "qualifications": [
+        {
+          "id": "polA",
+          "name": "公害防止管理者・大気",
+          "stars": 5,
+          "theme": "大気概論・ばいじん"
+        },
+        {
+          "id": "arch",
+          "name": "一級建築士",
+          "stars": 3,
+          "theme": "換気・空気環境"
+        },
+        {
+          "id": "bmee",
+          "name": "建築設備士",
+          "stars": 3,
+          "theme": "空調・ろ過"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "AIR.02",
+          "relation": "粒径区分"
+        },
+        {
+          "id": "AIR.04",
+          "relation": "二次生成に関係"
+        },
+        {
+          "id": "AIR.16",
+          "relation": "日最大との比較"
+        }
+      ],
+      "title_ja": "PM2.5",
+      "unit": "μg/m³",
+      "revision": 2,
+      "updated_at": "2026-12-14",
+      "wikipedia": {
+        "summary": "粒子状物質は空気中に浮かぶ固体粒子と液滴の集合で、発生源や化学組成、粒径の分布が異なる。微小粒子の一部は燃焼などで直接出る。別の一部は気体から大気中で反応してできる。粒径区分は粒子の空気中での運動を反映し、単なる見た目の直径だけでは決まらない。一定の体積の空気にどれだけ質量が含まれるかは、粒子の個数や成分を直接示さない。",
+        "scope": "粒子状物質の一般概念",
+        "difference": "NEXUSでは系列を確認し、測定局の観測とCAMS由来モデル濃度を区別する。",
+        "checked_at": "2026-12-14",
+        "ja": {
+          "title": "粒子状物質",
+          "url": "https://ja.wikipedia.org/wiki/%E7%B2%92%E5%AD%90%E7%8A%B6%E7%89%A9%E8%B3%AA"
+        },
+        "en": {
+          "title": "Particulates",
+          "url": "https://en.wikipedia.org/wiki/Particulates"
+        },
+        "attribution": "日英Wikipediaを参照した独自要約。版・著者・利用条件は各記事の履歴・ライセンスを参照。"
+      },
+      "references": [
+        {
+          "id": "EPA",
+          "organization": "米国EPA",
+          "title": "Particulate Matter (PM) Basics",
+          "url": "https://www.epa.gov/pm-pollution/particulate-matter-pm-basics",
+          "section": "PM2.5の粒径と一次・二次粒子",
+          "checked_at": "2026-12-14"
+        },
+        {
+          "id": "CAMS",
+          "organization": "Open-Meteo",
+          "title": "Air Quality API",
+          "url": "https://open-meteo.com/en/docs/air-quality-api",
+          "section": "CAMS由来のモデル格子・予報の仕様",
+          "checked_at": "2026-12-14"
+        },
+        {
+          "id": "NEXUS",
+          "organization": "NEXUS",
+          "title": "現行観測カタログ",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/3bde3ade2b9e6971789bdefeb2ca9b94ea15c00f/world500_catalog.json",
+          "section": "AIR.01の正式名称、単位、系列候補",
+          "checked_at": "2026-12-14"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": true,
+        "description": "同一由来・地点または格子・時間集計・単位・品質条件の系列で比較。モデル値だけで公式環境基準を判定しない。"
+      },
+      "article": {
+        "version": 1,
+        "title": "PM2.5",
+        "lead": "PM2.5は、空気動力学径約2.5 µm以下に相当する微小粒子の質量濃度です。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 微小粒子をどの量で表すか",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "質量濃度は単位体積に含まれる粒子の質量で、同じ質量でも粒子の個数や化学成分は異なり得る。燃焼や巻き上げによる一次粒子に加え、前駆物質から生成される二次粒子がある。風による移流、混合層の高さ、降雨による除去は、排出量が同じ日でも濃度を変える。"
+                },
+                {
+                  "type": "figure",
+                  "id": "mass"
+                }
+              ],
+              "refs": [
+                "EPA"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 採取体積と濃度",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "秤量法の概念では、分粒器を通る空気をろ紙に採取し、捕集前後の質量差を採取体積で割る。実測ではブランクや装置ごとの補正条件を確認する。流量が変動する場合、体積は流量を時間積分する。仮想例の質量差30 μgを2 m³で割ると15 μg/m³になる。"
+                },
+                {
+                  "type": "math",
+                  "latex": "C=\\frac{m_1-m_0}{V},\\quad V=\\int Q\\,\\mathrm dt",
+                  "note": "m₀・m₁は捕集前後の質量（μg）、Qは採取流量（m³/s）、Vは採取体積（m³）。補正を省いた概念式。"
+                },
+                {
+                  "type": "figure",
+                  "id": "volume"
+                }
+              ],
+              "refs": [
+                "EPA"
+              ]
+            },
+            {
+              "title": "T02 自動測定と格子値",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "β線吸収式の自動測定器は、ろ材への粒子堆積によるβ線の減衰から質量を推定する。秤量法とともに捕集試料を使う。CAMS由来の格子値の生成には大気の輸送・化学過程が関わり、特定局で採取した値と同じ由来にはならない。"
+                }
+              ],
+              "refs": [
+                "EPA",
+                "CAMS"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 比較前に系列と時間を合わせる",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "同じ地点の連続値を読む。まずOBSやモデル系列の表示を確認し、平均時間、欠測、観測局や格子、時刻基準を揃える。観測局と格子が異なる場合は別々に表示し、差を単一の測器誤差と決めない。濃度が低い日でも他の大気汚染物質の値は別に確認する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "30 μgを3 m³から採取したときの濃度は？",
+                  "answer": "10 μg/m³。質量差を採取体積で割る。"
+                }
+              ],
+              "refs": [
+                "EPA",
+                "CAMS",
+                "NEXUS"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 施設換気での読み方",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "学校や庁舎の換気運用で屋外濃度を参照するときは、測定局の実測や自治体の公式情報を確認する。外気の濃度は室内各点の曝露の代用とは限らず、外気導入経路、ろ過、室内発生源、換気時間を併せて検討する。モデルだけで日本の環境基準の適合を判定しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "格子予報と測定局の値が違うときに最初に確認する事項は？",
+                  "answer": "由来・地点・時刻および平均時間。誤差の評価は比較条件をそろえてから行う。"
+                }
+              ],
+              "refs": [
+                "EPA",
+                "CAMS",
+                "NEXUS"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "mass": {
+            "path": "figures/AIR.01/sample-mass.svg",
+            "alt": "採取前 100 μg、採取後 130 μg、差 30 μg",
+            "caption": "仮想採取試料の粒子質量。採取前 100 μg、採取後 130 μg、差 30 μg。中央の縦線は0。",
+            "source": "自作。本文の仮想値に基づく教材図。"
+          },
+          "volume": {
+            "path": "figures/AIR.01/sample-concentration.svg",
+            "alt": "2 m³ 15 μg/m³、3 m³ 10 μg/m³",
+            "caption": "同じ捕集質量30 μgを採取体積で割る。2 m³ 15 μg/m³、3 m³ 10 μg/m³。中央の縦線は0。",
+            "source": "自作。本文の仮想値に基づく教材図。"
+          }
+        }
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "PM2.5は、空気動力学径約2.5 µm以下に相当する微小粒子の質量濃度です。",
+            "μg/m³は空気1 m³当たりの粒子質量です。質量濃度と粒子個数は異なる物理量です。",
+            "測定局の観測とCAMS由来の格子値は、採取条件や代表範囲が異なります。"
+          ],
+          "figures": [
+            "mass"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 微小粒子をどの量で表すか"
+            }
+          ],
+          "refs": [
+            "EPA",
+            "NEXUS"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "分粒器は捕集する粒子の空気力学的な特性をそろえます。分離の境界は鋭いふるいのような一線ではありません。",
+            "仮に捕集した粒子が30 μg、採取した空気が2 m³なら15 μg/m³です。装置の測定値では、採取流量と時間も確認します。",
+            "モデル格子は格子内を代表する値です。局所的な交通や発生源に近い観測局と比較するには、時刻・場所・集計期間を合わせます。"
+          ],
+          "figures": [
+            "mass",
+            "volume"
+          ],
+          "chapters": [
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 採取体積と濃度"
+            },
+            {
+              "tab": "evaluation",
+              "index": 0,
+              "title": "E01 比較前に系列と時間を合わせる"
+            }
+          ],
+          "refs": [
+            "EPA",
+            "CAMS",
+            "NEXUS"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 微小粒子をどの量で表すか",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 採取体積と濃度",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 自動測定と格子値",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 0,
+              "title": "E01 比較前に系列と時間を合わせる",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 0,
+              "title": "P01 施設換気での読み方",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}
