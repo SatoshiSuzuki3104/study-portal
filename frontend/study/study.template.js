@@ -140,7 +140,8 @@ function renderHomeChanges() {
       const focusMetric = () => {
         if (typeof window.world500OpenMetric === 'function') {
           const opened = window.world500OpenMetric(item.metricId || item.label, snapshot.date);
-          if (!opened) toast('この保存項目を一意に特定できません。世界観測から項目を検索してください。');
+          if (!opened)
+            toast('この保存項目を一意に特定できません。世界観測から項目を検索してください。');
           return;
         }
         attempts += 1;
