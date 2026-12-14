@@ -1,6 +1,7 @@
 """Content-addressed local archive for original Hirakata gauge responses."""
 
 import base64
+import ctypes
 import datetime as dt
 import gzip
 import hashlib
@@ -8,6 +9,7 @@ import io
 import json
 import os
 import re
+import sys
 import tempfile
 from pathlib import Path
 
@@ -193,11 +195,48 @@ def verify_backup(path):
     return entries
 
 
+def _publish_restored_directory(staged, destination):
+    """Atomically rename a directory while rejecting any existing destination."""
+    if os.name == "nt":
+        os.rename(staged, destination)
+        return
+
+    libc = ctypes.CDLL(None, use_errno=True)
+    if sys.platform.startswith("linux") and hasattr(libc, "renameat2"):
+        rename = libc.renameat2
+        rename.argtypes = (
+            ctypes.c_int,
+            ctypes.c_char_p,
+            ctypes.c_int,
+            ctypes.c_char_p,
+            ctypes.c_uint,
+        )
+        at_fdcwd, rename_noreplace = -100, 1
+        result = rename(
+            at_fdcwd, os.fsencode(staged), at_fdcwd, os.fsencode(destination), rename_noreplace
+        )
+    elif sys.platform == "darwin" and hasattr(libc, "renamex_np"):
+        rename = libc.renamex_np
+        rename.argtypes = (ctypes.c_char_p, ctypes.c_char_p, ctypes.c_uint)
+        rename_excl = 4
+        result = rename(os.fsencode(staged), os.fsencode(destination), rename_excl)
+    else:
+        raise NotImplementedError("atomic directory restore without replacement is unavailable")
+
+    if result != 0:
+        error = ctypes.get_errno()
+        raise OSError(error, os.strerror(error), destination)
+
+
 def restore_backup(path, destination):
-    """Restore only to a newly created directory; never replace existing data."""
+    """Verify and stage every generation before publishing the restored directory."""
     entries = verify_backup(path)
     destination = Path(destination)
-    destination.mkdir(parents=False, exist_ok=False)
-    for entry in entries:
-        save_archive(destination, entry["archive"])
+    if os.path.lexists(destination):
+        raise FileExistsError(destination)
+    with tempfile.TemporaryDirectory(prefix=".river-restore-", dir=destination.parent) as temporary:
+        staged = Path(temporary) / "archives"
+        for entry in entries:
+            save_archive(staged, entry["archive"])
+        _publish_restored_directory(staged, destination)
     return len(entries)

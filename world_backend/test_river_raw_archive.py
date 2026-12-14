@@ -77,6 +77,56 @@ class RiverRawArchiveTests(unittest.TestCase):
                 restore_backup(backup, root / "restored")
 
     @patch("river_raw_archive.gauge.parse")
+    def test_write_failure_leaves_no_destination_and_retry_restores_every_generation(self, parser):
+        parser.side_effect = self.parse_fixture
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            first = create_archive(b"first", "utf-8", self.stamp)
+            later = self.stamp + dt.timedelta(hours=1)
+            second = create_archive(b"second", "utf-8", later)
+            save_archive(root / "source", first)
+            save_archive(root / "source", second)
+            backup = create_backup(root / "source", root / "backup")
+            destination = root / "restored"
+
+            def fail_second_write(staged, archive):
+                if any(staged.glob("*.json")):
+                    raise OSError("simulated write failure")
+                return save_archive(staged, archive)
+
+            with patch("river_raw_archive.save_archive", side_effect=fail_second_write):
+                with self.assertRaisesRegex(OSError, "simulated write failure"):
+                    restore_backup(backup, destination)
+
+            self.assertFalse(destination.exists())
+            self.assertEqual(list(root.glob(".river-restore-*")), [])
+            self.assertEqual(restore_backup(backup, destination), 2)
+            self.assertEqual(restore_as_of(destination, self.stamp), first)
+            self.assertEqual(restore_as_of(destination, later), second)
+
+    @patch("river_raw_archive.gauge.parse")
+    def test_destination_created_during_restore_is_preserved(self, parser):
+        parser.side_effect = self.parse_fixture
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            archive = create_archive(b"first", "utf-8", self.stamp)
+            save_archive(root / "source", archive)
+            backup = create_backup(root / "source", root / "backup")
+            destination = root / "restored"
+
+            def create_competing_destination(staged, entry):
+                saved = save_archive(staged, entry)
+                destination.mkdir()
+                return saved
+
+            with patch("river_raw_archive.save_archive", side_effect=create_competing_destination):
+                with self.assertRaises(FileExistsError):
+                    restore_backup(backup, destination)
+
+            self.assertTrue(destination.is_dir())
+            self.assertEqual(list(destination.iterdir()), [])
+
+    @patch("river_raw_archive.gauge.parse")
     def test_corrupt_backup_rejected_before_restoration(self, parser):
         parser.side_effect = self.parse_fixture
         with tempfile.TemporaryDirectory() as directory:
