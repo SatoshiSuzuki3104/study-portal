@@ -158,20 +158,32 @@ def check(browser, width, device):
         expect(home).to_be_hidden()
         expect(page.locator("#homeWeather")).to_be_hidden()
         page.evaluate(
-            """() => localStorage.setItem('nexus.home.changes', JSON.stringify({
-            date: '2026-12-13', items: [
-                {
-                    metricId: 'WX.01', metricName: '気温テスト', categoryName: '地上気象',
-                    currentValue: '18 ℃', baselineValue: '14 ℃', comparisonDate: '2026-12-12',
-                    text: '↑ +4 ℃', direction: 'up'
-                },
-                {
-                    metricId: 'WX.02', metricName: '気圧テスト', categoryName: '地上気象',
-                    currentValue: '1008 hPa', baselineValue: '1014 hPa', comparisonDate: '2026-12-12',
-                    text: '↓ -6 hPa', direction: 'down'
-                }
-            ]
-        }))""",
+            "snapshot => localStorage.setItem('nexus.home.changes', JSON.stringify(snapshot))",
+            {
+                "date": "2026-12-13",
+                "items": [
+                    {
+                        "metricId": "WX.01",
+                        "metricName": "気温テスト",
+                        "categoryName": "地上気象",
+                        "currentValue": "18 ℃",
+                        "baselineValue": "14 ℃",
+                        "comparisonDate": "2026-12-12",
+                        "text": "↑ +4 ℃",
+                        "direction": "up",
+                    },
+                    {
+                        "metricId": "WX.02",
+                        "metricName": "気圧テスト",
+                        "categoryName": "地上気象",
+                        "currentValue": "1008 hPa",
+                        "baselineValue": "1014 hPa",
+                        "comparisonDate": "2026-12-12",
+                        "text": "↓ -6 hPa",
+                        "direction": "down",
+                    },
+                ],
+            },
         )
         page.locator("#modeHome").click()
         expect(page.locator("#homeWeather")).to_be_visible()
