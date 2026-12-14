@@ -8471,7 +8471,10 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
           direction: best.result.direction,
         }));
       try {
-        localStorage.setItem('nexus.home.changes', JSON.stringify({ schema: 2, date: currentDate, items }));
+        localStorage.setItem(
+          'nexus.home.changes',
+          JSON.stringify({ schema: 2, date: currentDate, items }),
+        );
       } catch (_) {}
       if (!$('homePane')?.hidden) window.renderHomeChanges?.();
     }
