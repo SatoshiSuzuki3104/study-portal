@@ -261,6 +261,9 @@ def check_guest_restore(browser):
     )
     serve_portal(page)
     page.locator("#storageStartup").wait_for(state="hidden")
+    page.locator(".sp41brand").evaluate("node => { for(let i=0; i<7; i++) node.click(); }")
+    assert "ログインしてください" in page.locator("#toast").inner_text()
+    assert not page.locator("#nx-origin").count()
     invalid = [
         {},
         {**incoming, "records": {}},
@@ -478,6 +481,7 @@ def check_origin(page):
     assert not dialog.count()
     with page.expect_response(lambda r: r.url.endswith("/functions/v1/nexus-origin")):
         brand.evaluate(tap, 1)
+    page.get_by_text("本人確認の応答を確認できませんでした。", exact=True).wait_for()
     assert not dialog.count()
     page.evaluate("""() => {
         const fetch = window.fetch;
@@ -518,6 +522,15 @@ def check_origin(page):
         page.set_viewport_size({"width": width, "height": 844})
         assert dialog.evaluate("node => node.scrollWidth <= node.clientWidth")
     fields = dialog.locator('input[type="number"]')
+    for amount in ("960万円", "2,304万円", "4,800万円"):
+        assert dialog.get_by_text(amount, exact=True).is_visible()
+    assert not fields.first.is_visible()
+    dialog.get_by_text("標準の内訳と試算の根拠").click()
+    assert "130人日" in dialog.inner_text()
+    dialog.get_by_text("条件を変えて試算する（任意）").click()
+    assert fields.first.input_value() == "2880" and fields.last.input_value() == "8000"
+    fields.first.fill("0")
+    assert "整数を入力" in dialog.inner_text()
     fields.first.fill("20")
     fields.last.fill("3000")
     assert "60,000" in dialog.inner_text()
