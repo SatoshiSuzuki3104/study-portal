@@ -18,6 +18,7 @@ const d = factory({
   groups: { WX: '気象', X: 'その他' },
   validate: (r) => r,
   numeric: (r) => Number.isFinite(r.payload.value_numeric),
+  metricDataKind: (r) => (r.payload.extra?.estimate ? 'ESTIMATE' : r.data_type),
   partialRecord: (r) => r.payload.partial === true,
 });
 const row = (id, v, date = '2026-01-01', extra = {}, other = {}) => ({
@@ -1174,6 +1175,14 @@ test('cross-domain matrix accepts sourced daily observations, including zero, an
   assert.equal(d.crossDomainObservation({ ...daily, source: '' }), false);
   assert.equal(d.crossDomainObservation({ ...daily, kind: 'FCST' }), false);
   assert.equal(d.crossDomainObservation({ ...daily, kind: 'ANALYSIS' }), false);
+  assert.equal(d.crossDomainObservation({ ...daily, rawValues: daily.values }), false);
+  const [estimated] = d.collectSeries(
+    [row('WX.01', 0, '2026-01-01', { estimate: true })],
+    card,
+    'OBS',
+  );
+  assert.equal(estimated.kind, 'OBS');
+  assert.equal(d.crossDomainObservation(estimated), false);
   const [monthly] = d.collectSeries(
     [row('WX.01', 0, '2026-01-01', { period_type: 'month' })],
     card,

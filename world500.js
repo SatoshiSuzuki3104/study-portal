@@ -2470,6 +2470,7 @@ function createObservationDashboard({
   cfg,
   validate,
   numeric,
+  metricDataKind = (row) => row.data_type,
   partialRecord,
   shift,
   validDate,
@@ -4314,12 +4315,18 @@ function createObservationDashboard({
   const crossMatrixPreferences = 'crossAnalysis.observations';
   const correlationSeriesLimit = 12;
   function crossDomainObservation(series) {
-    const metadata = series.dateMap?.values().next().value?.payload.extra;
-    return (
+    const row = series.dateMap?.values().next().value;
+    const metadata = row?.payload.extra;
+    return Boolean(
+      row &&
       series.kind === 'OBS' &&
-      Boolean(series.unit && series.location && series.source) &&
+      metricDataKind(row) === 'OBS' &&
+      !series.rawValues &&
+      series.unit &&
+      series.location &&
+      series.source &&
       (!metadata?.period_type || metadata.period_type === 'day') &&
-      !/^(°|度|deg|JST 時|JST)$/.test(series.unit)
+      !/^(°|度|deg|JST 時|JST)$/.test(series.unit),
     );
   }
   function crossSeriesLabel(series) {
@@ -15151,6 +15158,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     cfg,
     validate,
     numeric,
+    metricDataKind,
     partialRecord,
     shift,
     validDate,
