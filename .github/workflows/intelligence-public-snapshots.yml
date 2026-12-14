@@ -1,5 +1,12 @@
 name: World Intelligence public snapshots
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/collect_world_intelligence.py'
+      - 'frontend/intelligence/sources.json'
+      - 'frontend/intelligence/keywords.json'
+      - '.github/workflows/intelligence-public-snapshots.yml'
   schedule:
     - cron: '37 22 * * *'
     - cron: '37 9 * * *'
