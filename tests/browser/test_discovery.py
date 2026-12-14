@@ -235,6 +235,13 @@ def verify_planet_gallery(page, panel):
         card.get_by_text("地球との大きさ比較", exact=True).click()
         assert card.locator("details .nx-discovery-art").is_visible()
     assert panel.get_by_text("直接撮像掲載4天体・未収録6,472天体", exact=False).is_visible()
+    first_art = panel.locator("article").first.locator(".nx-discovery-art").first
+    image = first_art.locator("img")
+    image.scroll_into_view_if_needed()
+    image.evaluate("el => { el.src = './assets/exoplanets/gallery/invalid.webp'; }")
+    first_art.get_by_text("画像を読み込めませんでした", exact=True).wait_for()
+    assert first_art.get_by_role("img", name="地球と対象惑星の同一縮尺半径比較").is_visible()
+    assert first_art.locator("img").count() == 0
     search = panel.get_by_role("searchbox", name="太陽系外惑星を検索")
     search.fill("11 Com b")
     unrepresented = panel.locator("article").filter(
@@ -243,13 +250,6 @@ def verify_planet_gallery(page, panel):
     assert unrepresented.locator("img").count() == 0
     assert unrepresented.get_by_text("直接撮像画像未収録・大きさ比較は模式図").is_visible()
     search.fill("")
-    first_art = panel.locator("article").first.locator(".nx-discovery-art").first
-    first_art.locator("img").evaluate(
-        "el => { el.src = './assets/exoplanets/gallery/invalid.webp'; }"
-    )
-    first_art.get_by_text("画像を読み込めませんでした", exact=True).wait_for()
-    assert first_art.get_by_role("img", name="地球と対象惑星の同一縮尺半径比較").is_visible()
-    assert first_art.locator("img").count() == 0
     sort = panel.get_by_role("combobox", name="惑星を並べ替える")
     sort.select_option("")
     first = panel.locator("article").first
