@@ -241,7 +241,9 @@ def check(browser, width, device):
         expect(home.get_by_text("経済産業省 · 太陽光発電の配信テスト")).to_be_visible()
         page.locator("#modeQual").click()
         page.locator("#modeHome").click()
-        home.get_by_role("button", name="この指標と周辺項目を見る").first.click()
+        page.locator("#homeChanges").get_by_role(
+            "button", name="この指標と周辺項目を見る"
+        ).first.click()
         metric_group = page.locator('#world500Catalog details[data-category="WX"]')
         expect(metric_group).to_have_attribute("open", "")
         expect(
