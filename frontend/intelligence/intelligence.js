@@ -2,6 +2,7 @@
 (() => {
   const PUBLIC_ROOT =
     'https://raw.githubusercontent.com/SatoshiSuzuki3104/study-portal/world-intelligence-data/';
+  const DAILY_FIELDS_KEY = 'nexus:intelligence:daily-news-fields-disabled:v1';
   const SNAPSHOT_DB = 'nexus-world-intelligence-public-v1';
   const DATE = /^\d{4}-\d{2}-\d{2}$/;
   const ID = /^[a-z0-9-]{1,60}$/;
@@ -343,15 +344,14 @@
       ...new Map(relevantSources.map((source) => [source.name, source.name])),
     ]);
     const fields = [...new Set(relevantSources.map((source) => source.field))].sort();
-    const dailyFieldDisabledKey = 'nexus:intelligence:daily-news-fields-disabled:v1';
     const disabledDailyFields = new Set(['スポーツ']);
     if (section === 'daily') {
       try {
-        const saved = JSON.parse(localStorage.getItem(dailyFieldDisabledKey) || 'null');
+        const saved = JSON.parse(localStorage.getItem(DAILY_FIELDS_KEY) || 'null');
         if (Array.isArray(saved)) {
           disabledDailyFields.clear();
           for (const field of saved) {
-            if (typeof field === 'string' && fields.includes(field)) {
+            if (typeof field === 'string') {
               disabledDailyFields.add(field);
             }
           }
@@ -360,7 +360,6 @@
         // Keep the default selection when browser storage is unavailable or invalid.
       }
     }
-    const selectedDailyFields = new Set(fields.filter((field) => !disabledDailyFields.has(field)));
     const area =
       section === 'daily'
         ? null
@@ -380,17 +379,15 @@
         const checkbox = el('input');
         checkbox.type = 'checkbox';
         checkbox.value = field;
-        checkbox.checked = selectedDailyFields.has(field);
+        checkbox.checked = !disabledDailyFields.has(field);
         checkbox.addEventListener('change', () => {
           if (checkbox.checked) {
-            selectedDailyFields.add(field);
             disabledDailyFields.delete(field);
           } else {
-            selectedDailyFields.delete(field);
             disabledDailyFields.add(field);
           }
           try {
-            localStorage.setItem(dailyFieldDisabledKey, JSON.stringify([...disabledDailyFields]));
+            localStorage.setItem(DAILY_FIELDS_KEY, JSON.stringify([...disabledDailyFields]));
           } catch (_) {
             // Filtering remains available for this visit when storage is unavailable.
           }
@@ -408,7 +405,11 @@
     function showArticles() {
       list.replaceChildren();
       paging.replaceChildren();
-      if (section === 'daily' && !selectedDailyFields.size) {
+      if (
+        section === 'daily' &&
+        fields.length &&
+        fields.every((field) => disabledDailyFields.has(field))
+      ) {
         status(list, '表示する分野を1つ以上選択してください。');
         return;
       }
@@ -416,7 +417,7 @@
         (source) =>
           (!sourceFilter.select.value || sourceFilter.select.value === source.name) &&
           (section === 'daily'
-            ? selectedDailyFields.has(source.field)
+            ? !disabledDailyFields.has(source.field)
             : !area.select.value || area.select.value === source.field),
       );
       const ids = new Set(selected.map((source) => source.id));

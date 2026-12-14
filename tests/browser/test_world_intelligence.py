@@ -75,12 +75,14 @@ def check(browser, width, device):
                         **NEWS,
                         "id": "synthetic-sports-item",
                         "source": "nhk-sports",
+                        "url": "https://news.web.nhk/fixture-sports.html",
                         "title": "スポーツ分野の表示テスト",
                     },
                     {
                         **NEWS,
                         "id": "synthetic-world-item",
                         "source": "nhk-world",
+                        "url": "https://news.web.nhk/fixture-world.html",
                         "title": "国際分野の表示テスト",
                     },
                 ],
@@ -138,6 +140,7 @@ def check(browser, width, device):
         expect(pane.get_by_role("link", name="国際分野の表示テスト")).to_be_visible()
         sport_checkbox.check()
         expect(pane.get_by_role("link", name="スポーツ分野の表示テスト")).to_be_visible()
+        page.locator("#modeQual").click()
         page.reload()
         home = page.locator("#worldIntelligenceHome")
         expect(home.get_by_text("経済産業省 · 太陽光発電の配信テスト")).to_be_visible()
