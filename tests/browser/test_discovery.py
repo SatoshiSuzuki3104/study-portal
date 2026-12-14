@@ -976,10 +976,67 @@ def verify_earth_history_privacy(browser):
     page.close()
 
 
+def verify_cosmos(browser, width):
+    page = browser.new_page(viewport={"width": width, "height": 850})
+    assets = {
+        "cosmos/index.html": "text/html",
+        "cosmos/atlas.css": "text/css",
+        "cosmos/atlas.mjs": "text/javascript",
+        "cosmos/catalog.mjs": "text/javascript",
+        "assets/cosmos/apollo17-blue-marble.webp": "image/webp",
+        "assets/exoplanets/gallery/eso1821a.webp": "image/webp",
+    }
+
+    def serve_cosmos(route):
+        prefix = "https://fixture.test/"
+        path = route.request.url.removeprefix(prefix)
+        if path in assets:
+            route.fulfill(path=ROOT / path, content_type=assets[path])
+        else:
+            route.abort()
+
+    page.route("**/*", serve_cosmos)
+    page.goto("https://fixture.test/cosmos/index.html")
+    page.locator("#count").get_by_text("20件", exact=True).wait_for()
+    assert page.locator("#category option").count() == 11
+    page.locator("#query").fill("ＬＡＮＩＡＫＥＡ")
+    assert page.locator("#topics article").count() == 1
+    page.get_by_role("button", name="ラニアケア超銀河団の詳細を見る").click()
+    dialog = page.get_by_role("dialog")
+    assert dialog.get_by_text("観測データに基づく速度場再構成図", exact=False).is_visible()
+    assert dialog.locator("figure img").count() == 0
+    dialog.get_by_role("button", name="+300 km/s", exact=True).click()
+    assert dialog.get_by_text(re.compile(r"^正解。")).is_visible()
+    page.keyboard.press("Escape")
+    assert not dialog.is_visible()
+    assert page.get_by_role("button", name="ラニアケア超銀河団の詳細を見る").evaluate(
+        "(button) => document.activeElement === button"
+    )
+    page.locator("#query").fill("")
+    page.locator("#category").select_option("1")
+    page.get_by_role("button", name="太陽系外惑星の詳細を見る").click()
+    photo = dialog.get_by_role("img", name="直接撮像", exact=False)
+    assert (
+        photo.evaluate("async (image) => { await image.decode(); return image.naturalWidth }") > 0
+    )
+    dialog.get_by_role("button", name="閉じる", exact=True).click()
+    page.locator("#category").select_option("0")
+    page.route("**/apollo17-blue-marble.webp", lambda route: route.abort())
+    page.get_by_role("button", name="地球の詳細を見る", exact=True).click()
+    dialog.get_by_text("画像を取得できませんでした。", exact=True).wait_for()
+    page.keyboard.press("Escape")
+    page.locator("#primary").select_option("COS-06-001")
+    assert "約1倍" in page.locator("#scale-result").inner_text()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.close()
+
+
 if __name__ == "__main__":
     with sync_playwright() as playwright:
         for engine in ("chromium", "webkit"):
             browser = getattr(playwright, engine).launch()
+            for width in (360, 768, 1200):
+                verify_cosmos(browser, width)
             for width in (390, 1200):
                 print(engine)
                 run(browser, width)
