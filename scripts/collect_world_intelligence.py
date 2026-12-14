@@ -608,7 +608,6 @@ def collect(output, *, observations=True, clock=None):
         print(source_id, source_status["state"], source_status.get("reason", ""))
 
 
-
 def home_digest_items(top, daily, sources):
     """Build a ten-item HOME digest, retaining category highlights before filling gaps."""
     result = []
@@ -625,6 +624,7 @@ def home_digest_items(top, daily, sources):
         if len(result) == 10:
             break
     return result
+
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
