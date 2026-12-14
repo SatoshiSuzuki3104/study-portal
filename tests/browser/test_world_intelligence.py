@@ -69,7 +69,11 @@ def check(browser, width, device):
                 {
                     **NEWS,
                     "id": f"home-item-{index}",
-                    "title": NEWS["title"] if index == 0 else f"ダイジェスト配信テスト {index + 1}",
+                    "title": (
+                        NEWS["title"]
+                        if index == 0
+                        else f"ダイジェスト配信テスト {index + 1}"
+                    ),
                     "publisher": "経済産業省",
                 }
                 for index in range(10)
@@ -173,7 +177,11 @@ def check(browser, width, device):
         expect(page.locator("#homeChanges .home-fall")).to_have_text("↓ -6 hPa")
         expect(page.locator("#homeChanges")).to_contain_text("現在値：18 ℃")
         expect(page.locator("#homeChanges")).to_contain_text("2026-12-12 の基準値：14 ℃")
-        expect(page.locator("#homeChanges").get_by_role("button", name="この指標と周辺項目を見る")).to_have_count(2)
+        expect(
+            page.locator("#homeChanges").get_by_role(
+                "button", name="この指標と周辺項目を見る"
+            )
+        ).to_have_count(2)
         page.reload()
         home = page.locator("#worldIntelligenceHome")
         expect(home.get_by_text("経済産業省 · 太陽光発電の配信テスト")).to_be_visible()
