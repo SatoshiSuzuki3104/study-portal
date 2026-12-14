@@ -10,6 +10,7 @@ from playwright.sync_api import sync_playwright
 
 from check_encyclopedia_cache_update import check_encyclopedia_cache_update
 from test_forecast_detail import check_forecast_detail
+from test_pwa_worker import world_asset_urls
 
 ROOT = Path(__file__).resolve().parents[2]
 HTML = ROOT / "技術資格 Study Portal Ver.2.6.html"
@@ -35,6 +36,7 @@ def check_command_center(browser, document):
         "modePaper": "学術探究",
         "modeText": "文献学習",
         "modeDiary": "人生記録",
+        "modeIntelligence": "世界知識",
         "modeWorld": "世界観測",
         "modeWorldStats": "世界解析",
         "modeMemory": "認知訓練",
@@ -1494,7 +1496,9 @@ def check_analysis_detail_layout_audit(page):
                         structure: Boolean(node.querySelector('h4') &&
                             node.querySelector('.world500-card-controls') &&
                             node.querySelector('.world500-card-status') &&
-                            node.querySelector('.world500-chart-actions'))
+                            node.querySelector('.world500-chart-actions') &&
+                            node.querySelector('.world500-chart-preview > button') &&
+                            !node.querySelector('.world500-chart-detail-content').getClientRects().length)
                     }));
                 }""")
                 assert sorted(item["id"] for item in result) == ids
@@ -1547,7 +1551,7 @@ def check_catalog_event_ledgers(page):
             page.set_viewport_size({"width": width, "height": height})
             result = page.evaluate("""async () => {
                 const api = window.__fixturePlotAudit;
-                const cards = api.makeCards().filter(card => card.style === 'event');
+                const cards = window.__fixtureChartCards.filter(card => card.style === 'event');
                 const shell = document.createElement('section');
                 shell.className = 'world500-theme';
                 document.getElementById('world500Chart').append(shell);
@@ -1631,12 +1635,12 @@ def check_catalog_event_ledgers(page):
                                         (path.getAttribute('d').match(/M/g) || []).length === 2 &&
                                         !/NaN|Infinity/.test(path.getAttribute('d')));
                             }
-                            checked.push({id: card.id, metrics: card.metrics.length,
+                            checked.push({view: card.view, id: card.id, metrics: card.metrics.length,
                                 records: rows.length, clockSeries: clocks.length,
                                 ok: retained && collapsed && groups && text && clockOK &&
                                     root.getBoundingClientRect().width > 0});
                         } catch (error) {
-                            checked.push({id: card.id, ok: false, error: String(error)});
+                            checked.push({view: card.view, id: card.id, ok: false, error: String(error)});
                         } finally {
                             root.remove();
                         }
@@ -1746,12 +1750,12 @@ def check_catalog_special_plots(page):
     original_viewport = page.viewport_size
     report = []
     try:
-        for width, height in ((390, 844), (1200, 900)):
+        for width, height in ((390, 844), (768, 1024), (1200, 900)):
             page.set_viewport_size({"width": width, "height": height})
             result = page.evaluate("""() => {
                 const api = window.__fixturePlotAudit;
                 const styles = ['index', 'convert', 'stack', 'rose'];
-                const cards = api.makeCards().filter(card => styles.includes(card.style));
+                const cards = window.__fixtureChartCards.filter(card => styles.includes(card.style));
                 const shell = document.createElement('section');
                 shell.className = 'world500-theme';
                 document.getElementById('world500Chart').append(shell);
@@ -1782,11 +1786,16 @@ def check_catalog_special_plots(page):
                             let expectedUnit = card.unit;
                             if (card.style === 'index') {
                                 const indexed = api.indexSeries(raw);
-                                series = indexed.series;
-                                expectedUnit = '基準日100';
-                                transform = indexed.base === dates[0] && series.every((item, i) =>
-                                    item.rawValues === raw[i].values && item.rawUnit === raw[i].unit
-                                    && dates.every((d, j) => item.values.get(d) === (j + 1) * 100));
+                                if (raw.length === 1) {
+                                    expectedUnit = raw[0].unit;
+                                    transform = indexed === null;
+                                } else {
+                                    series = indexed.series;
+                                    expectedUnit = '基準日100';
+                                    transform = indexed.base === dates[0] && series.every((item, i) =>
+                                        item.rawValues === raw[i].values && item.rawUnit === raw[i].unit
+                                        && dates.every((d, j) => item.values.get(d) === (j + 1) * 100));
+                                }
                             } else if (card.style === 'convert') {
                                 const factors = {'ppm/年': 1000, 'ppb/年': 1, 'ppt/年': 0.001};
                                 series = api.convertGasGrowth(raw);
@@ -1797,7 +1806,7 @@ def check_catalog_special_plots(page):
                                         Math.abs(item.values.get(d) -
                                             raw[i].values.get(d) * factors[raw[i].unit]) < 1e-9));
                             } else if (card.style === 'stack') {
-                                transform = api.canStack(series);
+                                transform = api.canStack(series) === (series.length > 1);
                             } else if (card.style === 'rose') {
                                 // Production rose renderer shows the selected first series.
                                 series = raw.slice(0, 1);
@@ -1817,7 +1826,7 @@ def check_catalog_special_plots(page):
                                         Number(mark.getAttribute('y2')) - 125) - 80 / 3) < 1e-6)
                                     && ['N', 'E', 'S', 'W'].every(label =>
                                         [...svg.querySelectorAll('text')].some(t => t.textContent === label));
-                            } else if (svg && card.style === 'stack') {
+                            } else if (svg && card.style === 'stack' && series.length > 1) {
                                 marks = [...svg.querySelectorAll('polygon[opacity="0.7"]')];
                                 shape = marks.length === series.length &&
                                     marks.every(mark => mark.getAttribute('points').split(' ').length === 6)
@@ -1837,12 +1846,14 @@ def check_catalog_special_plots(page):
                             });
                             const unit = svg?.querySelector('.world500-axis-unit');
                             const ok = Boolean(svg && svg.getBoundingClientRect().width > 0
+                                && svg.classList.contains('nexus-chart-surface')
+                                && root.scrollWidth <= root.clientWidth + 1
                                 && transform && shape && geometry
                                 && (card.style === 'rose' || unit?.textContent === expectedUnit));
-                            checked.push({id: card.id, style: card.style, metrics: raw.length,
+                            checked.push({view: card.view, id: card.id, style: card.style, metrics: raw.length,
                                 renderedSeries: series.length, marks: marks.length, ok});
                         } catch (error) {
-                            checked.push({id: card.id, style: card.style, ok: false,
+                            checked.push({view: card.view, id: card.id, style: card.style, ok: false,
                                 error: String(error)});
                         } finally {
                             root.remove();
@@ -1880,16 +1891,173 @@ def check_catalog_special_plots(page):
     print(f"PASS: {count} synthetic specialized numeric plot conditions; no live DB")
 
 
+def check_analysis_auxiliary_plots(page):
+    result = page.evaluate("""async () => {
+        const api = window.__fixturePlotAudit;
+        const root = document.createElement('section');
+        root.className = 'world500-chart-card';
+        document.getElementById('world500Chart').append(root);
+        const series = (ids, unit, dates) => ids.map((id, i) => {
+            const row = {metric_id: id, source_id: 'om_archive', location_id: 'fixture',
+                data_type: 'ANALYSIS', local_date: dates[0], payload: {canonical_unit: unit}};
+            return {id, key: api.identity(row), source: row.source_id, kind: row.data_type,
+                location: row.location_id, unit,
+                values: new Map(dates.map((date, j) => [date, i + j]))};
+        });
+        const chart = (id, period) => ({id, title: id, period, style: 'line'});
+        const section = name => [...root.querySelectorAll('summary')]
+            .find(item => item.textContent === name)?.parentElement;
+        const open = async name => {
+            const details = section(name);
+            details.parentElement.open = true;
+            if (!details.open) {
+                const ready = new Promise(resolve => details.addEventListener('toggle', resolve,
+                    {once: true}));
+                details.open = true;
+                await ready;
+            }
+            return details;
+        };
+        try {
+            const tide = api.makeCards().find(c => c.id === 'SEA.07');
+            const ids = {metric_id:'SEA.07', source_id:'jma_tide',
+                location_id:'tide:fixture', data_type:'CALC', local_date:'2024-03-01'};
+            const hourly_values = Array.from({length:24}, (_,i) => i === 8 ? null : i * 2 - 10);
+            const data = [{...ids, revision:1, payload:{...ids, status:'CALCULATED',
+                canonical_unit:'cm', value_text:'24時間の推算値',
+                extra:{hourly_values}, fetched_at:'2024-03-02T00:00:00Z'}}];
+            api.appendEventLedger(root, api.collectEvents(data,tide,'CALC'));
+            const tidePlot = root.querySelector('.world500-event-ledger svg');
+            const recordedHours = [...tidePlot.querySelectorAll('[data-point-marker] title')];
+            const tideOK = tide.style === 'event' && recordedHours.length === 23
+                && recordedHours.some(node => node.textContent.includes('05:00 JST ｜ 0 cm'))
+                && recordedHours.every(node => !node.textContent.includes('08:00'))
+                && tidePlot.querySelector('path').getAttribute('d').split('M').length === 3;
+            root.replaceChildren();
+            const monthly = ['2024-01-31', '2024-03-31'];
+            api.draw(root, series(['SEA.29'], '℃', monthly), chart('SEA.29', 'month'),
+                monthly[0], monthly[1], true, () => {});
+            const heatmap = await open('月別ヒートマップ');
+            const cells = [...heatmap.querySelectorAll('button')].map(b => b.title);
+            const days = ['2024-02-27', '2024-02-28', '2024-02-29'];
+            const profiles = [];
+            for (const type of api.PROFILE_TYPES) {
+                root.replaceChildren();
+                const input = series(type.levels.map(([id]) => id), type.unit, days);
+                api.draw(root, input, chart(input[0].id, 'day'), days[0], days[2], true, () => {});
+                const profile = root.querySelector('.world500-pressure-profile svg');
+                profiles.push(profile.classList.contains('nexus-chart-surface')
+                    && profile.querySelectorAll('circle').length === type.levels.length
+                    && profile.textContent.includes('hPa') && profile.textContent.includes(type.unit)
+                    && !/NaN|Infinity/.test(profile.innerHTML));
+            }
+            const distribution = await open('分布・箱ひげ図・ヒストグラム');
+            const bins = distribution.querySelectorAll('svg rect title').length;
+            const correlation = await open('系列間相関行列');
+            const matrix = [...correlation.querySelectorAll('td button')];
+            return {tideOK, cells, profiles, bins, matrix: matrix.length > 1 &&
+                matrix.every(button => getComputedStyle(button).backgroundColor === 'rgb(255, 255, 255)')};
+        } finally {
+            root.remove();
+        }
+    }""")
+    assert [value[:10] for value in result["cells"]] == [
+        "2024-01-31",
+        "2024-02-29",
+        "2024-03-31",
+    ], result
+    assert "欠測" in result["cells"][1] and all(result["profiles"]), result
+    assert result["tideOK"] and result["bins"] == 2 and result["matrix"], result
+    print(
+        "PASS: hourly tide, period heatmap, four log-pressure profiles, histogram and readable matrix"
+    )
+
+
+def check_market_and_seismic_plots(page):
+    result = page.evaluate("""() => {
+        const api = window.__fixturePlotAudit;
+        const cards = api.makeCards();
+        const fx = cards.find(card => card.id === 'FIN.07');
+        const treasury = cards.find(card => card.id === 'FIN.68');
+        const dates = ['2024-03-27', '2024-03-28', '2024-04-02', '2024-04-04'];
+        const markets = [
+            {metric: fx.metrics[0], source: 'ecb_fx', unit: '円/USD'},
+            {metric: fx.metrics.find(m => m.id === 'FIN.71'), source: 'ecb_cross521'},
+        ];
+        const create = (market, date, value) => {
+            const ids = {metric_id: market.metric.id, local_date: date, data_type: 'OBS',
+                source_id: market.source, location_id: 'market:fixture'};
+            const berlin = market.source === 'ecb_cross521';
+            const offset = berlin ? (date < '2024-03-31' ? 1 : 2) : 0;
+            const time = Date.parse(date + 'T00:00:00Z') - offset * 3600000;
+            const extra = berlin ? {date_basis: 'ECB European business date'} : {};
+            return {...ids, payload: {...ids, extra, status: 'OK', value_numeric: value,
+                canonical_unit: market.unit || market.metric.unit,
+                fetched_at: '2024-04-05T00:00:00Z', valid_from: new Date(time).toISOString(),
+                valid_to: new Date(time + 86400000).toISOString()}};
+        };
+        const root = document.createElement('section');
+        root.className = 'world500-chart-card';
+        document.getElementById('world500Chart').append(root);
+        const shape = (card, series, start, end) => {
+            root.replaceChildren();
+            api.draw(root, series, card, start, end, true, () => {});
+            const paths = [...root.querySelectorAll('svg path[stroke-width="1.7"]')];
+            return {moves: paths.map(p => p.getAttribute('d').split('M').length - 1),
+                lines: paths.map(p => p.getAttribute('d').split('L').length - 1),
+                fill: root.querySelectorAll('.nexus-chart-between').length,
+                gap: root.querySelectorAll('.nexus-chart-missing').length,
+                marks: root.querySelectorAll('[data-point-marker]').length};
+        };
+        try {
+            const rows = markets.flatMap((m, i) => dates.map((d, j) =>
+                create(m, d, (i ? 20 : 100) + j * (i + 1))));
+            const market = api.collectSeries(rows, fx, 'OBS');
+            const indexed = api.indexSeries(market);
+            const exchange = shape(fx, indexed.series, dates[0], dates.at(-1));
+            const spreadDates = ['2024-02-26', '2024-02-27', '2024-02-28'];
+            const spread = shape(treasury, api.collectSeries(treasury.metrics.flatMap((m, i) =>
+                spreadDates.map((d, j) => create({metric:m, source:'treasury_nom520'}, d,
+                    i === 0 ? [0, 2, -2][j] : i - 1))), treasury, 'OBS'),
+                spreadDates[0], spreadDates.at(-1));
+            const eq = ['EQ.01', 'EQ.05', 'EQ.08'].map((id, i) => {
+                const card = cards.find(c => c.metrics.some(m => m.id === id));
+                const metric = card.metrics.find(m => m.id === id);
+                const rows = spreadDates.map((date, j) =>
+                    create({metric, source:'usgs_japan_box'}, date, 2 + j + i));
+                return shape(card, api.collectSeries(rows, card, 'OBS'),
+                    spreadDates[0], spreadDates.at(-1));
+            });
+            return {exchange, spread, eq, dates: indexed.series.map(s => [...s.values.keys()])};
+        } finally {
+            root.remove();
+        }
+    }""")
+    assert result["exchange"] == {
+        "moves": [2, 2],
+        "lines": [2, 2],
+        "fill": 1,
+        "gap": 0,
+        "marks": 8,
+    }, result
+    assert all("2024-04-03" not in dates for dates in result["dates"]), result
+    assert result["spread"]["fill"] >= 2 and result["spread"]["gap"] == 0, result
+    assert all(chart["lines"] == [2] and chart["marks"] == 3 for chart in result["eq"]), result
+    print(
+        "PASS: Treasury reference, ECB TARGET closure and DST, missing weekday, and seismic lines"
+    )
+
+
 def check_catalog_numeric_plots(page):
     """Render each ordinary numeric card with explicit synthetic values, not live records."""
     original_viewport = page.viewport_size
     results = []
     try:
-        for width, height in ((390, 844), (1200, 900)):
+        for width, height in ((390, 844), (768, 1024), (1200, 900)):
             page.set_viewport_size({"width": width, "height": height})
             result = page.evaluate("""() => {
                 const api = window.__fixturePlotAudit;
-                const all = api.makeCards();
+                const all = window.__fixtureChartCards;
                 const cards = all.filter(card => ['line', 'bar', 'point'].includes(card.style));
                 const dashboard = document.getElementById('world500Chart');
                 const shell = document.createElement('section');
@@ -1935,17 +2103,28 @@ def check_catalog_numeric_plots(page):
                             });
                             const paths = svg ? [...svg.querySelectorAll('path[stroke-width="1.7"]')]
                                 : [];
-                            const finitePaths = paths.every(path =>
+                            const finitePaths = [...svg.querySelectorAll('path[d]')].every(path =>
                                 !/NaN|Infinity/.test(path.getAttribute('d')));
+                            const fills = svg.querySelectorAll('.nexus-chart-between');
+                            const comparable = card.style === 'line' && series.length > 1
+                                && !['', '未設定', '°', '度', 'deg'].includes(card.unit)
+                                && !svg.querySelector('[data-range-band]')
+                                && !card.metrics.some(m =>
+                                    /^(RIV[.]0[1267]|SEA[.]0[245789])$/.test(m.id));
+                            const coverage = (fills.length > 0) === comparable;
+                            const legend = root.querySelectorAll('.world500-chart-legend > span');
                             const ok = Boolean(svg && svg.getBoundingClientRect().width > 0
                                 && unit?.textContent === (card.unit || '単位なし')
                                 && marks.length === series.length * dates.length
+                                && svg.classList.contains('nexus-chart-surface')
+                                && root.scrollWidth <= root.clientWidth + 1
+                                && legend.length === series.length && coverage
                                 && geometry && finitePaths
                                 && (card.style !== 'line' || paths.length === series.length));
-                            results.push({id: card.id, style: card.style, metrics: series.length,
+                            results.push({view: card.view, id: card.id, style: card.style, metrics: series.length,
                                 marks: marks.length, ok});
                         } catch (error) {
-                            results.push({id: card.id, style: card.style, ok: false,
+                            results.push({view: card.view, id: card.id, style: card.style, ok: false,
                                 error: String(error)});
                         } finally {
                             root.remove();
@@ -1965,7 +2144,7 @@ def check_catalog_numeric_plots(page):
             results.append({"width": width, **result})
     finally:
         page.set_viewport_size(original_viewport)
-        page.evaluate("delete window.__fixturePlotAudit")
+
     count = sum(len(result["checked"]) for result in results)
     destination = os.environ.get("NEXUS_ANALYSIS_AUDIT_DIR")
     if destination:
@@ -2113,10 +2292,8 @@ def check_lazy_world_loader(browser, panes):
     }""")
     requests = []
     catalog_url = fixture_url.replace("lazy-world.html", "world500-catalog.js?v=6.0")
-    bundle_url = fixture_url.replace(
-        "lazy-world.html",
-        "world500.js?v=6.0-regression-8-clock-axis-10-mobile-layout-audit-analysis-chart-datum-gaps-audit-collapse-finite-event-ledger-chart-details-egress485",
-    )
+    _, world_bundle = world_asset_urls()
+    bundle_url = fixture_url.replace("lazy-world.html", world_bundle)
 
     def serve_script(route):
         requests.append(route.request.url)
@@ -2329,10 +2506,11 @@ def check_recall_nonzero_days(browser, document):
 def main():
     document = BeautifulSoup(HTML.read_text(encoding="utf-8"), "html.parser")
     scripts = [tag.get("src", "") for tag in document.find_all("script", src=True)]
-    assert scripts.count("world-loader.js?v=20") == 1
+    world_loader, _ = world_asset_urls()
+    assert scripts.count(world_loader) == 1
     assert not any(src.split("?")[0] in ("world500.js", "world500-catalog.js") for src in scripts)
-    assert scripts.index("world-loader.js?v=20") < scripts.index("portal4.js?v=6.0-shared-ui-final")
-    assert document.find("script", src="world-loader.js?v=20").has_attr("defer")
+    assert scripts.index(world_loader) < scripts.index("portal4.js?v=6.0-shared-ui-intelligence")
+    assert document.find("script", src=world_loader).has_attr("defer")
     pane_ids = ("diary418Pane", "world527LogPane", "world527StatsPane")
     panes = [document.find(id=pid) for pid in pane_ids]
     assert all(pane is not None for pane in panes), "Required world panes missing"
@@ -2398,9 +2576,16 @@ def main():
             "World initialization did not finish"
         )
         count = page.evaluate("WORLD500_CATALOG.length")
-        assert count >= len(
-            json.loads((ROOT / "world500_catalog.json").read_text(encoding="utf-8"))["metrics"]
-        )
+        master_ids = {
+            metric["id"]
+            for metric in json.loads((ROOT / "world500_catalog.json").read_text(encoding="utf-8"))[
+                "metrics"
+            ]
+        }
+        registered_ids = set(page.evaluate("WORLD500_CATALOG.map(metric => metric.id)"))
+        assert len(master_ids) == 700
+        assert count == len(registered_ids) == 703
+        assert registered_ids == master_ids | {"AIR.30", "AIR.31", "AIR.32"}
         assert page.locator("#world500Metric option").count() > 0
 
         def enter(tab):
@@ -2425,7 +2610,23 @@ def main():
         inventory = page.locator(".world517-audit")
         audit_groups = inventory.locator("details[data-audit-group]")
         assert audit_groups.count() == page.evaluate("Object.keys(WORLD500_GROUPS).length")
-        assert inventory.locator("[data-metric-id]").count() == 0
+        sea_group = inventory.locator('details[data-audit-group="SEA"]')
+        assert sea_group.locator('[data-metric-id="SEA.17"]').is_visible()
+        assert (
+            inventory.locator("[data-metric-id]").count()
+            == sea_group.locator("[data-metric-id]").count()
+        )
+        assert (
+            set(
+                page.locator("#world500Metrics [data-icon-metric]").evaluate_all(
+                    "icons => icons.map(icon => icon.dataset.iconMetric)"
+                )
+            )
+            == registered_ids
+        )
+        metrics_text = page.locator("#world500Metrics").inner_text()
+        for metric_id in [*(f"AGR.{n:02}" for n in range(1, 16)), "WX.15", "AIR.32", "SEA.29"]:
+            assert metric_id in metrics_text, metric_id
         weather_heading = inventory.locator('[data-audit-group="WX"] > summary')
         weather_heading.evaluate("node => { window.auditWeatherHeading = node; }")
         inventory.get_by_role("button", name="全分類を展開").click()
@@ -2490,7 +2691,6 @@ def main():
         assert page.locator('details[data-audit-group="SEA"]').evaluate("node => node.open")
         sea = page.locator('[data-audit-group="SEA"] [data-metric-id="SEA.17"]')
         assert "保存値未確認" in sea.locator(".world-metric-kind").inner_text()
-        sea_group = inventory.locator('details[data-audit-group="SEA"]')
         sea_heading = sea_group.locator(":scope > summary")
         sea_heading.evaluate("node => { window.auditSeaHeading = node; }")
         sea_heading.click()
@@ -2531,6 +2731,20 @@ def main():
             window.__mockConfig=JSON.stringify({url:'https://fixture.supabase.co',key:'sb_publishable_fixture'});
             window.__periodRequests=0;
             window.__periodReject=true;
+            // The encyclopedia has its own browser regressions above. Verify the card's
+            // production bridge, including the catalog entry and selected date.
+            window.WorldEncyclopedia={open:(bridge,id,day)=>{
+                window.__openedObservation = [bridge.metric(id).id, day];
+            }};
+            const period = (id, source, date, periodType, label, value, unit) => {
+                const fields = {metric_id:id, source_id:source, local_date:date,
+                    data_type:'OBS', location_id:'fixture:period'};
+                return {...fields, record_id:id+':'+date, payload:{...fields,
+                    schema_version:1, value_numeric:value, canonical_unit:unit,
+                    fetched_at:'2024-02-20T00:00:00Z', location:{name:'Synthetic fixture'},
+                    extra:{reference_only:true, period_type:periodType, period_label:label,
+                        period_start:periodType==='year' ? date.slice(0,4)+'-01-01' : date.slice(0,7)+'-01'}}};
+            };
             window.fetch=async url=>{
                 const p=new URL(url).searchParams;
                 if(p.get('local_date')?.startsWith('gte.') &&
@@ -2538,6 +2752,11 @@ def main():
                     p.get('source_id')?.startsWith('in.(')){
                     window.__periodRequests++;
                     if(window.__periodReject) return {ok:false,status:503};
+                    return {ok:true, json:async()=>[
+                        period('AGR.01','wb_resource515','2023-12-31','year','2023年',64.25,'%'),
+                        period('AGR.01','wb_resource515','2022-12-31','year','2022年',63.25,'%'),
+                        period('GHG.01','gml_co2_monthly515','2024-01-31','month','2024年1月',420.5,'ppm')
+                    ]};
                 }
                 return {ok:true,json:async()=>[]};
             };
@@ -2547,18 +2766,44 @@ def main():
             "document.getElementById('world500Status').textContent.includes('初期取得')"
         )
         assert page.evaluate("window.__periodRequests") == 0
-        assert "未読込" in page.locator("#world500Metrics").inner_text()
+        agr = page.locator('article.world503-card:has([data-icon-metric="AGR.01"])')
+        empty_agr = page.locator('article.world503-card:has([data-icon-metric="AGR.02"])')
+        monthly = page.locator('article.world503-card:has([data-icon-metric="GHG.01"])')
+        weather = page.locator('article.world503-card:has([data-icon-metric="WX.15"])')
+        page.add_style_tag(content=(ROOT / "portal4.css").read_text(encoding="utf-8"))
+        for width, height in ((1200, 900), (768, 1024), (390, 844)):
+            page.set_viewport_size({"width": width, "height": height})
+            for card, metric_id in ((agr, "AGR.01"), (monthly, "GHG.01"), (weather, "WX.15")):
+                assert metric_id in card.locator("h3").inner_text()
+                assert card.get_by_role("button", name="観測解説").is_visible()
+                assert card.evaluate("node => node.scrollWidth <= node.clientWidth + 1")
+            assert "未読込" in agr.inner_text() and "保存値未確認" in monthly.inner_text()
+        for card, metric_id in ((agr, "AGR.01"), (weather, "WX.15")):
+            card.get_by_role("button", name="観測解説").evaluate("button => button.click()")
+            assert page.evaluate("window.__openedObservation") == [metric_id, "2024-03-01"]
+        page.evaluate("delete window.WorldEncyclopedia")
+        assert page.evaluate("window.__periodRequests") == 0
         button = page.locator("#world500Metrics [data-period-load]").first
         button.evaluate("node => node.click()")
         page.wait_for_function(
             "document.getElementById('world500Metrics').textContent.includes('期間統計の読み込み失敗')"
         )
+        assert "未保存とは断定不可" in agr.inner_text()
+        assert "保存値未確認" in monthly.inner_text()
         assert page.evaluate("window.__periodRequests") == 1
+        # Compact layouts omit non-sharp comparison cells when the cards render.
+        page.set_viewport_size({"width": 1200, "height": 900})
         page.evaluate("window.__periodReject=false")
         button.evaluate("node => node.click()")
         page.wait_for_function(
             "document.querySelectorAll('#world500Metrics [data-period-load]').length===0"
         )
+        agr_text = agr.inner_text()
+        assert "64.25" in agr_text and "2023年" in agr_text, agr_text
+        assert "前年" in agr_text and "63.25" in agr_text, agr_text
+        assert "420.5" in monthly.inner_text() and "2024年1月" in monthly.inner_text()
+        assert "保存値なし" in empty_agr.inner_text()
+        assert "未確認" not in empty_agr.locator(".world-metric-kind").inner_text()
         assert page.evaluate("window.__periodRequests") == 2
         page.evaluate("window.__mockConfig=null")
         page.evaluate("window.world500SetDate('2024-03-01', true)")
@@ -2570,7 +2815,6 @@ def main():
             "document.getElementById('world500ChartStatus').textContent.includes('接続設定')"
         )
         assert page.locator("#world500StatsContent").is_visible()
-        page.add_style_tag(content=(ROOT / "portal4.css").read_text(encoding="utf-8"))
         page.evaluate("document.body.classList.add('world527-stats-mode')")
         # Synthetic daily temperature records; intercept fetch, never use production credentials.
         page.evaluate("""() => {
@@ -2637,6 +2881,15 @@ def main():
             + " requests="
             + str(page.evaluate("window.__chartRequests"))
         )
+        details_trigger = first.get_by_role("button", name="詳細・設定を開く", exact=False)
+        sheet = page.get_by_role("dialog")
+        assert not first.locator(".world500-card-controls").is_visible()
+        assert not first.locator(".world500-card-status").is_visible()
+        assert not first.locator(".world500-observation-comment").is_visible()
+        assert not first.locator(".world500-scientific-insight").is_visible()
+        assert first.locator("svg.world500-main-plot").is_visible()
+        details_trigger.click()
+        assert sheet.is_visible()
         comment = first.locator(".world500-observation-comment")
         assert comment.is_visible(), "Comment hidden by production stylesheet"
         assert comment.evaluate("(node) => node.tagName") == "DIV"
@@ -2677,10 +2930,6 @@ def main():
             page.evaluate("""() => {
                 delete window.__mockAiSession;
             }""")
-        details_trigger = first.get_by_role("button", name="詳細・設定を開く", exact=False)
-        sheet = page.get_by_role("dialog")
-        assert not first.locator(".world500-card-controls").is_visible()
-        first.locator("h4").click()
         assert sheet.is_visible()
         assert "大阪・塚本周辺（モデル格子）" in sheet.get_by_label("地点", exact=True).inner_text()
         assert sheet.get_by_label("保存種別").input_value() == "ANALYSIS"
@@ -2696,6 +2945,7 @@ def main():
         page.keyboard.press("Escape")
         assert not sheet.is_visible()
         assert details_trigger.evaluate("(node) => node === document.activeElement")
+        details_trigger.click()
         assert "保存行数：" in first.locator(".world500-card-status").inner_text()
         assert first.locator("svg polygon[data-range-band]").count() == 1
         plot = first.locator("svg.world500-interactive-plot")
@@ -2708,6 +2958,7 @@ def main():
             return segments.includes(2) && segments.filter(count => count === 1).length >= 2 &&
                 paths.every(path => !/NaN|Infinity/.test(path.getAttribute('d')));
         }"""), "Missing day must split the line rather than interpolate it"
+        plot.scroll_into_view_if_needed()
         plot.focus()
         page.keyboard.press("ArrowLeft")
         assert "2024-02-29" in readout.inner_text()
@@ -2750,6 +3001,7 @@ def main():
                 "(node) => parseFloat(getComputedStyle(node).fontSize)"
             )
             assert font_size == 14
+        page.keyboard.press("Escape")
         bar_card = page.locator('#world500Chart [data-chart-id="WX.05"]')
         anomaly_plot = bar_card.locator("svg.world500-interactive-plot")
         anomaly_plot.scroll_into_view_if_needed()
@@ -2765,6 +3017,7 @@ def main():
             return dates.size === 3 && [...dates.values()].every(xs =>
                 xs.length === 2 && Math.abs(xs[0] - xs[1]) < 0.001);
         }""")
+        bar_card.locator(".world500-chart-details-button").click()
         axis_box = bar_card.locator("details").filter(
             has=page.get_by_text("縦軸を拡大", exact=True)
         )
@@ -2783,6 +3036,7 @@ def main():
             assert "縦軸拡大 -2 ～ 2" in bar_card.inner_text()
         axis_box.get_by_role("button", name="拡大を解除").click()
         assert "縦軸拡大 -2 ～ 2" not in bar_card.inner_text()
+        page.keyboard.press("Escape")
         # Retain the signed-bar renderer checks with an explicitly selected bar fixture.
         page.evaluate("""() => {
             const root = document.createElement('div');
@@ -2825,6 +3079,7 @@ def main():
         }""")
         check_extreme_chart_geometry(page)
         first.scroll_into_view_if_needed()
+        details_trigger.click()
         plot.dispatch_event(
             "pointerdown", {"pointerType": "touch", "clientX": point["x"], "clientY": point["y"]}
         )
@@ -2897,6 +3152,7 @@ def main():
         assert "自動軸 0 ～ 40" in first.inner_text()
         assert "最高気温" in first.inner_text() and "最低気温" in first.inner_text()
         assert page.locator("#world500Chart [data-theme]").count() > 10
+        page.keyboard.press("Escape")
         choice = page.locator('#world500Chart [data-chart-choice="WX.07"]')
         assert not choice.is_checked()
         assert page.locator('#world500Chart [data-chart-id="WX.07"]').count() == 0
@@ -2933,6 +3189,7 @@ def main():
             """document.querySelector('#world500Chart [data-chart-id="WX.01"] svg')!==null"""
         )
         assert page.locator("#world500Chart [data-chart-id]").count() == 1
+        details_trigger.click()
         first.get_by_text("期間拡大", exact=True).click()
         first.get_by_label("拡大開始日").fill("2024-02-29")
         first.get_by_role("button", name="期間を拡大", exact=True).click()
@@ -2969,6 +3226,7 @@ def main():
         zoom_start = first.get_by_label("拡大開始日")
         assert zoom_start.input_value() > zoom_start.get_attribute("min")
         first.get_by_role("button", name="全期間に戻す").click()
+        page.keyboard.press("Escape")
         target.select_option("all")
         page.locator('#world500Chart [data-chart-id="WX.01"]').scroll_into_view_if_needed()
         page.wait_for_function(
@@ -2976,11 +3234,13 @@ def main():
         )
         grid = first.locator("xpath=ancestor::div[contains(@class,'world500-theme-grid')]")
         columns = "(node) => getComputedStyle(node).gridTemplateColumns.split(' ').length"
+        details_trigger.click()
         assert "自動軸" in first.inner_text()
         average = first.get_by_label("移動平均", exact=True)
         average.select_option("7")
         assert "移動平均：連続する有効日数が不足" in first.inner_text()
         average.select_option("0")
+        page.keyboard.press("Escape")
         page.get_by_text("分野横断・時間差相関（読み込み済み系列）", exact=True).click()
         assert page.get_by_role("button", name="比較候補を更新").is_visible()
         assert page.get_by_label("比較系列A", exact=True).is_visible()
@@ -3025,6 +3285,7 @@ def main():
         page.get_by_role("button", name="時間差相関グラフを計算").click()
         assert page.get_by_role("img", name="時間差別Pearson相関").is_visible()
         page.get_by_text("分野横断・時間差相関（読み込み済み系列）", exact=True).click()
+        details_trigger.click()
         first.get_by_text("基礎統計・系列条件・相関", exact=True).click()
         first.get_by_text("分布・箱ひげ図・ヒストグラム", exact=True).click()
         assert first.get_by_role("img", name="箱ひげ図とヒストグラム").is_visible()
@@ -3041,6 +3302,7 @@ def main():
                 "(node) => node.scrollWidth <= node.clientWidth + 1"
             )
         page.set_viewport_size({"width": 390, "height": 844})
+        page.keyboard.press("Escape")
         details_trigger.focus()
         page.keyboard.press("Enter")
         assert sheet.is_visible()
@@ -3051,7 +3313,7 @@ def main():
         assert sheet.evaluate("(node) => node.contains(document.activeElement)")
         close.click()
         assert not sheet.is_visible()
-        first.locator("h4").tap()
+        details_trigger.tap()
         assert sheet.is_visible()
         page.locator(".nexus-chart-sheet-backdrop").click(position={"x": 5, "y": 5})
         assert not sheet.is_visible()
@@ -3064,6 +3326,7 @@ def main():
             """document.querySelector('#world500Chart [data-chart-id="WX.01"]')
             ?.textContent.includes('固定軸')"""
         )
+        details_trigger.click()
         assert "固定軸" in first.inner_text()
         first.get_by_text("縦軸設定", exact=True).click()
         first.get_by_label("縦軸最小値").fill("-20")
@@ -3072,6 +3335,7 @@ def main():
         assert "手動設定" in first.inner_text()
         assert "-20" in first.inner_text() and "60" in first.inner_text()
         # Top-level filters and adjacent analysis sections must remain separated.
+        page.keyboard.press("Escape")
         for width in (320, 390, 768, 1161, 1800):
             page.set_viewport_size({"width": width, "height": 900})
             spacing = page.locator("#world500Chart").evaluate("""root => {
@@ -3145,8 +3409,36 @@ def main():
         )
         check_analysis_category_audit(page)
         check_analysis_detail_layout_audit(page)
+        page.add_script_tag(content=(ROOT / "chart-layers.js").read_text(encoding="utf-8"))
+        counts = page.evaluate("""() => {
+            const api = window.__fixturePlotAudit;
+            const detail = api.makeCards();
+            const variants = {
+                detail,
+                integrated: api.makeIntegratedCards(detail),
+                direct: WORLD500_CATALOG.flatMap(metric => api.makeCards([metric])),
+            };
+            const direct = new Set(variants.direct.map(card => card.id));
+            const available = WORLD500_CATALOG.filter(m => m.supported);
+            if (direct.size !== available.length || available.some(m => !direct.has(m.id)))
+                throw Error('Direct parameter coverage differs from supported catalog');
+            for (const [view, cards] of Object.entries(variants)) {
+                const covered = new Set(cards.flatMap(c => c.metrics.map(m => m.id)));
+                if (covered.size !== available.length || available.some(m => !covered.has(m.id)))
+                    throw Error('Incomplete chart coverage: ' + view);
+            }
+            window.__fixtureChartCards = Object.entries(variants).flatMap(([view, cards]) =>
+                cards.map(card => ({...card, view})));
+            return {catalog: WORLD500_CATALOG.length, metrics: available.length,
+                categories: Object.keys(WORLD500_GROUPS).length,
+                ...Object.fromEntries(Object.entries(variants).map(([view, cards]) =>
+                    [view, cards.length]))};
+        }""")
+        print(f"PASS: full analysis inventory {counts}")
         check_catalog_event_ledgers(page)
         check_catalog_special_plots(page)
+        check_market_and_seismic_plots(page)
+        check_analysis_auxiliary_plots(page)
         check_catalog_numeric_plots(page)
         page.set_viewport_size({"width": 390, "height": 844})
         page.evaluate("document.body.classList.remove('world527-stats-mode')")

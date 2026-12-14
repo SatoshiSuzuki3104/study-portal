@@ -86,3 +86,31 @@ test('does not shade incomparable or differently aligned series', () => {
   assert.equal(draw([blue, { ...orange, points: [point(0, 3), point(1, 4, 11)] }]).paths.length, 0);
   assert.equal(draw([blue]).paths.length, 0);
 });
+
+test('uses the same market segments for stroke eligibility and fill', () => {
+  const market = (color, y, connected) => ({
+    color,
+    points: [point(5, y), { ...point(9, y + 1), connected }],
+    canBridge: () => true,
+  });
+  const regular = draw([market('blue', 0, true), market('orange', 4, true)]);
+  assert.equal(regular.hasGap, false);
+  assert.equal(regular.paths[0].d, 'M50 0L90 1L90 5L50 4Z');
+  const interrupted = draw([market('blue', 0, true), market('orange', 4, false)]);
+  assert.equal(interrupted.hasGap, true);
+  assert.deepEqual(
+    interrupted.paths.map((path) => path.class),
+    ['nexus-chart-missing'],
+  );
+});
+
+test('does not shade clipped endpoints or a cyclic discontinuity', () => {
+  const blue = { color: 'blue', points: [point(0, 0), point(1, 1)] };
+  const orange = { color: 'orange', points: [point(0, 4), point(1, 5)] };
+  for (const guard of [{ inBounds: false }, { connected: false }]) {
+    assert.equal(
+      draw([blue, { ...orange, points: [point(0, 4), { ...point(1, 5), ...guard }] }]).paths.length,
+      0,
+    );
+  }
+});

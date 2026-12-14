@@ -19,6 +19,18 @@ PREFIX = "/study-portal/"
 WORKER = (ROOT / "sw.js").read_text(encoding="utf-8")
 HTML = (ROOT / "技術資格 Study Portal Ver.2.6.html").read_text(encoding="utf-8")
 STUDY_SCRIPT = re.search(r'src="(portal4\.js\?v=[^"]+)"', HTML).group(1)
+WORLD_LOADER = re.findall(r'src="(world-loader\.js\?v=[^"]+)"', HTML)
+WORLD_BUNDLE = re.findall(
+    r"'(world500\.js\?v=[^']+)'", (ROOT / "world-loader.js").read_text(encoding="utf-8")
+)
+
+
+def world_asset_urls():
+    assert len(WORLD_LOADER) == len(WORLD_BUNDLE) == 1, (WORLD_LOADER, WORLD_BUNDLE)
+    loader, bundle = WORLD_LOADER[0], WORLD_BUNDLE[0]
+    for asset in (loader, bundle):
+        assert WORKER.count(f"'./{asset}'") == 1, asset
+    return loader, bundle
 
 
 class FixtureHandler(BaseHTTPRequestHandler):
@@ -85,14 +97,19 @@ def check_asset_payload_traffic(browser, validators=False):
     )
     assert len(catalog_urls) == 1, catalog_urls
     assert catalog_urls[0] in urls, (catalog_urls, urls)
+    _, world_bundle = world_asset_urls()
+    startup_weather = re.search(r'src="(nexus-startup-weather\.js\?v=[^"]+)" async', HTML).group(1)
+    assert ("./" + startup_weather) in urls, (startup_weather, urls)
     targets = (
         "world500-catalog.js?v=6.0",
-        "world500.js?v=6.0-regression-8-clock-axis-10-mobile-layout-audit-analysis-chart-datum-gaps-audit-collapse-finite-event-ledger-chart-details-egress485",
-        "world-encyclopedia.js?v=6.0-chart-layers",
+        world_bundle,
+        "world-encyclopedia.js?v=6.0-chart-layers-backdrop566",
         "memory.js?v=6.0-voice11",
         "nexus-discovery-lab.mjs?v=1",
         catalog_urls[0].removeprefix("./"),
-        "chart-layers.js?v=2",
+        "chart-layers.js?v=3",
+        "nexus-dialog-backdrop.js?v=1",
+        startup_weather,
     )
     expected = {
         asset: [
@@ -312,13 +329,16 @@ def main():
             }"""
             )
             assert content == [200, "/* offline fixture asset */"], content
+            world_loader, world_bundle = world_asset_urls()
             for asset in (
-                "chart-layers.js?v=2",
+                "frontend/intelligence/intelligence.js?v=2",
+                "chart-layers.js?v=3",
                 "memory-loader.js?v=1",
                 "memory.js?v=6.0-voice11",
-                "world-loader.js?v=20",
+                world_loader,
+                "world-loader.js?v=21",
                 "world500-catalog.js?v=6.0",
-                "world500.js?v=6.0-regression-8-clock-axis-10-mobile-layout-audit-analysis-chart-datum-gaps-audit-collapse-finite-event-ledger-chart-details-egress485",
+                world_bundle,
             ):
                 content = page.evaluate(
                     """async path => {

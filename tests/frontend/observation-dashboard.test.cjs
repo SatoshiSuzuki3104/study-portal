@@ -55,6 +55,67 @@ test('different model identities, missing and partial excluded; zero retained', 
   assert.equal(s.length, 2);
   assert.equal(s.find((x) => x.values.has('2026-01-01')).values.get('2026-01-01'), 0);
 });
+test('quality disclaimers retain valid values and explicit missing or rejected records are excluded', () => {
+  const metric = { id: 'WX.01' };
+  const card = { period: 'day', metrics: [metric] };
+  const records = [
+    row(metric.id, 0, '2026-01-01', {}, { quality_flag: '財務省公表日別金利・休日は欠測ではない' }),
+    row(
+      metric.id,
+      2,
+      '2026-01-02',
+      {},
+      { quality_flag: 'NOAA sounding-derived; missing levels not substituted' },
+    ),
+    row(
+      metric.id,
+      3,
+      '2026-01-03',
+      {},
+      { quality_flag: '速報・取得範囲の集計・欠測/改訂あり。日内途中の値は確定日値ではない。' },
+    ),
+    row(metric.id, 4, '2026-01-04', {}, { quality_flag: 'REJECTED: validation' }),
+    row(metric.id, 5, '2026-01-05', {}, { status: 'MISSING' }),
+    row(metric.id, 6, '2026-01-06', {}, { quality_flag: '欠測' }),
+    row(metric.id, 7, '2026-01-07', {}, { partial: true, quality_flag: '欠測/改訂あり' }),
+    row(metric.id, 8, '2026-01-08', {}, { status: 'INVALID' }),
+  ];
+  const [series] = d.collectSeries(records, card, 'OBS');
+  assert.deepEqual(Array.from(series.values.values()), [0, 2, 3]);
+  assert.deepEqual(
+    Array.from(d.collectEvents(records, card, 'OBS'), (r) => r.payload.value_numeric),
+    [3, 2, 0],
+  );
+});
+
+test('a verified published one-hour observation can be charted without claiming daily coverage', () => {
+  const metric = { id: 'AIR.15' };
+  const card = { period: 'day', metrics: [metric] };
+  const reading = (date, finish) => ({
+    ...row(
+      metric.id,
+      0.06,
+      date,
+      { aggregation: '09:00–10:00 JST mean; not daily mean' },
+      {
+        partial: true,
+        canonical_unit: 'μSv/h',
+        coverage: { complete_time_window: false, observed_hours: 1, expected: 24 },
+        valid_from: date + 'T00:00:00Z',
+        valid_to: date + finish,
+      },
+    ),
+    source_id: 'nra_air_dose_obs',
+  });
+  const good = reading('2026-01-01', 'T01:00:00Z');
+  const wrongTime = reading('2026-01-02', 'T02:00:00Z');
+  const wrongSource = { ...reading('2026-01-03', 'T01:00:00Z'), source_id: 'other' };
+  const [series] = d.collectSeries([good, wrongTime, wrongSource], card, 'OBS');
+  assert.equal(series.values.size, 1);
+  assert.equal(series.values.get('2026-01-01'), 0.06);
+  assert.equal(d.missingBridge(series, card), null);
+});
+
 test('water fill requires a compatible, known datum and quantity', () => {
   const card = { period: 'day', metrics: ['SEA.08', 'SEA.09'].map((id) => ({ id })) };
   const level = (model, datum, id = 'SEA.08', metadata = {}) =>
@@ -617,6 +678,36 @@ test('heatmap preserves missing calendar days, zeros and constant values', () =>
   assert.equal(result.stats.n, 2);
   assert.equal(result.stats.max, 0);
   assert.equal(d.heatmapRows(series, '2026-01-01', '2028-01-01')[0].cells.length, 366);
+});
+
+test('period heatmaps use calendar-end cells and preserve missing periods', () => {
+  const series = [
+    {
+      values: new Map([
+        ['2024-02-29', 0],
+        ['2024-04-30', 7],
+        ['2024-12-31', 5],
+      ]),
+    },
+  ];
+  const [monthly] = d.heatmapRows(series, '2024-02-12', '2024-05-12', 'month');
+  assert.deepEqual(
+    Array.from(monthly.cells, (cell) => [cell.date, cell.value]),
+    [
+      ['2024-02-29', 0],
+      ['2024-03-31', null],
+      ['2024-04-30', 7],
+    ],
+  );
+  const [annual] = d.heatmapRows(series, '2023-12-31', '2025-01-01', 'year');
+  assert.deepEqual(
+    Array.from(annual.cells, (cell) => [cell.date, cell.value]),
+    [
+      ['2023-12-31', null],
+      ['2024-12-31', 5],
+    ],
+  );
+  assert.equal(d.heatmapRows(series, '2024-02-01', '2024-02-28', 'month').length, 0);
 });
 
 test('count auto axis keeps zero and fits low maxima with integer ticks', () => {
