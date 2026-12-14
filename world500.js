@@ -5389,6 +5389,8 @@ function createObservationDashboard({
       [...new Set(series.map((item) => item.location))].sort(),
       JSON.parse(series[0].key)[3],
       ...(card.latestForecast ? ['latest-forecast'] : []),
+      // Keep the four-index comparison independent of legacy single-series choices.
+      ...(card.category === 'CLM' && card.metrics.length > 1 ? ['climate-comparison'] : []),
     ]);
     const candidates = series.map((item, index) => ({
       ...item,
@@ -7093,41 +7095,43 @@ function createObservationDashboard({
       };
       toggles.append(button);
     }
-    let drawing = false;
+    const drawing = new Set();
+    function inViewport(panel) {
+      const rect = panel.getBoundingClientRect();
+      return rect.bottom > 0 && rect.top < window.innerHeight;
+    }
     async function drawReadyPanels() {
-      if (drawing) return;
-      drawing = true;
+      if (!ready.size || token !== generation || drawing.size >= 2) return;
+      const candidates = [...ready].sort((a, b) =>
+        a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1,
+      );
+      const visible = ready.has(detailsPanel) ? detailsPanel : candidates.find(inViewport);
+      // Keep sequential drawing unless a previous request has scrolled out of view.
+      if (drawing.size && (!visible || [...drawing].some(inViewport))) return;
+      const panel = visible || candidates[0];
+      ready.delete(panel);
+      const open = activate.get(panel);
+      activate.delete(panel);
+      observer?.unobserve(panel);
+      drawing.add(panel);
       try {
-        while (ready.size && token === generation) {
-          const [panel] = ready;
-          ready.delete(panel);
-          const open = activate.get(panel);
-          activate.delete(panel);
-          if (!open) continue;
-          await open();
-          if (ready.size && token === generation)
-            await new Promise((resolve) => requestAnimationFrame(resolve));
-        }
+        await open();
       } finally {
-        drawing = false;
+        drawing.delete(panel);
+        if (ready.size && token === generation) requestAnimationFrame(() => void drawReadyPanels());
       }
     }
     function queuePanel(panel) {
-      if (!activate.has(panel)) return;
-      observer?.unobserve(panel);
-      ready.add(panel);
+      if (activate.has(panel)) ready.add(panel);
     }
     if (typeof IntersectionObserver === 'function') {
       observer = new IntersectionObserver(
         (entries) => {
           if (token !== generation) return;
-          const visible = entries
-            .filter((entry) => entry.isIntersecting)
-            .map((entry) => entry.target)
-            .sort((a, b) =>
-              a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1,
-            );
-          visible.forEach(queuePanel);
+          for (const entry of entries) {
+            if (entry.isIntersecting || entry.target === detailsPanel) queuePanel(entry.target);
+            else ready.delete(entry.target);
+          }
           void drawReadyPanels();
         },
         { rootMargin: '250px 0px' },

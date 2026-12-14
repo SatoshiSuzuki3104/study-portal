@@ -1406,6 +1406,13 @@ def check_climate_indices(page, enter):
                         extra: {date_basis: 'CPC analysis date UTC', product: 'CDAS',
                             column: index + '_index_cdas'}}}];
             }));
+        // Reproduce a previously saved AAO-only selection before opening all charts.
+        const legacyKey = JSON.stringify(['CLM.01', '指数',
+            [...new Set(rows.map(row => row.location_id))].sort(), 'ANALYSIS']);
+        const audit = window.__fixturePlotAudit;
+        audit.selectedSeriesByCard.set(legacyKey, [
+            audit.identity(rows.find(row => row.metric_id === 'CLM.02'))
+        ]);
         const matches = (filter, value) => !filter ||
             (filter.startsWith('eq.') && value === filter.slice(3)) ||
             (filter.startsWith('neq.') && value !== filter.slice(4)) ||
@@ -1413,7 +1420,9 @@ def check_climate_indices(page, enter):
                 filter.slice(4, -1).split(',').some(item => item === value ||
                     item === JSON.stringify(value))) ||
             (filter.startsWith('gte.') && value >= filter.slice(4));
+        window.climateFetches = 0;
         window.fetch = async url => {
+            window.climateFetches++;
             const request = new URL(url), params = request.searchParams;
             const data = request.pathname.endsWith('/world500_records') ? rows.filter(row =>
                 ['local_date', 'metric_id', 'source_id', 'location_id', 'data_type'].every(
@@ -1481,8 +1490,10 @@ def check_climate_indices(page, enter):
         "document.querySelector('[data-chart-id=\"CLM.01\"] .world500-card-status')"
         ".textContent.includes('有効系列：1 系列')"
     )
+    requests = page.evaluate("climateFetches")
     location.select_option("__sampled__")
     pna.wait_for()
+    assert page.evaluate("climateFetches") == requests
     assert not pna.is_checked()
     assert paths.count() == 3
     page.keyboard.press("Escape")
@@ -2633,7 +2644,7 @@ def main():
                     "  function chart() {\n    return observationDashboard.render();\n  }"
                 )
                 assert content.count(export_anchor) == content.count(instance_anchor) == 1
-                fixture_export = "  return {\n    draw,\n    appendScatter,\n    appendEventLedger,\n    makeCards,\n"
+                fixture_export = "  return {\n    selectedSeriesByCard,\n    draw,\n    appendScatter,\n    appendEventLedger,\n    makeCards,\n"
                 content = content.replace(export_anchor, fixture_export)
                 content = content.replace(
                     instance_anchor,
