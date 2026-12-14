@@ -2455,7 +2455,9 @@ def main():
     scripts = [tag.get("src", "") for tag in document.find_all("script", src=True)]
     assert scripts.count("world-loader.js?v=22-mobile-sharp588") == 1
     assert not any(src.split("?")[0] in ("world500.js", "world500-catalog.js") for src in scripts)
-    assert scripts.index("world-loader.js?v=22-mobile-sharp588") < scripts.index("portal4.js?v=6.0-shared-ui-final")
+    assert scripts.index("world-loader.js?v=22-mobile-sharp588") < scripts.index(
+        "portal4.js?v=6.0-shared-ui-final"
+    )
     assert document.find("script", src="world-loader.js?v=22-mobile-sharp588").has_attr("defer")
     pane_ids = ("diary418Pane", "world527LogPane", "world527StatsPane")
     panes = [document.find(id=pid) for pid in pane_ids]
