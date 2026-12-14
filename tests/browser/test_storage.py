@@ -261,6 +261,9 @@ def check_guest_restore(browser):
     )
     serve_portal(page)
     page.locator("#storageStartup").wait_for(state="hidden")
+    page.locator(".sp41brand").evaluate("node => { for(let i=0; i<7; i++) node.click(); }")
+    assert "ログインしてください" in page.locator("#toast").inner_text()
+    assert not page.locator("#nx-origin").count()
     invalid = [
         {},
         {**incoming, "records": {}},
@@ -478,6 +481,7 @@ def check_origin(page):
     assert not dialog.count()
     with page.expect_response(lambda r: r.url.endswith("/functions/v1/nexus-origin")):
         brand.evaluate(tap, 1)
+    page.get_by_text("本人確認の応答を確認できませんでした。", exact=True).wait_for()
     assert not dialog.count()
     page.evaluate("""() => {
         const fetch = window.fetch;
