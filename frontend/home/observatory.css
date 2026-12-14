@@ -201,3 +201,21 @@ body:has(#homePane:not([hidden])) #nx-observatory + #studyModes {
     }
   }
 }
+#nx-observatory .nx-labo {
+  position: absolute;
+  left: 6%;
+  bottom: 2%;
+  width: 20%;
+  height: 96%;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 6px #08193377);
+}
+@media (max-width: 680px) {
+  #nx-observatory .nx-labo {
+    left: 1%;
+    width: 33%;
+    height: 89%;
+    bottom: 4%;
+  }
+}

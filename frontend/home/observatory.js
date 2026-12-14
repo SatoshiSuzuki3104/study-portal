@@ -7,7 +7,8 @@
 
   const scene = document.createElement('div');
   scene.id = 'nx-observatory';
-  scene.innerHTML = `<div class="nx-greeting"><b>NEXUS</b><span></span></div>
+  scene.innerHTML = `<img class="nx-labo" src="assets/startup/labo.webp" alt="" decoding="async">
+    <div class="nx-greeting"><b>ラボ</b><span></span></div>
     <div class="nx-clock"><span></span><strong></strong><small></small></div>`;
   nav.before(scene);
   const date = scene.querySelector('.nx-clock span');
