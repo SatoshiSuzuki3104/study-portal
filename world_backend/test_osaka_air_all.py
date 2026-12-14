@@ -1,3 +1,5 @@
+from unittest.mock import patch
+import nexus_readback as readback
 import unittest, datetime as dt
 import json
 from pathlib import Path
@@ -53,6 +55,44 @@ def daily(spec, vs, extra=0):
 
 
 class T(unittest.TestCase):
+    def test_shared_report_preserves_only_verified_prior_evidence(self):
+        row = {
+            "record_id": "a" * 64,
+            "metric_id": "AIR.07",
+            "source_id": a.SOURCE,
+            "location_id": S["id"],
+            "local_date": D.isoformat(),
+            "data_type": "OBS",
+            "raw_hash": "b" * 64,
+            "source_url": a.DAILY,
+            "fetched_at": "2026-12-09T01:00:00Z",
+            "value_numeric": 0,
+        }
+        old = {**row, "raw_hash": "c" * 64, "fetched_at": "2026-12-09T00:00:00Z"}
+        prior = {**row, "payload": old}
+        with patch.object(c, "db_request", return_value="0") as db:
+            with patch.object(readback, "read_saved_rows", side_effect=[[prior], [prior]]):
+                self.assertEqual(a.ingest_verified([row], shared_report=True), (0, 1))
+                db.assert_called_once_with("rpc/world500_ingest", {"p_rows": [row]})
+            for field, value in (
+                ("raw_hash", "d" * 64),
+                ("source_url", "https://example.org"),
+                ("value_numeric", 1),
+                ("fetched_at", row["fetched_at"]),
+            ):
+                altered = {**prior, "payload": {**old, field: value}}
+                with (
+                    patch.object(readback, "read_saved_rows", side_effect=[[prior], [altered]]),
+                    self.assertRaises(ValueError),
+                ):
+                    a.ingest_verified([row], shared_report=True)
+            revised = {**row, "value_numeric": 1}
+            with (
+                patch.object(readback, "read_saved_rows", side_effect=[[prior], [prior]]),
+                self.assertRaises(ValueError),
+            ):
+                a.ingest_verified([revised], shared_report=True)
+
     def test_catalog(self):
         self.assertEqual(len(a.SPECS), 18)
         self.assertEqual(sum(a.CAT["published_counts"].values()), 815)

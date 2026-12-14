@@ -60,8 +60,43 @@ def verify_saved_rows(expected, saved):
     return len(expected)
 
 
-def ingest_verified(rows):
+def retained_report_rows(rows):
+    """Predict unchanged station payloads under setup.sql's world500_ingest rule."""
+    previous = read_saved_rows(rows)
+    by_id = {item["record_id"]: item for item in previous}
+    if len(by_id) != len(previous):
+        raise ValueError("duplicate prior readback IDs")
+    retained = {}
+    for row in rows:
+        item = by_id.get(row["record_id"])
+        if item is None:
+            continue
+        old = item["payload"]
+        # Other stations can change the report digest without revising this series.
+        # Require identical URL, observations and metadata, plus the exact prior hash.
+        if old["raw_hash"] == row["raw_hash"]:
+            continue
+        if not re.fullmatch(r"[0-9a-f]{64}", old["raw_hash"]):
+            raise ValueError("invalid prior report digest")
+        candidate = {**row, "raw_hash": old["raw_hash"], "fetched_at": old["fetched_at"]}
+        if candidate == old:
+            verify_saved_rows([candidate], [item])
+            retained[row["record_id"]] = candidate
+    return retained
+
+
+def ingest_verified(rows, *, shared_report=False):
+    retained = retained_report_rows(rows) if shared_report else {}
     changed = json.loads(c.db_request("rpc/world500_ingest", {"p_rows": rows}))
     if type(changed) is not int or not 0 <= changed <= len(rows):
         raise ValueError("invalid ingest count")
-    return changed, verify_saved_rows(rows, read_saved_rows(rows))
+    saved = read_saved_rows(rows)
+    if retained:
+        if changed > len(rows) - len(retained):
+            raise ValueError("unexpected report revision count")
+        for item in saved:
+            prior = retained.get(item["record_id"])
+            if prior is not None and item["payload"] != prior:
+                raise ValueError("prior report evidence changed")
+    expected = [retained.get(row["record_id"], row) for row in rows]
+    return changed, verify_saved_rows(expected, saved)
