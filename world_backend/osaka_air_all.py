@@ -486,7 +486,7 @@ def main():
     for i in range(0, len(rows), 40):
         batch = rows[i : i + 40]
         try:
-            changed, confirmed = ingest_verified(batch)
+            changed, confirmed = ingest_verified(batch, shared_report=True)
             if confirmed != len(batch):
                 raise ValueError("incomplete readback")
             accepted += changed
