@@ -19,11 +19,17 @@ PREFIX = "/study-portal/"
 WORKER = (ROOT / "sw.js").read_text(encoding="utf-8")
 HTML = (ROOT / "技術資格 Study Portal Ver.2.6.html").read_text(encoding="utf-8")
 STUDY_SCRIPT = re.search(r'src="(portal4\.js\?v=[^"]+)"', HTML).group(1)
+STUDY_STYLE = re.search(r'href="(portal4\.css\?v=[^"]+)"', HTML).group(1)
+INTELLIGENCE_SCRIPT = re.search(
+    r'src="(frontend/intelligence/intelligence\.js\?v=[^"]+)"', HTML
+).group(1)
 DISCOVERY_SCRIPT = re.search(r'src="(nexus-discovery\.js\?v=[^"]+)"', HTML).group(1)
 WORLD_LOADER = re.findall(r'src="(world-loader\.js\?v=[^"]+)"', HTML)
 WORLD_BUNDLE = re.findall(
     r"'(world500\.js\?v=[^']+)'", (ROOT / "world-loader.js").read_text(encoding="utf-8")
 )
+CACHE_NAME = re.search(r"^const CACHE =\s*'([^']+)';", WORKER, re.M).group(1)
+PREVIOUS_CACHE = "study-portal-pre-home-fixture"
 
 
 def world_asset_urls():
@@ -41,7 +47,8 @@ class FixtureHandler(BaseHTTPRequestHandler):
             self.send_error(404)
             return
         if path == PREFIX + "sw.js":
-            body, mime = WORKER, "application/javascript"
+            body = self.server.worker
+            mime = "application/javascript"
         elif self.server.unavailable:
             self.send_error(503)
             return
@@ -284,6 +291,9 @@ def check_asset_payload_traffic(browser, validators=False):
 def main():
     server = ThreadingHTTPServer(("127.0.0.1", 0), FixtureHandler)
     server.unavailable = False
+    server.worker = WORKER.replace(CACHE_NAME, PREVIOUS_CACHE).replace(
+        STUDY_SCRIPT, "portal4.js?v=pre-home"
+    )
     thread = Thread(target=server.serve_forever, daemon=True)
     thread.start()
     base = f"http://127.0.0.1:{server.server_port}{PREFIX}"
@@ -294,13 +304,24 @@ def main():
             page.goto(base + "fixture.html")
             page.evaluate(
                 """async () => {
-                const old = await caches.open('study-portal-v6.0-stability3');
-                await old.put('./portal4.js', new Response('/* old study chart */'));
                 await navigator.serviceWorker.register('./sw.js');
                 await navigator.serviceWorker.ready;
             }"""
             )
             page.wait_for_function("!!navigator.serviceWorker.controller")
+            assert page.evaluate(
+                "async name => (await caches.keys()).includes(name)", PREVIOUS_CACHE
+            )
+            page.evaluate("() => { window.previousWorker = navigator.serviceWorker.controller; }")
+            server.worker = WORKER
+            page.evaluate("async () => (await navigator.serviceWorker.ready).update()")
+            page.wait_for_function(
+                """() => navigator.serviceWorker.controller !== window.previousWorker &&
+                    navigator.serviceWorker.controller?.state === 'activated'"""
+            )
+            assert page.evaluate(
+                "async name => !(await caches.keys()).includes(name)", PREVIOUS_CACHE
+            )
             cached = page.evaluate(
                 """async () => {
                 const keys = await caches.keys();
@@ -310,11 +331,8 @@ def main():
             }"""
             )
             assert cached >= 15, cached
-            assert "./" + STUDY_SCRIPT in WORKER
-            assert "./" + DISCOVERY_SCRIPT in WORKER
-            assert page.evaluate(
-                """async () => !(await caches.keys()).includes('study-portal-v6.0-stability3')"""
-            )
+            for asset in (STUDY_SCRIPT, STUDY_STYLE, INTELLIGENCE_SCRIPT, DISCOVERY_SCRIPT):
+                assert WORKER.count(f"'./{asset}'") == 1, asset
             server.unavailable = True
             study_content = page.evaluate(
                 """async path => {
@@ -333,7 +351,7 @@ def main():
             assert content == [200, "/* offline fixture asset */"], content
             world_loader, world_bundle = world_asset_urls()
             for asset in (
-                "frontend/intelligence/intelligence.js?v=3",
+                INTELLIGENCE_SCRIPT,
                 DISCOVERY_SCRIPT,
                 "chart-layers.js?v=3",
                 "memory-loader.js?v=1",

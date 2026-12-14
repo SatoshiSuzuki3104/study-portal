@@ -2555,7 +2555,8 @@ function workRows() {
     .map((id) => [id, { ...workSeedMap.get(id), ...x[id] }])
     .filter(([, r]) => r.name && !r.deleted);
 }
-let mode40 = paperMode ? 'paper' : 'home',
+const homePane = $('homePane');
+let mode40 = paperMode ? 'paper' : homePane ? 'home' : 'qual',
   workSelected = '',
   workLimit = 30,
   searchLimit40 = 30,
@@ -2566,17 +2567,19 @@ const status40 = (t, err = false) => {
   $('status40').textContent = t;
   $('status40').classList.toggle('g40error', err);
 };
-// Scroll history is tab-local and never changes the stored learning records.
-$('homeObservation').onclick = () => $('modeWorld').click();
-$('homeAnalysis').onclick = () => $('modeWorldStats').click();
-const weatherPanel = $('startupWeather');
-function syncHomeWeather() {
-  const copy = weatherPanel.cloneNode(true);
-  copy.removeAttribute('id');
-  $('homeWeather').replaceChildren(copy);
+// During a PWA update the cached pre-HOME document can load this bundle.
+if (homePane) {
+  $('homeObservation').onclick = () => $('modeWorld').click();
+  $('homeAnalysis').onclick = () => $('modeWorldStats').click();
+  const weatherPanel = $('startupWeather');
+  const syncHomeWeather = () => {
+    const copy = weatherPanel.cloneNode(true);
+    copy.removeAttribute('id');
+    $('homeWeather').replaceChildren(copy);
+  };
+  syncHomeWeather();
+  new MutationObserver(syncHomeWeather).observe(weatherPanel, { childList: true, subtree: true });
 }
-syncHomeWeather();
-new MutationObserver(syncHomeWeather).observe(weatherPanel, { childList: true, subtree: true });
 
 function renderHomeChanges() {
   const root = $('homeChanges');
@@ -2601,6 +2604,7 @@ function renderHomeChanges() {
     root.append(row);
   }
 }
+// Scroll history is tab-local and never changes the stored learning records.
 const modeScroll40 = new Map();
 let cancelModeScroll40 = () => {};
 function restoreModeScroll40(mode) {
@@ -2636,6 +2640,7 @@ function restoreModeScroll40(mode) {
   frame = requestAnimationFrame(attempt);
 }
 function setMode40(mode) {
+  if (mode === 'home' && !homePane) mode = 'qual';
   cancelModeScroll40();
   if (mode40 !== mode) modeScroll40.set(mode40, Math.max(0, window.scrollY));
   mode40 = mode;
@@ -2651,7 +2656,8 @@ function setMode40(mode) {
   document.body.classList.toggle('world527-stats-mode', mode === 'worldStats');
   document.body.classList.toggle('intelligence-mode', mode === 'intelligence');
   document.body.classList.toggle('home-mode', mode === 'home');
-  $('homePane').hidden = mode !== 'home';
+  if (homePane) homePane.hidden = mode !== 'home';
+  else $('worldIntelligenceHome').hidden = mode !== 'qual';
   if (mode === 'home') renderHomeChanges();
   $('worldIntelligencePane').hidden = mode !== 'intelligence';
   $('world527LogPane').hidden = mode !== 'world';
@@ -2669,8 +2675,8 @@ function setMode40(mode) {
     ['modeWorld', 'world'],
     ['modeWorldStats', 'worldStats'],
   ]) {
-    $(id).classList.toggle('primary', m === mode);
-    $(id).setAttribute('aria-pressed', String(m === mode));
+    $(id)?.classList.toggle('primary', m === mode);
+    $(id)?.setAttribute('aria-pressed', String(m === mode));
   }
   if (mode === 'practice') workRender();
   if (mode === 'text') text417Render();
@@ -2699,12 +2705,15 @@ for (let [id, m] of [
   ['modeIntelligence', 'intelligence'],
   ['modeWorld', 'world'],
   ['modeWorldStats', 'worldStats'],
-])
-  $(id).onclick = () => {
+]) {
+  const button = $(id);
+  if (!button) continue;
+  button.onclick = () => {
     if (m === mode40) return;
     setMode40(m);
     restoreModeScroll40(m);
   };
+}
 try {
   workSelected = sessionStorage.getItem('sp40.workSelected') || '';
   $('auto40').checked = localStorage.getItem('sp40.auto') !== 'off';
