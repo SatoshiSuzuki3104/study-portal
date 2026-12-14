@@ -183,6 +183,11 @@ def check(browser, width, device):
                         "direction": "down",
                     },
                     {
+                        "label": "未登録の指標 · 大阪 · 実測 · 18 ℃ · 2026-12-12 比",
+                        "text": "↑ +4 ℃",
+                        "direction": "up",
+                    },
+                    {
                         "label": "最高気温 · 大阪 · 実測 · 18 ℃ · 2026-12-12 比",
                         "text": "↑ +4 ℃",
                         "direction": "up",
@@ -198,7 +203,13 @@ def check(browser, width, device):
         expect(page.locator("#homeChanges")).to_contain_text("2026-12-12 の基準値：14 ℃")
         expect(
             page.locator("#homeChanges").get_by_role("button", name="この指標と周辺項目を見る")
-        ).to_have_count(3)
+        ).to_have_count(4)
+        missing_row = page.locator("#homeChanges .home-change-item").nth(2)
+        missing_row.get_by_role("button", name="この指標と周辺項目を見る").click()
+        expect(page.locator("#toast")).to_contain_text("この保存項目を一意に特定できません")
+        expect(page.locator("#modeHome")).to_have_attribute("aria-pressed", "true")
+        assert not page.evaluate("typeof window.world500OpenMetric === 'function'")
+        assert page.evaluate("!JSON.parse(localStorage.getItem('nexus.home.changes')).schema")
         page.reload()
         home = page.locator("#worldIntelligenceHome")
         expect(home.get_by_text("経済産業省 · 太陽光発電の配信テスト")).to_be_visible()

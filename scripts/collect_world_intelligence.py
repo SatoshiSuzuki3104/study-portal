@@ -614,20 +614,23 @@ def home_digest_items(top, retained, sources, now, *, limit=10, window_hours=24)
     if current.tzinfo is None:
         raise ValueError("HOME digest clock must include a timezone")
     cutoff = current - timedelta(hours=window_hours)
+    today = current.date().isoformat()
     eligible = []
     for item in retained:
         source = sources.get(item.get("source"))
         if not source or not item.get("id") or not item.get("url"):
             continue
         published = item.get("published")
-        if published:
+        if item.get("dateKind") == "updated" and item.get("day") != today:
+            continue
+        if isinstance(published, str) and published:
             try:
                 stamp = datetime.fromisoformat(published.replace("Z", "+00:00"))
-            except (ValueError, TypeError):
+            except ValueError:
                 continue
-            if stamp.tzinfo is None or stamp < cutoff or stamp > current + timedelta(minutes=5):
+            if stamp.tzinfo is None or not cutoff <= stamp <= current:
                 continue
-        elif item.get("day") == current.date().isoformat():
+        elif not published and item.get("day") == today:
             stamp = current.replace(hour=0, minute=0, second=0, microsecond=0)
         else:
             continue

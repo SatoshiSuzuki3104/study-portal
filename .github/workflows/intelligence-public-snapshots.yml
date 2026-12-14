@@ -1,12 +1,5 @@
 name: World Intelligence public snapshots
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'scripts/collect_world_intelligence.py'
-      - 'frontend/intelligence/sources.json'
-      - 'frontend/intelligence/keywords.json'
-      - '.github/workflows/intelligence-public-snapshots.yml'
   schedule:
     - cron: '37 22 * * *'
     - cron: '37 9 * * *'
@@ -64,13 +57,10 @@ jobs:
           if [ -f "$DATA_REPO/home.json" ]; then
             last=$(jq -r '.generatedAt' "$DATA_REPO/home.json")
             if [ "${last:0:10}" = "$today" ]; then
-              if [ "$GITHUB_EVENT_NAME" = "push" ]; then
-                mode=(--news-only)
-              elif [ "$((10#$hour))" -lt 12 ] || [ "$((10#${last:11:2}))" -ge 12 ]; then
+              if [ "$((10#$hour))" -lt 12 ] || [ "$((10#${last:11:2}))" -ge 12 ]; then
                 exit 0
-              else
-                mode=(--news-only)
               fi
+              mode=(--news-only)
             fi
           fi
           python scripts/collect_world_intelligence.py "$DATA_REPO" "${mode[@]}"

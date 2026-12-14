@@ -131,15 +131,29 @@ function renderHomeChanges() {
     open.type = 'button';
     open.className = 'small';
     open.textContent = 'この指標と周辺項目を見る';
-    open.disabled = !item.metricId && !item.label;
+    open.disabled = !item.metricId && !legacyParts?.metricName;
     open.title = item.metricId
       ? item.metricId
       : '旧形式の場合は項目名から照合します。曖昧な場合は移動しません。';
-    open.addEventListener('click', () => {
+    open.addEventListener('click', async () => {
+      let metricId = item.metricId;
+      if (!metricId) {
+        try {
+          metricId = await window.world500ResolveLegacyMetricName(legacyParts.metricName);
+        } catch (_) {
+          toast('観測項目の台帳を読み込めませんでした。もう一度お試しください。');
+          return;
+        }
+        if (homePane.hidden || !open.isConnected) return;
+        if (!metricId) {
+          toast('この保存項目を一意に特定できません。世界観測から項目を検索してください。');
+          return;
+        }
+      }
       let attempts = 0;
       const focusMetric = () => {
         if (typeof window.world500OpenMetric === 'function') {
-          const opened = window.world500OpenMetric(item.metricId || item.label, snapshot.date);
+          const opened = window.world500OpenMetric(metricId, snapshot.date);
           if (!opened)
             toast('この保存項目を一意に特定できません。世界観測から項目を検索してください。');
           return;

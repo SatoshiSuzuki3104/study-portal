@@ -156,6 +156,23 @@ class IntelligenceTest(unittest.TestCase):
                 "url": "https://news.example/utc-new",
             },
             {
+                "id": "updated-yesterday",
+                "source": "feed",
+                "title": "昨日は更新時刻のみ確認",
+                "day": "2026-12-13",
+                "published": "2026-12-13T18:00:00+09:00",
+                "dateKind": "updated",
+                "url": "https://news.example/updated-yesterday",
+            },
+            {
+                "id": "future",
+                "source": "feed",
+                "title": "まだ公開時刻に達していない記事",
+                "day": "2026-12-14",
+                "published": "2026-12-14T12:01:00+09:00",
+                "url": "https://news.example/future",
+            },
+            {
                 "id": "date-only-today",
                 "source": "feed",
                 "title": "本日公開・時刻なし",
