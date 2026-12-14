@@ -32,6 +32,6 @@ jobs:
         if: always()
         with:
           name: air-official-archive-evidence
-          path: air_archive_evidence/
+          path: air_archive_evidence/*.json
           if-no-files-found: warn
           retention-days: 30
