@@ -9,8 +9,8 @@
       "title_en": "General government final consumption expenditure (% of GDP)",
       "unit": "%",
       "content_status": "作成中",
-      "revision": 1,
-      "updated_at": "2026-12-09",
+      "revision": 2,
+      "updated_at": "2026-12-14",
       "wikipedia": {
         "summary": "政府支出は行政主体が公共サービスの提供や所得移転、施設整備などの目的で行う支出の広い概念である。国民経済計算では、一般政府による最終消費支出は財やサービスの最終利用を表す特定の集計範囲を持ち、政府の予算総額や財政支出のすべてとは一致しない。行政サービスの生産費用や現物社会移転が関係する一方、固定資産の取得や現金による所得移転などは別に分類される。国内総生産に対する比率は経済全体における需要構成を示すが、行政サービスの品質や予算の余裕を直接表すものではない。支出の会計上の分類と実際の公共施設の整備・運営を区別する必要がある。",
         "scope": "政府支出の一般概念",
@@ -612,8 +612,7 @@
             "path": "figures/FIN.44/un.svg",
             "alt": "日本の政府消費比・別系列：2022、2023、2024",
             "caption": "UNdata別系列から計算／%。2022 21.55254、2023 20.77609、2024 21.19124。本文の条件を参照。",
-            "source": "United Nations Statistics Division, UNdata SNAAMA, Japan 2022–2024から算出した自作図",
-            "original_url": "https://data.un.org/Data.aspx?d=SNAAMA&f=grID%3A101%3BcurrID%3ANCU%3BpcFlag%3A0%3BcrID%3A392"
+            "source": "United Nations Statistics Division, UNdata SNAAMA, Japan 2022–2024から算出した自作図"
           },
           "lighting": {
             "path": "figures/FIN.44/lighting.svg",
