@@ -2,7 +2,7 @@
 
 import argparse
 from pathlib import Path
-from bundle_common import compose
+from bundle_common import compose, write_if_changed
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "frontend" / "study"
@@ -32,7 +32,7 @@ def main():
     args = parser.parse_args()
     result = build()
     if args.write:
-        TARGET.write_text(result, encoding="utf-8")
+        write_if_changed(TARGET, result)
     elif TARGET.read_text(encoding="utf-8") != result:
         raise SystemExit("Stale portal4.js; run scripts/build_study.py --write")
     print("Study Portal browser entrypoint matches maintained sources")

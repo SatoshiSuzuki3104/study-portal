@@ -1,0 +1,203 @@
+// The existing whole-device backup includes account entries. Keep the letter
+// sealed even there. The passphrase never goes into the portal or its backups.
+async function letterKey(password, salt) {
+  const seed = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(password),
+    'PBKDF2',
+    false,
+    ['deriveKey'],
+  );
+  return crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt, iterations: 600000, hash: 'SHA-256' },
+    seed,
+    { name: 'AES-GCM', length: 256 },
+    false,
+    ['encrypt', 'decrypt'],
+  );
+}
+
+export function openOrigin(days, key, completed, valid) {
+  if (!document.querySelector('link[data-origin]')) {
+    const style = el('link', '');
+    style.rel = 'stylesheet';
+    style.href = new URL('./archive.css', import.meta.url);
+    style.dataset.origin = '';
+    document.head.append(style);
+  }
+  const dialog = el('dialog', '');
+  dialog.id = 'nx-origin';
+  dialog.setAttribute('aria-label', "ORIGIN — CREATOR'S ARCHIVE");
+  const close = el('button', '閉じる');
+  close.onclick = () => dialog.close();
+  const hero = el('div', '', 'origin-sky');
+  hero.append(
+    el('small', 'N E X U S   ✦   2026'),
+    el('h2', 'ORIGIN'),
+    el('div', "CREATOR'S ARCHIVE"),
+  );
+  const gallery = el('div', '', 'origin-grid');
+  dialog.append(close, hero, gallery);
+  function exhibit(title) {
+    const panel = el('section', '', 'card');
+    panel.append(el('h3', title));
+    gallery.append(panel);
+    return panel;
+  }
+  const git = exhibit('01　GitHub 実績');
+  const total = days.reduce((sum, [count]) => sum + count, 0);
+  git.append(
+    el('strong', total.toLocaleString('ja-JP') + ' commits'),
+    el('p', '実測 · うちマージ 804 件。全参加者の合計。'),
+    el('small', '2026.12.05 — 12.14 ｜ main @ f40bb900'),
+  );
+  const study = exhibit('02　学習実績');
+  study.append(
+    el('strong', completed == null ? '未検証' : completed + ' 問'),
+    el('p', '実測対象 · このアカウントの完了日付き学習記録。保存処理中は未検証。'),
+  );
+  const history = exhibit('03　開発年代記');
+  history.classList.add('origin-wide');
+  history.append(el('p', '初期14日間 ｜ 実測 · コミット日別の件数と代表リビジョン'));
+  for (let day = 0; day < 14; day++) {
+    const [count, sha, title] = days[day] || [];
+    const row = el('div', '', 'origin-day');
+    row.append(
+      el('time', '12.' + String(day + 5).padStart(2, '0')),
+      el('span', title ?? '未検証 · 集計期間外'),
+      el('b', count == null ? '—' : count + ' 件'),
+      el('code', sha ?? ''),
+    );
+    history.append(row);
+  }
+  const value = exhibit('04　資産価値試算');
+  const estimate = el('strong', '');
+  const inputs = ['再開発時間（時間）', '時間単価（円）'].map((label) => {
+    const field = el('label', label);
+    const input = el('input', '');
+    input.type = 'number';
+    input.inputMode = 'numeric';
+    input.min = '1';
+    input.max = '10000000';
+    input.required = true;
+    input.oninput = updateEstimate;
+    field.append(input);
+    value.append(field);
+    return input;
+  });
+  function updateEstimate() {
+    estimate.textContent = inputs.every((input) => input.validity.valid)
+      ? '推定　¥' + (inputs[0].valueAsNumber * inputs[1].valueAsNumber).toLocaleString('ja-JP')
+      : '未検証 · 正の整数を入力';
+  }
+  updateEstimate();
+  value.append(
+    estimate,
+    el('p', '仮定した時間 × 単価による再開発費。市場価格は未検証。入力値は保存しません。'),
+  );
+  const first = exhibit('05　初期画面');
+  const image = el('img', '');
+  image.loading = 'lazy';
+  image.alt = '技術資格 Study Portal Ver.2.5 の学習画面';
+  image.src = new URL('./first.webp', import.meta.url);
+  const download = el('a', '再現画面を保存 ↓');
+  download.download = 'Study-Portal-2.5.webp';
+  download.href = image.src;
+  first.append(
+    image,
+    download,
+    el('p', '2026.12.05 · bd0fd790 の HTML を空の端末で再現。当日の表示内容は未検証。'),
+  );
+  const awards = exhibit('06　実績解除');
+  const letter = exhibit('07　未来へのメッセージ');
+  let sealed = window.portalDB.read(key);
+  function badges() {
+    awards.replaceChildren(awards.firstChild);
+    for (const [title, done] of [
+      ['創設者 · 初回公開', total > 0],
+      ['千の足跡 · 1,000 commits', total >= 1000],
+      ['最初の一問 · 学習完了', completed == null ? null : completed > 0],
+      ['時を越えて · 手紙を保存', !!sealed],
+    ]) {
+      awards.append(
+        el('p', (done == null ? '未検証' : done ? '✦ 解除' : '◇ 未解除') + '　' + title),
+      );
+    }
+  }
+  badges();
+  const message = el('textarea', '');
+  message.maxLength = 2000;
+  message.placeholder = '未来の自分へ';
+  message.setAttribute('aria-label', message.placeholder);
+  const password = el('input', '');
+  password.type = 'password';
+  password.autocomplete = 'off';
+  password.placeholder = '手紙専用の合言葉（10文字以上）';
+  password.setAttribute('aria-label', password.placeholder);
+  const action = el('button', '');
+  const status = el('p', '');
+  status.setAttribute('role', 'status');
+  function lock() {
+    message.value = password.value = '';
+    message.hidden = !!sealed;
+    action.textContent = sealed ? '手紙を開く' : '暗号化して保存';
+  }
+  lock();
+  action.onclick = async () => {
+    if (!valid()) return dialog.close();
+    if (password.value.length < 10 || (!message.hidden && !message.value.trim())) {
+      status.textContent = '合言葉は10文字以上、本文は空欄にできません。';
+      return;
+    }
+    action.disabled = message.disabled = password.disabled = true;
+    try {
+      if (message.hidden) {
+        const secret = await letterKey(password.value, new Uint8Array(sealed.salt));
+        const plain = await crypto.subtle.decrypt(
+          { name: 'AES-GCM', iv: new Uint8Array(sealed.iv) },
+          secret,
+          new Uint8Array(sealed.body),
+        );
+        if (!valid() || !dialog.open) return dialog.close();
+        message.value = new TextDecoder().decode(plain);
+        message.hidden = false;
+        action.textContent = '更新して再封印';
+        status.textContent = '';
+      } else {
+        const salt = crypto.getRandomValues(new Uint8Array(16));
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const secret = await letterKey(password.value, salt);
+        const body = await crypto.subtle.encrypt(
+          { name: 'AES-GCM', iv },
+          secret,
+          new TextEncoder().encode(message.value),
+        );
+        if (!valid() || !dialog.open) return dialog.close();
+        const next = { salt: [...salt], iv: [...iv], body: [...new Uint8Array(body)] };
+        await window.portalDB.put(key, next, { afterCommit: true });
+        sealed = next;
+        lock();
+        badges();
+        status.textContent = 'この端末に保存しました。';
+      }
+    } catch {
+      status.textContent = '合言葉または端末の保存状態を確認してください。';
+    } finally {
+      action.disabled = message.disabled = password.disabled = false;
+    }
+  };
+  letter.append(
+    el('p', 'この端末のみ。合言葉を失うと復元できません。'),
+    message,
+    password,
+    action,
+    status,
+  );
+  dialog.onclose = () => {
+    lock();
+    dialog.remove();
+  };
+  document.body.append(dialog);
+  dialog.showModal();
+  return dialog;
+}
