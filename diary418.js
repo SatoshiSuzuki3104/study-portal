@@ -42,6 +42,36 @@ function diary418List(v, max, len, label) {
   if (!Array.isArray(v) || v.length > max) throw Error(label + 'の形式を確認してください');
   return v.map((x) => text417String(x, len, label));
 }
+const diary418HighlightKinds = new Set([
+  'topic',
+  'achievement',
+  'concern',
+  'priority',
+  'reflection',
+  'key',
+]);
+function diary418Highlights(value, summary) {
+  if (!Array.isArray(value)) return [];
+  const texts = [summary.one, ...summary.five, ...summary.ten, summary.full];
+  const seen = new Set();
+  const result = [];
+  for (const item of value.slice(0, 32)) {
+    const text = typeof item?.text === 'string' ? item.text.trim() : '';
+    const kind = item?.kind;
+    if (
+      !text ||
+      text.length > 80 ||
+      /[\r\n]/.test(text) ||
+      !diary418HighlightKinds.has(kind) ||
+      seen.has(text) ||
+      !texts.some((source) => typeof source === 'string' && source.includes(text))
+    )
+      continue;
+    seen.add(text);
+    result.push({ text, kind });
+  }
+  return result;
+}
 function diary418Plan(p) {
   let m = p.meta;
   if (
@@ -69,6 +99,8 @@ function diary418Plan(p) {
     [...summary.five, ...summary.ten].some((v) => /\n/.test(v))
   )
     throw Error('まとめは1行・5行・10行を指定形式で登録してください');
+  const highlights = diary418Highlights(x.summary?.highlights, summary);
+  if (highlights.length) summary.highlights = highlights;
   let scores = {};
   for (let k of Object.keys(diary418Metrics)) {
     let o = x.scores?.[k];
@@ -181,13 +213,14 @@ Portal当日記録（質問全件ではなく登録・閲覧等）：
 ${topics.length ? topics.join('\n') : '（未取得または該当記録なし）'}
 ${instructions}
 【出力】1行まとめ・5行まとめ・10行まとめ・行数指定なしの詳しいまとめをすべて作る。本人の言葉を尊重し、今日したこと、良かったこと、困ったこと、気づき、休息、明日に向けた小さな提案を含む。質問・学習項目は別に全確認項目一覧として整理し、件数と確認範囲を示す。
+【日記の視覚的表現】従来の1行・5行・10行・詳しいまとめと記録内容を維持し、本文中の重要語句だけを色・下線・マーカー・太字で選択的に強調する。ChatGPT上では対応する文字装飾を使い、非対応なら太字等で代替する。NEXUSに同じ意味の装飾を伝えるため、登録JSONのsummary.one/five/ten/fullは装飾記号やHTMLを含まない自然な本文のままとし、summary.highlightsに本文と完全一致する短い語句とkindを別途記録する。kindは topic（青字＋下線：具体的な学習・活動・専門用語）、achievement（緑字：本人が実際に達成したこと）、concern（赤字＋下線：実際の困り事・未解決課題）、priority（黄色背景：重要な予定・気づき・数値）、reflection（紫字：本人の考察・今後につながる学び）、key（太字：核心）。最大32件、各語句80文字以内、重複不可。例：{"text":"正式マージ","kind":"achievement"}。未実施の計画や質問を達成扱いしない。未確認事項は事実と区別し、感情や健康を色で評価しない。全文や段落全体を装飾しない。該当語句がなければ空配列。登録コード自体に装飾は施さない。
 【数値化】次の各項目は0〜10の整数。${Object.entries(diary418Metrics)
     .map(([k, [n, a]]) => k + ' ' + n + '：' + a)
     .join(
       '；',
     )}。疲労とストレスは高いほど強い。本人の発言に明確な根拠がある場合のみAI推定として入力し、短い根拠を添える。情報不足はnull（0や5にしない）。質問の多さから幸福・健康・集中力を推測しない。医学的診断や人物評価をしない。自分で評価した点はPortal側で別途記録。良し悪しの総合点は作らない。
 【登録】本人の確認可能な記述に基づいて日記が完成した場合だけ末尾に次の形式を1つ出す。date変更禁止、verifiedは完成時のみtrue。summary.oneは1行、fiveは5要素、tenは10要素の配列、fullは自由長の文章（不足する出来事を創作せず、必要なら未記録と明示）。questionsは確認済み質問一覧（最大1000、超える場合は分割せずcoverageに明記）。good/bad/tomorrowは短い文字列の配列、coverageは確認した会話・Portal記録と未確認範囲。
-STUDY_PORTAL_DIARY_META ${JSON.stringify({ version: 1, type: 'dailyDiary', mode: 'explain', rows: [{ date, summary: { one: '', five: [], ten: [], full: '' }, questions: [], coverage: '', good: [], bad: [], tomorrow: [], scores, verified: false }] })}\n\n【日記記述欄】${diaryNotes}\n`;
+STUDY_PORTAL_DIARY_META ${JSON.stringify({ version: 1, type: 'dailyDiary', mode: 'explain', rows: [{ date, summary: { one: '', five: [], ten: [], full: '', highlights: [] }, questions: [], coverage: '', good: [], bad: [], tomorrow: [], scores, verified: false }] })}\n\n【日記記述欄】${diaryNotes}\n`;
 }
 function diary418InstallPresentationStyles() {
   if (document.getElementById('diary418PresentationStyles')) return;
@@ -203,6 +236,12 @@ function diary418InstallPresentationStyles() {
     '.diary418entry .diary418-highlight-priority{color:var(--warning-ink,#84520b);font-weight:750}',
     '.diary418entry .diary418-highlight-meta{color:var(--answer-ink,#145d92);font-weight:700}',
     '.diary418entry .diary418summary{line-height:1.8}',
+    '.diary418entry .diary418-inline-topic{color:var(--answer-ink,#185ba6);text-decoration:underline;text-underline-offset:0.18em;font-weight:650}',
+    '.diary418entry .diary418-inline-achievement{color:var(--chart-good,#16805b);font-weight:700}',
+    '.diary418entry .diary418-inline-concern{color:var(--danger-ink,#b42332);text-decoration:underline;text-underline-offset:0.18em;font-weight:650}',
+    '.diary418entry .diary418-inline-priority{color:#302300;background:#fce9a0;border-radius:2px;padding:0 0.08em;font-weight:700;box-decoration-break:clone;-webkit-box-decoration-break:clone}',
+    '.diary418entry .diary418-inline-reflection{color:var(--diary-reflection,#9464c6);font-weight:650}',
+    '.diary418entry .diary418-inline-key{font-weight:750}',
     '.diary418-chart-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 12px;margin-top:10px;font-size:12px}',
     '.diary418-legend-item{display:flex;align-items:center;gap:7px;min-width:0;overflow-wrap:anywhere}',
     '.diary418-legend-swatch{flex:0 0 22px;height:0;border-top:3px solid}',
@@ -212,8 +251,33 @@ function diary418InstallPresentationStyles() {
   ].join('');
   document.head.append(style);
 }
-function diary418AppendRichText(target, value) {
+function diary418AppendRichText(target, value, highlights) {
   const text = String(value ?? '');
+  if (Array.isArray(highlights) && highlights.length) {
+    target.classList.add('diary418-richline');
+    const terms = diary418Highlights(highlights, { one: text, five: [], ten: [], full: '' })
+      .sort((a, b) => b.text.length - a.text.length);
+    let cursor = 0;
+    while (cursor < text.length) {
+      let next = null;
+      for (const term of terms) {
+        const index = text.indexOf(term.text, cursor);
+        if (index >= 0 && (!next || index < next.index)) next = { ...term, index };
+      }
+      if (!next) {
+        target.append(document.createTextNode(text.slice(cursor)));
+        break;
+      }
+      if (next.index > cursor)
+        target.append(document.createTextNode(text.slice(cursor, next.index)));
+      const span = document.createElement(next.kind === 'priority' ? 'mark' : 'strong');
+      span.className = 'diary418-inline-' + next.kind;
+      span.textContent = next.text;
+      target.append(span);
+      cursor = next.index + next.text.length;
+    }
+    return target;
+  }
   const category = /^(良|困|明日)\s*[：:]\s*/u.exec(text);
   if (category) {
     const kind = category[1] === '良' ? 'good' : category[1] === '困' ? 'bad' : 'next';
@@ -484,6 +548,7 @@ function diary418Render() {
     diary418AppendRichText(
       summary,
       Array.isArray(r.summary[len]) ? r.summary[len].join('\n') : r.summary[len],
+      r.summary.highlights,
     );
     card.append(h, summary);
     function details(title, items) {
