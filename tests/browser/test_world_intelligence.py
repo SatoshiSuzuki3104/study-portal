@@ -12,10 +12,7 @@ from urllib.parse import quote, urlsplit
 from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[2]
-ORIGIN = (
-    "https://raw.githubusercontent.com/SatoshiSuzuki3104/study-portal/"
-    "world-intelligence-data/"
-)
+ORIGIN = "https://raw.githubusercontent.com/SatoshiSuzuki3104/study-portal/world-intelligence-data/"
 STAMP = "2026-12-13T10:00:00+09:00"
 DAY = "2026-12-13"
 NEWS = {
@@ -45,9 +42,7 @@ def check(browser, width, device):
     )
     page = context.new_page()
     page.clock.set_fixed_time(datetime(2026, 12, 13, 6, tzinfo=timezone.utc))
-    server = ThreadingHTTPServer(
-        ("127.0.0.1", 0), partial(FixtureServer, directory=ROOT)
-    )
+    server = ThreadingHTTPServer(("127.0.0.1", 0), partial(FixtureServer, directory=ROOT))
     thread = Thread(target=server.serve_forever, daemon=True)
     thread.start()
     local = f"http://127.0.0.1:{server.server_port}/"
@@ -74,11 +69,7 @@ def check(browser, width, device):
                 {
                     **NEWS,
                     "id": f"home-item-{index}",
-                    "title": (
-                        NEWS["title"]
-                        if index == 0
-                        else f"ダイジェスト配信テスト {index + 1}"
-                    ),
+                    "title": NEWS["title"] if index == 0 else f"ダイジェスト配信テスト {index + 1}",
                     "publisher": "経済産業省",
                 }
                 for index in range(10)
@@ -104,9 +95,7 @@ def check(browser, width, device):
                         "title": "国際分野の表示テスト",
                     },
                 ],
-                "recaps": [
-                    {"from": "2026-12-12", "to": "2026-12-12", "days": 1, "count": 1}
-                ],
+                "recaps": [{"from": "2026-12-12", "to": "2026-12-12", "days": 1, "count": 1}],
                 "status": {
                     "meti": {"state": "ok"},
                     "digital": {"state": "ok"},
@@ -201,9 +190,7 @@ def check(browser, width, device):
         expect(page.locator("#homeChanges")).to_contain_text("現在値：18 ℃")
         expect(page.locator("#homeChanges")).to_contain_text("2026-12-12 の基準値：14 ℃")
         expect(
-            page.locator("#homeChanges").get_by_role(
-                "button", name="この指標と周辺項目を見る"
-            )
+            page.locator("#homeChanges").get_by_role("button", name="この指標と周辺項目を見る")
         ).to_have_count(2)
         page.reload()
         home = page.locator("#worldIntelligenceHome")
@@ -245,9 +232,7 @@ def check(browser, width, device):
         page.locator("#modeHome").click()
         expect(home).to_be_visible()
         assert (
-            page.evaluate(
-                "JSON.stringify([state.records, state.answers, state.v15, state.sel])"
-            )
+            page.evaluate("JSON.stringify([state.records, state.answers, state.v15, state.sel])")
             == state_before
         )
         offline = True
