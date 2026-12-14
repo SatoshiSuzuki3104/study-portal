@@ -6,6 +6,7 @@ function createObservationDashboard({
   cfg,
   validate,
   numeric,
+  metricDataKind = (row) => row.data_type,
   partialRecord,
   shift,
   validDate,
@@ -1846,15 +1847,125 @@ function createObservationDashboard({
     details.append(section);
   }
   const analysisPlots = new WeakMap();
+  const crossAnalysisPreferences = 'crossAnalysis';
+  const crossMatrixPreferences = 'crossAnalysis.observations';
+  const correlationSeriesLimit = 12;
+  function crossDomainObservation(series) {
+    const row = series.dateMap?.values().next().value;
+    const metadata = row?.payload.extra;
+    return Boolean(
+      row &&
+      series.kind === 'OBS' &&
+      metricDataKind(row) === 'OBS' &&
+      !series.rawValues &&
+      series.unit &&
+      series.location &&
+      series.source &&
+      (!metadata?.period_type || metadata.period_type === 'day') &&
+      !/^(°|度|deg|JST 時|JST)$/.test(series.unit),
+    );
+  }
+  function crossSeriesLabel(series) {
+    const metadata = series.dateMap?.values().next().value?.payload.extra || {};
+    const basis = [
+      metadata.date_basis,
+      metadata.aggregation_timezone,
+      metadata.aggregation,
+      metadata.aggregation_method,
+      metadata.aggregation_window,
+      metadata.time_basis,
+    ].filter(Boolean);
+    return (
+      labelSeries(series) +
+      ' ｜ ' +
+      series.unit +
+      ' ｜ ' +
+      (basis.join(' / ') || '集計条件の記録なし')
+    );
+  }
+  function appendCrossObservationMatrix(root, list) {
+    const candidates = list.filter(crossDomainObservation);
+    if (candidates.length < 2) {
+      root.append(el('p', '比較には読み込み済みの日別実測が2系列以上必要です。', 'muted'));
+      return;
+    }
+    const saved = new Set(selectedSeriesByCard.get(crossMatrixPreferences) || []);
+    const chosen = new Set(
+      candidates
+        .filter((item) => saved.has(item.key))
+        .slice(0, correlationSeriesLimit)
+        .map((item) => item.key),
+    );
+    const options = el('div');
+    options.style.cssText = 'max-height:220px;overflow:auto;overflow-wrap:anywhere';
+    const status = el('p', '', 'muted');
+    status.setAttribute('role', 'status');
+    const matrix = el('div');
+    const controls = candidates.map((item) => {
+      const label = el('label');
+      label.style.display = 'block';
+      const input = el('input');
+      input.type = 'checkbox';
+      input.onchange = () => {
+        if (input.checked && chosen.size < correlationSeriesLimit) chosen.add(item.key);
+        if (!input.checked) chosen.delete(item.key);
+        persistSeriesPreferences(crossMatrixPreferences, chosen);
+        paint();
+      };
+      label.append(input, document.createTextNode(' ' + crossSeriesLabel(item)));
+      options.append(label);
+      return [input, item];
+    });
+    function paint() {
+      for (const [input, item] of controls) {
+        input.checked = chosen.has(item.key);
+        input.disabled = chosen.size >= correlationSeriesLimit && !input.checked;
+      }
+      status.textContent = '選択 ' + chosen.size + ' / ' + correlationSeriesLimit;
+      matrix.replaceChildren();
+      if (chosen.size >= 2) {
+        drawCorrelationMatrix(
+          matrix,
+          candidates.filter((item) => chosen.has(item.key)),
+          crossSeriesLabel,
+        );
+      }
+    }
+    root.append(
+      el('p', '日付ラベルが一致する実測値を比較。観測・集計時刻の一致は保証しません。', 'muted'),
+      options,
+      status,
+      matrix,
+    );
+    paint();
+  }
   function appendCrossAnalysis(root) {
     const section = el('details');
     section.append(el('summary', '分野横断・時間差相関（読み込み済み系列）'));
     const refresh = el('button', '比較候補を更新');
     refresh.type = 'button';
     const area = el('div');
+    const controls = el('div');
+    const saved = () => selectedSeriesByCard.get(crossAnalysisPreferences) || [];
+    let method = saved()[0] === 'matrix' ? 'matrix' : 'lag';
+    addSelect(
+      controls,
+      '相関分析の方法',
+      [
+        ['lag', '時間差相関'],
+        ['matrix', '日別実測の相関行列'],
+      ],
+      method,
+      (value) => {
+        method = value;
+        persistSeriesPreferences(crossAnalysisPreferences, [method, ...saved().slice(1)]);
+        populate();
+      },
+    );
+    controls.append(refresh);
     section.append(
       el('p', '読み込み後に候補を更新。同じ保存種別の日別数値を比較。', 'muted'),
-      refresh,
+      controls,
       area,
     );
     function populate() {
@@ -1867,14 +1978,32 @@ function createObservationDashboard({
         }
       }
       const list = [...candidates.values()];
+      if (method === 'matrix') {
+        appendCrossObservationMatrix(area, list);
+        return;
+      }
       if (list.length < 2) {
         area.append(el('p', '比較には読み込み済みの2系列以上が必要です。', 'muted'));
         return;
       }
       const items = list.map((item, i) => [String(i), labelSeries(item) + ' ｜ ' + item.unit]);
-      let ai = '0';
-      let bi = '1';
-      let lag = '0';
+      const [, savedA, savedB, savedLag] = saved();
+      function restoredIndex(key, fallback) {
+        const index = list.findIndex((item) => item.key === key);
+        return index < 0 ? fallback : String(index);
+      }
+      let ai = restoredIndex(savedA, '0');
+      let bi = restoredIndex(savedB, '1');
+      const offsets = Array.from({ length: 61 }, (_, i) => [String(i - 30), String(i - 30) + '日']);
+      let lag = offsets.some(([value]) => value === savedLag) ? savedLag : '0';
+      function savePair() {
+        persistSeriesPreferences(crossAnalysisPreferences, [
+          method,
+          list[Number(ai)].key,
+          bi === '' ? '' : list[Number(bi)].key,
+          lag,
+        ]);
+      }
       const output = el('p');
       output.setAttribute('role', 'status');
       const availability = el('p', '', 'muted');
@@ -1962,15 +2091,17 @@ function createObservationDashboard({
       addSelect(area, '比較系列A', items, ai, (value) => {
         ai = value;
         updateCandidates();
+        savePair();
       });
       const selectB = addSelect(area, '比較系列B', items, bi, (value) => {
         bi = value;
         calculate();
+        savePair();
       });
-      const offsets = Array.from({ length: 61 }, (_, i) => [String(i - 30), String(i - 30) + '日']);
       addSelect(area, '時間差（Bの日付－Aの日付）', offsets, lag, (value) => {
         lag = value;
         updateCandidates();
+        savePair();
       });
       const note = el('small', '最大200系列。欠測補完なし・対応日3日以上。', 'muted');
       lagButton.onclick = () => {
@@ -1992,7 +2123,7 @@ function createObservationDashboard({
     root.append(section);
   }
   function correlationMatrix(series) {
-    const selected = series.slice(0, 12);
+    const selected = series.slice(0, correlationSeriesLimit);
     return selected.map((a) =>
       selected.map((b) => {
         const count = [...a.values].filter(([d, x]) => {
@@ -2012,72 +2143,76 @@ function createObservationDashboard({
     section.append(el('summary', '系列間相関行列'));
     section.addEventListener('toggle', () => {
       if (!section.open || section.childElementCount > 1) return;
-      const selected = eligible.slice(0, 12);
-      const matrix = correlationMatrix(selected);
-      section.append(el('p', 'Pearson r：共通日だけで計算。因果関係を示しません。', 'muted'));
-      section.append(el('p', '灰色：算出不可（3日未満または定数系列）。', 'muted'));
-      if (eligible.length > 12) section.append(el('p', '先頭12系列を表示。', 'muted'));
-      selected.forEach((s, i) => {
-        section.append(el('p', String(i + 1) + '：' + labelSeries(s), 'muted'));
-      });
-      const wrap = el('div');
-      wrap.style.overflowX = 'auto';
-      const table = el('table');
-      const head = el('tr');
-      head.append(el('th', 'r'));
-      selected.forEach((s, i) => {
-        const th = el('th', String(i + 1));
-        th.scope = 'col';
-        th.title = labelSeries(s);
-        head.append(th);
-      });
-      const thead = el('thead');
-      thead.append(head);
-      table.append(thead);
-      const tbody = el('tbody');
-      matrix.forEach((row, i) => {
-        const tr = el('tr');
-        const th = el('th', String(i + 1));
-        th.scope = 'row';
-        tr.append(th);
-        row.forEach(({ n, r }, j) => {
-          const td = el('td');
-          const coefficient = r === null ? '—' : r.toFixed(2);
-          const button = el('button', coefficient + ' / ' + n);
-          button.type = 'button';
-          button.style.whiteSpace = 'nowrap';
-          button.style.color = '#111827';
-          const opacity = r === null ? 0 : Math.abs(r) * 0.65;
-          const rgb = r < 0 ? '59,130,246' : '239,68,68';
-          button.style.background =
-            r === null
-              ? '#d1d5db'
-              : 'linear-gradient(rgba(' +
-                rgb +
-                ',' +
-                opacity +
-                '),rgba(' +
-                rgb +
-                ',' +
-                opacity +
-                ')),#fff';
-          const label = labelSeries(selected[i]) + ' × ' + labelSeries(selected[j]);
-          button.title = label + '：r=' + coefficient + '、共通日 n=' + n;
-          button.setAttribute('aria-label', button.title);
-          button.addEventListener('click', () => {
-            readout.textContent = button.title;
-          });
-          td.append(button);
-          tr.append(td);
-        });
-        tbody.append(tr);
-      });
-      const readout = el('p', 'セルを選択すると系列名と共通日数を表示します。', 'muted');
-      table.append(tbody);
-      wrap.append(table);
-      section.append(wrap, readout);
+      if (eligible.length > correlationSeriesLimit) {
+        section.append(el('p', '先頭12系列を表示。', 'muted'));
+      }
+      drawCorrelationMatrix(section, eligible.slice(0, correlationSeriesLimit));
     });
     details.append(section);
+  }
+  function drawCorrelationMatrix(section, selected, seriesLabel = labelSeries) {
+    const matrix = correlationMatrix(selected);
+    section.append(el('p', 'Pearson r：共通日だけで計算。因果関係を示しません。', 'muted'));
+    section.append(el('p', '灰色：算出不可（3日未満または定数系列）。', 'muted'));
+    selected.forEach((s, i) => {
+      section.append(el('p', String(i + 1) + '：' + seriesLabel(s), 'muted'));
+    });
+    const wrap = el('div');
+    wrap.style.overflowX = 'auto';
+    const table = el('table');
+    const head = el('tr');
+    head.append(el('th', 'r'));
+    selected.forEach((s, i) => {
+      const th = el('th', String(i + 1));
+      th.scope = 'col';
+      th.title = seriesLabel(s);
+      head.append(th);
+    });
+    const thead = el('thead');
+    thead.append(head);
+    table.append(thead);
+    const tbody = el('tbody');
+    matrix.forEach((row, i) => {
+      const tr = el('tr');
+      const th = el('th', String(i + 1));
+      th.scope = 'row';
+      tr.append(th);
+      row.forEach(({ n, r }, j) => {
+        const td = el('td');
+        const coefficient = r === null ? '—' : r.toFixed(2);
+        const button = el('button', coefficient + ' / ' + n);
+        button.type = 'button';
+        button.style.whiteSpace = 'nowrap';
+        button.style.color = '#111827';
+        const opacity = r === null ? 0 : Math.abs(r) * 0.65;
+        const rgb = r < 0 ? '59,130,246' : '239,68,68';
+        button.style.background =
+          r === null
+            ? '#d1d5db'
+            : 'linear-gradient(rgba(' +
+              rgb +
+              ',' +
+              opacity +
+              '),rgba(' +
+              rgb +
+              ',' +
+              opacity +
+              ')),#fff';
+        const label = seriesLabel(selected[i]) + ' × ' + seriesLabel(selected[j]);
+        button.title = label + '：r=' + coefficient + '、共通日 n=' + n;
+        button.setAttribute('aria-label', button.title);
+        button.addEventListener('click', () => {
+          readout.textContent = button.title;
+        });
+        td.append(button);
+        tr.append(td);
+      });
+      tbody.append(tr);
+    });
+    const readout = el('p', 'セルを選択すると系列名と共通日数を表示します。', 'muted');
+    table.append(tbody);
+    wrap.append(table);
+    section.append(wrap, readout);
   }
   // Readable numeric ticks, preserving all finite values and zero for magnitude bars.
   function niceAxisStep(span, integerCounts) {
@@ -6281,6 +6416,7 @@ function createObservationDashboard({
     summary,
     correlation,
     correlationMatrix,
+    crossDomainObservation,
     movingAverage,
     averagesInRange,
     dailyTrend,
