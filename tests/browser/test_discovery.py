@@ -40,7 +40,7 @@ def setup_page(browser, width, successful_photo_urls, automatic=True, *, context
         url = route.request.url
         if url.startswith("https://fixture.test/assets/exoplanets/gallery/"):
             name = url.rsplit("/", 1)[1]
-            if name in {"eso1821a.webp", "eso0515d.webp", "eso0515a.webp", "eso1024b.webp"}:
+            if name in {"eso1821a.webp", "eso0515d.webp", "eso0515a.webp", "eso1024c.webp"}:
                 route.fulfill(
                     path=ROOT / "assets/exoplanets/gallery" / name, content_type="image/webp"
                 )
@@ -206,7 +206,7 @@ def verify_planet_gallery(page, panel):
         "PDS 70 b": ("eso1821a", "観測画像", "ESO/A. Müller et al."),
         "AB Pic b": ("eso0515d", "観測画像", "ESO"),
         "2MASS J12073346-3932539 b": ("eso0515a", "観測画像", "ESO"),
-        "bet Pic b": ("eso1024b", "想像図", "ESO/L. Calçada"),
+        "bet Pic b": ("eso1024c", "観測画像", "ESO/A.-M. Lagrange"),
     }
     assert panel.locator("article img").count() == 4
     assert panel.locator("article").first.locator("img").get_attribute("alt").endswith("観測画像")
@@ -227,8 +227,22 @@ def verify_planet_gallery(page, panel):
         license_link = card.get_by_role("link", name="CC BY 4.0", exact=True)
         assert license_link.get_attribute("href") == "https://creativecommons.org/licenses/by/4.0/"
         assert card.get_by_text("掲載用WebP変換画像", exact=True).is_visible()
+        assert photo.evaluate("el => getComputedStyle(el).objectFit") == "contain"
+        assert card.get_by_text("惑星表面の写真ではありません。", exact=False).is_visible()
+        zoom = card.get_by_role("link", name="画像を拡大", exact=True)
+        assert zoom.get_attribute("href") == photo.get_attribute("src")
+        assert zoom.get_attribute("rel") == "noopener noreferrer"
         card.get_by_text("地球との大きさ比較", exact=True).click()
         assert card.locator("details .nx-discovery-art").is_visible()
+    assert panel.get_by_text("直接撮像掲載4天体・未収録6,472天体", exact=False).is_visible()
+    search = panel.get_by_role("searchbox", name="太陽系外惑星を検索")
+    search.fill("11 Com b")
+    unrepresented = panel.locator("article").filter(
+        has=page.get_by_role("heading", name="11 Com b", exact=True)
+    )
+    assert unrepresented.locator("img").count() == 0
+    assert unrepresented.get_by_text("直接撮像画像未収録・大きさ比較は模式図").is_visible()
+    search.fill("")
     first_art = panel.locator("article").first.locator(".nx-discovery-art").first
     first_art.locator("img").evaluate(
         "el => { el.src = './assets/exoplanets/gallery/invalid.webp'; }"
@@ -317,7 +331,7 @@ def run(browser, width):
         assert len(requests) == 2, requests
     # Verified bundled archive and synthetic mass-import exercise pagination.
     panel.get_by_role("button", name="太陽系外惑星図鑑", exact=True).click()
-    panel.get_by_text("全 6476 件・該当 6476 件", exact=False).wait_for()
+    panel.get_by_text("既存収録惑星6,476天体｜該当6,476天体", exact=False).wait_for()
     assert panel.locator("article").count() == 24
     assert len(requests) == 3, requests
     verify_planet_gallery(page, panel)
@@ -343,13 +357,13 @@ def run(browser, width):
     assert panel.get_by_text("密度・重力・脱出速度の計算は保留。", exact=False).is_visible()
     search.fill("")
     method.select_option("Transit")
-    panel.get_by_text("該当 4801 件", exact=False).wait_for()
+    panel.get_by_text("該当4,801天体", exact=False).wait_for()
     method.select_option("")
     radius = panel.get_by_role("combobox", name="半径で絞り込む")
     radius.select_option("earth4")
-    panel.get_by_text("該当 2108 件", exact=False).wait_for()
+    panel.get_by_text("該当2,108天体", exact=False).wait_for()
     radius.select_option("unknown")
-    panel.get_by_text("該当 50 件", exact=False).wait_for()
+    panel.get_by_text("該当50天体", exact=False).wait_for()
     assert panel.get_by_text("半径不明・比較図なし", exact=True).count() == 24
     radius.select_option("")
     sort = panel.get_by_role("combobox", name="惑星を並べ替える")
@@ -357,7 +371,7 @@ def run(browser, width):
     nearest = panel.locator("article").first
     assert nearest.get_by_role("heading", name="Proxima Cen b", exact=True).count() == 1
     panel.get_by_role("button", name="絞り込みを解除").click()
-    panel.get_by_text("該当 6476 件", exact=False).wait_for()
+    panel.get_by_text("該当6,476天体", exact=False).wait_for()
     method.select_option("Transit")
     payload = [
         {
@@ -995,7 +1009,7 @@ if __name__ == "__main__":
             page, launch, panel, _requests = setup_page(browser, 768, set())
             launch.click()
             panel.get_by_role("button", name="太陽系外惑星図鑑", exact=True).click()
-            panel.get_by_text("全 6476 件・該当 6476 件", exact=False).wait_for()
+            panel.get_by_text("既存収録惑星6,476天体｜該当6,476天体", exact=False).wait_for()
             verify_planet_gallery(page, panel)
             page.close()
             page, launch, panel, _requests = setup_page(browser, 390, set())
@@ -1006,10 +1020,10 @@ if __name__ == "__main__":
                 "公式収録を読み込めません。暫定データを表示しています。", exact=False
             )
             status.wait_for()
-            totals = re.search(r"全 (\d+) 件・該当 (\d+) 件", status.inner_text())
+            totals = re.search(r"既存収録惑星([\d,]+)天体｜該当([\d,]+)天体", status.inner_text())
             assert totals and totals.group(1) == totals.group(2)
             panel.get_by_role("searchbox", name="太陽系外惑星を検索").fill("TRAPPIST-1")
-            assert status.inner_text().count(f"全 {totals.group(1)} 件") == 1
-            assert "該当 7 件" in status.inner_text()
+            assert status.inner_text().count(f"既存収録惑星{totals.group(1)}天体") == 1
+            assert "該当7天体" in status.inner_text()
             page.close()
             browser.close()
