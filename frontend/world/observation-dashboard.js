@@ -127,7 +127,8 @@ function createObservationDashboard({
     ['満干潮時刻', 'event', null, 'SEA.01 SEA.03'],
     ['満干潮位', 'event', null, 'SEA.02 SEA.04'],
     ['潮位の日内差・偏差', 'line', [-200, 300], 'SEA.05 SEA.09'],
-    ['潮位時別保存値（集計条件別）', 'line', [-200, 400], 'SEA.07 SEA.08'],
+    ['潮位の時別推算値', 'event', null, 'SEA.07'],
+    ['潮位時別保存値（集計条件別）', 'line', [-200, 400], 'SEA.08'],
     [
       '有義波・風浪・うねり波高',
       'line',
@@ -585,6 +586,42 @@ function createObservationDashboard({
       cards,
     };
   }
+  const missingStatuses = new Set(['MISSING', 'OFFICIAL_MISSING']);
+  const blockedStatuses = new Set([
+    'NOT_APPLICABLE',
+    'NOT_PUBLISHED',
+    'FETCH_FAILED',
+    'NOT_FETCHED',
+    'INVALID',
+    'REJECTED',
+  ]);
+  function invalidQualityFlag(value) {
+    const flag = String(value || '').trim();
+    // Providers also save prose in this field. A disclaimer about missing samples
+    // or market closures does not mark this record's value as missing.
+    return (
+      /^(?:(?:OFFICIAL_)?MISSING|INVALID|REJECTED)(?=$|[:：])/i.test(flag) ||
+      /^(?:(?:OFFICIAL_)?MISSING|INVALID|REJECTED)_[A-Z0-9_]+$/.test(flag) ||
+      /^(?:欠測|未受信)(?=$|[／/:：])/.test(flag)
+    );
+  }
+  function isCompletePublishedWindow(row) {
+    if (!row) return false;
+    const p = row.payload;
+    // NRA publishes the 09:00–10:00 JST mean. Its coverage flag expressly
+    // states that the one-hour publication is not a 24-hour mean.
+    if (
+      row.metric_id !== 'AIR.15' ||
+      row.source_id !== 'nra_air_dose_obs' ||
+      row.data_type !== 'OBS' ||
+      p.canonical_unit !== 'μSv/h' ||
+      p.extra?.aggregation !== '09:00–10:00 JST mean; not daily mean' ||
+      p.coverage?.observed_hours !== 1
+    )
+      return false;
+    const first = Date.parse(row.local_date + 'T00:00:00Z');
+    return Date.parse(p.valid_from) === first && Date.parse(p.valid_to) === first + 3600000;
+  }
   function collectEvents(rows, card, kind) {
     const ids = new Set(card.metrics.map((m) => m.id)),
       latest = new Map();
@@ -595,10 +632,11 @@ function createObservationDashboard({
         r.data_type !== kind ||
         !validate([r], r.local_date).length ||
         partialRecord(r) ||
-        r.payload.status === 'NOT_APPLICABLE'
+        blockedStatuses.has(r.payload.status) ||
+        missingStatuses.has(r.payload.status) ||
+        invalidQualityFlag(r.payload.quality_flag)
       )
         continue;
-      if (/欠測|INVALID|MISSING|REJECTED/i.test(String(r.payload.quality_flag || ''))) continue;
       const p = r.payload,
         value =
           typeof p.value_text === 'string' && p.value_text.trim()
@@ -840,16 +878,9 @@ function createObservationDashboard({
       const p = r.payload;
       const scheduled = scheduledIds.has(r.metric_id);
       const hasValue = numeric(r);
-      const isPartial = partialRecord(r);
-      const blocked = ['NOT_APPLICABLE', 'NOT_PUBLISHED', 'FETCH_FAILED', 'NOT_FETCHED'].includes(
-        p.status,
-      );
-      const validValue =
-        !blocked &&
-        !['MISSING', 'OFFICIAL_MISSING'].includes(p.status) &&
-        hasValue &&
-        !isPartial &&
-        !/欠測|INVALID|MISSING|REJECTED/i.test(String(p.quality_flag || ''));
+      const isPartial = partialRecord(r) && !isCompletePublishedWindow(r);
+      const blocked = blockedStatuses.has(p.status) || invalidQualityFlag(p.quality_flag);
+      const validValue = !blocked && !missingStatuses.has(p.status) && hasValue && !isPartial;
       if (!scheduled && !validValue && !blocked && !isPartial) continue;
       const savedKey = identity(r);
       const key = marketIdentity(r, savedKey);
@@ -858,7 +889,7 @@ function createObservationDashboard({
         const evidence = periodEvidence.get(key) || new Map();
         let state = 'blocked';
         if (fullCalendarPeriod(r, card.period)) {
-          if (['MISSING', 'OFFICIAL_MISSING'].includes(p.status)) {
+          if (missingStatuses.has(p.status)) {
             const disqualified =
               /NOT_APPLICABLE|NOT_PUBLISHED|FETCH_FAILED|NOT_FETCHED|未公表|取得失敗/i.test(
                 String(p.quality_flag || ''),
@@ -2909,8 +2940,14 @@ function createObservationDashboard({
     #world500Chart .world500-scientific-insight [hidden] { display:none !important; }
     #world500Chart .world500-chart-card:fullscreen { overflow:auto; background:Canvas; color:CanvasText; padding:24px; }
     #world500Chart .world500-chart-card { container-type:inline-size; min-width:0; padding:20px; border:1px solid rgba(127,127,127,.24); border-radius:12px; overflow-wrap:anywhere; }
-    #world500Chart .world500-chart-card { cursor:pointer; }
-    #world500Chart .world500-chart-details-button { min-height:44px; margin:6px 0; border:1px solid #aebbc8; border-radius:9px; background:Canvas; color:CanvasText; padding:8px 14px; cursor:pointer; }
+    #world500Chart .world500-chart-preview { position:relative; min-height:44px; }
+    #world500Chart .world500-chart-preview .world500-event-history,
+    #world500Chart .world500-chart-preview :is(div, section) > :not(.world500-main-plot, :has(.world500-main-plot)),
+    #world500Chart .world500-chart-preview > .world500-card-status { display:none !important; }
+    #world500Chart .world500-chart-preview:not(:has(.world500-main-plot))::before { content:"グラフ未表示（タップで詳細）"; font-size:13px; }
+    #world500Chart .world500-chart-details-button { position:absolute; inset:0; width:100%; height:100%; border:none; background:transparent; box-shadow:none; cursor:pointer; z-index:1; }
+    #world500Chart .world500-chart-details-button:focus-visible { outline:2px solid currentColor; }
+    #world500Chart .nexus-chart-sheet { cursor:auto; box-sizing:border-box; }
     #world500Chart .world500-chart-detail-content[hidden] { display:none; }
     #world500Chart .world500-chart-card h4 { margin:0 0 10px; font-size:15px; line-height:1.55; }
     #world500Chart .world500-chart-card details { margin:10px 0; }
@@ -4399,6 +4436,7 @@ function createObservationDashboard({
         ),
       );
     const svg = analysisSvg(300, card.title);
+    svg.classList.add('world500-main-plot');
     const put = (tag, attrs, text) => svgNode(svg, tag, attrs, text);
     if (style === 'rose') {
       const count = Array(16).fill(0);
@@ -4598,6 +4636,8 @@ function createObservationDashboard({
     }
     if (style === 'line' && series.some(ecbSeries))
       root.append(el('small', 'ECB公表日を接続。非公表日の値は表示しません。', 'muted'));
+    if (series.some((item) => isCompletePublishedWindow(item.dateMap?.values().next().value)))
+      root.append(el('small', '原子力規制委員会公表の09:00～10:00 JST平均', 'muted'));
     const drawGridLine = (value, zero) =>
       put('line', {
         x1: x0,
@@ -4983,6 +5023,95 @@ function createObservationDashboard({
     details.append(records);
     parent.append(details);
   }
+  function appendHourlyPlot(parent, row) {
+    const payload = row.payload;
+    const values = payload.extra?.hourly_values;
+    if (!Array.isArray(values) || values.length !== 24 || !payload.canonical_unit) return;
+    const hours = new Map(values.entries());
+    if (![...hours.values()].some(Number.isFinite)) return;
+    const axis = bounds([{ values: hours }], null, 'line');
+    const ticks = chartAxisTicks(axis);
+    const left = chartAxisLeft(ticks);
+    const x = (hour) => left + ((715 - left) * hour) / 23;
+    const y = (value) => 186 - 146 * rangeFraction(value, axis.lo, axis.hi);
+    const svg = analysisSvg(
+      232,
+      '時別保存値 ' +
+        row.local_date +
+        ' JST ｜ ' +
+        labelSeries({
+          id: row.metric_id,
+          source: row.source_id,
+          location: row.location_id,
+          locationName: payload.location?.name,
+        }),
+    );
+    const put = (tag, attrs, text) => svgNode(svg, tag, attrs, text);
+    for (const { value, label, zero } of ticks) {
+      put('line', {
+        x1: left,
+        x2: 715,
+        y1: y(value),
+        y2: y(value),
+        stroke: 'currentColor',
+        opacity: zero ? 0.48 : 0.14,
+      });
+      put(
+        'text',
+        {
+          x: left - 10,
+          y: y(value) + 4,
+          'text-anchor': 'end',
+          fill: 'currentColor',
+          class: 'world500-axis-label',
+        },
+        label,
+      );
+    }
+    const hourLabel = (hour) => String(hour).padStart(2, '0') + ':00';
+    for (const hour of [0, 6, 12, 18, 23]) {
+      put(
+        'text',
+        {
+          x: x(hour),
+          y: 212,
+          fill: 'currentColor',
+          class: 'world500-axis-label',
+          'text-anchor': hour === 0 ? 'start' : hour === 23 ? 'end' : 'middle',
+        },
+        hourLabel(hour),
+      );
+    }
+    put(
+      'text',
+      { x: 12, y: 25, fill: 'currentColor', class: 'world500-axis-unit' },
+      payload.canonical_unit + ' ｜ JST',
+    );
+    let path = '';
+    let previous = -2;
+    const markers = [];
+    for (const [hour, value] of hours) {
+      if (!Number.isFinite(value)) continue;
+      const xx = x(hour),
+        yy = y(value);
+      path += (hour === previous + 1 ? 'L' : 'M') + xx + ' ' + yy + ' ';
+      markers.push([hour, value, xx, yy]);
+      previous = hour;
+    }
+    put('path', { d: path, fill: 'none', stroke: seriesColor(0), 'stroke-width': 1.7 });
+    for (const [hour, value, xx, yy] of markers) {
+      const mark = pointMarker(svg, 0, xx, yy, seriesColor(0));
+      svgNode(
+        mark,
+        'title',
+        {},
+        hourLabel(hour) + ' JST ｜ ' + fmtNumber(value) + ' ' + payload.canonical_unit,
+      );
+    }
+    svg.classList.add('world500-main-plot');
+    parent.append(svg);
+    return true;
+  }
   function renderEventDay(parent, rows) {
     const metrics = new Map();
     for (const row of rows) {
@@ -5012,7 +5141,9 @@ function createObservationDashboard({
             records[0].data_type === 'FCST' ? '薄明時の気象予報' : '高度条件に基づく候補';
           section.append(el('small', label, 'muted'));
         }
-        for (const part of parts) section.append(el('p', part, 'world500-event-value'));
+        const hourly = metric === 'SEA.07' && records.map((row) => appendHourlyPlot(section, row));
+        if (!hourly || !hourly.some(Boolean))
+          for (const part of parts) section.append(el('p', part, 'world500-event-value'));
         appendEventDetails(section, records);
       }
       grid.append(section);
@@ -5568,23 +5699,33 @@ function createObservationDashboard({
         const content = el('div', '', 'world500-chart-detail-content');
         content.hidden = true;
         content.append(actions, metricDetails, holder);
-        const detailsButton = el('button', '詳細・設定', 'world500-chart-details-button');
+        const preview = el('div', '', 'world500-chart-preview');
+        const detailsButton = el('button', '', 'world500-chart-details-button');
         detailsButton.type = 'button';
         detailsButton.setAttribute('aria-label', card.title + 'の詳細・設定を開く');
         detailsButton.setAttribute('aria-haspopup', 'dialog');
-        panel.append(detailsButton, content, msg, chart);
+        chart.inert = true;
+        preview.append(detailsButton, msg, chart);
+        panel.append(preview, content);
         function openChartDetails() {
           chartDetails ||= window.NexusChartBottomSheet.create();
           chartDetails.close();
           detailsPanel = panel;
+          preview.style.height = preview.offsetHeight + 'px';
+          chart.inert = false;
+          content.append(msg, chart);
           content.hidden = false;
           chartDetails.open({
             title: card.title + ' の詳細・設定',
             content,
+            host: panel,
             trigger: detailsButton,
             onClose() {
               content.hidden = true;
-              panel.insertBefore(content, msg);
+              chart.inert = true;
+              preview.append(msg, chart);
+              preview.style.height = '';
+              panel.append(content);
               detailsPanel = null;
             },
           });
@@ -5592,11 +5733,6 @@ function createObservationDashboard({
           void drawReadyPanels();
         }
         detailsButton.onclick = openChartDetails;
-        panel.addEventListener('click', (event) => {
-          if (event.target.closest('button, input, select, textarea, label, a, summary, svg'))
-            return;
-          openChartDetails();
-        });
         panel.addEventListener('fullscreenchange', () => {
           if (detailsPanel === panel) chartDetails.close();
         });

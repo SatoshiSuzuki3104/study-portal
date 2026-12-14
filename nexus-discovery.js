@@ -2909,7 +2909,7 @@
       name: '淀川',
       reading: 'よどがわ',
       region: '近畿地方・淀川水系',
-      stats: '幹川流路延長 75.1 km｜流域面積 8,240 km²',
+      stats: '幹川流路延長 75.1 km｜水系全体の流域面積 8,240 km²',
       summary: '琵琶湖から瀬田川・宇治川を経て桂川・木津川と合流し、大阪湾へ注ぐ。',
       study: '水位観測、洪水時の流量、堰・水門の遠隔監視、上水道の取水を学ぶ。',
       source:
@@ -2928,7 +2928,7 @@
       name: '信濃川',
       reading: 'しなのがわ',
       region: '長野県・新潟県など｜信濃川水系',
-      stats: '幹川流路延長 367 km｜流域面積 11,900 km²',
+      stats: '幹川流路延長 367 km｜水系全体の流域面積 11,900 km²',
       summary: '長野県では千曲川と呼ばれ、新潟県で信濃川となり日本海へ注ぐ。日本で最も長い河川。',
       study: '流域面積と流量の違い、分水路、洪水対策と発電設備を学ぶ。',
       source:
@@ -2955,8 +2955,9 @@
       photoSource: 'https://www.jma-net.go.jp/kagoshima/vol/photogallery/index.html',
       author: '鹿児島地方気象台',
       license: 'P-DATA-1.0',
-      date: '未確認',
-      caption: '桜島の噴煙（過去の記録写真・現在の状況ではない）',
+      date: '2012-09-24',
+      caption:
+        '桜島・昭和火口の噴火で飛散した噴石（黒神河原から撮影。過去の記録写真・現在の状況ではない）',
     },
   ];
   // Classification is separate from identity: Fuji belongs to both catalogues.

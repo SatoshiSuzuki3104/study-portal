@@ -12,6 +12,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = (ROOT / "nexus-discovery.js").read_text(encoding="utf-8")
+BACKDROP = (ROOT / "nexus-dialog-backdrop.js").read_text(encoding="utf-8")
 CATALOG = (ROOT / "nexus-discovery-catalog.json").read_text(encoding="utf-8")
 LAB = (ROOT / "nexus-discovery-lab.mjs").read_text(encoding="utf-8")
 PLANETS = (ROOT / "assets/exoplanets/nasa-20261209.json").read_text(encoding="utf-8")
@@ -116,6 +117,88 @@ def setup_page(browser, width, successful_photo_urls, automatic=True, *, context
     launch = page.locator("#nx-discovery-open")
     panel = page.locator("#nx-discovery")
     return page, launch, panel, requests
+
+
+def verify_backdrop_gestures(browser, width):
+    context = browser.new_context(viewport={"width": width, "height": 850}, has_touch=True)
+    try:
+        page, launch, panel, _requests = setup_page(browser, width, set(), context=context)
+        page.add_script_tag(content=BACKDROP)
+        launch.click()
+        panel.wait_for()
+        box = panel.bounding_box()
+        inside = (box["x"] + 4, box["y"] + box["height"] / 2)
+        outside = (1, 1)
+        assert page.evaluate("document.elementFromPoint(1, 1).id") == "nx-discovery"
+
+        page.mouse.click(*inside)
+        assert panel.is_visible()
+        for start, end in ((inside, outside), (outside, inside)):
+            page.mouse.move(*start)
+            page.mouse.down()
+            page.mouse.move(*end)
+            page.mouse.up()
+            assert panel.is_visible()
+
+        panel.evaluate("""dialog => {
+            for (const [type, pointerId] of [
+                ['pointerdown', 11], ['pointerup', 12], ['click', 12],
+                ['pointerdown', 13], ['pointercancel', 13],
+                ['pointerup', 13], ['click', 13],
+            ]) dialog.dispatchEvent(new PointerEvent(type, {
+                bubbles: true, isPrimary: true, pointerType: 'pen',
+                pointerId, clientX: 1, clientY: 1, detail: 1,
+            }));
+        }""")
+        assert panel.is_visible()
+
+        page.evaluate("""() => {
+            const dialog = document.createElement('dialog');
+            dialog.id = 'protected-fixture';
+            dialog.innerHTML = '<input value="未保存の入力">';
+            document.body.append(dialog);
+            dialog.showModal();
+        }""")
+        protected = page.locator("#protected-fixture")
+        page.touchscreen.tap(*outside)
+        assert protected.is_visible()
+        assert protected.get_by_role("textbox").input_value() == "未保存の入力"
+        assert panel.is_visible()
+        protected.evaluate("dialog => dialog.close()")
+        protected.wait_for(state="hidden")
+        protected.evaluate("""dialog => {
+            dialog.id = 'themePicker';
+            dialog.showModal();
+        }""")
+        upper = page.locator("#themePicker")
+        page.touchscreen.tap(*outside)
+        upper.wait_for(state="hidden")
+        assert panel.is_visible()
+        page.touchscreen.tap(*outside)
+        panel.wait_for(state="detached")
+        assert launch.evaluate("button => document.activeElement === button")
+
+        launch.click()
+        page.mouse.click(*outside)
+        panel.wait_for(state="detached")
+        assert launch.evaluate("button => document.activeElement === button")
+        launch.click()
+        panel.evaluate("""dialog => {
+            for (const type of ['pointerdown', 'pointerup', 'click'])
+                dialog.dispatchEvent(new PointerEvent(type, {
+                    bubbles: true, isPrimary: true, pointerType: 'pen', pointerId: 14,
+                    clientX: 1, clientY: 1, detail: 1,
+                }));
+        }""")
+        panel.wait_for(state="detached")
+        launch.click()
+        page.keyboard.press("Escape")
+        panel.wait_for(state="detached")
+        launch.click()
+        panel.get_by_role("button", name="閉じる", exact=True).click()
+        panel.wait_for(state="detached")
+    finally:
+        context.close()
 
 
 def verify_planet_gallery(page, panel):
@@ -901,6 +984,8 @@ if __name__ == "__main__":
                 print(engine)
                 run(browser, width)
                 run_nature_pilot(browser, width)
+            for width in (390, 768, 1200):
+                verify_backdrop_gestures(browser, width)
             verify_equipment_milestone(browser)
             verify_cross_tab_history_totals(browser)
             verify_shared_browser_storage(browser)

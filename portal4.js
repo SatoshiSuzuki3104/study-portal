@@ -2615,6 +2615,9 @@ function setMode40(mode) {
   $('diary418Pane').hidden = mode !== 'diary';
   document.body.classList.toggle('world527-log-mode', mode === 'world');
   document.body.classList.toggle('world527-stats-mode', mode === 'worldStats');
+  document.body.classList.toggle('intelligence-mode', mode === 'intelligence');
+  $('worldIntelligenceHome').hidden = mode !== 'qual';
+  $('worldIntelligencePane').hidden = mode !== 'intelligence';
   $('world527LogPane').hidden = mode !== 'world';
   $('world527StatsPane').hidden = mode !== 'worldStats';
   $('practicePane').hidden = mode !== 'practice';
@@ -2625,6 +2628,7 @@ function setMode40(mode) {
     ['modeMemory', 'memory'],
     ['modeText', 'text'],
     ['modeDiary', 'diary'],
+    ['modeIntelligence', 'intelligence'],
     ['modeWorld', 'world'],
     ['modeWorldStats', 'worldStats'],
   ]) {
@@ -2636,6 +2640,8 @@ function setMode40(mode) {
   if (mode === 'diary') {
     window.world527Enter?.('diary');
     diary418Render();
+  } else if (mode === 'intelligence') {
+    window.nexusIntelligenceEnter?.();
   } else if (mode === 'world') {
     window.world527Enter?.('log');
   } else if (mode === 'worldStats') {
@@ -2652,6 +2658,7 @@ for (let [id, m] of [
   ['modeMemory', 'memory'],
   ['modeText', 'text'],
   ['modeDiary', 'diary'],
+  ['modeIntelligence', 'intelligence'],
   ['modeWorld', 'world'],
   ['modeWorldStats', 'worldStats'],
 ])
@@ -6589,7 +6596,17 @@ render = function () {
   sp40RenderResults();
 };
 setMode40(
-  ['qual', 'paper', 'practice', 'memory', 'text', 'diary', 'world', 'worldStats'].includes(mode40)
+  [
+    'qual',
+    'paper',
+    'practice',
+    'memory',
+    'text',
+    'diary',
+    'intelligence',
+    'world',
+    'worldStats',
+  ].includes(mode40)
     ? mode40
     : 'qual',
 );
