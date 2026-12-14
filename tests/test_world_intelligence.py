@@ -160,9 +160,9 @@ class IntelligenceTest(unittest.TestCase):
             [], recent, {"feed": self.source}, "2026-12-14T12:00:00+09:00"
         )
         self.assertEqual(
-            [item["id"] for item in result], ["date-only-today", "recent"]
+            [item["id"] for item in result], ["recent", "date-only-today"]
         )
-        self.assertEqual(result[1]["day"], "2026-12-13")
+        self.assertEqual(result[0]["day"], "2026-12-13")
         self.assertEqual(result[0]["published"], "2026-12-13T14:30:00+09:00")
 
     def test_keyword_catalog_is_unique_and_aligns_with_qualifications(self):
