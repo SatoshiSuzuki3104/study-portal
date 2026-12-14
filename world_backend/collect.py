@@ -343,6 +343,7 @@ def collect_coverage(
     *,
     empty_error,
     warn_limit=None,
+    undefined_metrics=None,
     count_response=False,
     readback=None,
 ):
@@ -375,6 +376,8 @@ def collect_coverage(
                 row["canonical_unit"],
             )
         missing = set(routes[source]) - metrics.keys()
+        if missing and undefined_metrics:
+            missing -= undefined_metrics(metrics, now, options.days)
         if missing:
             warnings.append("no values in window: " + ",".join(sorted(missing)))
         if not rows:
