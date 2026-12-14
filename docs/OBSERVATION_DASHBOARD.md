@@ -60,8 +60,12 @@ Lazy per-chart daily heatmap uses already loaded series, no extra requests. Per-
 
 ## Pairwise correlation matrix
 
-Lazy per-chart matrix of at most 12 already loaded numeric series. Pearson r and exact pairwise common-date count; fewer than three pairs or zero variance is undefined, not zero. No new requests or causal inference. Excludes clock and directional charts. Cross-category selection and provenance-aware alignment remain separate follow-up work. CI and real-data validation required.
+Lazy per-chart matrix of at most 12 already loaded numeric series. Pearson r and exact pairwise common-date count; fewer than three pairs or zero variance is undefined, not zero. No new requests or causal inference. Excludes clock and directional charts. Cross-category selection shares the matrix renderer. CI and real-data validation required.
 
 ## Typed pressure profiles
 
 Separate relative humidity (850/700/500 hPa), wind speed (850/700/500/300 hPa), and daily maximum wind speed (925–300 hPa). Retain exact date and identity checks; do not combine different aggregation definitions. No added requests. Axes expand to include finite values without clipping. Daily maximum profiles are not simultaneous soundings. Additional humidity daily-mean levels remain excluded until aggregation parity is verified.
+
+## Cross-domain correlation selection
+
+The existing cross-domain analysis panel switches between pairwise lag analysis and a daily-observation matrix. Both use the current loaded chart candidates (maximum 200). Select up to 12 sourced, located numeric observations for the matrix. Series labels include units and available aggregation metadata. Pairwise coefficients use common date labels. This comparison does not establish synchronized observation windows or causality. Forecast, analysis, derived, monthly/annual, direction and time-of-day series are excluded from the matrix. The analysis method, paired selections, lag and matrix selections restore by series identity against the current candidates. Candidate refresh makes no data requests.

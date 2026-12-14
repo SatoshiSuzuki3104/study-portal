@@ -1163,3 +1163,21 @@ test('distribution guards numeric range and retains representable histogram edge
     2,
   );
 });
+
+test('cross-domain matrix accepts sourced daily observations, including zero, and excludes period summaries', () => {
+  const card = d.makeCards()[0];
+  const [daily] = d.collectSeries([row('WX.01', 0)], card, 'OBS');
+  assert.equal(daily.values.get('2026-01-01'), 0);
+  assert.equal(d.crossDomainObservation(daily), true);
+  assert.equal(d.crossDomainObservation({ ...daily, unit: '°' }), false);
+  assert.equal(d.crossDomainObservation({ ...daily, location: '' }), false);
+  assert.equal(d.crossDomainObservation({ ...daily, source: '' }), false);
+  assert.equal(d.crossDomainObservation({ ...daily, kind: 'FCST' }), false);
+  assert.equal(d.crossDomainObservation({ ...daily, kind: 'ANALYSIS' }), false);
+  const [monthly] = d.collectSeries(
+    [row('WX.01', 0, '2026-01-01', { period_type: 'month' })],
+    card,
+    'OBS',
+  );
+  assert.equal(d.crossDomainObservation(monthly), false);
+});
