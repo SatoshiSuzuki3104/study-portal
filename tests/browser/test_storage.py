@@ -522,6 +522,15 @@ def check_origin(page):
         page.set_viewport_size({"width": width, "height": 844})
         assert dialog.evaluate("node => node.scrollWidth <= node.clientWidth")
     fields = dialog.locator('input[type="number"]')
+    for amount in ("960万円", "2,304万円", "4,800万円"):
+        assert dialog.get_by_text(amount, exact=True).is_visible()
+    assert not fields.first.is_visible()
+    dialog.get_by_text("標準の内訳と試算の根拠").click()
+    assert "130人日" in dialog.inner_text()
+    dialog.get_by_text("条件を変えて試算する（任意）").click()
+    assert fields.first.input_value() == "2880" and fields.last.input_value() == "8000"
+    fields.first.fill("0")
+    assert "整数を入力" in dialog.inner_text()
     fields.first.fill("20")
     fields.last.fill("3000")
     assert "60,000" in dialog.inner_text()

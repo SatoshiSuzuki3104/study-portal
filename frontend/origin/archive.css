@@ -126,3 +126,29 @@
     grid-column: 2;
   }
 }
+
+#nx-origin .origin-costs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 10px;
+}
+#nx-origin .origin-costs > div {
+  display: grid;
+  gap: 6px;
+  padding: 14px;
+  background: #181b27;
+  border-radius: 10px;
+}
+#nx-origin .origin-costs > div:nth-child(2) {
+  background: #35291c;
+  box-shadow: inset 0 0 0 1px #ceaa68;
+}
+#nx-origin details {
+  margin-top: 14px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+#nx-origin summary {
+  cursor: pointer;
+  color: #efcf91;
+}
