@@ -148,6 +148,14 @@ class IntelligenceTest(unittest.TestCase):
                 "url": "https://news.example/old",
             },
             {
+                "id": "utc-new",
+                "source": "feed",
+                "title": "UTC表記の新しい記事",
+                "day": "2026-12-14",
+                "published": "2026-12-14T02:00:00Z",
+                "url": "https://news.example/utc-new",
+            },
+            {
                 "id": "date-only-today",
                 "source": "feed",
                 "title": "本日公開・時刻なし",
@@ -160,7 +168,7 @@ class IntelligenceTest(unittest.TestCase):
             [], recent, {"feed": self.source}, "2026-12-14T12:00:00+09:00"
         )
         self.assertEqual(
-            [item["id"] for item in result], ["recent", "date-only-today"]
+            [item["id"] for item in result], ["utc-new", "recent", "date-only-today"]
         )
         self.assertEqual(result[0]["day"], "2026-12-13")
         self.assertEqual(result[0]["published"], "2026-12-13T14:30:00+09:00")
