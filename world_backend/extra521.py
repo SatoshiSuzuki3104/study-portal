@@ -676,6 +676,26 @@ def solar_daily(raw, now, days, digest, url):
     return out, []
 
 
+def undefined_region_maxima(metrics, now, days):
+    """No maximum exists when every requested JST day has a verified zero count."""
+    start, _ = window(now, days, c.JST, True)
+    dates = {(start + dt.timedelta(days=i)).isoformat() for i in range(days)}
+    undefined = set()
+    for index in range(len(REGIONS)):
+        count_id = 26 + 2 * index
+        rows = metrics.get(f"EQ.{count_id}", [])
+        if len(rows) != days or {row["local_date"] for row in rows} != dates:
+            continue
+        if all(
+            row["value_numeric"] == 0
+            and row["coverage"].get("complete_time_window") is True
+            and row["coverage"].get("events") == 0
+            for row in rows
+        ):
+            undefined.add(f"EQ.{count_id + 1}")
+    return undefined
+
+
 def earthquakes(now, days):
     s = "usgs_regions521"
     start, end = window(now, days, c.JST, True)
@@ -974,6 +994,7 @@ def main():
         VERSION,
         empty_error=lambda _warnings: "no valid rows; no placeholders saved",
         warn_limit=100,
+        undefined_metrics=undefined_region_maxima if o.source == "usgs_regions521" else None,
         count_response=o.source in ("marine_osaka521", "marine_kii521"),
         readback=audit_marine_rows,
     )
