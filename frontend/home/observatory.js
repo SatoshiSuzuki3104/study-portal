@@ -6,18 +6,46 @@
   const changes = document.getElementById('homeChanges');
   if (!nav || !home || document.getElementById('nx-observatory')) return;
 
+  // Match the JST rotation and frame order in nexus-startup-art.js.
+  const guides = [
+    { name: 'アスト', comment: '今夜の空には、どんな星が見えるかな？', lift: 5, tilt: -2 },
+    { name: 'テラ', comment: '地図を広げて、地形と観測値を見比べてみよう。', lift: 2, tilt: 3 },
+    { name: 'メテオ', comment: '雲の形から、空の変化を探してみよう。', lift: 7, tilt: -3 },
+    {
+      name: 'ラボ',
+      comment: '昨日と今日のデータ、何が変わったか調べてみよう。',
+      lift: 3,
+      tilt: -4,
+    },
+    {
+      name: 'リオ',
+      comment: '雨のあとの川はどう変わるかな？ 水位を追ってみよう。',
+      lift: 3,
+      tilt: 4,
+    },
+    {
+      name: 'インフラくん',
+      comment: '身近な橋にも学びのヒント。今日は仕組みに注目しよう。',
+      lift: 2,
+      tilt: 1,
+    },
+  ];
+  const dayLength = 86400000;
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const scene = document.createElement('div');
   scene.id = 'nx-observatory';
-  scene.innerHTML = `<img class="nx-labo" src="assets/startup/labo.webp" alt="" decoding="async">
-    <div class="nx-greeting"><b>ラボ</b><strong></strong><span></span><small></small></div>
+  scene.innerHTML = `<div class="nx-guide" aria-hidden="true"><div class="nx-guide-face"></div></div>
+    <div class="nx-greeting"><b></b><strong></strong><span></span><small></small><small></small></div>
     <div class="nx-clock"><span></span><strong></strong><small></small></div>`;
   nav.before(scene);
+  const face = scene.querySelector('.nx-guide-face');
+  const speaker = scene.querySelector('.nx-greeting b');
   const date = scene.querySelector('.nx-clock span');
   const clock = scene.querySelector('.nx-clock strong');
   const reading = scene.querySelector('.nx-clock small');
   const greeting = scene.querySelector('.nx-greeting strong');
-  const forecast = scene.querySelector('.nx-greeting span');
-  const world = scene.querySelector('.nx-greeting small');
+  const guideComment = scene.querySelector('.nx-greeting span');
+  const [forecast, world] = scene.querySelectorAll('.nx-greeting small');
   const minute = 60000;
   const pad = (value) => String(value).padStart(2, '0');
   const jstClock = new Intl.DateTimeFormat('ja-JP', {
@@ -44,6 +72,49 @@
   const weatherTones = { 1: 'clear', 2: 'cloud', 3: 'rain', 4: 'snow' };
   const snapshotKey = 'nexus.home.changes';
   let timer;
+  let animation;
+  let lastReaction;
+
+  function showReaction(jst, phase, hasObservation, comparison) {
+    const slot = Math.floor(jst.getTime() / dayLength) % guides.length;
+    const guide = guides[slot];
+    const night = phase === 'night';
+    const comment =
+      guide.name === 'メテオ' && hasObservation
+        ? '大阪の観測値が届いたよ。予報と見比べてみよう。'
+        : guide.comment;
+    const intensity = night && guide.name !== 'アスト' ? 'soft' : 'bright';
+    const emotion = intensity === 'soft' ? 'calm' : 'curious';
+    const expression = guide.name === 'ラボ' && night ? 'neutral' : 'smile';
+    const reaction = `${slot}:${phase}:${comment}:${comparison}`;
+    if (reaction === lastReaction) return;
+    lastReaction = reaction;
+
+    speaker.textContent = guide.name;
+    greeting.textContent = greetings[phase];
+    guideComment.textContent = comment;
+    world.textContent = comparison;
+    scene.dataset.emotion = emotion;
+    scene.dataset.intensity = intensity;
+    face.dataset.expression = expression;
+    face.style.setProperty('--nx-guide-frame', `${slot * 20}%`);
+
+    animation?.cancel();
+    if (reducedMotion.matches) return;
+    const strength = intensity === 'soft' ? 0.5 : 1;
+    animation = face.animate(
+      [
+        { transform: 'none', easing: 'ease-out' },
+        {
+          transform: `translateY(${-guide.lift * strength}px) rotate(${guide.tilt * strength}deg)`,
+          offset: 0.38,
+          easing: 'ease-in-out',
+        },
+        { transform: 'none' },
+      ],
+      { duration: intensity === 'soft' ? 650 : 520 },
+    );
+  }
 
   function worldComment(day) {
     let snapshot;
@@ -76,7 +147,10 @@
 
   function update() {
     clearTimeout(timer);
-    if (home.hidden || document.hidden) return;
+    if (home.hidden || document.hidden) {
+      animation?.cancel();
+      return;
+    }
 
     const now = Date.now();
     const jst = new Date(now + 9 * 60 * minute);
@@ -105,12 +179,11 @@
     reading.textContent = hasObservation
       ? `大阪 ${data.observedTemperature} ℃（${jstObservationTime.format(observed)} 観測）`
       : '大阪の現在気温：未確認';
-    greeting.textContent = greetings[phase];
     forecast.textContent =
       hasForecast && data.forecastSummary
         ? '気象庁・大阪の予報：' + data.forecastSummary
         : '大阪の予報：未確認';
-    world.textContent = worldComment(day);
+    showReaction(jst, phase, hasObservation, worldComment(day));
     timer = setTimeout(update, minute - (now % minute));
   }
 
@@ -122,5 +195,8 @@
     if (event.key === snapshotKey || event.key === null) update();
   });
   document.addEventListener('visibilitychange', update);
+  reducedMotion.addEventListener('change', () => {
+    if (reducedMotion.matches) animation?.cancel();
+  });
   update();
 })();

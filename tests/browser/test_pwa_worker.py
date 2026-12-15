@@ -118,6 +118,7 @@ def check_asset_payload_traffic(browser, validators=False):
     offline_scene_assets = (
         *observatory_assets,
         "assets/startup/observatory.webp",
+        "assets/startup/observers.webp",
         "assets/startup/labo.webp",
     )
     assert all("./" + asset in urls for asset in offline_scene_assets)

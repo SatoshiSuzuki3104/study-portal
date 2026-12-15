@@ -51,6 +51,50 @@ FORECAST = [
 ]
 
 
+def check_guide_rotation(page, scene):
+    face = scene.locator(".nx-guide-face")
+    speaker = scene.locator(".nx-greeting b")
+    comment = scene.locator(".nx-greeting span")
+    guides = (
+        ("アスト", "星が見える"),
+        ("テラ", "地形と観測値"),
+        ("メテオ", "雲の形"),
+        ("ラボ", "昨日と今日のデータ"),
+        ("リオ", "水位を追って"),
+        ("インフラくん", "身近な橋"),
+    )
+
+    def show_time(instant):
+        page.clock.set_fixed_time(instant)
+        page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+
+    page.emulate_media(reduced_motion="reduce")
+    for slot, (name, topic) in enumerate(guides):
+        show_time(INSTANT - timedelta(days=5 - slot))
+        expect(speaker).to_have_text(name)
+        expect(comment).to_contain_text(topic)
+        expect(scene).to_have_attribute("data-intensity", "bright" if slot == 0 else "soft")
+        expect(scene).to_have_attribute("data-emotion", "curious" if slot == 0 else "calm")
+        expect(face).to_have_attribute("data-expression", "neutral" if slot == 3 else "smile")
+        atlas = "labo.webp" if slot == 3 else "observers.webp"
+        assert atlas in face.evaluate("el => getComputedStyle(el).backgroundImage")
+        assert (
+            face.evaluate("el => el.style.getPropertyValue('--nx-guide-frame')") == f"{slot * 20}%"
+        )
+        assert face.evaluate("el => el.getAnimations().length") == 0
+
+    page.emulate_media(reduced_motion="no-preference")
+    # At the same JST day, the daytime greeting uses Labo's other official frame.
+    show_time(INSTANT - timedelta(days=2) + timedelta(hours=6))
+    expect(speaker).to_have_text("ラボ")
+    expect(scene.locator(".nx-greeting strong")).to_have_text("おはよう！")
+    expect(face).to_have_attribute("data-expression", "smile")
+    assert face.evaluate("el => el.getAnimations()[0]?.effect.getTiming().duration") == 520
+    page.wait_for_function("document.querySelector('.nx-guide-face').getAnimations().length === 0")
+    show_time(INSTANT - timedelta(days=2) + timedelta(hours=6, minutes=1))
+    assert face.evaluate("el => el.getAnimations().length") == 0
+
+
 def check(browser, local, width, height, device):
     context = browser.new_context(
         viewport={"width": width, "height": height},
@@ -149,16 +193,15 @@ def check(browser, local, width, height, device):
         page.wait_for_function("window.portalDB.ready && !document.querySelector('main').inert")
         scene = page.locator("#nx-observatory")
         expect(scene).to_be_visible()
-        expect(scene.locator(".nx-greeting b")).to_have_text("ラボ")
-        expect(scene.locator(".nx-labo")).to_be_visible()
-        page.wait_for_function("document.querySelector('.nx-labo').naturalWidth > 0")
+        expect(scene.locator(".nx-greeting b")).to_have_text("インフラくん")
+        expect(scene.locator(".nx-guide-face")).to_be_visible()
         expect(scene.locator(".nx-clock strong")).to_have_text("00:25")
         expect(scene.locator(".nx-clock small")).to_have_text("大阪 0 ℃（12/14 00:20 観測）")
         expect(scene).to_have_attribute("data-phase", "night")
         expect(scene).to_have_attribute("data-season", "winter")
         expect(scene).to_have_attribute("data-weather", "rain")
-        expect(scene.locator(".nx-greeting span")).to_contain_text("気象庁・大阪の予報：雨")
-        world = scene.locator(".nx-greeting small")
+        expect(scene.locator(".nx-greeting small").first).to_contain_text("気象庁・大阪の予報：雨")
+        world = scene.locator(".nx-greeting small").last
         expect(world).to_have_text("世界観測：今日の比較は未確認")
 
         # Synthetic v2 snapshot, written through the saved comparison render path.
@@ -194,6 +237,13 @@ def check(browser, local, width, height, device):
         learning = page.evaluate("JSON.stringify([state.records, state.answers, state.v15])")
 
         if not device:
+            # Meteo sees a future observation neither as a current reading nor as a cue.
+            page.clock.set_fixed_time(INSTANT - timedelta(days=3))
+            page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+            expect(scene.locator(".nx-greeting b")).to_have_text("メテオ")
+            expect(scene.locator(".nx-greeting span")).to_contain_text("雲の形")
+            expect(scene.locator(".nx-clock small")).to_have_text("大阪の現在気温：未確認")
+
             # The existing observation expires in the open page while the forecast stays valid.
             page.clock.set_fixed_time(INSTANT + timedelta(minutes=35))
             page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
@@ -211,7 +261,7 @@ def check(browser, local, width, height, device):
             expect(scene).to_have_attribute("data-phase", "morning")
             expect(scene).to_have_attribute("data-weather", "unknown")
             expect(world).to_have_text("世界観測：今日の比較は未確認")
-            expect(scene.locator(".nx-greeting span")).to_have_text("大阪の予報：未確認")
+            expect(scene.locator(".nx-greeting small").first).to_have_text("大阪の予報：未確認")
             assert len(requests) == 3
 
             page.clock.set_fixed_time(INSTANT)
@@ -246,6 +296,7 @@ def check(browser, local, width, height, device):
                 page.evaluate("JSON.stringify([state.records, state.answers, state.v15])")
                 == learning
             )
+            check_guide_rotation(page, scene)
         print(f"PASS startup weather {width}×{height}")
     finally:
         while held:

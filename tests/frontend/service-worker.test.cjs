@@ -120,6 +120,15 @@ test('install caches all declared app files and preserves compatibility entrypoi
   await w.lifecycle('install');
   assert.equal(w.stores.get(w.config.CACHE).size, w.config.ASSETS.length);
   assert.equal(w.skipped(), true);
+  for (const asset of [
+    'assets/startup/observers.webp',
+    'assets/startup/labo.webp',
+    'frontend/home/observatory.css',
+    'frontend/home/observatory.js',
+  ]) {
+    const response = await w.fetchEvent(scope + asset);
+    assert.equal(await response.text(), 'app', asset);
+  }
   for (const file of ['world500.js', 'world-encyclopedia.js', 'portal4.js']) {
     const asset = w.config.ASSETS.find((entry) =>
       new URL(entry, scope).pathname.endsWith('/' + file),
