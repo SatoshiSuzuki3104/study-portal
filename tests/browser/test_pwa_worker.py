@@ -114,6 +114,15 @@ def check_asset_payload_traffic(browser, validators=False):
     _, world_bundle = world_asset_urls()
     startup_weather = re.search(r'src="(nexus-startup-weather\.js\?v=[^"]+)" async', HTML).group(1)
     assert ("./" + startup_weather) in urls, (startup_weather, urls)
+    home_script = re.search(r'src="(frontend/home/conversation\.mjs\?v=[^"]+)"', HTML).group(1)
+    home_style = re.search(r'href="(frontend/home/conversation\.css\?v=[^"]+)"', HTML).group(1)
+    home_dialogue_import = re.search(
+        r"from ['\"]\./(conversations\.mjs\?v=[^'\"]+)['\"]",
+        (ROOT / home_script.split("?")[0]).read_text(encoding="utf-8"),
+    ).group(1)
+    home_dialogue = "frontend/home/" + home_dialogue_import
+    home_assets = (home_script, home_style, home_dialogue, "assets/startup/observers.webp")
+    assert all("./" + asset in urls for asset in home_assets), home_assets
     observatory_assets = re.findall(r'(?:href|src)="(frontend/home/observatory\.[^"]+)"', HTML)
     assert len(observatory_assets) == 2, observatory_assets
     offline_scene_assets = (
@@ -133,6 +142,7 @@ def check_asset_payload_traffic(browser, validators=False):
         "chart-layers.js?v=3",
         "nexus-dialog-backdrop.js?v=1",
         startup_weather,
+        *(home_assets if not validators else ()),
     )
     expected = {
         asset: [
