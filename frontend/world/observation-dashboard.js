@@ -4226,12 +4226,13 @@ function createObservationDashboard({
     .world500-ai-button { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:40px; padding:8px 13px; border:1px solid #a86b13; border-radius:9px; background:#f4c46b; color:#362400; font-size:13px; font-weight:650; cursor:pointer; }
     .world500-ai-button:disabled { opacity:.6; cursor:wait; }
     .world500-ai-button-icon { font-size:16px; line-height:1; }
-    button.world500-cross-ai-button { min-width:40px; padding:0; }
-    .world500-cross-ai-button .world500-ai-button-icon { border:1px solid #a86b13; border-radius:6px; padding:3px; }
+    button.world500-cross-ai-button { min-width:40px; min-height:36px; padding:5px 9px; background:transparent; color:var(--mut); border:1px solid var(--line); font-size:12px; }
+    .world500-cross-ai-button .world500-ai-button-icon { font-size:13px; }
     .world500-scientific-insight select { min-width:0; max-width:100%; }
     .world500-scientific-insight { overflow-wrap:anywhere; }
     .world500-scientific-insight strong { font-weight:700; }
-    .world500-ai-button:hover:not(:disabled), button.world500-cross-ai-button:hover:not(:disabled) { background:#ffda92; color:#362400; }
+    .world500-ai-button:hover:not(:disabled) { background:#ffda92; color:#362400; }
+    button.world500-cross-ai-button:hover:not(:disabled) { background:transparent; color:var(--accent); border-color:var(--accent); }
     .world500-ai-button:focus-visible, button.world500-cross-ai-button:focus-visible { outline:2px solid #b77716; outline-offset:3px; }
     `;
     document.head.append(style);
@@ -4246,6 +4247,7 @@ function createObservationDashboard({
       button.classList.add('world500-cross-ai-button');
       button.setAttribute('aria-label', label);
       button.title = label;
+      button.append(document.createTextNode('AI考察'));
     } else button.append(document.createTextNode(label));
     return button;
   }
@@ -4674,7 +4676,7 @@ function createObservationDashboard({
       if (level.value === 'metric') {
         const metric = byId.get(selection.metric);
         if (!metric) {
-          target.append(el('p', '観測一覧の金色アイコンから項目を選択してください。'));
+          target.append(el('p', '観測一覧の「AI考察」から項目を選択してください。'));
         } else if (
           !appendCardInsight(target, readMetric(metric), date, { preferredKind: selection.kind })
         ) {
