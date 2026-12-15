@@ -68,7 +68,17 @@ def check_guide_rotation(page, scene):
         page.clock.set_fixed_time(instant)
         page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
 
+    face.evaluate("""el => {
+        const animate = el.animate.bind(el);
+        el.motionDurations = [];
+        el.animate = (...args) => {
+            const animation = animate(...args);
+            el.motionDurations.push(animation.effect.getTiming().duration);
+            return animation;
+        };
+    }""")
     page.emulate_media(reduced_motion="reduce")
+    page.wait_for_function("matchMedia('(prefers-reduced-motion: reduce)').matches")
     for slot, (name, topic) in enumerate(guides):
         show_time(INSTANT - timedelta(days=5 - slot))
         expect(speaker).to_have_text(name)
@@ -81,18 +91,18 @@ def check_guide_rotation(page, scene):
         assert (
             face.evaluate("el => el.style.getPropertyValue('--nx-guide-frame')") == f"{slot * 20}%"
         )
-        assert face.evaluate("el => el.getAnimations().length") == 0
+    assert face.evaluate("el => el.motionDurations") == []
 
     page.emulate_media(reduced_motion="no-preference")
+    page.wait_for_function("matchMedia('(prefers-reduced-motion: no-preference)').matches")
     # At the same JST day, the daytime greeting uses Labo's other official frame.
     show_time(INSTANT - timedelta(days=2) + timedelta(hours=6))
     expect(speaker).to_have_text("ラボ")
     expect(comment).to_contain_text("おはよう！")
     expect(face).to_have_attribute("data-expression", "smile")
-    assert face.evaluate("el => el.getAnimations()[0]?.effect.getTiming().duration") == 520
-    page.wait_for_function("document.querySelector('.nx-guide-face').getAnimations().length === 0")
+    assert face.evaluate("el => el.motionDurations") == [520]
     show_time(INSTANT - timedelta(days=2) + timedelta(hours=6, minutes=1))
-    assert face.evaluate("el => el.getAnimations().length") == 0
+    assert face.evaluate("el => el.motionDurations") == [520]
 
 
 def check(browser, local, width, height, device):
