@@ -83,6 +83,11 @@ def check_guide_rotation(page, scene):
         )
         assert face.evaluate("el => el.getAnimations().length") == 0
 
+    show_time(INSTANT - timedelta(days=5) + timedelta(hours=12))
+    expect(speaker).to_have_text("アスト")
+    expect(comment).to_contain_text("星図で方角")
+    expect(scene).to_have_attribute("data-phase", "day")
+
     page.emulate_media(reduced_motion="no-preference")
     # At the same JST day, the daytime greeting uses Labo's other official frame.
     show_time(INSTANT - timedelta(days=2) + timedelta(hours=6))

@@ -33,7 +33,7 @@ body:has(#homePane:not([hidden])) #nx-observatory {
   gap: 12px;
   background:
     linear-gradient(var(--forecast-light), var(--forecast-light)),
-    linear-gradient(160deg, var(--phase-light), transparent 110%),
+    linear-gradient(180deg, var(--phase-light), transparent 88%),
     linear-gradient(20deg, transparent, var(--season-light)),
     #183969 url('../../assets/startup/observatory.webp') center 45% / cover no-repeat;
   border-top: 1px solid #ffffff80;
@@ -52,7 +52,10 @@ body:has(#homePane:not([hidden])) #nx-observatory {
   --season-light: #b7e5ff66;
 }
 #nx-observatory[data-phase='morning'] {
-  --phase-light: #ffc79080;
+  --phase-light: #ffc790ed;
+}
+#nx-observatory[data-phase='day'] {
+  --phase-light: #8bc8f2f5;
 }
 #nx-observatory[data-phase='evening'] {
   --phase-light: #57306dbb;

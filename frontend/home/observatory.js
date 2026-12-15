@@ -79,10 +79,13 @@
     const slot = Math.floor(jst.getTime() / dayLength) % guides.length;
     const guide = guides[slot];
     const night = phase === 'night';
-    const comment =
-      guide.name === 'メテオ' && hasObservation
-        ? '大阪の観測値が届いたよ。予報と見比べてみよう。'
-        : guide.comment;
+    let comment = guide.comment;
+    if (guide.name === 'メテオ' && hasObservation) {
+      comment = '大阪の観測値が届いたよ。予報と見比べてみよう。';
+    }
+    if (guide.name === 'アスト' && !night && phase !== 'evening') {
+      comment = '今夜の星空に向けて、星図で方角を調べてみよう。';
+    }
     const intensity = night && guide.name !== 'アスト' ? 'soft' : 'bright';
     const emotion = intensity === 'soft' ? 'calm' : 'curious';
     const expression = guide.name === 'ラボ' && night ? 'neutral' : 'smile';
@@ -179,10 +182,9 @@
     reading.textContent = hasObservation
       ? `大阪 ${data.observedTemperature} ℃（${jstObservationTime.format(observed)} 観測）`
       : '大阪の現在気温：未確認';
-    forecast.textContent =
-      hasForecast && data.forecastSummary
-        ? '気象庁・大阪の予報：' + data.forecastSummary
-        : '大阪の予報：未確認';
+    forecast.textContent = hasForecast
+      ? '気象庁・大阪の予報：' + data.forecastSummary
+      : '大阪の予報：未確認';
     showReaction(jst, phase, hasObservation, worldComment(day));
     timer = setTimeout(update, minute - (now % minute));
   }
