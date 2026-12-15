@@ -1,6 +1,7 @@
 """Full app navigation with synthetic public snapshots and no production data."""
 
 import argparse
+import re
 from datetime import datetime, timezone
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -206,10 +207,18 @@ def check(browser, width, device):
         expect(page.locator("#homeChanges")).to_contain_text("現在値：18 ℃")
         expect(page.locator("#homeChanges")).to_contain_text("2026-12-12 の基準値：14 ℃")
         expect(
-            page.locator("#homeChanges").get_by_role("button", name="この指標と周辺項目を見る")
-        ).to_have_count(4)
+            page.locator("#homeChanges").get_by_role("button", name=re.compile("の観測を開く"))
+        ).to_have_count(3)
+        more_changes = page.locator("#homeChanges .home-change-more")
+        expect(more_changes).not_to_have_attribute("open", "")
+        more_changes.locator("summary").click()
+        expect(more_changes).to_have_attribute("open", "")
+        expect(more_changes.get_by_role("button", name="最高気温の観測を開く")).to_be_visible()
+        page.locator("#modeQual").click()
+        page.locator("#modeHome").click()
+        expect(more_changes).to_have_attribute("open", "")
         missing_row = page.locator("#homeChanges .home-change-item").nth(2)
-        missing_row.get_by_role("button", name="この指標と周辺項目を見る").click()
+        missing_row.get_by_role("button", name="未登録の指標の観測を開く").click()
         expect(page.locator("#toast")).to_contain_text("この保存項目を一意に特定できません")
         expect(page.locator("#modeHome")).to_have_attribute("aria-pressed", "true")
         assert not page.evaluate("typeof window.world500OpenMetric === 'function'")
@@ -277,12 +286,13 @@ def check(browser, width, device):
         expect(home.get_by_text("経済産業省 · 太陽光発電の配信テスト")).to_be_visible()
         page.locator("#modeQual").click()
         page.locator("#modeHome").click()
+        more_changes.locator("summary").click()
         legacy_row = page.locator("#homeChanges .home-change-item").last
         expect(legacy_row.locator(".home-change-name")).to_have_text("最高気温")
         expect(legacy_row.locator(".home-change-meta")).to_contain_text("大阪")
         expect(legacy_row).to_contain_text("現在値：18 ℃（旧保存ラベルから復元）")
         expect(legacy_row).to_contain_text("比較基準値：旧形式には未保存")
-        legacy_button = legacy_row.get_by_role("button", name="この指標と周辺項目を見る")
+        legacy_button = legacy_row.get_by_role("button", name="最高気温の観測を開く")
         expect(legacy_button).to_be_enabled()
         legacy_button.click()
         metric_group = page.locator('#world500Catalog details[data-category="WX"]')

@@ -155,6 +155,32 @@ def check(browser, local, width, height, device):
         expect(scene.locator("strong")).to_have_text("00:25")
         expect(scene.locator("small")).to_have_text("大阪 0 ℃")
         assert scene.evaluate("el => el.scrollWidth <= el.clientWidth")
+        expect(scene.get_by_role("heading", name="観測研究所")).to_be_visible()
+        profile_trigger = scene.get_by_role("button", name="ラボの紹介")
+        profile = scene.get_by_role("dialog", name="ラボ")
+        for theme in ("light", "dark"):
+            page.evaluate("theme => document.documentElement.dataset.theme = theme", theme)
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            assert profile_trigger.bounding_box()["height"] >= 44
+        expect(page.locator("#studyModes .nexus-module:visible")).to_have_count(10)
+        if device:
+            profile_trigger.tap()
+        else:
+            profile_trigger.focus()
+            page.keyboard.press("Enter")
+        close_profile = profile.get_by_role("button", name="閉じる")
+        expect(close_profile).to_be_focused()
+        if device:
+            close_profile.tap()
+        else:
+            page.keyboard.press("Escape")
+        expect(profile).to_be_hidden()
+        expect(profile_trigger).to_be_focused()
+        page.locator("#homeStudy").click()
+        expect(page.locator("#modeQual")).to_have_attribute("aria-pressed", "true")
+        expect(scene).to_be_hidden()
+        page.locator("#modeHome").click()
+        expect(scene).to_be_visible()
         learning = page.evaluate("JSON.stringify([state.records, state.answers, state.v15])")
 
         if not device:
@@ -205,7 +231,12 @@ if __name__ == "__main__":
     try:
         with sync_playwright() as playwright:
             browser = getattr(playwright, args.engine).launch()
-            for width, height, device in ((1280, 900, False), (820, 1180, True), (390, 667, True)):
+            for width, height, device in (
+                (1280, 900, False),
+                (820, 1180, True),
+                (390, 667, True),
+                (320, 650, True),
+            ):
                 check(browser, f"http://127.0.0.1:{server.server_port}/", width, height, device)
             browser.close()
     finally:

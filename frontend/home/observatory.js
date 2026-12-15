@@ -5,21 +5,43 @@
   const current = document.querySelector('#startupWeather [data-weather-current]');
   if (!nav || !home || document.getElementById('nx-observatory')) return;
 
-  const scene = document.createElement('div');
+  const scene = document.createElement('section');
   scene.id = 'nx-observatory';
-  scene.innerHTML = `<img class="nx-labo" src="assets/startup/labo.webp" alt="" decoding="async">
-    <div class="nx-greeting"><b>ラボ</b><span></span></div>
-    <div class="nx-clock"><span></span><strong></strong><small></small></div>`;
+  scene.setAttribute('aria-labelledby', 'nx-observatory-title');
+  scene.innerHTML = `<div class="nx-observatory-copy">
+      <h2 id="nx-observatory-title">観測研究所</h2>
+      <div class="nx-clock"><span></span><strong></strong><small></small></div>
+      <p class="nx-greeting"><b>ラボ</b><span></span></p>
+    </div>
+    <button class="nx-labo-trigger" type="button" aria-haspopup="dialog" aria-controls="nx-labo-profile">
+      <img class="nx-labo" src="assets/startup/labo.webp" width="420" height="480" alt="" decoding="async">
+      <span>ラボの紹介</span>
+    </button>
+    <dialog id="nx-labo-profile" aria-labelledby="nx-labo-title">
+      <div class="answer-head">
+        <h2 id="nx-labo-title">ラボ</h2>
+        <form method="dialog"><button type="submit" class="small" autofocus>閉じる</button></form>
+      </div>
+      <img src="assets/startup/labo.webp" width="420" height="480" alt="" decoding="async" loading="lazy">
+      <p>観測研究所の案内役。</p>
+    </dialog>`;
   nav.before(scene);
+  const profile = scene.querySelector('dialog');
+  const profileTrigger = scene.querySelector('.nx-labo-trigger');
+  profileTrigger.addEventListener('click', () => {
+    profileTrigger.focus({ preventScroll: true });
+    profile.showModal();
+  });
   const date = scene.querySelector('.nx-clock span');
-  const clock = scene.querySelector('strong');
-  const reading = scene.querySelector('small');
+  const clock = scene.querySelector('.nx-clock strong');
+  const reading = scene.querySelector('.nx-clock small');
   const greeting = scene.querySelector('.nx-greeting span');
   const pad = (value) => String(value).padStart(2, '0');
   let timer;
 
   function update() {
     clearTimeout(timer);
+    if (home.hidden) profile.close();
     if (home.hidden || document.hidden) return;
     const now = Date.now();
     const jst = new Date(now + 9 * 3600000);
