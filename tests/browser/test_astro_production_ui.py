@@ -138,7 +138,7 @@ def forecast_rows(day, now, live):
     return result
 
 
-def check_view(day, rows, forecasts=(), *, national_mode=False):
+def check_view(day, rows, forecasts=(), *, national_mode=False, all_locations=False):
     document = BeautifulSoup(HTML.read_text(encoding="utf-8"), "html.parser")
     pane_ids = ("diary418Pane", "world527LogPane", "world527StatsPane")
     panes = [document.find(id=pid) for pid in pane_ids]
@@ -216,7 +216,13 @@ def check_view(day, rows, forecasts=(), *, national_mode=False):
         controls = audit.locator('[data-astro-control="audit"]')
         controls.wait_for(state="attached")
         if national_mode:
-            for region in ("hokkaido", "tokyo", "okinawa", "nemuro", "ogasawara"):
+            regions = (
+                national.compact.REGIONS
+                if all_locations
+                else ("hokkaido", "tokyo", "okinawa", "nemuro", "ogasawara")
+            )
+            assert len(set(regions)) == (50 if all_locations else 5)
+            for region in regions:
                 point = regional.get_location(region)["id"]
                 controls.get_by_role("button", name="全解除").click()
                 controls.get_by_label("天文地点を検索").fill(region)
@@ -246,7 +252,7 @@ def check_view(day, rows, forecasts=(), *, national_mode=False):
                 assert card.locator(":scope > .world503-line").count() == 1
             assert not errors, errors
             browser.close()
-            print("PASS national UI: 5 distant locations, 21 local and 9 common metrics")
+            print(f"PASS national UI: {len(regions)} locations, 21 local and 9 common metrics")
             return
         count = 0
         for region in ["tsukamoto", *regional.POINTS]:
@@ -330,7 +336,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--live", action="store_true")
     parser.add_argument("--national", action="store_true")
+    parser.add_argument("--all-locations", action="store_true")
     args = parser.parse_args()
+    if args.all_locations and not args.national:
+        parser.error("--all-locations requires --national")
     now = dt.datetime.now(c.UTC)
     if not args.live:
         now = dt.datetime(2026, 12, 8, 6, tzinfo=c.UTC)
@@ -350,7 +359,12 @@ def main():
             target = day + dt.timedelta(days=offset)
             local = [r for r in added if r["local_date"] == target.isoformat()]
             assert len(local) == 911
-            check_view(target, records(target, now, args.live) + local, national_mode=True)
+            check_view(
+                target,
+                records(target, now, args.live) + local,
+                national_mode=True,
+                all_locations=args.all_locations and offset == 0,
+            )
         print("PASS national two-day database rows" if args.live else "PASS national fixture", 1822)
         return
     rows = records(day, now, args.live)
