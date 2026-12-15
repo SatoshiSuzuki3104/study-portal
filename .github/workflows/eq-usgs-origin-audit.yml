@@ -1,0 +1,39 @@
+name: NEXUS - EQ independent USGS origin audit
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'world_backend/eq_usgs_origin_audit.py'
+      - 'world_backend/test_extra_eq_usgs_origin_audit.py'
+      - '.github/workflows/eq-usgs-origin-audit.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'world_backend/eq_usgs_origin_audit.py'
+      - 'world_backend/test_extra_eq_usgs_origin_audit.py'
+      - '.github/workflows/eq-usgs-origin-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: eq-usgs-origin-audit-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  origin-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test independent calculation
+        run: python3 -m unittest discover -s world_backend -p test_extra_eq_usgs_origin_audit.py -v
+      - name: Independent upstream probe (no DB access)
+        if: github.event_name == 'pull_request'
+        env:
+          EQ_AUDIT_MODE: probe
+        run: python3 world_backend/eq_usgs_origin_audit.py
+      - name: Compare stored values without writes
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
+          WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
+        run: python3 world_backend/eq_usgs_origin_audit.py
