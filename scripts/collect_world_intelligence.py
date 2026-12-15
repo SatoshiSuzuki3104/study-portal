@@ -587,19 +587,21 @@ def collect(output, *, observations=True, clock=None):
     }
     write_json(output / "archive.json", {"status": status, "coverage": coverage, "items": retained})
     write_json(output / "daily.json", {**payload, "items": daily, "recaps": recaps})
-    write_json(
-        output / "home.json",
-        {
-            "schema": 1,
-            "day": payload["day"],
-            "generatedAt": now,
-            "counts": {
-                state: sum(row["state"] == state for row in status.values())
-                for state in ("ok", "failed", "waiting", "partial")
-            },
-            "items": home_digest_items(top, retained, sources, now),
+    home_path = output / "home.json"
+    home = {
+        "schema": 1,
+        "day": payload["day"],
+        "generatedAt": now,
+        "counts": {
+            state: sum(row["state"] == state for row in status.values())
+            for state in ("ok", "failed", "waiting", "partial")
         },
-    )
+        "items": home_digest_items(top, retained, sources, now),
+    }
+    previous_summary = read_json(home_path, {}).get("aiSummary")
+    if previous_summary:
+        home["aiSummary"] = previous_summary
+    write_json(home_path, home)
     collect_law_history(output, now)
     if observations:
         collect_observations(output, keywords, today, now)

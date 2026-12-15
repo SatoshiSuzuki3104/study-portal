@@ -1,13 +1,19 @@
 """Synthetic feed and observation contracts. Live provider probes run separately."""
 
-from datetime import date
+from datetime import date, datetime
+import json
+import os
 from pathlib import Path
+import subprocess
 import sys
+from tempfile import TemporaryDirectory
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
+from urllib.error import HTTPError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import collect_world_intelligence as intelligence
+import summarize_home_digest as digest
 
 
 class IntelligenceTest(unittest.TestCase):
@@ -198,6 +204,171 @@ class IntelligenceTest(unittest.TestCase):
             for qual in row["qualifications"]:
                 self.assertIn(f"Q('{qual}',", html)
                 self.assertNotEqual(qual, "patent")
+
+
+class ScheduledHomeSummaryTest(unittest.TestCase):
+    def setUp(self):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.output = Path(tmp.name)
+        self.home = self.output / "home.json"
+        self.env = {
+            "WORLD_INTELLIGENCE_AI_FREE_ONLY": "1",
+            "NEXUS_GEMINI_API_KEY": "fixture-only",
+            "GITHUB_EVENT_NAME": "schedule",
+            "GITHUB_RUN_ATTEMPT": "1",
+        }
+        self.provider = Mock(return_value="公開資料に基づくテスト要約。")
+        self.reserve = Mock()
+        self.snapshot = {
+            "schema": 1,
+            "day": "2026-12-14",
+            "counts": {"ok": 2},
+            "items": [
+                {"id": "a", "title": "資料A", "publisher": "出典A", "summary": "抜粋"},
+                {"id": "b", "title": "資料B", "publisher": "出典B", "summary": ""},
+            ],
+        }
+
+    def run_slot(self, schedule="0 21 * * *", *, hour=6, day=14, env=None, reserve=None):
+        now = datetime(2026, 12, day, hour, 8, tzinfo=intelligence.JST)
+        self.snapshot.update(day=now.date().isoformat(), generatedAt=now.isoformat())
+        intelligence.write_json(self.home, self.snapshot)
+        result = digest.summarize(
+            self.output,
+            {**self.env, "DIGEST_SCHEDULE": schedule, **(env or {})},
+            clock=lambda: now,
+            reserve=reserve or self.reserve,
+            generate=self.provider,
+        )
+        self.snapshot = intelligence.read_json(self.home)
+        return result
+
+    def test_only_configured_scheduled_first_attempt_at_jst_hours(self):
+        for args in (
+            {"env": {"GITHUB_EVENT_NAME": "workflow_dispatch"}},
+            {"env": {"GITHUB_RUN_ATTEMPT": "2"}},
+            {"env": {"WORLD_INTELLIGENCE_AI_FREE_ONLY": "0"}},
+            {"env": {"NEXUS_GEMINI_API_KEY": ""}},
+            {"hour": 7},
+            {"schedule": "0 0 * * *"},
+        ):
+            with self.subTest(args=args):
+                self.run_slot(**args)
+        self.provider.assert_not_called()
+        self.reserve.assert_not_called()
+        self.assertFalse((self.output / digest.ATTEMPTS).exists())
+
+    def test_single_batched_request_order_independence_and_three_slots(self):
+        def check_claim(output):
+            self.assertIn("hours", intelligence.read_json(output / digest.ATTEMPTS))
+
+        self.reserve.side_effect = check_claim
+        self.assertEqual(self.run_slot(), "summary saved")
+        payload = json.loads(self.provider.call_args.args[1])
+        self.assertEqual([row["title"] for row in payload], ["資料A", "資料B"])
+        self.assertEqual(self.run_slot(), "slot already reserved")
+        self.snapshot["items"].reverse()
+        self.assertEqual(self.run_slot("0 3 * * *", hour=12), "articles unchanged")
+        self.snapshot["items"][0]["title"] = "変更された資料B"
+        self.assertEqual(self.run_slot("0 3 * * *", hour=12), "summary saved")
+        self.snapshot["items"].pop()
+        self.assertEqual(self.run_slot("0 9 * * *", hour=18), "summary saved")
+        self.snapshot["items"][0]["title"] = "変更された資料A"
+        self.assertEqual(self.run_slot("0 9 * * *", hour=18), "slot already reserved")
+        self.assertEqual(self.provider.call_count, 3)
+        self.assertEqual(
+            intelligence.read_json(self.output / digest.ATTEMPTS)["hours"], [6, 12, 18]
+        )
+        self.assertEqual(self.run_slot(day=15), "summary saved")
+        self.assertEqual(intelligence.read_json(self.output / digest.ATTEMPTS)["hours"], [6])
+
+    def test_quota_failure_consumes_slot_and_keeps_previous_day_summary(self):
+        self.run_slot(day=13)
+        saved = self.snapshot["aiSummary"]
+        self.snapshot["items"][0]["summary"] = "更新"
+        self.provider.side_effect = HTTPError(digest.PROVIDER_URL, 429, "fixture quota", {}, None)
+        self.assertEqual(self.run_slot(), "provider HTTP 429; previous summary retained")
+        self.assertEqual(self.run_slot(), "slot already reserved")
+        self.assertEqual(self.provider.call_count, 2)
+        self.assertEqual(self.snapshot["aiSummary"], saved)
+
+    def test_rejected_reservation_never_calls_provider(self):
+        self.reserve.side_effect = subprocess.CalledProcessError(1, "git push")
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.run_slot()
+        self.provider.assert_not_called()
+
+    def test_stale_git_checkout_cannot_reserve_a_slot_twice(self):
+        def git(directory, *args):
+            subprocess.run(
+                ["git", "-C", str(directory), *args], capture_output=True, check=True, timeout=15
+            )
+
+        bare = self.output / "remote.git"
+        first = self.output / "first"
+        second = self.output / "second"
+        git(self.output, "init", "--bare", "--initial-branch=public", str(bare))
+        git(self.output, "clone", str(bare), str(first))
+        git(first, "config", "user.name", "Fixture")
+        git(first, "config", "user.email", "fixture@example.invalid")
+        git(first, "commit", "--allow-empty", "-m", "initial data branch")
+        git(first, "push", "origin", "HEAD:refs/heads/public")
+        git(self.output, "clone", str(bare), str(second))
+        git(second, "config", "user.name", "Fixture")
+        git(second, "config", "user.email", "fixture@example.invalid")
+        with patch.dict(
+            os.environ,
+            {
+                "DATA_BRANCH": "public",
+                "GIT_AUTHOR_DATE": "2026-12-14T06:08:00+09:00",
+                "GIT_COMMITTER_DATE": "2026-12-14T06:08:00+09:00",
+            },
+        ):
+            for directory, expected in ((first, True), (second, False)):
+                self.output, self.home = directory, directory / "home.json"
+                self.snapshot.pop("aiSummary", None)
+                if expected:
+                    self.assertEqual(
+                        self.run_slot(reserve=digest.persist_reservation), "summary saved"
+                    )
+                else:
+                    with self.assertRaisesRegex(RuntimeError, "did not advance"):
+                        self.run_slot(reserve=digest.persist_reservation)
+        self.provider.assert_called_once()
+
+    def test_news_collection_carries_forward_saved_summary(self):
+        self.run_slot(day=13)
+        saved = self.snapshot["aiSummary"]
+        with (
+            patch.object(
+                intelligence,
+                "collect_source",
+                side_effect=lambda source, *_: (source["id"], {"state": "failed"}, None),
+            ),
+            patch.object(intelligence, "collect_law_history"),
+            patch("builtins.print"),
+        ):
+            intelligence.collect(
+                self.output,
+                observations=False,
+                clock=datetime(2026, 12, 14, 6, 10, tzinfo=intelligence.JST),
+            )
+        snapshot = intelligence.read_json(self.home)
+        self.assertEqual(snapshot["day"], "2026-12-14")
+        self.assertEqual(snapshot["aiSummary"], saved)
+
+    def test_empty_input_and_invalid_provider_output_keep_previous_summary(self):
+        self.run_slot(day=13)
+        saved = self.snapshot["aiSummary"]
+        items = self.snapshot["items"]
+        self.snapshot["items"] = []
+        self.assertEqual(self.run_slot(), "no current articles")
+        self.snapshot["items"] = items
+        self.snapshot["items"][0]["title"] = "新しい見出し"
+        self.provider.return_value = "字" * (digest.MAX_OUTPUT_CHARS + 1)
+        self.assertIn("previous summary retained", self.run_slot())
+        self.assertEqual(self.snapshot["aiSummary"], saved)
 
 
 if __name__ == "__main__":
