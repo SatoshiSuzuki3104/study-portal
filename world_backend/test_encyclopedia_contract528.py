@@ -255,6 +255,17 @@ with sync_playwright() as p:
         ]
         assert not panel.locator(".official-pointer").count()
         close()
+    page.evaluate("metrics=>bridge.catalog.push(...metrics)", [mm["AST.09"], mm["AST.10"]])
+    openid("AST.10")
+    title("30秒で理解 ｜ 市民薄明終了")
+    d.locator('[data-level="L4"]').click()
+    d.get_by_role("tab", name="数値の評価").click()
+    schematic = d.locator('img[src*="/figures/AST.09/limits.svg"]')
+    schematic.scroll_into_view_if_needed()
+    page.wait_for_function(
+        "()=>document.querySelector('img[src*=\"/figures/AST.09/limits.svg\"]')?.naturalWidth > 0"
+    )
+    close()
     assert not errors, errors
     browser.close()
 print(

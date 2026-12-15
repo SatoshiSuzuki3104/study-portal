@@ -1,0 +1,1111 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "AST",
+  "items": {
+    "AST.12": {
+      "metric_id": "AST.12",
+      "title_ja": "航海薄明終了",
+      "title_en": "Nautical dusk",
+      "unit": "JST",
+      "revision": 1,
+      "content_status": "作成中",
+      "updated_at": "2026-12-14",
+      "wikipedia": {
+        "summary": "薄明は太陽が地平線下にあるとき、大気が太陽光を散乱させるため地上から空の明るさが認められる時間帯である。太陽中心の幾何学的な高度を基準に、市民薄明、航海薄明、天文薄明を区別する。境界はそれぞれ地平線より六度、十二度、十八度下の位置であり、朝は太陽が昇る順、夕方は沈む順に通過する。航海薄明終了は太陽中心の屈折補正なしの幾何高度が-12°を下向きに通過する時刻であり、空の明るさを直接測った結果ではない。雲、空気中の粒子、月光、人工光、地形によって実際の見え方は変わる。高緯度では対象の高度を通過しない日もあるため、時刻が存在しないことと計算の失敗を区別する。",
+        "scope": "日英の薄明記事に対応する独自概念解説。リンク到達と概念を確認、原文全主張の独立照合は未完了。",
+        "difference": "固定97番 AST.12 航海薄明終了 JST。astro504.pyではSearchAltitude(Sun, observer, Direction.Set, t, 1, -12)を呼び出し、対象JST暦日内のイベントをHH:MMで表示する。 CALC、実行比較・本番保存未確認。",
+        "checked_at": "2026-12-09",
+        "ja": {
+          "title": "薄明",
+          "url": "https://ja.wikipedia.org/wiki/%E8%96%84%E6%98%8E"
+        },
+        "en": {
+          "title": "Twilight",
+          "url": "https://en.wikipedia.org/wiki/Twilight"
+        },
+        "attribution": "独自要約。転載なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "航海薄明終了：夕方の水平線・恒星・背景光",
+        "lead": "太陽中心の屈折補正なしの幾何高度が-12°を下向きに通過する時刻",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 このパラメータを学ぶ意味",
+              "depth": "入門",
+              "refs": [
+                "D",
+                "T",
+                "U",
+                "A",
+                "N",
+                "C",
+                "W"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "航海薄明終了は太陽中心の屈折補正なしの幾何高度が-12°を下向きに通過する時刻を表す天文指標である。夕方の航海薄明は市民薄明が終わってから天文薄明に移るまでであり、−12°の下降通過が終了を表す。太陽の出没時刻とは別である。 夕景から夜景へ移る自然光を考える際、海や河川の見通しと星の視認を分ける。警備や水辺の安全照明を暦の時刻だけで決定しない。共通解説は AST.09「B01 このパラメータを学ぶ意味」を参照。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "定義は。",
+                  "answer": "太陽中心の屈折補正なしの幾何高度が-12°を下向きに通過する時刻"
+                }
+              ]
+            },
+            {
+              "title": "B02 定義・単位・測定対象",
+              "depth": "入門",
+              "refs": [
+                "D",
+                "T",
+                "U",
+                "A",
+                "N",
+                "C",
+                "W"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "固定マスターAST.12の単位はJSTである。共通解説は AST.09「B02 定義・単位・測定対象」を参照。伏角12°は幾何高度-12°に対応する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "definition"
+                },
+                {
+                  "type": "quiz",
+                  "question": "表示時刻系は。",
+                  "answer": "JST。"
+                }
+              ]
+            },
+            {
+              "title": "B03 視覚的な理解",
+              "depth": "入門",
+              "refs": [
+                "D",
+                "T",
+                "U",
+                "A",
+                "N",
+                "C",
+                "W"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "共通解説は AST.09「B03 視覚的な理解」を参照。夕方の航海薄明は市民薄明が終わってから天文薄明に移るまでであり、−12°の下降通過が終了を表す。太陽の出没時刻とは別である。"
+                },
+                {
+                  "type": "figure",
+                  "id": "concept"
+                },
+                {
+                  "type": "quiz",
+                  "question": "朝の薄明の順は。",
+                  "answer": "天文→航海→市民→日の出。"
+                }
+              ]
+            },
+            {
+              "title": "B04 よくある誤解・歴史的背景",
+              "depth": "標準",
+              "refs": [
+                "D",
+                "T",
+                "U",
+                "A",
+                "N",
+                "C",
+                "W"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "共通解説は AST.11「B04 よくある誤解・歴史的背景」を参照。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "境界で照度が不連続に変わるか。",
+                  "answer": "いいえ。"
+                }
+              ]
+            },
+            {
+              "title": "B05 関連分野・知識地図",
+              "depth": "標準",
+              "refs": [
+                "D",
+                "T",
+                "U",
+                "A",
+                "N",
+                "C",
+                "W"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "共通解説は AST.09「B05 関連分野・知識地図」を参照。夕景から夜景へ移る自然光を考える際、海や河川の見通しと星の視認を分ける。警備や水辺の安全照明を暦の時刻だけで決定しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "薄明の長さは緯度に依存するか。",
+                  "answer": "はい。"
+                }
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 科学法則・基礎原理",
+              "depth": "標準",
+              "refs": [
+                "D",
+                "T",
+                "U",
+                "A",
+                "N",
+                "C",
+                "W"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "共通解説は AST.11「T01 科学法則・基礎原理」を参照。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\sin h=\\sin\\phi\\sin\\delta+\\cos\\phi\\cos\\delta\\cos H",
+                  "note": "幾何高度、角度単位を統一。"
+                },
+                {
+                  "type": "math",
+                  "latex": "h_0=-12^\\circ",
+                  "note": "太陽中心・屈折補正なし。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "使用する高度は太陽上辺か。",
+                  "answer": "中心の幾何高度。"
+                }
+              ]
+            },
+            {
+              "title": "T02 数式・理論の導出",
+              "depth": "標準",
+              "refs": [
+                "D",
+                "T",
+                "U",
+                "A",
+                "N",
+                "C",
+                "W"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "共通解説は AST.10「T02 数式・理論の導出」を参照。"
+                },
+                {
+                  "type": "math",
+                  "latex": "X=\\frac{\\sin h_0-\\sin\\phi\\sin\\delta}{\\cos\\phi\\cos\\delta}",
+                  "note": "分母非ゼロ、通過の定義域を確認。"
+                },
+                {
+                  "type": "math",
+                  "latex": "H_0=\\arccos X",
+                  "note": "H₀は0〜180°の大きさ。実際の時角は朝−H₀・夕＋H₀。|X|=1では接するため通過方向を別途確認。"
+                },
+                {
+                  "type": "math",
+                  "latex": "t_{\\rm event}\\approx720+4H_0",
+                  "note": "南中12時を仮定した分表示の教育近似。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "今回の高度は。",
+                  "answer": "-12°。"
+                }
+              ]
+            },
+            {
+              "title": "T03 測定機器・データの取得原理",
+              "depth": "標準",
+              "refs": [
+                "D",
+                "T",
+                "U",
+                "A",
+                "N",
+                "C",
+                "W"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "astro504.pyではSearchAltitude(Sun, observer, Direction.Set, t, 1, -12)を呼び出し、対象JST暦日内のイベントをHH:MMで表示する。共通解説は AST.09「T03 測定機器・データの取得原理」を参照。"
+                },
+                {
+                  "type": "figure",
+                  "id": "inputs"
+                },
+                {
+                  "type": "quiz",
+                  "question": "使用する探索方向は。",
+                  "answer": "Set。"
+                }
+              ]
+            },
+            {
+              "title": "T04 測定誤差・精度・不確かさ",
+              "depth": "標準",
+              "refs": [
+                "D",
+                "T",
+                "U",
+                "A",
+                "N",
+                "C",
+                "W"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "共通解説は AST.10「T04 測定誤差・精度・不確かさ」を参照。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "時刻の分表示は秒精度を保証するか。",
+                  "answer": "しない。"
+                }
+              ]
+            },
+            {
+              "title": "T05 具体的な計算例・分析例",
+              "depth": "標準",
+              "refs": [
+                "D",
+                "T",
+                "U",
+                "A",
+                "N",
+                "C",
+                "W"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "共通解説は AST.09「T05 具体的な計算例・分析例」を参照。この三条件で航海薄明終了は順に20:22、18:59、17:54となる。赤緯0°の時角絶対値は104.703°である。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\frac{dh}{dH}=-\\frac{\\cos\\phi\\cos\\delta\\sin H}{\\cos h}",
+                  "note": "赤緯固定、h,Hは同じ角度単位。"
+                },
+                {
+                  "type": "math",
+                  "latex": "|dh/dt|\\approx12.15^\\circ/\\mathrm h",
+                  "note": "仮想の緯度35°・赤緯0°。"
+                },
+                {
+                  "type": "figure",
+                  "id": "calculation"
+                },
+                {
+                  "type": "quiz",
+                  "question": "赤緯0°の仮想時刻は。",
+                  "answer": "18:59。"
+                }
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 データを読む順序",
+              "depth": "標準",
+              "refs": [
+                "D",
+                "T",
+                "U",
+                "A",
+                "N",
+                "C",
+                "W"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "astro504.pyではSearchAltitude(Sun, observer, Direction.Set, t, 1, -12)を呼び出し、対象JST暦日内のイベントをHH:MMで表示する。共通解説は AST.09「E01 データを読む順序」を参照。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "保存種別は。",
+                  "answer": "CALC。"
+                }
+              ]
+            },
+            {
+              "title": "E02 比較基準・評価方法",
+              "depth": "標準",
+              "refs": [
+                "D",
+                "T",
+                "U",
+                "A",
+                "N",
+                "C",
+                "W"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "共通解説は AST.09「E02 比較基準・評価方法」を参照。同じ-12°を通過する朝と夕方は別のイベントである。夕の境界を日の出入りの時刻から一律48分ずらして決定することはできない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "同じ伏角の朝夕を同一視するか。",
+                  "answer": "不可。"
+                }
+              ]
+            },
+            {
+              "title": "E03 実測例・具体的な事例",
+              "depth": "標準",
+              "refs": [
+                "D",
+                "T",
+                "U",
+                "A",
+                "N",
+                "C",
+                "W"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "共通解説は AST.11「E03 実測例・具体的な事例」を参照。"
+                },
+                {
+                  "type": "figure",
+                  "id": "details"
+                },
+                {
+                  "type": "quiz",
+                  "question": "実運用時刻を今回取得したか。",
+                  "answer": "未取得。"
+                }
+              ]
+            },
+            {
+              "title": "E04 解釈の限界・注意事項",
+              "depth": "標準",
+              "refs": [
+                "D",
+                "T",
+                "U",
+                "A",
+                "N",
+                "C",
+                "W"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "共通解説は AST.09「E04 解釈の限界・注意事項」を参照。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\sigma_R\\propto\\lambda^{-4}",
+                  "note": "レイリー領域の波長依存近似。"
+                },
+                {
+                  "type": "math",
+                  "latex": "I=I_0e^{-\\tau}",
+                  "note": "直接光の減衰、散乱光の総輝度ではない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "limits"
+                },
+                {
+                  "type": "quiz",
+                  "question": "波長依存散乱の近似は。",
+                  "answer": "レイリー領域で波長の4乗に反比例。"
+                }
+              ]
+            },
+            {
+              "title": "E05 科学的判断のチェックリスト",
+              "depth": "標準",
+              "refs": [
+                "D",
+                "T",
+                "U",
+                "A",
+                "N",
+                "C",
+                "W"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "品質確認では対象JST日付、元のUTC時刻、地点、標高、エンジン版、太陽中心高度の閾値-12°、通過方向Set、CALC種別、品質状態を照合する。共通解説は AST.09「E05 科学的判断のチェックリスト」を参照。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "該当なしを00:00にするか。",
+                  "answer": "不可。"
+                }
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 社会・産業における活用",
+              "depth": "発展",
+              "refs": [
+                "D",
+                "T",
+                "U",
+                "A",
+                "N",
+                "C",
+                "W"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "夕景から夜景へ移る自然光を考える際、海や河川の見通しと星の視認を分ける。警備や水辺の安全照明を暦の時刻だけで決定しない。共通解説は AST.09「P01 社会・産業における活用」を参照。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "暦は照度の直接観測か。",
+                  "answer": "違う。"
+                }
+              ]
+            },
+            {
+              "title": "P02 具体的な実務事例",
+              "depth": "発展",
+              "refs": [
+                "D",
+                "T",
+                "U",
+                "A",
+                "N",
+                "C",
+                "W"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "公共施設の河川沿いの通路・水辺の照明を考える仮想事例では、航海薄明終了を季節の参考情報とする。夕景から夜景へ移る自然光を考える際、海や河川の見通しと星の視認を分ける。警備や水辺の安全照明を暦の時刻だけで決定しない。共通解説は AST.09「P02 具体的な実務事例」を参照。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "暦だけで設備の安全を保証するか。",
+                  "answer": "しない。"
+                }
+              ]
+            },
+            {
+              "title": "P03 公共施設・自治体業務への応用",
+              "depth": "発展",
+              "refs": [
+                "D",
+                "T",
+                "U",
+                "A",
+                "N",
+                "C",
+                "W"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "共通解説は AST.14「P03 公共施設・自治体業務への応用」を参照。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "UTC時刻と地点を保存するか。",
+                  "answer": "はい。"
+                }
+              ]
+            },
+            {
+              "title": "P04 関連国家資格・学習分野",
+              "depth": "発展",
+              "refs": [
+                "D",
+                "T",
+                "U",
+                "A",
+                "N",
+                "C",
+                "W"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "共通解説は AST.11「P04 関連国家資格・学習分野」を参照。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "確認問題は過去問転載か。",
+                  "answer": "独自制作。"
+                }
+              ]
+            },
+            {
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "depth": "発展",
+              "refs": [
+                "D",
+                "T",
+                "U",
+                "A",
+                "N",
+                "C",
+                "W"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "最終確認では太陽中心の屈折補正なしの幾何高度が-12°を下向きに通過する時刻、伏角と高度の符号、朝夕の方向、時角の枝、JST時刻の保存、観測と計算の差を説明する。共通解説は AST.09「P05 確認問題・ひっかけ・解答解説」を参照。夕方の航海薄明は市民薄明が終わってから天文薄明に移るまでであり、−12°の下降通過が終了を表す。太陽の出没時刻とは別である。根探索の検算としてF(t)=h(t)−(-12°)を考える。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "伏角の符号と幾何高度の関係は。",
+                  "answer": "伏角は下向き角の大きさ、高度は負。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "北緯60°で赤緯+23.44°のとき−18°へ達するか。",
+                  "answer": "幾何近似では達しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "朝の時角は通常正か負か。",
+                  "answer": "負。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "現行SearchAltitudeは大気差を加えるか。",
+                  "answer": "薄明では加えない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "レイリー散乱の比だけで空の輝度が決まるか。",
+                  "answer": "不可。光路・多重散乱等が関係する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "エンジン実行比較済みか。",
+                  "answer": "未実施。"
+                }
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "definition": {
+            "path": "figures/AST.12/definition.svg",
+            "alt": "航海薄明終了の幾何高度",
+            "caption": "水平面から下向きの伏角と太陽中心を示す模式図。",
+            "source": "D T U"
+          },
+          "concept": {
+            "path": "figures/AST.12/concept.svg",
+            "alt": "朝夕の薄明境界",
+            "caption": "北緯35°・赤緯0°・南中12時に固定した幾何高度の仮想曲線。",
+            "source": "D C"
+          },
+          "inputs": {
+            "path": "figures/AST.12/inputs.svg",
+            "alt": "計算入力と品質判定",
+            "caption": "現行コードの入出力と判定。",
+            "source": "A"
+          },
+          "calculation": {
+            "path": "figures/AST.12/calculation.svg",
+            "alt": "赤緯による仮想時刻比較",
+            "caption": "南中12:00に固定。実日付の暦値ではない。",
+            "source": "C"
+          },
+          "details": {
+            "path": "figures/AST.12/details.svg",
+            "alt": "高度通過の時間感度",
+            "caption": "幾何式の微分による感度。",
+            "source": "C T"
+          },
+          "limits": {
+            "path": "figures/AST.09/limits.svg",
+            "alt": "短波長・長波長の散乱比",
+            "caption": "650nmを1としたレイリー散乱の概略比。現実の空の輝度比ではない。",
+            "source": "N",
+            "shared_from": "AST.09"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "D",
+          "organization": "国立天文台",
+          "title": "こよみ用語解説",
+          "url": "https://eco.mtk.nao.ac.jp/koyomi/faq/glossary.html",
+          "section": "薄明の区分",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "T",
+          "organization": "国立天文台",
+          "title": "薄明",
+          "url": "https://eco.mtk.nao.ac.jp/koyomi/topics/html/topics1992.html",
+          "section": "伏角と継続時間、高緯度",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "U",
+          "organization": "US Naval Observatory",
+          "title": "Rise, Set, and Twilight Definitions",
+          "url": "https://aa.usno.navy.mil/faq/RST_defs",
+          "section": "太陽中心の幾何高度と観察条件",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "A",
+          "organization": "Astronomy Engine",
+          "title": "Astronomy Engine 2.1.19 (PyPI)",
+          "url": "https://pypi.org/project/astronomy-engine/2.1.19/",
+          "section": "SearchAltitude、方向、屈折補正なし",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "N",
+          "organization": "NASA Earth Observatory",
+          "title": "Crepuscular Rays and Light Scattering",
+          "url": "https://science.nasa.gov/earth/earth-observatory/crepuscular-rays-and-light-scattering-150090/",
+          "section": "分子による波長依存散乱",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "C",
+          "organization": "US Naval Observatory",
+          "title": "Computing Times of Rise, Set, and Twilight",
+          "url": "https://aa.usno.navy.mil/faq/rs_algor",
+          "section": "時刻計算の参考資料",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "W",
+          "organization": "国立天文台",
+          "title": "暦Wiki/薄明",
+          "url": "https://eco.mtk.nao.ac.jp/koyomi/wiki/C7F6CCC0.html",
+          "section": "薄明の概念と歴史",
+          "checked_at": "2026-12-09"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 2,
+          "theme": "一般知識の補助：太陽高度、大気放射・散乱"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "AST.01",
+          "relation": "太陽の出入り・薄明の境界"
+        },
+        {
+          "id": "AST.02",
+          "relation": "太陽の出入り・薄明の境界"
+        },
+        {
+          "id": "AST.07",
+          "relation": "太陽の出入り・薄明の境界"
+        },
+        {
+          "id": "AST.09",
+          "relation": "太陽の出入り・薄明の境界"
+        },
+        {
+          "id": "AST.10",
+          "relation": "太陽の出入り・薄明の境界"
+        },
+        {
+          "id": "AST.11",
+          "relation": "太陽の出入り・薄明の境界"
+        },
+        {
+          "id": "AST.13",
+          "relation": "太陽の出入り・薄明の境界"
+        },
+        {
+          "id": "AST.14",
+          "relation": "太陽の出入り・薄明の境界"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": false,
+        "description": "固定97番 AST.12 航海薄明終了 JST。astro504.pyではSearchAltitude(Sun, observer, Direction.Set, t, 1, -12)を呼び出し、対象JST暦日内のイベントをHH:MMで表示する。 CALC、実行比較・本番保存未確認。"
+      },
+      "emphasis": {
+        "principle": [
+          "幾何高度",
+          "薄明"
+        ],
+        "critical": [
+          "当日該当なし"
+        ],
+        "contrast": [
+          "太陽中心"
+        ],
+        "practice": [
+          "中央監視"
+        ]
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "太陽中心の屈折補正なしの幾何高度が-12°を下向きに通過する時刻。",
+            "天文計算時刻と実際の明るさは異なる。",
+            "夕方の航海薄明は市民薄明が終わってから天文薄明に移るまでであり、−12°の下降通過が終了を表す。太陽の出没時刻とは別である。"
+          ],
+          "figures": [
+            "definition"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            }
+          ],
+          "refs": [
+            "D",
+            "U",
+            "A"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "航海薄明終了は太陽中心の屈折補正なしの幾何高度が-12°を下向きに通過する時刻を表す天文指標である。夕方の航海薄明は市民薄明が終わってから天文薄明に移るまでであり、−12°の下降通過が終了を表す。太陽の出没時刻とは別である。 夕景から夜景へ移る自然光を考える際、海や河川の見通しと星の視認を分ける。警備や水辺の安全照明を暦の時刻だけで決定しない。 地球の自転によって観測地点から見た太陽の位置が変わり、地球の大気による散乱光の寄与も変化する。指標の値は天文上の境界を示す時刻であって、地上の照度、日照時間、日射量を直接測定した結果ではない。自然光の実際の利用には観測や施設の条件を加える必要がある。",
+            "航海薄明の境界に到達した瞬間に照度が不連続に変化するわけではない。暦の区分は連続して変化する自然光を扱うための規約であり、各区分の名称は典型的な観察条件を表す。航海薄明という名称から、全ての海況や気象条件で水平線が確実に視認できると考えない。 また日の出入りの上辺と薄明の中心高度を区別する。気象状況により空の明るさは変化する。",
+            "緯度35°・赤緯0°・南中12時の仮想値：18:59。",
+            "大気の分子が太陽光を散乱するため、太陽円盤が地平線下にあっても上層大気から光が届く。レイリー散乱では波長が短いほど散乱が強いという近似が成り立つ。一方、粒径が波長に近い粒子の散乱、吸収、多重散乱、地球の影も薄明の光に関係する。視認性や照度は光の散乱だけでなく人工光や視線方向、目の順応にも依存する。 太陽伏角から照度や背景輝度を単独で一意に決定しない。",
+            "設備の判断には現地測定と正式手順を使う。"
+          ],
+          "figures": [
+            "concept",
+            "calculation",
+            "details"
+          ],
+          "chapters": [
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 科学法則・基礎原理"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出"
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 実測例・具体的な事例"
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用"
+            }
+          ],
+          "refs": [
+            "D",
+            "T",
+            "U",
+            "A",
+            "N",
+            "C",
+            "W"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 3,
+              "title": "B04 よくある誤解・歴史的背景",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 科学法則・基礎原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定機器・データの取得原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 具体的な計算例・分析例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "figure"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 0,
+              "title": "E01 データを読む順序",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 実測例・具体的な事例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 3,
+              "title": "E04 解釈の限界・注意事項",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "figure"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 具体的な実務事例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}
