@@ -4965,6 +4965,29 @@ function createObservationDashboard({
       style === 'line'
         ? series.map((item, i) => chartSegments(sorted[i], item, card, x, y, b))
         : [];
+    // Shade each observed contiguous segment to the visible zero baseline.
+    if (style === 'line') {
+      const baseline = y(Math.max(b.lo, Math.min(b.hi, 0)));
+      projected.forEach((points, index) => {
+        const color = series[index].plotColor || seriesColor(index);
+        let d = '';
+        for (let i = 1; i < points.length; i++) {
+          const a = points[i - 1];
+          const p = points[i];
+          if (!p.connected || !a.inBounds || !p.inBounds || p.x <= a.x) continue;
+          d += `M${a.x} ${baseline}L${a.x} ${a.y}L${p.x} ${p.y}L${p.x} ${baseline}Z`;
+        }
+        if (d)
+          put('path', {
+            d,
+            fill: color,
+            'fill-opacity': Math.min(0.16, 0.35 / series.length),
+            'pointer-events': 'none',
+            'aria-hidden': 'true',
+            class: 'nexus-chart-area',
+          });
+      });
+    }
     const bands = style === 'line' && card.period === 'day' ? rangeBands(series) : [];
     if (globalThis.nexusChartLayers && style === 'line' && card.style !== 'stack') {
       const comparableDatum = sameWaterBasis(series);
@@ -5455,6 +5478,23 @@ function createObservationDashboard({
       markers.push([hour, value, xx, yy]);
       previous = hour;
     }
+    const baseline = y(Math.max(axis.lo, Math.min(axis.hi, 0)));
+    let area = '';
+    for (let i = 1; i < markers.length; i++) {
+      const [a, , ax, ay] = markers[i - 1];
+      const [b, , bx, by] = markers[i];
+      if (b !== a + 1) continue;
+      area += `M${ax} ${baseline}L${ax} ${ay}L${bx} ${by}L${bx} ${baseline}Z`;
+    }
+    if (area)
+      put('path', {
+        d: area,
+        fill: seriesColor(0),
+        'fill-opacity': 0.16,
+        'pointer-events': 'none',
+        'aria-hidden': 'true',
+        class: 'nexus-chart-area',
+      });
     put('path', { d: path, fill: 'none', stroke: seriesColor(0), 'stroke-width': 1.7 });
     for (const [hour, value, xx, yy] of markers) {
       const mark = pointMarker(svg, 0, xx, yy, seriesColor(0));
