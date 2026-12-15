@@ -274,8 +274,15 @@ def check(browser, width, device):
         assert page.evaluate("window.observationClicks") == 1
         expect(page.locator("#modeQual")).to_have_attribute("aria-pressed", "true")
         page.locator("#modeHome").click()
-        page.reload()
-        home = page.locator("#worldIntelligenceHome")
+        # Wait for the restored HOME mode and lazy digest viewport on both sides of reload.
+        for restored in (False, True):
+            if restored:
+                page.reload()
+            expect(page.locator("#modeHome")).to_have_attribute("aria-pressed", "true")
+            assert page.evaluate("sessionStorage.getItem('sp40.mode')") == "home"
+            expect(home).to_be_visible()
+            home.scroll_into_view_if_needed()
+            expect(home).to_be_in_viewport()
         expect(home.get_by_text("経済産業省 · 太陽光発電の配信テスト")).to_be_visible()
         home.get_by_role("button", name="世界知識を開く").click()
         pane = page.locator("#worldIntelligencePane")
