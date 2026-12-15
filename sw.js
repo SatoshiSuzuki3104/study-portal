@@ -38,7 +38,7 @@ const ASSETS = [
   './direct414.js',
   './register414.html',
   './practice-data.js',
-  './portal4.css?v=6.0-shared-ui-final-v113-home-lab-ledger1',
+  './portal4.css?v=6.0-shared-ui-final-v113-home-lab-ledger1-ledger1',
   './chart-layers.js?v=3',
   './manifest.webmanifest?v=6.0-watercolor-20261209',
   './icon-192.png?v=20261209-watercolor',
