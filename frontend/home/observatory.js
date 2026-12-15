@@ -33,20 +33,22 @@
     },
   ];
   const motionPreference = '(prefers-reduced-motion: reduce)';
-  const scene = document.createElement('div');
+  const scene = document.createElement('section');
   scene.id = 'nx-observatory';
-  scene.innerHTML = `<div class="nx-guide" aria-hidden="true"><div class="nx-guide-face"></div></div>
-    <div class="nx-greeting"><b></b><strong></strong><span></span><small></small><small></small></div>
-    <div class="nx-clock"><span></span><strong></strong><small></small></div>`;
+  scene.setAttribute('aria-labelledby', 'nx-observatory-title');
+  scene.innerHTML = `<div class="nx-observatory-copy">
+      <h2 id="nx-observatory-title">観測研究所</h2>
+      <div class="nx-clock"><span></span><strong></strong><small></small></div>
+      <div class="nx-greeting"><b></b><strong></strong><span></span><small></small><small></small></div>
+    </div>
+    <button class="nx-guide" type="button" aria-haspopup="dialog" aria-label="公式キャラクターの表情を見る">
+      <span class="nx-guide-face" aria-hidden="true"></span><span class="nx-guide-label">キャラクター紹介</span>
+    </button>`;
   nav.before(scene);
   const face = scene.querySelector('.nx-guide-face');
   const speaker = scene.querySelector('.nx-greeting b');
-  let trigger;
+  const trigger = scene.querySelector('.nx-guide');
   {
-    trigger = document.createElement('button');
-    trigger.type = 'button';
-    trigger.setAttribute('aria-label', '公式キャラクターの表情を見る');
-    trigger.setAttribute('aria-haspopup', 'dialog');
     trigger.addEventListener('click', () => {
       const dialog = document.createElement('dialog');
       dialog.id = 'nx-character-gallery';
@@ -54,6 +56,7 @@
       dialog.innerHTML = `<h2 id="nx-character-title">公式キャラクターの表情</h2>
         <label>キャラクター <select data-character autofocus></select></label>
         <label>表情 <select data-expression></select></label>
+        <p data-profile hidden>観測研究所の案内役。</p>
         <div class="nx-character-preview" aria-hidden="true"></div>
         <p role="status"></p>
         <form method="dialog"><button type="submit">閉じる</button></form>`;
@@ -72,6 +75,7 @@
 
       function showCharacter() {
         const selected = art.characters.find(({ id }) => id === character.value);
+        dialog.querySelector('[data-profile]').hidden = selected.id !== 'labo';
         expression.replaceChildren(
           ...Object.entries(art.expressions).map(([key, label]) => {
             const suffix = selected.images[key] ? '' : '（未制作）';
@@ -96,7 +100,6 @@
       showCharacter();
     });
   }
-  speaker.append(trigger);
   const date = scene.querySelector('.nx-clock span');
   const clock = scene.querySelector('.nx-clock strong');
   const reading = scene.querySelector('.nx-clock small');
@@ -156,7 +159,7 @@
     }
     lastReaction = reaction;
 
-    trigger.textContent = character.name;
+    speaker.textContent = character.name;
     greeting.textContent = greetings[phase];
     guideComment.textContent = comment;
     world.textContent = comparison;
@@ -212,6 +215,7 @@
 
   function update() {
     clearTimeout(timer);
+    if (home.hidden) document.getElementById('nx-character-gallery')?.close();
     if (home.hidden || document.hidden || (startup && !startup.hidden)) {
       animation?.cancel();
       return;

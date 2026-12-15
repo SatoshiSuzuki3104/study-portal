@@ -393,6 +393,14 @@ def check(browser, local, width, height, device):
         page.keyboard.press("Escape")
         expect(gallery).to_have_count(0)
         expect(trigger).to_be_focused()
+        expect(scene.get_by_role("heading", name="観測研究所")).to_be_visible()
+        assert trigger.bounding_box()["height"] >= 44
+        expect(page.locator("#studyModes .nexus-module:visible")).to_have_count(10)
+        page.locator("#homeStudy").click()
+        expect(page.locator("#modeQual")).to_have_attribute("aria-pressed", "true")
+        expect(scene).to_be_hidden()
+        page.locator("#modeHome").click()
+        expect(scene).to_be_visible()
         learning = page.evaluate("JSON.stringify([state.records, state.answers, state.v15])")
         check_conversations(page, scene, device)
 
@@ -493,7 +501,12 @@ if __name__ == "__main__":
     try:
         with sync_playwright() as playwright:
             browser = getattr(playwright, args.engine).launch()
-            for width, height, device in ((1280, 900, False), (820, 1180, True), (390, 667, True)):
+            for width, height, device in (
+                (1280, 900, False),
+                (820, 1180, True),
+                (390, 667, True),
+                (320, 650, True),
+            ):
                 check(browser, f"http://127.0.0.1:{server.server_port}/", width, height, device)
             browser.close()
     finally:

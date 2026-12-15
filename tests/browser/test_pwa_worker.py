@@ -24,6 +24,7 @@ INTELLIGENCE_SCRIPT = re.search(
     r'src="(frontend/intelligence/intelligence\.js\?v=[^"]+)"', HTML
 ).group(1)
 DISCOVERY_SCRIPT = re.search(r'src="(nexus-discovery\.js\?v=[^"]+)"', HTML).group(1)
+HOME_ASSETS = re.findall(r'(?:src|href)="(frontend/home/observatory\.(?:css|js)\?v=[^"]+)"', HTML)
 WORLD_LOADER = re.findall(r'src="(world-loader\.js\?v=[^"]+)"', HTML)
 WORLD_BUNDLE = re.findall(
     r"'(world500\.js\?v=[^']+)'", (ROOT / "world-loader.js").read_text(encoding="utf-8")
@@ -373,6 +374,15 @@ def main():
                 PORTRAIT,
             )
             assert portrait == [200, "fixture"], portrait
+            assert len(HOME_ASSETS) == 2, HOME_ASSETS
+            for asset in HOME_ASSETS:
+                assert WORKER.count(f"'./{asset}'") == 1, asset
+            server.unavailable = True
+            assert page.evaluate(
+                "(async paths => (await Promise.all(paths.map(path => fetch('./' + path))))"
+                ".every(response => response.ok))",
+                [*HOME_ASSETS, "assets/startup/observatory.webp"],
+            )
             study_content = page.evaluate(
                 """async path => {
                     const r = await fetch('./' + path);
