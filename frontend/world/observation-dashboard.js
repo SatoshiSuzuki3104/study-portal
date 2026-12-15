@@ -3123,12 +3123,6 @@ function createObservationDashboard({
     #world500Chart .world500-axis-label { font-size:14px; font-weight:500; }
     #world500Chart .world500-axis-year { font-size:14px; opacity:.78; }
     @media (max-width:600px) { #world500Chart .world500-axis-label { font-size:16px; } }
-    .world500-ai-button { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:40px; padding:8px 13px; border:1px solid #a86b13; border-radius:9px; background:#f4c46b; color:#362400; font-size:13px; font-weight:650; cursor:pointer; }
-    .world500-ai-button:disabled { opacity:.6; cursor:wait; }
-    .world500-ai-button-icon { font-size:16px; line-height:1; }
-    button.world500-cross-ai-button { background:#f4c46b; color:#362400; border-color:#a86b13; }
-    .world500-ai-button:hover:not(:disabled), button.world500-cross-ai-button:hover:not(:disabled) { background:#ffda92; color:#362400; }
-    .world500-ai-button:focus-visible, button.world500-cross-ai-button:focus-visible { outline:2px solid #b77716; outline-offset:3px; }
     #world500Chart .world500-interactive-plot { user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
     #world500Chart .world500-interactive-plot:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
     @media (max-width:600px) { #world500Chart .world500-chart-card { padding:12px; } #world500Chart .world500-theme-grid { gap:14px; } }
@@ -4219,26 +4213,54 @@ function createObservationDashboard({
     if (token !== generation) return [];
     return collectSeries(rows, relatedCard, kind);
   }
-  // Cloud scientific AI: no request is made until an individual chart is selected.
+  // Cloud scientific AI: use the same release gate, session and request path at every scope.
   const cloudInsightReleaseApproved = false;
   let insightBusy = false;
   let insightController = null;
   const insightCache = new Map();
-  function createAiButton(label) {
+  function installInsightStyle() {
+    if ($('world500InsightStyle')) return;
+    const style = el('style');
+    style.id = 'world500InsightStyle';
+    style.textContent = `
+    .world500-ai-button { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:40px; padding:8px 13px; border:1px solid #a86b13; border-radius:9px; background:#f4c46b; color:#362400; font-size:13px; font-weight:650; cursor:pointer; }
+    .world500-ai-button:disabled { opacity:.6; cursor:wait; }
+    .world500-ai-button-icon { font-size:16px; line-height:1; }
+    button.world500-cross-ai-button { min-width:40px; padding:0; }
+    .world500-cross-ai-button .world500-ai-button-icon { border:1px solid #a86b13; border-radius:6px; padding:3px; }
+    .world500-scientific-insight select { min-width:0; max-width:100%; }
+    .world500-scientific-insight { overflow-wrap:anywhere; }
+    .world500-scientific-insight strong { font-weight:700; }
+    .world500-ai-button:hover:not(:disabled), button.world500-cross-ai-button:hover:not(:disabled) { background:#ffda92; color:#362400; }
+    .world500-ai-button:focus-visible, button.world500-cross-ai-button:focus-visible { outline:2px solid #b77716; outline-offset:3px; }
+    `;
+    document.head.append(style);
+  }
+  function createAiButton(label, iconOnly = false) {
     const button = el('button', '', 'world500-ai-button');
     const icon = el('span', '✦', 'world500-ai-button-icon');
     icon.setAttribute('aria-hidden', 'true');
     button.type = 'button';
-    button.append(icon, document.createTextNode(label));
+    button.append(icon);
+    if (iconOnly) {
+      button.classList.add('world500-cross-ai-button');
+      button.setAttribute('aria-label', label);
+      button.title = label;
+    } else button.append(document.createTextNode(label));
     return button;
   }
-  function appendScientificInsight(root, series, card, start, end, startImmediately = false) {
+  function appendScientificInsight(root, series, card, start, end, options = {}) {
+    installInsightStyle();
     const box = el('div', '', 'world500-scientific-insight');
-    const button = createAiButton('AI考察');
+    const { label = 'AI考察', prepare, selector, scope } = options;
+    const button = createAiButton(label);
     const result = el('div');
     button.type = 'button';
     result.setAttribute('aria-live', 'polite');
-    box.append(button, result);
+    if (scope) box.dataset.insightScope = scope;
+    box.append(button);
+    if (selector) box.append(selector);
+    box.append(result);
     root.append(box);
     if (card.period === 'day' && !['index', 'convert', 'clock'].includes(card.style))
       insightEvidence.set(box, series);
@@ -4267,11 +4289,19 @@ function createObservationDashboard({
         result.textContent = 'クラウド同期にログインしてからAI考察を押してください。';
         return;
       }
-      if (series.some((item) => item.valueType === 'text')) {
+      const prepared = prepare?.();
+      const primary = prepared?.series || series;
+      const firstDate = prepared?.date || start;
+      const lastDate = prepared?.date || end;
+      if (!primary.length) {
+        result.textContent = '有効な保存済み数値系列がありません。';
+        return;
+      }
+      if (primary.some((item) => item.valueType === 'text')) {
         result.textContent = '現在のAI試験は数値データのみ対応しています。';
         return;
       }
-      if (series.length > 12 || series.reduce((n, item) => n + item.values.size, 0) > 300) {
+      if (primary.length > 12 || primary.reduce((n, item) => n + item.values.size, 0) > 300) {
         result.textContent = '分析対象が多いため、期間または表示系列を絞ってください。';
         return;
       }
@@ -4286,15 +4316,17 @@ function createObservationDashboard({
       result.textContent = '関連データを照合しています…';
       let lookupFailed = false;
       try {
-        const fetched = await fetchInsightRelated(
-          series,
-          candidates,
-          card,
-          start,
-          end,
-          requestGeneration,
-        );
-        candidates.push(...fetched);
+        if (!scope || scope === 'metric') {
+          const fetched = await fetchInsightRelated(
+            primary,
+            candidates,
+            card,
+            firstDate,
+            lastDate,
+            requestGeneration,
+          );
+          candidates.push(...fetched);
+        }
       } catch {
         lookupFailed = true;
       } finally {
@@ -4304,15 +4336,15 @@ function createObservationDashboard({
       if (!box.isConnected || requestGeneration !== generation) return;
       const related = ['index', 'convert', 'clock', 'event'].includes(card.style)
         ? []
-        : selectInsightRelated(series, candidates, card, start, end);
+        : selectInsightRelated(primary, candidates, card, firstDate, lastDate);
       const payload = {
         title: card.title,
         style: card.style,
         period: card.period,
-        start,
-        end,
-        series: [...series, ...related].map((item, index) => ({
-          role: index < series.length ? 'primary' : 'related',
+        start: firstDate,
+        end: lastDate,
+        series: [...primary, ...related].map((item, index) => ({
+          role: index < primary.length ? 'primary' : 'related',
           ...(item.valueType === 'text' ? { valueType: 'text' } : {}),
           name: byId.get(item.id)?.name || item.id,
           unit: item.unit || '',
@@ -4371,11 +4403,28 @@ function createObservationDashboard({
         }
         const providerLabel = '使用AI：' + data.provider + ' ｜ モデル：' + data.model;
         result.append(el('small', providerLabel + ' ｜ ' + data.promptVersion, 'muted'));
-        const scope = related.length
-          ? '照合系列：' + related.map((item) => byId.get(item.id)?.name || item.id).join('、')
-          : '照合系列なし（単独データからの仮説）';
+        const evidenceScope =
+          scope === 'world' || scope === 'category'
+            ? '選択日の保存値から抽出した ' +
+              primary.length +
+              ' 系列（最大12系列）。観測条件、地点、単位の違いは各系列の出典で確認してください。'
+            : related.length
+              ? '照合系列：' + related.map((item) => byId.get(item.id)?.name || item.id).join('、')
+              : '照合系列なし（選択したデータからの仮説）';
         const evidence = el('details');
-        evidence.append(el('summary', '考察の根拠・範囲'), el('p', scope, 'muted'));
+        evidence.append(el('summary', '考察の根拠・範囲'), el('p', evidenceScope, 'muted'));
+        const primaryList = el('ul');
+        for (const item of payload.series.filter((item) => item.role === 'primary')) {
+          primaryList.append(
+            el(
+              'li',
+              [item.name, types[item.kind], item.location, item.source]
+                .filter(Boolean)
+                .join(' ｜ '),
+            ),
+          );
+        }
+        evidence.append(primaryList);
         evidence.append(
           el('small', 'AIによる推論。観測事実・公式予報とは区別してください。', 'muted'),
         );
@@ -4458,65 +4507,185 @@ function createObservationDashboard({
       }
     }
     button.onclick = run;
-    if (startImmediately) run();
   }
-  function appendCardInsight(root, row, date) {
-    const metric = byId.get(row?.metric_id);
-    if (
-      !metric ||
-      row.local_date !== date ||
-      row.payload?.extra?.period_type ||
-      !['OBS', 'ANALYSIS', 'DERIVED', 'CALC', 'FCST'].includes(row.data_type) ||
-      !row.source_id ||
-      !row.location_id ||
-      !collectEvents([row], { metrics: [metric] }, row.data_type).length
-    )
-      return;
-    installObservationCommentStyle();
-    const button = createAiButton('AI横断考察');
-    button.classList.add('world500-cross-ai-button');
-    button.type = 'button';
-    button.onclick = () => {
-      const card = {
-        title: metric.name,
-        category: metric.category,
-        metrics: [metric],
-        period: 'day',
-      };
-      let series = collectSeries([row], card, row.data_type);
-      card.style = 'snapshot';
-      if (!series.length) {
-        const p = row.payload;
-        if (typeof p.value_text !== 'string' || !p.value_text.trim() || p.value_text.length > 500) {
-          button.after(el('small', '有効な考察対象データなし。'));
-          button.disabled = true;
-          return;
+  const insightKinds = ['OBS', 'ANALYSIS', 'DERIVED', 'CALC', 'FCST'];
+  function insightSeriesForRow(row, metric, period) {
+    return collectSeries([row], { metrics: [metric], period }, row.data_type);
+  }
+  function appendCardInsight(root, rows, date, { openAssistant, preferredKind } = {}) {
+    const metric = byId.get(rows[0]?.metric_id);
+    if (!metric) return false;
+    if (openAssistant) {
+      installInsightStyle();
+      const button = createAiButton(metric.name + 'のAI横断考察を選択', true);
+      button.onclick = () => openAssistant(metric.id);
+      root.append(button);
+      return true;
+    }
+    const period = metric.period_type || 'day';
+    const eligible = rows.filter(
+      (row) =>
+        (period === 'day' ? row.local_date === date : row.local_date <= date) &&
+        insightKinds.includes(row.data_type) &&
+        numeric(row) &&
+        (!partialRecord(row) || isCompletePublishedWindow(row)),
+    );
+    if (!eligible.length) return false;
+    const card = { title: metric.name, category: metric.category, period, style: 'snapshot' };
+    const selector = eligible.length > 1 ? el('select') : null;
+    if (selector) {
+      selector.setAttribute('aria-label', metric.id + ' AI考察の系列');
+      eligible.forEach((row, index) => {
+        selector.append(
+          new Option(
+            [
+              types[row.data_type],
+              sources[row.source_id]?.[0],
+              displayLocation(row.location_id, row.payload.location?.name),
+              row.payload.extra?.model,
+              row.payload.canonical_unit,
+              row.local_date,
+            ]
+              .filter(Boolean)
+              .join(' ｜ '),
+            index,
+          ),
+        );
+      });
+      const preferredIndex = eligible.findIndex((row) => metricDataKind(row) === preferredKind);
+      if (preferredIndex >= 0) selector.selectedIndex = preferredIndex;
+    }
+    appendScientificInsight(root, [], card, date, date, {
+      label: metric.name + 'のAI横断考察',
+      scope: 'metric',
+      selector,
+      prepare: () => {
+        const row = eligible[Number(selector?.value || 0)];
+        return { series: insightSeriesForRow(row, metric, period), date: row.local_date };
+      },
+    });
+    return true;
+  }
+  function appendScopeInsight(root, readRows, date, category) {
+    const scopeName = category ? groups[category] : '世界全体';
+    const label = scopeName + 'のAI横断考察';
+    const card = { title: label, category, period: 'day', style: 'snapshot' };
+    appendScientificInsight(root, [], card, date, date, {
+      label,
+      scope: category ? 'category' : 'world',
+      prepare: () => {
+        // Pick up to 12 distinct metrics, preferring observations and spreading coverage across fields.
+        const byMetric = new Map();
+        for (const row of readRows()) {
+          if (row.local_date !== date || row.payload.extra?.period_type || !numeric(row)) continue;
+          const rank = insightKinds.indexOf(row.data_type);
+          if (rank < 0) continue;
+          const metric = byId.get(row.metric_id);
+          if (!metric || (category && metric.category !== category)) continue;
+          const previous = byMetric.get(metric.id);
+          const stamp = row.payload.fetched_at || '';
+          if (
+            previous &&
+            (rank > previous.rank || (rank === previous.rank && stamp <= previous.stamp))
+          )
+            continue;
+          const [series] = insightSeriesForRow(row, metric, 'day');
+          if (series) byMetric.set(metric.id, { series, rank, stamp, metric });
         }
-        card.style = 'event';
-        series = [
-          {
-            id: metric.id,
-            key: identity(row),
-            source: row.source_id,
-            location: row.location_id,
-            locationName: displayLocation(row.location_id, p.location?.name),
-            unit: p.canonical_unit || '',
-            snapshot: snapshot(row),
-            context: JSON.stringify([
-              p.valid_from || '',
-              p.valid_to || '',
-              p.extra?.period_label || '',
-            ]),
-            values: new Map([[date, p.value_text]]),
-            valueType: 'text',
-          },
-        ];
+        const queues = new Map();
+        const ordered = [...byMetric.values()].sort(
+          (a, b) => a.rank - b.rank || a.metric.id.localeCompare(b.metric.id),
+        );
+        for (const item of ordered) {
+          if (!queues.has(item.metric.category)) queues.set(item.metric.category, []);
+          queues.get(item.metric.category).push(item.series);
+        }
+        const series = [];
+        for (
+          let offset = 0;
+          offset < ordered.length && series.length < Math.min(12, ordered.length);
+          offset++
+        ) {
+          for (const queue of queues.values()) {
+            if (queue[offset]) series.push(queue[offset]);
+            if (series.length === 12) break;
+          }
+        }
+        return { series };
+      },
+    });
+  }
+  function buildObservationAssistant(root, date, readScope, readMetric, selection) {
+    const panel = el('details');
+    const heading = el('summary', 'AI観測アシスタント');
+    const hint = el(
+      'p',
+      date + ' JSTの選択に基づく保存値を使います。対象を確認してから考察を実行してください。',
+      'muted',
+    );
+    const level = el('select');
+    level.setAttribute('aria-label', 'AI考察の範囲');
+    level.append(
+      new Option('世界全体', 'world'),
+      new Option('分野', 'category'),
+      new Option('個別項目', 'metric'),
+    );
+    const category = el('select');
+    category.setAttribute('aria-label', 'AI考察の分野');
+    category.append(...Object.entries(groups).map(([code, name]) => new Option(name, code)));
+    const target = el('div');
+    const controls = el('div', '', 'world517-controls');
+    controls.append(level, category);
+    panel.append(heading, hint, controls, target);
+    panel.open = root.firstElementChild?.open || false;
+    root.replaceChildren(panel);
+    function draw() {
+      level.value = selection.level;
+      category.value = selection.category;
+      category.hidden = level.value !== 'category';
+      target.replaceChildren();
+      if (level.value === 'metric') {
+        const metric = byId.get(selection.metric);
+        if (!metric) {
+          target.append(el('p', '観測一覧の金色アイコンから項目を選択してください。'));
+        } else if (
+          !appendCardInsight(target, readMetric(metric), date, { preferredKind: selection.kind })
+        ) {
+          target.append(el('p', metric.name + '：考察に使える保存済み数値系列がありません。'));
+        }
+      } else {
+        const code = level.value === 'category' ? category.value : undefined;
+        appendScopeInsight(target, () => readScope(code), date, code);
       }
-      installObservationCommentStyle();
-      button.remove();
-      appendScientificInsight(root, series, card, date, date, true);
+    }
+    level.onchange = () => {
+      selection.level = level.value;
+      draw();
     };
-    root.append(button);
+    category.onchange = () => {
+      selection.category = category.value;
+      draw();
+    };
+    draw();
+    return {
+      selectCategory(code) {
+        selection.category = code;
+        selection.level = 'category';
+        draw();
+      },
+      selectMetric(id, reveal = false, kind) {
+        selection.metric = id;
+        selection.kind = kind;
+        selection.category = byId.get(id).category;
+        selection.level = 'metric';
+        draw();
+        if (reveal) {
+          panel.open = true;
+          heading.focus();
+          panel.scrollIntoView({ block: 'nearest' });
+        }
+      },
+    };
   }
   const markerSymbols = ['●', '▲', '■', '◆', '▼', '✚'];
   const markerOutlines = [
@@ -6412,6 +6581,7 @@ function createObservationDashboard({
     sliceSeriesRange,
     selectInsightRelated,
     appendCardInsight,
+    buildObservationAssistant,
     identity,
     summary,
     correlation,
