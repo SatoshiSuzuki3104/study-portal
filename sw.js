@@ -1,5 +1,5 @@
 const CACHE =
-  'study-portal-v6.0-shared-ui-final-3-statistics-6-range-integrity-7-regression-8-clock-axis-5-startup-gallery-6-layout433-watercolor-logo-20261209-discovery-39-eso-gallery-planets-size-lazy-memory1-lazy-world6-axis10-etag1-restore512-backup521-restore521-mobile-layout-discovery40-audit-v91-css-air-intervals-discovery-history-utc-chart-datum-gaps-photos228-card-backup521-review-first95-study-protection-discovery-preservation-audit-collapse-finite-event-ledger-chart-details-attempt-backup-egress485-analytics-layers-observation-cards-backdrop566-observation-quality-intelligence-home-storage-startup-weather1-news-fields-nature517-home-weather-research-legacy-snapshot-origin2-direct511-dialogue545-exp615-home-digest';
+  'study-portal-v6.0-shared-ui-final-3-statistics-6-range-integrity-7-regression-8-clock-axis-5-startup-gallery-6-layout433-watercolor-logo-20261209-discovery-39-eso-gallery-planets-size-lazy-memory1-lazy-world6-axis10-etag1-restore512-backup521-restore521-mobile-layout-discovery40-audit-v91-css-air-intervals-discovery-history-utc-chart-datum-gaps-photos228-card-backup521-review-first95-study-protection-discovery-preservation-audit-collapse-finite-event-ledger-chart-details-attempt-backup-egress485-analytics-layers-observation-cards-backdrop566-observation-quality-intelligence-home-storage-startup-weather1-news-fields-nature517-home-weather-research-legacy-snapshot-origin2-direct511-dialogue545-exp615-home-digest-science-evidence';
 const ICON_CACHE = 'nexus-world-icons-v1';
 const ENTRY = './%E6%8A%80%E8%A1%93%E8%B3%87%E6%A0%BC%20Study%20Portal%20Ver.2.6.html';
 const ASSETS = [
@@ -10,20 +10,20 @@ const ASSETS = [
   './nexus-startup-weather.js?v=1',
   './nexus-dialog-backdrop.js?v=1',
   './nexus-discovery.js?v=45-nature517-direct511-dialogue545',
-  './frontend/intelligence/intelligence.js?v=4-scheduled-digest',
-  './frontend/intelligence/sources.json?v=1',
+  './frontend/intelligence/intelligence.js?v=5-science-evidence',
+  './frontend/intelligence/sources.json?v=2-science',
   './frontend/intelligence/keywords.json?v=1',
   './nexus-discovery-lab.mjs?v=1',
   './nexus-discovery-catalog.json?v=24',
   './paper.js',
   './research-routes/guided-routes.mjs',
   './frontend/expansion/research/observation-handoff.mjs',
-  './portal4.js?v=6.0-shared-ui-intelligence-home-legacy-snapshot',
+  './portal4.js?v=6.0-home-science-evidence',
   './text417.js',
   './diary418.js',
-  './world-loader.js?v=25-intelligence-home-legacy-snapshot',
+  './world-loader.js?v=25-intelligence-home-legacy-snapshot-science-evidence',
   './world500-catalog.js?v=6.0',
-  './world500.js?v=6.0-regression-8-clock-axis-10-mobile-layout-audit-analysis-chart-datum-gaps-audit-collapse-finite-event-ledger-chart-details-egress485-analytics-layers-observation-cards-backdrop566-observation-quality-intelligence-home-legacy-snapshot',
+  './world500.js?v=6.0-regression-8-clock-axis-10-mobile-layout-audit-analysis-chart-datum-gaps-audit-collapse-finite-event-ledger-chart-details-egress485-analytics-layers-observation-cards-backdrop566-observation-quality-intelligence-home-legacy-snapshot-science-evidence',
   './world-encyclopedia.js?v=6.0-chart-layers-backdrop566',
   './memory-loader.js?v=1',
   './memory.js?v=6.0-voice11',

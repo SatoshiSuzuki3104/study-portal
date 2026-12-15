@@ -75,12 +75,31 @@ def check(browser, width, device):
                 }
                 for index in range(10)
             ]
+            paper = {
+                **NEWS,
+                "id": "paper",
+                "title": "合成プレプリント",
+                "summary": "The telescope recorded 20 exposures.",
+                "url": "https://arxiv.org/abs/2612.10001",
+                "publisher": "arXiv",
+            }
             assert route.request.method == "GET"
             body = {
                 **base,
                 "items": items,
                 "counts": {"ok": 10},
-                "aiSummary": {"text": SAVED_SUMMARY, "generatedAt": "2026-12-12T18:07:00+09:00"},
+                "science": {"news": [], "papers": [paper]},
+                "aiSummary": {
+                    "text": SAVED_SUMMARY,
+                    "generatedAt": "2026-12-12T18:07:00+09:00",
+                    "entries": {
+                        "paper": {
+                            "text": "望遠鏡で20回の露光を記録した。",
+                            "evidence": paper["summary"],
+                            "generatedAt": STAMP,
+                        },
+                    },
+                },
             }
         elif key == "daily.json":
             body = {
@@ -139,13 +158,21 @@ def check(browser, width, device):
         page.route("**/*", handle)
         page.goto(local + quote("技術資格 Study Portal Ver.2.6.html"))
         home = page.locator("#worldIntelligenceHome")
-        page.locator("#homeAiInsight").click()
-        expect(page.locator("#toast")).to_contain_text("AI考察は準備中")
+        assistant_enabled = page.locator("#world500Assistant").count() > 0
+        if not assistant_enabled:
+            page.locator("#homeAiInsight").click()
+            expect(page.locator("#toast")).to_contain_text("AI観測アシスタントは公開準備中")
         expect(home.get_by_text("経済産業省 · 太陽光発電の配信テスト")).to_be_visible()
         expect(home.get_by_text(SAVED_SUMMARY, exact=True)).to_be_visible()
         expect(home.get_by_text("要約の作成日時", exact=False)).to_contain_text("2026/12/12")
         assert home.locator("img").count() == 0
-        assert home.locator("li").count() == 10
+        expect(home.get_by_role("link", name="合成プレプリント")).to_have_attribute(
+            "href", "https://arxiv.org/abs/2612.10001"
+        )
+        expect(home.get_by_text("根拠（プレプリントの抄録抜粋）", exact=False)).to_be_visible()
+        expect(home.get_by_text("生成日時", exact=False)).to_contain_text("2026/12/13")
+        expect(home.get_by_text("査読状況は未確認")).to_be_visible()
+        assert home.locator("li").count() == 11
         assert set(traffic) == {"home.json"} and traffic["home.json"] < 8192
         pane = page.locator("#worldIntelligencePane")
         assert page.locator("#modeIntelligence + #modeWorld").count() == 1
@@ -275,6 +302,11 @@ def check(browser, width, device):
         expect(home.get_by_text("経済産業省 · 太陽光発電の配信テスト")).to_be_visible()
         page.locator("#modeQual").click()
         page.locator("#modeHome").click()
+        if assistant_enabled:
+            page.locator("#homeAiInsight").click()
+            expect(page.locator("#world500Assistant details")).to_have_attribute("open", "")
+            expect(page.locator("#world500Assistant summary")).to_be_focused()
+            page.locator("#modeHome").click()
         legacy_row = page.locator("#homeChanges .home-change-item").last
         expect(legacy_row.locator(".home-change-name")).to_have_text("最高気温")
         expect(legacy_row.locator(".home-change-meta")).to_contain_text("大阪")

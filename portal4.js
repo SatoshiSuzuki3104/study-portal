@@ -2574,8 +2574,39 @@ const status40 = (t, err = false) => {
 if (homePane) {
   $('homeObservation').onclick = () => $('modeWorld').click();
   $('homeAnalysis').onclick = () => $('modeWorldStats').click();
-  $('homeAiInsight').onclick = () =>
-    toast('AI考察は準備中です。AI分析の公開確認後に利用できます。');
+  $('homeAiInsight').onclick = async () => {
+    const assistant = $('world500Assistant');
+    if (!assistant) {
+      toast('AI観測アシスタントは公開準備中です。');
+      return;
+    }
+    $('homeObservation').click();
+    await window.nexusExpansionWorldReady?.();
+    if ($('world500LogContent').hidden || !homePane.hidden) return;
+    if (!assistant.firstElementChild) {
+      await new Promise((resolve) => {
+        const observer = new MutationObserver(() => {
+          if (assistant.firstElementChild) finish();
+        });
+        const timeout = setTimeout(finish, 5000);
+        function finish() {
+          observer.disconnect();
+          clearTimeout(timeout);
+          resolve();
+        }
+        observer.observe(assistant, { childList: true });
+      });
+    }
+    if ($('world500LogContent').hidden || !homePane.hidden) return;
+    const panel = assistant.querySelector('details');
+    if (!panel) {
+      toast('AI観測アシスタントを読み込めませんでした。');
+      return;
+    }
+    panel.open = true;
+    panel.querySelector('summary').focus({ preventScroll: true });
+    panel.scrollIntoView({ block: 'start' });
+  };
   const weatherPanel = $('startupWeather');
   const syncHomeWeather = () => {
     const copy = weatherPanel.cloneNode(true);

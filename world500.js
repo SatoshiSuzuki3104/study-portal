@@ -6834,12 +6834,50 @@ function createObservationDashboard({
           result.append(p);
         }
         const providerLabel = '使用AI：' + data.provider + ' ｜ モデル：' + data.model;
-        result.append(el('small', providerLabel + ' ｜ ' + data.promptVersion, 'muted'));
+        const generated = new Intl.DateTimeFormat('ja-JP', {
+          timeZone: 'Asia/Tokyo',
+          dateStyle: 'medium',
+          timeStyle: 'short',
+        }).format(data.receivedAt);
+        result.append(
+          el('small', providerLabel + ' ｜ ' + data.promptVersion, 'muted'),
+          el('p', '生成日時（応答受信時刻） ' + generated + ' JST', 'muted'),
+        );
         const scope = related.length
           ? '照合系列：' + related.map((item) => byId.get(item.id)?.name || item.id).join('、')
           : '照合系列なし（単独データからの仮説）';
         const evidence = el('details');
         evidence.append(el('summary', '考察の根拠・範囲'), el('p', scope, 'muted'));
+        evidence.append(el('p', payload.start + ' 〜 ' + payload.end + ' JST', 'muted'));
+        const seriesList = el('ol');
+        for (const [index, item] of [...series, ...related].entries()) {
+          const input = payload.series[index];
+          const line = el(
+            'li',
+            [
+              `S${index + 1}`,
+              input.name,
+              types[input.kind] || input.kind,
+              input.location,
+              `${input.points.length}点`,
+              input.unit,
+            ]
+              .filter(Boolean)
+              .join(' ｜ '),
+          );
+          const original = sources[item.source]?.[1];
+          if (original?.startsWith('https://')) {
+            const anchor = el('a', input.source);
+            anchor.href = original;
+            anchor.target = '_blank';
+            anchor.rel = 'noopener noreferrer';
+            line.append(' ｜ 出典 ', anchor);
+          } else if (input.source) {
+            line.append(' ｜ 出典 ' + input.source);
+          }
+          seriesList.append(line);
+        }
+        evidence.append(seriesList);
         evidence.append(
           el('small', 'AIによる推論。観測事実・公式予報とは区別してください。', 'muted'),
         );
@@ -6907,6 +6945,7 @@ function createObservationDashboard({
           throw new Error('AI出力形式エラー');
         }
         if (requestGeneration !== generation || !box.isConnected) return;
+        data.receivedAt = Date.now();
         insightCache.set(cacheKey, data);
         if (insightCache.size > 20) insightCache.delete(insightCache.keys().next().value);
         show(data);

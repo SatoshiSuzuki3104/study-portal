@@ -240,10 +240,73 @@
     return `最終収集 ${published} JST`;
   }
 
+  function renderScience(snapshot) {
+    if (!snapshot.science) return;
+    const groups = [
+      ['news', '科学ニュース（直近24時間）', '発表元の公開抜粋'],
+      ['papers', '最新論文（arXivプレプリント・直近7日）', 'プレプリントの抄録抜粋'],
+    ];
+    for (const [kind, title, basis] of groups) {
+      home.append(el('h3', title));
+      const rows = snapshot.science[kind];
+      if (!Array.isArray(rows) || !rows.length) {
+        status(home, '表示できる資料がありません。');
+        continue;
+      }
+      const list = el('ul');
+      for (const row of rows.slice(0, 3).filter(isNews)) {
+        const item = el('li');
+        item.append(link(row.title, row.url));
+        const published = Date.parse(row.published);
+        const when = Number.isFinite(published) ? `${dateFormat.format(published)} JST` : row.day;
+        item.append(
+          el(
+            'div',
+            [row.publisher, row.author, `${dateLabels[row.dateKind] || '公開'} ${when}`]
+              .filter(Boolean)
+              .join(' · '),
+            'muted',
+          ),
+        );
+        const summary = snapshot.aiSummary?.entries?.[row.id];
+        if (
+          typeof summary?.text === 'string' &&
+          summary.text.length <= 140 &&
+          typeof summary.evidence === 'string' &&
+          summary.evidence.length >= 12 &&
+          row.summary?.includes(summary.evidence) &&
+          Number.isFinite(Date.parse(summary.generatedAt))
+        ) {
+          item.append(
+            el('p', `AI要約 · ${summary.text}`),
+            el(
+              'small',
+              `生成日時 ${dateFormat.format(new Date(summary.generatedAt))} JST`,
+              'muted',
+            ),
+            el('p', `根拠（${basis}）「${summary.evidence}」`),
+          );
+        } else {
+          item.append(
+            el('p', row.summary ? `${basis} · ${row.summary}` : '要約に使える抜粋なし', 'muted'),
+          );
+        }
+        if (kind === 'papers') {
+          const review = el('small', '査読状況は未確認', 'muted');
+          if (row.license)
+            review.append(' · ', link('抄録のライセンス', row.license, ['creativecommons.org']));
+          item.append(review);
+        }
+        list.append(item);
+      }
+      home.append(list);
+    }
+  }
+
   async function renderHome() {
     const result = await publicData(
       'home.json',
-      32000,
+      48000,
       (value) => isSnapshot(value) && value.items.length <= 10 && value.counts,
     );
     home.replaceChildren();
@@ -258,11 +321,24 @@
     ) {
       const time = dateFormat.format(new Date(summary.generatedAt));
       home.append(
-        el('h3', 'AI要約'),
+        el('h3', '一般ニュースのAI要約'),
         el('p', summary.text),
         el('small', `要約の作成日時 ${time} JST`, 'muted'),
       );
+      if (Array.isArray(summary.sources) && summary.sources.length) {
+        const details = el('details');
+        const sources = el('ul');
+        for (const source of summary.sources.slice(0, 13)) {
+          if (typeof source?.title !== 'string') continue;
+          const item = el('li');
+          item.append(link(`${source.publisher} · ${source.title}`, source.url));
+          sources.append(item);
+        }
+        details.append(el('summary', '根拠資料（見出し・公開抜粋）'), sources);
+        home.append(details);
+      }
     }
+    if (result.value) renderScience(result.value);
     if (!result.value || result.value.day !== jstCalendar.format(new Date())) return;
     const { items, counts } = result.value;
     if (!items.length) {
@@ -275,7 +351,8 @@
     const list = el('ul');
     for (const item of items) {
       // HOME keeps the tiny summary request independent of the full source catalog.
-      const row = el('li', `${item.publisher} · ${item.title}`);
+      const row = el('li');
+      row.append(link(`${item.publisher} · ${item.title}`, item.url));
       list.append(row);
     }
     home.append(list);
