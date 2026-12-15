@@ -190,29 +190,31 @@ body:has(#homePane:not([hidden])) #nx-observatory + #studyModes {
     display: none;
   }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .nx-greeting {
-    animation: nx-welcome 0.38s ease-out;
-  }
-  @keyframes nx-welcome {
-    from {
-      opacity: 0;
-      transform: translateY(5px);
-    }
-  }
-}
-#nx-observatory .nx-labo {
+.nx-guide {
   position: absolute;
   left: 6%;
   bottom: 2%;
   width: 20%;
   height: 96%;
-  object-fit: contain;
+  display: grid;
+  place-items: end center;
   pointer-events: none;
-  filter: drop-shadow(0 4px 6px #08193377);
+  container-type: size;
+}
+.nx-guide-face {
+  width: min(100cqw, 100cqh, 144px);
+  aspect-ratio: 1;
+  background: url('../../assets/startup/observers.webp') var(--nx-guide-frame, 0%) center / 600%
+    100% no-repeat;
+  transform-origin: center 85%;
+}
+.nx-guide-face[data-expression='neutral'] {
+  width: 100%;
+  height: 100%;
+  background: url('../../assets/startup/labo.webp') center / contain no-repeat;
 }
 @media (max-width: 680px) {
-  #nx-observatory .nx-labo {
+  .nx-guide {
     left: 1%;
     width: 33%;
     height: 89%;

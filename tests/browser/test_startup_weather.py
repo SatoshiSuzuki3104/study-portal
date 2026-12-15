@@ -1,7 +1,7 @@
 """Exercise the actual startup screen with synthetic JMA responses and isolated storage."""
 
 import argparse
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from functools import partial
 from http.server import ThreadingHTTPServer
 from threading import Thread
@@ -49,6 +49,50 @@ FORECAST = [
         ],
     },
 ]
+
+
+def check_guide_rotation(page, scene):
+    face = scene.locator(".nx-guide-face")
+    speaker = scene.locator(".nx-greeting b")
+    comment = scene.locator(".nx-greeting span")
+    guides = (
+        ("アスト", "星が見える"),
+        ("テラ", "地形と観測値"),
+        ("メテオ", "雲の形"),
+        ("ラボ", "昨日と今日のデータ"),
+        ("リオ", "水位を追って"),
+        ("インフラくん", "身近な橋"),
+    )
+
+    def show_time(instant):
+        page.clock.set_fixed_time(instant)
+        page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+
+    page.emulate_media(reduced_motion="reduce")
+    for slot, (name, topic) in enumerate(guides):
+        show_time(INSTANT - timedelta(days=5 - slot))
+        expect(speaker).to_have_text(name)
+        expect(comment).to_contain_text(topic)
+        expect(scene).to_have_attribute("data-intensity", "bright" if slot == 0 else "soft")
+        expect(scene).to_have_attribute("data-emotion", "curious" if slot == 0 else "calm")
+        expect(face).to_have_attribute("data-expression", "neutral" if slot == 3 else "smile")
+        atlas = "labo.webp" if slot == 3 else "observers.webp"
+        assert atlas in face.evaluate("el => getComputedStyle(el).backgroundImage")
+        assert (
+            face.evaluate("el => el.style.getPropertyValue('--nx-guide-frame')") == f"{slot * 20}%"
+        )
+        assert face.evaluate("el => el.getAnimations().length") == 0
+
+    page.emulate_media(reduced_motion="no-preference")
+    # At the same JST day, the daytime greeting uses Labo's other official frame.
+    show_time(INSTANT - timedelta(days=2) + timedelta(hours=6))
+    expect(speaker).to_have_text("ラボ")
+    expect(comment).to_contain_text("おはよう！")
+    expect(face).to_have_attribute("data-expression", "smile")
+    assert face.evaluate("el => el.getAnimations()[0]?.effect.getTiming().duration") == 520
+    page.wait_for_function("document.querySelector('.nx-guide-face').getAnimations().length === 0")
+    show_time(INSTANT - timedelta(days=2) + timedelta(hours=6, minutes=1))
+    assert face.evaluate("el => el.getAnimations().length") == 0
 
 
 def check(browser, local, width, height, device):
@@ -149,15 +193,22 @@ def check(browser, local, width, height, device):
         page.wait_for_function("window.portalDB.ready && !document.querySelector('main').inert")
         scene = page.locator("#nx-observatory")
         expect(scene).to_be_visible()
-        expect(scene.locator(".nx-greeting b")).to_have_text("ラボ")
-        expect(scene.locator(".nx-labo")).to_be_visible()
-        page.wait_for_function("document.querySelector('.nx-labo').naturalWidth > 0")
+        expect(scene.locator(".nx-greeting b")).to_have_text("インフラくん")
+        expect(scene.locator(".nx-guide-face")).to_be_visible()
         expect(scene.locator("strong")).to_have_text("00:25")
         expect(scene.locator("small")).to_have_text("大阪 0 ℃")
         assert scene.evaluate("el => el.scrollWidth <= el.clientWidth")
         learning = page.evaluate("JSON.stringify([state.records, state.answers, state.v15])")
 
         if not device:
+            # Meteo reuses the weather panel's already parsed, valid observation.
+            page.clock.set_fixed_time(INSTANT - timedelta(days=3))
+            page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+            expect(scene.locator(".nx-greeting b")).to_have_text("メテオ")
+            expect(scene.locator(".nx-greeting span")).to_contain_text("大阪の観測値が届いたよ")
+            assert len(requests) == 3
+            page.clock.set_fixed_time(INSTANT)
+
             # Unchanged startup and no provider calls while both cache entries are fresh.
             page.reload(wait_until="load")
             expect(startup).to_be_hidden()
@@ -188,6 +239,7 @@ def check(browser, local, width, height, device):
                 page.evaluate("JSON.stringify([state.records, state.answers, state.v15])")
                 == learning
             )
+            check_guide_rotation(page, scene)
         print(f"PASS startup weather {width}×{height}")
     finally:
         while held:
