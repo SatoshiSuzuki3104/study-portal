@@ -6689,12 +6689,13 @@ function createObservationDashboard({
     .world500-ai-button { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:40px; padding:8px 13px; border:1px solid #a86b13; border-radius:9px; background:#f4c46b; color:#362400; font-size:13px; font-weight:650; cursor:pointer; }
     .world500-ai-button:disabled { opacity:.6; cursor:wait; }
     .world500-ai-button-icon { font-size:16px; line-height:1; }
-    button.world500-cross-ai-button { min-width:40px; padding:0; }
-    .world500-cross-ai-button .world500-ai-button-icon { border:1px solid #a86b13; border-radius:6px; padding:3px; }
+    button.world500-cross-ai-button { min-width:40px; min-height:36px; padding:5px 9px; background:transparent; color:var(--mut); border:1px solid var(--line); font-size:12px; }
+    .world500-cross-ai-button .world500-ai-button-icon { font-size:13px; }
     .world500-scientific-insight select { min-width:0; max-width:100%; }
     .world500-scientific-insight { overflow-wrap:anywhere; }
     .world500-scientific-insight strong { font-weight:700; }
-    .world500-ai-button:hover:not(:disabled), button.world500-cross-ai-button:hover:not(:disabled) { background:#ffda92; color:#362400; }
+    .world500-ai-button:hover:not(:disabled) { background:#ffda92; color:#362400; }
+    button.world500-cross-ai-button:hover:not(:disabled) { background:transparent; color:var(--accent); border-color:var(--accent); }
     .world500-ai-button:focus-visible, button.world500-cross-ai-button:focus-visible { outline:2px solid #b77716; outline-offset:3px; }
     `;
     document.head.append(style);
@@ -6709,6 +6710,7 @@ function createObservationDashboard({
       button.classList.add('world500-cross-ai-button');
       button.setAttribute('aria-label', label);
       button.title = label;
+      button.append(document.createTextNode('AI考察'));
     } else button.append(document.createTextNode(label));
     return button;
   }
@@ -7137,7 +7139,7 @@ function createObservationDashboard({
       if (level.value === 'metric') {
         const metric = byId.get(selection.metric);
         if (!metric) {
-          target.append(el('p', '観測一覧の金色アイコンから項目を選択してください。'));
+          target.append(el('p', '観測一覧の「AI考察」から項目を選択してください。'));
         } else if (
           !appendCardInsight(target, readMetric(metric), date, { preferredKind: selection.kind })
         ) {
@@ -7428,6 +7430,29 @@ function createObservationDashboard({
       style === 'line'
         ? series.map((item, i) => chartSegments(sorted[i], item, card, x, y, b))
         : [];
+    // Shade each observed contiguous segment to the visible zero baseline.
+    if (style === 'line') {
+      const baseline = y(Math.max(b.lo, Math.min(b.hi, 0)));
+      projected.forEach((points, index) => {
+        const color = series[index].plotColor || seriesColor(index);
+        let d = '';
+        for (let i = 1; i < points.length; i++) {
+          const a = points[i - 1];
+          const p = points[i];
+          if (!p.connected || !a.inBounds || !p.inBounds || p.x <= a.x) continue;
+          d += `M${a.x} ${baseline}L${a.x} ${a.y}L${p.x} ${p.y}L${p.x} ${baseline}Z`;
+        }
+        if (d)
+          put('path', {
+            d,
+            fill: color,
+            'fill-opacity': Math.min(0.16, 0.35 / series.length),
+            'pointer-events': 'none',
+            'aria-hidden': 'true',
+            class: 'nexus-chart-area',
+          });
+      });
+    }
     const bands = style === 'line' && card.period === 'day' ? rangeBands(series) : [];
     if (globalThis.nexusChartLayers && style === 'line' && card.style !== 'stack') {
       const comparableDatum = sameWaterBasis(series);
@@ -7918,6 +7943,23 @@ function createObservationDashboard({
       markers.push([hour, value, xx, yy]);
       previous = hour;
     }
+    const baseline = y(Math.max(axis.lo, Math.min(axis.hi, 0)));
+    let area = '';
+    for (let i = 1; i < markers.length; i++) {
+      const [a, , ax, ay] = markers[i - 1];
+      const [b, , bx, by] = markers[i];
+      if (b !== a + 1) continue;
+      area += `M${ax} ${baseline}L${ax} ${ay}L${bx} ${by}L${bx} ${baseline}Z`;
+    }
+    if (area)
+      put('path', {
+        d: area,
+        fill: seriesColor(0),
+        'fill-opacity': 0.16,
+        'pointer-events': 'none',
+        'aria-hidden': 'true',
+        class: 'nexus-chart-area',
+      });
     put('path', { d: path, fill: 'none', stroke: seriesColor(0), 'stroke-width': 1.7 });
     for (const [hour, value, xx, yy] of markers) {
       const mark = pointMarker(svg, 0, xx, yy, seriesColor(0));
@@ -10026,11 +10068,13 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
         (!lastFresh || fromCache || marineSavedCoverage([m], new Set()).unchecked);
       const emptyLabel = periodUnchecked || uncheckedSea ? '保存値未確認' : '保存値なし';
       attachMetricKinds(item, m.id, kindRows, emptyLabel);
-      if (has)
-        observationDashboard.appendCardInsight(item, rs, selectedDate, {
+      if (has) {
+        const actions = item.querySelector('.world524-card-title') || item;
+        observationDashboard.appendCardInsight(actions, rs, selectedDate, {
           openAssistant: (id) =>
             auditAssistant.selectMetric(id, true, metricKindSelections.get(id)),
         });
+      }
       if (!m.supported || m.blocker || m.candidate_url) {
         const candidate = el('details');
         candidate.append(el('summary', '候補情報・実装状況'));
@@ -10262,6 +10306,7 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
   function installComparisonStyle() {
     let style = el('style');
     style.textContent = `.world517-audit small,.world517-audit-item small{display:block;line-height:1.5;overflow-wrap:anywhere;color:var(--mut)}.world517-controls{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;align-items:center}.world517-controls input,.world517-controls select{max-width:100%;min-width:0}.world517-audit-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:8px;margin-top:8px}.world517-audit-item:focus{outline:2px solid var(--accent);outline-offset:2px}.world517-audit-item{min-width:0;border:1px solid var(--line);border-radius:8px;padding:8px;overflow-wrap:anywhere}.world517-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,90px),1fr));gap:4px;margin:7px 0}.world517-cell{border:1px solid var(--line);padding:4px;border-radius:5px;min-width:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.world517-cell strong,.world517-cell span{display:block;font-size:12px;line-height:1.5}.world517-cell .world517-up{color:#dc2626;font-weight:800}.world517-cell .world517-down{color:#2563eb;font-weight:800}.world517-cell small{display:block;font-size:10px;line-height:1.4;color:var(--mut)}@media(max-width:550px){.world517-audit-grid{grid-template-columns:1fr}.world517-strip{grid-template-columns:1fr}.world517-cell strong,.world517-cell span{font-size:12px}}`;
+    style.textContent += `.world517-audit-item .world524-card-title{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}.world517-audit-item .world524-card-title>strong,.world517-audit-item .world524-card-title>small{flex:0 0 100%}.world517-audit-item button[data-encyclopedia]{min-height:36px;padding:5px 9px;font-size:12px;margin:0;background:transparent;color:var(--mut)}.world517-audit-item .world524-card-title>button[data-encyclopedia]{margin-inline-start:0;max-width:100%}.world517-audit-item .world503-line{padding:6px 0}.world517-audit-item details>summary{font-size:13px}`;
     document.head.append(style);
   }
 
