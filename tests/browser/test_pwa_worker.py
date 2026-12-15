@@ -113,6 +113,14 @@ def check_asset_payload_traffic(browser, validators=False):
     _, world_bundle = world_asset_urls()
     startup_weather = re.search(r'src="(nexus-startup-weather\.js\?v=[^"]+)" async', HTML).group(1)
     assert ("./" + startup_weather) in urls, (startup_weather, urls)
+    observatory_assets = re.findall(r'(?:href|src)="(frontend/home/observatory\.[^"]+)"', HTML)
+    assert len(observatory_assets) == 2, observatory_assets
+    offline_scene_assets = (
+        *observatory_assets,
+        "assets/startup/observatory.webp",
+        "assets/startup/labo.webp",
+    )
+    assert all("./" + asset in urls for asset in offline_scene_assets)
     targets = (
         "world500-catalog.js?v=6.0",
         world_bundle,
@@ -241,6 +249,9 @@ def check_asset_payload_traffic(browser, validators=False):
             verify_targets()
         with lock:
             phase = "offline"
+        for asset in offline_scene_assets:
+            body = bodies[PREFIX + asset.split("?")[0]]
+            expected[asset] = [len(body), hashlib.sha256(body).hexdigest()]
         verify_targets()
         with lock:
             report = {
@@ -283,7 +294,7 @@ def check_asset_payload_traffic(browser, validators=False):
         else:
             assert report["phases"]["install"]["body_bytes"] == sum(map(len, bodies.values()))
             assert report["phases"]["online_repeat"]["body_bytes"] == sum(
-                wanted[0] for wanted in expected.values()
+                expected[asset][0] for asset in targets
             )
         print("PWA_PAYLOAD_AUDIT " + json.dumps(report, ensure_ascii=False, sort_keys=True))
     finally:

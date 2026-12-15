@@ -26,13 +26,61 @@ body:has(#homePane:not([hidden])) #nx-observatory {
   padding: 12px 1.6% 12px 28%;
   min-height: clamp(162px, 16vw, 325px);
   box-sizing: border-box;
-  background: #183969 url('../../assets/startup/observatory.webp') center 45% / cover no-repeat;
+  --season-light: transparent;
+  --phase-light: transparent;
+  --forecast-light: transparent;
+  --labo-light: 1;
+  gap: 12px;
+  background:
+    linear-gradient(var(--forecast-light), var(--forecast-light)),
+    linear-gradient(160deg, var(--phase-light), transparent 110%),
+    linear-gradient(20deg, transparent, var(--season-light)),
+    #183969 url('../../assets/startup/observatory.webp') center 45% / cover no-repeat;
   border-top: 1px solid #ffffff80;
   box-shadow: inset 0 -7px 10px -8px #fff;
 }
+#nx-observatory[data-season='spring'] {
+  --season-light: #f9b2c844;
+}
+#nx-observatory[data-season='summer'] {
+  --season-light: #f8df5342;
+}
+#nx-observatory[data-season='autumn'] {
+  --season-light: #ed9b4655;
+}
+#nx-observatory[data-season='winter'] {
+  --season-light: #b7e5ff66;
+}
+#nx-observatory[data-phase='morning'] {
+  --phase-light: #ffc79080;
+}
+#nx-observatory[data-phase='evening'] {
+  --phase-light: #57306dbb;
+  --labo-light: 0.94;
+}
+#nx-observatory[data-phase='night'] {
+  --phase-light: #031337e6;
+  --labo-light: 0.88;
+}
+#nx-observatory[data-weather='clear'] {
+  --forecast-light: #fff1a01a;
+}
+#nx-observatory[data-weather='cloud'] {
+  --forecast-light: #71809944;
+}
+#nx-observatory[data-weather='rain'] {
+  --forecast-light: #254f7355;
+}
+#nx-observatory[data-weather='snow'] {
+  --forecast-light: #c8dfff55;
+}
 .nx-greeting {
   position: relative;
-  white-space: pre-line;
+  display: grid;
+  row-gap: 2px;
+  min-width: 0;
+  max-width: 43ch;
+  overflow-wrap: anywhere;
   line-height: 1.52;
   font-weight: 650;
   padding: 14px clamp(14px, 1.7vw, 32px) 10px;
@@ -42,6 +90,10 @@ body:has(#homePane:not([hidden])) #nx-observatory {
   box-shadow: 0 3px 14px #0e284a55;
   border: 2px solid white;
   font-size: clamp(13px, 1.28vw, 21px);
+}
+.nx-greeting small {
+  font-size: 0.84em;
+  font-weight: 500;
 }
 .nx-greeting::before {
   content: '';
@@ -64,6 +116,7 @@ body:has(#homePane:not([hidden])) #nx-observatory {
 }
 .nx-clock {
   display: grid;
+  flex-shrink: 0;
   justify-items: center;
   background: #11245299;
   color: white;
@@ -80,7 +133,7 @@ body:has(#homePane:not([hidden])) #nx-observatory {
   line-height: 1.22;
 }
 #nx-observatory .nx-clock small {
-  font-size: 0.94em;
+  font-size: 0.78em;
   color: white;
 }
 body:has(#homePane:not([hidden])) #nx-observatory + #studyModes::before {
@@ -165,20 +218,20 @@ body:has(#homePane:not([hidden])) #nx-observatory + #studyModes {
   body:has(#homePane:not([hidden])) #nx-observatory {
     min-height: 144px;
     background-position: 12% center;
-    padding: 50px 8px 10px 38%;
+    padding: 58px 8px 10px 38%;
   }
   .nx-greeting {
     font-size: 12px;
     padding: 12px 8px 8px;
     border-radius: 13px;
-    white-space: normal;
   }
   .nx-clock {
     position: absolute;
     right: 12px;
     top: 5px;
-    display: flex;
-    gap: 6px;
+    grid-template-columns: auto auto;
+    align-items: center;
+    gap: 0 6px;
     padding: 3px 6px;
     border-radius: 7px;
     font-size: 11px;
@@ -187,7 +240,7 @@ body:has(#homePane:not([hidden])) #nx-observatory + #studyModes {
     font-size: 1.4em;
   }
   #nx-observatory .nx-clock small {
-    display: none;
+    grid-column: 1 / -1;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -209,7 +262,7 @@ body:has(#homePane:not([hidden])) #nx-observatory + #studyModes {
   height: 96%;
   object-fit: contain;
   pointer-events: none;
-  filter: drop-shadow(0 4px 6px #08193377);
+  filter: brightness(var(--labo-light)) drop-shadow(0 4px 6px #08193377);
 }
 @media (max-width: 680px) {
   #nx-observatory .nx-labo {

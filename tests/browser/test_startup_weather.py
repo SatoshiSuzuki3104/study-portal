@@ -1,7 +1,7 @@
 """Exercise the actual startup screen with synthetic JMA responses and isolated storage."""
 
 import argparse
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from functools import partial
 from http.server import ThreadingHTTPServer
 from threading import Thread
@@ -152,12 +152,69 @@ def check(browser, local, width, height, device):
         expect(scene.locator(".nx-greeting b")).to_have_text("ラボ")
         expect(scene.locator(".nx-labo")).to_be_visible()
         page.wait_for_function("document.querySelector('.nx-labo').naturalWidth > 0")
-        expect(scene.locator("strong")).to_have_text("00:25")
-        expect(scene.locator("small")).to_have_text("大阪 0 ℃")
+        expect(scene.locator(".nx-clock strong")).to_have_text("00:25")
+        expect(scene.locator(".nx-clock small")).to_have_text("大阪 0 ℃（12/14 00:20 観測）")
+        expect(scene).to_have_attribute("data-phase", "night")
+        expect(scene).to_have_attribute("data-season", "winter")
+        expect(scene).to_have_attribute("data-weather", "rain")
+        expect(scene.locator(".nx-greeting span")).to_contain_text("気象庁・大阪の予報：雨")
+        world = scene.locator(".nx-greeting small")
+        expect(world).to_have_text("世界観測：今日の比較は未確認")
+
+        # Synthetic v2 snapshot, written through the saved comparison render path.
+        snapshot = {
+            "schema": 2,
+            "date": "2026-12-14",
+            "items": [
+                {"label": "旧形式の変化"},
+                {
+                    "metricId": "WX.01",
+                    "metricName": "気温",
+                    "location": "大阪",
+                    "dataType": "観測速報・カタログ速報",
+                    "currentValue": "0 ℃",
+                    "baselineValue": "4 ℃",
+                    "source": "気象庁",
+                    "text": "−4 ℃",
+                    "comparisonDate": "2026-12-13",
+                },
+            ],
+        }
+        page.evaluate(
+            """snapshot => {
+                localStorage.setItem('nexus.home.changes', JSON.stringify(snapshot));
+                window.renderHomeChanges();
+            }""",
+            snapshot,
+        )
+        expect(world).to_have_text(
+            "世界観測の保存分：気温（大阪・観測速報・カタログ速報）−4 ℃ · 2026-12-13比 · 気象庁"
+        )
         assert scene.evaluate("el => el.scrollWidth <= el.clientWidth")
         learning = page.evaluate("JSON.stringify([state.records, state.answers, state.v15])")
 
         if not device:
+            # The existing observation expires in the open page while the forecast stays valid.
+            page.clock.set_fixed_time(INSTANT + timedelta(minutes=35))
+            page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+            expect(scene.locator(".nx-clock small")).to_have_text("大阪の現在気温：未確認")
+            expect(scene).to_have_attribute("data-weather", "rain")
+            expect(world).to_contain_text("世界観測の保存分：気温")
+
+            # A background tab rechecks freshness and season when it becomes visible.
+            morning = datetime(2027, 2, 28, 21, tzinfo=timezone.utc)
+            page.clock.set_fixed_time(morning)
+            page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+            expect(scene.locator(".nx-clock span")).to_have_text("2027/03/01 (月) · 春 · JST")
+            expect(scene.locator(".nx-greeting strong")).to_have_text("おはよう！")
+            expect(scene).to_have_attribute("data-season", "spring")
+            expect(scene).to_have_attribute("data-phase", "morning")
+            expect(scene).to_have_attribute("data-weather", "unknown")
+            expect(world).to_have_text("世界観測：今日の比較は未確認")
+            expect(scene.locator(".nx-greeting span")).to_have_text("大阪の予報：未確認")
+            assert len(requests) == 3
+
+            page.clock.set_fixed_time(INSTANT)
             # Unchanged startup and no provider calls while both cache entries are fresh.
             page.reload(wait_until="load")
             expect(startup).to_be_hidden()
@@ -170,7 +227,8 @@ def check(browser, local, width, height, device):
             page.reload(wait_until="load")
             expect(weather.get_by_text("現在気温 取得できません")).to_have_count(1)
             expect(weather.get_by_text("最高 0 ℃ ／ 最低 未提供")).to_have_count(1)
-            expect(scene.locator("small")).to_have_text("日本標準時")
+            expect(scene.locator(".nx-clock small")).to_have_text("大阪の現在気温：未確認")
+            expect(scene).to_have_attribute("data-weather", "rain")
             assert len(requests) == 5
 
             # Both entries expire. The page finishes normal startup while JMA is still pending.
