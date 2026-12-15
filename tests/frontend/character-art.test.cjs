@@ -21,7 +21,7 @@ test('the six official characters use the original atlas and explicitly mark unp
       assert.ok(fs.existsSync(path.join(root, art.src)), art.src);
     }
     for (const key of Object.keys(expressions).filter((key) => key !== 'joy')) {
-      assert.equal(images[key], null);
+      assert.equal(images[key], key === 'neutral' ? images.portrait : null);
     }
     assert.equal(images.portrait?.src, id === 'labo' ? 'assets/startup/labo.webp' : undefined);
   }

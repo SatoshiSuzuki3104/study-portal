@@ -14,23 +14,23 @@
     ['meteo', 'メテオ', null],
     ['labo', 'ラボ', { src: 'assets/startup/labo.webp' }],
     ['rio', 'リオ', null],
-    ['infra', 'インフラ', null],
+    ['infra', 'インフラくん', null],
   ].map(([id, name, portrait], index, rows) => ({
     id,
     name,
     images: {
       portrait,
       joy: { src: atlas, position: (100 * index) / (rows.length - 1), scale: rows.length },
-      neutral: null,
+      neutral: portrait,
       surprise: null,
       concern: null,
     },
   }));
 
-  function dailyJoy(time) {
+  function dailyCharacter(time) {
     const day = Math.floor((time + 9 * 3600000) / 86400000);
     const index = ((day % characters.length) + characters.length) % characters.length;
-    return characters[index].images.joy;
+    return characters[index];
   }
 
   function render(container, id, expression, report = () => {}) {
@@ -74,5 +74,11 @@
     display(0);
   }
 
-  window.NexusCharacterArt = { characters, expressions, dailyJoy, render };
+  window.NexusCharacterArt = {
+    characters,
+    expressions,
+    dailyCharacter,
+    dailyJoy: (time) => dailyCharacter(time).images.joy,
+    render,
+  };
 })();
