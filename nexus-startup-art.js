@@ -3259,11 +3259,6 @@
     '0.12%',
     '0.08%',
   ];
-  // Atlas order: Asto, Terra, Meteo, Labo, Rio, Infra. One selection per launch in JST.
-  function observerPosition(time) {
-    const day = Math.floor((time + 9 * 3600000) / 86400000);
-    return (day % 6) * 20;
-  }
   const storageKey = 'nexus.startup.gallery.v1';
   const validTheme = (value) => Number.isInteger(value) && value >= 0 && value < rows.length;
   const validEntry = (entry) =>
@@ -3293,13 +3288,14 @@
   } catch (_) {
     persistent = false;
   }
+  const badge = doc.defaultView.NexusCharacterArt?.dailyJoy(selected.time);
   const style = doc.createElement('style');
   style.textContent = `
 :is(#storageStartup,#homeWeather) .nx-startup-weather-head>b::before{
   content:"";display:inline-block;vertical-align:middle;width:clamp(22px,4vmin,36px);aspect-ratio:1;
   margin-inline-end:5px;pointer-events:none;
-  background-image:url("./assets/startup/observers.webp"),radial-gradient(circle,#ffda8240,transparent 70%);
-  background-position:${observerPosition(selected.time)}% center,center;background-size:600% 100%,cover;background-repeat:no-repeat;
+  background-image:${badge ? `url("./${badge.src}"),` : ''}radial-gradient(circle,#ffda8240,transparent 70%);
+  background-position:${badge?.position ?? 50}% center,center;background-size:${badge ? `${badge.scale * 100}% 100%,` : ''}cover;background-repeat:no-repeat;
 }
 @media(prefers-reduced-motion:no-preference){
   #storageStartup .nx-startup-weather-head>b::before{animation:nx-ob-greet .65s ease-out}

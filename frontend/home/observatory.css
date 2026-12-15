@@ -207,7 +207,9 @@ body:has(#homePane:not([hidden])) #nx-observatory + #studyModes {
   bottom: 2%;
   width: 20%;
   height: 96%;
-  object-fit: contain;
+  display: grid;
+  place-items: end center;
+  container-type: size;
   pointer-events: none;
   filter: drop-shadow(0 4px 6px #08193377);
 }
@@ -218,4 +220,81 @@ body:has(#homePane:not([hidden])) #nx-observatory + #studyModes {
     height: 89%;
     bottom: 4%;
   }
+}
+
+#nx-observatory .nx-labo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+#nx-observatory .nx-labo .nx-character-atlas {
+  width: min(100cqw, 100cqh);
+  height: auto;
+}
+
+#nx-observatory .nx-greeting button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+#nx-character-gallery {
+  box-sizing: border-box;
+  width: min(320px, calc(100% - 24px));
+  max-height: calc(100% - 24px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--text);
+  padding: 16px;
+}
+
+#nx-character-gallery::backdrop {
+  background: #07121aab;
+}
+
+#nx-character-gallery h2 {
+  margin: 0 0 12px;
+  font-size: 1.1rem;
+}
+
+#nx-character-gallery label {
+  display: grid;
+  gap: 4px;
+  margin-block: 8px;
+}
+
+#nx-character-gallery .nx-character-preview {
+  display: grid;
+  place-items: center;
+  width: 144px;
+  aspect-ratio: 1;
+  margin: 12px auto;
+  border-radius: 10px;
+  background: radial-gradient(circle, #ffda8240, transparent 70%);
+}
+
+#nx-character-gallery .nx-character-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+#nx-character-gallery [role='status'] {
+  min-height: 1.5em;
+  margin-block: 8px;
+}
+
+#nx-observatory .nx-labo .nx-character-atlas,
+#nx-character-gallery .nx-character-preview .nx-character-atlas {
+  aspect-ratio: 1;
+  object-fit: cover;
 }

@@ -129,6 +129,31 @@ test('install caches all declared app files and preserves compatibility entrypoi
   }
   assert.equal(await (await w.fetchEvent(scope + 'portal4.js?v=6.0-activity-days')).text(), 'app');
 });
+test('character art preserves offline access without precaching the HOME portrait', async () => {
+  const entry = scope + 'frontend/home/character-art.js?v=1';
+  const atlas = scope + 'assets/startup/observers.webp';
+  const portrait = scope + 'assets/startup/labo.webp';
+  let online = true;
+  const w = worker(async () => {
+    if (!online) throw Error('offline');
+    return new Response('portrait');
+  });
+  await w.lifecycle('install');
+  const cache = w.store(w.config.CACHE);
+  assert.ok(await cache.match(entry));
+  assert.ok(await cache.match(atlas));
+  assert.equal(await cache.match(portrait), undefined);
+  assert.equal(await (await w.fetchEvent(portrait)).text(), 'portrait');
+  online = false;
+  assert.equal(await (await w.fetchEvent(portrait)).text(), 'portrait');
+
+  const updated = worker();
+  await updated.store('study-portal-old').put(portrait, new Response('previous portrait'));
+  await updated.lifecycle('install');
+  await updated.lifecycle('activate');
+  assert.equal(await (await updated.fetchEvent(portrait)).text(), 'previous portrait');
+  assert.equal(updated.stores.has('study-portal-old'), false);
+});
 test('activation migrates old encyclopedia resources but leaves unrelated caches alone', async () => {
   const w = worker();
   await w.lifecycle('install');

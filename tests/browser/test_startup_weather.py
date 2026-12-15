@@ -64,6 +64,8 @@ def check(browser, local, width, height, device):
     startup = page.locator("#storageStartup")
     weather = page.locator("#startupWeather")
     requests = []
+    art_requests = []
+    blocked_art = set()
     held = []
     hold_cloud = True
     fail_weather = False
@@ -79,6 +81,12 @@ def check(browser, local, width, height, device):
     def route_request(route):
         url = route.request.url
         if url.startswith(local):
+            if url.endswith(("labo.webp", "observers.webp")):
+                filename = url.rsplit("/", 1)[1]
+                art_requests.append(filename)
+                if filename in blocked_art:
+                    route.fulfill(status=404)
+                    return
             if hold_cloud and url.startswith(local + "cloud.js"):
                 route.fulfill(body=gated_cloud, content_type="application/javascript")
             else:
@@ -143,6 +151,7 @@ def check(browser, local, width, height, device):
             assert startup.evaluate(layout_fits)
             fact.evaluate("el => el.lastChild.remove()")
         assert len(requests) == 3
+        assert art_requests == ["observers.webp"], art_requests
         hold_cloud = False
         page.evaluate("window.releaseStartupFixture()")
         expect(startup).to_be_hidden()
@@ -151,10 +160,34 @@ def check(browser, local, width, height, device):
         expect(scene).to_be_visible()
         expect(scene.locator(".nx-greeting b")).to_have_text("ラボ")
         expect(scene.locator(".nx-labo")).to_be_visible()
-        page.wait_for_function("document.querySelector('.nx-labo').naturalWidth > 0")
+        portrait = scene.locator(".nx-labo img")
+        expect(portrait).to_have_attribute("loading", "lazy")
+        expect(portrait).to_have_attribute("src", "assets/startup/labo.webp")
+        page.wait_for_function("document.querySelector('.nx-labo img').naturalWidth > 0")
         expect(scene.locator("strong")).to_have_text("00:25")
         expect(scene.locator("small")).to_have_text("大阪 0 ℃")
         assert scene.evaluate("el => el.scrollWidth <= el.clientWidth")
+        trigger = scene.get_by_role("button", name="ラボと公式キャラクターの表情を見る")
+        trigger.click()
+        gallery = page.get_by_role("dialog", name="公式キャラクターの表情")
+        expect(gallery).to_be_visible()
+        character = gallery.get_by_label("キャラクター")
+        expression = gallery.get_by_label("表情")
+        expect(character.locator("option")).to_have_count(6)
+        expect(character).to_have_value("labo")
+        preview = gallery.locator(".nx-character-preview img")
+        expect(preview).to_have_attribute("loading", "lazy")
+        expect(preview).to_have_attribute("src", "assets/startup/observers.webp")
+        for index, character_id in enumerate(("asto", "terra", "meteo", "labo", "rio", "infra")):
+            character.select_option(character_id)
+            expect(preview).to_have_css("object-position", f"{20 * index}% 50%")
+        expression.select_option(label="驚き（未制作）")
+        expect(gallery.get_by_role("status")).to_have_text("未制作 · 喜びの画像を表示")
+        expect(preview).to_have_attribute("src", "assets/startup/observers.webp")
+        assert gallery.evaluate("el => el.scrollWidth <= el.clientWidth")
+        page.keyboard.press("Escape")
+        expect(gallery).to_have_count(0)
+        expect(trigger).to_be_focused()
         learning = page.evaluate("JSON.stringify([state.records, state.answers, state.v15])")
 
         if not device:
@@ -188,6 +221,22 @@ def check(browser, local, width, height, device):
                 page.evaluate("JSON.stringify([state.records, state.answers, state.v15])")
                 == learning
             )
+            fail_weather = False
+            blocked_art.add("labo.webp")
+            page.reload(wait_until="load")
+            expect(scene.locator(".nx-labo img")).to_have_attribute(
+                "src", "assets/startup/observers.webp"
+            )
+            page.wait_for_function("document.querySelector('.nx-labo img').naturalWidth > 0")
+            blocked_art.add("observers.webp")
+            page.reload(wait_until="load")
+            expect(scene.locator(".nx-labo img")).to_have_count(0)
+            trigger.click()
+            gallery.get_by_label("表情").select_option("neutral")
+            expect(gallery.get_by_role("status")).to_have_text("未制作 · 代替画像を読み込めません")
+            expect(gallery.locator(".nx-character-preview img")).to_have_count(0)
+            gallery.get_by_role("button", name="閉じる").click()
+            expect(trigger).to_be_focused()
         print(f"PASS startup weather {width}×{height}")
     finally:
         while held:
