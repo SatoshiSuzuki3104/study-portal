@@ -9,29 +9,26 @@
 
   const art = window.NexusCharacterArt;
   if (!art) return;
-  const guides = [
-    { name: 'アスト', comment: '今夜の空には、どんな星が見えるかな？', lift: 5, tilt: -2 },
-    { name: 'テラ', comment: '地図を広げて、地形と観測値を見比べてみよう。', lift: 2, tilt: 3 },
-    { name: 'メテオ', comment: '雲の形から、空の変化を探してみよう。', lift: 7, tilt: -3 },
-    {
-      name: 'ラボ',
+  const guides = {
+    asto: { comment: '今夜の空には、どんな星が見えるかな？', lift: 5, tilt: -2 },
+    terra: { comment: '地図を広げて、地形と観測値を見比べてみよう。', lift: 2, tilt: 3 },
+    meteo: { comment: '雲の形から、空の変化を探してみよう。', lift: 7, tilt: -3 },
+    labo: {
       comment: '昨日と今日のデータ、何が変わったか調べてみよう。',
       lift: 3,
       tilt: -4,
     },
-    {
-      name: 'リオ',
+    rio: {
       comment: '雨のあとの川はどう変わるかな？ 水位を追ってみよう。',
       lift: 3,
       tilt: 4,
     },
-    {
-      name: 'インフラくん',
+    infra: {
       comment: '身近な橋にも学びのヒント。今日は仕組みに注目しよう。',
       lift: 2,
       tilt: 1,
     },
-  ];
+  };
   const motionPreference = '(prefers-reduced-motion: reduce)';
   const scene = document.createElement('section');
   scene.id = 'nx-observatory';
@@ -48,58 +45,56 @@
   const face = scene.querySelector('.nx-guide-face');
   const speaker = scene.querySelector('.nx-greeting b');
   const trigger = scene.querySelector('.nx-guide');
-  {
-    trigger.addEventListener('click', () => {
-      const dialog = document.createElement('dialog');
-      dialog.id = 'nx-character-gallery';
-      dialog.setAttribute('aria-labelledby', 'nx-character-title');
-      dialog.innerHTML = `<h2 id="nx-character-title">公式キャラクターの表情</h2>
-        <label>キャラクター <select data-character autofocus></select></label>
-        <label>表情 <select data-expression></select></label>
-        <p data-profile hidden>観測研究所の案内役。</p>
-        <div class="nx-character-preview" aria-hidden="true"></div>
-        <p role="status"></p>
-        <form method="dialog"><button type="submit">閉じる</button></form>`;
-      const character = dialog.querySelector('[data-character]');
-      const expression = dialog.querySelector('[data-expression]');
-      const preview = dialog.querySelector('.nx-character-preview');
-      const status = dialog.querySelector('[role="status"]');
-      for (const { id, name } of art.characters) character.add(new Option(name, id));
-      character.value = art.dailyCharacter(Date.now()).id;
+  trigger.addEventListener('click', () => {
+    const dialog = document.createElement('dialog');
+    dialog.id = 'nx-character-gallery';
+    dialog.setAttribute('aria-labelledby', 'nx-character-title');
+    dialog.innerHTML = `<h2 id="nx-character-title">公式キャラクターの表情</h2>
+      <label>キャラクター <select data-character autofocus></select></label>
+      <label>表情 <select data-expression></select></label>
+      <p data-profile hidden>観測研究所の案内役。</p>
+      <div class="nx-character-preview" aria-hidden="true"></div>
+      <p role="status"></p>
+      <form method="dialog"><button type="submit">閉じる</button></form>`;
+    const character = dialog.querySelector('[data-character]');
+    const expression = dialog.querySelector('[data-expression]');
+    const preview = dialog.querySelector('.nx-character-preview');
+    const status = dialog.querySelector('[role="status"]');
+    for (const { id, name } of art.characters) character.add(new Option(name, id));
+    character.value = art.dailyCharacter(Date.now()).id;
 
-      function showExpression() {
-        art.render(preview, character.value, expression.value, (text) => {
-          status.textContent = text;
-        });
-      }
+    function showExpression() {
+      art.render(preview, character.value, expression.value, (text) => {
+        status.textContent = text;
+      });
+    }
 
-      function showCharacter() {
-        const selected = art.characters.find(({ id }) => id === character.value);
-        dialog.querySelector('[data-profile]').hidden = selected.id !== 'labo';
-        expression.replaceChildren(
-          ...Object.entries(art.expressions).map(([key, label]) => {
-            const suffix = selected.images[key] ? '' : '（未制作）';
-            return new Option(label + suffix, key);
-          }),
-        );
-        showExpression();
-      }
-
-      character.addEventListener('change', showCharacter);
-      expression.addEventListener('change', showExpression);
-      dialog.addEventListener(
-        'close',
-        () => {
-          dialog.remove();
-          trigger.focus({ preventScroll: true });
-        },
-        { once: true },
+    function showCharacter() {
+      const selected = art.characters.find(({ id }) => id === character.value);
+      dialog.querySelector('[data-profile]').hidden = selected.id !== 'labo';
+      expression.replaceChildren(
+        ...Object.entries(art.expressions).map(([key, label]) => {
+          const suffix = selected.images[key] ? '' : '（未制作）';
+          return new Option(label + suffix, key);
+        }),
       );
-      document.body.append(dialog);
-      dialog.showModal();
-      showCharacter();
-    });
-  }
+      showExpression();
+    }
+
+    character.addEventListener('change', showCharacter);
+    expression.addEventListener('change', showExpression);
+    dialog.addEventListener(
+      'close',
+      () => {
+        dialog.remove();
+        trigger.focus({ preventScroll: true });
+      },
+      { once: true },
+    );
+    document.body.append(dialog);
+    dialog.showModal();
+    showCharacter();
+  });
   const date = scene.querySelector('.nx-clock span');
   const clock = scene.querySelector('.nx-clock strong');
   const reading = scene.querySelector('.nx-clock small');
@@ -137,20 +132,19 @@
 
   function showReaction(now, phase, hasObservation, comparison) {
     const character = art.dailyCharacter(now);
-    const slot = art.characters.indexOf(character);
-    const guide = guides[slot];
+    const guide = guides[character.id];
     const night = phase === 'night';
     let comment = guide.comment;
-    if (guide.name === 'メテオ' && hasObservation) {
+    if (character.id === 'meteo' && hasObservation) {
       comment = '大阪の観測値が届いたよ。予報と見比べてみよう。';
     }
-    if (guide.name === 'アスト' && !night && phase !== 'evening') {
+    if (character.id === 'asto' && !night && phase !== 'evening') {
       comment = '今夜の星空に向けて、星図で方角を調べてみよう。';
     }
-    const intensity = night && guide.name !== 'アスト' ? 'soft' : 'bright';
+    const intensity = night && character.id !== 'asto' ? 'soft' : 'bright';
     const emotion = intensity === 'soft' ? 'calm' : 'curious';
-    const expression = guide.name === 'ラボ' && night ? 'neutral' : 'smile';
-    const reaction = `${slot}:${phase}:${comment}:${comparison}`;
+    const expression = character.id === 'labo' && night ? 'neutral' : 'smile';
+    const reaction = `${character.id}:${phase}:${comment}:${comparison}`;
     if (reaction === lastReaction) return;
     const imageKey = `${character.id}:${expression}`;
     if (face.dataset.imageKey !== imageKey) {

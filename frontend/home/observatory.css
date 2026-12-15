@@ -85,6 +85,8 @@ body.home-mode #nx-observatory {
 #nx-observatory .nx-guide {
   justify-self: center;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   justify-items: center;
   gap: 4px;
   padding: 0 4px 10px;
@@ -96,12 +98,25 @@ body.home-mode #nx-observatory {
 }
 
 .nx-guide-face {
-  display: grid;
-  place-items: end center;
+  position: relative;
+  display: block;
+  min-width: 0;
   width: 100%;
   aspect-ratio: 1;
   transform-origin: center 85%;
   filter: brightness(var(--labo-light)) drop-shadow(0 4px 6px #08193377);
+}
+
+.nx-guide-face img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.nx-guide-face .nx-character-atlas {
+  object-fit: cover;
 }
 
 .nx-guide .nx-guide-label {
