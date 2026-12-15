@@ -452,25 +452,46 @@ def check_real_indicator_gallery(browser):
     page.close()
 
 
-def check_module_scroll(browser):
-    page = browser.new_page(viewport={"width": 390, "height": 600})
-    page.set_content('<main style="height: 3000px"></main>')
+def check_module_scroll(browser, width=390, touch=False):
+    page = browser.new_page(viewport={"width": width, "height": 600}, has_touch=touch)
+    page.set_content("""
+        <nav id="studyModes" style="position:fixed;top:0">
+          <button id="modeQual" data-module="academy">資格</button>
+          <button id="modePaper" data-module="research">研究</button>
+        </nav>
+        <main style="height:3000px"></main>
+    """)
     script = (ROOT / "portal4.js").read_text(encoding="utf-8")
     start = script.index("const modeScroll40 = new Map();")
-    end = script.index("function setMode40(mode)", start)
-    page.add_script_tag(content="let mode40 = 'qual';\n" + script[start:end])
-    page.evaluate("modeScroll40.set('qual', 1200); restoreModeScroll40('qual')")
-    page.wait_for_function("Math.abs(scrollY - 1200) <= 2")
-    page.evaluate("mode40 = 'paper'; restoreModeScroll40('paper')")
+    end = script.index("\ntry {\n  workSelected", start)
+    page.add_script_tag(
+        content="""
+        let mode40 = 'qual';
+        let homeMetricTimer;
+        const homePane = document.createElement('section');
+        const paperSetMode = () => {};
+        const expansionPortal = { modeChanged() {} };
+        const $ = id => document.getElementById(id) || document.createElement('div');
+    """
+        + script[start:end]
+    )
+    qual = page.locator("#modeQual")
+    paper = page.locator("#modePaper")
+
+    page.evaluate("scrollTo(0, 1200)")
+    paper.tap() if touch else paper.click()
     page.wait_for_function("scrollY === 0")
-    page.evaluate("""() => {
-        mode40 = 'qual';
-        document.querySelector('main').style.height = '100px';
-        restoreModeScroll40('qual');
-    }""")
-    page.wait_for_timeout(80)
+    assert paper.get_attribute("aria-pressed") == "true"
+
+    page.evaluate("document.querySelector('main').style.height = '100px'")
+    qual.tap() if touch else qual.click()
+    page.wait_for_function("scrollY === 0")
+    paper.tap() if touch else paper.click()
+    qual.tap() if touch else qual.click()
     page.evaluate("document.querySelector('main').style.height = '3000px'")
-    page.wait_for_function("Math.abs(scrollY - 1200) <= 2")
+    page.wait_for_function("Math.abs(scrollY - 1200) <= 2", timeout=3000)
+    assert qual.get_attribute("aria-pressed") == "true"
+
     page.evaluate("""() => {
         document.querySelector('main').style.height = '100px';
         window.scrollTo(0, 0);
@@ -2682,7 +2703,8 @@ def main():
         check_forecast_detail(browser)
         check_observation_cache_migration(browser)
         check_command_center(browser, document)
-        check_module_scroll(browser)
+        for width in (390, 768, 1200):
+            check_module_scroll(browser, width, touch=width < 1200)
         check_shared_ui(browser, document)
         check_quick_learning(browser, document)
         check_study_source_policy(browser, document)
