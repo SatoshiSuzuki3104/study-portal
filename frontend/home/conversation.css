@@ -1,0 +1,119 @@
+#nx-observatory[data-conversation] .nx-greeting > :is(b, strong, span) {
+  display: none;
+}
+#nx-observatory[data-conversation] :is(.nx-guide, .nx-labo, .nx-labo-trigger) {
+  visibility: hidden;
+}
+.nx-conversation-line {
+  display: block;
+}
+.nx-conversation-speaker {
+  display: block;
+  font-style: normal;
+  font-weight: 700;
+}
+.nx-line-text {
+  quotes: none;
+}
+.nx-greeting > :is(.nx-conversation-next, .nx-conversation-close) {
+  margin-top: 5px;
+  margin-inline-end: 4px;
+}
+.nx-greeting > [hidden] {
+  display: none;
+}
+#nx-observatory:has(.nx-observatory-copy) {
+  position: relative;
+}
+#nx-observatory:has(.nx-observatory-copy) .nx-observer {
+  left: 71%;
+}
+.nx-greeting > :is(.nx-conversation-next, .nx-conversation-close) {
+  min-height: 32px;
+  padding: 2px 8px;
+  border: 1px solid #466c9c;
+  border-radius: 7px;
+  background: #f4f8ff;
+  color: #163b69;
+  font: 700 max(12px, 0.75em) / 1.2 system-ui;
+}
+.nx-greeting > :is(.nx-conversation-next, .nx-conversation-close):focus-visible {
+  outline: 2px solid #174e96;
+  outline-offset: 2px;
+}
+.nx-rare-conversation {
+  margin-inline-start: 0.5em;
+  color: #704618;
+  font-size: 0.82em;
+  white-space: nowrap;
+}
+#nx-observatory .nx-observer {
+  position: absolute;
+  left: 16%;
+  bottom: 50%;
+  width: clamp(72px, 12vw, 144px);
+  aspect-ratio: 1;
+  transform: translate(-50%, 50%);
+  background: url('../../assets/startup/observers.webp') var(--nx-observer-position) center / 600%
+    100% no-repeat;
+  filter: drop-shadow(0 4px 6px #08193377);
+  pointer-events: none;
+}
+/* Replace the sprite's eyes within its visor for the current expression. */
+.nx-observer i {
+  position: absolute;
+  inset: 48% 33% 39%;
+  border-radius: 35% 35% 45% 45%;
+  background: #16141c;
+  color: #fff1c7;
+}
+.nx-observer i::before,
+.nx-observer i::after {
+  content: '';
+  position: absolute;
+  top: 22%;
+  left: 15%;
+  width: 21%;
+  height: 68%;
+  border-radius: 50%;
+  background: currentColor;
+}
+.nx-observer i::after {
+  left: 64%;
+}
+.nx-observer[data-expression='curious'] i::after {
+  top: 2%;
+  height: 83%;
+}
+.nx-observer[data-expression='thinking'] i::before,
+.nx-observer[data-expression='thinking'] i::after {
+  top: 38%;
+  height: 24%;
+}
+.nx-observer[data-expression='pleased'] i::before,
+.nx-observer[data-expression='pleased'] i::after {
+  box-sizing: border-box;
+  background: transparent;
+  border-top: 2px solid currentColor;
+}
+.nx-observer[data-expression='surprised'] i::before,
+.nx-observer[data-expression='surprised'] i::after {
+  top: 0;
+  height: 94%;
+}
+@media (max-width: 680px) {
+  #nx-observatory .nx-observer {
+    left: 17%;
+    bottom: 44%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nx-observer[data-expression='surprised'] {
+    animation: nx-observer-react 0.35s ease-out;
+  }
+  @keyframes nx-observer-react {
+    50% {
+      translate: 0 -5px;
+    }
+  }
+}

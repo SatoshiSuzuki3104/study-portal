@@ -254,7 +254,7 @@ html:has(#storageStartup:not([hidden])){overflow:hidden}
   :root[data-nexus-layout="research"] .layout main{max-width:none}
 }
 
-</style><link rel="stylesheet" href="portal4.css?v=6.0-shared-ui-final-v113-home"><link rel="stylesheet" href="frontend/home/observatory.css?v=2"><script defer src="frontend/home/observatory.js?v=2"></script></head><body><div id="storageStartup"><div class="nexus-startup-content"><div class="nexus-startup-brand"><img src="icon-192.png?v=20261209-watercolor" alt="" width="64" height="64"><div class="nexus-startup-title">NEXUS</div><div role="status" aria-live="polite"><div class="nexus-startup-spinner" aria-hidden="true"></div><p class="nexus-startup-message">起動しています<br>端末の保存データと配色設定を読み込んでいます。</p></div></div><section id="startupWeather" class="nx-startup-weather" aria-label="大阪の天気">
+</style><link rel="stylesheet" href="portal4.css?v=6.0-shared-ui-final-v113-home"><link rel="stylesheet" href="frontend/home/observatory.css"><script defer src="frontend/home/observatory.js"></script></head><body><div id="storageStartup"><div class="nexus-startup-content"><div class="nexus-startup-brand"><img src="icon-192.png?v=20261209-watercolor" alt="" width="64" height="64"><div class="nexus-startup-title">NEXUS</div><div role="status" aria-live="polite"><div class="nexus-startup-spinner" aria-hidden="true"></div><p class="nexus-startup-message">起動しています<br>端末の保存データと配色設定を読み込んでいます。</p></div></div><section id="startupWeather" class="nx-startup-weather" aria-label="大阪の天気">
   <div class="nx-startup-weather-head"><b>大阪の天気</b><span data-weather-current>現在気温 取得中</span></div>
   <div class="nx-startup-weather-days">
     <div data-weather-day><strong>今日</strong> <span data-weather-icon aria-hidden="true"></span> <span data-weather-summary></span><div data-weather-temperatures></div><div data-weather-pop></div></div>
@@ -948,4 +948,6 @@ document.querySelector("main").inert=true;document.querySelector("aside").inert=
   }
 })();
 </script>
+<link rel="stylesheet" href="frontend/home/conversation.css?v=1">
+<script type="module" src="frontend/home/conversation.mjs?v=1"></script>
 </body></html>

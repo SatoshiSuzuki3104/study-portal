@@ -54,11 +54,13 @@ FORECAST = [
 def check_conversations(page, scene, device):
     next_turn = scene.locator(".nx-conversation-next")
     close = scene.get_by_role("button", name="閉じる", exact=True)
-    name = scene.locator(".nx-greeting b")
+    name = scene.locator(".nx-conversation-speaker")
     text = scene.locator(".nx-line-text")
     portrait = scene.locator(".nx-observer")
+    daily_portrait = scene.locator(".nx-guide, .nx-labo")
     rare = scene.get_by_text("レア会話")
-    greeting = text.inner_text()
+    daily = scene.locator(".nx-greeting > span")
+    greeting = daily.inner_text()
 
     def choose(draw):
         # Fix the draw only for this click, leaving the startup gallery's randomness alone.
@@ -82,7 +84,7 @@ def check_conversations(page, scene, device):
     expect(portrait).to_be_visible()
     expect(portrait).to_have_attribute("data-expression", "curious")
     assert portrait.evaluate("el => getComputedStyle(el).backgroundPositionX") == "0%"
-    expect(scene.locator(".nx-labo")).to_be_hidden()
+    expect(daily_portrait).to_be_hidden()
     expect(rare).to_be_hidden()
     next_turn.focus()
     page.keyboard.press("Enter")
@@ -109,8 +111,9 @@ def check_conversations(page, scene, device):
     expect(next_turn).to_have_text("別の会話")
     close.click()
     expect(next_turn).to_be_focused()
-    expect(text).to_have_text(greeting)
-    expect(scene.locator(".nx-labo")).to_be_visible()
+    expect(text).to_be_hidden()
+    expect(daily).to_have_text(greeting)
+    expect(daily_portrait).to_be_visible()
 
     if not device:
         page.reload(wait_until="load")
