@@ -1,4 +1,8 @@
 #nx-observatory {
+  --season-light: transparent;
+  --phase-light: transparent;
+  --forecast-light: transparent;
+  --labo-light: 1;
   display: none;
 }
 body:has(#homePane:not([hidden])) header.nexus-command-center:has(#nx-observatory) {
@@ -26,10 +30,6 @@ body:has(#homePane:not([hidden])) #nx-observatory {
   padding: 12px 1.6% 12px 28%;
   min-height: clamp(162px, 16vw, 325px);
   box-sizing: border-box;
-  --season-light: transparent;
-  --phase-light: transparent;
-  --forecast-light: transparent;
-  --labo-light: 1;
   gap: 12px;
   background:
     linear-gradient(var(--forecast-light), var(--forecast-light)),

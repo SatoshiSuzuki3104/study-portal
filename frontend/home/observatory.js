@@ -31,7 +31,7 @@
     },
   ];
   const dayLength = 86400000;
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const motionPreference = '(prefers-reduced-motion: reduce)';
   const scene = document.createElement('div');
   scene.id = 'nx-observatory';
   scene.innerHTML = `<div class="nx-guide" aria-hidden="true"><div class="nx-guide-face"></div></div>
@@ -103,7 +103,7 @@
     face.style.setProperty('--nx-guide-frame', `${slot * 20}%`);
 
     animation?.cancel();
-    if (reducedMotion.matches) return;
+    if (matchMedia(motionPreference).matches) return;
     const strength = intensity === 'soft' ? 0.5 : 1;
     animation = face.animate(
       [
@@ -197,8 +197,8 @@
     if (event.key === snapshotKey || event.key === null) update();
   });
   document.addEventListener('visibilitychange', update);
-  reducedMotion.addEventListener('change', () => {
-    if (reducedMotion.matches) animation?.cancel();
+  matchMedia(motionPreference).addEventListener('change', (event) => {
+    if (event.matches) animation?.cancel();
   });
   update();
 })();

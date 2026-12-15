@@ -68,7 +68,17 @@ def check_guide_rotation(page, scene):
         page.clock.set_fixed_time(instant)
         page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
 
+    face.evaluate("""el => {
+        const animate = el.animate.bind(el);
+        el.motionDurations = [];
+        el.animate = (...args) => {
+            const animation = animate(...args);
+            el.motionDurations.push(animation.effect.getTiming().duration);
+            return animation;
+        };
+    }""")
     page.emulate_media(reduced_motion="reduce")
+    page.wait_for_function("matchMedia('(prefers-reduced-motion: reduce)').matches")
     for slot, (name, topic) in enumerate(guides):
         show_time(INSTANT - timedelta(days=5 - slot))
         expect(speaker).to_have_text(name)
@@ -81,23 +91,24 @@ def check_guide_rotation(page, scene):
         assert (
             face.evaluate("el => el.style.getPropertyValue('--nx-guide-frame')") == f"{slot * 20}%"
         )
-        assert face.evaluate("el => el.getAnimations().length") == 0
+    assert face.evaluate("el => el.motionDurations") == []
 
     show_time(INSTANT - timedelta(days=5) + timedelta(hours=12))
     expect(speaker).to_have_text("アスト")
     expect(comment).to_contain_text("星図で方角")
     expect(scene).to_have_attribute("data-phase", "day")
+    expect(scene).to_have_css("--phase-light", "#8bc8f2f5")
 
     page.emulate_media(reduced_motion="no-preference")
+    page.wait_for_function("matchMedia('(prefers-reduced-motion: no-preference)').matches")
     # At the same JST day, the daytime greeting uses Labo's other official frame.
     show_time(INSTANT - timedelta(days=2) + timedelta(hours=6))
     expect(speaker).to_have_text("ラボ")
     expect(scene.locator(".nx-greeting strong")).to_have_text("おはよう！")
     expect(face).to_have_attribute("data-expression", "smile")
-    assert face.evaluate("el => el.getAnimations()[0]?.effect.getTiming().duration") == 520
-    page.wait_for_function("document.querySelector('.nx-guide-face').getAnimations().length === 0")
+    assert face.evaluate("el => el.motionDurations") == [520]
     show_time(INSTANT - timedelta(days=2) + timedelta(hours=6, minutes=1))
-    assert face.evaluate("el => el.getAnimations().length") == 0
+    assert face.evaluate("el => el.motionDurations") == [520]
 
 
 def check(browser, local, width, height, device):
@@ -205,6 +216,9 @@ def check(browser, local, width, height, device):
         expect(scene).to_have_attribute("data-phase", "night")
         expect(scene).to_have_attribute("data-season", "winter")
         expect(scene).to_have_attribute("data-weather", "rain")
+        expect(scene).to_have_css("--phase-light", "#031337e6")
+        expect(scene).to_have_css("--season-light", "#b7e5ff66")
+        expect(scene).to_have_css("--forecast-light", "#254f7355")
         expect(scene.locator(".nx-greeting small").first).to_contain_text("気象庁・大阪の予報：雨")
         world = scene.locator(".nx-greeting small").last
         expect(world).to_have_text("世界観測：今日の比較は未確認")
@@ -265,6 +279,8 @@ def check(browser, local, width, height, device):
             expect(scene).to_have_attribute("data-season", "spring")
             expect(scene).to_have_attribute("data-phase", "morning")
             expect(scene).to_have_attribute("data-weather", "unknown")
+            expect(scene).to_have_css("--season-light", "#f9b2c844")
+            expect(scene).to_have_css("--forecast-light", "transparent")
             expect(world).to_have_text("世界観測：今日の比較は未確認")
             expect(scene.locator(".nx-greeting small").first).to_have_text("大阪の予報：未確認")
             assert len(requests) == 3
