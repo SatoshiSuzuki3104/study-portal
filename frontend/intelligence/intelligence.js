@@ -248,6 +248,21 @@
     );
     home.replaceChildren();
     status(home, snapshotNotice(result));
+    const summary = result.value?.aiSummary;
+    if (
+      typeof summary?.text === 'string' &&
+      summary.text.trim() &&
+      Array.from(summary.text).length <= 480 &&
+      typeof summary.generatedAt === 'string' &&
+      Number.isFinite(Date.parse(summary.generatedAt))
+    ) {
+      const time = dateFormat.format(new Date(summary.generatedAt));
+      home.append(
+        el('h3', 'AI要約'),
+        el('p', summary.text),
+        el('small', `要約の作成日時 ${time} JST`, 'muted'),
+      );
+    }
     if (!result.value || result.value.day !== jstCalendar.format(new Date())) return;
     const { items, counts } = result.value;
     if (!items.length) {

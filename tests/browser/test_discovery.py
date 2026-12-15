@@ -1006,8 +1006,12 @@ def verify_science_dialogue(browser, width):
     page.evaluate("switchFixture('account-A')")
     page.add_script_tag(
         content="""(() => {
-        const config = {url: location.origin, key: 'synthetic-anon'};
-        const session = {project: config.url, access: 'synthetic-session', expires: Date.now() + 10000};
+        let config = null;
+        let session = null;
+        window.configureFixtureAi = () => {
+            config = {url: location.origin, key: 'synthetic-anon'};
+            session = {project: config.url, access: 'synthetic-session', expires: Date.now() + 10000};
+        };
         window.aiFixture = {calls: [], cancelled: [], status: 200, hang: false, html: false};
         const originalFetch = window.fetch;
         window.fetch = async (url, options) => {
@@ -1037,11 +1041,7 @@ def verify_science_dialogue(browser, width):
         };
         """
         + AI_TRANSPORT
-        + "\nwindow.enableFixtureAi = () => {\n"
-        + AI_TRANSPORT.replace(
-            "const discoveryAiReleaseApproved = false", "const discoveryAiReleaseApproved = true"
-        )
-        + "\n}; })();"
+        + "\n})();"
     )
     launch.click()
     dock = discovery.locator("details.nx-discovery-ai")
@@ -1085,7 +1085,17 @@ def verify_science_dialogue(browser, width):
     send.click()
     expect(status).to_contain_text("未設定")
     assert page.evaluate("aiFixture.calls.length") == 0
-    page.evaluate("enableFixtureAi()")
+    page.evaluate("configureFixtureAi()")
+    denied_status = page.evaluate(
+        """async () => {
+            try {
+                await portalAskDiscovery('guest', {}, null);
+            } catch (error) {
+                return error.status;
+            }
+        }"""
+    )
+    assert denied_status == 401 and page.evaluate("aiFixture.calls.length") == 0
     panel.get_by_role("button", name="再試行").click()
     expect(status).to_have_text("回答を受信しました。")
     expect(panel.get_by_text("推論・不確実性", exact=True)).to_be_visible()

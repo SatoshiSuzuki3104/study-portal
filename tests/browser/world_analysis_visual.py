@@ -282,12 +282,13 @@ def capture(browser, root, output, theme):
     return {"palette": palette, "overflow": overflow, "categories": sorted(categories)}
 
 
-def capture_mode_styles(browser, root, themes):
+def capture_mode_styles(browser, markup_root, style_root, themes):
     """Compare real workspace markup and all touched layout properties without network state."""
-    entry = root / "技術資格 Study Portal Ver.2.6.html"
-    document = BeautifulSoup(entry.read_text(encoding="utf-8"), "html.parser")
-    styles = "".join(str(style) for style in document.head.find_all("style"))
-    layout = document.select_one(".layout")
+    entry = "技術資格 Study Portal Ver.2.6.html"
+    markup = BeautifulSoup((markup_root / entry).read_text(encoding="utf-8"), "html.parser")
+    style_document = BeautifulSoup((style_root / entry).read_text(encoding="utf-8"), "html.parser")
+    styles = "".join(str(style) for style in style_document.head.find_all("style"))
+    layout = markup.select_one(".layout")
     assert layout is not None
     for script in layout.find_all("script"):
         script.decompose()
@@ -306,7 +307,7 @@ def capture_mode_styles(browser, root, themes):
     page.set_content(
         "<!doctype html><html lang='ja'><head>" + styles + "</head><body>" + str(layout)
     )
-    page.add_style_tag(content=(root / "portal4.css").read_text(encoding="utf-8"))
+    page.add_style_tag(content=(style_root / "portal4.css").read_text(encoding="utf-8"))
     results = {}
     for theme in themes:
         for width in (320, 390, 560, 680, 768, 1200, 1440):
@@ -412,16 +413,23 @@ def main():
             palettes = {tuple(entry["palette"]) for entry in layouts[label].values()}
             assert len(palettes) == len(themes), (label, layouts[label])
         if (args.base / "portal4.css").read_bytes() != (args.head / "portal4.css").read_bytes():
-            base_styles = capture_mode_styles(browser, args.base, themes)
-            head_styles = capture_mode_styles(browser, args.head, themes)
-            differences = []
-            for case, before in base_styles.items():
-                after = head_styles[case]
-                if before != after:
-                    sample = [(old, new) for old, new in zip(before, after) if old != new][:2]
-                    differences.append((case, len(before), len(after), sample))
-            assert not differences, differences[:5]
-            print(f"Workspace styles match for {len(base_styles)} theme/width/mode conditions.")
+            # Measure CSS isolation on both DOM versions. The chart captures above
+            # separately compare the actual markup and runtime from each revision.
+            for label, markup_root in (("base", args.base), ("head", args.head)):
+                base_styles = capture_mode_styles(browser, markup_root, args.base, themes)
+                head_styles = capture_mode_styles(browser, markup_root, args.head, themes)
+                assert base_styles.keys() == head_styles.keys()
+                differences = []
+                for case, before in base_styles.items():
+                    after = head_styles[case]
+                    if before != after:
+                        sample = [(old, new) for old, new in zip(before, after) if old != new][:2]
+                        differences.append((case, len(before), len(after), sample))
+                assert not differences, (label, differences[:5])
+                print(
+                    f"Workspace styles match on {label} markup "
+                    f"for {len(base_styles)} theme/width/mode conditions."
+                )
         browser.close()
     results = compare_sets(args.output / "base", args.output / "head", args.output)
     changed = [item for item in results if item["status"] != "within_tolerance"]
