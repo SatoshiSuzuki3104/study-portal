@@ -1649,11 +1649,13 @@
         (!lastFresh || fromCache || marineSavedCoverage([m], new Set()).unchecked);
       const emptyLabel = periodUnchecked || uncheckedSea ? '保存値未確認' : '保存値なし';
       attachMetricKinds(item, m.id, kindRows, emptyLabel);
-      if (has)
-        observationDashboard.appendCardInsight(item, rs, selectedDate, {
+      if (has) {
+        const actions = item.querySelector('.world524-card-title') || item;
+        observationDashboard.appendCardInsight(actions, rs, selectedDate, {
           openAssistant: (id) =>
             auditAssistant.selectMetric(id, true, metricKindSelections.get(id)),
         });
+      }
       if (!m.supported || m.blocker || m.candidate_url) {
         const candidate = el('details');
         candidate.append(el('summary', '候補情報・実装状況'));
@@ -1885,6 +1887,7 @@
   function installComparisonStyle() {
     let style = el('style');
     style.textContent = `.world517-audit small,.world517-audit-item small{display:block;line-height:1.5;overflow-wrap:anywhere;color:var(--mut)}.world517-controls{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;align-items:center}.world517-controls input,.world517-controls select{max-width:100%;min-width:0}.world517-audit-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:8px;margin-top:8px}.world517-audit-item:focus{outline:2px solid var(--accent);outline-offset:2px}.world517-audit-item{min-width:0;border:1px solid var(--line);border-radius:8px;padding:8px;overflow-wrap:anywhere}.world517-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,90px),1fr));gap:4px;margin:7px 0}.world517-cell{border:1px solid var(--line);padding:4px;border-radius:5px;min-width:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.world517-cell strong,.world517-cell span{display:block;font-size:12px;line-height:1.5}.world517-cell .world517-up{color:#dc2626;font-weight:800}.world517-cell .world517-down{color:#2563eb;font-weight:800}.world517-cell small{display:block;font-size:10px;line-height:1.4;color:var(--mut)}@media(max-width:550px){.world517-audit-grid{grid-template-columns:1fr}.world517-strip{grid-template-columns:1fr}.world517-cell strong,.world517-cell span{font-size:12px}}`;
+    style.textContent += `.world517-audit-item .world524-card-title{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}.world517-audit-item .world524-card-title>strong,.world517-audit-item .world524-card-title>small{flex:0 0 100%}.world517-audit-item button[data-encyclopedia]{min-height:36px;padding:5px 9px;font-size:12px;margin:0;background:transparent;color:var(--mut)}.world517-audit-item .world524-card-title>button[data-encyclopedia]{margin-inline-start:0;max-width:100%}.world517-audit-item .world503-line{padding:6px 0}.world517-audit-item details>summary{font-size:13px}`;
     document.head.append(style);
   }
 
