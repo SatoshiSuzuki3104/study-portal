@@ -255,8 +255,9 @@ function diary418AppendRichText(target, value, highlights) {
   const text = String(value ?? '');
   if (Array.isArray(highlights) && highlights.length) {
     target.classList.add('diary418-richline');
-    const terms = diary418Highlights(highlights, { one: text, five: [], ten: [], full: '' })
-      .sort((a, b) => b.text.length - a.text.length);
+    const terms = diary418Highlights(highlights, { one: text, five: [], ten: [], full: '' }).sort(
+      (a, b) => b.text.length - a.text.length,
+    );
     let cursor = 0;
     while (cursor < text.length) {
       let next = null;
