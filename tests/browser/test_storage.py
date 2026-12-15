@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 URL = "https://mock.nexus.test/storage-fixture.html"
 SCRIPT = (ROOT / "storage.js").read_text(encoding="utf-8")
 KEY = "techStudyPortal.v1"
+GALLERY = "nexus.startup.gallery.v1"
 APP_HOST = "startup.nexus.test"
 APP_URL = f"https://{APP_HOST}/startup.html"
 PROJECT = "https://restore-fixture.supabase.co"
@@ -118,6 +119,8 @@ def check_startup_screen(browser):
         opacity = "(node) => getComputedStyle(node).opacity"
         layout_opacity = "(node) => getComputedStyle(node.closest('.layout')).opacity"
         assert loader.is_visible(), theme
+        artwork = loader.locator(".nx-launch-art")
+        artwork.wait_for(state="visible")
         assert not page.locator("#startupHelp").is_visible()
         assert loader.evaluate("(node) => getComputedStyle(node).position") == "fixed"
         assert header.evaluate(opacity) == "0"
@@ -125,6 +128,7 @@ def check_startup_screen(browser):
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         page.evaluate("window.releaseStartupTest()")
         loader.wait_for(state="hidden", timeout=60000)
+        artwork.wait_for(state="detached")
         assert page.evaluate("portalDB.ready && !portalDB.fault"), theme
         assert page.locator("html").get_attribute("data-theme") == theme
         assert page.locator("#themeSelect").input_value() == theme
@@ -133,6 +137,97 @@ def check_startup_screen(browser):
         assert page.evaluate("(key) => portalDB.read(key).theme", KEY) == theme
         if theme == "light":
             check_device_download(page)
+        context.close()
+
+
+def check_startup_gallery(browser):
+    context = browser.new_context(
+        viewport={"width": 390, "height": 844}, reduced_motion="reduce", service_workers="block"
+    )
+    try:
+        first = context.new_page()
+        first.add_init_script(f"""
+            localStorage.setItem('{GALLERY}', JSON.stringify({{
+                history: Array.from({{length: 30}}, (_, i) => ({{theme: i, fact: 0, time: 30 - i}})),
+                discovered: Array.from({{length: 105}}, (_, i) => i)
+            }}));
+        """)
+        serve_portal(first)
+        first.wait_for_function(
+            "key => JSON.parse(localStorage.getItem(key)).history[0].time > 30", arg=GALLERY
+        )
+        first.locator("#storageStartup").wait_for(state="hidden")
+        opener = first.locator("#nx-launch-gallery-button")
+        opener.click()
+        gallery = first.locator("#nx-launch-gallery")
+        assert "105 / 105" in gallery.locator("[data-count]").inner_text()
+        assert gallery.locator("[data-history] button").count() == 30
+        assert gallery.evaluate("node => node.scrollWidth <= node.clientWidth")
+        before = first.evaluate("key => localStorage.getItem(key)", GALLERY)
+        gallery.locator("[data-history] button").nth(1).click()
+        assert gallery.locator("[data-panel] .nx-art-fact-status").inner_text() == "旧履歴の豆知識"
+        assert gallery.locator("[data-panel]").evaluate("node => node === document.activeElement")
+        assert gallery.evaluate("node => node.scrollTop < 200")
+        # Use the gallery's normal handlers for all stored scene IDs, including the ten rare ones.
+        assert gallery.evaluate("""node => {
+            const buttons = [...node.querySelectorAll('[data-collection] button')];
+            let rare = 0;
+            const allDrawn = buttons.every((button, index) => {
+                button.click();
+                const art = node.querySelector('[data-panel] .nx-launch-art');
+                if (art.querySelector('.nx-rare')) rare++;
+                const motion = art.querySelector('[class^="nx-ob-"]');
+                return Number(art.dataset.theme) === index + 1 &&
+                    art.querySelector('svg')?.getBoundingClientRect().width > 0 &&
+                    motion && getComputedStyle(motion).animationName === 'none';
+            });
+            return allDrawn && rare === 10;
+        }""")
+        assert first.evaluate("key => localStorage.getItem(key)", GALLERY) == before
+        first.keyboard.press("Escape")
+        gallery.wait_for(state="hidden")
+        assert opener.evaluate("node => node === document.activeElement")
+
+        first.evaluate(
+            """key => {
+            navigator.locks.request(key, () => new Promise(resolve => { window.releaseGallery = resolve; }));
+        }""",
+            GALLERY,
+        )
+        first.wait_for_function("typeof window.releaseGallery === 'function'")
+        tabs = [context.new_page(), context.new_page()]
+        for tab in tabs:
+            serve_portal(tab)
+        first.wait_for_function(
+            """async key => (await navigator.locks.query()).pending
+            .filter(lock => lock.name === key).length === 2""",
+            arg=GALLERY,
+        )
+        assert first.evaluate("key => localStorage.getItem(key)", GALLERY) == before
+        first.evaluate("window.releaseGallery()")
+        old = json.loads(before)
+        first.wait_for_function(
+            """([key, previous]) => {
+            const saved = JSON.parse(localStorage.getItem(key));
+            return saved.history[2].time === previous;
+        }""",
+            arg=[GALLERY, old["history"][0]["time"]],
+        )
+        saved = first.evaluate("key => JSON.parse(localStorage.getItem(key))", GALLERY)
+        assert saved["history"][2:] == old["history"][:28]
+        assert len(saved["discovered"]) == 105
+        opener.click()
+        assert (
+            gallery.locator("[data-history] button")
+            .nth(2)
+            .inner_text()
+            .endswith(
+                gallery.locator("[data-collection] button")
+                .nth(old["history"][0]["theme"])
+                .inner_text()
+            )
+        )
+    finally:
         context.close()
 
 
@@ -478,9 +573,10 @@ def check_origin(page):
     dialog = page.locator("#nx-origin")
     tap = "(node,n) => { for(let i=0; i<n; i++) node.click(); }"
     brand.evaluate(tap, 6)
-    assert not dialog.count()
+    brand.press("Control+Enter")
+    assert not dialog.count() and brand.get_attribute("aria-busy") is None
     with page.expect_response(lambda r: r.url.endswith("/functions/v1/nexus-origin")):
-        brand.evaluate(tap, 1)
+        brand.press("Enter")
     page.get_by_text("本人確認の応答を確認できませんでした。", exact=True).wait_for()
     assert not dialog.count()
     page.evaluate("""() => {
@@ -490,6 +586,7 @@ def check_origin(page):
             if (!response.url.endsWith('/functions/v1/nexus-origin')) return response;
             window.fetch = fetch;
             const data = await response.json();
+            window.abandonedOriginSignal = args[1].signal;
             await new Promise(resolve => { window.releaseOrigin = resolve; });
             return { ok: response.ok, status: response.status, json: async () => data };
         };
@@ -500,22 +597,18 @@ def check_origin(page):
     page.locator("#homePane").wait_for(state="hidden")
     page.locator("#modeHome").click()
     page.locator("#homePane").wait_for(state="visible")
-    loads = []
-
-    def record_archive_load(request):
-        if request.url.endswith("/archive.mjs"):
-            loads.append(request.url)
-
-    page.on("request", record_archive_load)
+    assert page.evaluate("window.abandonedOriginSignal.aborted")
+    assert brand.get_attribute("aria-busy") is None
+    assert not dialog.count()
+    for _ in range(7):
+        brand.click()
+    dialog.wait_for()
+    # The abandoned response completes after the new dialog has opened.
     page.evaluate("""async () => {
         window.releaseOrigin();
         await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     }""")
-    page.remove_listener("request", record_archive_load)
-    assert not loads and not dialog.count(), "A cancelled gesture reopened ORIGIN"
-    for _ in range(7):
-        brand.click()
-    dialog.wait_for()
+    assert dialog.count() == 1
     assert "1 問" in dialog.inner_text()
     assert dialog.locator(".origin-day").count() == 14
     for width in (390, 820, 1200):
@@ -848,6 +941,7 @@ def main():
         )
         context.close()
         check_startup_screen(browser)
+        check_startup_gallery(browser)
         check_guest_restore(browser)
         check_study_navigation_drafts(browser)
         check_cloud_restore(browser)

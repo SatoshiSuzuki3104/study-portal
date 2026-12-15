@@ -376,7 +376,7 @@
   if (brand && home) {
     let taps = 0,
       last = 0,
-      opening = false,
+      originRequest,
       originGeneration = 0,
       archiveDialog;
     brand.tabIndex = 0;
@@ -387,6 +387,9 @@
     function resetOrigin() {
       taps = 0;
       originGeneration++;
+      originRequest?.abort();
+      originRequest = undefined;
+      brand.removeAttribute('aria-busy');
       archiveDialog?.close();
     }
     new MutationObserver(resetOrigin).observe(home, {
@@ -398,13 +401,21 @@
       if (!event.key || event.key === AUTH || event.key === CFG) resetOrigin();
     });
     brand.addEventListener('keydown', (event) => {
+      if (
+        event.defaultPrevented ||
+        event.isComposing ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey
+      )
+        return;
       if (event.key === 'Enter' || event.key === ' ') {
         event.preventDefault();
         if (!event.repeat) brand.click();
       }
     });
     brand.addEventListener('click', async () => {
-      if (opening || home.hidden) return;
+      if (originRequest || archiveDialog?.open || home.hidden) return;
       const now = performance.now();
       taps = now - last > 1500 ? 1 : taps + 1;
       last = now;
@@ -413,7 +424,10 @@
       if (!session) return toast('「設定・ログイン」からログインしてください。');
       if (restorePending() || transition || blocked || pausedStorage)
         return toast('同期・復元・端末保存の状態を確認してください。');
-      opening = true;
+      const pending = new AbortController();
+      const timeout = setTimeout(() => pending.abort(), 20000);
+      originRequest = pending;
+      brand.setAttribute('aria-busy', 'true');
       const generation = originGeneration;
       const scope = restoreScope();
       const valid = () =>
@@ -438,7 +452,10 @@
         if (!valid()) return;
         if (project !== '0335fc01dd0cca2cb3629f5206e77adf9e3b8199b42ddf2a46f80a74ea7f93a7')
           return toast('クラウドの接続先が一致しません。');
-        const archive = await api('/functions/v1/nexus-origin');
+        const archive = await api('/functions/v1/nexus-origin', {
+          signal: pending.signal,
+          redirect: 'error',
+        });
         if (!valid()) return;
         if (archive?.owner !== scope.user || !Array.isArray(archive.days))
           return toast('本人確認の応答を確認できませんでした。');
@@ -457,7 +474,11 @@
         const status = Number.isInteger(error?.status) ? '（HTTP ' + error.status + '）' : '';
         toast('本人確認に失敗しました' + status + '。');
       } finally {
-        opening = false;
+        clearTimeout(timeout);
+        if (originRequest === pending) {
+          originRequest = undefined;
+          brand.removeAttribute('aria-busy');
+        }
       }
     });
   }
