@@ -1051,9 +1051,21 @@
     auditExpandAll = false,
     auditQuery = '',
     auditFilter = 'all',
+    upperAuditRegion = 'all',
+    upperAuditKind = 'all',
     historyAudit = null,
     historyAuditStatus = '',
     historyAuditBusy = false;
+  function upperAuditMatches(record, region, kind) {
+    if (!record.metric_id.startsWith('UP.')) return true;
+    const locationRegion =
+      record.payload.location?.region ||
+      (/^tsukamoto(?:-|$)/.test(record.location_id) ? '近畿' : '');
+    return (
+      (region === 'all' || locationRegion === region) &&
+      (kind === 'all' || record.data_type === kind)
+    );
+  }
   function indexComparisons() {
     comparisonIndex = new Map();
     for (let r of [...comparisonRows, ...periodReference]) {
@@ -1303,9 +1315,12 @@
       if (!priorByMetric.has(r.metric_id)) priorByMetric.set(r.metric_id, []);
       priorByMetric.get(r.metric_id).push(r);
     }
+    const inUpperScope = (row) => upperAuditMatches(row, upperAuditRegion, upperAuditKind);
     function auditRows(m) {
       let period = periodicIds.has(m.id),
-        rs = period ? metricsByPeriod.get(m.id) || [] : grouped.get(m.id) || [];
+        rs = (period ? metricsByPeriod.get(m.id) || [] : grouped.get(m.id) || []).filter(
+          inUpperScope,
+        );
       if (period) {
         let latest = new Map();
         for (let r of rs) {
@@ -1387,7 +1402,10 @@
       const selectedDate = currentDate || $('world500Date').value;
       let fallbackRows = [];
       if (!has && !period) {
-        const past = [...(priorByMetric.get(m.id) || []), ...(recentByMetric.get(m.id) || [])];
+        const past = [
+          ...(priorByMetric.get(m.id) || []),
+          ...(recentByMetric.get(m.id) || []),
+        ].filter(inUpperScope);
         const selectedPast = astronomyRows(m.id, past, astronomySelection);
         fallbackRows = riverReferenceIds.has(m.id)
           ? riverReferenceRows(m.id, selectedDate, selectedPast)
@@ -1396,7 +1414,7 @@
           fallbackRows = sparseEqReference(m.id, selectedPast, selectedDate);
         }
         if (Object.hasOwn(upperGapSources, m.id)) {
-          fallbackRows = upperGapReference.filter((r) => r.metric_id === m.id);
+          fallbackRows = upperGapReference.filter((r) => r.metric_id === m.id && inUpperScope(r));
         }
       }
       return fallbackRows;
@@ -1445,7 +1463,9 @@
                     ? periodEmptyStatus()
                     : live
                       ? '当日の予報・直接取得'
-                      : missingStatus(m)),
+                      : code === 'UP' && (upperAuditRegion !== 'all' || upperAuditKind !== 'all')
+                        ? '表示条件に合う保存値なし（読込済み範囲）'
+                        : missingStatus(m)),
         ),
       );
       if (marineSamplingIds.has(m.id) && (has || referenceRows.length)) {
@@ -1506,7 +1526,7 @@
           if (d) {
             for (let r of latestByKey(
               astronomyRows(m.id, priorByMetric.get(m.id) || [], astronomySelection).filter(
-                (r) => r.local_date === d,
+                (r) => r.local_date === d && inUpperScope(r),
               ),
             ).values())
               cell.append(
@@ -1527,7 +1547,11 @@
         item.append(missingStrip);
         if (m.blocker) item.append(el('small', m.blocker));
         if (!period && !fallbackRows.length) {
-          let past = astronomyRows(m.id, priorByMetric.get(m.id) || [], astronomySelection);
+          let past = astronomyRows(
+            m.id,
+            (priorByMetric.get(m.id) || []).filter(inUpperScope),
+            astronomySelection,
+          );
           if (past.length) {
             let d = past.reduce((a, r) => (r.local_date > a ? r.local_date : a), '');
             const label = referenceDateLabel(d, selectedDate);
@@ -1543,7 +1567,7 @@
           }
           let ref = astronomyRows(
             m.id,
-            recentReference.filter((r) => r.metric_id === m.id),
+            recentReference.filter((r) => r.metric_id === m.id && inUpperScope(r)),
             astronomySelection,
           );
           if (ref.length) {
@@ -1596,7 +1620,10 @@
           el(
             'small',
             days?.size
-              ? '保存行あり ' + days.size + '/31日 ｜ 最終 ' + [...days].sort().at(-1)
+              ? (code === 'UP' ? '全地域・全種別の保存行あり ' : '保存行あり ') +
+                  days.size +
+                  '/31日 ｜ 最終 ' +
+                  [...days].sort().at(-1)
               : '31日間に保存行なし（品質未検証）',
           ),
         );
@@ -1697,11 +1724,12 @@
           if (code === 'UP') {
             const coverage = savedCoverage(
               shownMetrics,
-              shownAvailable,
+              new Set([...shownAvailable, ...grouped.keys()]),
               new Set([...recentReference, ...upperGapReference].map((r) => r.metric_id)),
               new Set([...recentChecked, ...upperGapChecked]),
             );
-            summary += ' ｜ 直近保存値含む ' + coverage.available + ' / ' + coverage.total;
+            summary +=
+              ' ｜ 全地域・全種別の直近保存値含む ' + coverage.available + ' / ' + coverage.total;
             if (coverage.unchecked) summary += '（未確認 ' + coverage.unchecked + '項目）';
           }
           if (code === 'RIV') {
@@ -1743,7 +1771,44 @@
                 body.dataset.auditBody = '';
                 if (pending) body.append(periodLoadButton());
                 if (code === 'AST') body.append(astronomyRegionControl(grouped, 'audit'));
-                if (code === 'UP') body.append(upperStationPanel());
+                if (code === 'UP') {
+                  const controls = el('div', '', 'world517-controls');
+                  const region = el('select');
+                  region.setAttribute('aria-label', '高層気象の地域');
+                  region.append(new Option('全国・全保存地点', 'all'));
+                  for (const name of [
+                    '北海道',
+                    '東北',
+                    '関東',
+                    '中部',
+                    '近畿',
+                    '中国',
+                    '四国',
+                    '九州・沖縄',
+                  ]) {
+                    region.append(new Option(name, name));
+                  }
+                  region.value = upperAuditRegion;
+                  const kind = el('select');
+                  kind.setAttribute('aria-label', '高層気象のデータ種別');
+                  kind.append(new Option('全データ種別', 'all'));
+                  for (const type of ['OBS', 'DERIVED', 'ANALYSIS', 'FCST', 'CALC']) {
+                    kind.append(new Option(types[type], type));
+                  }
+                  kind.value = upperAuditKind;
+                  region.onchange = kind.onchange = () => {
+                    upperAuditRegion = region.value;
+                    upperAuditKind = kind.value;
+                    auditGroups.add('UP');
+                    draw();
+                  };
+                  controls.append(region, kind);
+                  body.append(
+                    controls,
+                    el('small', '読込済みの保存値を絞り込みます。地点別実測の照会は別枠です。'),
+                    upperStationPanel(),
+                  );
+                }
                 if (code === 'SEA') {
                   body.append(
                     el(
