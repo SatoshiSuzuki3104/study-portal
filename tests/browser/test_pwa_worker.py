@@ -24,12 +24,14 @@ INTELLIGENCE_SCRIPT = re.search(
     r'src="(frontend/intelligence/intelligence\.js\?v=[^"]+)"', HTML
 ).group(1)
 DISCOVERY_SCRIPT = re.search(r'src="(nexus-discovery\.js\?v=[^"]+)"', HTML).group(1)
+HOME_ASSETS = re.findall(r'(?:src|href)="(frontend/home/observatory\.(?:css|js)\?v=[^"]+)"', HTML)
 WORLD_LOADER = re.findall(r'src="(world-loader\.js\?v=[^"]+)"', HTML)
 WORLD_BUNDLE = re.findall(
     r"'(world500\.js\?v=[^']+)'", (ROOT / "world-loader.js").read_text(encoding="utf-8")
 )
 CACHE_NAME = re.search(r"^const CACHE =\s*'([^']+)';", WORKER, re.M).group(1)
 PREVIOUS_CACHE = "study-portal-pre-home-fixture"
+PORTRAIT = "assets/startup/labo.webp"
 
 
 def world_asset_urls():
@@ -113,6 +115,24 @@ def check_asset_payload_traffic(browser, validators=False):
     _, world_bundle = world_asset_urls()
     startup_weather = re.search(r'src="(nexus-startup-weather\.js\?v=[^"]+)" async', HTML).group(1)
     assert ("./" + startup_weather) in urls, (startup_weather, urls)
+    home_script = re.search(r'src="(frontend/home/conversation\.mjs\?v=[^"]+)"', HTML).group(1)
+    home_style = re.search(r'href="(frontend/home/conversation\.css\?v=[^"]+)"', HTML).group(1)
+    home_dialogue_import = re.search(
+        r"from ['\"]\./(conversations\.mjs\?v=[^'\"]+)['\"]",
+        (ROOT / home_script.split("?")[0]).read_text(encoding="utf-8"),
+    ).group(1)
+    home_dialogue = "frontend/home/" + home_dialogue_import
+    home_assets = (home_script, home_style, home_dialogue, "assets/startup/observers.webp")
+    assert all("./" + asset in urls for asset in home_assets), home_assets
+    observatory_assets = re.findall(r'(?:href|src)="(frontend/home/observatory\.[^"]+)"', HTML)
+    assert len(observatory_assets) == 2, observatory_assets
+    offline_scene_assets = (
+        *observatory_assets,
+        "assets/startup/observatory.webp",
+        "assets/startup/observers.webp",
+        "frontend/home/character-art.js?v=1",
+    )
+    assert all("./" + asset in urls for asset in offline_scene_assets)
     targets = (
         "world500-catalog.js?v=6.0",
         world_bundle,
@@ -123,6 +143,7 @@ def check_asset_payload_traffic(browser, validators=False):
         "chart-layers.js?v=3",
         "nexus-dialog-backdrop.js?v=1",
         startup_weather,
+        *(home_assets if not validators else ()),
     )
     expected = {
         asset: [
@@ -241,6 +262,9 @@ def check_asset_payload_traffic(browser, validators=False):
             verify_targets()
         with lock:
             phase = "offline"
+        for asset in offline_scene_assets:
+            body = bodies[PREFIX + asset.split("?")[0]]
+            expected[asset] = [len(body), hashlib.sha256(body).hexdigest()]
         verify_targets()
         with lock:
             report = {
@@ -283,7 +307,7 @@ def check_asset_payload_traffic(browser, validators=False):
         else:
             assert report["phases"]["install"]["body_bytes"] == sum(map(len, bodies.values()))
             assert report["phases"]["online_repeat"]["body_bytes"] == sum(
-                wanted[0] for wanted in expected.values()
+                expected[asset][0] for asset in targets
             )
         print("PWA_PAYLOAD_AUDIT " + json.dumps(report, ensure_ascii=False, sort_keys=True))
     finally:
@@ -296,8 +320,10 @@ def check_asset_payload_traffic(browser, validators=False):
 def main():
     server = ThreadingHTTPServer(("127.0.0.1", 0), FixtureHandler)
     server.unavailable = False
-    server.worker = WORKER.replace(CACHE_NAME, PREVIOUS_CACHE).replace(
-        STUDY_SCRIPT, "portal4.js?v=pre-home"
+    server.worker = (
+        WORKER.replace(CACHE_NAME, PREVIOUS_CACHE)
+        .replace(STUDY_SCRIPT, "portal4.js?v=pre-home")
+        .replace("const ASSETS = [", f"const ASSETS = [\n  './{PORTRAIT}',", 1)
     )
     thread = Thread(target=server.serve_forever, daemon=True)
     thread.start()
@@ -338,7 +364,25 @@ def main():
             assert cached >= 15, cached
             for asset in (STUDY_SCRIPT, STUDY_STYLE, INTELLIGENCE_SCRIPT, DISCOVERY_SCRIPT):
                 assert WORKER.count(f"'./{asset}'") == 1, asset
+            assert f"\n  './{PORTRAIT}'," not in WORKER
             server.unavailable = True
+            portrait = page.evaluate(
+                """async path => {
+                    const response = await fetch('./' + path);
+                    return [response.status, await response.text()];
+                }""",
+                PORTRAIT,
+            )
+            assert portrait == [200, "fixture"], portrait
+            assert len(HOME_ASSETS) == 2, HOME_ASSETS
+            for asset in HOME_ASSETS:
+                assert WORKER.count(f"'./{asset}'") == 1, asset
+            server.unavailable = True
+            assert page.evaluate(
+                "(async paths => (await Promise.all(paths.map(path => fetch('./' + path))))"
+                ".every(response => response.ok))",
+                [*HOME_ASSETS, "assets/startup/observatory.webp"],
+            )
             study_content = page.evaluate(
                 """async path => {
                     const r = await fetch('./' + path);

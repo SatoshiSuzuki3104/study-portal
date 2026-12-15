@@ -2575,8 +2575,39 @@ if (homePane) {
   $('homeStudy')?.addEventListener('click', () => $('modeQual').click());
   $('homeObservation').onclick = () => $('modeWorld').click();
   $('homeAnalysis').onclick = () => $('modeWorldStats').click();
-  $('homeAiInsight').onclick = () =>
-    toast('AI考察は準備中です。AI分析の公開確認後に利用できます。');
+  $('homeAiInsight').onclick = async () => {
+    const assistant = $('world500Assistant');
+    if (!assistant) {
+      toast('AI観測アシスタントは公開準備中です。');
+      return;
+    }
+    $('homeObservation').click();
+    await window.nexusExpansionWorldReady?.();
+    if ($('world500LogContent').hidden || !homePane.hidden) return;
+    if (!assistant.firstElementChild) {
+      await new Promise((resolve) => {
+        const observer = new MutationObserver(() => {
+          if (assistant.firstElementChild) finish();
+        });
+        const timeout = setTimeout(finish, 5000);
+        function finish() {
+          observer.disconnect();
+          clearTimeout(timeout);
+          resolve();
+        }
+        observer.observe(assistant, { childList: true });
+      });
+    }
+    if ($('world500LogContent').hidden || !homePane.hidden) return;
+    const panel = assistant.querySelector('details');
+    if (!panel) {
+      toast('AI観測アシスタントを読み込めませんでした。');
+      return;
+    }
+    panel.open = true;
+    panel.querySelector('summary').focus({ preventScroll: true });
+    panel.scrollIntoView({ block: 'start' });
+  };
   const weatherPanel = $('startupWeather');
   const syncHomeWeather = () => {
     const copy = weatherPanel.cloneNode(true);
@@ -2606,9 +2637,11 @@ function renderHomeChanges() {
     snapshot = JSON.parse(localStorage.getItem('nexus.home.changes'));
   } catch (_) {}
   if (!Array.isArray(snapshot?.items)) return;
+  const items = snapshot.items.filter(Boolean).slice(0, 10);
+  const wasExpanded = root.querySelector('.home-change-more')?.open;
   root.replaceChildren();
-  const legacyCount = snapshot.items.filter(
-    (item) => item && (!item.metricId || !item.currentValue || !item.baselineValue),
+  const legacyCount = items.filter(
+    (item) => !item.metricId || !item.currentValue || !item.baselineValue,
   ).length;
   const label = document.createElement('p');
   label.className = 'muted';
@@ -2617,12 +2650,17 @@ function renderHomeChanges() {
     ' の保存分 · 読込済みの系列で比較' +
     (legacyCount ? ' · 旧形式の保存値 ' + legacyCount + '件（世界観測で再照合が必要）' : '');
   root.append(label);
-  if (!snapshot.items.length) {
+  if (!items.length) {
     root.append('比較できた範囲に急変はありません。');
     return;
   }
-  for (const item of snapshot.items.slice(0, 10)) {
-    if (!item) continue;
+  const more = document.createElement('details');
+  more.className = 'home-change-more';
+  more.open = Boolean(wasExpanded);
+  const summary = document.createElement('summary');
+  summary.textContent = '残りの指標（' + (items.length - 3) + '件）';
+  more.append(summary);
+  for (const [index, item] of items.entries()) {
     const row = document.createElement('div');
     row.className = 'home-change-item';
     const legacyParts = !item.metricId ? legacyHomeSnapshotParts(item) : null;
@@ -2638,7 +2676,12 @@ function renderHomeChanges() {
       ? '現在値：' + currentValue + (legacyValue ? '（旧保存ラベルから復元）' : '')
       : '現在値：未確認';
     const change = document.createElement('strong');
-    change.className = item.direction === 'up' ? 'home-rise' : 'home-fall';
+    change.className =
+      item.direction === 'up'
+        ? 'home-rise'
+        : item.direction === 'down'
+          ? 'home-fall'
+          : 'home-change-neutral';
     change.textContent = item.text || '変化量未確認';
     const meta = document.createElement('small');
     meta.className = 'home-change-meta';
@@ -2646,6 +2689,7 @@ function renderHomeChanges() {
       item.categoryName || item.category || '',
       item.location || legacyParts?.location || '',
       item.dataType || legacyParts?.dataType || '',
+      item.source || '',
     ]
       .filter(Boolean)
       .join(' · ');
@@ -2656,12 +2700,14 @@ function renderHomeChanges() {
       : legacyValue
         ? '比較基準値：旧形式には未保存。世界観測で再照合してください'
         : '比較基準値：未確認';
-    const actions = document.createElement('div');
-    actions.className = 'home-change-actions';
     const open = document.createElement('button');
     open.type = 'button';
-    open.className = 'small';
-    open.textContent = 'この指標と周辺項目を見る';
+    open.className = 'home-change-open';
+    open.setAttribute(
+      'aria-label',
+      heading.textContent + 'の観測を開く。' + current.textContent + '。' + change.textContent,
+    );
+    open.append(heading, current, change);
     open.disabled = !item.metricId && !legacyParts?.metricName;
     open.title = item.metricId
       ? item.metricId
@@ -2699,10 +2745,10 @@ function renderHomeChanges() {
       if (typeof window.world500OpenMetric !== 'function') $('homeObservation').click();
       focusMetric();
     });
-    actions.append(open);
-    row.append(heading, current, change, meta, baseline, actions);
-    root.append(row);
+    row.append(open, meta, baseline);
+    (index < 3 ? root : more).append(row);
   }
+  if (items.length > 3) root.append(more);
 }
 // Scroll history is tab-local and never changes the stored learning records.
 const modeScroll40 = new Map();

@@ -1,6 +1,7 @@
 """Full app navigation with synthetic public snapshots and no production data."""
 
 import argparse
+import re
 from datetime import datetime, timezone
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -75,12 +76,31 @@ def check(browser, width, device):
                 }
                 for index in range(10)
             ]
+            paper = {
+                **NEWS,
+                "id": "paper",
+                "title": "合成プレプリント",
+                "summary": "The telescope recorded 20 exposures.",
+                "url": "https://arxiv.org/abs/2612.10001",
+                "publisher": "arXiv",
+            }
             assert route.request.method == "GET"
             body = {
                 **base,
                 "items": items,
                 "counts": {"ok": 10},
-                "aiSummary": {"text": SAVED_SUMMARY, "generatedAt": "2026-12-12T18:07:00+09:00"},
+                "science": {"news": [], "papers": [paper]},
+                "aiSummary": {
+                    "text": SAVED_SUMMARY,
+                    "generatedAt": "2026-12-12T18:07:00+09:00",
+                    "entries": {
+                        "paper": {
+                            "text": "望遠鏡で20回の露光を記録した。",
+                            "evidence": paper["summary"],
+                            "generatedAt": STAMP,
+                        },
+                    },
+                },
             }
         elif key == "daily.json":
             body = {
@@ -143,13 +163,21 @@ def check(browser, width, device):
         page.get_by_role("button", name="資格学習を始める").click()
         expect(page.locator("#modeQual")).to_have_attribute("aria-pressed", "true")
         page.locator("#modeHome").click()
-        page.locator("#homeAiInsight").click()
-        expect(page.locator("#toast")).to_contain_text("AI考察は準備中")
+        assistant_enabled = page.locator("#world500Assistant").count() > 0
+        if not assistant_enabled:
+            page.locator("#homeAiInsight").click()
+            expect(page.locator("#toast")).to_contain_text("AI観測アシスタントは公開準備中")
         expect(home.get_by_text("経済産業省 · 太陽光発電の配信テスト")).to_be_visible()
         expect(home.get_by_text(SAVED_SUMMARY, exact=True)).to_be_visible()
         expect(home.get_by_text("要約の作成日時", exact=False)).to_contain_text("2026/12/12")
         assert home.locator("img").count() == 0
-        assert home.locator("li").count() == 10
+        expect(home.get_by_role("link", name="合成プレプリント")).to_have_attribute(
+            "href", "https://arxiv.org/abs/2612.10001"
+        )
+        expect(home.get_by_text("根拠（プレプリントの抄録抜粋）", exact=False)).to_be_visible()
+        expect(home.get_by_text("生成日時", exact=False)).to_contain_text("2026/12/13")
+        expect(home.get_by_text("査読状況は未確認")).to_be_visible()
+        assert home.locator("li").count() == 11
         assert set(traffic) == {"home.json"} and traffic["home.json"] < 8192
         pane = page.locator("#worldIntelligencePane")
         assert page.locator("#modeIntelligence + #modeWorld").count() == 1
@@ -216,10 +244,18 @@ def check(browser, width, device):
         expect(page.locator("#homeChanges")).to_contain_text("現在値：18 ℃")
         expect(page.locator("#homeChanges")).to_contain_text("2026-12-12 の基準値：14 ℃")
         expect(
-            page.locator("#homeChanges").get_by_role("button", name="この指標と周辺項目を見る")
-        ).to_have_count(4)
+            page.locator("#homeChanges").get_by_role("button", name=re.compile("の観測を開く"))
+        ).to_have_count(3)
+        more_changes = page.locator("#homeChanges .home-change-more")
+        expect(more_changes).not_to_have_attribute("open", "")
+        more_changes.locator("summary").click()
+        expect(more_changes).to_have_attribute("open", "")
+        expect(more_changes.get_by_role("button", name="最高気温の観測を開く")).to_be_visible()
+        page.locator("#modeQual").click()
+        page.locator("#modeHome").click()
+        expect(more_changes).to_have_attribute("open", "")
         missing_row = page.locator("#homeChanges .home-change-item").nth(2)
-        missing_row.get_by_role("button", name="この指標と周辺項目を見る").click()
+        missing_row.get_by_role("button", name="未登録の指標の観測を開く").click()
         expect(page.locator("#toast")).to_contain_text("この保存項目を一意に特定できません")
         expect(page.locator("#modeHome")).to_have_attribute("aria-pressed", "true")
         assert not page.evaluate("typeof window.world500OpenMetric === 'function'")
@@ -238,8 +274,24 @@ def check(browser, width, device):
         assert page.evaluate("window.observationClicks") == 1
         expect(page.locator("#modeQual")).to_have_attribute("aria-pressed", "true")
         page.locator("#modeHome").click()
-        page.reload()
-        home = page.locator("#worldIntelligenceHome")
+
+        def focus_digest():
+            expect(page.locator("#modeHome")).to_have_attribute("aria-pressed", "true")
+            assert page.evaluate("sessionStorage.getItem('sp40.mode')") == "home"
+            expect(home).to_be_visible()
+            home.scroll_into_view_if_needed()
+            expect(home).to_be_in_viewport()
+
+        def reload_digest():
+            # The digest loads on intersection. Verify the actual request before checking
+            # IndexedDB fallback so that a missed HOME restoration cannot pass as offline.
+            focus_digest()
+            event = "requestfailed" if offline else "requestfinished"
+            with page.expect_event(event, predicate=lambda req: req.url == ORIGIN + "home.json"):
+                page.reload()
+                focus_digest()
+
+        reload_digest()
         expect(home.get_by_text("経済産業省 · 太陽光発電の配信テスト")).to_be_visible()
         home.get_by_role("button", name="世界知識を開く").click()
         pane = page.locator("#worldIntelligencePane")
@@ -284,21 +336,28 @@ def check(browser, width, device):
         expect(home.get_by_text(SAVED_SUMMARY, exact=True)).to_be_visible()
         page.clock.set_fixed_time(datetime(2026, 12, 14, 6, tzinfo=timezone.utc))
         offline = True
-        page.reload()
+        reload_digest()
         expect(home.get_by_text(SAVED_SUMMARY, exact=True)).to_be_visible()
         expect(home.get_by_text(NEWS["title"], exact=False)).to_have_count(0)
         page.clock.set_fixed_time(datetime(2026, 12, 13, 6, tzinfo=timezone.utc))
-        page.reload()
+        reload_digest()
         expect(home.get_by_text("取得失敗。端末の保存分", exact=False)).to_be_visible()
         expect(home.get_by_text("経済産業省 · 太陽光発電の配信テスト")).to_be_visible()
         page.locator("#modeQual").click()
         page.locator("#modeHome").click()
+        if assistant_enabled:
+            page.locator("#homeAiInsight").click()
+            expect(page.locator("#world500Assistant details")).to_have_attribute("open", "")
+            expect(page.locator("#world500Assistant summary")).to_be_focused()
+            page.locator("#modeHome").click()
+        if not more_changes.evaluate("el => el.open"):
+            more_changes.locator("summary").click()
         legacy_row = page.locator("#homeChanges .home-change-item").last
         expect(legacy_row.locator(".home-change-name")).to_have_text("最高気温")
         expect(legacy_row.locator(".home-change-meta")).to_contain_text("大阪")
         expect(legacy_row).to_contain_text("現在値：18 ℃（旧保存ラベルから復元）")
         expect(legacy_row).to_contain_text("比較基準値：旧形式には未保存")
-        legacy_button = legacy_row.get_by_role("button", name="この指標と周辺項目を見る")
+        legacy_button = legacy_row.get_by_role("button", name="最高気温の観測を開く")
         expect(legacy_button).to_be_enabled()
         legacy_button.click()
         metric_group = page.locator('#world500Metrics details[data-audit-group="WX"]')

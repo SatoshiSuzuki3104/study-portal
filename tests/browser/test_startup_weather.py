@@ -1,7 +1,7 @@
 """Exercise the actual startup screen with synthetic JMA responses and isolated storage."""
 
 import argparse
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from functools import partial
 from http.server import ThreadingHTTPServer
 from threading import Thread
@@ -51,6 +51,162 @@ FORECAST = [
 ]
 
 
+def check_guide_rotation(page, scene):
+    face = scene.locator(".nx-guide-face")
+    speaker = scene.locator(".nx-greeting b")
+    comment = scene.locator(".nx-greeting span")
+    guides = (
+        ("アスト", "星が見える"),
+        ("テラ", "地形と観測値"),
+        ("メテオ", "雲の形"),
+        ("ラボ", "昨日と今日のデータ"),
+        ("リオ", "水位を追って"),
+        ("インフラくん", "身近な橋"),
+    )
+
+    def show_time(instant):
+        page.clock.set_fixed_time(instant)
+        page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+
+    face.evaluate("""el => {
+        const animate = el.animate.bind(el);
+        el.motionDurations = [];
+        el.animate = (...args) => {
+            const animation = animate(...args);
+            el.motionDurations.push(animation.effect.getTiming().duration);
+            return animation;
+        };
+    }""")
+    page.emulate_media(reduced_motion="reduce")
+    page.wait_for_function("matchMedia('(prefers-reduced-motion: reduce)').matches")
+    for slot, (name, topic) in enumerate(guides):
+        show_time(INSTANT - timedelta(days=5 - slot))
+        expect(speaker).to_have_text(name)
+        expect(comment).to_contain_text(topic)
+        expect(scene).to_have_attribute("data-intensity", "bright" if slot == 0 else "soft")
+        expect(scene).to_have_attribute("data-emotion", "curious" if slot == 0 else "calm")
+        expect(face).to_have_attribute("data-expression", "neutral" if slot == 3 else "smile")
+        atlas = "labo.webp" if slot == 3 else "observers.webp"
+        expect(face.locator("img")).to_have_attribute("src", f"assets/startup/{atlas}")
+        expect(face.locator("img")).to_have_attribute("loading", "lazy")
+        if slot != 3:
+            expect(face.locator("img")).to_have_css("object-position", f"{20 * slot}% 50%")
+    assert face.evaluate("el => el.motionDurations") == []
+
+    show_time(INSTANT - timedelta(days=5) + timedelta(hours=12))
+    expect(speaker).to_have_text("アスト")
+    expect(comment).to_contain_text("星図で方角")
+    expect(scene).to_have_attribute("data-phase", "day")
+    expect(scene).to_have_css("--phase-light", "#8bc8f2f5")
+
+    page.emulate_media(reduced_motion="no-preference")
+    page.wait_for_function("matchMedia('(prefers-reduced-motion: no-preference)').matches")
+    # At the same JST day, the daytime greeting uses Labo's other official frame.
+    show_time(INSTANT - timedelta(days=2) + timedelta(hours=6))
+    expect(speaker).to_have_text("ラボ")
+    expect(scene.locator(".nx-greeting strong")).to_have_text("おはよう！")
+    expect(face).to_have_attribute("data-expression", "smile")
+    assert face.evaluate("el => el.motionDurations") == [520]
+    show_time(INSTANT - timedelta(days=2) + timedelta(hours=6, minutes=1))
+    assert face.evaluate("el => el.motionDurations") == [520]
+
+
+def check_conversations(page, scene, device):
+    next_turn = scene.locator(".nx-conversation-next")
+    close = scene.get_by_role("button", name="閉じる", exact=True)
+    name = scene.locator(".nx-conversation-speaker")
+    text = scene.locator(".nx-line-text")
+    portrait = scene.locator(".nx-observer")
+    daily_portrait = scene.locator(".nx-guide, .nx-labo")
+    rare = scene.get_by_text("レア会話")
+    daily = scene.locator(".nx-greeting > span")
+    greeting = daily.inner_text()
+
+    def choose(draw):
+        # Fix the draw only for this click, leaving the startup gallery's randomness alone.
+        expect(next_turn).to_be_visible()
+        next_turn.evaluate(
+            """(button, draw) => {
+                const random = Math.random;
+                try {
+                    Math.random = () => draw;
+                    button.click();
+                } finally {
+                    Math.random = random;
+                }
+            }""",
+            draw,
+        )
+
+    choose(0.061)
+    expect(name).to_have_text("アスト")
+    expect(text).to_contain_text("雲の切れ間")
+    expect(portrait).to_be_visible()
+    expect(portrait).to_have_attribute("data-expression", "curious")
+    assert portrait.evaluate("el => getComputedStyle(el).backgroundPositionX") == "0%"
+    expect(daily_portrait).to_be_hidden()
+    expect(rare).to_be_hidden()
+    next_turn.focus()
+    page.keyboard.press("Enter")
+    expect(name).to_have_text("メテオ")
+    expect(text).to_contain_text("同じ場所にとどまるとは限らない")
+    expect(portrait).to_have_attribute("data-expression", "thinking")
+    assert portrait.evaluate("el => getComputedStyle(el).backgroundPositionX") == "40%"
+    assert scene.evaluate(
+        """el => {
+            const greeting = el.querySelector('.nx-greeting');
+            const clock = el.querySelector('.nx-clock');
+            return el.scrollWidth <= el.clientWidth &&
+                (greeting.getBoundingClientRect().right <= clock.getBoundingClientRect().left ||
+                 clock.getBoundingClientRect().bottom <= greeting.getBoundingClientRect().top);
+        }"""
+    )
+    page.locator("#modeQual").click()
+    expect(scene).to_be_hidden()
+    page.locator("#modeHome").click()
+    expect(name).to_have_text("メテオ")
+    next_turn.click()
+    expect(name).to_have_text("アスト")
+    expect(portrait).to_have_attribute("data-expression", "pleased")
+    expect(next_turn).to_have_text("別の会話")
+    close.click()
+    expect(next_turn).to_be_focused()
+    expect(text).to_be_hidden()
+    expect(daily).to_have_text(greeting)
+    expect(daily_portrait).to_be_visible()
+
+    if not device:
+        page.reload(wait_until="load")
+        choose(0)
+        expect(rare).to_be_visible()
+        expect(name).to_have_text("アスト")
+        expect(portrait).to_have_attribute("data-expression", "surprised")
+        expect(text).to_contain_text("今の流星")
+        close.click()
+        # Even with a rare draw, the next encounter is normal and avoids the pre-reload script.
+        choose(0)
+        expect(rare).to_be_hidden()
+        expect(name).to_have_text("リオ")
+        first_lines = [text.inner_text()]
+        speakers = {name.inner_text(), "アスト"}
+        close.click()
+        for _ in range(8):
+            choose(0.061)
+            first_lines.append(text.inner_text())
+            speakers.add(name.inner_text())
+            close.click()
+        assert len(set(first_lines)) == 9
+        assert speakers == {"アスト", "テラ", "メテオ", "ラボ", "リオ", "インフラくん"}
+        choose(0)
+        expect(rare).to_be_visible()
+        expect(name).to_have_text("ラボ")
+        close.click()
+        choose(0)
+        expect(rare).to_be_hidden()
+        assert text.inner_text() != first_lines[-1]
+        close.click()
+
+
 def check(browser, local, width, height, device):
     context = browser.new_context(
         viewport={"width": width, "height": height},
@@ -64,6 +220,8 @@ def check(browser, local, width, height, device):
     startup = page.locator("#storageStartup")
     weather = page.locator("#startupWeather")
     requests = []
+    art_requests = []
+    blocked_art = set()
     held = []
     hold_cloud = True
     fail_weather = False
@@ -79,6 +237,12 @@ def check(browser, local, width, height, device):
     def route_request(route):
         url = route.request.url
         if url.startswith(local):
+            if url.endswith(("labo.webp", "observers.webp")):
+                filename = url.rsplit("/", 1)[1]
+                art_requests.append(filename)
+                if filename in blocked_art:
+                    route.fulfill(status=404)
+                    return
             if hold_cloud and url.startswith(local + "cloud.js"):
                 route.fulfill(body=gated_cloud, content_type="application/javascript")
             else:
@@ -143,21 +307,134 @@ def check(browser, local, width, height, device):
             assert startup.evaluate(layout_fits)
             fact.evaluate("el => el.lastChild.remove()")
         assert len(requests) == 3
+        assert art_requests == ["observers.webp"], art_requests
         hold_cloud = False
         page.evaluate("window.releaseStartupFixture()")
         expect(startup).to_be_hidden()
         page.wait_for_function("window.portalDB.ready && !document.querySelector('main').inert")
         scene = page.locator("#nx-observatory")
         expect(scene).to_be_visible()
-        expect(scene.locator(".nx-greeting b")).to_have_text("ラボ")
-        expect(scene.locator(".nx-labo")).to_be_visible()
-        page.wait_for_function("document.querySelector('.nx-labo').naturalWidth > 0")
-        expect(scene.locator("strong")).to_have_text("00:25")
-        expect(scene.locator("small")).to_have_text("大阪 0 ℃")
+        expect(scene.locator(".nx-greeting b")).to_have_text("インフラくん")
+        expect(scene.locator(".nx-guide-face")).to_be_visible()
+        expect(scene.locator(".nx-clock strong")).to_have_text("00:25")
+        expect(scene.locator(".nx-clock small")).to_have_text("大阪 0 ℃（12/14 00:20 観測）")
+        expect(scene).to_have_attribute("data-phase", "night")
+        expect(scene).to_have_attribute("data-season", "winter")
+        expect(scene).to_have_attribute("data-weather", "rain")
+        expect(scene).to_have_css("--phase-light", "#031337e6")
+        expect(scene).to_have_css("--season-light", "#b7e5ff66")
+        expect(scene).to_have_css("--forecast-light", "#254f7355")
+        expect(scene.locator(".nx-greeting small").first).to_contain_text("気象庁・大阪の予報：雨")
+        world = scene.locator(".nx-greeting small").last
+        expect(world).to_have_text("世界観測：今日の比較は未確認")
+
+        # Synthetic v2 snapshot, written through the saved comparison render path.
+        snapshot = {
+            "schema": 2,
+            "date": "2026-12-14",
+            "items": [
+                {"label": "旧形式の変化"},
+                {
+                    "metricId": "WX.01",
+                    "metricName": "気温",
+                    "location": "大阪",
+                    "dataType": "観測速報・カタログ速報",
+                    "currentValue": "0 ℃",
+                    "baselineValue": "4 ℃",
+                    "source": "気象庁",
+                    "text": "−4 ℃",
+                    "comparisonDate": "2026-12-13",
+                },
+            ],
+        }
+        page.evaluate(
+            """snapshot => {
+                localStorage.setItem('nexus.home.changes', JSON.stringify(snapshot));
+                window.renderHomeChanges();
+            }""",
+            snapshot,
+        )
+        expect(world).to_have_text(
+            "世界観測の保存分：気温（大阪・観測速報・カタログ速報）−4 ℃ · 2026-12-13比 · 気象庁"
+        )
         assert scene.evaluate("el => el.scrollWidth <= el.clientWidth")
+        trigger = scene.get_by_role("button", name="公式キャラクターの表情を見る")
+        page.evaluate(
+            "(theme) => document.documentElement.dataset.theme = theme",
+            "light" if device else "dark",
+        )
+        trigger.click()
+        gallery = page.get_by_role("dialog", name="公式キャラクターの表情")
+        expect(gallery).to_be_visible()
+        assert gallery.evaluate("""el => {
+            const style = getComputedStyle(el);
+            const expected = document.createElement('div');
+            expected.style.cssText = 'background-color:var(--panel);color:var(--txt)';
+            document.body.append(expected);
+            const panel = getComputedStyle(expected);
+            const matches = style.backgroundColor === panel.backgroundColor && style.color === panel.color;
+            expected.remove();
+            return matches;
+        }""")
+        character = gallery.get_by_label("キャラクター")
+        expression = gallery.get_by_label("表情")
+        expect(character.locator("option")).to_have_count(6)
+        expect(character).to_have_value("infra")
+        preview = gallery.locator(".nx-character-preview img")
+        expect(preview).to_have_attribute("loading", "lazy")
+        expect(preview).to_have_attribute("src", "assets/startup/observers.webp")
+        for index, character_id in enumerate(("asto", "terra", "meteo", "labo", "rio", "infra")):
+            character.select_option(character_id)
+            expect(preview).to_have_css("object-position", f"{20 * index}% 50%")
+        expression.select_option(label="驚き（未制作）")
+        expect(gallery.get_by_role("status")).to_have_text("未制作 · 喜びの画像を表示")
+        expect(preview).to_have_attribute("src", "assets/startup/observers.webp")
+        assert gallery.evaluate("el => el.scrollWidth <= el.clientWidth")
+        page.keyboard.press("Escape")
+        expect(gallery).to_have_count(0)
+        expect(trigger).to_be_focused()
+        expect(scene.get_by_role("heading", name="観測研究所")).to_be_visible()
+        assert trigger.bounding_box()["height"] >= 44
+        expect(page.locator("#studyModes .nexus-module:visible")).to_have_count(10)
+        page.locator("#homeStudy").click()
+        expect(page.locator("#modeQual")).to_have_attribute("aria-pressed", "true")
+        expect(scene).to_be_hidden()
+        page.locator("#modeHome").click()
+        expect(scene).to_be_visible()
         learning = page.evaluate("JSON.stringify([state.records, state.answers, state.v15])")
+        check_conversations(page, scene, device)
 
         if not device:
+            # Meteo sees a future observation neither as a current reading nor as a cue.
+            page.clock.set_fixed_time(INSTANT - timedelta(days=3))
+            page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+            expect(scene.locator(".nx-greeting b")).to_have_text("メテオ")
+            expect(scene.locator(".nx-greeting span")).to_contain_text("雲の形")
+            expect(scene.locator(".nx-clock small")).to_have_text("大阪の現在気温：未確認")
+
+            # The existing observation expires in the open page while the forecast stays valid.
+            page.clock.set_fixed_time(INSTANT + timedelta(minutes=35))
+            page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+            expect(scene.locator(".nx-clock small")).to_have_text("大阪の現在気温：未確認")
+            expect(scene).to_have_attribute("data-weather", "rain")
+            expect(world).to_contain_text("世界観測の保存分：気温")
+
+            # A background tab rechecks freshness and season when it becomes visible.
+            morning = datetime(2027, 2, 28, 21, tzinfo=timezone.utc)
+            page.clock.set_fixed_time(morning)
+            page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+            expect(scene.locator(".nx-clock span")).to_have_text("2027/03/01 (月) · 春 · JST")
+            expect(scene.locator(".nx-greeting strong")).to_have_text("おはよう！")
+            expect(scene).to_have_attribute("data-season", "spring")
+            expect(scene).to_have_attribute("data-phase", "morning")
+            expect(scene).to_have_attribute("data-weather", "unknown")
+            expect(scene).to_have_css("--season-light", "#f9b2c844")
+            expect(scene).to_have_css("--forecast-light", "transparent")
+            expect(world).to_have_text("世界観測：今日の比較は未確認")
+            expect(scene.locator(".nx-greeting small").first).to_have_text("大阪の予報：未確認")
+            assert len(requests) == 3
+
+            page.clock.set_fixed_time(INSTANT)
             # Unchanged startup and no provider calls while both cache entries are fresh.
             page.reload(wait_until="load")
             expect(startup).to_be_hidden()
@@ -170,7 +447,8 @@ def check(browser, local, width, height, device):
             page.reload(wait_until="load")
             expect(weather.get_by_text("現在気温 取得できません")).to_have_count(1)
             expect(weather.get_by_text("最高 0 ℃ ／ 最低 未提供")).to_have_count(1)
-            expect(scene.locator("small")).to_have_text("日本標準時")
+            expect(scene.locator(".nx-clock small")).to_have_text("大阪の現在気温：未確認")
+            expect(scene).to_have_attribute("data-weather", "rain")
             assert len(requests) == 5
 
             # Both entries expire. The page finishes normal startup while JMA is still pending.
@@ -188,6 +466,24 @@ def check(browser, local, width, height, device):
                 page.evaluate("JSON.stringify([state.records, state.answers, state.v15])")
                 == learning
             )
+            check_guide_rotation(page, scene)
+            fail_weather = False
+            page.clock.set_fixed_time(INSTANT - timedelta(days=2))
+            blocked_art.add("labo.webp")
+            page.reload(wait_until="load")
+            expect(scene.locator(".nx-guide-face img")).to_have_attribute(
+                "src", "assets/startup/observers.webp"
+            )
+            page.wait_for_function("document.querySelector('.nx-guide-face img').naturalWidth > 0")
+            blocked_art.add("observers.webp")
+            page.reload(wait_until="load")
+            expect(scene.locator(".nx-guide-face img")).to_have_count(0)
+            trigger.click()
+            gallery.get_by_label("表情").select_option("surprise")
+            expect(gallery.get_by_role("status")).to_have_text("未制作 · 代替画像を読み込めません")
+            expect(gallery.locator(".nx-character-preview img")).to_have_count(0)
+            gallery.get_by_role("button", name="閉じる").click()
+            expect(trigger).to_be_focused()
         print(f"PASS startup weather {width}×{height}")
     finally:
         while held:
@@ -205,7 +501,12 @@ if __name__ == "__main__":
     try:
         with sync_playwright() as playwright:
             browser = getattr(playwright, args.engine).launch()
-            for width, height, device in ((1280, 900, False), (820, 1180, True), (390, 667, True)):
+            for width, height, device in (
+                (1280, 900, False),
+                (820, 1180, True),
+                (390, 667, True),
+                (320, 650, True),
+            ):
                 check(browser, f"http://127.0.0.1:{server.server_port}/", width, height, device)
             browser.close()
     finally:

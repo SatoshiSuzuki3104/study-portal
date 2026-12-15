@@ -31,3 +31,9 @@
 | Google Trends | 安定した無料公式取得手段の確認待ち |
 
 [法令API v2](https://laws.e-gov.go.jp/api/2/swagger-ui/) · [Wikimedia Pageviews](https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/reference/page-views.html) · [Wikidata API](https://www.wikidata.org/wiki/Wikidata:Data_access) · [GDELT DOC](https://blog.gdeltproject.org/gdelt-doc-2-0-api-debuts/) · [OpenAlex認証・利用枠](https://help.openalex.org/api/authentication/) · [GitHub Actions 課金条件](https://docs.github.com/en/actions/concepts/billing-and-usage)
+
+## HOMEの科学ニュースと最新論文
+
+- 科学ニュースは登録済み発表元の直近24時間から最大3件。最新論文は arXiv の天文・物理・大気海洋フィードの新規プレプリントを直近7日間から最大3件表示する。原典、公開日時、取得できた著者を表示し、査読状況は未確認とする。CC BY 4.0・CC0の抄録抜粋のみ再利用する。
+- 定期枠の同じ1リクエストで一般ニュースと科学記事・プレプリントを要約する。個別のAI要約は、同じ資料の抜粋と一致する原文、生成日時、原典リンクとともに表示する。AI要約がない場合は取得済みの公開抜粋を表示する。引用一致の検証と、研究結果の独立検証は別工程。
+- HOMEのAI観測考察は世界観測の共通パネル（#628）を開く。利用には既存の世界観測の公開ゲートと認証を適用し、明示操作でのみ実行する。考察には系列ID、提供元、対象期間、事実・仮説の区分と応答受信時点の日時を表示する。

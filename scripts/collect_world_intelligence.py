@@ -225,6 +225,11 @@ def parse_feed(body, source, terms):
             ),
             None,
         )
+        if source.get("preprint") and (
+            fields.get("announce_type") != "new"
+            or not re.fullmatch(r"https://arxiv\.org/abs/[0-9]{4}\.[0-9]{4,5}(?:v1)?", link or "")
+        ):
+            continue
         publication = fields.get("published") or fields.get("pubDate") or fields.get("date")
         item = news_item(
             source,
@@ -236,9 +241,20 @@ def parse_feed(body, source, terms):
             terms,
         )
         if item:
+            if source.get("preprint"):
+                abstract = fields.get("description", "").partition("Abstract:")[2]
+                license_url = fields.get("rights", "").replace("http://", "https://", 1)
+                item["author"] = clean(fields.get("creator", ""), 160)
+                item["summary"] = ""
+                if license_url in {
+                    "https://creativecommons.org/licenses/by/4.0/",
+                    "https://creativecommons.org/publicdomain/zero/1.0/",
+                }:
+                    item["summary"] = clean(abstract, 700)
+                    item["license"] = license_url
             items.append(item)
     expected = sum(local_name(node) in {"item", "entry"} for node in container)
-    if expected and not items:
+    if expected and not items and not source.get("preprint"):
         raise ValueError("feed contains no valid dated source links")
     return items
 
@@ -544,7 +560,11 @@ def collect(output, *, observations=True, clock=None):
     sources = {row["id"]: row for row in read_json(CATALOG / "sources.json")}
     record = read_json(output / "archive.json", {})
     previous = record.get("status", {})
-    existing = [row for row in record.get("items", []) if row["source"] in sources]
+    existing = [
+        row
+        for row in [*record.get("items", []), *record.get("papers", [])]
+        if row["source"] in sources
+    ]
     terms = compile_terms(keywords)
     with ThreadPoolExecutor(max_workers=5) as pool:
         collected = list(
@@ -558,19 +578,34 @@ def collect(output, *, observations=True, clock=None):
         status[source_id] = result
         if result["state"] in {"ok", "partial"} and items is not None:
             existing.extend(items)
-    retained = retain_news(existing, start.isoformat(), today.isoformat(), sources)
+    headlines = retain_news(
+        (row for row in existing if not sources[row["source"]].get("preprint")),
+        start.isoformat(),
+        today.isoformat(),
+        sources,
+    )
+    papers = retain_news(
+        (row for row in existing if sources[row["source"]].get("preprint")),
+        (today - timedelta(days=7)).isoformat(),
+        today.isoformat(),
+        sources,
+    )
     coverage = {
         day: count for day, count in record.get("coverage", {}).items() if day >= start.isoformat()
     }
-    coverage[today.isoformat()] = sum(result["state"] == "ok" for result in status.values())
+    coverage[today.isoformat()] = sum(
+        result["state"] == "ok"
+        for source_id, result in status.items()
+        if not sources[source_id].get("preprint")
+    )
     coverage = {day: count for day, count in coverage.items() if count}
     yesterday = today - timedelta(days=1)
     recaps = [
-        recap(retained, earliest.isoformat(), yesterday.isoformat(), coverage)
+        recap(headlines, earliest.isoformat(), yesterday.isoformat(), coverage)
         for earliest in (yesterday, today - timedelta(days=7), start)
     ]
     # Coverage reflects collectors that ran, while period counts reflect retained entries.
-    daily = [row for row in retained if row["day"] == today.isoformat()][:MAX_NEWS]
+    daily = [row for row in headlines if row["day"] == today.isoformat()][:MAX_NEWS]
     top = []
     for field in ("社会", "経済", "国際", "科学", "防災", "文化", "スポーツ"):
         item = next((row for row in daily if sources[row["source"]]["field"] == field), None)
@@ -585,7 +620,10 @@ def collect(output, *, observations=True, clock=None):
             for key, value in status.items()
         },
     }
-    write_json(output / "archive.json", {"status": status, "coverage": coverage, "items": retained})
+    write_json(
+        output / "archive.json",
+        {"status": status, "coverage": coverage, "items": headlines, "papers": papers},
+    )
     write_json(output / "daily.json", {**payload, "items": daily, "recaps": recaps})
     home_path = output / "home.json"
     home = {
@@ -596,7 +634,24 @@ def collect(output, *, observations=True, clock=None):
             state: sum(row["state"] == state for row in status.values())
             for state in ("ok", "failed", "waiting", "partial")
         },
-        "items": home_digest_items(top, retained, sources, now),
+        "items": home_digest_items(top, headlines, sources, now),
+        "science": {
+            "news": home_digest_items(
+                [],
+                [row for row in headlines if sources[row["source"]]["field"] == "科学"],
+                sources,
+                now,
+                limit=3,
+            ),
+            "papers": home_digest_items(
+                [],
+                papers,
+                sources,
+                now,
+                limit=3,
+                window_hours=168,
+            ),
+        },
     }
     previous_summary = read_json(home_path, {}).get("aiSummary")
     if previous_summary:
@@ -605,13 +660,13 @@ def collect(output, *, observations=True, clock=None):
     collect_law_history(output, now)
     if observations:
         collect_observations(output, keywords, today, now)
-    print(f"{today}: news={len(daily)} archive={len(retained)}")
+    print(f"{today}: news={len(daily)} archive={len(headlines)} papers={len(papers)}")
     for source_id, source_status in status.items():
         print(source_id, source_status["state"], source_status.get("reason", ""))
 
 
 def home_digest_items(top, retained, sources, now, *, limit=10, window_hours=24):
-    """Build a ten-item digest from source-validated stories published in the last 24 hours."""
+    """Build a bounded digest from source-validated items within the requested time window."""
     current = datetime.fromisoformat(now)
     if current.tzinfo is None:
         raise ValueError("HOME digest clock must include a timezone")

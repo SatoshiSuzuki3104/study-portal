@@ -120,6 +120,15 @@ test('install caches all declared app files and preserves compatibility entrypoi
   await w.lifecycle('install');
   assert.equal(w.stores.get(w.config.CACHE).size, w.config.ASSETS.length);
   assert.equal(w.skipped(), true);
+  for (const asset of [
+    'assets/startup/observers.webp',
+    'frontend/home/character-art.js',
+    'frontend/home/observatory.css',
+    'frontend/home/observatory.js',
+  ]) {
+    const response = await w.fetchEvent(scope + asset);
+    assert.equal(await response.text(), 'app', asset);
+  }
   for (const file of ['world500.js', 'world-encyclopedia.js', 'portal4.js']) {
     const asset = w.config.ASSETS.find((entry) =>
       new URL(entry, scope).pathname.endsWith('/' + file),
@@ -128,6 +137,31 @@ test('install caches all declared app files and preserves compatibility entrypoi
     assert.ok(await w.store(w.config.CACHE).match(new URL(asset, scope)));
   }
   assert.equal(await (await w.fetchEvent(scope + 'portal4.js?v=6.0-activity-days')).text(), 'app');
+});
+test('character art preserves offline access without precaching the HOME portrait', async () => {
+  const entry = scope + 'frontend/home/character-art.js?v=1';
+  const atlas = scope + 'assets/startup/observers.webp';
+  const portrait = scope + 'assets/startup/labo.webp';
+  let online = true;
+  const w = worker(async () => {
+    if (!online) throw Error('offline');
+    return new Response('portrait');
+  });
+  await w.lifecycle('install');
+  const cache = w.store(w.config.CACHE);
+  assert.ok(await cache.match(entry));
+  assert.ok(await cache.match(atlas));
+  assert.equal(await cache.match(portrait), undefined);
+  assert.equal(await (await w.fetchEvent(portrait)).text(), 'portrait');
+  online = false;
+  assert.equal(await (await w.fetchEvent(portrait)).text(), 'portrait');
+
+  const updated = worker();
+  await updated.store('study-portal-old').put(portrait, new Response('previous portrait'));
+  await updated.lifecycle('install');
+  await updated.lifecycle('activate');
+  assert.equal(await (await updated.fetchEvent(portrait)).text(), 'previous portrait');
+  assert.equal(updated.stores.has('study-portal-old'), false);
 });
 test('activation migrates old encyclopedia resources but leaves unrelated caches alone', async () => {
   const w = worker();

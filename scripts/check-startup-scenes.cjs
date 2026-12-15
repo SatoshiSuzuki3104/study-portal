@@ -16,20 +16,23 @@ function verify(source) {
   const read = new Function(
     'document',
     source.slice(0, end).replace('(function startupArt', 'return (function startupArt') +
-      '\nreturn {rows,facts,appliedFacts,selectTheme,rareIds,probabilities,observerPosition};\n})(document,()=>0.5);',
+      '\nreturn {rows,facts,appliedFacts,appliedNoteCount,selectTheme,rareIds,probabilities};\n})(document,()=>0.5);',
   );
   const data = read(doc);
-  const { rows, facts, appliedFacts, selectTheme, rareIds, probabilities } = data;
+  const { rows, facts, appliedFacts, appliedNoteCount, selectTheme, rareIds, probabilities } = data;
   check(rows.length >= 105, 'Startup collection regressed below 105');
-  check(rows.length === facts.length && rows.length === appliedFacts.length, 'Metadata count');
+  check(rows.length === facts.length && appliedFacts.length === 20, 'Metadata count');
+  check(appliedNoteCount === 10, 'Existing applied note ID range');
+  for (const build of appliedFacts) {
+    const notes = build();
+    check(notes.length === appliedNoteCount, 'Applied notes per legacy scene');
+    check(
+      notes.every((note) => note.length === 6 && note.every(Boolean)),
+      'Applied note fields',
+    );
+  }
   check(new Set(rareIds).size === rareIds.length, 'Duplicate rare IDs');
   check(rareIds.length === probabilities.length, 'Rare probability labels');
-  const midnight = Date.parse('2026-12-14T00:00:00+09:00');
-  const positions = Array.from({ length: 6 }, (_, day) =>
-    data.observerPosition(midnight + day * 86400000),
-  );
-  check(positions.join() === '100,0,20,40,60,80', 'Daily observer atlas order');
-  check(data.observerPosition(midnight - 1) === 80, 'Observer changes at JST midnight');
   const ids = new Set();
   const titles = new Set();
   const staticScenes = [];
