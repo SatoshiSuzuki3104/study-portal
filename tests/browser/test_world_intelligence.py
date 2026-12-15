@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]
 ORIGIN = "https://raw.githubusercontent.com/SatoshiSuzuki3104/study-portal/world-intelligence-data/"
 STAMP = "2026-12-13T10:00:00+09:00"
 DAY = "2026-12-13"
+SAVED_SUMMARY = "以前に保存した合成要約。<img src=x onerror=alert(1)>"
 NEWS = {
     "id": "synthetic-item",
     "source": "meti",
@@ -57,7 +58,7 @@ def check(browser, width, device):
             route.continue_()
             return
         if not url.startswith(ORIGIN):
-            external.append(urlsplit(url).hostname)
+            external.append((urlsplit(url).hostname, url))
             route.abort()
             return
         key = url.removeprefix(ORIGIN)
@@ -75,7 +76,13 @@ def check(browser, width, device):
                 }
                 for index in range(10)
             ]
-            body = {**base, "items": items, "counts": {"ok": 10}}
+            assert route.request.method == "GET"
+            body = {
+                **base,
+                "items": items,
+                "counts": {"ok": 10},
+                "aiSummary": {"text": SAVED_SUMMARY, "generatedAt": "2026-12-12T18:07:00+09:00"},
+            }
         elif key == "daily.json":
             body = {
                 **base,
@@ -140,6 +147,9 @@ def check(browser, width, device):
         page.locator("#homeAiInsight").click()
         expect(page.locator("#toast")).to_contain_text("AI考察は準備中")
         expect(home.get_by_text("経済産業省 · 太陽光発電の配信テスト")).to_be_visible()
+        expect(home.get_by_text(SAVED_SUMMARY, exact=True)).to_be_visible()
+        expect(home.get_by_text("要約の作成日時", exact=False)).to_contain_text("2026/12/12")
+        assert home.locator("img").count() == 0
         assert home.locator("li").count() == 10
         assert set(traffic) == {"home.json"} and traffic["home.json"] < 8192
         pane = page.locator("#worldIntelligencePane")
@@ -280,7 +290,13 @@ def check(browser, width, device):
             page.evaluate("JSON.stringify([state.records, state.answers, state.v15, state.sel])")
             == state_before
         )
+        expect(home.get_by_text(SAVED_SUMMARY, exact=True)).to_be_visible()
+        page.clock.set_fixed_time(datetime(2026, 12, 14, 6, tzinfo=timezone.utc))
         offline = True
+        page.reload()
+        expect(home.get_by_text(SAVED_SUMMARY, exact=True)).to_be_visible()
+        expect(home.get_by_text(NEWS["title"], exact=False)).to_have_count(0)
+        page.clock.set_fixed_time(datetime(2026, 12, 13, 6, tzinfo=timezone.utc))
         page.reload()
         expect(home.get_by_text("取得失敗。端末の保存分", exact=False)).to_be_visible()
         expect(home.get_by_text("経済産業省 · 太陽光発電の配信テスト")).to_be_visible()
@@ -300,6 +316,9 @@ def check(browser, width, device):
         expect(
             page.locator('#world500Catalog .world500-item[data-metric-id="WX.01"]')
         ).to_be_visible(timeout=12000)
+        assert not any(
+            "generativelanguage" in (host or "") or "ai-insight" in url for host, url in external
+        ), external
         print(f"PASS {width}px, public JSON response bytes {traffic}")
     finally:
         context.close()
