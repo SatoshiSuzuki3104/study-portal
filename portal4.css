@@ -170,6 +170,14 @@ body.practice-mode main > :not(#practicePane):not(#global40) {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
   gap: 10px;
 }
+/* The unified observation ledger is one full-width panel, not a metric tile. */
+#world500Metrics.g40primarymetrics {
+  grid-template-columns: minmax(0, 1fr);
+}
+#world500Metrics > .world517-audit {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
 .g40metric {
   padding: 14px;
   border: 1px solid var(--line);
