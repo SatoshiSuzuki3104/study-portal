@@ -51,6 +51,99 @@ FORECAST = [
 ]
 
 
+def check_conversations(page, scene, device):
+    next_turn = scene.locator(".nx-conversation-next")
+    close = scene.get_by_role("button", name="閉じる", exact=True)
+    name = scene.locator(".nx-greeting b")
+    text = scene.locator(".nx-line-text")
+    portrait = scene.locator(".nx-observer")
+    rare = scene.get_by_text("レア会話")
+    greeting = text.inner_text()
+
+    def choose(draw):
+        # Fix the draw only for this click, leaving the startup gallery's randomness alone.
+        expect(next_turn).to_be_visible()
+        next_turn.evaluate(
+            """(button, draw) => {
+                const random = Math.random;
+                try {
+                    Math.random = () => draw;
+                    button.click();
+                } finally {
+                    Math.random = random;
+                }
+            }""",
+            draw,
+        )
+
+    choose(0.061)
+    expect(name).to_have_text("アスト")
+    expect(text).to_contain_text("雲の切れ間")
+    expect(portrait).to_be_visible()
+    expect(portrait).to_have_attribute("data-expression", "curious")
+    assert portrait.evaluate("el => getComputedStyle(el).backgroundPositionX") == "0%"
+    expect(scene.locator(".nx-labo")).to_be_hidden()
+    expect(rare).to_be_hidden()
+    next_turn.focus()
+    page.keyboard.press("Enter")
+    expect(name).to_have_text("メテオ")
+    expect(text).to_contain_text("同じ場所にとどまるとは限らない")
+    expect(portrait).to_have_attribute("data-expression", "thinking")
+    assert portrait.evaluate("el => getComputedStyle(el).backgroundPositionX") == "40%"
+    assert scene.evaluate(
+        """el => {
+            const greeting = el.querySelector('.nx-greeting');
+            const clock = el.querySelector('.nx-clock');
+            return el.scrollWidth <= el.clientWidth &&
+                (greeting.getBoundingClientRect().right <= clock.getBoundingClientRect().left ||
+                 clock.getBoundingClientRect().bottom <= greeting.getBoundingClientRect().top);
+        }"""
+    )
+    page.locator("#modeQual").click()
+    expect(scene).to_be_hidden()
+    page.locator("#modeHome").click()
+    expect(name).to_have_text("メテオ")
+    next_turn.click()
+    expect(name).to_have_text("アスト")
+    expect(portrait).to_have_attribute("data-expression", "pleased")
+    expect(next_turn).to_have_text("別の会話")
+    close.click()
+    expect(next_turn).to_be_focused()
+    expect(text).to_have_text(greeting)
+    expect(scene.locator(".nx-labo")).to_be_visible()
+
+    if not device:
+        page.reload(wait_until="load")
+        choose(0)
+        expect(rare).to_be_visible()
+        expect(name).to_have_text("アスト")
+        expect(portrait).to_have_attribute("data-expression", "surprised")
+        expect(text).to_contain_text("今の流星")
+        close.click()
+        # Even with a rare draw, the next encounter is normal and avoids the pre-reload script.
+        choose(0)
+        expect(rare).to_be_hidden()
+        expect(name).to_have_text("リオ")
+        first_lines = [text.inner_text()]
+        speakers = {name.inner_text(), "アスト"}
+        close.click()
+        for _ in range(8):
+            choose(0.061)
+            first_lines.append(text.inner_text())
+            speakers.add(name.inner_text())
+            close.click()
+        assert len(set(first_lines)) == 9
+        assert speakers == {"アスト", "テラ", "メテオ", "ラボ", "リオ", "インフラ"}
+        choose(0)
+        expect(rare).to_be_visible()
+        expect(name).to_have_text("ラボ")
+        close.click()
+        choose(0)
+        expect(rare).to_be_hidden()
+        assert text.inner_text() != first_lines[-1]
+        close.click()
+
+
 def check(browser, local, width, height, device):
     context = browser.new_context(
         viewport={"width": width, "height": height},
@@ -153,9 +246,10 @@ def check(browser, local, width, height, device):
         expect(scene.locator(".nx-labo")).to_be_visible()
         page.wait_for_function("document.querySelector('.nx-labo').naturalWidth > 0")
         expect(scene.locator("strong")).to_have_text("00:25")
-        expect(scene.locator("small")).to_have_text("大阪 0 ℃")
+        expect(scene.locator(".nx-clock small")).to_have_text("大阪 0 ℃")
         assert scene.evaluate("el => el.scrollWidth <= el.clientWidth")
         learning = page.evaluate("JSON.stringify([state.records, state.answers, state.v15])")
+        check_conversations(page, scene, device)
 
         if not device:
             # Unchanged startup and no provider calls while both cache entries are fresh.
@@ -170,7 +264,7 @@ def check(browser, local, width, height, device):
             page.reload(wait_until="load")
             expect(weather.get_by_text("現在気温 取得できません")).to_have_count(1)
             expect(weather.get_by_text("最高 0 ℃ ／ 最低 未提供")).to_have_count(1)
-            expect(scene.locator("small")).to_have_text("日本標準時")
+            expect(scene.locator(".nx-clock small")).to_have_text("日本標準時")
             assert len(requests) == 5
 
             # Both entries expire. The page finishes normal startup while JMA is still pending.

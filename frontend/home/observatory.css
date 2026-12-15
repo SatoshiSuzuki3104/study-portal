@@ -21,6 +21,7 @@ body:has(#homePane:not([hidden])) #nx-observatory {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   position: relative;
   margin-inline: calc(-1 * var(--edge));
   padding: 12px 1.6% 12px 28%;
@@ -32,7 +33,9 @@ body:has(#homePane:not([hidden])) #nx-observatory {
 }
 .nx-greeting {
   position: relative;
-  white-space: pre-line;
+  width: min(100%, 24em);
+  min-width: 0;
+  box-sizing: border-box;
   line-height: 1.52;
   font-weight: 650;
   padding: 14px clamp(14px, 1.7vw, 32px) 10px;
@@ -62,6 +65,34 @@ body:has(#homePane:not([hidden])) #nx-observatory {
   background: linear-gradient(#508bd8, #164987);
   font-size: 0.83em;
 }
+.nx-line-text {
+  white-space: pre-line;
+}
+.nx-conversation-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  margin-top: 5px;
+}
+.nx-conversation-controls button {
+  min-height: 32px;
+  padding: 2px 8px;
+  border: 1px solid #466c9c;
+  border-radius: 7px;
+  background: #f4f8ff;
+  color: #163b69;
+  font: 700 max(12px, 0.75em) / 1.2 system-ui;
+}
+.nx-conversation-controls button:focus-visible {
+  outline: 2px solid #174e96;
+  outline-offset: 2px;
+}
+.nx-rare-conversation {
+  margin-inline-start: 0.5em;
+  color: #704618;
+  font-size: 0.82em;
+  white-space: nowrap;
+}
 .nx-clock {
   display: grid;
   justify-items: center;
@@ -73,6 +104,7 @@ body:has(#homePane:not([hidden])) #nx-observatory {
   padding: 10px 1.6%;
   font: 600 clamp(13px, 1.45vw, 24px)/1.35 system-ui;
   font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
 }
 .nx-clock strong {
   font: inherit;
@@ -171,7 +203,12 @@ body:has(#homePane:not([hidden])) #nx-observatory + #studyModes {
     font-size: 12px;
     padding: 12px 8px 8px;
     border-radius: 13px;
+  }
+  .nx-line-text {
     white-space: normal;
+  }
+  .nx-conversation-controls button {
+    min-height: 36px;
   }
   .nx-clock {
     position: absolute;
@@ -211,11 +248,79 @@ body:has(#homePane:not([hidden])) #nx-observatory + #studyModes {
   pointer-events: none;
   filter: drop-shadow(0 4px 6px #08193377);
 }
+#nx-observatory .nx-observer {
+  position: absolute;
+  left: 16%;
+  bottom: 50%;
+  width: clamp(72px, 12vw, 144px);
+  aspect-ratio: 1;
+  transform: translate(-50%, 50%);
+  background: url('../../assets/startup/observers.webp') var(--nx-observer-position) center / 600%
+    100% no-repeat;
+  filter: drop-shadow(0 4px 6px #08193377);
+  pointer-events: none;
+}
+/* Replace the sprite's eyes within its visor for the current expression. */
+.nx-observer i {
+  position: absolute;
+  inset: 48% 33% 39%;
+  border-radius: 35% 35% 45% 45%;
+  background: #16141c;
+  color: #fff1c7;
+}
+.nx-observer i::before,
+.nx-observer i::after {
+  content: '';
+  position: absolute;
+  top: 22%;
+  left: 15%;
+  width: 21%;
+  height: 68%;
+  border-radius: 50%;
+  background: currentColor;
+}
+.nx-observer i::after {
+  left: 64%;
+}
+.nx-observer[data-expression='curious'] i::after {
+  top: 2%;
+  height: 83%;
+}
+.nx-observer[data-expression='thinking'] i::before,
+.nx-observer[data-expression='thinking'] i::after {
+  top: 38%;
+  height: 24%;
+}
+.nx-observer[data-expression='pleased'] i::before,
+.nx-observer[data-expression='pleased'] i::after {
+  box-sizing: border-box;
+  background: transparent;
+  border-top: 2px solid currentColor;
+}
+.nx-observer[data-expression='surprised'] i::before,
+.nx-observer[data-expression='surprised'] i::after {
+  top: 0;
+  height: 94%;
+}
 @media (max-width: 680px) {
   #nx-observatory .nx-labo {
     left: 1%;
     width: 33%;
     height: 89%;
     bottom: 4%;
+  }
+  #nx-observatory .nx-observer {
+    left: 17%;
+    bottom: 44%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nx-observer[data-expression='surprised'] {
+    animation: nx-observer-react 0.35s ease-out;
+  }
+  @keyframes nx-observer-react {
+    50% {
+      translate: 0 -5px;
+    }
   }
 }
