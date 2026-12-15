@@ -274,15 +274,24 @@ def check(browser, width, device):
         assert page.evaluate("window.observationClicks") == 1
         expect(page.locator("#modeQual")).to_have_attribute("aria-pressed", "true")
         page.locator("#modeHome").click()
-        # Wait for the restored HOME mode and lazy digest viewport on both sides of reload.
-        for restored in (False, True):
-            if restored:
-                page.reload()
+
+        def focus_digest():
             expect(page.locator("#modeHome")).to_have_attribute("aria-pressed", "true")
             assert page.evaluate("sessionStorage.getItem('sp40.mode')") == "home"
             expect(home).to_be_visible()
             home.scroll_into_view_if_needed()
             expect(home).to_be_in_viewport()
+
+        def reload_digest():
+            # The digest loads on intersection. Verify the actual request before checking
+            # IndexedDB fallback so that a missed HOME restoration cannot pass as offline.
+            focus_digest()
+            event = "requestfailed" if offline else "requestfinished"
+            with page.expect_event(event, predicate=lambda req: req.url == ORIGIN + "home.json"):
+                page.reload()
+                focus_digest()
+
+        reload_digest()
         expect(home.get_by_text("経済産業省 · 太陽光発電の配信テスト")).to_be_visible()
         home.get_by_role("button", name="世界知識を開く").click()
         pane = page.locator("#worldIntelligencePane")
@@ -327,11 +336,11 @@ def check(browser, width, device):
         expect(home.get_by_text(SAVED_SUMMARY, exact=True)).to_be_visible()
         page.clock.set_fixed_time(datetime(2026, 12, 14, 6, tzinfo=timezone.utc))
         offline = True
-        page.reload()
+        reload_digest()
         expect(home.get_by_text(SAVED_SUMMARY, exact=True)).to_be_visible()
         expect(home.get_by_text(NEWS["title"], exact=False)).to_have_count(0)
         page.clock.set_fixed_time(datetime(2026, 12, 13, 6, tzinfo=timezone.utc))
-        page.reload()
+        reload_digest()
         expect(home.get_by_text("取得失敗。端末の保存分", exact=False)).to_be_visible()
         expect(home.get_by_text("経済産業省 · 太陽光発電の配信テスト")).to_be_visible()
         page.locator("#modeQual").click()
