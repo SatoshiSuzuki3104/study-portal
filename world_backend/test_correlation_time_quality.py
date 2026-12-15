@@ -1,6 +1,7 @@
 """Synthetic fixtures; no provider access or production data."""
 
 import datetime as dt
+import sys
 import unittest
 
 from correlation_time_quality import temporal_diagnostics
@@ -48,6 +49,17 @@ class TemporalDiagnosticsTest(unittest.TestCase):
         self.assertEqual(result["first_differences"]["status"], "constant_series")
         self.assertIsNone(result["first_differences"]["r"])
         self.assertIn("temporal_comparison_unavailable", result["warnings"])
+
+    def test_opposite_float_extrema_do_not_overflow_first_differences(self):
+        limit = sys.float_info.max
+        values = [-limit, limit, 0] * 4
+        a, b = series(values), series([-value for value in values])
+        result = temporal_diagnostics(a, b, START, START + dt.timedelta(days=11))
+        self.assertEqual(result["levels"]["r"], -1)
+        self.assertEqual(result["first_differences"]["r"], -1)
+        self.assertEqual(result["first_differences"]["n"], 11)
+        self.assertIsNotNone(result["lag1_a"]["r"])
+        self.assertEqual(result["lag1_a"], result["lag1_b"])
 
     def test_coverage_gate_and_invalid_values(self):
         a = series(range(10))
