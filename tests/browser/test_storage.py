@@ -212,6 +212,7 @@ def check_startup_gallery(browser):
             return saved.history[2].time === previous;
         }""",
             arg=[GALLERY, old["history"][0]["time"]],
+            polling=100,  # The first tab is now in the background.
         )
         saved = first.evaluate("key => JSON.parse(localStorage.getItem(key))", GALLERY)
         assert saved["history"][2:] == old["history"][:28]
