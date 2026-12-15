@@ -301,11 +301,11 @@ def check(browser, width, device):
         legacy_button = legacy_row.get_by_role("button", name="この指標と周辺項目を見る")
         expect(legacy_button).to_be_enabled()
         legacy_button.click()
-        metric_group = page.locator('#world500Catalog details[data-category="WX"]')
+        metric_group = page.locator('#world500Metrics details[data-audit-group="WX"]')
         expect(metric_group).to_have_attribute("open", "", timeout=12000)
-        expect(
-            page.locator('#world500Catalog .world500-item[data-metric-id="WX.01"]')
-        ).to_be_visible(timeout=12000)
+        expect(page.locator('#world500Metrics article[data-metric-id="WX.01"]')).to_be_visible(
+            timeout=12000
+        )
         assert not any(
             "generativelanguage" in (host or "") or "ai-insight" in url for host, url in external
         ), external
