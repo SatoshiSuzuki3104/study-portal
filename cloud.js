@@ -692,8 +692,8 @@
     }
     return obj;
   }
-  // Keep the owner-only AI trial closed until the reviewed free-tier release.
-  const discoveryAiReleaseApproved = false;
+  // DISCOVERY uses the owner-only, free-tier Edge Function.
+  const discoveryAiReleaseApproved = true;
   window.portalAskDiscovery = async (scope, payload, signal) => {
     if (!discoveryAiReleaseApproved || !config)
       throw Object.assign(Error('AI unavailable'), { status: 503 });
