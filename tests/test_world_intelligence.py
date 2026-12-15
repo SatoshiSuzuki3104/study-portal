@@ -49,6 +49,24 @@ class IntelligenceTest(unittest.TestCase):
         self.assertEqual(item["dateKind"], "updated")
         self.assertEqual(item["keywords"], [])
 
+    def test_preprint_feed_only_reuses_licensed_abstracts_and_new_entries(self):
+        feed = b"""<rss xmlns:arxiv="urn:arxiv" xmlns:dc="urn:dc"><channel>
+          <item><title>New preprint</title><link>https://arxiv.org/abs/2612.10001</link>
+          <pubDate>Fri, 11 Dec 2026 18:00:00 GMT</pubDate><arxiv:announce_type>new</arxiv:announce_type>
+          <description>arXiv:2612.10001 Abstract: Telescope exposures were counted.</description>
+          <dc:rights>http://creativecommons.org/licenses/by/4.0/</dc:rights>
+          <dc:creator>Fixture author</dc:creator></item>
+          <item><title>Restricted</title><link>https://arxiv.org/abs/2612.10002</link>
+          <pubDate>Fri, 11 Dec 2026 18:00:00 GMT</pubDate><arxiv:announce_type>new</arxiv:announce_type>
+          <description>Abstract: Restricted abstract.</description></item>
+          <item><title>Revision</title><arxiv:announce_type>replace</arxiv:announce_type></item>
+        </channel></rss>"""
+        source = {**self.source, "preprint": True, "hosts": ["arxiv.org"]}
+        allowed, restricted = intelligence.parse_feed(feed, source, self.terms)
+        self.assertEqual(allowed["summary"], "Telescope exposures were counted.")
+        self.assertEqual(allowed["author"], "Fixture author")
+        self.assertEqual(restricted["summary"], "")
+
     def test_reject_untrusted_xml_scheme_and_hosts(self):
         for url in ("javascript:alert(1)", "https://bad.example", "https://user@news.example"):
             self.assertIsNone(intelligence.checked_url(url, self.source["hosts"]))
@@ -218,7 +236,7 @@ class ScheduledHomeSummaryTest(unittest.TestCase):
             "GITHUB_EVENT_NAME": "schedule",
             "GITHUB_RUN_ATTEMPT": "1",
         }
-        self.provider = Mock(return_value="公開資料に基づくテスト要約。")
+        self.provider = Mock(return_value={"text": "公開資料に基づくテスト要約。", "entries": []})
         self.reserve = Mock()
         self.snapshot = {
             "schema": 1,
@@ -282,6 +300,22 @@ class ScheduledHomeSummaryTest(unittest.TestCase):
         )
         self.assertEqual(self.run_slot(day=15), "summary saved")
         self.assertEqual(intelligence.read_json(self.output / digest.ATTEMPTS)["hours"], [6])
+
+    def test_science_summaries_require_an_exact_excerpt_from_the_cited_source(self):
+        excerpt = "The telescope recorded 20 exposures."
+        row = {"id": "paper", "title": "Fixture", "publisher": "arXiv", "summary": excerpt}
+        self.snapshot["science"] = {"news": [], "papers": [row]}
+        self.provider.return_value["entries"] = [
+            {"id": "unknown", "text": "出典不明", "evidence": excerpt},
+            {"id": "paper", "text": "不一致", "evidence": "The telescope recorded 10 exposures."},
+            {"id": "paper", "text": "望遠鏡で20回の露光を記録した。", "evidence": excerpt},
+        ]
+        self.assertEqual(self.run_slot(), "summary saved")
+        entries = self.snapshot["aiSummary"]["entries"]
+        self.assertEqual(list(entries), ["paper"])
+        self.assertEqual(entries["paper"]["evidence"], excerpt)
+        self.assertEqual(entries["paper"]["generatedAt"], "2026-12-14T06:08:00+09:00")
+        self.assertEqual(self.provider.call_count, 1)
 
     def test_quota_failure_consumes_slot_and_keeps_previous_day_summary(self):
         self.run_slot(day=13)
