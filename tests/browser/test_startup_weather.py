@@ -168,9 +168,23 @@ def check(browser, local, width, height, device):
         expect(scene.locator("small")).to_have_text("大阪 0 ℃")
         assert scene.evaluate("el => el.scrollWidth <= el.clientWidth")
         trigger = scene.get_by_role("button", name="ラボと公式キャラクターの表情を見る")
+        page.evaluate(
+            "(theme) => document.documentElement.dataset.theme = theme",
+            "light" if device else "dark",
+        )
         trigger.click()
         gallery = page.get_by_role("dialog", name="公式キャラクターの表情")
         expect(gallery).to_be_visible()
+        assert gallery.evaluate("""el => {
+            const style = getComputedStyle(el);
+            const expected = document.createElement('div');
+            expected.style.cssText = 'background-color:var(--panel);color:var(--txt)';
+            document.body.append(expected);
+            const panel = getComputedStyle(expected);
+            const matches = style.backgroundColor === panel.backgroundColor && style.color === panel.color;
+            expected.remove();
+            return matches;
+        }""")
         character = gallery.get_by_label("キャラクター")
         expression = gallery.get_by_label("表情")
         expect(character.locator("option")).to_have_count(6)

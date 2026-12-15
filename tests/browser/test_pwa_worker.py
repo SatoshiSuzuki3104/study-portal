@@ -30,6 +30,7 @@ WORLD_BUNDLE = re.findall(
 )
 CACHE_NAME = re.search(r"^const CACHE =\s*'([^']+)';", WORKER, re.M).group(1)
 PREVIOUS_CACHE = "study-portal-pre-home-fixture"
+PORTRAIT = "assets/startup/labo.webp"
 
 
 def world_asset_urls():
@@ -296,8 +297,10 @@ def check_asset_payload_traffic(browser, validators=False):
 def main():
     server = ThreadingHTTPServer(("127.0.0.1", 0), FixtureHandler)
     server.unavailable = False
-    server.worker = WORKER.replace(CACHE_NAME, PREVIOUS_CACHE).replace(
-        STUDY_SCRIPT, "portal4.js?v=pre-home"
+    server.worker = (
+        WORKER.replace(CACHE_NAME, PREVIOUS_CACHE)
+        .replace(STUDY_SCRIPT, "portal4.js?v=pre-home")
+        .replace("const ASSETS = [", f"const ASSETS = [\n  './{PORTRAIT}',", 1)
     )
     thread = Thread(target=server.serve_forever, daemon=True)
     thread.start()
@@ -338,7 +341,16 @@ def main():
             assert cached >= 15, cached
             for asset in (STUDY_SCRIPT, STUDY_STYLE, INTELLIGENCE_SCRIPT, DISCOVERY_SCRIPT):
                 assert WORKER.count(f"'./{asset}'") == 1, asset
+            assert f"\n  './{PORTRAIT}'," not in WORKER
             server.unavailable = True
+            portrait = page.evaluate(
+                """async path => {
+                    const response = await fetch('./' + path);
+                    return [response.status, await response.text()];
+                }""",
+                PORTRAIT,
+            )
+            assert portrait == [200, "fixture"], portrait
             study_content = page.evaluate(
                 """async path => {
                     const r = await fetch('./' + path);

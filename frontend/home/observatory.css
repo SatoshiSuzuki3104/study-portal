@@ -252,8 +252,8 @@ body:has(#homePane:not([hidden])) #nx-observatory + #studyModes {
   overscroll-behavior: contain;
   border: 1px solid var(--line);
   border-radius: 14px;
-  background: var(--card);
-  color: var(--text);
+  background: var(--panel);
+  color: var(--txt);
   padding: 16px;
 }
 
