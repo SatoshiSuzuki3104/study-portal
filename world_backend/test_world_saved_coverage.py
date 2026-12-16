@@ -29,6 +29,25 @@ def row(mid="TRD.01", day="2025-12-31", kind="DERIVED"):
 
 
 class TestSavedCoverage(unittest.TestCase):
+    def test_saved_series_boundaries(self):
+        def state(source, kind, age, unit="件", actual=None):
+            entry = {"routes": [{"source_id": source, "data_kind": kind}], "unit": unit}
+            record = dict(
+                row(day=str(CUTOFF - dt.timedelta(days=age)), kind=actual or kind), source_id=source
+            )
+            return saved.saved_freshness({"latest_record": record}, entry, CUTOFF)["state"]
+
+        self.assertEqual(
+            [state("era5_climate510", "DERIVED", n) for n in (4, 5, 6, 7)],
+            ["early_review", "current", "publication_window", "overdue"],
+        )
+        self.assertEqual(state("usgs_regions521", "OBS", 30, "M"), "event_dependent")
+        self.assertEqual(state("usgs_regions521", "OBS", 3), "overdue")
+        self.assertEqual(state("usgs_regions521", "OBS", 1), "current")
+        self.assertEqual(state("wb_trade519", "DERIVED", 365), "policy_unknown")
+        self.assertEqual(state("om_surface520", "FCST", 0), "fcst_covers_date")
+        self.assertEqual(state("om_surface520", "FCST", 0, actual="OBS"), "unlisted_kind")
+
     def test_old_annual_record_is_present_not_stale(self):
         result = inspect_metric(metric(), CUTOFF, lambda *_: [row()])
         self.assertEqual(result["status"], "record_present")
@@ -107,6 +126,7 @@ class TestSavedCoverage(unittest.TestCase):
         fetch.assert_not_called()
         self.assertEqual(report["status_counts"], {"query_error": 700})
         self.assertEqual(report["budget_exhausted_count"], 700)
+        self.assertEqual(sum(report["freshness_counts"].values()), 700)
         self.assertEqual(sum(report["cadence_counts"].values()), 700)
 
     def test_http_metadata_only_and_no_redirect(self):
@@ -160,6 +180,7 @@ class TestSavedCoverage(unittest.TestCase):
         self.assertEqual(sum(group["total"] for group in report["categories"].values()), 700)
         self.assertEqual(len({item["metric_id"] for item in report["metrics"]}), 700)
         self.assertEqual(len(report["categories"]), len(catalog["groups"]))
+        self.assertEqual(sum(report["freshness_counts"].values()), 700)
         self.assertEqual(sum(report["cadence_counts"].values()), 700)
         self.assertEqual(report["cadence_counts"]["annual"], 176)
         self.assertEqual(report["cadence_counts"]["monthly"], 12)
