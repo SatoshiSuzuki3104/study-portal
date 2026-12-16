@@ -11,7 +11,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from collect_world_intelligence import JST, read_json, write_json
 
-SLOTS = {"0 21 * * *": 6, "0 3 * * *": 12, "0 9 * * *": 18}
+SLOTS = {"7 21 * * *": 6, "7 3 * * *": 12, "7 9 * * *": 18}
 ATTEMPTS = "home-ai-attempts.json"
 MODEL = "gemini-3.1-flash-lite"
 PROVIDER_URL = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent"

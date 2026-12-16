@@ -4,6 +4,7 @@ from datetime import date, datetime
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -248,7 +249,7 @@ class ScheduledHomeSummaryTest(unittest.TestCase):
             ],
         }
 
-    def run_slot(self, schedule="0 21 * * *", *, hour=6, day=14, env=None, reserve=None):
+    def run_slot(self, schedule="7 21 * * *", *, hour=6, day=14, env=None, reserve=None):
         now = datetime(2026, 12, day, hour, 8, tzinfo=intelligence.JST)
         self.snapshot.update(day=now.date().isoformat(), generatedAt=now.isoformat())
         intelligence.write_json(self.home, self.snapshot)
@@ -262,6 +263,14 @@ class ScheduledHomeSummaryTest(unittest.TestCase):
         self.snapshot = intelligence.read_json(self.home)
         return result
 
+    def test_workflow_schedule_matches_summary_slots_with_a_news_only_catch_up(self):
+        workflow = (
+            Path(__file__).resolve().parents[1]
+            / ".github/workflows/intelligence-public-snapshots.yml"
+        ).read_text(encoding="utf-8")
+        crons = re.findall(r"^\s*- cron: '([^']+)'", workflow, re.MULTILINE)
+        self.assertCountEqual(crons, [*digest.SLOTS, "37 3,9,21 * * *"])
+
     def test_only_configured_scheduled_first_attempt_at_jst_hours(self):
         for args in (
             {"env": {"GITHUB_EVENT_NAME": "workflow_dispatch"}},
@@ -270,6 +279,7 @@ class ScheduledHomeSummaryTest(unittest.TestCase):
             {"env": {"NEXUS_GEMINI_API_KEY": ""}},
             {"hour": 7},
             {"schedule": "0 0 * * *"},
+            {"schedule": "37 3,9,21 * * *"},
         ):
             with self.subTest(args=args):
                 self.run_slot(**args)
@@ -287,13 +297,13 @@ class ScheduledHomeSummaryTest(unittest.TestCase):
         self.assertEqual([row["title"] for row in payload], ["資料A", "資料B"])
         self.assertEqual(self.run_slot(), "slot already reserved")
         self.snapshot["items"].reverse()
-        self.assertEqual(self.run_slot("0 3 * * *", hour=12), "articles unchanged")
+        self.assertEqual(self.run_slot("7 3 * * *", hour=12), "articles unchanged")
         self.snapshot["items"][0]["title"] = "変更された資料B"
-        self.assertEqual(self.run_slot("0 3 * * *", hour=12), "summary saved")
+        self.assertEqual(self.run_slot("7 3 * * *", hour=12), "summary saved")
         self.snapshot["items"].pop()
-        self.assertEqual(self.run_slot("0 9 * * *", hour=18), "summary saved")
+        self.assertEqual(self.run_slot("7 9 * * *", hour=18), "summary saved")
         self.snapshot["items"][0]["title"] = "変更された資料A"
-        self.assertEqual(self.run_slot("0 9 * * *", hour=18), "slot already reserved")
+        self.assertEqual(self.run_slot("7 9 * * *", hour=18), "slot already reserved")
         self.assertEqual(self.provider.call_count, 3)
         self.assertEqual(
             intelligence.read_json(self.output / digest.ATTEMPTS)["hours"], [6, 12, 18]
