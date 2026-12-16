@@ -90,3 +90,35 @@ test('expired snapshot is only a delta baseline, and retention and clear discard
   cache.clear();
   assert.equal((await read()).prior, false);
 });
+
+test('daily reads and historical manifests page in day-index order with a unique tie-breaker', async () => {
+  const world = fs.readFileSync('frontend/world/world.template.js', 'utf8');
+  const start = world.indexOf('  async function fetchDayOverview(');
+  const end = world.indexOf('\n  function ', start);
+  const requests = [];
+  const rows = Array.from({ length: 50 }, (_, i) => row(String(i)));
+  const readOverview = vm.runInNewContext(world.slice(start, end) + '\nfetchDayOverview', {
+    osakaLazySource: 'osaka_air_all_obs',
+    chooseOsakaRepresentatives: () => ({ picks: [], counts: new Map() }),
+    fetchHistoricalDelta: delta,
+    allRows: async (table, params) => {
+      requests.push({ table, ...params });
+      if (params.source_id === 'eq.osaka_air_all_obs') return [];
+      return params.select === '*' ? rows : manifest(rows);
+    },
+  });
+  const day = '2026-12-09';
+  const first = await readOverview(day, null);
+  const refreshed = await readOverview(day, null, new Map(), first);
+  assert.deepEqual(Array.from(refreshed.rows), rows);
+  const ordinary = requests.filter((request) => request.source_id === 'neq.osaka_air_all_obs');
+  assert.deepEqual(
+    ordinary.map((request) => request.select),
+    ['*', 'record_id,revision,fetched_at', 'record_id,revision,fetched_at'],
+  );
+  for (const request of ordinary) {
+    assert.equal(request.table, 'world500_records');
+    assert.equal(request.local_date, 'eq.' + day);
+    assert.equal(request.order, 'metric_id.asc,data_type.asc,record_id.asc');
+  }
+});
