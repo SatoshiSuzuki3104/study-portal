@@ -70,10 +70,10 @@ const fixtures = [
   },
 ];
 
-test('Ver.7.0.3 prompt preserves live selection, source policy and registration contract', () => {
+test('Ver.7.0.4 prompt preserves live selection, source policy and registration contract', () => {
   for (const fixture of fixtures) {
     const prompt = generate(fixture);
-    assert.match(prompt, /Ver\.7\.0\.3/);
+    assert.match(prompt, /Ver\.7\.0\.4/);
     assert.ok(
       prompt.includes(
         `資格=${fixture.name}\n／科目=${fixture.subject}\n／年度・回次=${fixture.year}\n／scope=${fixture.scope}`,
@@ -183,6 +183,24 @@ test('a customized common prompt of the old default length is preserved', () => 
   assert.equal(vm.runInNewContext(definitions + '\nstudyCommon()', { state: { common } }), common);
 });
 
+test('image acquisition failures use verified fallbacks without blocking learning', () => {
+  for (const fixture of fixtures) {
+    const prompt = generate(fixture);
+    for (const rule of [
+      '検索結果やURLだけで表示確認済みとしない',
+      '空白画像枠・破損画像・プレースホルダー・ダミー画像の出力は禁止',
+      '再試行は必要最小限（原則1回）',
+      '失敗した画像だけを除外し、正常な画像を維持する',
+      '取得可能性も不明なら画像枠を出さず',
+      '確認済み原典へのリンク、自作の模式図・系統図・比較図、または表で代替する',
+      '画像取得失敗・描画未検証だけを理由に、照合済み教材本文・全選択肢解説・登録コードの出力を停止しない',
+      '全資格・全モード共通',
+    ])
+      assert.ok(prompt.includes(rule), rule);
+    assert.ok(prompt.includes('枚数より取得可能性と学習効果を優先'));
+  }
+});
+
 // Supply the exported baseCommon from the pre-upgrade HTML for release verification.
 for (const [version, file, length] of [
   ['6.6', process.env.STUDY_V66_COMMON, 23001],
@@ -190,6 +208,7 @@ for (const [version, file, length] of [
   ['7.0', process.env.STUDY_V70_COMMON, 23331],
   ['7.0.1', process.env.STUDY_V701_COMMON, 24227],
   ['7.0.2', process.env.STUDY_V702_COMMON, 24877],
+  ['7.0.3', process.env.STUDY_V703_COMMON, 24909],
 ]) {
   if (!file) continue;
   test(`the shipped Ver.${version} default migrates but a one-character edit survives`, () => {
