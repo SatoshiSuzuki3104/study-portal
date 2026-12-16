@@ -782,7 +782,13 @@
   async function fetchDayOverview(date, c, preferred, previous) {
     const params = { local_date: 'eq.' + date, order: 'record_id.asc' };
     const ordinaryParams = { ...params, source_id: 'neq.' + osakaLazySource };
-    const full = () => allRows('world500_records', { ...ordinaryParams, select: '*' }, c, 10000);
+    // Match the day index prefix after the date filter; record_id breaks ties between pages.
+    const ordinaryPageParams = {
+      ...ordinaryParams,
+      order: 'metric_id.asc,data_type.asc,record_id.asc',
+    };
+    const full = () =>
+      allRows('world500_records', { ...ordinaryPageParams, select: '*' }, c, 10000);
     const prior = previous?.rows.filter((r) => r.source_id !== osakaLazySource);
     const ordinaryTask =
       prior && prior.length >= 50
@@ -791,7 +797,7 @@
             () =>
               allRows(
                 'world500_records',
-                { ...ordinaryParams, select: 'record_id,revision,fetched_at' },
+                { ...ordinaryPageParams, select: 'record_id,revision,fetched_at' },
                 c,
                 10000,
               ),
