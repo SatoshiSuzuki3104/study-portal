@@ -151,7 +151,7 @@ def check(browser, width, device):
                 "status": {
                     "meti": {"state": "ok"},
                     "digital": {"state": "ok"},
-                    "fsa": {"state": "failed"},
+                    "fsa": {"state": "failed", "checkedAt": STAMP, "reason": "http_429"},
                     "osaka": {"state": "waiting"},
                 },
             }
@@ -372,6 +372,9 @@ def check(browser, width, device):
         expect(home.get_by_text("経済産業省 · 太陽光発電の配信テスト")).to_be_visible()
         home.get_by_role("button", name="世界知識を開く").click()
         pane = page.locator("#worldIntelligencePane")
+        pane.get_by_text("発表元ごとの収集状況", exact=True).click()
+        expect(pane.get_by_text("理由 http_429", exact=False)).to_be_visible()
+        pane.get_by_text("発表元ごとの収集状況", exact=True).click()
         expect(pane.get_by_role("checkbox", name="スポーツ")).to_be_checked()
         expect(pane.get_by_role("link", name="スポーツ分野の表示テスト")).to_be_visible()
         pane.get_by_role("checkbox", name="スポーツ").uncheck()
