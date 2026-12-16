@@ -8,19 +8,17 @@ const html = fs.readFileSync(
   path.join(__dirname, '../../技術資格 Study Portal Ver.2.6.html'),
   'utf8',
 );
-const definitions = html
-  .split('\n')
-  .filter((line) =>
-    /^(const (legacyBaseCommon|baseCommon)=|function (gen|preflightRule|studySourceRule)\(\)|function sp40CleanPrompt\()/.test(
-      line,
-    ),
-  )
-  .join('\n');
+const definitions = [
+  ...html.match(
+    /^(?:const (?:legacyBaseCommon|baseCommon)=|function (?:gen|studySourceRule|sp40CleanPrompt)\().*$/gm,
+  ),
+  html.match(/^function preflightRule\([\s\S]*?^}/m)[0],
+].join('\n');
 
 function generate(fixture, extra = '') {
   const key = fixture.id + '|' + fixture.subject;
   const context = {
-    state: { prompts: extra ? { [key]: extra } : {}, opts: {} },
+    state: { prompts: extra ? { [key]: extra } : {}, opts: { visual: true } },
     qual: () => ({ id: fixture.id, n: fixture.name }),
     sub: () => ({ n: fixture.subject, focus: '対象論点' }),
     subjectKey: () => key,
@@ -29,10 +27,10 @@ function generate(fixture, extra = '') {
     printedQuestion: () => fixture.q,
     fireLocal: () => false,
     localMaterial: () => null,
-    officialLink: () => ['https://example.org/official'],
-    link: () => ['https://example.org/reference'],
+    officialLink: () => [fixture.official ?? 'https://example.org/official'],
+    link: () => [fixture.reference ?? 'https://example.org/reference'],
     studySourceMode: () => fixture.mode,
-    modeInstruction: () => '標準',
+    modeInstruction: () => fixture.studyMode ?? '標準',
   };
   return vm.runInNewContext(definitions + '\nreturnPrompt = gen();', context);
 }
@@ -67,11 +65,15 @@ const fixtures = [
   },
 ];
 
-test('Ver.6.0 prompt preserves live selection, source policy and registration contract', () => {
+test('Ver.6.2 prompt preserves live selection, source policy and registration contract', () => {
   for (const fixture of fixtures) {
     const prompt = generate(fixture);
-    assert.match(prompt, /Ver\.6\.0/);
-    assert.ok(prompt.includes('scope=' + fixture.scope));
+    assert.match(prompt, /Ver\.6\.2/);
+    assert.ok(
+      prompt.includes(
+        `資格=${fixture.name}\n／科目=${fixture.subject}\n／年度・回次=${fixture.year}\n／scope=${fixture.scope}`,
+      ),
+    );
     assert.ok(prompt.includes('選択問=' + fixture.q));
     assert.ok(prompt.includes(fixture.mode === 'web' ? '公開資料優先' : '添付優先'));
     assert.ok(prompt.includes('https://example.org/official'));
@@ -86,12 +88,21 @@ test('Ver.6.0 prompt preserves live selection, source policy and registration co
     assert.ok(prompt.includes('通常本文の108%'));
     assert.ok(prompt.includes('110%'));
     assert.ok(prompt.includes('マーカー不透明度：24%'));
-    assert.ok(prompt.includes('背景不透明度：12.5%'));
+    assert.ok(prompt.includes('背景不透明度：100%'));
+    assert.ok(prompt.includes('第3.10節'));
+    assert.ok(prompt.includes('装飾検査：不合格（指定の実描画機能が利用できない）'));
+    assert.ok(prompt.includes('text-decoration:underline'));
+    assert.ok(prompt.includes('font-size:1.08em'));
+    assert.ok(prompt.includes('box-decoration-break:clone'));
+    assert.ok(!prompt.includes('背景不透明度：12.5%'));
+    assert.ok(prompt.includes('選択学習モード：\n標準'));
+    assert.ok(prompt.includes('追加設定：\n科目固有の重点：対象論点'));
+    assert.ok(prompt.includes('【写真・図解重視】'));
     for (const color of ['#B91C1C', '#1E40AF', '#6B21A8', '#166534']) {
       assert.ok(prompt.includes(color));
     }
     assert.ok(!prompt.includes('SCOPE_VALUE'));
-    assert.ok(!prompt.includes('{{問番号}}'));
+    assert.ok(!/\{\{[^}]+\}\}/.test(prompt));
     const packet = JSON.parse(prompt.match(/STUDY_PORTAL_META (\{[^\n]+\})/)[1]);
     assert.equal(packet.scope, fixture.scope);
     assert.equal(packet.rows[0].q, fixture.q);
@@ -105,4 +116,12 @@ test('saved subject settings remain subordinate to the common contract', () => {
   assert.ok(prompt.includes('利用者の科目別設定'));
   assert.ok(prompt.includes('共通仕様・照合ゲートに従属'));
   assert.ok(prompt.includes('通常本文の108%'));
+});
+
+test('the dynamic gate omits unset reference and mode fields', () => {
+  const prompt = generate({ ...fixtures[0], official: '', reference: '', studyMode: '' });
+  const gate = prompt.split('### 0.2 問題資料の取得')[0];
+  for (const label of ['公式過去問・公開資料：', '問題・解説参照先：', '選択学習モード：']) {
+    assert.ok(!gate.includes(label));
+  }
 });

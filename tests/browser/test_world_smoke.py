@@ -603,7 +603,7 @@ def check_study_source_policy(browser, document):
     )
     script = HTML.read_text(encoding="utf-8")
     start = script.index("const studySourceChoices=new Map();")
-    end = script.index("function preflightRule()", start)
+    end = script.index("function preflightRule(", start)
     page.add_script_tag(content=script[start:end])
     assert page.evaluate("studySourceMode()") == "web"
     assert "公開資料優先" in page.evaluate("studySourceRule()")
