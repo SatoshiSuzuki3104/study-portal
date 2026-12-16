@@ -14,6 +14,9 @@ import urllib.request
 
 from nexus_catalog import load_catalog, validate_catalog
 from world_operations_audit import catalog_consistency
+from saved_series_routes import ADAPTER_ROUTES
+from sea_quality_audit import POLICY as MARINE_POLICY
+from space_weather_audit import UTC_DAILY
 
 JST = dt.timezone(dt.timedelta(hours=9))
 AUDIT_BUDGET_SECONDS = 300
@@ -98,6 +101,12 @@ def saved_freshness(item, entry, cutoff):
     age = (cutoff - dt.date.fromisoformat(row["local_date"])).days
     result = {"age_days": age, "state": "policy_unknown"}
     routes = [route for route in entry["routes"] if route["source_id"] == source]
+    metric = item.get("metric_id")
+    evidence = ADAPTER_ROUTES.get((metric, source))
+    if not routes and evidence:
+        expected_kind, url = evidence
+        routes = [{"data_kind": expected_kind}]
+        result.update(route_evidence="adapter", source_document=url)
     if not routes:
         result["state"] = "unlisted_source"
     elif not any(route["data_kind"] == kind for route in routes):
@@ -120,7 +129,30 @@ def saved_freshness(item, entry, cutoff):
     elif kind in {"FCST", "CALC"}:
         # Only target-date coverage is known, never forecast issue time or model freshness.
         result["state"] = kind.lower() + ("_covers_date" if age == 0 else "_earlier_date")
+    elif metric in EVENT_METRICS:
+        result["state"] = "event_dependent"
+    elif source in MARINE_POLICY and MARINE_POLICY[source][0] == kind:
+        apply_age_limit(result, MARINE_POLICY[source][2])
+    elif source in {
+        "jma_osaka_temp_live",
+        "jma_osaka_daily",
+        "jma_upper_air",
+        "osaka_air_all_obs",
+        "nra_air_dose_obs",
+    }:
+        # Operational thresholds, not provider guarantees. AIR follows air_quality_audit.
+        apply_age_limit(result, 7 if source == "nra_air_dose_obs" else 2)
+    elif metric and metric.startswith("SW."):
+        # Date-only cutoff spans two UTC dates. Flag the ambiguous boundary for review.
+        apply_age_limit(result, 2)
+        if metric in UTC_DAILY and age == 3:
+            result["state"] = "utc_boundary_review"
     return result
+
+
+def apply_age_limit(result, days):
+    result["review_after_days"] = days
+    result["state"] = "age_review" if result["age_days"] > days else "within_age_limit"
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -269,6 +301,13 @@ def main():
             "::warning::Saved dates overdue, check publication and collection: "
             + ", ".join(overdue)
         )
+    review = [
+        item["metric_id"]
+        for item in report["metrics"]
+        if item["saved_freshness"]["state"] in {"age_review", "unlisted_kind", "unlisted_source"}
+    ]
+    if review:
+        print("::warning::Check stored dates or source identity: " + ", ".join(review))
     print("cadence:", json.dumps(report["cadence_counts"], ensure_ascii=False))
     print("period relation:", json.dumps(report["period_relation_counts"], ensure_ascii=False))
     for category, counts in report["categories"].items():

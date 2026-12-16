@@ -48,6 +48,29 @@ class TestSavedCoverage(unittest.TestCase):
         self.assertEqual(state("om_surface520", "FCST", 0), "fcst_covers_date")
         self.assertEqual(state("om_surface520", "FCST", 0, actual="OBS"), "unlisted_kind")
 
+    def test_extra_routes_match_source_metric_and_kind(self):
+        def assess(mid, source, kind, age=0):
+            record = dict(row(mid, str(CUTOFF - dt.timedelta(days=age)), kind), source_id=source)
+            return saved.saved_freshness(
+                {"metric_id": mid, "latest_record": record}, {"routes": []}, CUTOFF
+            )
+
+        for mid, source, kind in [
+            ("WX.05", "jma_osaka_daily", "DERIVED"),
+            ("WX.01", "jma_osaka_temp_live", "OBS"),
+            ("UP.02", "jma_upper_air", "OBS"),
+            ("AIR.03", "osaka_air_all_obs", "OBS"),
+            ("AIR.15", "nra_air_dose_obs", "OBS"),
+            ("SEA.26", "pacioos_ww3_kii", "FCST"),
+        ]:
+            self.assertEqual(assess(mid, source, kind)["route_evidence"], "adapter")
+            self.assertEqual(assess(mid, source, "CALC")["state"], "unlisted_kind")
+            self.assertEqual(assess("FIN.11", source, kind)["state"], "unlisted_source")
+        self.assertEqual(assess("AIR.15", "nra_air_dose_obs", "OBS", 8)["state"], "age_review")
+        self.assertEqual(
+            assess("AIR.15", "nra_air_dose_obs", "OBS", 7)["state"], "within_age_limit"
+        )
+
     def test_old_annual_record_is_present_not_stale(self):
         result = inspect_metric(metric(), CUTOFF, lambda *_: [row()])
         self.assertEqual(result["status"], "record_present")
