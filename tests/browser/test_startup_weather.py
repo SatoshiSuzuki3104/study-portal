@@ -155,9 +155,10 @@ def check_conversations(page, scene, device):
         """el => {
             const greeting = el.querySelector('.nx-greeting');
             const clock = el.querySelector('.nx-clock');
+            const guide = el.querySelector('.nx-observatory-guide');
             return el.scrollWidth <= el.clientWidth &&
-                (greeting.getBoundingClientRect().right <= clock.getBoundingClientRect().left ||
-                 clock.getBoundingClientRect().bottom <= greeting.getBoundingClientRect().top);
+                greeting.getBoundingClientRect().right <= guide.getBoundingClientRect().left &&
+                greeting.getBoundingClientRect().bottom <= clock.getBoundingClientRect().top;
         }"""
     )
     page.locator("#modeQual").click()
@@ -330,16 +331,20 @@ def check(browser, local, width, height, device):
                 quote.scrollWidth <= quote.clientWidth;
         }""")
         expect(scene.locator(".nx-clock strong")).to_have_text("00:25")
-        expect(scene.locator(".nx-clock small")).to_have_text("大阪 0 ℃（12/14 00:20 観測）")
+        reading = scene.locator(".nx-weather-reading strong")
+        forecast = scene.locator(".nx-weather-reading small")
+        world = scene.locator(".nx-world-reading strong")
+        world_source = scene.locator(".nx-world-reading small")
+        expect(reading).to_have_text("0 ℃（12/14 00:20 観測）")
         expect(scene).to_have_attribute("data-phase", "night")
         expect(scene).to_have_attribute("data-season", "winter")
         expect(scene).to_have_attribute("data-weather", "rain")
         expect(scene).to_have_css("--phase-light", "#031337e6")
         expect(scene).to_have_css("--season-light", "#b7e5ff66")
         expect(scene).to_have_css("--forecast-light", "#254f7355")
-        expect(scene.locator(".nx-greeting small").first).to_contain_text("気象庁・大阪の予報：雨")
-        world = scene.locator(".nx-greeting small").last
-        expect(world).to_have_text("世界観測：今日の比較は未確認")
+        expect(forecast).to_contain_text("気象庁の予報 · 雨")
+        expect(world).to_have_text("今日の比較は未確認")
+        expect(world_source).to_be_hidden()
 
         # Synthetic v2 snapshot, written through the saved comparison render path.
         snapshot = {
@@ -367,8 +372,9 @@ def check(browser, local, width, height, device):
             }""",
             snapshot,
         )
-        expect(world).to_have_text(
-            "世界観測の保存分：気温（大阪・観測速報・カタログ速報）−4 ℃ · 2026-12-13比 · 気象庁"
+        expect(world).to_have_text("気温 −4 ℃")
+        expect(world_source).to_have_text(
+            "保存分 · 大阪・観測速報・カタログ速報 · 2026-12-13比 · 気象庁"
         )
         assert scene.evaluate("el => el.scrollWidth <= el.clientWidth")
         trigger = scene.get_by_role("button", name="公式キャラクターの表情を見る")
@@ -411,7 +417,19 @@ def check(browser, local, width, height, device):
         expect(trigger).to_be_focused()
         expect(scene.get_by_role("heading", name="観測研究所")).to_be_visible()
         assert trigger.bounding_box()["height"] >= 44
-        expect(page.locator("#studyModes .nexus-module:visible")).to_have_count(10)
+        nav = page.locator("#studyModes")
+        expect(nav.locator(".nexus-module:visible")).to_have_count(10)
+        assert nav.evaluate("""el => {
+            const scene = document.querySelector('#nx-observatory');
+            const nav = el.getBoundingClientRect();
+            const dashboard = scene.getBoundingClientRect();
+            return Math.abs(nav.left - dashboard.left) < 1 &&
+                Math.abs(nav.right - dashboard.right) < 1 &&
+                nav.top >= dashboard.bottom &&
+                [...el.querySelectorAll('button')].every(button =>
+                    button.scrollWidth <= button.clientWidth &&
+                    button.getBoundingClientRect().height >= 44);
+        }""")
         page.locator("#homeStudy").click()
         expect(page.locator("#modeQual")).to_have_attribute("aria-pressed", "true")
         expect(scene).to_be_hidden()
@@ -426,14 +444,15 @@ def check(browser, local, width, height, device):
             page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
             expect(scene.locator(".nx-greeting b")).to_have_text("メテオ")
             expect(scene.locator(".nx-greeting span")).to_contain_text("雲の形")
-            expect(scene.locator(".nx-clock small")).to_have_text("大阪の現在気温：未確認")
+            expect(reading).to_have_text("現在気温は未確認")
 
             # The existing observation expires in the open page while the forecast stays valid.
             page.clock.set_fixed_time(INSTANT + timedelta(minutes=35))
             page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
-            expect(scene.locator(".nx-clock small")).to_have_text("大阪の現在気温：未確認")
+            expect(reading).to_have_text("現在気温は未確認")
             expect(scene).to_have_attribute("data-weather", "rain")
-            expect(world).to_contain_text("世界観測の保存分：気温")
+            expect(world).to_have_text("気温 −4 ℃")
+            expect(world_source).to_contain_text("2026-12-13比")
 
             # A background tab rechecks freshness and season when it becomes visible.
             morning = datetime(2027, 2, 28, 21, tzinfo=timezone.utc)
@@ -446,8 +465,9 @@ def check(browser, local, width, height, device):
             expect(scene).to_have_attribute("data-weather", "unknown")
             expect(scene).to_have_css("--season-light", "#f9b2c844")
             expect(scene).to_have_css("--forecast-light", "transparent")
-            expect(world).to_have_text("世界観測：今日の比較は未確認")
-            expect(scene.locator(".nx-greeting small").first).to_have_text("大阪の予報：未確認")
+            expect(world).to_have_text("今日の比較は未確認")
+            expect(world_source).to_be_hidden()
+            expect(forecast).to_have_text("予報は未確認")
             assert len(requests) == 3
 
             page.clock.set_fixed_time(INSTANT)
@@ -463,7 +483,7 @@ def check(browser, local, width, height, device):
             page.reload(wait_until="load")
             expect(weather.get_by_text("現在気温 取得できません")).to_have_count(1)
             expect(weather.get_by_text("最高 0 ℃ ／ 最低 未提供")).to_have_count(1)
-            expect(scene.locator(".nx-clock small")).to_have_text("大阪の現在気温：未確認")
+            expect(reading).to_have_text("現在気温は未確認")
             expect(scene).to_have_attribute("data-weather", "rain")
             assert len(requests) == 5
 

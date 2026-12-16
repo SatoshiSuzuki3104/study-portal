@@ -6,16 +6,17 @@ const RARE_CHANCE = 0.06;
 function mountConversation() {
   const scene = document.getElementById('nx-observatory');
   const bubble = scene?.querySelector('.nx-greeting');
+  const guide = scene?.querySelector('.nx-observatory-guide');
   const home = document.getElementById('homePane');
   const artwork = window.NexusCharacterArt;
-  if (!bubble || !home || !artwork) return;
+  if (!bubble || !guide || !home || !artwork) return;
 
   const portrait = document.createElement('div');
   portrait.className = 'nx-observer';
   portrait.hidden = true;
   portrait.setAttribute('aria-hidden', 'true');
   portrait.append(document.createElement('i'));
-  scene.append(portrait);
+  guide.append(portrait);
   bubble.insertAdjacentHTML(
     'beforeend',
     `<output class="nx-conversation-line" role="status" aria-atomic="true" hidden>
