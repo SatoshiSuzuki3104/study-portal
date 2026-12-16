@@ -2079,7 +2079,7 @@ def check_analysis_auxiliary_plots(page):
             const tideOK = tide.style === 'event' && recordedHours.length === 23
                 && recordedHours.some(node => node.textContent.includes('05:00 JST ｜ 0 cm'))
                 && recordedHours.every(node => !node.textContent.includes('08:00'))
-                && tidePlot.querySelector('path').getAttribute('d').split('M').length === 3;
+                && tidePlot.querySelector('path[fill="none"][stroke]').getAttribute('d').split('M').length === 3;
             root.replaceChildren();
             const monthly = ['2024-01-31', '2024-03-31'];
             api.draw(root, series(['SEA.29'], '℃', monthly), chart('SEA.29', 'month'),
