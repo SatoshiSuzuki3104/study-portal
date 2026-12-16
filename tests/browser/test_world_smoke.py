@@ -1074,6 +1074,9 @@ def check_observation_row_detail(browser):
     source = (ROOT / "frontend/world/world.template.js").read_text(encoding="utf-8")
     start = source.index("  function appendObservationDetailOnOpen(")
     end = source.index("  async function loadSourceRunHistory(", start)
+    page.add_script_tag(
+        content=(ROOT / "frontend/world/count-references.js").read_text(encoding="utf-8")
+    )
     page.add_script_tag(content=source[start:end])
     page.evaluate("""() => {
         const row = {
@@ -1152,6 +1155,25 @@ def check_observation_row_detail(browser):
     assert counts["groups"] == 100
     assert counts["sampleNodes"] == 0
     print(f"Lazy hourly fixture: 2400 deferred sample nodes; build {counts['elapsedMs']:.1f} ms")
+    page.evaluate("""() => {
+        const row = structuredClone(detailFixture);
+        row.metric_id = 'EQ.04';
+        row.source_id = 'jma_quake509';
+        row.payload.extra.event_details = [
+            {origin_time: '2026-12-07T14:00:00Z', maximum_intensity: '1',
+                prefectures: ['大阪府'], near_kinki: true},
+            {origin_time: '2026-12-07T13:00:00Z', maximum_intensity: '2',
+                prefectures: ['東京都'], near_kinki: false},
+        ];
+        const detail = rowDetail(row, {compact:true});
+        detail.open = true;
+        document.getElementById('fixture').append(detail);
+    }""")
+    nearby = page.get_by_text("保存時の内訳（1件）", exact=True)
+    nearby.click()
+    items = nearby.locator("..").locator("li")
+    items.first.wait_for()
+    assert items.all_text_contents() == ["2026-12-07T14:00:00Z ｜ 最大震度 1 ｜ 大阪府"]
     page.close()
 
 
@@ -3067,6 +3089,14 @@ def main():
         empty_agr = page.locator('article.world517-audit-item:has([data-icon-metric="AGR.02"])')
         monthly = page.locator('article.world517-audit-item:has([data-icon-metric="GHG.01"])')
         weather = page.locator('article.world517-audit-item:has([data-icon-metric="WX.15"])')
+        sun = page.locator('article.world517-audit-item[data-metric-id="SW.01"]')
+        page.locator('details[data-audit-group="SW"]').evaluate("(group) => group.open = true")
+        sun_link = sun.get_by_role("link", name="2024-03-01 UTCの黒点を太陽画像で見る ↗")
+        sun_link.wait_for()
+        assert "date=2024-03-01T12%3A00%3A00.000Z" in sun_link.get_attribute("href")
+        assert sun_link.get_attribute("target") == "_blank"
+        assert "黒点群数×10" in sun.inner_text()
+        assert weather.locator(".world524-card-title a").count() == 0
         page.add_style_tag(content=(ROOT / "portal4.css").read_text(encoding="utf-8"))
         for width, height in ((1200, 900), (768, 1024), (390, 844)):
             page.set_viewport_size({"width": width, "height": height})
