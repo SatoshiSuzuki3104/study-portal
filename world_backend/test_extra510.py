@@ -9,6 +9,32 @@ class Test510(unittest.TestCase):
     def setUp(self):
         x.install()
 
+    def test_era5_publication_boundary(self):
+        # Synthetic series for the same three-day collection window.
+        rows = [
+            {"metric_id": metric, "local_date": str(D + dt.timedelta(days=offset))}
+            for metric, offsets in zip(x.ROUTES["era5_climate510"], [(0, 1, 2), (0, 1), (1,), ()])
+            for offset in offsets
+        ]
+        audit = list(x.climate_freshness(rows, D, D + dt.timedelta(days=2)))
+        self.assertEqual(
+            [(status, gaps) for _, status, _, _, gaps in audit],
+            [("current", 0), ("publication_window", 0), ("gap", 1), ("overdue", 2)],
+        )
+
+    def test_climate_window_at_jst_midnight(self):
+        from unittest.mock import patch
+
+        now = dt.datetime(2026, 1, 5, 15, tzinfo=c.UTC)
+        with (
+            patch.object(c, "fetch", return_value=({}, "mock", x.ARCH)) as fetch,
+            patch.object(x, "daily", return_value=((34.75, 135.5), {})),
+            patch.object(x, "climate_rows", return_value=[]) as build,
+        ):
+            x.climate(now, 1)
+        self.assertEqual(fetch.call_args.args[1]["end_date"], "2026-01-01")
+        self.assertEqual(build.call_args.args[2:4], (dt.date(2025, 12, 30), dt.date(2026, 1, 1)))
+
     def test_daily(self):
         data = {
             "latitude": 34.7,
