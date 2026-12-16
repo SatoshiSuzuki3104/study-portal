@@ -907,15 +907,22 @@
   }
   // Project only additions onto the exact remote payload. Older records may carry
   // fields that the current Portal normalizes away when displaying them.
-  function appendExtensionChanges(before, after, remote) {
+  function appendExtensionChanges(before, after, remote, additions) {
     if (eq(before, after)) return remote;
     if (before === undefined && remote === undefined) return after;
     if (!plain(before) || !plain(after) || (remote !== undefined && !plain(remote)))
       throw Error('既存データに変更が必要なため登録を停止しました。');
     const next = { ...remote };
     for (const key of new Set([...Object.keys(before), ...Object.keys(after)])) {
-      if (!eq(before[key], after[key]))
-        next[key] = appendExtensionChanges(before[key], after[key], remote?.[key]);
+      if (eq(before[key], after[key])) continue;
+      if (before[key] === undefined && remote?.[key] === undefined) {
+        additions[key] = after[key];
+        next[key] = after[key];
+        continue;
+      }
+      const nested = {};
+      next[key] = appendExtensionChanges(before[key], after[key], remote?.[key], nested);
+      additions[key] = nested;
     }
     return next;
   }
@@ -974,7 +981,7 @@
       if (!session) {
         staged = clone(state);
         report = sp140Plan(staged, packets, false);
-        appendExtensionChanges(local, snapshot(staged), local);
+        appendExtensionChanges(local, snapshot(staged), local, {});
         if (report.firstTarget) {
           persistMeta({}, staged);
           await durable();
@@ -1014,11 +1021,12 @@
         let payload = row.payload;
         let confirmed = row;
         if (report.firstTarget) {
-          payload = appendExtensionChanges(before, snapshot(staged), payload);
+          const additions = {};
+          payload = appendExtensionChanges(before, snapshot(staged), payload, additions);
           extensionRemote = null;
-          const write = await api('/rest/v1/rpc/study_portal_commit', {
+          const write = await api('/rest/v1/rpc/study_portal_append', {
             method: 'POST',
-            body: { p_expected: revision, p_payload: payload },
+            body: { p_expected: revision, p_updated_at: row.updated_at, p_additions: additions },
           });
           if (!write?.ok || Number(write.revision) !== revision + 1 || !write.updated_at)
             throw Error('クラウドへの保存を確認できません。登録済みを照合して再試行してください。');

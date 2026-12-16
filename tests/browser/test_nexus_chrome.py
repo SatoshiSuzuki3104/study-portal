@@ -1,5 +1,6 @@
 """Load the real MV3 extension in Chromium with isolated ChatGPT and Supabase fixtures."""
 
+from copy import deepcopy
 from datetime import datetime, timedelta, timezone
 import hashlib
 from html import escape
@@ -112,6 +113,7 @@ def run_extension(playwright):
     requests = []
     visits = []
     commits = []
+    sent_additions = []
     faults = {"offline": True, "drop_write_response": False}
 
     def serve_cloud(route, address):
@@ -129,15 +131,27 @@ def run_extension(playwright):
             body = json.dumps([{key: remote[key] for key in columns}], ensure_ascii=False)
             requests.append(("read" if "payload" in columns else "verify", len(body.encode())))
             route.fulfill(headers=headers, body=body, content_type="application/json")
-        elif address.path == "/rest/v1/rpc/study_portal_commit":
+        elif address.path == "/rest/v1/rpc/study_portal_append":
             body = request.post_data_json
+            assert body.keys() == {"p_expected", "p_updated_at", "p_additions"}
             requests.append(("write", len(request.post_data.encode())))
             commits.append(body["p_expected"])
+            sent_additions.append(deepcopy(body["p_additions"]))
             assert body["p_expected"] == remote["revision"]
+            assert body["p_updated_at"] == remote["updated_at"]
+
+            def additions(current, patch):
+                for key, value in patch.items():
+                    if key in current:
+                        assert isinstance(current[key], dict) and isinstance(value, dict)
+                        additions(current[key], value)
+                    else:
+                        current[key] = value
+
+            additions(remote["payload"], body["p_additions"])
             remote.update(
                 revision=remote["revision"] + 1,
                 updated_at=f"2026-12-01T00:00:{remote['revision']:02d}Z",
-                payload=body["p_payload"],
             )
             if faults["drop_write_response"]:
                 faults["drop_write_response"] = False
@@ -251,6 +265,11 @@ def run_extension(playwright):
             assert [name for name, _ in requests] == ["read", "write", "verify"]
             print(f"5-day fixture requests and JSON bytes: {requests}")
             assert visits.count("exams") == 1
+            delta = sent_additions[0]
+            assert "legacyField" not in delta
+            assert set(delta["answers"]) == {QUAL + "|1", QUAL + "|3"}
+            assert set(delta["diaryStudy"]["items"]) == {diary_day}
+            assert QUAL + "|3" not in delta.get("records", {})
             assert remote["payload"]["diaryStudy"]["items"][old_day] == old_diary
             assert remote["payload"]["records"][QUAL + "|3"] == old_record
             assert remote["payload"]["answers"][QUAL + "|2"] == [old_link]
