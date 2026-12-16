@@ -291,13 +291,9 @@ def verify_recovery(source, rows):
         or os.getenv("GITHUB_EVENT_NAME") != "workflow_dispatch"
     ):
         return
-    from nexus_readback import read_saved_rows
-    from nexus_marine_readback import verify_saved
+    from nexus_marine_readback import readback
 
-    verified = 0
-    for offset in range(0, len(rows), 50):
-        batch = rows[offset : offset + 50]
-        verified += verify_saved(batch, read_saved_rows(batch))
+    verified = readback(rows, OPENER, report_source=False)
     print(source, "recovery readback verified", verified)
 
 
