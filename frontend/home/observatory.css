@@ -21,6 +21,7 @@ body.home-mode #nx-observatory {
   color: #fff;
   background:
     linear-gradient(var(--forecast-light), var(--forecast-light)),
+    radial-gradient(ellipse at 75% 62%, #ffdc9a38, transparent 38%),
     linear-gradient(180deg, var(--phase-light), transparent 88%),
     linear-gradient(20deg, transparent, var(--season-light)),
     linear-gradient(90deg, #07172dec 0%, #091d38a8 35%, transparent 65%),
@@ -63,7 +64,7 @@ body.home-mode #nx-observatory {
   display: grid;
   gap: 3px;
   width: fit-content;
-  max-width: 33ch;
+  max-width: 44ch;
   margin: 10px 0 0;
   padding: 8px 12px;
   border: 1px solid #b4d1fc5c;
@@ -82,15 +83,20 @@ body.home-mode #nx-observatory {
   white-space: pre-line;
 }
 
+#nx-observatory .nx-greeting small {
+  color: #c9d9ee;
+}
+
 #nx-observatory .nx-guide {
+  align-self: center;
   justify-self: center;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   min-width: 0;
   justify-items: center;
-  gap: 6px;
-  padding: 8px 5px 10px;
-  width: min(100%, clamp(100px, 25vw, 300px));
+  gap: 10px;
+  padding: 14px 5px;
+  width: min(100%, clamp(110px, 33vw, 380px));
   border: 0;
   background: transparent;
   color: #fff;
@@ -101,23 +107,35 @@ body.home-mode #nx-observatory {
   position: relative;
   display: block;
   min-width: 0;
-  width: min(100%, clamp(86px, 15vw, 208px));
+  width: min(100%, clamp(96px, 22vw, 252px));
   aspect-ratio: 1;
   transform-origin: center 85%;
-  filter: brightness(var(--labo-light)) drop-shadow(0 4px 6px #08193377);
+  filter: brightness(var(--labo-light)) drop-shadow(0 7px 8px #081933b3);
 }
 
 .nx-guide-quote {
+  position: relative;
   max-width: 100%;
-  padding: 5px 8px;
-  border: 1px solid #b4d1fc91;
-  border-radius: 10px;
-  background: #07172ded;
-  font-size: clamp(11px, 1.25vw, 15px);
+  padding: 8px clamp(6px, 1.2vw, 16px);
+  border-radius: 13px;
+  background: #fff3d4;
+  color: #162640;
+  box-shadow: 0 3px 12px #07172d4d;
+  font-size: clamp(11px, 1.38vw, 16px);
+  font-weight: 700;
   line-height: 1.4;
   text-align: center;
   text-wrap: balance;
   overflow-wrap: anywhere;
+}
+
+.nx-guide-quote::after {
+  content: '';
+  position: absolute;
+  inset-block-start: calc(100% - 1px);
+  inset-inline-start: calc(50% - 6px);
+  border: 6px solid transparent;
+  border-top: 7px solid #fff3d4;
 }
 
 .nx-guide-face img {
@@ -136,12 +154,13 @@ body.home-mode #nx-observatory {
   display: grid;
   place-items: center;
   min-height: 44px;
-  padding-inline: 10px;
+  padding-inline: clamp(5px, 1.1vw, 10px);
   border: 1px solid #b4d1fc91;
   border-radius: 20px;
   background: #0b2447;
   font-size: clamp(11px, 1.25vw, 15px);
   text-align: center;
+  text-wrap: balance;
 }
 
 #nx-observatory .nx-guide:focus-visible {
@@ -253,10 +272,11 @@ body.home-mode #studyModes .nexus-module-number {
 
 @media (max-width: 680px) {
   body.home-mode #nx-observatory {
-    grid-template-columns: minmax(0, 1fr) minmax(85px, 28%);
+    grid-template-columns: minmax(0, 1fr) clamp(106px, 32%, 178px);
     border-radius: 12px;
     background:
       linear-gradient(var(--forecast-light), var(--forecast-light)),
+      radial-gradient(ellipse at 83% 62%, #ffdc9a38, transparent 43%),
       linear-gradient(180deg, var(--phase-light), transparent 88%),
       linear-gradient(20deg, transparent, var(--season-light)),
       linear-gradient(90deg, #07172de6, #07172d70 60%, #07172d22),
@@ -281,6 +301,10 @@ body.home-mode #studyModes .nexus-module-number {
   .nx-guide-quote,
   .nx-guide .nx-guide-label {
     border: 1px solid ButtonText;
+  }
+
+  .nx-guide-quote::after {
+    display: none;
   }
 }
 

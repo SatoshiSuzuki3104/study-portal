@@ -315,6 +315,8 @@ def check(browser, local, width, height, device):
         expect(scene).to_be_visible()
         expect(scene.locator(".nx-greeting b")).to_have_text("インフラくん")
         expect(scene.locator(".nx-guide-face")).to_be_visible()
+        if width >= 1000:
+            assert scene.locator(".nx-guide-face").bounding_box()["width"] >= 220
         expect(scene.locator(".nx-guide-quote")).to_have_text(
             "「まちの“あたりまえ”を、しっかり守るよ！」"
         )
