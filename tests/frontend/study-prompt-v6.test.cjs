@@ -70,10 +70,10 @@ const fixtures = [
   },
 ];
 
-test('Ver.7.0.4 prompt preserves live selection, source policy and registration contract', () => {
+test('Ver.7.0.5 prompt preserves live selection, source policy and registration contract', () => {
   for (const fixture of fixtures) {
     const prompt = generate(fixture);
-    assert.match(prompt, /Ver\.7\.0\.4/);
+    assert.match(prompt, /Ver\.7\.0\.5/);
     assert.ok(
       prompt.includes(
         `資格=${fixture.name}\n／科目=${fixture.subject}\n／年度・回次=${fixture.year}\n／scope=${fixture.scope}`,
@@ -113,7 +113,6 @@ test('Ver.7.0.4 prompt preserves live selection, source policy and registration 
     assert.ok(prompt.includes('0.5 CSS px'));
     assert.ok(!prompt.includes('Portal動的差し込み領域'));
     assert.ok(prompt.includes('科目別設定は内容の重点のみを追加できる'));
-    assert.ok(!prompt.includes('閲覧可能なHTML教材を生成し、開けることを確認してリンクを提示する'));
     assert.ok(prompt.includes('最重要語句だけ108%'));
     assert.ok(prompt.includes('フォント読込み後と画面幅変更後に再計測する'));
     assert.ok(prompt.includes('赤＝注意、青＝理解、紫＝発展、緑＝正解'));
@@ -166,7 +165,7 @@ test('rendering limitations never block verified learning or registration', () =
     for (const rule of [
       '装飾の検証可否にかかわらず教材を開始する',
       '専用描画機能が使用可能な項目は必ずRで描画し、実表示未検証だけを理由に通常表示に変更しない',
-      '機能が実際に利用不能、又は実行上の描画エラーが修復不能の場合だけ、該当項目をUとして可読な通常本文で補完する',
+      'どの描画経路でも、機能制約または修復不能な描画エラーにより実教材を渡せない場合だけ、該当項目をUとして可読な通常本文で補完する',
       '事前照合ゲートが停止した場合は、登録コードそのものを出力しない',
       '装飾の未達・未検証だけを理由に登録コードを抑止しない',
       '事前照合の不一致は第0.4節で停止',
@@ -192,6 +191,30 @@ test('dedicated rendering is constructed and checked for each explanation before
     ])
       assert.ok(prompt.includes(rule), rule);
   }
+});
+
+test('HTML preview or a real file carries all styled lessons when chat cannot render them', () => {
+  const prompt = generate(fixtures[0]);
+  for (const rule of [
+    'HTMLプレビューまたは利用者が開けるHTMLファイルを実際に作成できるか確認する',
+    '利用者が開ける実ファイルへのリンクを回答に付ける',
+    'HTML教材には照合済みの全解説を収録する',
+    '独立した section.sp-lesson',
+    '前回の回答を描画し直す依頼では、照合済みの同じ問題と解説を使って',
+    'チャットの最後に第8章の形式で1回だけ出力する',
+  ])
+    assert.ok(prompt.includes(rule), rule);
+
+  const [html, css] = [...prompt.matchAll(/```(?:html|css)\n([\s\S]+?)\n```/g)].map(
+    ([, content]) => content,
+  );
+  assert.equal((html.match(/<section class="sp-lesson">/g) ?? []).length, 2);
+  for (const color of ['red', 'blue', 'purple', 'green']) {
+    assert.ok(html.includes(`class="sp-mark sp-${color}"`));
+    assert.ok(css.includes(`.sp-${color} { --sp-ink:rgba(`));
+  }
+  assert.match(css, /background-size:100% calc\(var\(--sp-base\) \* \.40\)/);
+  assert.match(css, /box-decoration-break:clone/);
 });
 
 test('a customized common prompt of the old default length is preserved', () => {
@@ -226,6 +249,7 @@ for (const [version, file, length] of [
   ['7.0.2', process.env.STUDY_V702_COMMON, 24877],
   ['7.0.3', process.env.STUDY_V703_COMMON, 24909],
   ['7.0.4 (initial)', process.env.STUDY_V704_INITIAL_COMMON, 25606],
+  ['7.0.4 (final)', process.env.STUDY_V704_FINAL_COMMON, 28645],
 ]) {
   if (!file) continue;
   test(`the shipped Ver.${version} default migrates but a one-character edit survives`, () => {
