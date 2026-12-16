@@ -50,6 +50,7 @@ def check(browser, width, device):
     local = f"http://127.0.0.1:{server.server_port}/"
     traffic = {}
     external = []
+    paper_count = 1
     offline = False
     daily_day = DAY
 
@@ -92,7 +93,21 @@ def check(browser, width, device):
                 "counts": {"ok": 10},
                 "science": {
                     "news": [{**NEWS, "title": "合成科学記事", "summary": "公開抜粋" * 40}],
-                    "papers": [paper],
+                    "papers": [paper]
+                    + [
+                        {
+                            **paper,
+                            "id": f"extra-{i}",
+                            "title": f"Study <img> & {i}",
+                            "author": f"Author {i}",
+                            "category": "astro-ph",
+                            "summary": "abstract " * 20,
+                            "url": f"https://arxiv.org/abs/2612.{10001 + i}v2"
+                            if i != 2
+                            else "javascript:alert(1)",
+                        }
+                        for i in range(1, paper_count)
+                    ],
                 },
                 "aiSummary": {
                     "text": SAVED_SUMMARY,
@@ -306,7 +321,54 @@ def check(browser, width, device):
                 page.reload()
                 focus_digest()
 
+        create = home.get_by_role("button", name="技術資料を作成")
+        expect(create).to_be_disabled()
+        for paper_count in (9, 3):
+            reload_digest()
+            cards = home.locator(".paper-choice")
+            expect(cards).to_have_count(paper_count)
+            expect(cards.locator("button, img")).to_have_count(0)
+            expect(create).to_have_count(1)
+            expect(create).to_be_disabled()
+            cards.last.click(position={"x": 10, "y": 10})
+            expect(cards.last.get_by_role("radio")).to_be_checked()
+            assert home.evaluate("node => node.scrollWidth <= node.clientWidth")
+        page.evaluate("""() => {
+            window.open = url => window.destination = url;
+            document.execCommand = () => { window.copied = document.activeElement.value; return true };
+        }""")
+        radios = cards.get_by_role("radio")
+        radios.first.press("Space")
+        cards.nth(1).locator("summary").click()
+        expect(radios.first).to_be_checked()
+        for index in range(3):
+            if index:
+                radios.nth(index - 1).press("ArrowDown")
+            expect(radios.nth(index)).to_be_checked()
+            expect(home.locator("input:checked")).to_have_count(1)
+            create.click()
+            prompt = page.evaluate("window.copied")
+            assert page.evaluate("window.destination") == "https://chatgpt.com/"
+            assert ("合成プレプリント" in prompt) == (index == 0)
+            assert ("著者：未取得" if not index else f"著者：Author {index}") in prompt
+            assert ("研究分野：astro-ph" if index else "研究分野：未取得") in prompt
+            assert STAMP in prompt and "javascript:" not in prompt
+            assert ["2612.10001", "2612.10002v2", "arXiv ID：未取得"][index] in prompt
+            assert len(re.findall(r"^\d{2} ", prompt, re.M)) == 16
+            assert all(
+                term in prompt
+                for term in ("原典照合", "9,500〜17,500", "図表", "真正性", "章節番号")
+            )
+        page.evaluate("""() => {
+            document.execCommand = () => false;
+            Object.defineProperty(navigator, 'clipboard', {value: undefined});
+            window.prompt = (_, value) => window.manual = value;
+        }""")
+        create.click()
+        assert page.evaluate("window.manual") == prompt
+        paper_count = 1
         reload_digest()
+        expect(create).to_be_disabled()
         expect(home.get_by_text("経済産業省 · 太陽光発電の配信テスト")).to_be_visible()
         home.get_by_role("button", name="世界知識を開く").click()
         pane = page.locator("#worldIntelligencePane")
