@@ -2773,8 +2773,13 @@ def check_observation_insight_scopes(browser):
     category.get_by_role("button").click()
     category.get_by_text("合成データ", exact=False).wait_for()
     button = page.get_by_role("button", name="WX.01のAI横断考察を選択")
-    assert button.inner_text() == "✦"
-    assert button.evaluate("el => getComputedStyle(el).backgroundColor") == "rgb(244, 196, 107)"
+    assert "".join(button.inner_text().split()) == "✦AI考察"
+    assert button.locator(".world500-ai-button-icon").get_attribute("aria-hidden") == "true"
+    # PR #641 changed this cross-scope launcher to a neutral, labeled button.
+    assert button.evaluate("el => getComputedStyle(el).backgroundColor") == "rgba(0, 0, 0, 0)"
+    page.add_style_tag(content=":root { --mut: #475569; --line: #cbd5e1; }")
+    assert button.evaluate("el => getComputedStyle(el).color") == "rgb(71, 85, 105)"
+    assert button.evaluate("el => getComputedStyle(el).borderTopColor") == "rgb(203, 213, 225)"
     button.click()
     metric = page.locator('[data-insight-scope="metric"]')
     metric.get_by_role("combobox").select_option("1")
