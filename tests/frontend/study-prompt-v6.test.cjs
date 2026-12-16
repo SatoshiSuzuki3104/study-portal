@@ -97,8 +97,8 @@ test('Ver.7.0.4 prompt preserves live selection, source policy and registration 
     assert.ok(prompt.includes('第3.10節'));
     assert.ok(prompt.includes('第3.12節'));
     assert.ok(prompt.includes('3.10.1-A 専用描画領域の分割・強制使用規則'));
-    assert.ok(prompt.includes('選択肢ごとの詳細解説は、必ず独立した専用描画領域を使用する'));
-    assert.ok(prompt.includes('生成負荷が高いことを理由として、専用描画領域を省略してはならない'));
+    assert.ok(prompt.includes('各選択肢・小問・詳細解説の単位ごとに独立したR領域を構築する'));
+    assert.ok(prompt.includes('途中から通常表示へ戻してはならない'));
     assert.ok(prompt.includes('margin-inline-end:0.3em'));
     assert.ok(prompt.includes('蛍光マーカーと最重要語句の左右余白0は変更しない'));
     assert.ok(prompt.includes('rgba(30, 64, 175, 0.75)'));
@@ -109,13 +109,13 @@ test('Ver.7.0.4 prompt preserves live selection, source policy and registration 
     assert.ok(prompt.includes('⭕ 訂正：'));
     assert.ok(prompt.includes('正しい訂正箇所だけを深い緑で部分強調する'));
     assert.ok(prompt.includes('初出定義率100%'));
-    assert.ok(prompt.includes('描画幅＝右端−左端'));
+    assert.ok(prompt.includes('マーカーが最終文字レイアウトの各行の左右端に一致する'));
     assert.ok(prompt.includes('0.5 CSS px'));
     assert.ok(!prompt.includes('Portal動的差し込み領域'));
     assert.ok(prompt.includes('科目別設定は内容の重点のみを追加できる'));
     assert.ok(!prompt.includes('閲覧可能なHTML教材を生成し、開けることを確認してリンクを提示する'));
     assert.ok(prompt.includes('最重要語句だけ108%'));
-    assert.ok(prompt.includes('フォント読込み後・画面幅変更後に再計測'));
+    assert.ok(prompt.includes('フォント読込み後と画面幅変更後に再計測する'));
     assert.ok(prompt.includes('赤＝注意、青＝理解、紫＝発展、緑＝正解'));
     assert.ok(prompt.includes('単に重要・頻出・暗記対象という理由で赤にしない'));
     assert.ok(prompt.includes('マーカー同士を連結しない'));
@@ -165,14 +165,30 @@ test('rendering limitations never block verified learning or registration', () =
     assert.doesNotMatch(prompt, /描画ゲート|装飾仕様未達・教材出力停止|両ゲート/);
     for (const rule of [
       '装飾の検証可否にかかわらず教材を開始する',
-      '描画の検証不能・機能制約だけを理由として中断しない',
-      '専用描画領域が使える項目は必ず指定の方式で描画',
+      '専用描画機能が使用可能な項目は必ずRで描画し、実表示未検証だけを理由に通常表示に変更しない',
+      '機能が実際に利用不能、又は実行上の描画エラーが修復不能の場合だけ、該当項目をUとして可読な通常本文で補完する',
       '事前照合ゲートが停止した場合は、登録コードそのものを出力しない',
       '装飾の未達・未検証だけを理由に登録コードを抑止しない',
-      '照合ゲート自体が不通過の場合は第0.4節の停止形式を優先',
+      '事前照合の不一致は第0.4節で停止',
       'マーカーは用語バッジの前後で区切り',
       '再出時も青色背景は必須',
       '未確認を100%達成と記録しない',
+    ])
+      assert.ok(prompt.includes(rule), rule);
+  }
+});
+
+test('dedicated rendering is constructed and checked for each explanation before publication', () => {
+  for (const fixture of fixtures) {
+    const prompt = generate(fixture);
+    for (const rule of [
+      '通常の枠・カード・文字色指定を専用描画領域として扱ったことを検知した場合は、その項目を出力する前にRで再構築する',
+      'A. 構築検査（専用機能が利用できる場合は全項目必須）',
+      'マーカー要素数が0なら不合格。専門用語があるのに青背景要素数が0なら不合格。',
+      '独立領域の数を対象解説単位数と照合する',
+      'B. 実表示検証（実際の出力先を観測できる場合）',
+      'Aの合格をBの合格と称したりしない',
+      '実表示を観測できないだけならAを省略せずRで教材を続ける',
     ])
       assert.ok(prompt.includes(rule), rule);
   }
@@ -209,6 +225,7 @@ for (const [version, file, length] of [
   ['7.0.1', process.env.STUDY_V701_COMMON, 24227],
   ['7.0.2', process.env.STUDY_V702_COMMON, 24877],
   ['7.0.3', process.env.STUDY_V703_COMMON, 24909],
+  ['7.0.4 (initial)', process.env.STUDY_V704_INITIAL_COMMON, 25606],
 ]) {
   if (!file) continue;
   test(`the shipped Ver.${version} default migrates but a one-character edit survives`, () => {
