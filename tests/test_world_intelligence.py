@@ -268,6 +268,32 @@ class IntelligenceTest(unittest.TestCase):
         self.assertEqual(result[2]["day"], "2026-12-13")
         self.assertEqual(result[2]["published"], "2026-12-13T14:30:00+09:00")
 
+    def test_data_downloads_are_excluded_from_digest_and_recap(self):
+        article = {
+            "id": "article",
+            "source": "feed",
+            "title": "PV field report",
+            "url": "https://news.example/report.html",
+            "day": "2026-12-14",
+            "published": "2026-12-14T11:00:00+09:00",
+            "summary": "Results from the publisher.",
+        }
+        download = {
+            **article,
+            "id": "download",
+            "title": "Data download",
+            "url": "https://news.example/data.XML?release=1#download",
+        }
+        rows = [download, article]
+        result = intelligence.home_digest_items(
+            rows, rows, {"feed": self.source}, "2026-12-14T12:00:00+09:00"
+        )
+        self.assertEqual([item["id"] for item in result], ["article"])
+        recap = intelligence.recap(rows, "2026-12-14", "2026-12-14", ["2026-12-14"])
+        self.assertEqual(recap["count"], 1)
+        self.assertEqual(recap["headlines"][0]["url"], article["url"])
+        self.assertEqual(recap["headlines"][0]["summary"], article["summary"])
+
     def test_keyword_catalog_is_unique_and_aligns_with_qualifications(self):
         catalog = intelligence.read_json(intelligence.CATALOG / "keywords.json")
         ids = [row["id"] for row in catalog]

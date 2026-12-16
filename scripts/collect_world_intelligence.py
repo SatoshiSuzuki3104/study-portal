@@ -392,8 +392,14 @@ def retain_news(rows, start, today, sources):
     return retained[:2500]
 
 
+def is_data_file(url):
+    return bool(
+        re.search(r"\.(?:xml|rss|atom|json|csv|zip|gz)$", re.split(r"[?#]", url, 1)[0], re.I)
+    )
+
+
 def recap(rows, start, end, coverage):
-    selection = [row for row in rows if start <= row["day"] <= end]
+    selection = [row for row in rows if start <= row["day"] <= end and not is_data_file(row["url"])]
     active_days = [day for day in coverage if start <= day <= end]
     return {
         "from": start,
@@ -401,7 +407,12 @@ def recap(rows, start, end, coverage):
         "count": len(selection),
         "days": len(active_days),
         "headlines": [
-            {"title": row["title"], "url": row["url"], "source": row["source"]}
+            {
+                "title": row["title"],
+                "url": row["url"],
+                "source": row["source"],
+                "summary": row.get("summary", ""),
+            }
             for row in selection[:3]
         ],
     }
@@ -768,6 +779,8 @@ def home_digest_items(top, retained, sources, now, *, limit=10, window_hours=24)
     for item in retained:
         source = sources.get(item.get("source"))
         if not source or not item.get("id") or not item.get("url"):
+            continue
+        if is_data_file(item["url"]):
             continue
         published = item.get("published")
         if item.get("dateKind") == "updated" and item.get("day") != today:
