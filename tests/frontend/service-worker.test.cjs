@@ -136,6 +136,12 @@ test('install caches all declared app files and preserves compatibility entrypoi
     assert.ok(asset);
     assert.ok(await w.store(w.config.CACHE).match(new URL(asset, scope)));
   }
+  const html = fs.readFileSync(
+    path.join(__dirname, '../../技術資格 Study Portal Ver.2.6.html'),
+    'utf8',
+  );
+  const portalScript = html.match(/<script src="(portal4\.js\?[^"]+)"/)[1];
+  assert.ok(w.config.ASSETS.includes('./' + portalScript));
   assert.equal(await (await w.fetchEvent(scope + 'portal4.js?v=6.0-activity-days')).text(), 'app');
 });
 test('character art preserves offline access without precaching the HOME portrait', async () => {

@@ -2630,6 +2630,35 @@ function legacyHomeSnapshotParts(item) {
 }
 
 let homeMetricTimer;
+function renderHomeTodo() {
+  const root = $('homeTodo');
+  if (!root || typeof diary418Today !== 'function') return;
+
+  const now = new Date();
+  const today = diary418Today(now);
+  const yesterday = diary418Today(new Date(now.getTime() - 24 * 60 * 60 * 1000));
+  const records = state.diaryStudy?.items;
+  const sections = [];
+  for (const [date, label] of [
+    [yesterday, '今日'],
+    [today, '明日'],
+  ]) {
+    const record = records?.[date];
+    if (record?.deleted || !Array.isArray(record?.tomorrow)) continue;
+    const tasks = record.tomorrow.filter((task) => typeof task === 'string' && task.trim());
+    if (!tasks.length) continue;
+
+    const list = el('ul', '');
+    list.append(...tasks.map((task) => el('li', task)));
+    sections.push(el('h3', label), list);
+  }
+  root.replaceChildren(
+    ...(sections.length
+      ? sections
+      : [el('p', '人生記録の「明日」に登録された予定はありません。', 'muted')]),
+  );
+}
+
 function renderHomeChanges() {
   const root = $('homeChanges');
   let snapshot;
@@ -2817,7 +2846,10 @@ function setMode40(mode) {
   document.body.classList.toggle('home-mode', mode === 'home');
   if (homePane) homePane.hidden = mode !== 'home';
   else $('worldIntelligenceHome').hidden = mode !== 'qual';
-  if (mode === 'home') renderHomeChanges();
+  if (mode === 'home') {
+    renderHomeChanges();
+    renderHomeTodo();
+  }
   $('worldIntelligencePane').hidden = mode !== 'intelligence';
   $('world527LogPane').hidden = mode !== 'world';
   $('world527StatsPane').hidden = mode !== 'worldStats';
@@ -6904,6 +6936,7 @@ render = function () {
   else if (mode40 === 'qual') workRelatedFromQual();
   else if (mode40 === 'text') text417Render();
   else if (mode40 === 'diary') diary418Render();
+  else if (mode40 === 'home') renderHomeTodo();
   sp40RenderResults();
 };
 setMode40(
@@ -6924,4 +6957,8 @@ setMode40(
 );
 window.addEventListener('pageshow', () => {
   if (mode40 === 'practice') workRender();
+  else if (mode40 === 'home') renderHomeTodo();
+});
+document.addEventListener('visibilitychange', () => {
+  if (mode40 === 'home' && !document.hidden) renderHomeTodo();
 });
