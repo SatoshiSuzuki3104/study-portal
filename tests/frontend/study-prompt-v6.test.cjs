@@ -93,7 +93,7 @@ test('Ver.7.0.2 prompt preserves live selection, source policy and registration 
     assert.ok(prompt.includes('通常本文の108%'));
     assert.ok(prompt.includes('110%'));
     assert.ok(prompt.includes('マーカー不透明度24%'));
-    assert.ok(prompt.includes('背景不透明度：専門用語の青バッジのみ92%'));
+    assert.ok(prompt.includes('背景不透明度：専門用語の青バッジのみ75%'));
     assert.ok(prompt.includes('第3.10節'));
     assert.ok(prompt.includes('第3.12節'));
     assert.ok(prompt.includes('3.10.1-A 専用描画領域の分割・強制使用規則'));
@@ -101,7 +101,7 @@ test('Ver.7.0.2 prompt preserves live selection, source policy and registration 
     assert.ok(prompt.includes('生成負荷が高いことを理由として、専用描画領域を省略してはならない'));
     assert.ok(prompt.includes('margin-inline-end:0.3em'));
     assert.ok(prompt.includes('蛍光マーカーと最重要語句の左右余白0は変更しない'));
-    assert.ok(prompt.includes('rgba(30, 64, 175, 0.92)'));
+    assert.ok(prompt.includes('rgba(30, 64, 175, 0.75)'));
     assert.ok(prompt.includes('白#FFFFFFの文字は不透明度100%'));
     assert.ok(prompt.includes('要素全体へのopacity指定は禁止'));
     assert.ok(prompt.includes('青の蛍光マーカーは従来の24%'));
