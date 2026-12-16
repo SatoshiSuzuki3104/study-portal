@@ -80,6 +80,21 @@
     }
   }
 
+  function isDataFile(url) {
+    return /\.(?:xml|rss|atom|json|csv|zip|gz)$/i.test(String(url).split(/[?#]/, 1)[0]);
+  }
+
+  function appendPreview(parent, row, label = '概要') {
+    const text = typeof row.summary === 'string' ? row.summary.trim() : '';
+    if (!text || text === row.title) return;
+    const details = el('details');
+    const toggle = el('summary', label);
+    toggle.style.cursor = 'pointer';
+    toggle.setAttribute('aria-label', label + ' · ' + row.title);
+    details.append(toggle, el('p', text, 'muted'));
+    parent.append(details);
+  }
+
   function isNews(value) {
     return (
       value &&
@@ -342,14 +357,17 @@ Study Portalの正式な最新装飾規則を共通利用（資格側に回帰�
     ];
     for (const [kind, title, basis] of groups) {
       home.append(el('h3', title));
-      const rows = snapshot.science[kind];
-      if (!Array.isArray(rows) || !rows.length) {
+      const group = snapshot.science[kind];
+      const rows = Array.isArray(group)
+        ? group.filter((row) => isNews(row) && !isDataFile(row.url))
+        : [];
+      if (!rows.length) {
         status(home, '表示できる資料がありません。');
         continue;
       }
       const list = el('ul', '', 'digest-cards');
       const papers = kind === 'papers';
-      const visible = (papers ? rows : rows.slice(0, 3)).filter(isNews);
+      const visible = papers ? rows : rows.slice(0, 3);
       for (const [index, row] of visible.entries()) {
         const item = el('li');
         if (papers) {
@@ -393,17 +411,7 @@ Study Portalの正式な最新装飾規則を共通利用（資格側に回帰�
             ),
             el('p', `根拠（${basis}）「${summary.evidence}」`),
           );
-        } else if (row.summary) {
-          const excerpt = el('p', row.summary, 'muted');
-          if (row.summary.length > 140) {
-            const details = el('details');
-            details.append(el('summary', basis + 'を読む'), excerpt);
-            item.append(details);
-          } else {
-            excerpt.prepend(basis + ' · ');
-            item.append(excerpt);
-          }
-        }
+        } else appendPreview(item, row, basis + 'を読む');
         if (kind === 'papers') {
           const review = el('small', '査読状況は未確認', 'muted');
           if (row.license)
@@ -445,7 +453,7 @@ Study Portalの正式な最新装飾規則を共通利用（資格側に回帰�
         const details = el('details');
         const sources = el('ul');
         for (const source of summary.sources.slice(0, 13)) {
-          if (typeof source?.title !== 'string') continue;
+          if (typeof source?.title !== 'string' || isDataFile(source.url)) continue;
           const item = el('li');
           item.append(link(`${source.publisher} · ${source.title}`, source.url));
           sources.append(item);
@@ -456,7 +464,8 @@ Study Portalの正式な最新装飾規則を共通利用（資格側に回帰�
     }
     if (result.value) renderScience(result.value);
     if (!result.value || result.value.day !== today) return;
-    const { items, counts } = result.value;
+    const { counts } = result.value;
+    const items = result.value.items.filter((item) => !isDataFile(item.url));
     if (!items.length) {
       const states = Object.entries(counts)
         .filter(([, count]) => count > 0)
@@ -469,6 +478,7 @@ Study Portalの正式な最新装飾規則を共通利用（資格側に回帰�
       // HOME keeps the tiny summary request independent of the full source catalog.
       const row = el('li');
       row.append(link(`${item.publisher} · ${item.title}`, item.url));
+      appendPreview(row, item);
       list.append(row);
     }
     home.append(el('h3', '一般ニュース'), list);
@@ -501,7 +511,7 @@ Study Portalの正式な最新装飾規則を共通利用（資格側に回帰�
       ),
       title,
     );
-    if (item.summary) node.append(el('p', item.summary));
+    appendPreview(node, item);
     const tags = el('div', '', 'row');
     const ids = new Set();
     for (const id of item.keywords) {
@@ -525,7 +535,7 @@ Study Portalの正式な最新装飾規則を共通利用（資格側に回帰�
       const state = provider?.state || result.state;
       const item = el('li');
       item.append(
-        link(source.name, source.url, source.hosts),
+        isDataFile(source.url) ? source.name : link(source.name, source.url, source.hosts),
         ` · ${source.field} · ${stateLabels[state] || '収集待ち'}`,
       );
       const checked = Date.parse(provider?.checkedAt);
@@ -646,6 +656,7 @@ Study Portalの正式な最新装飾規則を共通利用（資格側に回帰�
       if (!result.value || (result.value.day !== today && !previousEdition)) return;
       const rows = result.value.items.filter(
         (item) =>
+          !isDataFile(item.url) &&
           ids.has(item.source) &&
           (section !== 'professional' ||
             sources.get(item.source).section === 'professional' ||
@@ -715,9 +726,10 @@ Study Portalの正式な最新装飾規則を共通利用（資格側に回帰�
       const list = el('ul');
       for (const item of recap.headlines || []) {
         const source = sources.get(item.source);
-        if (!source) continue;
+        if (!source || isDataFile(item.url)) continue;
         const row = el('li');
         row.append(link(item.title, item.url, source.hosts), ` · ${source.name}`);
+        appendPreview(row, item);
         list.append(row);
       }
       block.append(list);

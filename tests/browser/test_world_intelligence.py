@@ -78,6 +78,8 @@ def check(browser, width, device):
                 }
                 for index in range(10)
             ]
+            items[-1]["url"] = "https://www.data.jma.go.jp/developer/xml/data/test.XML?q=1"
+            items[-2]["summary"] = ""
             paper = {
                 **NEWS,
                 "id": "paper",
@@ -132,6 +134,12 @@ def check(browser, width, device):
                 "generatedAt": daily_stamp,
                 "items": [
                     lead,
+                    {
+                        **lead,
+                        "id": "xml",
+                        "url": "https://www.meti.go.jp/test.xml",
+                        "title": "XML配信",
+                    },
                     {
                         **lead,
                         "id": "synthetic-sports-item",
@@ -202,7 +210,17 @@ def check(browser, width, device):
         expect(home.get_by_text("根拠（プレプリントの抄録抜粋）", exact=False)).to_be_visible()
         expect(home.get_by_text("生成日時", exact=False)).to_contain_text("2026/12/13")
         expect(home.get_by_text("査読状況は未確認")).to_be_visible()
-        assert home.locator("li").count() == 12
+        assert home.locator("li").count() == 11
+        expect(home.get_by_text("ダイジェスト配信テスト 10")).to_have_count(0)
+        expect(
+            home.locator("li").filter(has_text="ダイジェスト配信テスト 9").locator("details")
+        ).to_have_count(0)
+        preview = home.locator("li").filter(has_text=NEWS["title"]).locator("details")
+        expect(preview.locator("p")).to_be_hidden()
+        preview.locator("summary").click()
+        expect(preview.locator("p")).to_have_text(NEWS["summary"])
+        preview.locator("summary").click()
+        expect(preview.locator("p")).to_be_hidden()
         excerpt = home.locator(".digest-cards details")
         expect(excerpt.locator("p")).to_be_hidden()
         excerpt.locator("summary").click()
@@ -218,6 +236,10 @@ def check(browser, width, device):
         )
         home.get_by_role("button", name="世界知識を開く").click()
         expect(pane.get_by_role("link", name=NEWS["title"])).to_be_visible()
+        expect(pane.get_by_text("XML配信")).to_have_count(0)
+        preview = pane.locator("article").filter(has_text=NEWS["title"]).locator("details")
+        preview.locator("summary").click()
+        expect(preview.locator("p")).to_have_text(NEWS["summary"])
         assert set(traffic) == {"home.json", "daily.json"}
         sport_checkbox = pane.get_by_role("checkbox", name="スポーツ")
         expect(sport_checkbox).not_to_be_checked()
