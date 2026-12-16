@@ -33,15 +33,24 @@
   const scene = document.createElement('section');
   scene.id = 'nx-observatory';
   scene.setAttribute('aria-labelledby', 'nx-observatory-title');
-  scene.innerHTML = `<div class="nx-observatory-copy">
-      <h2 id="nx-observatory-title">観測研究所</h2>
-      <div class="nx-clock"><span></span><strong></strong><small></small></div>
-      <div class="nx-greeting"><b></b><strong></strong><span></span><small></small><small></small></div>
+  scene.innerHTML = `<div class="nx-observatory-stage">
+      <div class="nx-observatory-copy">
+        <h2 id="nx-observatory-title">観測研究所</h2>
+        <div class="nx-greeting"><b></b><strong></strong><span></span></div>
+      </div>
+      <div class="nx-observatory-guide">
+        <button class="nx-guide" type="button" aria-haspopup="dialog" aria-label="キャラクター紹介 — 公式キャラクターの表情を見る" aria-describedby="nx-guide-quote">
+          <span class="nx-guide-face" aria-hidden="true"></span>
+          <span id="nx-guide-quote" class="nx-guide-quote"></span>
+          <span class="nx-guide-label">キャラクター紹介 <span aria-hidden="true">↗</span></span>
+        </button>
+      </div>
     </div>
-    <button class="nx-guide" type="button" aria-haspopup="dialog" aria-label="公式キャラクターの表情を見る" aria-describedby="nx-guide-quote">
-      <span id="nx-guide-quote" class="nx-guide-quote"></span>
-      <span class="nx-guide-face" aria-hidden="true"></span><span class="nx-guide-label">キャラクター紹介</span>
-    </button>`;
+    <dl class="nx-observatory-readouts">
+      <div class="nx-clock"><dt>現在時刻</dt><dd><strong></strong><span></span></dd></div>
+      <div class="nx-weather-reading"><dt>大阪の天気</dt><dd><strong></strong><small></small></dd></div>
+      <div class="nx-world-reading"><dt>世界観測</dt><dd><strong></strong><small hidden></small></dd></div>
+    </dl>`;
   nav.before(scene);
   const face = scene.querySelector('.nx-guide-face');
   const guideQuote = scene.querySelector('.nx-guide-quote');
@@ -100,10 +109,12 @@
   });
   const date = scene.querySelector('.nx-clock span');
   const clock = scene.querySelector('.nx-clock strong');
-  const reading = scene.querySelector('.nx-clock small');
+  const reading = scene.querySelector('.nx-weather-reading strong');
   const greeting = scene.querySelector('.nx-greeting strong');
   const guideComment = scene.querySelector('.nx-greeting span');
-  const [forecast, world] = scene.querySelectorAll('.nx-greeting small');
+  const forecast = scene.querySelector('.nx-weather-reading small');
+  const world = scene.querySelector('.nx-world-reading strong');
+  const worldSource = scene.querySelector('.nx-world-reading small');
   const minute = 60000;
   const pad = (value) => String(value).padStart(2, '0');
   const jstClock = new Intl.DateTimeFormat('ja-JP', {
@@ -133,7 +144,7 @@
   let animation;
   let lastReaction;
 
-  function showReaction(now, phase, hasObservation, comparison) {
+  function showReaction(now, phase, hasObservation) {
     const character = art.dailyCharacter(now);
     const guide = guides[character.id];
     const night = phase === 'night';
@@ -146,7 +157,7 @@
     }
     const intensity = night && character.id !== 'asto' ? 'soft' : 'bright';
     const emotion = intensity === 'soft' ? 'calm' : 'curious';
-    const reaction = `${character.id}:${phase}:${comment}:${comparison}`;
+    const reaction = `${character.id}:${phase}:${comment}`;
     if (reaction === lastReaction) return;
     if (face.dataset.character !== character.id) {
       face.dataset.character = character.id;
@@ -158,7 +169,6 @@
     speaker.textContent = character.name;
     greeting.textContent = greetings[phase];
     guideComment.textContent = comment;
-    world.textContent = comparison;
     scene.dataset.emotion = emotion;
     scene.dataset.intensity = intensity;
 
@@ -185,8 +195,8 @@
       snapshot = JSON.parse(localStorage.getItem(snapshotKey));
     } catch (_) {}
     if (snapshot?.schema !== 2 || snapshot.date !== day || !Array.isArray(snapshot.items))
-      return '世界観測：今日の比較は未確認';
-    if (!snapshot.items.length) return '世界観測：今日の保存分に急変項目なし';
+      return ['今日の比較は未確認', ''];
+    if (!snapshot.items.length) return ['今日の保存分に急変項目なし', ''];
 
     const item = snapshot.items.find(
       (item) =>
@@ -204,8 +214,11 @@
         ].every((value) => typeof value === 'string' && value.trim()),
     );
     return item
-      ? `世界観測の保存分：${item.metricName}（${item.location}・${item.dataType}）${item.text} · ${item.comparisonDate}比 · ${item.source}`
-      : '世界観測：今日の比較は未確認';
+      ? [
+          `${item.metricName} ${item.text}`,
+          `保存分 · ${item.location}・${item.dataType} · ${item.comparisonDate}比 · ${item.source}`,
+        ]
+      : ['今日の比較は未確認', ''];
   }
 
   function update() {
@@ -241,12 +254,14 @@
     date.textContent = `${day.replaceAll('-', '/')} (${weekday}) · ${seasonNames[season]} · JST`;
     clock.textContent = jstClock.format(now);
     reading.textContent = hasObservation
-      ? `大阪 ${data.observedTemperature} ℃（${jstObservationTime.format(observed)} 観測）`
-      : '大阪の現在気温：未確認';
-    forecast.textContent = hasForecast
-      ? '気象庁・大阪の予報：' + data.forecastSummary
-      : '大阪の予報：未確認';
-    showReaction(now, phase, hasObservation, worldComment(day));
+      ? `${data.observedTemperature} ℃（${jstObservationTime.format(observed)} 観測）`
+      : '現在気温は未確認';
+    forecast.textContent = hasForecast ? '気象庁の予報 · ' + data.forecastSummary : '予報は未確認';
+    const [summary, source] = worldComment(day);
+    world.textContent = summary;
+    worldSource.textContent = source;
+    worldSource.hidden = !source;
+    showReaction(now, phase, hasObservation);
     timer = setTimeout(update, minute - (now % minute));
   }
 

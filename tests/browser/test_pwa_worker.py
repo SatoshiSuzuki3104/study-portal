@@ -143,7 +143,11 @@ def check_asset_payload_traffic(browser, validators=False):
         "chart-layers.js?v=3",
         "nexus-dialog-backdrop.js?v=1",
         startup_weather,
-        *(home_assets if not validators else ()),
+        *(
+            (*home_assets, *observatory_assets, "assets/startup/observatory.webp")
+            if not validators
+            else ()
+        ),
     )
     expected = {
         asset: [
