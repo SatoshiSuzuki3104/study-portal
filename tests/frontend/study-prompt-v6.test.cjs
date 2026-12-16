@@ -70,10 +70,10 @@ const fixtures = [
   },
 ];
 
-test('Ver.6.6 prompt preserves live selection, source policy and registration contract', () => {
+test('Ver.6.7 prompt preserves live selection, source policy and registration contract', () => {
   for (const fixture of fixtures) {
     const prompt = generate(fixture);
-    assert.match(prompt, /Ver\.6\.6/);
+    assert.match(prompt, /Ver\.6\.7/);
     assert.ok(
       prompt.includes(
         `資格=${fixture.name}\n／科目=${fixture.subject}\n／年度・回次=${fixture.year}\n／scope=${fixture.scope}`,
@@ -95,6 +95,13 @@ test('Ver.6.6 prompt preserves live selection, source policy and registration co
     assert.ok(prompt.includes('マーカー不透明度24%'));
     assert.ok(prompt.includes('背景不透明度：100%'));
     assert.ok(prompt.includes('第3.10節'));
+    assert.ok(prompt.includes('第3.12節'));
+    assert.ok(prompt.includes('二回目以降も専門用語を表示するたびに青色識別'));
+    assert.ok(prompt.includes('初出定義率100%'));
+    assert.ok(prompt.includes('背景マーカー代替'));
+    assert.ok(prompt.includes('色付き識別代替'));
+    assert.ok(prompt.includes('色表示未対応'));
+    assert.ok(prompt.includes('表示率100%を保証しない'));
     assert.ok(prompt.includes('文字実幅連動・固定矩形禁止'));
     assert.ok(prompt.includes('getComputedTextLength()'));
     assert.ok(prompt.includes('0.5 CSS px'));
@@ -144,3 +151,44 @@ test('custom common settings are kept after the template update', () => {
   assert.ok(prompt.includes('利用者の共通設定'));
   assert.ok(prompt.includes('共通仕様・照合ゲートに従属'));
 });
+
+test('marker fallbacks preserve term priority and distinguish unverified rendering', () => {
+  const prompt = generate(fixtures[0]);
+  assert.match(
+    prompt,
+    /第1優先：方式A・B・C.*第2優先：第1優先が使用できない場合.*第3優先：背景ハイライトも利用できない場合.*第4優先：色付き表示そのものが不可能な場合/s,
+  );
+  for (const rule of [
+    '28. 全専門用語の青色識別・初出定義・全重要文のマーカー適用',
+    '単なる同義語の反復は定義として扱わない',
+    '欠落・はみ出し',
+    '装飾合否と教材内容合否を別々に記録',
+    '定義から派生する用語',
+    '青色識別は未達',
+    '実表示未検証',
+    '.sp-term { color:#1E40AF; }',
+    'box-decoration-break:clone',
+  ])
+    assert.ok(prompt.includes(rule), rule);
+});
+
+test('a customized common prompt of the old default length is preserved', () => {
+  const common = '独自設定'.padEnd(23001, '文');
+  assert.equal(vm.runInNewContext(definitions + '\nstudyCommon()', { state: { common } }), common);
+});
+
+// Supply the exported baseCommon from the pre-upgrade HTML for release verification.
+if (process.env.STUDY_V66_COMMON) {
+  test('the shipped Ver.6.6 default migrates but a one-character edit survives', () => {
+    const old = fs.readFileSync(process.env.STUDY_V66_COMMON, 'utf8');
+    assert.equal(old.length, 23001);
+    const edited = '改' + old.slice(1);
+    for (const fixture of fixtures) {
+      assert.equal(generate({ ...fixture, common: old }), generate(fixture));
+      assert.equal(
+        vm.runInNewContext(definitions + '\nstudyCommon()', { state: { common: edited } }),
+        edited,
+      );
+    }
+  });
+}
