@@ -70,10 +70,10 @@ const fixtures = [
   },
 ];
 
-test('Ver.7.0 prompt preserves live selection, source policy and registration contract', () => {
+test('Ver.7.0.2 prompt preserves live selection, source policy and registration contract', () => {
   for (const fixture of fixtures) {
     const prompt = generate(fixture);
-    assert.match(prompt, /Ver\.7\.0/);
+    assert.match(prompt, /Ver\.7\.0\.2/);
     assert.ok(
       prompt.includes(
         `資格=${fixture.name}\n／科目=${fixture.subject}\n／年度・回次=${fixture.year}\n／scope=${fixture.scope}`,
@@ -93,10 +93,21 @@ test('Ver.7.0 prompt preserves live selection, source policy and registration co
     assert.ok(prompt.includes('通常本文の108%'));
     assert.ok(prompt.includes('110%'));
     assert.ok(prompt.includes('マーカー不透明度24%'));
-    assert.ok(prompt.includes('背景不透明度：100%'));
+    assert.ok(prompt.includes('背景不透明度：専門用語の青バッジのみ75%'));
     assert.ok(prompt.includes('第3.10節'));
     assert.ok(prompt.includes('第3.12節'));
-    assert.ok(prompt.includes('全出現：濃い青#1E40AFの不透明背景、白#FFFFFFの文字'));
+    assert.ok(prompt.includes('3.10.1-A 専用描画領域の分割・強制使用規則'));
+    assert.ok(prompt.includes('選択肢ごとの詳細解説は、必ず独立した専用描画領域を使用する'));
+    assert.ok(prompt.includes('生成負荷が高いことを理由として、専用描画領域を省略してはならない'));
+    assert.ok(prompt.includes('margin-inline-end:0.3em'));
+    assert.ok(prompt.includes('蛍光マーカーと最重要語句の左右余白0は変更しない'));
+    assert.ok(prompt.includes('rgba(30, 64, 175, 0.75)'));
+    assert.ok(prompt.includes('白#FFFFFFの文字は不透明度100%'));
+    assert.ok(prompt.includes('要素全体へのopacity指定は禁止'));
+    assert.ok(prompt.includes('青の蛍光マーカーは従来の24%'));
+    assert.ok(prompt.includes('❌ 誤り：'));
+    assert.ok(prompt.includes('⭕ 訂正：'));
+    assert.ok(prompt.includes('正しい訂正箇所だけを深い緑で部分強調する'));
     assert.ok(prompt.includes('初出定義率100%'));
     assert.ok(prompt.includes('描画幅＝右端−左端'));
     assert.ok(prompt.includes('0.5 CSS px'));
@@ -174,6 +185,8 @@ test('a customized common prompt of the old default length is preserved', () => 
 for (const [version, file, length] of [
   ['6.6', process.env.STUDY_V66_COMMON, 23001],
   ['6.7', process.env.STUDY_V67_COMMON, 25417],
+  ['7.0', process.env.STUDY_V70_COMMON, 23331],
+  ['7.0.1', process.env.STUDY_V701_COMMON, 24227],
 ]) {
   if (!file) continue;
   test(`the shipped Ver.${version} default migrates but a one-character edit survives`, () => {
