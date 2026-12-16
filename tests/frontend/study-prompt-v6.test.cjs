@@ -70,10 +70,10 @@ const fixtures = [
   },
 ];
 
-test('Ver.6.7 prompt preserves live selection, source policy and registration contract', () => {
+test('Ver.7.0 prompt preserves live selection, source policy and registration contract', () => {
   for (const fixture of fixtures) {
     const prompt = generate(fixture);
-    assert.match(prompt, /Ver\.6\.7/);
+    assert.match(prompt, /Ver\.7\.0/);
     assert.ok(
       prompt.includes(
         `資格=${fixture.name}\n／科目=${fixture.subject}\n／年度・回次=${fixture.year}\n／scope=${fixture.scope}`,
@@ -96,19 +96,15 @@ test('Ver.6.7 prompt preserves live selection, source policy and registration co
     assert.ok(prompt.includes('背景不透明度：100%'));
     assert.ok(prompt.includes('第3.10節'));
     assert.ok(prompt.includes('第3.12節'));
-    assert.ok(prompt.includes('二回目以降も専門用語を表示するたびに青色識別'));
+    assert.ok(prompt.includes('全出現：濃い青#1E40AFの不透明背景、白#FFFFFFの文字'));
     assert.ok(prompt.includes('初出定義率100%'));
-    assert.ok(prompt.includes('背景マーカー代替'));
-    assert.ok(prompt.includes('色付き識別代替'));
-    assert.ok(prompt.includes('色表示未対応'));
-    assert.ok(prompt.includes('表示率100%を保証しない'));
-    assert.ok(prompt.includes('文字実幅連動・固定矩形禁止'));
-    assert.ok(prompt.includes('getComputedTextLength()'));
+    assert.ok(prompt.includes('描画幅＝右端−左端'));
     assert.ok(prompt.includes('0.5 CSS px'));
-    assert.ok(prompt.includes('未達事項は最終照合欄で一度だけ明示'));
+    assert.ok(!prompt.includes('Portal動的差し込み領域'));
+    assert.ok(prompt.includes('科目別設定は内容の重点のみを追加できる'));
     assert.ok(!prompt.includes('閲覧可能なHTML教材を生成し、開けることを確認してリンクを提示する'));
-    assert.ok(prompt.includes('font-size:1.08em'));
-    assert.ok(prompt.includes('box-decoration-break:clone'));
+    assert.ok(prompt.includes('最重要語句だけ108%'));
+    assert.ok(prompt.includes('フォント読込み後・画面幅変更後に再計測'));
     assert.ok(prompt.includes('赤＝注意、青＝理解、紫＝発展、緑＝正解'));
     assert.ok(prompt.includes('単に重要・頻出・暗記対象という理由で赤にしない'));
     assert.ok(prompt.includes('マーカー同士を連結しない'));
@@ -152,36 +148,37 @@ test('custom common settings are kept after the template update', () => {
   assert.ok(prompt.includes('共通仕様・照合ゲートに従属'));
 });
 
-test('marker fallbacks preserve term priority and distinguish unverified rendering', () => {
+test('strict rendering gate blocks publication and registration when unverified', () => {
   const prompt = generate(fixtures[0]);
-  assert.match(
-    prompt,
-    /第1優先：方式A・B・C.*第2優先：第1優先が使用できない場合.*第3優先：背景ハイライトも利用できない場合.*第4優先：色付き表示そのものが不可能な場合/s,
-  );
+  assert.doesNotMatch(prompt, /第[1-4]優先：|色表示未対応|未達事項は最終照合欄で一度だけ明示/);
   for (const rule of [
-    '28. 全専門用語の青色識別・初出定義・全重要文のマーカー適用',
-    '単なる同義語の反復は定義として扱わない',
-    '欠落・はみ出し',
-    '装飾合否と教材内容合否を別々に記録',
-    '定義から派生する用語',
-    '青色識別は未達',
-    '実表示未検証',
-    '.sp-term { color:#1E40AF; }',
-    'box-decoration-break:clone',
+    '事前照合と第3.10節の描画ゲートの双方を通過した場合に限り',
+    '未対応・不明・検証不能はすべて停止条件',
+    '装飾仕様未達・教材出力停止',
+    '固定開始見出し、問題解説、正答、登録コードは出力しない',
+    '照合ゲート自体が不通過の場合は第0.4節の停止形式を優先',
+    'マーカーは用語バッジの前後で区切り',
+    '再出時も青色背景は必須',
+    '事前照合ゲートまたは描画ゲートが停止した場合は、登録コードそのものを出力しない',
+    '未達または未検証が1件でもあれば第3.10節の停止規則を適用する',
   ])
     assert.ok(prompt.includes(rule), rule);
 });
 
 test('a customized common prompt of the old default length is preserved', () => {
-  const common = '独自設定'.padEnd(23001, '文');
+  const common = '独自設定'.padEnd(25417, '文');
   assert.equal(vm.runInNewContext(definitions + '\nstudyCommon()', { state: { common } }), common);
 });
 
 // Supply the exported baseCommon from the pre-upgrade HTML for release verification.
-if (process.env.STUDY_V66_COMMON) {
-  test('the shipped Ver.6.6 default migrates but a one-character edit survives', () => {
-    const old = fs.readFileSync(process.env.STUDY_V66_COMMON, 'utf8');
-    assert.equal(old.length, 23001);
+for (const [version, file, length] of [
+  ['6.6', process.env.STUDY_V66_COMMON, 23001],
+  ['6.7', process.env.STUDY_V67_COMMON, 25417],
+]) {
+  if (!file) continue;
+  test(`the shipped Ver.${version} default migrates but a one-character edit survives`, () => {
+    const old = fs.readFileSync(file, 'utf8');
+    assert.equal(old.length, length);
     const edited = '改' + old.slice(1);
     for (const fixture of fixtures) {
       assert.equal(generate({ ...fixture, common: old }), generate(fixture));
