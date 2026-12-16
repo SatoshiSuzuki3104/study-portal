@@ -38,11 +38,13 @@
       <div class="nx-clock"><span></span><strong></strong><small></small></div>
       <div class="nx-greeting"><b></b><strong></strong><span></span><small></small><small></small></div>
     </div>
-    <button class="nx-guide" type="button" aria-haspopup="dialog" aria-label="公式キャラクターの表情を見る">
+    <button class="nx-guide" type="button" aria-haspopup="dialog" aria-label="公式キャラクターの表情を見る" aria-describedby="nx-guide-quote">
+      <span id="nx-guide-quote" class="nx-guide-quote"></span>
       <span class="nx-guide-face" aria-hidden="true"></span><span class="nx-guide-label">キャラクター紹介</span>
     </button>`;
   nav.before(scene);
   const face = scene.querySelector('.nx-guide-face');
+  const guideQuote = scene.querySelector('.nx-guide-quote');
   const speaker = scene.querySelector('.nx-greeting b');
   const trigger = scene.querySelector('.nx-guide');
   trigger.addEventListener('click', () => {
@@ -78,6 +80,7 @@
           return new Option(label + suffix, key);
         }),
       );
+      expression.value = 'neutral';
       showExpression();
     }
 
@@ -143,13 +146,12 @@
     }
     const intensity = night && character.id !== 'asto' ? 'soft' : 'bright';
     const emotion = intensity === 'soft' ? 'calm' : 'curious';
-    const expression = character.id === 'labo' && night ? 'neutral' : 'smile';
     const reaction = `${character.id}:${phase}:${comment}:${comparison}`;
     if (reaction === lastReaction) return;
-    const imageKey = `${character.id}:${expression}`;
-    if (face.dataset.imageKey !== imageKey) {
-      face.dataset.imageKey = imageKey;
-      art.render(face, character.id, expression === 'neutral' ? 'neutral' : 'joy');
+    if (face.dataset.character !== character.id) {
+      face.dataset.character = character.id;
+      art.render(face, character.id, 'portrait');
+      guideQuote.textContent = `「${character.quote}」`;
     }
     lastReaction = reaction;
 
@@ -159,7 +161,6 @@
     world.textContent = comparison;
     scene.dataset.emotion = emotion;
     scene.dataset.intensity = intensity;
-    face.dataset.expression = expression;
 
     animation?.cancel();
     if (matchMedia(motionPreference).matches) return;

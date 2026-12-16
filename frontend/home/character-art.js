@@ -1,4 +1,4 @@
-/* Official image inventory from #438 (joy atlas) and #627 (HOME portrait). */
+/* Official profile sheet portraits and the original joy atlas from #438. */
 (() => {
   const atlas = 'assets/startup/observers.webp';
   const expressions = {
@@ -7,25 +7,29 @@
     surprise: '驚き',
     concern: '困り',
   };
-  // Atlas order also defines the JST daily rotation. Null means artwork is unproduced.
+  // Atlas order also defines the JST daily rotation.
   const characters = [
-    ['asto', 'アスト', null],
-    ['terra', 'テラ', null],
-    ['meteo', 'メテオ', null],
-    ['labo', 'ラボ', { src: 'assets/startup/labo.webp' }],
-    ['rio', 'リオ', null],
-    ['infra', 'インフラくん', null],
-  ].map(([id, name, portrait], index, rows) => ({
-    id,
-    name,
-    images: {
-      portrait,
-      joy: { src: atlas, position: (100 * index) / (rows.length - 1), scale: rows.length },
-      neutral: portrait,
-      surprise: null,
-      concern: null,
-    },
-  }));
+    ['asto', 'アスト', '宇宙は、まだまだ謎だらけ…！'],
+    ['terra', 'テラ', 'この地球、まだまだすごいんだよ！'],
+    ['meteo', 'メテオ', '空の変化、見逃さないよ！'],
+    ['labo', 'ラボ', 'データには、きっと答えがある…！'],
+    ['rio', 'リオ', '大地の声、ちゃんと聞いてるよ！'],
+    ['infra', 'インフラくん', 'まちの“あたりまえ”を、しっかり守るよ！'],
+  ].map(([id, name, quote], index, rows) => {
+    const portrait = { src: `assets/startup/${id}.webp` };
+    return {
+      id,
+      name,
+      quote,
+      images: {
+        portrait,
+        joy: { src: atlas, position: (100 * index) / (rows.length - 1), scale: rows.length },
+        neutral: portrait,
+        surprise: null,
+        concern: null,
+      },
+    };
+  });
 
   function dailyCharacter(time) {
     const day = Math.floor((time + 9 * 3600000) / 86400000);

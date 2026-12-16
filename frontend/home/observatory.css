@@ -88,9 +88,9 @@ body.home-mode #nx-observatory {
   grid-template-columns: minmax(0, 1fr);
   min-width: 0;
   justify-items: center;
-  gap: 4px;
-  padding: 0 4px 10px;
-  width: clamp(86px, 15vw, 208px);
+  gap: 6px;
+  padding: 8px 5px 10px;
+  width: min(100%, clamp(100px, 25vw, 300px));
   border: 0;
   background: transparent;
   color: #fff;
@@ -101,10 +101,23 @@ body.home-mode #nx-observatory {
   position: relative;
   display: block;
   min-width: 0;
-  width: 100%;
+  width: min(100%, clamp(86px, 15vw, 208px));
   aspect-ratio: 1;
   transform-origin: center 85%;
   filter: brightness(var(--labo-light)) drop-shadow(0 4px 6px #08193377);
+}
+
+.nx-guide-quote {
+  max-width: 100%;
+  padding: 5px 8px;
+  border: 1px solid #b4d1fc91;
+  border-radius: 10px;
+  background: #07172ded;
+  font-size: clamp(11px, 1.25vw, 15px);
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 
 .nx-guide-face img {
@@ -265,6 +278,7 @@ body.home-mode #studyModes .nexus-module-number {
 
 @media (forced-colors: active) {
   .nx-greeting,
+  .nx-guide-quote,
   .nx-guide .nx-guide-label {
     border: 1px solid ButtonText;
   }

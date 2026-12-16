@@ -55,13 +55,14 @@ def check_guide_rotation(page, scene):
     face = scene.locator(".nx-guide-face")
     speaker = scene.locator(".nx-greeting b")
     comment = scene.locator(".nx-greeting span")
+    quote = scene.locator(".nx-guide-quote")
     guides = (
-        ("アスト", "星が見える"),
-        ("テラ", "地形と観測値"),
-        ("メテオ", "雲の形"),
-        ("ラボ", "昨日と今日のデータ"),
-        ("リオ", "水位を追って"),
-        ("インフラくん", "身近な橋"),
+        ("asto", "アスト", "星が見える", "宇宙は、まだまだ謎だらけ…！"),
+        ("terra", "テラ", "地形と観測値", "この地球、まだまだすごいんだよ！"),
+        ("meteo", "メテオ", "雲の形", "空の変化、見逃さないよ！"),
+        ("labo", "ラボ", "昨日と今日のデータ", "データには、きっと答えがある…！"),
+        ("rio", "リオ", "水位を追って", "大地の声、ちゃんと聞いてるよ！"),
+        ("infra", "インフラくん", "身近な橋", "まちの“あたりまえ”を、しっかり守るよ！"),
     )
 
     def show_time(instant):
@@ -79,18 +80,16 @@ def check_guide_rotation(page, scene):
     }""")
     page.emulate_media(reduced_motion="reduce")
     page.wait_for_function("matchMedia('(prefers-reduced-motion: reduce)').matches")
-    for slot, (name, topic) in enumerate(guides):
+    for slot, (character_id, name, topic, line) in enumerate(guides):
         show_time(INSTANT - timedelta(days=5 - slot))
         expect(speaker).to_have_text(name)
         expect(comment).to_contain_text(topic)
+        expect(quote).to_have_text(f"「{line}」")
         expect(scene).to_have_attribute("data-intensity", "bright" if slot == 0 else "soft")
         expect(scene).to_have_attribute("data-emotion", "curious" if slot == 0 else "calm")
-        expect(face).to_have_attribute("data-expression", "neutral" if slot == 3 else "smile")
-        atlas = "labo.webp" if slot == 3 else "observers.webp"
-        expect(face.locator("img")).to_have_attribute("src", f"assets/startup/{atlas}")
+        expect(face.locator("img")).to_have_attribute("src", f"assets/startup/{character_id}.webp")
         expect(face.locator("img")).to_have_attribute("loading", "lazy")
-        if slot != 3:
-            expect(face.locator("img")).to_have_css("object-position", f"{20 * slot}% 50%")
+        page.wait_for_function("document.querySelector('.nx-guide-face img').naturalWidth > 0")
     assert face.evaluate("el => el.motionDurations") == []
 
     show_time(INSTANT - timedelta(days=5) + timedelta(hours=12))
@@ -101,11 +100,11 @@ def check_guide_rotation(page, scene):
 
     page.emulate_media(reduced_motion="no-preference")
     page.wait_for_function("matchMedia('(prefers-reduced-motion: no-preference)').matches")
-    # At the same JST day, the daytime greeting uses Labo's other official frame.
+    # The same HOME portrait accompanies Labo's daytime greeting.
     show_time(INSTANT - timedelta(days=2) + timedelta(hours=6))
     expect(speaker).to_have_text("ラボ")
     expect(scene.locator(".nx-greeting strong")).to_have_text("おはよう！")
-    expect(face).to_have_attribute("data-expression", "smile")
+    expect(face.locator("img")).to_have_attribute("src", "assets/startup/labo.webp")
     assert face.evaluate("el => el.motionDurations") == [520]
     show_time(INSTANT - timedelta(days=2) + timedelta(hours=6, minutes=1))
     assert face.evaluate("el => el.motionDurations") == [520]
@@ -237,7 +236,7 @@ def check(browser, local, width, height, device):
     def route_request(route):
         url = route.request.url
         if url.startswith(local):
-            if url.endswith(("labo.webp", "observers.webp")):
+            if url.startswith(local + "assets/startup/") and not url.endswith("observatory.webp"):
                 filename = url.rsplit("/", 1)[1]
                 art_requests.append(filename)
                 if filename in blocked_art:
@@ -316,6 +315,18 @@ def check(browser, local, width, height, device):
         expect(scene).to_be_visible()
         expect(scene.locator(".nx-greeting b")).to_have_text("インフラくん")
         expect(scene.locator(".nx-guide-face")).to_be_visible()
+        expect(scene.locator(".nx-guide-quote")).to_have_text(
+            "「まちの“あたりまえ”を、しっかり守るよ！」"
+        )
+        assert scene.evaluate("""el => {
+            const guide = el.querySelector('.nx-guide');
+            const quote = el.querySelector('.nx-guide-quote');
+            const bounds = el.getBoundingClientRect();
+            const box = guide.getBoundingClientRect();
+            return box.left >= bounds.left && box.right <= bounds.right &&
+                box.top >= bounds.top && box.bottom <= bounds.bottom &&
+                quote.scrollWidth <= quote.clientWidth;
+        }""")
         expect(scene.locator(".nx-clock strong")).to_have_text("00:25")
         expect(scene.locator(".nx-clock small")).to_have_text("大阪 0 ℃（12/14 00:20 観測）")
         expect(scene).to_have_attribute("data-phase", "night")
@@ -382,9 +393,12 @@ def check(browser, local, width, height, device):
         expect(character).to_have_value("infra")
         preview = gallery.locator(".nx-character-preview img")
         expect(preview).to_have_attribute("loading", "lazy")
-        expect(preview).to_have_attribute("src", "assets/startup/observers.webp")
+        expect(preview).to_have_attribute("src", "assets/startup/infra.webp")
         for index, character_id in enumerate(("asto", "terra", "meteo", "labo", "rio", "infra")):
             character.select_option(character_id)
+            expect(preview).to_have_attribute("src", f"assets/startup/{character_id}.webp")
+            expression.select_option("joy")
+            expect(preview).to_have_attribute("src", "assets/startup/observers.webp")
             expect(preview).to_have_css("object-position", f"{20 * index}% 50%")
         expression.select_option(label="驚き（未制作）")
         expect(gallery.get_by_role("status")).to_have_text("未制作 · 喜びの画像を表示")
