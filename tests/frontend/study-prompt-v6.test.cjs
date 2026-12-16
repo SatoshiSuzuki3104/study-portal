@@ -96,7 +96,7 @@ test('Ver.6.7 prompt preserves live selection, source policy and registration co
     assert.ok(prompt.includes('背景不透明度：100%'));
     assert.ok(prompt.includes('第3.10節'));
     assert.ok(prompt.includes('第3.12節'));
-    assert.ok(prompt.includes('二回目以降も専門用語の全出現を青色識別'));
+    assert.ok(prompt.includes('二回目以降も専門用語を表示するたびに青色識別'));
     assert.ok(prompt.includes('初出定義率100%'));
     assert.ok(prompt.includes('背景マーカー代替'));
     assert.ok(prompt.includes('色付き識別代替'));
@@ -156,9 +156,11 @@ test('marker fallbacks preserve term priority and distinguish unverified renderi
   const prompt = generate(fixtures[0]);
   assert.match(
     prompt,
-    /第1優先：文字実幅連動.*第2優先：文字範囲.*第3優先：色付き.*第4優先：色が使用できない場合/s,
+    /第1優先：方式A・B・C.*第2優先：第1優先が使用できない場合.*第3優先：背景ハイライトも利用できない場合.*第4優先：色付き表示そのものが不可能な場合/s,
   );
   for (const rule of [
+    '28. 全専門用語の青色識別・初出定義・全重要文のマーカー適用',
+    '単なる同義語の反復は定義として扱わない',
     '欠落・はみ出し',
     '装飾合否と教材内容合否を別々に記録',
     '定義から派生する用語',
