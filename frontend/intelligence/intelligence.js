@@ -231,9 +231,14 @@
     return '収集待ち';
   }
 
-  function snapshotNotice(result) {
+  function snapshotNotice(result, showPrevious = false) {
     if (!result.value) return stateLabels[result.state];
     const published = dateFormat.format(new Date(result.value.generatedAt));
+    if (showPrevious) {
+      const label = result.cached ? '端末に保存した前回配信分' : '前回配信分';
+      const state = result.cached ? stateLabels[result.state] : '本日分は収集待ち';
+      return `${state}。${label}を表示しています（${published} JST）`;
+    }
     if (result.cached) return `${stateLabels[result.state]}。端末の保存分（${published} JST）`;
     if (result.value.day !== jstCalendar.format(new Date()))
       return `本日分は収集待ち。前回配信 ${published} JST`;
@@ -420,11 +425,13 @@
 
   function renderNews(result, sources, keywords) {
     const root = panel(sectionTitles[section]);
+    const today = jstCalendar.format(new Date());
+    const previousEdition = section === 'daily' && result.value?.day < today;
     if (section === 'daily')
       root.append(
         el('p', '国内外の報道と公式発表。見出しと概要は発表元の記載に基づきます。', 'muted'),
       );
-    status(root, snapshotNotice(result));
+    status(root, snapshotNotice(result, previousEdition));
     const relevantSources = [...sources.values()].filter(
       (source) =>
         section === 'daily' ||
@@ -513,7 +520,7 @@
             : !area.select.value || area.select.value === source.field),
       );
       const ids = new Set(selected.map((source) => source.id));
-      if (!result.value || result.value.day !== jstCalendar.format(new Date())) return;
+      if (!result.value || (result.value.day !== today && !previousEdition)) return;
       const rows = result.value.items.filter(
         (item) =>
           ids.has(item.source) &&
@@ -531,10 +538,12 @@
       if (!rows.length) {
         status(
           list,
-          emptyState(
-            selected.map((source) => result.value.status[source.id]?.state || 'waiting'),
-            Boolean(exam.select.value || area?.select.value || sourceFilter.select.value),
-          ),
+          previousEdition
+            ? '前回配信分に表示条件に合う記事はありません。'
+            : emptyState(
+                selected.map((source) => result.value.status[source.id]?.state || 'waiting'),
+                Boolean(exam.select.value || area?.select.value || sourceFilter.select.value),
+              ),
         );
       }
       if (rows.length > shown) {
