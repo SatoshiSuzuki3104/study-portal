@@ -70,10 +70,10 @@ const fixtures = [
   },
 ];
 
-test('Ver.6.2 prompt preserves live selection, source policy and registration contract', () => {
+test('Ver.6.5 prompt preserves live selection, source policy and registration contract', () => {
   for (const fixture of fixtures) {
     const prompt = generate(fixture);
-    assert.match(prompt, /Ver\.6\.2/);
+    assert.match(prompt, /Ver\.6\.5/);
     assert.ok(
       prompt.includes(
         `資格=${fixture.name}\n／科目=${fixture.subject}\n／年度・回次=${fixture.year}\n／scope=${fixture.scope}`,
@@ -92,11 +92,14 @@ test('Ver.6.2 prompt preserves live selection, source policy and registration co
     assert.ok(prompt.includes('異なる資格の類似過去問'));
     assert.ok(prompt.includes('通常本文の108%'));
     assert.ok(prompt.includes('110%'));
-    assert.ok(prompt.includes('マーカー不透明度：24%'));
+    assert.ok(prompt.includes('マーカー不透明度24%'));
     assert.ok(prompt.includes('背景不透明度：100%'));
     assert.ok(prompt.includes('第3.10節'));
-    assert.ok(prompt.includes('装飾検査：不合格（指定の実描画機能が利用できない）'));
-    assert.ok(prompt.includes('text-decoration:underline'));
+    assert.ok(prompt.includes('文字実幅連動・固定矩形禁止'));
+    assert.ok(prompt.includes('getComputedTextLength()'));
+    assert.ok(prompt.includes('0.5 CSS px'));
+    assert.ok(prompt.includes('未達事項は最終照合欄で一度だけ明示'));
+    assert.ok(!prompt.includes('閲覧可能なHTML教材を生成し、開けることを確認してリンクを提示する'));
     assert.ok(prompt.includes('font-size:1.08em'));
     assert.ok(prompt.includes('box-decoration-break:clone'));
     assert.ok(!prompt.includes('背景不透明度：12.5%'));
