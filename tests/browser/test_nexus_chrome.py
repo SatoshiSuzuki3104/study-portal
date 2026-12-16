@@ -1,0 +1,331 @@
+"""Load the real MV3 extension in Chromium with isolated ChatGPT and Supabase fixtures."""
+
+from datetime import datetime, timedelta, timezone
+import hashlib
+from html import escape
+import json
+import os
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from urllib.parse import parse_qs, unquote, urlsplit
+
+from playwright.sync_api import TimeoutError as BrowserTimeoutError, expect, sync_playwright
+
+ROOT = Path(__file__).resolve().parents[2]
+EXTENSION = ROOT / "extensions/nexus-chrome"
+PORTAL_HOST = "satoshisuzuki3104.github.io"
+PORTAL_PATH = "/study-portal/"
+PORTAL = f"https://{PORTAL_HOST}{PORTAL_PATH}"
+CHAT = "https://chatgpt.com"
+PROJECT = "https://restore-fixture.supabase.co"
+JST = timezone(timedelta(hours=9))
+TODAY = datetime.now(JST).replace(hour=0, minute=0, second=0, microsecond=0)
+QUAL = "pe|電気電子部門|2024"
+HEAD = "学習解説・ここから回答"
+
+
+def diary(day, title):
+    return {
+        "version": 1,
+        "type": "dailyDiary",
+        "mode": "explain",
+        "rows": [
+            {
+                "date": day,
+                "verified": True,
+                "summary": {
+                    "one": title,
+                    "five": ["前半"] * 5,
+                    "ten": ["後半"] * 10,
+                    "full": title,
+                },
+                "coverage": "合成履歴",
+                "questions": [],
+            }
+        ],
+    }
+
+
+def qualification(*questions):
+    return {
+        "scope": QUAL,
+        "rows": [{"q": q, "genre": "回路", "topic": "合成問題"} for q in questions],
+    }
+
+
+def turn(meta=None, *, role="assistant", timestamp=TODAY, heading=HEAD, long=False):
+    if role == "assistant":
+        label = "STUDY_PORTAL_DIARY_META" if meta and "type" in meta else "STUDY_PORTAL_META"
+    else:
+        label = "STUDY_PORTAL_META"
+    time = f'<time datetime="{timestamp.isoformat()}"></time>' if timestamp else ""
+    code = f"<pre><code>{label} {escape(json.dumps(meta))}</code></pre>" if meta else ""
+    body = "<p>" + ("長文　" * 55000) + "</p>" if long else ""
+    return (
+        f'<article data-testid="conversation-turn-fixture">{time}'
+        f'<div data-message-author-role="{role}"><h2>{heading}</h2>{body}{code}</div></article>'
+    )
+
+
+def run_extension(playwright):
+    old_day = (TODAY - timedelta(days=1)).date().isoformat()
+    diary_day = TODAY.date().isoformat()
+    old_diary = {
+        **diary(old_day, "編集後の個人記録")["rows"][0],
+        "self": {"mood": 6},
+        "scores": {},
+        "good": [],
+        "bad": [],
+        "tomorrow": [],
+        "revisions": [{"summary": {"one": "旧版", "full": "以前の日記本文"}}],
+        "url": f"{CHAT}/c/older-diary",
+    }
+    old_link = {"id": "previous", "url": f"{CHAT}/c/old-qual", "title": "編集済"}
+    old_record = {"note": "既存ノート", "stage": 3, "newerUnknownField": "preserve"}
+    remote = {
+        "revision": 7,
+        "updated_at": "2026-12-01T00:00:00Z",
+        "payload": {
+            "diaryStudy": {"items": {old_day: old_diary}},
+            "answers": {QUAL + "|2": [old_link]},
+            "records": {QUAL + "|3": old_record},
+            "legacyField": {"retain": ["元データ"]},
+        },
+    }
+    fixtures = {
+        "exams": turn(qualification(1, 2, 3), timestamp=TODAY - timedelta(days=4), long=True),
+        "duplicate": turn(qualification(1)),
+        "diaries": turn(diary(old_day, "別の日記")) + turn(diary(diary_day, "新規日記")),
+        "before": turn(qualification(4), timestamp=TODAY - timedelta(days=4, seconds=1)),
+        "gate": turn(qualification(5), heading="事前照合で停止"),
+        "user-only": turn(qualification(6), role="user") + turn(),
+        "missing-date": turn(qualification(7), timestamp=None),
+        "streaming": turn(qualification(8)) + '<button data-testid="stop-button">Stop</button>',
+        "offline": turn(qualification(9)),
+        "one-diary": turn(diary("2020-02-29", "個別日記")),
+        "one-exam": turn(qualification(10)),
+        "diary-success": turn(diary("2020-03-01", "日記の個別登録と遷移")),
+        "draft": turn(qualification(11))
+        + '<form><textarea id="prompt-textarea">重要な未送信</textarea></form>',
+    }
+    listing = list(fixtures)[:9]
+    requests = []
+    visits = []
+    commits = []
+    faults = {"offline": True, "drop_write_response": False}
+
+    def serve_cloud(route, address):
+        request = route.request
+        headers = {
+            "Access-Control-Allow-Origin": f"https://{PORTAL_HOST}",
+            "Access-Control-Allow-Headers": "authorization, apikey, content-type",
+            "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+        }
+        if request.method == "OPTIONS":
+            route.fulfill(status=204, headers=headers)
+            return
+        if address.path == "/rest/v1/study_portal_state":
+            columns = parse_qs(address.query)["select"][0].split(",")
+            body = json.dumps([{key: remote[key] for key in columns}], ensure_ascii=False)
+            requests.append(("read" if "payload" in columns else "verify", len(body.encode())))
+            route.fulfill(headers=headers, body=body, content_type="application/json")
+        elif address.path == "/rest/v1/rpc/study_portal_commit":
+            body = request.post_data_json
+            requests.append(("write", len(request.post_data.encode())))
+            commits.append(body["p_expected"])
+            assert body["p_expected"] == remote["revision"]
+            remote.update(
+                revision=remote["revision"] + 1,
+                updated_at=f"2026-12-01T00:00:{remote['revision']:02d}Z",
+                payload=body["p_payload"],
+            )
+            if faults["drop_write_response"]:
+                faults["drop_write_response"] = False
+                route.abort("internetdisconnected")
+            else:
+                route.fulfill(
+                    headers=headers,
+                    json={key: remote[key] for key in ("revision", "updated_at")} | {"ok": True},
+                )
+        else:
+            route.abort()
+
+    def serve(route):
+        address = urlsplit(route.request.url)
+        if address.netloc == urlsplit(PROJECT).netloc:
+            return serve_cloud(route, address)
+        if address.netloc == "chatgpt.com":
+            if address.path == "/":
+                sidebar = "".join(f'<a href="/c/{name}">{name}</a>' for name in listing)
+                sidebar += '<a href="/g/project/c/exams">同じ会話の別リンク</a>'
+                return route.fulfill(
+                    body=f'<nav id="history">{sidebar}</nav><main></main>', content_type="text/html"
+                )
+            name = address.path.removeprefix("/c/")
+            if name not in fixtures or (name == "offline" and faults["offline"]):
+                return route.abort("internetdisconnected")
+            visits.append(name)
+            return route.fulfill(
+                body=f'<!doctype html><meta charset="utf-8"><main>{fixtures[name]}</main>',
+                content_type="text/html",
+            )
+        if address.netloc != PORTAL_HOST or not address.path.startswith(PORTAL_PATH):
+            return route.abort()
+        name = unquote(address.path.removeprefix(PORTAL_PATH))
+        path = ROOT / (name or "技術資格 Study Portal Ver.2.6.html")
+        if not path.resolve().is_relative_to(ROOT) or not path.is_file() or name == "sw.js":
+            return route.abort()
+        if name == "cloud.js":
+            return route.fulfill(
+                body=path.read_text().replace(
+                    "0335fc01dd0cca2cb3629f5206e77adf9e3b8199b42ddf2a46f80a74ea7f93a7",
+                    hashlib.sha256(PROJECT.encode()).hexdigest(),
+                ),
+                content_type="application/javascript",
+            )
+        return route.fulfill(path=path)
+
+    with TemporaryDirectory() as profile:
+        browser = playwright.chromium.launch_persistent_context(
+            profile,
+            executable_path=os.environ.get("NEXUS_CHROMIUM_EXECUTABLE"),
+            channel="chromium",
+            ignore_default_args=["--disable-extensions"],
+            args=[f"--disable-extensions-except={EXTENSION}", f"--load-extension={EXTENSION}"],
+            headless=True,
+        )
+        try:
+            worker = (
+                browser.service_workers[0]
+                if browser.service_workers
+                else browser.wait_for_event("serviceworker")
+            )
+            assert worker.evaluate("chrome.runtime.getManifest().version") == "1.4.0"
+            assert worker.evaluate("recentPeriod(new Date('2026-01-01T14:59:59Z'))") == {
+                "start": "2025-12-28",
+                "end": "2026-01-01",
+            }
+            assert worker.evaluate("recentPeriod(new Date('2026-01-01T15:00:00Z'))") == {
+                "start": "2025-12-29",
+                "end": "2026-01-02",
+            }
+            browser.route("**/*", serve)
+            portal = browser.pages[0]
+            portal.add_init_script(f"""if (location.hostname === '{PORTAL_HOST}') {{
+              const nativeInterval = window.setInterval;
+              window.setInterval = (callback, delay, ...args) =>
+                delay === 20000 ? 0 : nativeInterval(callback, delay, ...args);
+              localStorage.setItem('techStudyPortal.v2.config', JSON.stringify({{
+                url:'{PROJECT}', key:'sb_publishable_synthetic'
+              }}));
+              localStorage.setItem('techStudyPortal.v2.session', JSON.stringify({{
+                project:'{PROJECT}', user:{{id:'synthetic',email:'fixture@example.test'}},
+                access:'synthetic', expires:Date.now()+3600000
+              }}));
+            }}""")
+            portal.goto(PORTAL)
+            expect(portal.locator("#syncBadge")).to_have_text("同期済み", timeout=20000)
+            requests.clear()
+
+            def toolbar(path, auto_close=False):
+                page = browser.new_page()
+                page.goto(CHAT + path)
+                page.bring_to_front()
+                worker.evaluate(
+                    "async url => launch((await chrome.tabs.query({})).find(tab => tab.url === url))",
+                    CHAT + path,
+                )
+                if not auto_close:
+                    expect(page.locator("#sp263-panel")).to_be_visible()
+                return page
+
+            source = toolbar("/")
+            start = source.get_by_role("button", name="直近5日分を一括同期")
+            retry = source.get_by_role("button", name="失敗分・未処理分を再試行")
+            progress = source.locator("#sp263-panel [role=status]")
+            start.click()
+            expect(start).to_be_disabled()
+            expect(start).to_be_enabled(timeout=45000)
+            expect(progress).to_contain_text("新規登録 3件")
+            expect(progress).to_contain_text("登録済みスキップ 3件")
+            assert [name for name, _ in requests] == ["read", "write", "verify"]
+            print(f"5-day fixture requests and JSON bytes: {requests}")
+            assert visits.count("exams") == 1
+            assert remote["payload"]["diaryStudy"]["items"][old_day] == old_diary
+            assert remote["payload"]["records"][QUAL + "|3"] == old_record
+            assert remote["payload"]["answers"][QUAL + "|2"] == [old_link]
+            assert remote["payload"]["legacyField"] == {"retain": ["元データ"]}
+            assert set(remote["payload"]["answers"]) == {QUAL + "|1", QUAL + "|2", QUAL + "|3"}
+            assert {page.url for page in browser.pages} == {PORTAL, CHAT + "/"}
+
+            # One aborted read, one incomplete answer and one response with unknown time.
+            faults["offline"] = False
+            requests.clear()
+            retry.click()
+            expect(start).to_be_disabled()
+            expect(retry).to_be_enabled(timeout=45000)
+            expect(progress).to_contain_text("新規登録 4件")
+            assert len(commits) == 2
+            assert visits.count("exams") == 1
+            assert [name for name, _ in requests] == ["verify", "write", "verify"]
+            requests.clear()
+            start.click()
+            expect(start).to_be_disabled()
+            expect(start).to_be_enabled(timeout=45000)
+            expect(progress).to_contain_text("新規登録 0件")
+            assert [name for name, _ in requests] == ["verify"]
+            print(f"duplicate fixture requests and JSON bytes: {requests}")
+            assert len(commits) == 2
+
+            start.click()
+            source.get_by_role("button", name="同期を中断").click()
+            expect(progress).to_contain_text("中断", timeout=15000)
+            expect(start).to_be_enabled(timeout=15000)
+            assert len(commits) == 2
+
+            # Save succeeds on server but the response is lost. Reopening the
+            # individual toolbar must recognize the committed diary by date.
+            faults["drop_write_response"] = True
+            individual = toolbar("/c/one-diary")
+            expect(individual.locator("#sp263-panel")).to_contain_text(
+                "登録完了を確認できませんでした"
+            )
+            assert "2020-02-29" in remote["payload"]["diaryStudy"]["items"]
+            worker.evaluate(
+                "async url => launch((await chrome.tabs.query({})).find(tab => tab.url === url))",
+                individual.url,
+            )
+            expect(individual.locator("#sp263-panel")).to_contain_text("登録済み 1件")
+            assert len(commits) == 3
+            individual.close()
+
+            single_exam = toolbar("/c/one-exam", auto_close=True)
+            if not single_exam.is_closed():
+                single_exam.wait_for_event("close")
+            assert portal.evaluate("recordKey()") == QUAL + "|10"
+            assert len(commits) == 4
+
+            draft = toolbar("/c/draft")
+            expect(draft.locator("#sp263-panel")).to_contain_text("未送信")
+            expect(draft.locator("#prompt-textarea")).to_have_value("重要な未送信")
+            assert QUAL + "|11" in remote["payload"]["answers"]
+            assert not source.is_closed()
+            individual = toolbar("/c/diary-success", auto_close=True)
+            if not individual.is_closed():
+                try:
+                    individual.wait_for_event("close", timeout=7000)
+                except BrowserTimeoutError as error:
+                    raise AssertionError(individual.locator("#sp263-panel").inner_text()) from error
+            assert portal.evaluate("mode40") == "diary"
+            assert (
+                remote["payload"]["diaryStudy"]["items"]["2020-03-01"]["summary"]["one"]
+                == "日記の個別登録と遷移"
+            )
+            print("PASS: registrations, restart safety, data preservation, and owned-tab cleanup")
+        finally:
+            browser.close()
+
+
+if __name__ == "__main__":
+    with sync_playwright() as playwright:
+        run_extension(playwright)
