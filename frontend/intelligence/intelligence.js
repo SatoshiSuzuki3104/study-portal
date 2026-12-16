@@ -98,7 +98,6 @@
       DATE.test(value.day) &&
       Number.isFinite(Date.parse(value.generatedAt)) &&
       Array.isArray(value.items) &&
-      value.items.length <= 500 &&
       value.items.every(isNews)
     );
   }
@@ -529,6 +528,16 @@ Study Portalの正式な最新装飾規則を共通利用（資格側に回帰�
         link(source.name, source.url, source.hosts),
         ` · ${source.field} · ${stateLabels[state] || '収集待ち'}`,
       );
+      const checked = Date.parse(provider?.checkedAt);
+      if (Number.isFinite(checked)) {
+        item.append(` · 最終確認 ${dateFormat.format(checked)} JST`);
+        if (provider.checkedAt !== result.value.generatedAt) item.append('（前回の状態）');
+      }
+      if (provider?.unchanged) item.append(' · 更新なし');
+      if (typeof provider?.reason === 'string')
+        item.append(` · 理由 ${provider.reason.slice(0, 60)}`);
+      const retry = Date.parse(provider?.retryAfter);
+      if (Number.isFinite(retry)) item.append(` · 再取得可能 ${dateFormat.format(retry)} JST`);
       list.append(item);
     }
     details.append(list);
@@ -544,6 +553,8 @@ Study Portalの正式な最新装飾規則を共通利用（資格側に回帰�
         el('p', '国内外の報道と公式発表。見出しと概要は発表元の記載に基づきます。', 'muted'),
       );
     status(root, snapshotNotice(result, previousEdition));
+    if (result.value?.omitted > 0)
+      status(root, `配信容量の上限により全分野で${result.value.omitted}件を省略しました。`);
     const relevantSources = [...sources.values()].filter(
       (source) =>
         section === 'daily' ||

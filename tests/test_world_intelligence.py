@@ -91,6 +91,61 @@ class IntelligenceTest(unittest.TestCase):
         self.assertEqual(retained, [one])
         self.assertEqual(intelligence.timestamp("2026-12-13"), ("2026-12-13", None))
 
+    def test_retry_after_preserves_validators_and_provider_deadline(self):
+        now = "2026-12-13T17:30:00+09:00"
+        day = date.fromisoformat(now[:10])
+        error = HTTPError(
+            self.source["url"],
+            429,
+            "fixture",
+            {"Retry-After": "Wed, 16 Dec 2026 09:00:00 GMT"},
+            None,
+        )
+        previous = {"feed": {"validators": {"etag": "fixture"}}}
+        with patch.object(intelligence, "download", side_effect=error):
+            _, state, _ = intelligence.collect_source(
+                self.source, previous, day, day, now, self.terms
+            )
+        self.assertEqual(state["retryAfter"], "2026-12-16T18:00:00+09:00")
+        self.assertEqual(state["validators"], previous["feed"]["validators"])
+
+    def test_rotation_and_host_cooldown(self):
+        sources = {
+            key: {**self.source, "id": key, "url": f"https://{key[0]}.example/rss"}
+            for key in ("a1", "a2", "b", "c")
+        }
+        previous = {"a1": {"checkedAt": "2026-12-12"}, "b": {"retryAfter": "2026-12-15"}}
+        batch = intelligence.due_sources(sources, previous, "2026-12-13")
+        self.assertEqual([r["id"] for r in batch], ["a2", "c"])
+        previous["a1"]["retryAfter"] = "2026-12-14"
+        self.assertEqual(intelligence.due_sources(sources, previous, "2026-12-13"), [sources["c"]])
+
+    def test_diverse_order_and_byte_budget(self):
+        sources = {key: {"name": key, "field": key, "section": "daily"} for key in ("a", "b")}
+        rows = [
+            {
+                "source": "a" if i < 510 else "b",
+                "day": "2026-12-13",
+                "title": f"記事{i}",
+                "id": str(i),
+                "published": "2026-12-13T00:00:00Z",
+            }
+            for i in range(511)
+        ]
+        retained = intelligence.retain_news(rows, "2026-12-12", "2026-12-13", sources)
+        ranked = intelligence.ranked_news(
+            retained, sources, {k: {"state": "ok"} for k in sources}, "2026-12-13T10:00:00+09:00"
+        )
+        self.assertEqual([r["source"] for r in ranked[:2]], ["a", "b"])
+        self.assertEqual(len(intelligence.daily_snapshot({}, ranked, [])["items"]), 511)
+        with patch.object(intelligence, "DAILY_BYTES", 400):
+            snapshot = intelligence.daily_snapshot({}, ranked, [])
+            self.assertEqual(snapshot["omitted"] + len(snapshot["items"]), 511)
+            self.assertLessEqual(
+                len(json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")).encode()) + 1,
+                400,
+            )
+
     def test_pageviews_zero_and_missing_are_distinct(self):
         rows = [
             {
