@@ -180,6 +180,24 @@ class Test(unittest.TestCase):
                     )
                     self.assertEqual(run["error"], error)
 
+    @patch("nexus_readback.read_saved_rows")
+    def test_recovery_readback(self, read):
+        rows = [{"record_id": str(i), "value_numeric": i} for i in range(51)]
+        read.side_effect = lambda batch: [
+            {"record_id": r["record_id"], "payload": r} for r in batch
+        ]
+        with patch.dict(os.environ, GITHUB_EVENT_NAME="schedule"):
+            c.verify_recovery("mof_jgb10", rows)
+        with patch.dict(os.environ, GITHUB_EVENT_NAME="workflow_dispatch"):
+            c.verify_recovery("other", rows)
+            read.assert_not_called()
+            c.verify_recovery("era5_climate510", rows)
+            self.assertEqual([len(call.args[0]) for call in read.call_args_list], [50, 1])
+            read.side_effect = None
+            read.return_value = [{"record_id": "0", "payload": dict(rows[0], value_numeric=1)}]
+            with self.assertRaisesRegex(ValueError, "mismatch"):
+                c.verify_recovery("mof_jgb10", rows[:1])
+
     def test_marine_readback_compatibility_and_filter(self):
         import nexus_marine_readback as marine
         import sea_readback as legacy

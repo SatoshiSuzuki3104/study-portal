@@ -284,6 +284,23 @@ def group_metric_rows(rows):
     return grouped
 
 
+def verify_recovery(source, rows):
+    # Limit readback to targeted manual recovery. Scheduled collections incur no extra traffic.
+    if (
+        source not in ("era5_climate510", "mof_jgb10")
+        or os.getenv("GITHUB_EVENT_NAME") != "workflow_dispatch"
+    ):
+        return
+    from nexus_readback import read_saved_rows
+    from nexus_marine_readback import verify_saved
+
+    verified = 0
+    for offset in range(0, len(rows), 50):
+        batch = rows[offset : offset + 50]
+        verified += verify_saved(batch, read_saved_rows(batch))
+    print(source, "recovery readback verified", verified)
+
+
 def collect_recent(
     options,
     run,
@@ -326,6 +343,7 @@ def collect_recent(
                 accepted += count
             if readback:
                 readback(rows)
+            verify_recovery(source, rows)
     except Exception as exc:
         error = public_error_code(exc)
         print(error, file=sys.stderr)
