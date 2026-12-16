@@ -599,3 +599,33 @@ body.home-mode #studyModes .nexus-module-number {
   text-decoration: line-through;
   opacity: 0.68;
 }
+
+#worldIntelligenceDigest .paper-choice {
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+#worldIntelligenceDigest .paper-choice input {
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: var(--accent);
+  margin-right: 8px;
+}
+
+#worldIntelligenceDigest .paper-choice:has(input:checked) {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--panel));
+}
+
+#worldIntelligenceDigest .paper-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  overflow-wrap: anywhere;
+  margin-block: 12px;
+}
+
+#worldIntelligenceDigest .paper-actions span {
+  flex: 1 1 240px;
+}
