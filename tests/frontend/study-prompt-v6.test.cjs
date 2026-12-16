@@ -70,10 +70,10 @@ const fixtures = [
   },
 ];
 
-test('Ver.6.5 prompt preserves live selection, source policy and registration contract', () => {
+test('Ver.6.6 prompt preserves live selection, source policy and registration contract', () => {
   for (const fixture of fixtures) {
     const prompt = generate(fixture);
-    assert.match(prompt, /Ver\.6\.5/);
+    assert.match(prompt, /Ver\.6\.6/);
     assert.ok(
       prompt.includes(
         `資格=${fixture.name}\n／科目=${fixture.subject}\n／年度・回次=${fixture.year}\n／scope=${fixture.scope}`,
@@ -102,6 +102,11 @@ test('Ver.6.5 prompt preserves live selection, source policy and registration co
     assert.ok(!prompt.includes('閲覧可能なHTML教材を生成し、開けることを確認してリンクを提示する'));
     assert.ok(prompt.includes('font-size:1.08em'));
     assert.ok(prompt.includes('box-decoration-break:clone'));
+    assert.ok(prompt.includes('赤＝注意、青＝理解、紫＝発展、緑＝正解'));
+    assert.ok(prompt.includes('単に重要・頻出・暗記対象という理由で赤にしない'));
+    assert.ok(prompt.includes('マーカー同士を連結しない'));
+    assert.ok(prompt.includes('誤りを生じさせている文字・語句・数値だけを深い赤'));
+    assert.ok(!prompt.includes('最重要・必須暗記・注意・訂正'));
     assert.ok(!prompt.includes('背景不透明度：12.5%'));
     assert.ok(prompt.includes('選択学習モード：\n標準'));
     assert.ok(prompt.includes('追加設定：\n科目固有の重点：対象論点'));
