@@ -2688,7 +2688,7 @@ def check_cross_observation_matrix(page):
     page.evaluate(append_plots)
     section.locator("summary").click()
     assert method.input_value() == "matrix"
-    assert section.get_by_text("選択 12 / 12", exact=True).is_visible()
+    section.get_by_text("選択 12 / 12", exact=True).wait_for(state="visible")
     assert page.evaluate("window.__aiReleaseRequests") == 0
 
 
