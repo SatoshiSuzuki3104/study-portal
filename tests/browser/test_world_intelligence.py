@@ -90,7 +90,10 @@ def check(browser, width, device):
                 **base,
                 "items": items,
                 "counts": {"ok": 10},
-                "science": {"news": [], "papers": [paper]},
+                "science": {
+                    "news": [{**NEWS, "title": "合成科学記事", "summary": "公開抜粋" * 40}],
+                    "papers": [paper],
+                },
                 "aiSummary": {
                     "text": SAVED_SUMMARY,
                     "generatedAt": "2026-12-12T18:07:00+09:00",
@@ -184,7 +187,12 @@ def check(browser, width, device):
         expect(home.get_by_text("根拠（プレプリントの抄録抜粋）", exact=False)).to_be_visible()
         expect(home.get_by_text("生成日時", exact=False)).to_contain_text("2026/12/13")
         expect(home.get_by_text("査読状況は未確認")).to_be_visible()
-        assert home.locator("li").count() == 11
+        assert home.locator("li").count() == 12
+        excerpt = home.locator(".digest-cards details")
+        expect(excerpt.locator("p")).to_be_hidden()
+        excerpt.locator("summary").click()
+        expect(excerpt.locator("p")).to_have_text("公開抜粋" * 40)
+        assert home.evaluate("node => node.scrollWidth <= node.clientWidth")
         assert set(traffic) == {"home.json"} and traffic["home.json"] < 8192
         pane = page.locator("#worldIntelligencePane")
         assert page.locator("#modeIntelligence + #modeWorld").count() == 1
