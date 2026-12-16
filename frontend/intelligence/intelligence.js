@@ -258,7 +258,7 @@
         status(home, '表示できる資料がありません。');
         continue;
       }
-      const list = el('ul');
+      const list = el('ul', '', 'digest-cards');
       for (const row of rows.slice(0, 3).filter(isNews)) {
         const item = el('li');
         item.append(link(row.title, row.url));
@@ -291,10 +291,16 @@
             ),
             el('p', `根拠（${basis}）「${summary.evidence}」`),
           );
-        } else {
-          item.append(
-            el('p', row.summary ? `${basis} · ${row.summary}` : '要約に使える抜粋なし', 'muted'),
-          );
+        } else if (row.summary) {
+          const excerpt = el('p', row.summary, 'muted');
+          if (row.summary.length > 140) {
+            const details = el('details');
+            details.append(el('summary', basis + 'を読む'), excerpt);
+            item.append(details);
+          } else {
+            excerpt.prepend(basis + ' · ');
+            item.append(excerpt);
+          }
         }
         if (kind === 'papers') {
           const review = el('small', '査読状況は未確認', 'muted');
@@ -314,6 +320,8 @@
       48000,
       (value) => isSnapshot(value) && value.items.length <= 10 && value.counts,
     );
+    const today = jstCalendar.format(new Date());
+    home.parentElement.dataset.sky = ['dawn', 'blue', 'dusk'][Number(today.slice(-2)) % 3];
     home.replaceChildren();
     status(home, snapshotNotice(result));
     const summary = result.value?.aiSummary;
@@ -344,7 +352,7 @@
       }
     }
     if (result.value) renderScience(result.value);
-    if (!result.value || result.value.day !== jstCalendar.format(new Date())) return;
+    if (!result.value || result.value.day !== today) return;
     const { items, counts } = result.value;
     if (!items.length) {
       const states = Object.entries(counts)
@@ -360,7 +368,7 @@
       row.append(link(`${item.publisher} · ${item.title}`, item.url));
       list.append(row);
     }
-    home.append(list);
+    home.append(el('h3', '一般ニュース'), list);
   }
 
   function selectField(label, entries) {

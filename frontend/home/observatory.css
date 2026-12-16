@@ -399,3 +399,151 @@ body.home-mode #studyModes .nexus-module-number {
   aspect-ratio: 1;
   object-fit: cover;
 }
+
+/* HOME daily edition */
+#homePane #homeStudy {
+  margin-block: 10px;
+  background: linear-gradient(110deg, #174576, #087371);
+  color: white;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+#homeTodo ul,
+#worldIntelligenceDigest > ul {
+  display: grid;
+  gap: 10px;
+  list-style: none;
+  padding: 0;
+}
+
+#homeTodo li {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+#homeTodo li::before {
+  content: '';
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #18978c;
+  box-shadow: 0 0 0 4px #18978c20;
+}
+
+#homeTodo li:nth-child(3n + 2)::before {
+  background: #e89e38;
+  box-shadow: 0 0 0 4px #e89e3820;
+}
+
+#worldIntelligenceHome > .answer-head {
+  --sky: #307bb0;
+  min-height: 110px;
+  padding: 20px;
+  border-radius: 12px;
+  gap: 12px;
+  flex-wrap: wrap;
+  background:
+    linear-gradient(90deg, #0b2249 0%, #0b2249b8 44%, transparent 72%),
+    linear-gradient(0deg, var(--sky), transparent 90%),
+    #142846 url('../../assets/startup/observatory.webp') center 48% / cover;
+}
+
+#worldIntelligenceHome[data-sky='dawn'] > .answer-head {
+  --sky: #dc794f;
+  background-position:
+    center,
+    center,
+    center 60%;
+}
+
+#worldIntelligenceHome[data-sky='dusk'] > .answer-head {
+  --sky: #765397;
+  background-position:
+    center,
+    center,
+    center 30%;
+}
+
+#worldIntelligenceHome > .answer-head h2 {
+  color: white;
+  font-size: clamp(17px, 2vw, 25px);
+  text-shadow: 0 1px 5px #071831;
+  text-wrap: balance;
+}
+
+#worldIntelligenceOpen {
+  color: #15395a;
+  background: #fcfdff;
+  font-size: 14px;
+}
+
+#worldIntelligenceDigest h3,
+#homeTodo h3 {
+  border-inline-start: 4px solid #169b93;
+  padding-inline-start: 10px;
+  margin: 22px 0 12px;
+  font-size: 1rem;
+}
+
+#worldIntelligenceDigest > ul {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  align-items: start;
+}
+
+#worldIntelligenceDigest > .digest-cards {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  counter-reset: story;
+}
+
+#worldIntelligenceDigest > ul > li {
+  padding: 14px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 6%, var(--panel));
+  line-height: 1.6;
+}
+
+#worldIntelligenceDigest .digest-cards > li {
+  border: 1px solid var(--line);
+  background: linear-gradient(140deg, #1cafa51a, transparent 80%);
+}
+
+#worldIntelligenceDigest .digest-cards > li::before {
+  counter-increment: story;
+  content: counter(story, decimal-leading-zero);
+  display: block;
+  font:
+    bold 1.5rem Georgia,
+    serif;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+
+#worldIntelligenceDigest > ul > li > a {
+  display: block;
+  font-size: 1rem;
+  font-weight: 650;
+  color: var(--txt);
+  text-decoration-color: #169b9380;
+  text-underline-offset: 4px;
+}
+
+#worldIntelligenceDigest > ul > li > a:hover {
+  color: var(--accent);
+}
+
+#worldIntelligenceDigest .muted {
+  display: block;
+  margin-block: 8px;
+  font-size: 0.88rem;
+}
+
+#worldIntelligenceDigest summary {
+  padding-block: 10px;
+  cursor: pointer;
+  color: var(--accent);
+}
