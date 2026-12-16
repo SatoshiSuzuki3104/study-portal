@@ -27,11 +27,14 @@ class Test510(unittest.TestCase):
 
         now = dt.datetime(2026, 1, 5, 15, tzinfo=c.UTC)
         with (
+            patch("builtins.print") as output,
             patch.object(c, "fetch", return_value=({}, "mock", x.ARCH)) as fetch,
             patch.object(x, "daily", return_value=((34.75, 135.5), {})),
             patch.object(x, "climate_rows", return_value=[]) as build,
         ):
             x.climate(now, 1)
+        self.assertEqual(output.call_count, 4)
+        self.assertIn("::warning::ERA5 WX.05 overdue", output.call_args_list[0].args[0])
         self.assertEqual(fetch.call_args.args[1]["end_date"], "2026-01-01")
         self.assertEqual(build.call_args.args[2:4], (dt.date(2025, 12, 30), dt.date(2026, 1, 1)))
 
