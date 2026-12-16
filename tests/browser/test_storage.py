@@ -111,6 +111,21 @@ def check_home_diary_todo(browser):
         "2027-01-02": {"tomorrow": ["削除済みの予定"], "deleted": True},
         "2027-01-03": {"summary": {"one": "旧形式の記録"}},
     }
+    for date, row in rows.items():
+        rows[date] = (
+            dict(
+                date=date,
+                summary={"one": "記録"},
+                questions=[],
+                coverage="",
+                good=[],
+                bad=[],
+                tomorrow=[],
+                scores={},
+                self={},
+            )
+            | row
+        )
     seed = json.dumps({"diaryStudy": {"items": rows}})
     page.add_init_script(f"localStorage.setItem('{KEY}', {json.dumps(seed)});")
     serve_portal(page)
@@ -124,6 +139,38 @@ def check_home_diary_todo(browser):
         "今日の日記から登録した予定",
     ]
     assert todo.locator("em").count() == 0
+    boxes = todo.get_by_role("checkbox")
+    assert boxes.count() == 2
+    boxes.first.check()
+    assert "1 / 2 件達成" in todo.inner_text()
+    assert (
+        todo.locator("span").first.evaluate("e => getComputedStyle(e).textDecorationLine")
+        == "line-through"
+    )
+    page.locator("#modeDiary").click()
+    review = page.locator("#diaryTodoReview")
+    review.wait_for(state="visible")
+    assert review.locator("input").first.is_checked()
+    notes = page.locator("#diary418VoiceNotes")
+    notes.fill("下書き")
+    page.wait_for_function("typeof window.world500SetDate === 'function'")
+    page.evaluate("world500SetDate('2026-12-31')")
+    assert "古い予定" in review.inner_text()
+    page.evaluate("world500SetDate('2027-01-01')")
+    assert notes.input_value() == "下書き"
+    prompt = page.evaluate("diary418BuildPrompt()")
+    assert '達成 "昨年の日記から引き継いだ予定"' in prompt
+    assert '未チェック "<em>文字として表示</em>"' in prompt
+    assert "今日の日記から登録した予定" not in prompt
+    page.evaluate("document.getElementById('diary418Include').checked = false")
+    assert "昨年の日記から引き継いだ予定" not in page.evaluate("diary418BuildPrompt()")
+    review.locator("input").first.uncheck()
+    page.locator("#modeHome").click()
+    assert not boxes.first.is_checked()
+    boxes.first.check()
+    page.reload()
+    page.locator("#storageStartup").wait_for(state="hidden")
+    assert boxes.first.is_checked()
 
     page.locator("#modeQual").click()
     page.clock.set_fixed_time(datetime.fromisoformat("2027-01-01T15:30:00+00:00"))

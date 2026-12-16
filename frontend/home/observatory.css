@@ -425,7 +425,7 @@ body.home-mode #studyModes .nexus-module-number {
   overflow-wrap: anywhere;
 }
 
-#homeTodo li::before {
+#homeTodo ul:not(.todo-list) li::before {
   content: '';
   flex: none;
   width: 9px;
@@ -435,7 +435,7 @@ body.home-mode #studyModes .nexus-module-number {
   box-shadow: 0 0 0 4px #18978c20;
 }
 
-#homeTodo li:nth-child(3n + 2)::before {
+#homeTodo ul:not(.todo-list) li:nth-child(3n + 2)::before {
   background: #e89e38;
   box-shadow: 0 0 0 4px #e89e3820;
 }
@@ -546,4 +546,56 @@ body.home-mode #studyModes .nexus-module-number {
   padding-block: 10px;
   cursor: pointer;
   color: var(--accent);
+}
+
+#diaryTodoReview:not(:empty) {
+  margin-block: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px;
+  background: #169b930a;
+}
+:is(#diaryTodoReview, #homeTodo) .todo-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 12px;
+}
+:is(#diaryTodoReview, #homeTodo) .todo-heading h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+.todo-heading strong {
+  border-radius: 20px;
+  padding: 4px 12px;
+  background: #169b9322;
+  font-size: 0.9rem;
+}
+#diaryTodoReview .todo-list,
+#homeTodo .todo-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  gap: 0;
+}
+.todo-list label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 42px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.todo-list input[type='checkbox'] {
+  flex: none;
+  width: 19px;
+  height: 19px;
+  accent-color: #087b70;
+}
+.todo-list input:checked + span {
+  text-decoration: line-through;
+  opacity: 0.68;
 }

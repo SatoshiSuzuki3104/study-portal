@@ -2634,29 +2634,18 @@ function renderHomeTodo() {
   const root = $('homeTodo');
   if (!root || typeof diary418Today !== 'function') return;
 
-  const now = new Date();
-  const today = diary418Today(now);
-  const yesterday = diary418Today(new Date(now.getTime() - 24 * 60 * 60 * 1000));
-  const records = state.diaryStudy?.items;
-  const sections = [];
-  for (const [date, label] of [
-    [yesterday, '今日'],
-    [today, '明日'],
-  ]) {
-    const record = records?.[date];
-    if (record?.deleted || !Array.isArray(record?.tomorrow)) continue;
-    const tasks = record.tomorrow.filter((task) => typeof task === 'string' && task.trim());
-    if (!tasks.length) continue;
-
+  const today = diary418Today();
+  renderDiaryTodo(root, today, '今日');
+  const record = state.diaryStudy?.items?.[today];
+  if (!record?.deleted && Array.isArray(record?.tomorrow)) {
     const list = el('ul', '');
-    list.append(...tasks.map((task) => el('li', task)));
-    sections.push(el('h3', label), list);
+    for (const task of record.tomorrow) {
+      if (typeof task === 'string' && task.trim()) list.append(el('li', task));
+    }
+    if (list.childElementCount) root.append(el('h3', '明日'), list);
   }
-  root.replaceChildren(
-    ...(sections.length
-      ? sections
-      : [el('p', '人生記録の「明日」に登録された予定はありません。', 'muted')]),
-  );
+  if (!root.childElementCount)
+    root.append(el('p', '人生記録の「明日」に登録された予定はありません。', 'muted'));
 }
 
 function renderHomeChanges() {
