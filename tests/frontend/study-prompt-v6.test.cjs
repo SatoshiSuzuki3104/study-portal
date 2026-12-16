@@ -70,10 +70,10 @@ const fixtures = [
   },
 ];
 
-test('Ver.6.6 prompt preserves live selection, source policy and registration contract', () => {
+test('Ver.6.7 prompt preserves live selection, source policy and registration contract', () => {
   for (const fixture of fixtures) {
     const prompt = generate(fixture);
-    assert.match(prompt, /Ver\.6\.6/);
+    assert.match(prompt, /Ver\.6\.7/);
     assert.ok(
       prompt.includes(
         `資格=${fixture.name}\n／科目=${fixture.subject}\n／年度・回次=${fixture.year}\n／scope=${fixture.scope}`,
@@ -95,6 +95,13 @@ test('Ver.6.6 prompt preserves live selection, source policy and registration co
     assert.ok(prompt.includes('マーカー不透明度24%'));
     assert.ok(prompt.includes('背景不透明度：100%'));
     assert.ok(prompt.includes('第3.10節'));
+    assert.ok(prompt.includes('第3.12節'));
+    assert.ok(prompt.includes('二回目以降も専門用語の全出現を青色識別'));
+    assert.ok(prompt.includes('初出定義率100%'));
+    assert.ok(prompt.includes('背景マーカー代替'));
+    assert.ok(prompt.includes('色付き識別代替'));
+    assert.ok(prompt.includes('色表示未対応'));
+    assert.ok(prompt.includes('表示率100%を保証しない'));
     assert.ok(prompt.includes('文字実幅連動・固定矩形禁止'));
     assert.ok(prompt.includes('getComputedTextLength()'));
     assert.ok(prompt.includes('0.5 CSS px'));
