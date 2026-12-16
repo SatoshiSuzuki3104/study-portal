@@ -1,5 +1,5 @@
 const CACHE =
-  'study-portal-v6.0-shared-ui-final-3-statistics-6-range-integrity-7-regression-8-clock-axis-5-startup-gallery-14-scenes105-observers-home-labo1-watercolor-logo-20261209-discovery-39-eso-gallery-planets-size-lazy-memory1-lazy-world6-axis10-etag1-restore512-backup521-restore521-mobile-layout-discovery40-audit-v91-css-air-intervals-discovery-history-utc-chart-datum-gaps-photos228-card-backup521-review-first95-study-protection-discovery-preservation-audit-collapse-finite-event-ledger-chart-details-attempt-backup-egress485-analytics-layers-observation-cards-backdrop566-observation-quality-intelligence-home-storage-startup-weather1-news-fields-nature517-home-weather-research-legacy-snapshot-origin2-direct511-dialogue545-exp615-discovery-dialogue-panel-discovery-owner-ai-origin3-home-conversation-navigation-scroll-scheduled-digest-observation-list-science-evidence-home-central1-area-all1';
+  'study-portal-v6.0-shared-ui-final-3-statistics-6-range-integrity-7-regression-8-clock-axis-5-startup-gallery-14-scenes105-observers-home-labo1-watercolor-logo-20261209-discovery-39-eso-gallery-planets-size-lazy-memory1-lazy-world6-axis10-etag1-restore512-backup521-restore521-mobile-layout-discovery40-audit-v91-css-air-intervals-discovery-history-utc-chart-datum-gaps-photos228-card-backup521-review-first95-study-protection-discovery-preservation-audit-collapse-finite-event-ledger-chart-details-attempt-backup-egress485-analytics-layers-observation-cards-backdrop566-observation-quality-intelligence-home-storage-startup-weather1-news-fields-nature517-home-weather-research-legacy-snapshot-origin2-direct511-dialogue545-exp615-discovery-dialogue-panel-discovery-owner-ai-origin3-home-conversation-navigation-scroll-scheduled-digest-observation-list-science-evidence-home-central1-area-all1-home-portraits1';
 const ICON_CACHE = 'nexus-world-icons-v1';
 const ENTRY = './%E6%8A%80%E8%A1%93%E8%B3%87%E6%A0%BC%20Study%20Portal%20Ver.2.6.html';
 const ASSETS = [
@@ -12,9 +12,9 @@ const ASSETS = [
   './nexus-startup-art.js?v=16-character-gallery',
   './assets/startup/observers.webp',
   './assets/startup/observatory.webp',
-  './frontend/home/observatory.css?v=6',
-  './frontend/home/character-art.js?v=1',
-  './frontend/home/observatory.js?v=6',
+  './frontend/home/observatory.css?v=7',
+  './frontend/home/character-art.js?v=2',
+  './frontend/home/observatory.js?v=7',
   './nexus-startup-weather.js?v=2',
   './nexus-dialog-backdrop.js?v=1',
   './nexus-discovery.js?v=46-nature517-direct511-dialogue-panel',
@@ -29,7 +29,7 @@ const ASSETS = [
   './portal4.js?v=6.0-shared-ui-intelligence-home-lab-navigation-scroll-science',
   './text417.js',
   './diary418.js',
-  './world-loader.js?v=28-area-all-area-all1',
+  './world-loader.js?v=28-area-all',
   './world500-catalog.js?v=6.0',
   './world500.js?v=6.0-regression-8-clock-axis-10-mobile-layout-audit-analysis-chart-datum-gaps-audit-collapse-finite-event-ledger-chart-details-egress485-analytics-layers-observation-cards-backdrop566-observation-quality-intelligence-home-legacy-snapshot-observation-list-science-area-all1',
   './world-encyclopedia.js?v=6.0-chart-layers-backdrop566',
@@ -38,7 +38,7 @@ const ASSETS = [
   './direct414.js',
   './register414.html',
   './practice-data.js',
-  './portal4.css?v=6.0-shared-ui-final-v113-home-lab-ledger1-ledger1',
+  './portal4.css?v=6.0-shared-ui-final-v113-home-lab-ledger1',
   './chart-layers.js?v=3',
   './manifest.webmanifest?v=6.0-watercolor-20261209',
   './icon-192.png?v=20261209-watercolor',
@@ -49,7 +49,11 @@ const ENTRY_URL = new URL(ENTRY, APP_ROOT).href;
 const LEGACY_ENTRY_PATH = new URL('./index.html', APP_ROOT).pathname;
 const ENCYCLOPEDIA_PATH = new URL('./assets/world-encyclopedia/', APP_ROOT).pathname;
 const WORLD_ICONS_PATH = new URL('./assets/world-icons/', APP_ROOT).pathname;
-const LAZY_ART = new URL('./assets/startup/labo.webp', APP_ROOT).href;
+const LAZY_PORTRAITS = new Set(
+  ['asto', 'terra', 'meteo', 'labo', 'rio', 'infra'].map(
+    (id) => new URL(`./assets/startup/${id}.webp`, APP_ROOT).href,
+  ),
+);
 const APP_ASSETS = new Map(
   ASSETS.map((asset) => {
     const url = new URL(asset, APP_ROOT);
@@ -87,7 +91,7 @@ self.addEventListener('activate', (event) =>
                 continue;
               }
               if (
-                (url.href === LAZY_ART || url.pathname.startsWith(ENCYCLOPEDIA_PATH)) &&
+                (LAZY_PORTRAITS.has(url.href) || url.pathname.startsWith(ENCYCLOPEDIA_PATH)) &&
                 !(await current.match(req))
               ) {
                 const response = await old.match(req);
@@ -212,7 +216,7 @@ self.addEventListener('fetch', (event) => {
   }
   const isEncy = u.pathname.startsWith(ENCYCLOPEDIA_PATH);
   const isIcon = isWorldIcon(u);
-  if (!appAsset && !isEncy && !isIcon && u.href !== LAZY_ART) return;
+  if (!appAsset && !isEncy && !isIcon && !LAZY_PORTRAITS.has(u.href)) return;
   /* Individual JSON is cached only after schema/revision validation by the encyclopedia loader. */ if (
     isEncy &&
     ['items/', 'status/'].some((part) => u.pathname.startsWith(ENCYCLOPEDIA_PATH + part))

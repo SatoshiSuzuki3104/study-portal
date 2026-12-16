@@ -130,7 +130,7 @@ def check_asset_payload_traffic(browser, validators=False):
         *observatory_assets,
         "assets/startup/observatory.webp",
         "assets/startup/observers.webp",
-        "frontend/home/character-art.js?v=1",
+        re.search(r'src="(frontend/home/character-art\.js\?v=[^"]+)"', HTML).group(1),
     )
     assert all("./" + asset in urls for asset in offline_scene_assets)
     targets = (

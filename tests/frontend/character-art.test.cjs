@@ -11,9 +11,10 @@ vm.runInNewContext(fs.readFileSync(path.join(root, 'frontend/home/character-art.
 });
 const { characters, dailyJoy, expressions } = window.NexusCharacterArt;
 
-test('the six official characters use the original atlas and explicitly mark unproduced art', () => {
+test('the six official characters have HOME portraits, quotes and the original joy atlas', () => {
   assert.equal(characters.map(({ id }) => id).join(), 'asto,terra,meteo,labo,rio,infra');
-  for (const [index, { id, images }] of characters.entries()) {
+  for (const [index, { id, quote, images }] of characters.entries()) {
+    assert.ok(quote.trim(), id);
     assert.equal(images.joy.src, 'assets/startup/observers.webp');
     assert.equal(images.joy.position, 20 * index);
     assert.equal(images.joy.scale, 6);
@@ -23,7 +24,7 @@ test('the six official characters use the original atlas and explicitly mark unp
     for (const key of Object.keys(expressions).filter((key) => key !== 'joy')) {
       assert.equal(images[key], key === 'neutral' ? images.portrait : null);
     }
-    assert.equal(images.portrait?.src, id === 'labo' ? 'assets/startup/labo.webp' : undefined);
+    assert.equal(images.portrait.src, `assets/startup/${id}.webp`);
   }
 });
 
