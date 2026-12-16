@@ -85,6 +85,44 @@ def assess_period(item, entry, record, cutoff):
     return result
 
 
+def saved_freshness(item, entry, cutoff):
+    """Assess the returned series only. A metric-wide maximum cannot certify other routes."""
+    row = item["latest_record"]
+    if row is None:
+        return {
+            "state": item["status"]
+            if item["supported"] or item["status"] == "query_error"
+            else "unrouted"
+        }
+    source, kind = row["source_id"], row["data_type"]
+    age = (cutoff - dt.date.fromisoformat(row["local_date"])).days
+    result = {"age_days": age, "state": "policy_unknown"}
+    routes = [route for route in entry["routes"] if route["source_id"] == source]
+    if not routes:
+        result["state"] = "unlisted_source"
+    elif not any(route["data_kind"] == kind for route in routes):
+        result["state"] = "unlisted_kind"
+    elif source == "era5_climate510" and kind == "DERIVED":
+        # Same JST release window as extra510.climate. Earlier dates warrant provenance review.
+        result["expected_through"] = (cutoff - dt.timedelta(days=6)).isoformat()
+        result["state"] = {5: "current", 6: "publication_window"}.get(
+            age, "overdue" if age > 6 else "early_review"
+        )
+    elif source in {"usgs_world520", "usgs_japan520", "usgs_regions521"} and kind == "OBS":
+        # Counts cover completed JST days. Maxima and medians can be undefined without events.
+        if entry["unit"] == "件":
+            result["expected_through"] = (cutoff - dt.timedelta(days=1)).isoformat()
+            result["state"] = {0: "incomplete_day_review", 1: "current"}.get(
+                age, "previous_day_pending" if age == 2 else "overdue"
+            )
+        else:
+            result["state"] = "event_dependent"
+    elif kind in {"FCST", "CALC"}:
+        # Only target-date coverage is known, never forecast issue time or model freshness.
+        result["state"] = kind.lower() + ("_covers_date" if age == 0 else "_earlier_date")
+    return result
+
+
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         return None
@@ -186,6 +224,7 @@ def coverage(catalog, cutoff, fetch=fetch_latest, ledger=None, *, clock=time.mon
         item["period_assessment"] = assess_period(
             index[mid], entries[mid], item["latest_record"], cutoff
         )
+        item["saved_freshness"] = saved_freshness(item, entries[mid], cutoff)
         if item["status"] == "query_error":
             item["period_assessment"]["period_relation"] = "query_error"
         counts = categories.setdefault(item["category"], Counter())
@@ -201,6 +240,7 @@ def coverage(catalog, cutoff, fetch=fetch_latest, ledger=None, *, clock=time.mon
         ),
         "status_counts": dict(Counter(item["status"] for item in metrics)),
         "categories": {category: dict(counts) for category, counts in categories.items()},
+        "freshness_counts": dict(Counter(item["saved_freshness"]["state"] for item in metrics)),
         "cadence_counts": dict(Counter(item["period_assessment"]["cadence"] for item in metrics)),
         "period_relation_counts": dict(
             Counter(item["period_assessment"]["period_relation"] for item in metrics)
@@ -218,6 +258,17 @@ def main():
     print("metric count:", report["metric_count"])
     print("budget exhausted:", report["budget_exhausted_count"])
     print(json.dumps(report["status_counts"], ensure_ascii=False))
+    print("Saved series:", report["freshness_counts"])
+    overdue = [
+        item["metric_id"]
+        for item in report["metrics"]
+        if item["saved_freshness"]["state"] == "overdue"
+    ]
+    if overdue:
+        print(
+            "::warning::Saved dates overdue, check publication and collection: "
+            + ", ".join(overdue)
+        )
     print("cadence:", json.dumps(report["cadence_counts"], ensure_ascii=False))
     print("period relation:", json.dumps(report["period_relation_counts"], ensure_ascii=False))
     for category, counts in report["categories"].items():
