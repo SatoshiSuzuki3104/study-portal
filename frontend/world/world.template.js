@@ -978,6 +978,11 @@
         [
           'taiki.kankyo.pref.osaka.jp',
           'gml.noaa.gov',
+          'helioviewer.org',
+          'ebird.org',
+          'cir.nii.ac.jp',
+          'www.j-platpat.inpit.go.jp',
+          'www.env.go.jp',
           'ftp.cpc.ncep.noaa.gov',
           'home.treasury.gov',
           'www.cpc.ncep.noaa.gov',
@@ -1041,6 +1046,7 @@
     } catch (_) {}
     return a;
   }
+  /* @NEXUS_COUNT_REFERENCES@ */
   /* 5.1.7: exact-day comparison and complete catalog audit (read-only). */
   let comparisonRows = [],
     comparisonState = new Map(),
@@ -1465,7 +1471,7 @@
         fallbackRows[0] ||
         referenceRows[0];
       item.append(
-        observationCardHeader(m, 'strong', '', displayed),
+        observationCardHeader(m, displayed, selectedDate),
         el(
           'small',
           (period
@@ -4248,10 +4254,11 @@
     } else hideIcon();
     return head;
   }
-  function observationCardHeader(m, headingTag, caption = '', row = null) {
-    const heading = el(headingTag, m.id + ' ' + m.name);
-    const button = encButton(m.id, row, '観測解説');
-    return iconHeader524(m.id, heading, button, ...(caption ? [el('small', caption)] : []));
+  function observationCardHeader(metric, row, selectedDate) {
+    const heading = el('strong', metric.id + ' ' + metric.name);
+    const button = encButton(metric.id, row, '観測解説');
+    const reference = countReferenceAction(metric, row, selectedDate);
+    return iconHeader524(metric.id, heading, button, ...(reference ? [reference] : []));
   }
   function encIcon(button) {
     return iconURL524(button.dataset.encyclopedia);
@@ -6066,6 +6073,21 @@
           fragment.append(el('small', fmt(k) + '：' + v + ' Kp'));
       });
       d.append(q);
+    }
+    const countItems = savedCountItems(r);
+    if (countItems.length) {
+      const items = el('details');
+      items.append(el('summary', '保存時の内訳（' + countItems.length + '件）'));
+      appendObservationDetailOnOpen(items, (fragment) => {
+        const list = el('ul');
+        for (const { label, url } of countItems) {
+          const item = el('li');
+          item.append(url ? dataLink(url, label + ' ↗') : el('span', label));
+          list.append(item);
+        }
+        fragment.append(list);
+      });
+      d.append(items);
     }
     if (p.extra?.formula) d.append(el('small', '計算式：' + p.extra.formula));
     d.append(
