@@ -70,10 +70,10 @@ const fixtures = [
   },
 ];
 
-test('Ver.7.0.2 prompt preserves live selection, source policy and registration contract', () => {
+test('Ver.7.0.3 prompt preserves live selection, source policy and registration contract', () => {
   for (const fixture of fixtures) {
     const prompt = generate(fixture);
-    assert.match(prompt, /Ver\.7\.0\.2/);
+    assert.match(prompt, /Ver\.7\.0\.3/);
     assert.ok(
       prompt.includes(
         `資格=${fixture.name}\n／科目=${fixture.subject}\n／年度・回次=${fixture.year}\n／scope=${fixture.scope}`,
@@ -159,25 +159,27 @@ test('custom common settings are kept after the template update', () => {
   assert.ok(prompt.includes('共通仕様・照合ゲートに従属'));
 });
 
-test('strict rendering gate blocks publication and registration when unverified', () => {
-  const prompt = generate(fixtures[0]);
-  assert.doesNotMatch(prompt, /第[1-4]優先：|色表示未対応|未達事項は最終照合欄で一度だけ明示/);
-  for (const rule of [
-    '事前照合と第3.10節の描画ゲートの双方を通過した場合に限り',
-    '未対応・不明・検証不能はすべて停止条件',
-    '装飾仕様未達・教材出力停止',
-    '固定開始見出し、問題解説、正答、登録コードは出力しない',
-    '照合ゲート自体が不通過の場合は第0.4節の停止形式を優先',
-    'マーカーは用語バッジの前後で区切り',
-    '再出時も青色背景は必須',
-    '事前照合ゲートまたは描画ゲートが停止した場合は、登録コードそのものを出力しない',
-    '未達または未検証が1件でもあれば第3.10節の停止規則を適用する',
-  ])
-    assert.ok(prompt.includes(rule), rule);
+test('rendering limitations never block verified learning or registration', () => {
+  for (const fixture of fixtures) {
+    const prompt = generate(fixture);
+    assert.doesNotMatch(prompt, /描画ゲート|装飾仕様未達・教材出力停止|両ゲート/);
+    for (const rule of [
+      '装飾の検証可否にかかわらず教材を開始する',
+      '描画の検証不能・機能制約だけを理由として中断しない',
+      '専用描画領域が使える項目は必ず指定の方式で描画',
+      '事前照合ゲートが停止した場合は、登録コードそのものを出力しない',
+      '装飾の未達・未検証だけを理由に登録コードを抑止しない',
+      '照合ゲート自体が不通過の場合は第0.4節の停止形式を優先',
+      'マーカーは用語バッジの前後で区切り',
+      '再出時も青色背景は必須',
+      '未確認を100%達成と記録しない',
+    ])
+      assert.ok(prompt.includes(rule), rule);
+  }
 });
 
 test('a customized common prompt of the old default length is preserved', () => {
-  const common = '独自設定'.padEnd(25417, '文');
+  const common = '独自設定'.padEnd(24877, '文');
   assert.equal(vm.runInNewContext(definitions + '\nstudyCommon()', { state: { common } }), common);
 });
 
@@ -187,6 +189,7 @@ for (const [version, file, length] of [
   ['6.7', process.env.STUDY_V67_COMMON, 25417],
   ['7.0', process.env.STUDY_V70_COMMON, 23331],
   ['7.0.1', process.env.STUDY_V701_COMMON, 24227],
+  ['7.0.2', process.env.STUDY_V702_COMMON, 24877],
 ]) {
   if (!file) continue;
   test(`the shipped Ver.${version} default migrates but a one-character edit survives`, () => {
