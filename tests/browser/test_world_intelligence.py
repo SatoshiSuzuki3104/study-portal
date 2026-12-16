@@ -125,7 +125,12 @@ def check(browser, width, device):
             }
         elif key == "daily.json":
             daily_stamp = STAMP.replace(DAY, daily_day)
-            lead = {**NEWS, "day": daily_day, "published": daily_stamp}
+            lead = {
+                **NEWS,
+                "day": daily_day,
+                "published": daily_stamp,
+                "keywords": ["solar", "wind"],
+            }
             if daily_day != DAY:
                 lead["title"] = "当日分の配信テスト"
             body = {
@@ -137,7 +142,7 @@ def check(browser, width, device):
                     {
                         **lead,
                         "id": "xml",
-                        "url": "https://www.meti.go.jp/test.xml",
+                        "url": "https://www.meti.go.jp/test.XML?release=1",
                         "title": "XML配信",
                     },
                     {
@@ -146,6 +151,7 @@ def check(browser, width, device):
                         "source": "nhk-sports",
                         "url": "https://news.web.nhk/fixture-sports.html",
                         "title": "スポーツ分野の表示テスト",
+                        "keywords": ["earthquake"],
                     },
                     {
                         **lead,
@@ -153,6 +159,7 @@ def check(browser, width, device):
                         "source": "nhk-world",
                         "url": "https://news.web.nhk/fixture-world.html",
                         "title": "国際分野の表示テスト",
+                        "keywords": [],
                     },
                 ],
                 "recaps": [{"from": "2026-12-12", "to": "2026-12-12", "days": 1, "count": 1}],
@@ -241,13 +248,63 @@ def check(browser, width, device):
         preview.locator("summary").click()
         expect(preview.locator("p")).to_have_text(NEWS["summary"])
         assert set(traffic) == {"home.json", "daily.json"}
-        sport_checkbox = pane.get_by_role("checkbox", name="スポーツ")
+
+        def news_filter(title):
+            summary = pane.locator(".intelligence-filter summary").filter(
+                has_text=re.compile(rf"^{title}（")
+            )
+            disclosure = summary.locator("..")
+            if disclosure.get_attribute("open") is None:
+                summary.click()
+            return disclosure
+
+        def select_publisher(name):
+            disclosure = news_filter("発表元")
+            master = disclosure.get_by_role("checkbox", name="すべて選択")
+            master.check()
+            master.uncheck()
+            disclosure.get_by_role("checkbox", name=re.compile(rf"^{name}\(")).check()
+
+        expect(pane.get_by_role("checkbox", name="スポーツ(1)", exact=True)).to_be_hidden()
+        field_filter = news_filter("表示する分野")
+        sport_checkbox = field_filter.get_by_role("checkbox", name="スポーツ(1)", exact=True)
         expect(sport_checkbox).not_to_be_checked()
-        expect(pane.get_by_role("checkbox", name="経済")).to_be_checked()
-        expect(pane.get_by_role("link", name="スポーツ分野の表示テスト")).to_have_count(0)
-        expect(pane.get_by_role("link", name="国際分野の表示テスト")).to_be_visible()
+        expect(field_filter.get_by_role("checkbox", name="経済(1)", exact=True)).to_be_checked()
+        expect(field_filter.get_by_role("checkbox", name="インフラ(0)", exact=True)).to_be_visible()
+        sport_link = pane.get_by_role("link", name="スポーツ分野の表示テスト")
+        world_link = pane.get_by_role("link", name="国際分野の表示テスト")
+        expect(sport_link).to_have_count(0)
+        expect(world_link).to_be_visible()
         sport_checkbox.check()
-        expect(pane.get_by_role("link", name="スポーツ分野の表示テスト")).to_be_visible()
+        expect(sport_link).to_be_visible()
+
+        publisher_filter = news_filter("発表元")
+        select_publisher("NHK")
+        expect(publisher_filter.get_by_role("checkbox", name="NHK(2)", exact=True)).to_be_checked()
+        expect(sport_link).to_be_visible()
+        expect(world_link).to_be_visible()
+        expect(pane.get_by_role("link", name=NEWS["title"])).to_have_count(0)
+        publisher_filter.get_by_role("checkbox", name="経済産業省(1)", exact=True).check()
+        expect(pane.get_by_role("link", name=NEWS["title"])).to_be_visible()
+
+        exam_filter = news_filter("資格")
+        exams_all = exam_filter.get_by_role("checkbox", name="すべて選択")
+        exams_all.uncheck()
+        expect(pane.get_by_text("資格を1つ以上選択してください。")).to_be_visible()
+        exam_filter.get_by_role("checkbox", name="電験二種・一次(1)", exact=True).check()
+        expect(pane.get_by_role("link", name=NEWS["title"])).to_be_visible()
+        expect(world_link).to_have_count(0)
+        expect(sport_link).to_have_count(0)
+        exam_filter.locator('input[value="met"]').check()
+        expect(sport_link).to_be_visible()
+        expect(world_link).to_have_count(0)
+        expect(exams_all).to_have_js_property("indeterminate", True)
+        exams_all.check()
+        expect(world_link).to_be_visible()
+        field_filter.get_by_role("checkbox", name="国際(1)", exact=True).uncheck()
+        expect(world_link).to_have_count(0)
+        field_filter.get_by_role("checkbox", name="国際(1)", exact=True).check()
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         page.locator("#modeQual").click()
         expect(home).to_be_hidden()
         expect(page.locator("#homeWeather")).to_be_hidden()
@@ -397,13 +454,18 @@ def check(browser, width, device):
         pane.get_by_text("発表元ごとの収集状況", exact=True).click()
         expect(pane.get_by_text("理由 http_429", exact=False)).to_be_visible()
         pane.get_by_text("発表元ごとの収集状況", exact=True).click()
-        expect(pane.get_by_role("checkbox", name="スポーツ")).to_be_checked()
+        expect(
+            news_filter("表示する分野").get_by_role("checkbox", name="スポーツ(1)", exact=True)
+        ).to_be_checked()
         expect(pane.get_by_role("link", name="スポーツ分野の表示テスト")).to_be_visible()
-        pane.get_by_role("checkbox", name="スポーツ").uncheck()
+        news_filter("表示する分野").get_by_role(
+            "checkbox", name="スポーツ(1)", exact=True
+        ).uncheck()
         expect(pane.get_by_role("link", name="スポーツ分野の表示テスト")).to_have_count(0)
         assert pane.locator("article img").count() == 0
-        assert pane.get_by_label("資格").locator('option[value="patent"]').count() == 0
-        assert pane.get_by_label("資格").locator('option[value="gasC"]').count() == 1
+        exam_filter = news_filter("資格")
+        assert exam_filter.locator('input[value="patent"]').count() == 0
+        expect(exam_filter.locator('input[value="gasC"]')).to_be_visible()
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
         # At midnight in Japan, keep the previous edition visible until refreshed.
@@ -415,7 +477,7 @@ def check(browser, width, device):
         )
         expect(pane.get_by_role("link", name=NEWS["title"])).to_be_visible()
         expect(pane.get_by_role("link", name="スポーツ分野の表示テスト")).to_have_count(0)
-        pane.get_by_label("発表元").select_option("金融庁")
+        select_publisher("金融庁")
         expect(pane.get_by_role("status").last).to_have_text(
             "前回配信分に表示条件に合う記事はありません。"
         )
@@ -437,15 +499,15 @@ def check(browser, width, device):
         refresh.click()
         expect(pane.get_by_role("link", name=NEWS["title"])).to_be_visible()
         pane.get_by_role("button", name="GOVERNMENT").click()
-        pane.get_by_label("発表元").select_option("金融庁")
+        select_publisher("金融庁")
         expect(pane.get_by_role("status").last).to_have_text(
             "取得失敗・一部取得の発表元があります。"
         )
-        pane.get_by_label("発表元").select_option("大阪府")
+        select_publisher("大阪府")
         expect(pane.get_by_role("status").last).to_have_text("収集待ち")
-        pane.get_by_label("発表元").select_option("デジタル庁")
+        select_publisher("デジタル庁")
         expect(pane.get_by_role("status").last).to_have_text("関連情報なし")
-        pane.get_by_label("発表元").select_option("経済産業省")
+        select_publisher("経済産業省")
         pane.get_by_role("button", name="太陽光発電", exact=True).click()
         expect(pane.locator("svg.intelligence-chart")).to_be_visible()
         assert set(traffic) == {"home.json", "daily.json", "observations/solar.json"}

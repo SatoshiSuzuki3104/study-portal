@@ -496,7 +496,55 @@ Study Portalの正式な最新装飾規則を共通利用（資格側に回帰�
     return { wrapper, select };
   }
 
-  function article(item, source, keywords, trigger) {
+  function checkboxFilter(title, entries, counts, excluded = new Set()) {
+    const wrapper = el('details', '', 'intelligence-filter');
+    const group = el('div', '', 'intelligence-filter-options');
+    group.setAttribute('role', 'group');
+    group.setAttribute('aria-label', title);
+    const summary = el('summary', title);
+
+    function option(name, container) {
+      const label = el('label');
+      const input = el('input');
+      input.type = 'checkbox';
+      label.append(input, el('span', name));
+      container.append(label);
+      return input;
+    }
+
+    const all = option('すべて選択', wrapper);
+    const options = new Map();
+    for (const [id, name] of entries) {
+      const count = counts ? `(${countFormat.format(counts.get(id) || 0)})` : '';
+      const input = option(name + count, group);
+      input.value = id;
+      input.checked = !excluded.has(id);
+      options.set(id, input);
+    }
+    function update() {
+      const selected = [...options.values()].filter((input) => input.checked).length;
+      all.checked = selected === options.size;
+      all.indeterminate = selected > 0 && !all.checked;
+      summary.textContent = `${title}（${all.checked ? 'すべて' : `${selected} / ${options.size}`}）`;
+    }
+    all.disabled = options.size === 0;
+    wrapper.prepend(summary);
+    wrapper.append(group);
+    wrapper.addEventListener('change', (event) => {
+      if (event.target === all) {
+        for (const input of options.values()) input.checked = all.checked;
+      }
+      for (const [id, input] of options) {
+        if (input.checked) excluded.delete(id);
+        else excluded.add(id);
+      }
+      update();
+    });
+    update();
+    return { title, wrapper, excluded, all };
+  }
+
+  function article(item, source, keywords, exams, trigger) {
     const node = el('article');
     const title = el('h3');
     title.append(link(item.title, item.url, source.hosts));
@@ -513,15 +561,15 @@ Study Portalの正式な最新装飾規則を共通利用（資格側に回帰�
     );
     appendPreview(node, item);
     const tags = el('div', '', 'row');
-    const ids = new Set();
     for (const id of item.keywords) {
       const keyword = keywords.get(id);
       if (!keyword) continue;
-      keyword.qualifications.forEach((qualification) => ids.add(qualification));
       tags.append(button(keyword.ja, () => trigger(id)));
     }
-    const exams = [...ids].map((id) => qualifications.get(id)).filter(Boolean);
-    if (exams.length) node.append(el('small', `関連資格 ${exams.join('、')}`, 'muted'));
+    if (exams.size) {
+      const names = [...exams].map((id) => qualifications.get(id));
+      node.append(el('small', `関連資格 ${names.join('、')}`, 'muted'));
+    }
     if (tags.childElementCount) node.append(tags);
     return node;
   }
@@ -571,10 +619,7 @@ Study Portalの正式な最新装飾規則を共通利用（資格側に回帰�
         source.section === section ||
         (section === 'professional' && source.section === 'government'),
     );
-    const sourceFilter = selectField('発表元', [
-      ['', 'すべて'],
-      ...new Map(relevantSources.map((source) => [source.name, source.name])),
-    ]);
+    const publisherEntries = new Map(relevantSources.map(({ name }) => [name, name]));
     const fields = [...new Set(relevantSources.map((source) => source.field))].sort();
     const disabledDailyFields = new Set(['スポーツ']);
     if (section === 'daily') {
@@ -583,53 +628,69 @@ Study Portalの正式な最新装飾規則を共通利用（資格側に回帰�
         if (Array.isArray(saved)) {
           disabledDailyFields.clear();
           for (const field of saved) {
-            if (typeof field === 'string') {
-              disabledDailyFields.add(field);
-            }
+            if (typeof field === 'string') disabledDailyFields.add(field);
           }
         }
       } catch (_) {
         // Keep the default selection when browser storage is unavailable or invalid.
       }
     }
-    const area =
-      section === 'daily'
-        ? null
-        : selectField('分野', [['', 'すべて'], ...fields.map((field) => [field, field])]);
-    const exam = selectField('資格', [['', 'すべて'], ...qualifications]);
-    const controls = el('div', '', 'row');
-    controls.append(sourceFilter.wrapper);
-    if (area) controls.append(area.wrapper);
-    controls.append(exam.wrapper);
 
-    let fieldSelector = null;
-    if (section === 'daily') {
-      fieldSelector = el('fieldset', '', 'row');
-      fieldSelector.append(el('legend', '表示する分野'));
-      for (const field of fields) {
-        const label = el('label', '', 'news-field-option');
-        const checkbox = el('input');
-        checkbox.type = 'checkbox';
-        checkbox.value = field;
-        checkbox.checked = !disabledDailyFields.has(field);
-        checkbox.addEventListener('change', () => {
-          if (checkbox.checked) {
-            disabledDailyFields.delete(field);
-          } else {
-            disabledDailyFields.add(field);
-          }
-          try {
-            localStorage.setItem(DAILY_FIELDS_KEY, JSON.stringify([...disabledDailyFields]));
-          } catch (_) {
-            // Filtering remains available for this visit when storage is unavailable.
-          }
-          shown = 20;
-          showArticles();
-        });
-        label.append(checkbox, document.createTextNode(field));
-        fieldSelector.append(label);
+    const sourceIds = new Set(relevantSources.map(({ id }) => id));
+    const hasEdition = result.value && (result.value.day === today || previousEdition);
+    const fieldCounts = new Map();
+    const publisherCounts = new Map();
+    const examCounts = new Map();
+    const edition = [];
+    function count(map, id) {
+      map.set(id, (map.get(id) || 0) + 1);
+    }
+    if (hasEdition) {
+      for (const item of result.value.items) {
+        if (!sourceIds.has(item.source) || isDataFile(item.url)) continue;
+        const source = sources.get(item.source);
+        const relatedExams = new Set(
+          item.keywords.flatMap((id) => keywords.get(id)?.qualifications || []),
+        );
+        if (
+          section === 'professional' &&
+          source.section !== 'professional' &&
+          !relatedExams.size &&
+          !/事故|重大インシデント|再発防止/.test(item.title)
+        )
+          continue;
+        const exams = new Set([...relatedExams].filter((id) => qualifications.has(id)));
+        edition.push({ item, source, exams });
+        count(fieldCounts, source.field);
+        count(publisherCounts, source.name);
+        for (const id of exams) count(examCounts, id);
       }
     }
+
+    const fieldFilter = checkboxFilter(
+      '表示する分野',
+      fields.map((field) => [field, field]),
+      hasEdition ? fieldCounts : null,
+      section === 'daily' ? disabledDailyFields : undefined,
+    );
+    const sourceFilter = checkboxFilter(
+      '発表元',
+      publisherEntries,
+      hasEdition ? publisherCounts : null,
+    );
+    const examFilter = checkboxFilter('資格', qualifications, hasEdition ? examCounts : null);
+    if (section === 'daily') {
+      fieldFilter.wrapper.addEventListener('change', () => {
+        try {
+          localStorage.setItem(DAILY_FIELDS_KEY, JSON.stringify([...disabledDailyFields]));
+        } catch (_) {
+          // Filtering remains available for this visit when storage is unavailable.
+        }
+      });
+    }
+    const filters = [fieldFilter, sourceFilter, examFilter];
+    const controls = el('div', '', 'intelligence-filters');
+    controls.append(...filters.map((filter) => filter.wrapper));
 
     const list = el('div');
     const paging = el('div', '', 'row');
@@ -637,38 +698,25 @@ Study Portalの正式な最新装飾規則を共通利用（資格側に回帰�
     function showArticles() {
       list.replaceChildren();
       paging.replaceChildren();
-      if (
-        section === 'daily' &&
-        fields.length &&
-        fields.every((field) => disabledDailyFields.has(field))
-      ) {
-        status(list, '表示する分野を1つ以上選択してください。');
-        return;
+      for (const { title, all } of filters) {
+        if (!all.checked && !all.indeterminate) {
+          status(list, `${title}を1つ以上選択してください。`);
+          return;
+        }
       }
+      if (!hasEdition) return;
       const selected = relevantSources.filter(
         (source) =>
-          (!sourceFilter.select.value || sourceFilter.select.value === source.name) &&
-          (section === 'daily'
-            ? !disabledDailyFields.has(source.field)
-            : !area.select.value || area.select.value === source.field),
+          !sourceFilter.excluded.has(source.name) && !fieldFilter.excluded.has(source.field),
       );
       const ids = new Set(selected.map((source) => source.id));
-      if (!result.value || (result.value.day !== today && !previousEdition)) return;
-      const rows = result.value.items.filter(
-        (item) =>
-          !isDataFile(item.url) &&
-          ids.has(item.source) &&
-          (section !== 'professional' ||
-            sources.get(item.source).section === 'professional' ||
-            item.keywords.some((id) => keywords.get(id)?.qualifications.length) ||
-            /事故|重大インシデント|再発防止/.test(item.title)) &&
-          (!exam.select.value ||
-            item.keywords.some((id) =>
-              keywords.get(id)?.qualifications.includes(exam.select.value),
-            )),
+      const rows = edition.filter(
+        ({ source, exams }) =>
+          ids.has(source.id) &&
+          (examFilter.all.checked || [...exams].some((id) => !examFilter.excluded.has(id))),
       );
-      for (const item of rows.slice(0, shown))
-        list.append(article(item, sources.get(item.source), keywords, (id) => openTopic(id)));
+      for (const { item, source, exams } of rows.slice(0, shown))
+        list.append(article(item, source, keywords, exams, openTopic));
       if (!rows.length) {
         status(
           list,
@@ -676,7 +724,9 @@ Study Portalの正式な最新装飾規則を共通利用（資格側に回帰�
             ? '前回配信分に表示条件に合う記事はありません。'
             : emptyState(
                 selected.map((source) => result.value.status[source.id]?.state || 'waiting'),
-                Boolean(exam.select.value || area?.select.value || sourceFilter.select.value),
+                !sourceFilter.all.checked ||
+                  !examFilter.all.checked ||
+                  (!fieldFilter.all.checked && (section !== 'daily' || edition.length > 0)),
               ),
         );
       }
@@ -695,9 +745,7 @@ Study Portalの正式な最新装飾規則を共通利用（資格側に回帰�
       showArticles();
     });
     showArticles();
-    root.append(controls);
-    if (fieldSelector) root.append(fieldSelector);
-    root.append(list, paging, sourceStatus(result, relevantSources));
+    root.append(controls, list, paging, sourceStatus(result, relevantSources));
     root.append(
       button('収集状況を再確認', () => {
         dailyPromise = null;
