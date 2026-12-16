@@ -1,9 +1,11 @@
 name: World Intelligence public snapshots
 on:
   schedule:
-    - cron: '0 21 * * *' # 06:00 JST
-    - cron: '0 3 * * *' # 12:00 JST
-    - cron: '0 9 * * *' # 18:00 JST
+    # Avoid GitHub Actions' peak load at the start of each hour.
+    - cron: '7 21 * * *' # 06:07 JST
+    - cron: '7 3 * * *' # 12:07 JST
+    - cron: '7 9 * * *' # 18:07 JST
+    - cron: '37 3,9,21 * * *' # Catch up on missing snapshots at 06:37, 12:37, 18:37 JST.
   workflow_dispatch:
 
 permissions:

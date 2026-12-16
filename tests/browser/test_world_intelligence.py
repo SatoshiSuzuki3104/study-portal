@@ -51,6 +51,7 @@ def check(browser, width, device):
     traffic = {}
     external = []
     offline = False
+    daily_day = DAY
 
     def handle(route):
         url = route.request.url
@@ -103,19 +104,25 @@ def check(browser, width, device):
                 },
             }
         elif key == "daily.json":
+            daily_stamp = STAMP.replace(DAY, daily_day)
+            lead = {**NEWS, "day": daily_day, "published": daily_stamp}
+            if daily_day != DAY:
+                lead["title"] = "当日分の配信テスト"
             body = {
                 **base,
+                "day": daily_day,
+                "generatedAt": daily_stamp,
                 "items": [
-                    NEWS,
+                    lead,
                     {
-                        **NEWS,
+                        **lead,
                         "id": "synthetic-sports-item",
                         "source": "nhk-sports",
                         "url": "https://news.web.nhk/fixture-sports.html",
                         "title": "スポーツ分野の表示テスト",
                     },
                     {
-                        **NEWS,
+                        **lead,
                         "id": "synthetic-world-item",
                         "source": "nhk-world",
                         "url": "https://news.web.nhk/fixture-world.html",
@@ -303,6 +310,37 @@ def check(browser, width, device):
         assert pane.get_by_label("資格").locator('option[value="patent"]').count() == 0
         assert pane.get_by_label("資格").locator('option[value="gasC"]').count() == 1
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+        # At midnight in Japan, keep the previous edition visible until refreshed.
+        page.clock.set_fixed_time(datetime(2026, 12, 13, 15, tzinfo=timezone.utc))
+        refresh = pane.get_by_role("button", name="収集状況を再確認")
+        refresh.click()
+        expect(pane.get_by_role("status").first).to_contain_text(
+            "本日分は収集待ち。前回配信分を表示しています（2026/12/13 10:00 JST）"
+        )
+        expect(pane.get_by_role("link", name=NEWS["title"])).to_be_visible()
+        expect(pane.get_by_role("link", name="スポーツ分野の表示テスト")).to_have_count(0)
+        pane.get_by_label("発表元").select_option("金融庁")
+        expect(pane.get_by_role("status").last).to_have_text(
+            "前回配信分に表示条件に合う記事はありません。"
+        )
+
+        offline = True
+        refresh.click()
+        expect(pane.get_by_role("status").first).to_contain_text("端末に保存した前回配信分")
+        expect(pane.get_by_role("link", name=NEWS["title"])).to_be_visible()
+        offline = False
+        daily_day = "2026-12-14"
+        page.clock.set_fixed_time(datetime(2026, 12, 14, 3, tzinfo=timezone.utc))
+        refresh.click()
+        expect(pane.get_by_role("status").first).to_have_text("最終収集 2026/12/14 10:00 JST")
+        expect(pane.get_by_role("link", name="当日分の配信テスト")).to_be_visible()
+        expect(pane.get_by_role("link", name=NEWS["title"])).to_have_count(0)
+
+        daily_day = DAY
+        page.clock.set_fixed_time(datetime(2026, 12, 13, 6, tzinfo=timezone.utc))
+        refresh.click()
+        expect(pane.get_by_role("link", name=NEWS["title"])).to_be_visible()
         pane.get_by_role("button", name="GOVERNMENT").click()
         pane.get_by_label("発表元").select_option("金融庁")
         expect(pane.get_by_role("status").last).to_have_text(
