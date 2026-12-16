@@ -151,3 +151,42 @@ test('custom common settings are kept after the template update', () => {
   assert.ok(prompt.includes('利用者の共通設定'));
   assert.ok(prompt.includes('共通仕様・照合ゲートに従属'));
 });
+
+test('marker fallbacks preserve term priority and distinguish unverified rendering', () => {
+  const prompt = generate(fixtures[0]);
+  assert.match(
+    prompt,
+    /第1優先：文字実幅連動.*第2優先：文字範囲.*第3優先：色付き.*第4優先：色が使用できない場合/s,
+  );
+  for (const rule of [
+    '欠落・はみ出し',
+    '装飾合否と教材内容合否を別々に記録',
+    '定義から派生する用語',
+    '青色識別は未達',
+    '実表示未検証',
+    '.sp-term { color:#1E40AF; }',
+    'box-decoration-break:clone',
+  ])
+    assert.ok(prompt.includes(rule), rule);
+});
+
+test('a customized common prompt of the old default length is preserved', () => {
+  const common = '独自設定'.padEnd(23001, '文');
+  assert.equal(vm.runInNewContext(definitions + '\nstudyCommon()', { state: { common } }), common);
+});
+
+// Supply the exported baseCommon from the pre-upgrade HTML for release verification.
+if (process.env.STUDY_V66_COMMON) {
+  test('the shipped Ver.6.6 default migrates but a one-character edit survives', () => {
+    const old = fs.readFileSync(process.env.STUDY_V66_COMMON, 'utf8');
+    assert.equal(old.length, 23001);
+    const edited = '改' + old.slice(1);
+    for (const fixture of fixtures) {
+      assert.equal(generate({ ...fixture, common: old }), generate(fixture));
+      assert.equal(
+        vm.runInNewContext(definitions + '\nstudyCommon()', { state: { common: edited } }),
+        edited,
+      );
+    }
+  });
+}
