@@ -10,15 +10,20 @@ const html = fs.readFileSync(
 );
 const definitions = [
   ...html.match(
-    /^(?:const (?:legacyBaseCommon|baseCommon)=|function (?:gen|studySourceRule|sp40CleanPrompt)\().*$/gm,
+    /^(?:const (?:legacyBaseCommon|baseCommon)=|function (?:gen|studyCommon|studySourceRule|sp40CleanPrompt)\().*$/gm,
   ),
+  html.match(/^function isPreviousStudyDefault\([\s\S]*?^}/m)[0],
   html.match(/^function preflightRule\([\s\S]*?^}/m)[0],
 ].join('\n');
 
 function generate(fixture, extra = '') {
   const key = fixture.id + '|' + fixture.subject;
   const context = {
-    state: { prompts: extra ? { [key]: extra } : {}, opts: { visual: true } },
+    state: {
+      common: fixture.common,
+      prompts: extra ? { [key]: extra } : {},
+      opts: { visual: true },
+    },
     qual: () => ({ id: fixture.id, n: fixture.name }),
     sub: () => ({ n: fixture.subject, focus: '対象論点' }),
     subjectKey: () => key,
@@ -124,4 +129,10 @@ test('the dynamic gate omits unset reference and mode fields', () => {
   for (const label of ['公式過去問・公開資料：', '問題・解説参照先：', '選択学習モード：']) {
     assert.ok(!gate.includes(label));
   }
+});
+
+test('custom common settings are kept after the template update', () => {
+  const prompt = generate({ ...fixtures[0], common: '利用者の共通設定' });
+  assert.ok(prompt.includes('利用者の共通設定'));
+  assert.ok(prompt.includes('共通仕様・照合ゲートに従属'));
 });
