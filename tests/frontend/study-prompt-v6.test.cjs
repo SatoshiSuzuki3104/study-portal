@@ -9,8 +9,9 @@ const html = fs.readFileSync(
   'utf8',
 );
 const definitions = [
+  html.match(/^const studyGalleryExample=`[\s\S]*?^<\\\/script>`;/m)[0],
   ...html.match(
-    /^(?:const (?:legacyBaseCommon|baseCommon)=|function (?:gen|studyCommon|studySourceRule|sp40CleanPrompt)\().*$/gm,
+    /^(?:const (?:legacyBaseCommon|baseCommon|MODES)=|function (?:gen|studyCommon|studySourceRule|sp40CleanPrompt|modeInstruction)\().*$/gm,
   ),
   html.match(/^function isPreviousStudyDefault\([\s\S]*?^}/m)[0],
   html.match(/^function preflightRule\([\s\S]*?^}/m)[0],
@@ -22,7 +23,8 @@ function generate(fixture, extra = '') {
     state: {
       common: fixture.common,
       prompts: extra ? { [key]: extra } : {},
-      opts: { visual: true },
+      opts: { visual: fixture.visual ?? true },
+      v15: { modes: fixture.modes ?? ['standard'] },
     },
     qual: () => ({ id: fixture.id, n: fixture.name }),
     sub: () => ({ n: fixture.subject, focus: '対象論点' }),
@@ -35,9 +37,9 @@ function generate(fixture, extra = '') {
     officialLink: () => [fixture.official ?? 'https://example.org/official'],
     link: () => [fixture.reference ?? 'https://example.org/reference'],
     studySourceMode: () => fixture.mode,
-    modeInstruction: () => fixture.studyMode ?? '標準',
   };
-  return vm.runInNewContext(definitions + '\nreturnPrompt = gen();', context);
+  const omitMode = fixture.omitMode ? '\nmodeInstruction = () => "";' : '';
+  return vm.runInNewContext(definitions + omitMode + '\nreturnPrompt = gen();', context);
 }
 
 const fixtures = [
@@ -70,10 +72,10 @@ const fixtures = [
   },
 ];
 
-test('Ver.7.0.5 prompt preserves live selection, source policy and registration contract', () => {
+test('Ver.7.0.6 prompt preserves live selection, source policy and registration contract', () => {
   for (const fixture of fixtures) {
     const prompt = generate(fixture);
-    assert.match(prompt, /Ver\.7\.0\.5/);
+    assert.match(prompt, /Ver\.7\.0\.6/);
     assert.ok(
       prompt.includes(
         `資格=${fixture.name}\n／科目=${fixture.subject}\n／年度・回次=${fixture.year}\n／scope=${fixture.scope}`,
@@ -121,7 +123,7 @@ test('Ver.7.0.5 prompt preserves live selection, source policy and registration 
     assert.ok(prompt.includes('誤りを生じさせている文字・語句・数値だけを深い赤'));
     assert.ok(!prompt.includes('最重要・必須暗記・注意・訂正'));
     assert.ok(!prompt.includes('背景不透明度：12.5%'));
-    assert.ok(prompt.includes('選択学習モード：\n標準'));
+    assert.ok(prompt.includes('選択学習モード：\n基本解説・選択肢・計算・正答照合'));
     assert.ok(prompt.includes('追加設定：\n科目固有の重点：対象論点'));
     assert.ok(prompt.includes('【写真・図解重視】'));
     for (const color of ['#B91C1C', '#1E40AF', '#6B21A8', '#166534']) {
@@ -145,7 +147,7 @@ test('saved subject settings remain subordinate to the common contract', () => {
 });
 
 test('the dynamic gate omits unset reference and mode fields', () => {
-  const prompt = generate({ ...fixtures[0], official: '', reference: '', studyMode: '' });
+  const prompt = generate({ ...fixtures[0], official: '', reference: '', omitMode: true });
   const gate = prompt.split('### 0.2 問題資料の取得')[0];
   for (const label of ['公式過去問・公開資料：', '問題・解説参照先：', '選択学習モード：']) {
     assert.ok(!gate.includes(label));
@@ -218,25 +220,41 @@ test('HTML preview or a real file carries all styled lessons when chat cannot re
 });
 
 test('a customized common prompt of the old default length is preserved', () => {
-  const common = '独自設定'.padEnd(24877, '文');
-  assert.equal(vm.runInNewContext(definitions + '\nstudyCommon()', { state: { common } }), common);
+  for (const length of [24877, 30019]) {
+    const common = '独自設定'.padEnd(length, '文');
+    assert.equal(
+      vm.runInNewContext(definitions + '\nstudyCommon()', { state: { common } }),
+      common,
+    );
+  }
 });
 
-test('image acquisition failures use verified fallbacks without blocking learning', () => {
-  for (const fixture of fixtures) {
-    const prompt = generate(fixture);
+test('all seven modes apply the same gallery policy even with the visual option off', () => {
+  const modes = vm.runInNewContext(definitions + '\nMODES');
+  assert.equal(modes.length, 7);
+  for (const [mode, , instruction] of modes) {
+    const prompt = generate({ ...fixtures[0], modes: [mode], visual: false });
     for (const rule of [
-      '検索結果やURLだけで表示確認済みとしない',
+      instruction,
+      '該当する正文の解説直近に積極掲載する',
+      '原則7〜8枚程度',
+      'クリック／タップで拡大、左右スワイプ／矢印で切替',
+      '現在位置と総件数、画像ごとの出典とキャプション',
+      'ネイティブ画像ギャラリーを優先',
+      '第3.10.1-B節のHTMLプレビュー／ファイル',
+      '<dialog class="sp-lightbox"',
+      '</script>',
+      '表示未検証だけを理由に正常な画像を省略したり一律リンク化したりしない',
       '空白画像枠・破損画像・プレースホルダー・ダミー画像の出力は禁止',
-      '再試行は必要最小限（原則1回）',
-      '失敗した画像だけを除外し、正常な画像を維持する',
-      '取得可能性も不明なら画像枠を出さず',
-      '確認済み原典へのリンク、自作の模式図・系統図・比較図、または表で代替する',
+      '信頼できる別出典を原則1回再試行',
+      '取得可能性不明・権利不明・破損が解消しない画像だけを除外',
+      '確認済み原典へのリンクと独自の模式図',
       '画像取得失敗・描画未検証だけを理由に、照合済み教材本文・全選択肢解説・登録コードの出力を停止しない',
       '全資格・全モード共通',
     ])
       assert.ok(prompt.includes(rule), rule);
-    assert.ok(prompt.includes('枚数より取得可能性と学習効果を優先'));
+    assert.doesNotMatch(prompt, /取得確認できた画像を必要最小限|枚数より取得可能性/);
+    if (mode === 'cross') assert.match(prompt, /上記08・09の問題形式（本文・全選択肢・条件・図表/);
   }
 });
 
@@ -250,6 +268,7 @@ for (const [version, file, length] of [
   ['7.0.3', process.env.STUDY_V703_COMMON, 24909],
   ['7.0.4 (initial)', process.env.STUDY_V704_INITIAL_COMMON, 25606],
   ['7.0.4 (final)', process.env.STUDY_V704_FINAL_COMMON, 28645],
+  ['7.0.5', process.env.STUDY_V705_COMMON, 30019],
 ]) {
   if (!file) continue;
   test(`the shipped Ver.${version} default migrates but a one-character edit survives`, () => {
