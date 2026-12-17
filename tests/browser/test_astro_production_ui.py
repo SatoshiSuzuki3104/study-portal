@@ -138,6 +138,24 @@ def forecast_rows(day, now, live):
     return result
 
 
+def check_calculation(line, row):
+    payload = row["payload"]
+    name = payload["location"]["name"].replace("（標高0m）", "")
+    context = (row["local_date"], row["location_id"], row["metric_id"], payload.get("status"))
+    assert line.locator(".world-astro-location-name").inner_text(timeout=3000) == name, context
+    displayed = line.locator(".world-astro-value").inner_text(timeout=3000)
+    if payload.get("status") == "NOT_APPLICABLE":
+        assert payload.get("value_numeric") is None and displayed == "該当なし", context
+    elif row["metric_id"] == "AST.22":
+        assert displayed.endswith(" °"), (context, displayed)
+        assert abs(float(displayed.removesuffix(" °")) - payload["value_numeric"]) <= 0.000500001, (
+            context,
+            displayed,
+        )
+    elif payload.get("value_text") is not None:
+        assert payload["value_text"].removesuffix(" JST") in displayed, (context, displayed)
+
+
 def check_view(day, rows, forecasts=(), *, national_mode=False):
     document = BeautifulSoup(HTML.read_text(encoding="utf-8"), "html.parser")
     pane_ids = ("diary418Pane", "world527LogPane", "world527StatsPane")
@@ -228,11 +246,7 @@ def check_view(day, rows, forecasts=(), *, national_mode=False):
                     card = group.locator(f'[data-metric-id="{metric}"]')
                     line = card.locator(":scope > .world503-line")
                     assert line.count() == 1, (region, metric)
-                    name = row["payload"]["location"]["name"].replace("（標高0m）", "")
-                    assert line.locator(".world-astro-location-name").inner_text() == name
-                    value = row["payload"].get("value_text")
-                    if value is not None:
-                        assert value in line.inner_text()
+                    check_calculation(line, row)
                 for metric in sorted(national.compact.COMMON_METRICS):
                     card = group.locator(f'[data-metric-id="{metric}"]')
                     line = card.locator(":scope > .world503-line")
@@ -262,11 +276,7 @@ def check_view(day, rows, forecasts=(), *, national_mode=False):
                 series_count = 2 if metric == "AST.29" and forecasts else 1
                 assert card.count() == 1 and line.count() == series_count, (region, metric)
                 calc = line.filter(has_text="推算・計算")
-                name = row["payload"]["location"]["name"].replace("（標高0m）", "")
-                assert calc.locator(".world-astro-location-name").inner_text() == name
-                value = row["payload"].get("value_text")
-                if value is not None:
-                    assert value in calc.inner_text(), (region, metric)
+                check_calculation(calc, row)
                 if series_count == 2:
                     fcst = next(r for r in forecasts if r["location_id"] == location)
                     expected = fcst["payload"]["value_text"]
@@ -319,7 +329,7 @@ def main():
     args = parser.parse_args()
     now = dt.datetime.now(c.UTC)
     if not args.live:
-        now = dt.datetime(2026, 12, 8, 6, tzinfo=c.UTC)
+        now = dt.datetime(2026, 12, 16, 6, tzinfo=c.UTC)
     day = now.astimezone(c.JST).date()
     if args.national:
         expected = national.build_extension(now, 2)
@@ -343,6 +353,11 @@ def main():
     check_view(day, rows)
     tomorrow = day + dt.timedelta(days=1)
     future_rows = records(tomorrow, now, args.live)
+    if not args.live:
+        assert any(
+            r["metric_id"] == "AST.22" and r["payload"].get("status") == "NOT_APPLICABLE"
+            for r in future_rows
+        ), "fixture must cover a JST day without a moonset"
     forecasts = forecast_rows(tomorrow, now, args.live)
     check_view(tomorrow, future_rows, forecasts)
     print("PASS forecast context", len(forecasts), "future day", tomorrow)

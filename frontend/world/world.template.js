@@ -5565,16 +5565,20 @@
     if (quality) labels.push(provenanceBadge(quality[0], quality[1]));
     if (row.payload.extra?.period_label || (currentDate && row.local_date < currentDate))
       labels.push(provenanceBadge('REFERENCE', '参考値・対象日確認'));
-    if (quality?.[2])
-      return [...labels, el('strong', quality[1] === '該当なし' ? '該当なし' : '—')];
+    const suppressedValue = quality?.[2] ? (quality[1] === '該当なし' ? '該当なし' : '—') : null;
     if (!row.metric_id.startsWith('AST.') || row.metric_id === 'AST.30') {
+      if (suppressedValue) return [...labels, el('strong', suppressedValue)];
       if (!quality && (kind === 'OBS' || kind === 'FCST'))
         return [...labels, seriesValue(kind, displayValue(row))];
       return [...labels, el('strong', displayValue(row), 'world-series-value')];
     }
     const heading = el('strong', astronomyLocationName(row), 'world-astro-location-name');
     heading.style.cssText = 'display:block;color:var(--text);font-size:1em;line-height:1.45';
-    const value = el('strong', displayValue(row).replace(/\s+JST$/, ''), 'world-astro-value');
+    const value = el(
+      'strong',
+      suppressedValue ?? displayValue(row).replace(/\s+JST$/, ''),
+      'world-astro-value',
+    );
     value.style.display = 'block';
     return [...labels, heading, value];
   }
