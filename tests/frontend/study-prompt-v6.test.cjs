@@ -62,6 +62,24 @@ const fixtures = [
     mode: 'attachment',
   },
   {
+    id: 'den',
+    name: '電験二種・一次',
+    subject: '電力',
+    year: '令和6年度',
+    scope: 'den|電力|2024',
+    q: 1,
+    mode: 'web',
+  },
+  {
+    id: 'polA',
+    name: '公害防止管理者・大気',
+    subject: 'ばいじん・粉じん特論',
+    year: '令和8年度',
+    scope: 'polA|ばいじん・粉じん特論|2026',
+    q: 1,
+    mode: 'web',
+  },
+  {
     id: 'pe2',
     name: '技術士第二次',
     subject: '必須Ⅰ',
@@ -72,10 +90,10 @@ const fixtures = [
   },
 ];
 
-test('Ver.7.0.6 prompt preserves live selection, source policy and registration contract', () => {
+test('Ver.7.0.7 prompt preserves live selection, source policy and registration contract', () => {
   for (const fixture of fixtures) {
     const prompt = generate(fixture);
-    assert.match(prompt, /Ver\.7\.0\.6/);
+    assert.match(prompt, /Ver\.7\.0\.7/);
     assert.ok(
       prompt.includes(
         `資格=${fixture.name}\n／科目=${fixture.subject}\n／年度・回次=${fixture.year}\n／scope=${fixture.scope}`,
@@ -135,7 +153,7 @@ test('Ver.7.0.6 prompt preserves live selection, source policy and registration 
     assert.equal(packet.scope, fixture.scope);
     assert.equal(packet.rows[0].q, fixture.q);
   }
-  assert.ok(generate(fixtures[2]).includes('技術士二次の番号規則'));
+  assert.ok(generate(fixtures.find(({ id }) => id === 'pe2')).includes('技術士二次の番号規則'));
   assert.ok(!generate(fixtures[0]).includes('技術士二次の番号規則'));
 });
 
@@ -220,7 +238,7 @@ test('HTML preview or a real file carries all styled lessons when chat cannot re
 });
 
 test('a customized common prompt of the old default length is preserved', () => {
-  for (const length of [24877, 30019]) {
+  for (const length of [24877, 30019, 34483]) {
     const common = '独自設定'.padEnd(length, '文');
     assert.equal(
       vm.runInNewContext(definitions + '\nstudyCommon()', { state: { common } }),
@@ -229,32 +247,44 @@ test('a customized common prompt of the old default length is preserved', () => 
   }
 });
 
-test('all seven modes apply the same gallery policy even with the visual option off', () => {
+test('all seven modes require structured lessons and galleries with the visual option off', () => {
   const modes = vm.runInNewContext(definitions + '\nMODES');
   assert.equal(modes.length, 7);
   for (const [mode, , instruction] of modes) {
-    const prompt = generate({ ...fixtures[0], modes: [mode], visual: false });
-    for (const rule of [
-      instruction,
-      '該当する正文の解説直近に積極掲載する',
-      '原則7〜8枚程度',
-      'クリック／タップで拡大、左右スワイプ／矢印で切替',
-      '現在位置と総件数、画像ごとの出典とキャプション',
-      'ネイティブ画像ギャラリーを優先',
-      '第3.10.1-B節のHTMLプレビュー／ファイル',
-      '<dialog class="sp-lightbox"',
-      '</script>',
-      '表示未検証だけを理由に正常な画像を省略したり一律リンク化したりしない',
-      '空白画像枠・破損画像・プレースホルダー・ダミー画像の出力は禁止',
-      '信頼できる別出典を原則1回再試行',
-      '取得可能性不明・権利不明・破損が解消しない画像だけを除外',
-      '確認済み原典へのリンクと独自の模式図',
-      '画像取得失敗・描画未検証だけを理由に、照合済み教材本文・全選択肢解説・登録コードの出力を停止しない',
-      '全資格・全モード共通',
-    ])
-      assert.ok(prompt.includes(rule), rule);
-    assert.doesNotMatch(prompt, /取得確認できた画像を必要最小限|枚数より取得可能性/);
-    if (mode === 'cross') assert.match(prompt, /上記08・09の問題形式（本文・全選択肢・条件・図表/);
+    for (const fixture of fixtures) {
+      const prompt = generate({ ...fixture, modes: [mode], visual: false });
+      for (const rule of [
+        '一つの段落は一つの論点を扱う',
+        '定義は必要十分な長さ',
+        '比較表。共通点・相違点・使い分け',
+        '因果図・順序図・判断フロー',
+        '模式図・断面図・系統図',
+        '独立した表示数式、記号・単位、成立条件と限界、導出・代入・結果・検算',
+        '問題原文と法令引用は、引用部分をそのまま保ち',
+        '構造化後の掲載箇所を項目単位で突き合わせる',
+        '模式図や生成画像を実物写真の枚数に含めない',
+        instruction,
+        '該当する正文の解説直近に積極掲載する',
+        '原則7〜8枚程度',
+        'クリック／タップで拡大、左右スワイプ／矢印で切替',
+        '現在位置と総件数、画像ごとの出典とキャプション',
+        'ネイティブ画像ギャラリーを優先',
+        '第3.10.1-B節のHTMLプレビュー／ファイル',
+        '<dialog class="sp-lightbox"',
+        '</script>',
+        '表示未検証だけを理由に正常な画像を省略したり一律リンク化したりしない',
+        '空白画像枠・破損画像・プレースホルダー・ダミー画像の出力は禁止',
+        '信頼できる別出典を原則1回再試行',
+        '取得可能性不明・権利不明・破損が解消しない画像だけを除外',
+        '確認済み原典へのリンクと独自の模式図',
+        '画像取得失敗・描画未検証だけを理由に、照合済み教材本文・全選択肢解説・登録コードの出力を停止しない',
+        '全資格・全モード共通',
+      ])
+        assert.ok(prompt.includes(rule), rule);
+      assert.doesNotMatch(prompt, /取得確認できた画像を必要最小限|枚数より取得可能性/);
+      if (mode === 'cross')
+        assert.match(prompt, /上記08・09の問題形式（本文・全選択肢・条件・図表/);
+    }
   }
 });
 

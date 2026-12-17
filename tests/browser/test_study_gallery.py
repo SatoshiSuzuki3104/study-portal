@@ -1,6 +1,8 @@
-"""Exercise the shipped standalone HTML gallery with synthetic ICP-MS images."""
+"""Exercise the shipped standalone lesson styles and gallery with synthetic images."""
 
 import argparse
+import json
+from math import isclose
 import re
 from pathlib import Path
 from urllib.parse import unquote
@@ -13,8 +15,14 @@ ORIGIN = "https://study-gallery.test"
 
 
 def lesson_html():
+    portal = PORTAL.read_text()
+    common = json.JSONDecoder().raw_decode(re.search(r"^const baseCommon=(.*)$", portal, re.M)[1])[
+        0
+    ]
+    rendering_rules = common.split("#### 3.10.3 ")[1].split("#### 3.10.4 ")[0]
+    markup, styles = re.findall(r"```(?:html|css)\n([\s\S]*?)\n```", rendering_rules)
     template = (
-        re.search(r"^const studyGalleryExample=`([\s\S]*?)`;", PORTAL.read_text(), re.M)
+        re.search(r"^const studyGalleryExample=`([\s\S]*?)`;", portal, re.M)
         .group(1)
         .replace(r"<\/script>", "</script>")
     )
@@ -38,6 +46,13 @@ def lesson_html():
     return (
         '<!doctype html><html lang="ja"><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
+        + f"<style>{styles}</style>{markup}"
+        + '<section class="sp-lesson"><div class="sp-scroll" role="region" '
+        'aria-label="比較表" tabindex="0"><table class="sp-comparison">'
+        '<caption>比較表</caption><tbody><tr><th scope="row">条件</th><td>判断</td></tr>'
+        '</tbody></table></div><p><span class="sp-term">幅を超える専門用語'
+        + "の長い表記" * 30
+        + "</span>の定義。</p></section>"
         + template.replace(
             sample,
             gallery("ICP-MS", 8)
@@ -46,6 +61,51 @@ def lesson_html():
             + gallery("画像なし", 1),
         )
     )
+
+
+def verify_structure(page, width):
+    terms = page.get_by_role("table", name="この選択肢の用語と定義")
+    expect(terms.get_by_role("rowheader", name="専門用語")).to_be_visible()
+    expect(terms.get_by_role("cell")).to_have_text("定義の本文と最重要語句。")
+    term = terms.locator(".sp-term")
+    expect(term).to_have_css("color", "rgb(255, 255, 255)")
+    expect(term).to_have_css("background-color", "rgba(30, 64, 175, 0.75)")
+    assert term.evaluate(
+        """el => {
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          return range.getClientRects().length === 1;
+        }"""
+    )
+    key = terms.locator(".sp-key")
+    key_size = key.evaluate("el => parseFloat(getComputedStyle(el).fontSize)")
+    assert isclose(key_size, 16 * 1.08, rel_tol=0, abs_tol=0.0001)
+    expect(key).to_have_css("font-weight", "850")
+    expect(key).to_have_css("color", "rgb(30, 64, 175)")
+    for color, rgb in [
+        ("red", "185, 28, 28"),
+        ("blue", "30, 64, 175"),
+        ("purple", "107, 33, 168"),
+        ("green", "22, 101, 52"),
+    ]:
+        marker = page.locator(f".sp-mark.sp-{color}")
+        size = marker.evaluate("el => getComputedStyle(el).backgroundSize")
+        horizontal, height = size.split()
+        assert horizontal == "100%" and height.endswith("px")
+        assert isclose(float(height.removesuffix("px")), 16 * 0.40, rel_tol=0, abs_tol=0.0001)
+        expect(marker).to_have_css("padding-inline-start", "0px")
+        expect(marker).to_have_css("padding-inline-end", "0px")
+        assert f"rgba({rgb}, 0.24)" in marker.evaluate("el => getComputedStyle(el).backgroundImage")
+    flow = page.locator(".sp-flow")
+    expect(flow.get_by_text("適用条件を照合する。")).to_be_visible()
+    expect(flow.get_by_text("満たさない → 例外規定を確認する。")).to_be_visible()
+    expect(page.locator(".sp-equation").last).to_have_text("E = 60 W × 2 h = 120 Wh")
+    comparison = page.get_by_role("region", name="比較表")
+    comparison.focus()
+    expect(comparison).to_be_focused()
+    if width == 390:
+        assert comparison.evaluate("el => el.scrollWidth > el.clientWidth")
+    assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
 
 
 def swipe(page, horizontal_delta, vertical_delta=0):
@@ -94,6 +154,7 @@ def verify_layout(browser, width):
 
     page.route("**/*", respond)
     page.goto(ORIGIN)
+    verify_structure(page, width)
     normal = page.locator(".sp-lesson").filter(has=page.get_by_role("heading", name="ICP-MS"))
     mixed = page.locator(".sp-lesson").filter(has=page.get_by_role("heading", name="破損混在"))
     empty = page.locator(".sp-lesson").filter(has=page.get_by_role("heading", name="画像なし"))
@@ -115,6 +176,7 @@ def verify_layout(browser, width):
     expect(viewer).to_be_visible()
     expect(counter).to_have_text("1 / 8")
     expect(viewer.locator("img")).to_have_attribute("alt", "ICP-MS 1")
+    expect(normal.locator("button:not(:has(img))")).to_have_css("visibility", "hidden")
     expect(viewer.get_by_text("合成図 ICP-MS 1")).to_be_visible()
     expect(viewer.get_by_role("link", name="出典 合成資料")).to_have_attribute(
         "href", ORIGIN + "/sources/ICP-MS-1"
@@ -158,5 +220,7 @@ if __name__ == "__main__":
         browser = getattr(playwright, args.engine).launch()
         for viewport_width in (390, 1280):
             verify_layout(browser, viewport_width)
-            print(f"{args.engine} {viewport_width}px: standalone Study Portal gallery passed")
+            print(
+                f"{args.engine} {viewport_width}px: standalone Study Portal lesson and gallery passed"
+            )
         browser.close()
