@@ -2,6 +2,7 @@
 
 import argparse
 import json
+from math import isclose
 import re
 from pathlib import Path
 from urllib.parse import unquote
@@ -76,9 +77,11 @@ def verify_structure(page, width):
           return range.getClientRects().length === 1;
         }"""
     )
-    expect(terms.locator(".sp-key")).to_have_css("font-size", "17.28px")
-    expect(terms.locator(".sp-key")).to_have_css("font-weight", "850")
-    expect(terms.locator(".sp-key")).to_have_css("color", "rgb(30, 64, 175)")
+    key = terms.locator(".sp-key")
+    key_size = key.evaluate("el => parseFloat(getComputedStyle(el).fontSize)")
+    assert isclose(key_size, 16 * 1.08, rel_tol=0, abs_tol=0.0001)
+    expect(key).to_have_css("font-weight", "850")
+    expect(key).to_have_css("color", "rgb(30, 64, 175)")
     for color, rgb in [
         ("red", "185, 28, 28"),
         ("blue", "30, 64, 175"),
@@ -86,7 +89,10 @@ def verify_structure(page, width):
         ("green", "22, 101, 52"),
     ]:
         marker = page.locator(f".sp-mark.sp-{color}")
-        expect(marker).to_have_css("background-size", "100% 6.4px")
+        size = marker.evaluate("el => getComputedStyle(el).backgroundSize")
+        horizontal, height = size.split()
+        assert horizontal == "100%" and height.endswith("px")
+        assert isclose(float(height.removesuffix("px")), 16 * 0.40, rel_tol=0, abs_tol=0.0001)
         expect(marker).to_have_css("padding-inline-start", "0px")
         expect(marker).to_have_css("padding-inline-end", "0px")
         assert f"rgba({rgb}, 0.24)" in marker.evaluate("el => getComputedStyle(el).backgroundImage")
