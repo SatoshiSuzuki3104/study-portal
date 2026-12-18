@@ -905,6 +905,182 @@
     if (!eq(snapshot(state), next)) redraw(s);
     else state = s;
   }
+  // Project only additions onto the exact remote payload. Older records may carry
+  // fields that the current Portal normalizes away when displaying them.
+  function appendExtensionChanges(before, after, remote, additions) {
+    if (eq(before, after)) return remote;
+    if (before === undefined && remote === undefined) return after;
+    if (!plain(before) || !plain(after) || (remote !== undefined && !plain(remote)))
+      throw Error('既存データに変更が必要なため登録を停止しました。');
+    const next = { ...remote };
+    for (const key of new Set([...Object.keys(before), ...Object.keys(after)])) {
+      if (eq(before[key], after[key])) continue;
+      if (before[key] === undefined && remote?.[key] === undefined) {
+        additions[key] = after[key];
+        next[key] = after[key];
+        continue;
+      }
+      const nested = {};
+      next[key] = appendExtensionChanges(before[key], after[key], remote?.[key], nested);
+      additions[key] = nested;
+    }
+    return next;
+  }
+  let extensionScope;
+  let extensionContext;
+  let extensionRemote;
+  window.sp140Context = () => {
+    const scope = restoreScope();
+    if (!eq(scope, extensionScope)) {
+      extensionScope = scope;
+      extensionContext = crypto.randomUUID();
+      extensionRemote = null;
+    }
+    return extensionContext;
+  };
+  window.sp140Register = async (packets, batch, context) => {
+    const currentContext = window.sp140Context();
+    if (batch && context !== currentContext)
+      throw Error('登録先のPortalまたはアカウントが変わりました。新しい同期を開始してください。');
+    const unavailable = () =>
+      window.sp414RegistrationBlock() ||
+      (restoreInFlight || dirty() || busy40
+        ? 'Portalの準備または入力の保存を確認してください。'
+        : '');
+    const block = unavailable();
+    if (block) throw Error(block);
+    if (
+      !Array.isArray(packets) ||
+      !packets.length ||
+      packets.length > 500 ||
+      packets.some((x) => typeof x !== 'string' || x.length > 250000)
+    )
+      throw Error('登録データの件数または長さが上限を超えています。');
+    if (!session && batch) throw Error('一括同期にはPortalのクラウドログインが必要です。');
+    if (session && (restorePending() || !navigator.onLine))
+      throw Error('クラウド履歴の復元とネット接続を確認してください。');
+    const scope = restoreScope();
+    const sequence = seq;
+    const isCurrent = () => sameRestoreScope(scope) && sequence === seq && !dirty();
+    const requireCurrent = () => {
+      if (!isCurrent())
+        throw Error('Portalの入力またはアカウントが変わりました。再試行してください。');
+    };
+    const restoreTimer = () => {
+      if (session && sequence !== seq) schedule();
+    };
+    busy = true;
+    clearTimeout(timer);
+    let verifiedCloud = false;
+    try {
+      await durable();
+      requireCurrent();
+      const local = snapshot(state);
+      let staged;
+      let report;
+      if (!session) {
+        staged = clone(state);
+        report = sp140Plan(staged, packets, false);
+        appendExtensionChanges(local, snapshot(staged), local, {});
+        if (report.firstTarget) {
+          persistMeta({}, staged);
+          await durable();
+          requireCurrent();
+          redraw(staged);
+        }
+      } else {
+        if (!eq(local, meta.base)) {
+          schedule();
+          throw Error('Portalで未同期の変更を保存してから再試行してください。');
+        }
+        const path = '/rest/v1/study_portal_state?user_id=eq.' + encodeURIComponent(scope.user);
+        let row;
+        if (extensionRemote) {
+          const versions = await api(path + '&select=revision,updated_at');
+          if (
+            Number(versions?.[0]?.revision) === Number(extensionRemote.revision) &&
+            versions[0].updated_at === extensionRemote.updated_at
+          )
+            row = extensionRemote;
+        }
+        if (!row) {
+          const rows = await api(path + '&select=revision,payload,updated_at');
+          if (!Array.isArray(rows) || rows.length !== 1 || !plain(rows[0].payload))
+            throw Error('クラウドの登録済みデータを確認できません。');
+          [row] = rows;
+        }
+        if (typeof row.updated_at !== 'string' || !row.updated_at)
+          throw Error('クラウドの保存日時を確認できません。');
+        const revision = Number(row.revision);
+        if (!Number.isSafeInteger(revision) || revision < 1)
+          throw Error('クラウドの保存版を確認できません。');
+        requireCurrent();
+        staged = full(row.payload, state.sel);
+        const before = snapshot(staged);
+        report = sp140Plan(staged, packets, batch);
+        let payload = row.payload;
+        let confirmed = row;
+        if (report.firstTarget) {
+          const additions = {};
+          payload = appendExtensionChanges(before, snapshot(staged), payload, additions);
+          extensionRemote = null;
+          const write = await api('/rest/v1/rpc/study_portal_append', {
+            method: 'POST',
+            body: { p_expected: revision, p_updated_at: row.updated_at, p_additions: additions },
+          });
+          if (!write?.ok || Number(write.revision) !== revision + 1 || !write.updated_at)
+            throw Error('クラウドへの保存を確認できません。登録済みを照合して再試行してください。');
+          const versions = await api(path + '&select=revision,updated_at');
+          confirmed = versions?.[0];
+          if (
+            Number(confirmed?.revision) !== Number(write.revision) ||
+            confirmed?.updated_at !== write.updated_at
+          )
+            throw Error(
+              '保存後のクラウド版を確認できません。登録済みを照合して再試行してください。',
+            );
+        }
+        requireCurrent();
+        // Adopt the same verified version as the next normal sync base.
+        adopt(
+          snapshot(staged),
+          snapshot(full(payload)),
+          Number(confirmed.revision),
+          new Date().toISOString(),
+        );
+        await durable();
+        requireCurrent();
+        confirmedRemote = {
+          base: meta.base,
+          revision: meta.revision,
+          updatedAt: confirmed.updated_at,
+        };
+        extensionRemote = { ...confirmed, payload };
+        verifiedCloud = true;
+      }
+      let navigated = false;
+      if (!batch && report.firstTarget) {
+        // Use the same rendering mode as cloud adoption so opening the saved
+        // target does not change the user's recent-study list or enqueue a write.
+        window.portalRemoteRender = true;
+        rendering = true;
+        try {
+          sp40Move(report.firstTarget);
+          navigated = true;
+        } catch (_) {
+          // Verified save still counts. Leave the source tab open if navigation failed.
+        } finally {
+          rendering = false;
+          window.portalRemoteRender = false;
+        }
+      }
+      return { ok: true, outcomes: report.outcomes, closeEligible: navigated, cloud: !!session };
+    } finally {
+      busy = false;
+      if (verifiedCloud) label('同期済み', '拡張機能の登録結果をクラウドと端末で確認しました。');
+      restoreTimer();
+    }
+  };
   async function sync(manual = false) {
     if (restoreInFlight) {
       restoreSyncPending = true;

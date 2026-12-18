@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "NEXUS 直接登録・タブなし",
+  "version": "1.4.0",
+  "description": "ChatGPTの資格・テキスト・日記をStudy Portalへ登録・一括同期する。",
+  "permissions": ["scripting", "storage"],
+  "host_permissions": [
+    "https://satoshisuzuki3104.github.io/study-portal/*",
+    "https://chatgpt.com/*",
+    "https://chat.openai.com/*"
+  ],
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "action": {
+    "default_title": "NEXUS 1.4.0：ワンタップ登録と直近5日分の一括同期",
+    "default_icon": {
+      "32": "icon32.png",
+      "128": "icon128.png"
+    }
+  }
+}
