@@ -25,6 +25,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import datetime as dt
+          import json
           import extra516 as adapter
           from nexus_adapters.world_bank import annual_request_url, split_annual_batch
 
@@ -36,6 +37,14 @@ jobs:
           variables = [route["variable"] for _, route in group]
           url = annual_request_url(adapter.WB, ";".join(variables), now)
           raw, digest = adapter.fetch(url)
+          # Public provider metadata only; no raw rows, secrets, or response bodies.
+          payload = json.loads(raw)
+          header = payload[0] if isinstance(payload, list) and payload else payload
+          print("response shape", type(payload).__name__, len(payload) if isinstance(payload, list) else "not-list", type(header).__name__)
+          if isinstance(header, dict):
+              print("pagination/source", {key: header.get(key) for key in ("page", "pages", "per_page", "total", "sourceid")})
+              if isinstance(header.get("message"), list):
+                  print("provider message IDs", [m.get("id") for m in header["message"] if isinstance(m, dict)])
           parts = split_annual_batch(raw, variables)
           for metric, route in group:
               records, warnings = adapter.parse(
