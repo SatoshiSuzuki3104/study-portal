@@ -1,0 +1,8 @@
+{
+  "contract_version": 1,
+  "metric_id": "SW.10",
+  "title_ja": "磁場Bz",
+  "unit": "nT",
+  "revision": 1,
+  "status": "作成中"
+}

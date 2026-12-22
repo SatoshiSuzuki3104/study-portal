@@ -1,0 +1,750 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "SW",
+  "items": {
+    "SW.11": {
+      "metric_id": "SW.11",
+      "title_ja": "太陽風動圧",
+      "title_en": "Solar wind proton dynamic pressure",
+      "unit": "nPa",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-22",
+      "wikipedia": {
+        "summary": "流れが面を押す効果を考えるときには、粒子一個が運ぶ運動量と、一定時間にその面を通る粒子の数の両方が効く。太陽風の動圧は、この運動量の流れを単位面積あたりで表した量である。地球の磁場が太陽風を押し返す境界の位置を考える手掛かりになる。陽子だけの密度と速度から求める近似では、ヘリウムイオンの寄与や熱運動による圧力、磁場による圧力を含まない。どの成分を計算した値であるかを確かめて比較する。",
+        "scope": "太陽風の基礎と指標の読み方",
+        "difference": "同じ主衛星の同じ行で有効な陽子密度と速度を使う計算値。実装の記録種別はOBSだが、圧力の直接測定値ではない。",
+        "checked_at": "2026-12-22",
+        "ja": {
+          "title": "太陽風",
+          "url": "https://ja.wikipedia.org/wiki/%E5%A4%AA%E9%99%BD%E9%A2%A8"
+        },
+        "en": {
+          "title": "Solar wind",
+          "url": "https://en.wikipedia.org/wiki/Solar_wind"
+        },
+        "attribution": "日英Wikipediaを参考に独自記述。本文・画像の転載なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "太陽風動圧",
+        "lead": "太陽風動圧は、太陽風が運ぶ運動量の流れを表します。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 速度の変化が効く理由",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "同じ数密度の流れを倍の速さにすると、面に到着する粒子数が倍になり、各粒子が運ぶ運動量も倍になる。両方を掛けるので、単位時間に運ぶ運動量は4倍になる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "B02 流れに直交する面",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "流れの向きに垂直な仮想面を考える。そこを通過する単位時間・単位面積あたりの流れ方向の運動量をここでの動圧とする。単位は力を面積で割ったPaで、太陽風ではその10億分の1のnPaが便利だ。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "B03 二乗の曲がり方",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "図では毎秒200 kmずつ同じ幅で増速した。最初の増加幅は約1.00 nPa、次は約1.67 nPa。もとの速さが大きいほど、同じ増速でも増分が大きくなる。"
+                },
+                {
+                  "type": "figure",
+                  "id": "concept"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "B04 二分の一を掛けるか",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "運動エネルギーを体積で割ると質量密度と速さの二乗の積の半分になる。これも圧力と同じ次元を持つ。太陽風の運動量流束を求める今回の定義とは係数が異なるので、単位だけで式を選ばない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "B05 磁気圏との接点",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "太陽風が押す作用が強まると、ほかの条件が同じなら昼側の磁気圏境界は地球に近づきやすい。実際には磁場の方向や内部の圧力も変わるため、動圧だけで境界の正確な位置は決まらない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 微小な柱を考える",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "短い時間に面を通過する流体の体積は、面積に速度と時間を掛けたもの。その体積に質量密度を掛け、さらに速度を掛けると運ばれる運動量になる。面積と時間で割ると速度の二乗が残る。"
+                },
+                {
+                  "type": "math",
+                  "latex": "P=\\frac{(\\rho Av\\Delta t)v}{A\\Delta t}=\\rho v^2",
+                  "note": "質量密度ρ、断面積A、正の速さv、時間幅Δt。定常で一様な流れ。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "T02 係数を作る",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "陽子質量を約1.673×10⁻²⁷ kgとする。個/cm³を個/m³にする係数は10の6乗。km/sの二乗からSIへの係数も10の6乗。さらにPaからnPaへ10の9乗を掛け、合計で指数が21増える。"
+                },
+                {
+                  "type": "math",
+                  "latex": "P\\,[\\mathrm{nPa}]\\simeq1.67262\\times10^{-6} n_p v^2",
+                  "note": "陽子数密度は個/cm³、速さはkm/s。陽子のみ。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "T03 二つの入力を選ぶ",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "NOAAの風データでactiveが真の同一行に陽子密度と速さがそろうことを確かめる。日別の最後の密度と最後の速さを独立に探す処理では、入力の時刻がずれる可能性がある。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "T04 相対誤差を読む",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "小さな変化なら速度の相対変化が約2倍の重みで入る。密度が一定で速さが10%増すと、厳密には1.1の二乗で21%増。一次近似20%との差は二乗の項に由来する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\frac{\\delta P}{P}\\simeq\\frac{\\delta n}{n}+2\\frac{\\delta v}{v}",
+                  "note": "正の密度と速さの微小な符号付き変化。独立誤差の分散を合成する式ではない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "T05 密度を倍にする",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "400 km/sで密度が2、4、8個/cm³と増える場合、動圧は約0.535、1.070、2.141 nPaとなる。丸めの影響を避けるため計算中は係数を保持し、表示時に桁を整える。"
+                },
+                {
+                  "type": "figure",
+                  "id": "compare"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 記録の種類",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "現行のextra506.pyは測定した二量から算出して他の太陽風項目と同じOBS区分で記録する。由来を説明するときは、圧力センサーで直接測った値と解釈せず、入力と計算式を併記する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "E02 別資料と比較する前に",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "ヘリウムを含める資料では同じ陽子数密度でも大きい値になり得る。仮に陽子100個にヘリウム原子核4個が同じ速度で流れれば、質量を約4倍として陽子だけの約1.16倍である。一定の補正率をすべての行に適用しない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "E03 同じ行での再計算",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "2026年12月21日14時59分UTCのNOAA SOLAR1は陽子密度1.59個/cm³、速さ358.3 km/s。実装の係数1.67262192369×10⁻⁶に1.59と358.3の二乗を掛けると約0.34142 nPa。日本時間23時59分の行である。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "E04 平均するときの罠",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "密度一定で300と500 km/sの流れが等時間なら、速度の二乗平均は17万、平均速度の二乗は16万となる。時間平均動圧が必要なときは、各時点で動圧を計算してから時間の重みを付ける。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "E05 急上昇の判別",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "動圧が大きくなったら、同時刻の速度比の二乗と密度比を別々に算出する。どちらの寄与が大きいか説明できる。分母となる値が0のときは比を使わず、元の値と差を示す。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 衛星運用での利用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "磁気圏境界の位置変化を調べる担当者は、動圧の増加時刻と衛星の位置、周辺の磁場変化を突き合わせる。上流の観測時刻を衛星での変化時刻にそのまま転記しない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "P02 異なる時刻の入力",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "12時に密度5と速度400、12時1分には速度600だけが届いた場合、最後の有効な組は12時で約1.34 nPa。密度を持ち越して3.01 nPaとする計算は、別途補間の仮定を導入している。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "P03 設備の点検票",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "庁舎の低圧盤や配管で扱う圧力と同じPaでも、上流の宇宙プラズマの動圧を地上の機器が直接受けるわけではない。地上の設備点検では現場の測定値と故障記録を優先する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "P04 単位の検算",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "kg/m³にm²/s²を掛けるとkg/(m s²)になる。これはN/m²である。再計算の結果が何桁も違う場合は、kmからmへの換算を二乗する前に済ませたか確認しよう。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "P05 変化率の確認",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "次の演習では同じ粒子組成と同じ圧力の定義を使う。まず密度比を求め、速度比の二乗と掛け合わせる。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "密度が半分、速度が2倍なら？",
+                  "answer": "0.5×4で2倍。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "密度が4倍でも動圧を同じにする速度は？",
+                  "answer": "元の半分。二乗すると4分の1。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "同じ日に有効な密度と速度が別々の行にしかないときは？",
+                  "answer": "この集計では計算しない。同時刻の有効な組が必要。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "concept": {
+            "path": "figures/SW.11/concept.svg",
+            "alt": "200 km/s 0.335 nPa、400 km/s 1.338 nPa、600 km/s 3.011 nPa",
+            "caption": "陽子分のみ。速度を1対2対3にすると動圧は1対4対9。",
+            "source": "自作。本文の仮想例を図示。"
+          },
+          "compare": {
+            "path": "figures/SW.11/compare.svg",
+            "alt": "2個/cm³ 0.535 nPa、4個/cm³ 1.07 nPa、8個/cm³ 2.141 nPa",
+            "caption": "同じ速度では密度が倍になるたびに動圧も倍になる。",
+            "source": "自作。本文の仮想例を図示。"
+          }
+        }
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "太陽風動圧は、太陽風が運ぶ運動量の流れを表します。",
+            "陽子の密度が2倍なら動圧は2倍、速度だけが2倍なら4倍です。",
+            "同じ時刻の密度と速度を使い、単位はnPaで示します。"
+          ],
+          "figures": [
+            "concept"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 速度の変化が効く理由"
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 二乗の曲がり方"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "TRACE",
+            "PHYS",
+            "NX",
+            "MP"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "粒子の運動量と面を通る粒子数がどちらも速さに比例するので、動圧は速さの二乗に比例します。",
+            "密度5個/cm³、速度400 km/sなら陽子だけで約1.34 nPaです。",
+            "この計算では空気力学でよく使う2分の1を掛けません。",
+            "別々の日次欄の最新値を掛ける前に、元の標本時刻が一致しているかを確かめます。"
+          ],
+          "figures": [
+            "concept",
+            "compare"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 流れに直交する面"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 係数を作る"
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 密度を倍にする"
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 同じ行での再計算"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "TRACE",
+            "PHYS",
+            "NX",
+            "MP"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 速度の変化が効く理由",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 流れに直交する面",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 二乗の曲がり方",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 微小な柱を考える",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 係数を作る",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 二つの入力を選ぶ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 相対誤差を読む",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 密度を倍にする",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 同じ行での再計算",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 3,
+              "title": "E04 平均するときの罠",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 異なる時刻の入力",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 変化率の確認",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "references": [
+        {
+          "id": "DATA",
+          "organization": "NOAA SWPC",
+          "title": "Real Time Solar Wind",
+          "url": "https://services.swpc.noaa.gov/json/rtsw/rtsw_wind_1m.json",
+          "section": "SOLAR1 • 2026-12-21 14:59 UTC • proton_density / proton_speed",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "TRACE",
+          "organization": "NOAA SWPC",
+          "title": "Real Time Solar Wind",
+          "url": "https://www.spaceweather.gov/products/solar-wind",
+          "section": "IMF GSM / Plasma",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "PHYS",
+          "organization": "NOAA SWPC",
+          "title": "Solar Wind",
+          "url": "https://www.spaceweather.gov/phenomena/solar-wind",
+          "section": "太陽風と地球磁気圏",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "NX",
+          "organization": "NEXUS",
+          "title": "日別値の選択条件",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/795223e7e30da328dd623c1c2cb73292a45b93a5/world_backend/extra506.py",
+          "section": "solar_wind / SW.11",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "MP",
+          "organization": "NIST",
+          "title": "CODATA proton mass",
+          "url": "https://physics.nist.gov/cgi-bin/cuu/Value?mp",
+          "section": "陽子質量",
+          "checked_at": "2026-12-22"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "SW.06",
+          "relation": "速度は二乗で寄与"
+        },
+        {
+          "id": "SW.07",
+          "relation": "陽子の数密度から質量密度へ"
+        },
+        {
+          "id": "SW.08",
+          "relation": "温度に関係する熱圧と区別"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 2,
+          "theme": "一般知識の補助・太陽放射と大気"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": false,
+        "description": "同じ主衛星の同じ行で有効な陽子密度と速度を使う計算値。実装の記録種別はOBSだが、圧力の直接測定値ではない。"
+      }
+    }
+  }
+}

@@ -1,0 +1,711 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "SW",
+  "items": {
+    "SW.09": {
+      "metric_id": "SW.09",
+      "title_ja": "惑星間磁場強度",
+      "title_en": "Interplanetary magnetic field magnitude",
+      "unit": "nT",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-22",
+      "wikipedia": {
+        "summary": "太陽風が運ぶ磁場は、空間の各点で向きと大きさを持つ。地球の太陽側で測った磁場を三本の互いに直交する軸に分けると、向きの情報を残したまま数値で表せる。一方、矢印の長さだけに注目することで、方向が変化する場面でも強さを比較しやすくなる。ただし、時間内に向きの違う磁場を平均すると、成分の打ち消しが起こる。各時点の強さを平均した量と平均ベクトルの長さを区別する必要がある。",
+        "scope": "太陽風の基礎と指標の読み方",
+        "difference": "主衛星のbt欄をJST各日の最新有効値として使用。磁場成分の平均から再構成した長さに差し替えない。",
+        "checked_at": "2026-12-22",
+        "ja": {
+          "title": "太陽風",
+          "url": "https://ja.wikipedia.org/wiki/%E5%A4%AA%E9%99%BD%E9%A2%A8"
+        },
+        "en": {
+          "title": "Solar wind",
+          "url": "https://en.wikipedia.org/wiki/Solar_wind"
+        },
+        "attribution": "日英Wikipediaを参考に独自記述。本文・画像の転載なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "惑星間磁場強度",
+        "lead": "惑星間磁場強度は、太陽風に含まれる磁場の矢印の長さに相当します。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 強い磁場は南向きか",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "コンパスの針を矢印に見立て、向きを変えずに長さだけ倍にする。次に長さは固定して半回転させる。前者では強さが変わり、後者では向きだけが変わる。二つの変化を区別して磁場を読む。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "B02 単位と対象",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "太陽と地球の間を流れるプラズマに伴う磁束密度の大きさをnTで表す。1 nTは10億分の1テスラ。地上の磁力計が測る局所的な磁場と場所も背景も異なる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "B03 直角三角形の利用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "図の二成分を直角に置き、端から端までの斜辺を求める。3の二乗と4の二乗を足すと25。平方根は5になる。二つの棒を同一方向の長さとして継ぎ足さない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "concept"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "B04 負の成分を含む場合",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Xが−3、Yが4でも二乗すると同じ長さになる。ここで絶対値を取ってよいのは強度を調べているからで、方向を問うときに符号を消すと太陽側と反太陽側の区別も失われる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "B05 強度と応答",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "同じ強さでも磁場の向きやそれが続く時間により地球磁気圏との結合は変わる。地上の観測所を組み合わせた活動指数と上流の強度には一対一の対応はない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 三次元へ拡張",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "まずXY平面に射影した矢印の長さを求める。この矢印はZ軸と垂直なので、もう一度三平方の定理を使える。すべての成分を同じ座標系と時刻で用意することが前提になる。"
+                },
+                {
+                  "type": "math",
+                  "latex": "B=\\sqrt{B_x^2+B_y^2+B_z^2}",
+                  "note": "各成分と結果はnT。同一標本の直交成分を使用。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "T02 座標軸の回転",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "直交した物差しを回しても矢印そのものの長さは変わらない。座標変換の前後で成分は変化してよい。異なる軸系から一成分ずつ都合よく選ぶと、直交した一組にならないおそれがある。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "T03 磁力計の出力",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "宇宙機に載せた磁力計は複数方向の信号から磁場を測る。機体が発生する磁場、軸の向き、零点が成分に影響し得る。利用時には提供された座標名と主衛星の識別子を記録する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "T04 平均の順序",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "短時間の各ベクトルを足してから長さを取ると、逆向きの成分が相殺される。長さを先に取った平均より大きくならないことは三角不等式から分かる。同じ標本と同じ重みでの比較に限る。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\left|\\frac{1}{N}\\sum_i\\mathbf B_i\\right|\\leq\\frac{1}{N}\\sum_i|\\mathbf B_i|",
+                  "note": "N個の等重みのベクトルを平均。左は平均した矢印の長さ、右は長さの平均。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "T05 ゼロの意味を調べる",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "前半が東向き5 nT、後半が西向き5 nTで、時間は等しいとする。長さの平均は5 nT、平均ベクトルの長さは0 nT。途中で磁場が常に消えていたという結論にはならない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "compare"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 読み取る列",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "NOAAの磁場配信で主衛星を示すactiveを確認し、時刻とbtを対にする。NEXUSは有効なbtのうち日本時間の当日で最も新しい値を使う。表示値からその日の最大や平均は復元できない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "E02 照合の条件",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "同一の衛星と時間欄を確認し、まずbtそのものを読み取る。成分を使った長さの再計算は別欄に記録する。差が出たら成分と強度の時間集計や丸め、利用した標本の違いを調べる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "E03 一致しない実例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "NOAA SOLAR1の2026年12月21日14時59分UTCのbtは1.90 nT。GSMの三成分−1.71、−0.65、−0.43 nTから求める長さは約1.879 nT。差は約0.021 nTで、NEXUSは配信欄の1.90を採用する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "E04 差を解釈する限界",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "同じ時刻の行だけでは平均手順や各瞬間の向きまで分からない。丸めだけが原因とも、向きの変動が原因とも断定できない。原因を切り分けるには処理仕様とより短い間隔の元標本が必要になる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "E05 監視の優先順位",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "強度が急に増したら、同時にBzの符号と時間変化を見る。磁場強度が上がったという事実と、地上設備への影響が確認されたという事実を別の記録にする。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 グラフ設計",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "全強度はゼロから上へ、成分はゼロ線を中心に上下へ表示すると意味を取り違えにくい。異なるレンジのグラフを並べるときは同じ高さが同じnTを示すとは限らない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "P02 切替日の調査",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "ピークが衛星の切替と重なったら、前後の衛星名と利用できる時間帯を書き出す。別衛星の重複観測があれば時刻をそろえて比較し、段差が機器に由来する可能性を残す。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "P03 公共施設の点検",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "施設の変圧器で異常が発生しても、上流のbtだけでは地表電場を計算できない。地上の磁場変化、地下の電気伝導度、線路の向きや接地、設備ログなど対象に近い情報が要る。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "P04 ベクトルの復習",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "一つの成分の絶対値が同時刻のベクトル長を超えないことを二乗和から説明しよう。実データで逆転を見つけた場合は、同じ時刻・集計条件かを先に点検する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "P05 符号と長さの演習",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "ベクトルの向きを保つ必要がある問いと、強さだけを求める問いを分ける。平均の問題では、どの段階で符号が消えるかを書き添える。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "成分が−6、0、8 nTの強度は？",
+                  "answer": "10 nT。二乗和が100になる。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "全成分の符号を反転すると？",
+                  "answer": "強度は同じで、向きが逆になる。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "btが欠測なら勝手に三成分で代用してよいか。",
+                  "answer": "配信値としては代用しない。別計算であることと集計条件を明示する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "concept": {
+            "path": "figures/SW.09/concept.svg",
+            "alt": "X成分 3 nT、Y成分 4 nT、長さ 5 nT",
+            "caption": "Z成分はゼロと仮定。直交成分の単純な和7 nTにはならない。",
+            "source": "自作。本文の仮想例を図示。"
+          },
+          "compare": {
+            "path": "figures/SW.09/compare.svg",
+            "alt": "強さの平均 5 nT、平均後の長さ 0 nT",
+            "caption": "向きを含めて平均すると打ち消しが起こる。0の行は有効値。",
+            "source": "自作。本文の仮想例を図示。"
+          }
+        }
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "惑星間磁場強度は、太陽風に含まれる磁場の矢印の長さに相当します。",
+            "強さは負になりませんが、向きに応じて成分には負の値が現れます。",
+            "NEXUSでは配信されたbt欄を読みます。"
+          ],
+          "figures": [
+            "concept"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 強い磁場は南向きか"
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 直角三角形の利用"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "TRACE",
+            "PHYS",
+            "NX"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "互いに直交する成分が3、4、0 nTなら、長さは5 nTです。",
+            "向きを逆転しても同じ長さです。南向きかどうかは別にBzで確かめます。",
+            "等しい強さで逆向きの磁場を平均するとベクトルはゼロになります。",
+            "そのため1分値の各成分から計算し直した長さと、配信された強さが一致しない場合があります。"
+          ],
+          "figures": [
+            "concept",
+            "compare"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 単位と対象"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 座標軸の回転"
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 ゼロの意味を調べる"
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 一致しない実例"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "TRACE",
+            "PHYS",
+            "NX"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 強い磁場は南向きか",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 単位と対象",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 直角三角形の利用",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 三次元へ拡張",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 座標軸の回転",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 磁力計の出力",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 平均の順序",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 ゼロの意味を調べる",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 一致しない実例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 3,
+              "title": "E04 差を解釈する限界",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 切替日の調査",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 符号と長さの演習",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "references": [
+        {
+          "id": "DATA",
+          "organization": "NOAA SWPC",
+          "title": "Real Time Solar Wind",
+          "url": "https://services.swpc.noaa.gov/json/rtsw/rtsw_mag_1m.json",
+          "section": "SOLAR1 • 2026-12-21 14:59 UTC • bt",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "TRACE",
+          "organization": "NOAA SWPC",
+          "title": "Real Time Solar Wind",
+          "url": "https://www.spaceweather.gov/products/solar-wind",
+          "section": "IMF GSM / Plasma",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "PHYS",
+          "organization": "NOAA SWPC",
+          "title": "Geomagnetic Storms",
+          "url": "https://www.spaceweather.gov/phenomena/geomagnetic-storms",
+          "section": "太陽風と地球磁気圏",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "NX",
+          "organization": "NEXUS",
+          "title": "日別値の選択条件",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/795223e7e30da328dd623c1c2cb73292a45b93a5/world_backend/extra506.py",
+          "section": "solar_wind / SW.09",
+          "checked_at": "2026-12-22"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "SW.10",
+          "relation": "GSM座標での南北成分"
+        },
+        {
+          "id": "SW.06",
+          "relation": "磁場を運ぶプラズマの流れ"
+        },
+        {
+          "id": "SW.12",
+          "relation": "地上の地磁気活動を表す別の指標"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 2,
+          "theme": "一般知識の補助・太陽放射と大気"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": false,
+        "description": "主衛星のbt欄をJST各日の最新有効値として使用。磁場成分の平均から再構成した長さに差し替えない。"
+      }
+    }
+  }
+}
