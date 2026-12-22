@@ -47,6 +47,8 @@ def adapter_routes():
     # Regional CAMS forecasts are separate from Osaka station observations.
     regions = json.loads(Path(__file__).with_name("air07_regions.json").read_text(encoding="utf-8"))
     register("om_air07_region", "FCST", ("AIR.07",), regions["sources"]["forecast"])
+    # AST.29 is weather forecast context, not an observation of visible planets.
+    register("om_forecast", "FCST", ("AST.29",), "https://open-meteo.com/en/docs")
     return routes
 
 
