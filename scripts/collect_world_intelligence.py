@@ -356,7 +356,7 @@ def collect_source(source, previous, today, start, now, terms):
         status = {"state": "failed", "checkedAt": now, "reason": status_for(error)}
         if before.get("validators"):
             status["validators"] = before["validators"]
-        if isinstance(error, HTTPError) and error.code in {429, 503}:
+        if isinstance(error, HTTPError) and error.code in {403, 429, 503}:
             retry = error.headers.get("Retry-After", "")
             delay = 86400
             if retry.isdecimal():
@@ -370,6 +370,8 @@ def collect_source(source, previous, today, start, now, terms):
                             datetime.fromisoformat(until) - datetime.fromisoformat(now)
                         ).total_seconds(),
                     )
+            if error.code == 403:
+                delay = max(delay, 86400)
             status["retryAfter"] = (
                 datetime.fromisoformat(now) + timedelta(seconds=delay)
             ).isoformat()
@@ -607,10 +609,13 @@ def due_sources(sources, previous, now):
     }
     active = [key for key, row in sources.items() if row["kind"] != "pending"]
     # Also throttle manual reruns across sibling feeds on the same host.
-    cutoff = (datetime.fromisoformat(now) - timedelta(hours=1)).isoformat()
-    busy.update(
-        host for key, host in hosts.items() if previous.get(key, {}).get("checkedAt", "") > cutoff
-    )
+    current = datetime.fromisoformat(now)
+    for key, host in hosts.items():
+        state = previous.get(key, {})
+        # Older snapshots recorded forbidden responses without a retry deadline.
+        hours = 24 if state.get("reason") == "http_403" else 1
+        if state.get("checkedAt", "") > (current - timedelta(hours=hours)).isoformat():
+            busy.add(host)
     batch = []
     for key in sorted(active, key=lambda k: previous.get(k, {}).get("checkedAt", "")):
         if hosts[key] in busy:
