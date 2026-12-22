@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+from datetime import datetime
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
@@ -92,6 +93,96 @@ def check_device_download(page):
         assert "部分バックアップ" in page.locator("#toast").inner_text()
     finally:
         page.evaluate("window.restoreBackupTestTransaction()")
+
+
+def check_home_diary_todo(browser):
+    context = browser.new_context(
+        viewport={"width": 390, "height": 844}, service_workers="block", timezone_id="UTC"
+    )
+    page = context.new_page()
+    page.clock.set_fixed_time(datetime.fromisoformat("2026-12-31T15:30:00+00:00"))
+    rows = {
+        "2026-12-30": {"tomorrow": ["古い予定"]},
+        "2026-12-31": {
+            "tomorrow": ["昨年の日記から引き継いだ予定", "<em>文字として表示</em>"],
+            "good": ["良かったこと"],
+        },
+        "2027-01-01": {"tomorrow": ["今日の日記から登録した予定"]},
+        "2027-01-02": {"tomorrow": ["削除済みの予定"], "deleted": True},
+        "2027-01-03": {"summary": {"one": "旧形式の記録"}},
+    }
+    for date, row in rows.items():
+        rows[date] = (
+            dict(
+                date=date,
+                summary={"one": "記録"},
+                questions=[],
+                coverage="",
+                good=[],
+                bad=[],
+                tomorrow=[],
+                scores={},
+                self={},
+            )
+            | row
+        )
+    seed = json.dumps({"diaryStudy": {"items": rows}})
+    page.add_init_script(f"localStorage.setItem('{KEY}', {json.dumps(seed)});")
+    serve_portal(page)
+    page.locator("#storageStartup").wait_for(state="hidden")
+
+    todo = page.locator("#homeTodo")
+    assert todo.locator("h3").all_text_contents() == ["今日", "明日"]
+    assert todo.locator("li").all_text_contents() == [
+        "昨年の日記から引き継いだ予定",
+        "<em>文字として表示</em>",
+        "今日の日記から登録した予定",
+    ]
+    assert todo.locator("em").count() == 0
+    boxes = todo.get_by_role("checkbox")
+    assert boxes.count() == 2
+    boxes.first.check()
+    assert "1 / 2 件達成" in todo.inner_text()
+    assert (
+        todo.locator("span").first.evaluate("e => getComputedStyle(e).textDecorationLine")
+        == "line-through"
+    )
+    page.locator("#modeDiary").click()
+    review = page.locator("#diaryTodoReview")
+    review.wait_for(state="visible")
+    assert review.locator("input").first.is_checked()
+    notes = page.locator("#diary418VoiceNotes")
+    notes.fill("下書き")
+    page.wait_for_function("typeof window.world500SetDate === 'function'")
+    page.evaluate("world500SetDate('2026-12-31')")
+    assert "古い予定" in review.inner_text()
+    page.evaluate("world500SetDate('2027-01-01')")
+    assert notes.input_value() == "下書き"
+    prompt = page.evaluate("diary418BuildPrompt()")
+    assert '達成 "昨年の日記から引き継いだ予定"' in prompt
+    assert '未チェック "<em>文字として表示</em>"' in prompt
+    assert "今日の日記から登録した予定" not in prompt
+    page.evaluate("document.getElementById('diary418Include').checked = false")
+    assert "昨年の日記から引き継いだ予定" not in page.evaluate("diary418BuildPrompt()")
+    review.locator("input").first.uncheck()
+    page.locator("#modeHome").click()
+    assert not boxes.first.is_checked()
+    boxes.first.check()
+    page.reload()
+    page.locator("#storageStartup").wait_for(state="hidden")
+    assert boxes.first.is_checked()
+
+    page.locator("#modeQual").click()
+    page.clock.set_fixed_time(datetime.fromisoformat("2027-01-01T15:30:00+00:00"))
+    page.locator("#modeHome").click()
+    assert todo.locator("h3").all_text_contents() == ["今日"]
+    assert todo.locator("li").all_text_contents() == ["今日の日記から登録した予定"]
+
+    page.clock.set_fixed_time(datetime.fromisoformat("2027-01-02T15:30:00+00:00"))
+    page.evaluate("window.dispatchEvent(new PageTransitionEvent('pageshow'))")
+    assert todo.locator("li").count() == 0
+    assert "登録された予定はありません" in todo.inner_text()
+    context.close()
 
 
 def check_startup_screen(browser):
@@ -941,6 +1032,7 @@ def main():
             KEY,
         )
         context.close()
+        check_home_diary_todo(browser)
         check_startup_screen(browser)
         check_startup_gallery(browser)
         check_guest_restore(browser)

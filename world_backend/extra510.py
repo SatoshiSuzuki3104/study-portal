@@ -202,9 +202,27 @@ def climate_rows(base, actual, start, end, now, digest, grid, url):
     return out
 
 
+def climate_freshness(rows, start, end):
+    # CLIMDOC gives a five-day delay, without a guaranteed JST release hour.
+    due = end - dt.timedelta(days=1)
+    groups = c.group_metric_rows(rows)
+    for metric in ROUTES["era5_climate510"]:
+        dates = {dt.date.fromisoformat(row["local_date"]) for row in groups.get(metric, [])}
+        latest = max(dates, default=None)
+        gaps = (due - start).days + 1 - sum(start <= day <= due for day in dates)
+        if latest is None or latest < due:
+            status = "overdue"
+        elif gaps:
+            status = "gap"
+        else:
+            status = "current" if latest == end else "publication_window"
+        yield metric, status, latest, due, gaps
+
+
 def climate(now, days):
-    end = now.astimezone(c.JST).date() - dt.timedelta(days=7)
-    start = end - dt.timedelta(days=days - 1)
+    end = now.astimezone(c.JST).date() - dt.timedelta(days=5)
+    # Keep the previous recovery horizon even for a one-day run.
+    start = end - dt.timedelta(days=days + 1)
     base = {}
     actual = {}
     hashes = []
@@ -238,7 +256,11 @@ def climate(now, days):
     for y in range(start.year, end.year + 1):
         rows, url = get(dt.date(y, 1, 1), min(end, dt.date(y, 12, 31)), FIELDS)
         actual.update(rows)
-    return climate_rows(base, actual, start, end, now, c.sha(hashes), grid, url)
+    records = climate_rows(base, actual, start, end, now, c.sha(hashes), grid, url)
+    for metric, status, latest, due, gaps in climate_freshness(records, start, end):
+        level = "::warning::" if status in ("overdue", "gap") else ""
+        print(f"{level}ERA5 {metric} {status} latest={latest} due={due} missing={gaps}")
+    return records
 
 
 def lod(raw, now, days, digest):

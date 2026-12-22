@@ -104,6 +104,24 @@ function legacyHomeSnapshotParts(item) {
 }
 
 let homeMetricTimer;
+function renderHomeTodo() {
+  const root = $('homeTodo');
+  if (!root || typeof diary418Today !== 'function') return;
+
+  const today = diary418Today();
+  renderDiaryTodo(root, today, '今日');
+  const record = state.diaryStudy?.items?.[today];
+  if (!record?.deleted && Array.isArray(record?.tomorrow)) {
+    const list = el('ul', '');
+    for (const task of record.tomorrow) {
+      if (typeof task === 'string' && task.trim()) list.append(el('li', task));
+    }
+    if (list.childElementCount) root.append(el('h3', '明日'), list);
+  }
+  if (!root.childElementCount)
+    root.append(el('p', '人生記録の「明日」に登録された予定はありません。', 'muted'));
+}
+
 function renderHomeChanges() {
   const root = $('homeChanges');
   let snapshot;
@@ -291,7 +309,10 @@ function setMode40(mode) {
   document.body.classList.toggle('home-mode', mode === 'home');
   if (homePane) homePane.hidden = mode !== 'home';
   else $('worldIntelligenceHome').hidden = mode !== 'qual';
-  if (mode === 'home') renderHomeChanges();
+  if (mode === 'home') {
+    renderHomeChanges();
+    renderHomeTodo();
+  }
   $('worldIntelligencePane').hidden = mode !== 'intelligence';
   $('world527LogPane').hidden = mode !== 'world';
   $('world527StatsPane').hidden = mode !== 'worldStats';
@@ -493,6 +514,7 @@ function sp40PaperCommit(p) {
       mode: 'paper',
       id,
       label: x.items[id].titleJa || x.items[id].title,
+      ...(p.meta.knowledgeTerm ? { knowledgeTerm: p.meta.knowledgeTerm } : {}),
     })),
     message: paperPreviewText(plan),
     field: p.meta.field,
@@ -613,6 +635,10 @@ function sp40Move(t, field) {
     $('paperYear').value = '';
     $('paperDifficulty').value = '';
     paperChoose(t.id);
+    if (t.knowledgeTerm) {
+      paperKnowledgeChoose(paperKnowledgeKey(t.knowledgeTerm));
+      return;
+    }
     let idx = paperFiltered().findIndex(([id]) => id === t.id);
     if (idx >= paperLimit) {
       paperLimit = idx + 1;
@@ -4141,6 +4167,7 @@ render = function () {
   else if (mode40 === 'qual') workRelatedFromQual();
   else if (mode40 === 'text') text417Render();
   else if (mode40 === 'diary') diary418Render();
+  else if (mode40 === 'home') renderHomeTodo();
   sp40RenderResults();
 };
 setMode40(
@@ -4161,4 +4188,8 @@ setMode40(
 );
 window.addEventListener('pageshow', () => {
   if (mode40 === 'practice') workRender();
+  else if (mode40 === 'home') renderHomeTodo();
+});
+document.addEventListener('visibilitychange', () => {
+  if (mode40 === 'home' && !document.hidden) renderHomeTodo();
 });

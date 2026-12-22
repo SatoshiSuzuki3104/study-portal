@@ -782,7 +782,13 @@
   async function fetchDayOverview(date, c, preferred, previous) {
     const params = { local_date: 'eq.' + date, order: 'record_id.asc' };
     const ordinaryParams = { ...params, source_id: 'neq.' + osakaLazySource };
-    const full = () => allRows('world500_records', { ...ordinaryParams, select: '*' }, c, 10000);
+    // Match the day index prefix after the date filter; record_id breaks ties between pages.
+    const ordinaryPageParams = {
+      ...ordinaryParams,
+      order: 'metric_id.asc,data_type.asc,record_id.asc',
+    };
+    const full = () =>
+      allRows('world500_records', { ...ordinaryPageParams, select: '*' }, c, 10000);
     const prior = previous?.rows.filter((r) => r.source_id !== osakaLazySource);
     const ordinaryTask =
       prior && prior.length >= 50
@@ -791,7 +797,7 @@
             () =>
               allRows(
                 'world500_records',
-                { ...ordinaryParams, select: 'record_id,revision,fetched_at' },
+                { ...ordinaryPageParams, select: 'record_id,revision,fetched_at' },
                 c,
                 10000,
               ),
@@ -978,6 +984,11 @@
         [
           'taiki.kankyo.pref.osaka.jp',
           'gml.noaa.gov',
+          'helioviewer.org',
+          'ebird.org',
+          'cir.nii.ac.jp',
+          'www.j-platpat.inpit.go.jp',
+          'www.env.go.jp',
           'ftp.cpc.ncep.noaa.gov',
           'home.treasury.gov',
           'www.cpc.ncep.noaa.gov',
@@ -1041,6 +1052,7 @@
     } catch (_) {}
     return a;
   }
+  /* @NEXUS_COUNT_REFERENCES@ */
   /* 5.1.7: exact-day comparison and complete catalog audit (read-only). */
   let comparisonRows = [],
     comparisonState = new Map(),
@@ -1465,7 +1477,7 @@
         fallbackRows[0] ||
         referenceRows[0];
       item.append(
-        observationCardHeader(m, 'strong', '', displayed),
+        observationCardHeader(m, displayed, selectedDate),
         el(
           'small',
           (period
@@ -4248,10 +4260,11 @@
     } else hideIcon();
     return head;
   }
-  function observationCardHeader(m, headingTag, caption = '', row = null) {
-    const heading = el(headingTag, m.id + ' ' + m.name);
-    const button = encButton(m.id, row, '観測解説');
-    return iconHeader524(m.id, heading, button, ...(caption ? [el('small', caption)] : []));
+  function observationCardHeader(metric, row, selectedDate) {
+    const heading = el('strong', metric.id + ' ' + metric.name);
+    const button = encButton(metric.id, row, '観測解説');
+    const reference = countReferenceAction(metric, row, selectedDate);
+    return iconHeader524(metric.id, heading, button, ...(reference ? [reference] : []));
   }
   function encIcon(button) {
     return iconURL524(button.dataset.encyclopedia);
@@ -5552,16 +5565,20 @@
     if (quality) labels.push(provenanceBadge(quality[0], quality[1]));
     if (row.payload.extra?.period_label || (currentDate && row.local_date < currentDate))
       labels.push(provenanceBadge('REFERENCE', '参考値・対象日確認'));
-    if (quality?.[2])
-      return [...labels, el('strong', quality[1] === '該当なし' ? '該当なし' : '—')];
+    const suppressedValue = quality?.[2] ? (quality[1] === '該当なし' ? '該当なし' : '—') : null;
     if (!row.metric_id.startsWith('AST.') || row.metric_id === 'AST.30') {
+      if (suppressedValue) return [...labels, el('strong', suppressedValue)];
       if (!quality && (kind === 'OBS' || kind === 'FCST'))
         return [...labels, seriesValue(kind, displayValue(row))];
       return [...labels, el('strong', displayValue(row), 'world-series-value')];
     }
     const heading = el('strong', astronomyLocationName(row), 'world-astro-location-name');
     heading.style.cssText = 'display:block;color:var(--text);font-size:1em;line-height:1.45';
-    const value = el('strong', displayValue(row).replace(/\s+JST$/, ''), 'world-astro-value');
+    const value = el(
+      'strong',
+      suppressedValue ?? displayValue(row).replace(/\s+JST$/, ''),
+      'world-astro-value',
+    );
     value.style.display = 'block';
     return [...labels, heading, value];
   }
@@ -6066,6 +6083,21 @@
           fragment.append(el('small', fmt(k) + '：' + v + ' Kp'));
       });
       d.append(q);
+    }
+    const countItems = savedCountItems(r);
+    if (countItems.length) {
+      const items = el('details');
+      items.append(el('summary', '保存時の内訳（' + countItems.length + '件）'));
+      appendObservationDetailOnOpen(items, (fragment) => {
+        const list = el('ul');
+        for (const { label, url } of countItems) {
+          const item = el('li');
+          item.append(url ? dataLink(url, label + ' ↗') : el('span', label));
+          list.append(item);
+        }
+        fragment.append(list);
+      });
+      d.append(items);
     }
     if (p.extra?.formula) d.append(el('small', '計算式：' + p.extra.formula));
     d.append(
