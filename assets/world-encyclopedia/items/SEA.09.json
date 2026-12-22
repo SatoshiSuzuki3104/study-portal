@@ -1,0 +1,354 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "SEA",
+  "items": {
+    "SEA.09": {
+      "metric_id": "SEA.09",
+      "title_en": "Sea level residual",
+      "content_status": "作成中",
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 4,
+          "theme": "高潮・海洋気象"
+        },
+        {
+          "id": "pe",
+          "name": "技術士",
+          "stars": 4,
+          "theme": "建設・上下水道関連"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "SEA.08",
+          "relation": "実測潮位と偏差"
+        },
+        {
+          "id": "WX.58",
+          "relation": "気圧変化との関係"
+        }
+      ],
+      "title_ja": "潮位偏差",
+      "unit": "cm",
+      "revision": 3,
+      "updated_at": "2026-12-14",
+      "wikipedia": {
+        "summary": "潮汐は月や太陽の起潮力に対する海洋の応答で、海面には周期的な昇降が現れる。現地の周期や振幅には水深、湾の形状、海底地形などが関係する。天文成分を予報できても、風や気圧による変動が重なるため実測と一致するとは限らない。海面の絶対的な高さを比較する場合、同じ高さの基準に換算することが前提となる。船舶用の潮位表、沿岸防災用の観測情報、検潮所の速報には用途に応じた基準がある。",
+        "scope": "潮汐の一般概念",
+        "difference": "NEXUSでは気象庁が平滑実測潮位と天文潮位の差として公表した毎時偏差を使う。",
+        "checked_at": "2026-12-14",
+        "ja": {
+          "title": "潮汐",
+          "url": "https://ja.wikipedia.org/wiki/%E6%BD%AE%E6%B1%90"
+        },
+        "en": {
+          "title": "Tide",
+          "url": "https://en.wikipedia.org/wiki/Tide"
+        },
+        "attribution": "日英Wikipediaを参照した独自要約。版・著者・利用条件は各記事の履歴・ライセンスを参照。"
+      },
+      "references": [
+        {
+          "id": "JMA",
+          "organization": "気象庁",
+          "title": "潮汐観測資料 解説",
+          "url": "https://www.data.jma.go.jp/kaiyou/db/tide/sokuho/explanation.html",
+          "section": "平滑毎時値、観測基準面、潮位偏差の定義",
+          "checked_at": "2026-12-14"
+        },
+        {
+          "id": "DATUM",
+          "organization": "気象庁",
+          "title": "潮位観測情報 解説",
+          "url": "https://www.data.jma.go.jp/kaiyou/db/tide/explanation.html",
+          "section": "標高に換算した潮位と潮位偏差の違い",
+          "checked_at": "2026-12-14"
+        },
+        {
+          "id": "ROUTE",
+          "organization": "NEXUS",
+          "title": "大阪の毎時潮位・偏差の取込コード",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/3bde3ade2b9e6971789bdefeb2ca9b94ea15c00f/world_backend/tide_obs522.py",
+          "section": "24点充足時の代表日平均、欠測時の表示、速報",
+          "checked_at": "2026-12-14"
+        },
+        {
+          "id": "NEXUS",
+          "organization": "NEXUS",
+          "title": "現行観測カタログ",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/3bde3ade2b9e6971789bdefeb2ca9b94ea15c00f/world500_catalog.json",
+          "section": "SEA.09の正式名称、単位、系列候補",
+          "checked_at": "2026-12-14"
+        },
+        {
+          "id": "FORMAT",
+          "organization": "気象庁",
+          "title": "潮汐観測資料のテキストファイルフォーマット",
+          "url": "https://www.data.jma.go.jp/kaiyou/db/tide/sokuho/format.html",
+          "section": "0〜23時のJST・固定幅・欠測空白",
+          "checked_at": "2026-12-14"
+        },
+        {
+          "id": "OSDEC",
+          "organization": "気象庁",
+          "title": "大阪OS 2026年12月 毎時潮位偏差速報",
+          "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/sokuho/202612/z_dep202612OS.txt",
+          "section": "2026年12月1日の24標本",
+          "checked_at": "2026-12-14"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": true,
+        "description": "同一検潮所・原典・時刻の毎時偏差、または全24値による代表日平均同士を比較。偏差を海面の標高や高潮の警報値として扱わない。"
+      },
+      "article": {
+        "version": 1,
+        "title": "潮位偏差",
+        "lead": "潮位偏差は、平滑実測潮位から天文潮位を引いた値です。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 天文潮位との差を読む",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "天文潮位は潮汐の予測成分を表す。気象庁が速報表で示す偏差は、観測した潮位を平滑化した値と天文潮位との差である。+27 cmは天文潮位より27 cm高いことを表し、検潮所の基準面からの高さや波の高さを示すものではない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "residual"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "DATUM"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 引き算の符号と消える基準差",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "同じ基準面に換算した二つの潮位に、同じ座標原点の変更量を足しても差は変わらない。片方だけ基準面を変えると、その換算分が偏差に混じる。時刻が一致していても異なる検潮所の値でこの計算を行わない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\eta=H_{\\mathrm{obs,smooth}}-H_{\\mathrm{astro}},\\quad 172-145=27",
+                  "note": "η・Hはcm。地点、時刻、基準面を一致させた仮想例。"
+                },
+                {
+                  "type": "math",
+                  "latex": "(H_{\\mathrm{obs,smooth}}+a)-(H_{\\mathrm{astro}}+a)=\\eta",
+                  "note": "aは両方に共通の基準面変更量（cm）。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "DATUM"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 正偏差と実際の高さを併読",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "気圧と風の変化は天文潮位との差に寄与し得るが、個々の偏差には局地的な地形や海の応答も影響する。海面が高い時刻を調べるには、実測潮位のSEA.08と偏差のSEA.09を照合する。日平均の偏差から最大時刻の偏差を復元することはできない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "sign"
+                },
+                {
+                  "type": "quiz",
+                  "question": "天文70 cm・偏差+30 cmと、天文150 cm・偏差+10 cm。どちらの実測が高いか？",
+                  "answer": "後者。実測はそれぞれ100 cmと160 cmになる。"
+                },
+                {
+                  "type": "text",
+                  "text": "気象庁の大阪OS速報ファイルから、2026年12月1日（JST）の固定幅24欄を読み取った例。0時−3 cm、12時−17 cm、23時−21 cm。24点の算術平均は−13.833 cm（小数第3位まで）。これは同時刻の天文潮位に対する差です。取得した速報の一例で、後日の訂正や確定値は別途照合する。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "ROUTE",
+                "FORMAT",
+                "OSDEC"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 高潮情報の確認",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "高潮時は満潮の時刻と正偏差の重なりを確認し、現場の警戒や運用に使う場合は気象庁や自治体の正式情報を優先する。排水能力への影響を評価するには、放流先の水位と施設側の水位差、運用条件、基準面を併せて照合する。"
+                }
+              ],
+              "refs": [
+                "DATUM",
+                "NEXUS"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "residual": {
+            "path": "figures/SEA.09/residual-subtraction.svg",
+            "alt": "平滑実測潮位 172 cm、同じ基準の天文潮位 145 cm、偏差 27 cm",
+            "caption": "18時の仮想潮位と偏差。平滑実測潮位 172 cm、同じ基準の天文潮位 145 cm、偏差 27 cm。中央の縦線は0。",
+            "source": "自作。本文の仮想値に基づく教材図。"
+          },
+          "sign": {
+            "path": "figures/SEA.09/residual-sign.svg",
+            "alt": "16:00 -12 cm、17:00 0 cm、18:00 27 cm",
+            "caption": "仮想偏差の符号。16:00 -12 cm、17:00 0 cm、18:00 27 cm。中央の縦線は0。",
+            "source": "自作。本文の仮想値に基づく教材図。"
+          }
+        }
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "潮位偏差は、平滑実測潮位から天文潮位を引いた値です。",
+            "正なら観測が天文潮位より高く、負なら低いことを示します。",
+            "同じ偏差でも、満潮と干潮では海面の高さが異なります。"
+          ],
+          "figures": [
+            "residual"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 天文潮位との差を読む"
+            }
+          ],
+          "refs": [
+            "JMA",
+            "NEXUS"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "毎時の実測潮位と天文潮位を差し引くには、地点・時刻・基準面を揃えます。",
+            "実測172 cm、天文145 cmなら、差は+27 cmです。この値は仮想例で、海面の標高ではありません。",
+            "強い風や気圧、地形、海洋の応答、予測誤差が偏差に関わります。偏差だけから原因の内訳は決まりません。",
+            "気象庁の速報ファイルは0〜23時のJSTで、欠測欄は空白です。原典の観測地点、日付、速報版を確認します。"
+          ],
+          "figures": [
+            "residual",
+            "sign"
+          ],
+          "chapters": [
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 引き算の符号と消える基準差"
+            },
+            {
+              "tab": "evaluation",
+              "index": 0,
+              "title": "E01 正偏差と実際の高さを併読"
+            }
+          ],
+          "refs": [
+            "JMA",
+            "DATUM",
+            "ROUTE",
+            "NEXUS",
+            "FORMAT",
+            "OSDEC"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 天文潮位との差を読む",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 引き算の符号と消える基準差",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 0,
+              "title": "E01 正偏差と実際の高さを併読",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 0,
+              "title": "P01 高潮情報の確認",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

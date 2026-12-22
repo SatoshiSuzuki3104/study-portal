@@ -2,7 +2,10 @@ const test = require('node:test'),
   assert = require('node:assert/strict'),
   fs = require('node:fs'),
   vm = require('node:vm');
-const code = fs.readFileSync('frontend/world/observation-dashboard.js', 'utf8');
+const code =
+  fs.readFileSync('frontend/shared/utc-day.js', 'utf8') +
+  '\n' +
+  fs.readFileSync('frontend/world/observation-dashboard.js', 'utf8');
 const factory = vm.runInNewContext(code + '\ncreateObservationDashboard');
 const catalog = [
   { id: 'WX.01', name: '最高気温', category: 'WX', unit: '℃', supported: true },
@@ -15,6 +18,7 @@ const d = factory({
   groups: { WX: '気象', X: 'その他' },
   validate: (r) => r,
   numeric: (r) => Number.isFinite(r.payload.value_numeric),
+  metricDataKind: (r) => (r.payload.extra?.estimate ? 'ESTIMATE' : r.data_type),
   partialRecord: (r) => r.payload.partial === true,
 });
 const row = (id, v, date = '2026-01-01', extra = {}, other = {}) => ({
@@ -52,6 +56,147 @@ test('different model identities, missing and partial excluded; zero retained', 
   assert.equal(s.length, 2);
   assert.equal(s.find((x) => x.values.has('2026-01-01')).values.get('2026-01-01'), 0);
 });
+test('quality disclaimers retain valid values and explicit missing or rejected records are excluded', () => {
+  const metric = { id: 'WX.01' };
+  const card = { period: 'day', metrics: [metric] };
+  const records = [
+    row(metric.id, 0, '2026-01-01', {}, { quality_flag: '財務省公表日別金利・休日は欠測ではない' }),
+    row(
+      metric.id,
+      2,
+      '2026-01-02',
+      {},
+      { quality_flag: 'NOAA sounding-derived; missing levels not substituted' },
+    ),
+    row(
+      metric.id,
+      3,
+      '2026-01-03',
+      {},
+      { quality_flag: '速報・取得範囲の集計・欠測/改訂あり。日内途中の値は確定日値ではない。' },
+    ),
+    row(metric.id, 4, '2026-01-04', {}, { quality_flag: 'REJECTED: validation' }),
+    row(metric.id, 5, '2026-01-05', {}, { status: 'MISSING' }),
+    row(metric.id, 6, '2026-01-06', {}, { quality_flag: '欠測' }),
+    row(metric.id, 7, '2026-01-07', {}, { partial: true, quality_flag: '欠測/改訂あり' }),
+    row(metric.id, 8, '2026-01-08', {}, { status: 'INVALID' }),
+  ];
+  const [series] = d.collectSeries(records, card, 'OBS');
+  assert.deepEqual(Array.from(series.values.values()), [0, 2, 3]);
+  assert.deepEqual(
+    Array.from(d.collectEvents(records, card, 'OBS'), (r) => r.payload.value_numeric),
+    [3, 2, 0],
+  );
+});
+
+test('a verified published one-hour observation can be charted without claiming daily coverage', () => {
+  const metric = { id: 'AIR.15' };
+  const card = { period: 'day', metrics: [metric] };
+  const reading = (date, finish) => ({
+    ...row(
+      metric.id,
+      0.06,
+      date,
+      { aggregation: '09:00–10:00 JST mean; not daily mean' },
+      {
+        partial: true,
+        canonical_unit: 'μSv/h',
+        coverage: { complete_time_window: false, observed_hours: 1, expected: 24 },
+        valid_from: date + 'T00:00:00Z',
+        valid_to: date + finish,
+      },
+    ),
+    source_id: 'nra_air_dose_obs',
+  });
+  const good = reading('2026-01-01', 'T01:00:00Z');
+  const wrongTime = reading('2026-01-02', 'T02:00:00Z');
+  const wrongSource = { ...reading('2026-01-03', 'T01:00:00Z'), source_id: 'other' };
+  const [series] = d.collectSeries([good, wrongTime, wrongSource], card, 'OBS');
+  assert.equal(series.values.size, 1);
+  assert.equal(series.values.get('2026-01-01'), 0.06);
+  assert.equal(d.missingBridge(series, card), null);
+});
+
+test('water fill requires a compatible, known datum and quantity', () => {
+  const card = { period: 'day', metrics: ['SEA.08', 'SEA.09'].map((id) => ({ id })) };
+  const level = (model, datum, id = 'SEA.08', metadata = {}) =>
+    row(id, 0, '2026-01-01', { model, datum, ...metadata }, { canonical_unit: 'cm' });
+  const comparable = (...rows) => d.sameWaterBasis(d.collectSeries(rows, card, 'OBS'));
+  // Synthetic labels represent Osaka's observation and tide-table datums, 281.4 cm apart.
+  assert.equal(comparable(level('a', '大阪OS観測基準面'), level('b', '潮位表基準面')), false);
+  assert.equal(comparable(level('a', '大阪OS観測基準面'), level('b', '不明')), false);
+  assert.equal(comparable(level('a'), level('b')), false);
+  assert.equal(comparable(level('a', '大阪OS観測基準面'), level('b', '大阪OS観測基準面')), true);
+  assert.equal(
+    comparable(level('a', '大阪OS観測基準面'), level('b', '大阪OS観測基準面', 'SEA.09')),
+    false,
+  );
+  const normalized = (model, sourceDatum, offset, verified) =>
+    level(model, '共通標高基準', 'SEA.08', {
+      observation_representation: '毎時値の24時間平均',
+      datum_conversion: {
+        source_datum_id: sourceDatum,
+        target_datum_id: '共通標高基準',
+        offset,
+        applied: true,
+        verified,
+        method: '公表零点補正',
+        source_url: 'https://fixture.test/datum',
+        version: 'synthetic',
+      },
+    });
+  const a = normalized('a', '観測基準面', -362.1, true);
+  assert.equal(comparable(a, normalized('b', '潮位表基準面', -80.7, true)), true);
+  assert.equal(comparable(a, normalized('b', '潮位表基準面', -80.7, false)), false);
+});
+
+test('month and year gaps require explicit missing evidence for the same series', () => {
+  for (const [period, limits] of [
+    ['month', ['2024-01-01', '2024-02-01', '2024-03-01', '2024-04-01']],
+    ['year', ['2023-01-01', '2024-01-01', '2025-01-01', '2026-01-01']],
+  ]) {
+    const card = { period, metrics: [{ id: 'WX.01', period_type: period }] };
+    const record = (index, value, status) =>
+      row(
+        'WX.01',
+        value,
+        new Date(Date.parse(limits[index + 1]) - 86400000).toISOString().slice(0, 10),
+        {
+          period_type: period,
+          period_start: limits[index],
+          period_end_exclusive: limits[index + 1],
+        },
+        { status, dataset_id: 'fixture', adapter_version: 'v1' },
+      );
+    const a = record(0, 0, 'OK');
+    const b = record(2, 2, 'OK');
+    const missing = record(1, null, 'MISSING');
+    const bridge = (...observations) => {
+      const [series] = d.collectSeries([a, ...observations, b], card, 'OBS');
+      assert.equal(series.values.get(a.local_date), 0);
+      return d.missingBridge(series, card)(
+        d.calendarStep(a.local_date, period),
+        d.calendarStep(b.local_date, period),
+      );
+    };
+    assert.equal(bridge(missing), true, period);
+    assert.equal(bridge(), false, period);
+    for (const status of ['NOT_APPLICABLE', 'NOT_PUBLISHED', 'FETCH_FAILED', 'NOT_FETCHED']) {
+      const blocked = record(1, null, status);
+      assert.equal(bridge(blocked), false, status);
+      assert.equal(bridge(missing, blocked), false, status);
+    }
+    assert.equal(bridge({ ...missing, source_id: 'other' }), false);
+    for (const [key, value] of [
+      ['dataset_id', 'other'],
+      ['adapter_version', 'v2'],
+      ['extra', { ...missing.payload.extra, period_start: limits[0] }],
+    ]) {
+      assert.equal(bridge({ ...missing, payload: { ...missing.payload, [key]: value } }), false);
+    }
+  }
+});
+
 test('fixed bounds flag overflow instead of discarding value', () => {
   const b = d.bounds(
     [
@@ -225,6 +370,7 @@ test('observation commentary uses only actual finite records and distinguishes m
     '2024-01-01',
     '2024-01-03',
   );
+  assert.match(msg, /判定保留/);
   assert.match(msg, /20→10/);
   assert.match(msg, /対象3日のうち2日/);
   assert.doesNotMatch(msg, /原因|異常/);
@@ -263,6 +409,7 @@ test('direction commentary handles north across 360 degrees and event missing da
 
 test('quiet daily series returns exactly 日常 but sparse and forecast series do not', () => {
   const make = (a) => ({
+    key: JSON.stringify(['WX.01', 'fixture', 'fixture', 'OBS', '℃', ...Array(27).fill(null)]),
     id: 'WX.01',
     unit: '℃',
     source: 'fixture',
@@ -280,6 +427,25 @@ test('quiet daily series returns exactly 日常 but sparse and forecast series d
     '日常',
   );
   assert.notEqual(d.observationComment([stable, make([12])], card, start, end), '日常');
+  for (const altered of [
+    { ...stable, key: JSON.stringify(['WX.01', 'fixture', 'fixture', 'OBS']) },
+    { ...stable, location: 'other' },
+    { ...stable, unit: 'K' },
+    { ...stable, rawUnit: '℃' },
+  ]) {
+    assert.match(d.observationComment([altered], card, start, end), /判定保留/);
+  }
+  assert.match(
+    d.observationComment([make([10, 11, 12, 13, 12, 11, 10])], card, start, end),
+    /判定保留.*変動幅/,
+  );
+  for (const key of [
+    undefined,
+    'invalid',
+    JSON.stringify(['WX.01', 'fixture', 'fixture', 'CALC']),
+  ]) {
+    assert.match(d.observationComment([{ ...stable, key }], card, start, end), /判定保留/);
+  }
 });
 test('comment selects changed series rather than quiet first series and marks influences as unverified hypotheses', () => {
   const make = (id, a) => ({
@@ -333,6 +499,7 @@ test('zero-to-spike-to-zero is detected and unknown units do not produce quiet v
 
 test('structured comment distinguishes evidence from hypotheses and follow-up; quiet stays plain', () => {
   const stable = {
+    key: JSON.stringify(['WX.01', 'fixture', 'fixture', 'OBS', '℃', ...Array(27).fill(null)]),
     id: 'WX.01',
     unit: '℃',
     source: 'fixture',
@@ -348,6 +515,8 @@ test('structured comment distinguishes evidence from hypotheses and follow-up; q
     end = '2024-01-07';
   const result = d.observationComment([changed], card, start, end, true);
   assert.equal(result.kind, 'notable');
+  assert.match(result.concise, /最高気温が急減/);
+  assert.match(result.concise, /寒気移流.*未照合/);
   assert.match(result.evidence, /18→8/);
   assert.doesNotMatch(result.evidence, /寒気/);
   assert.match(result.hypothesis, /寒気移流/);
@@ -510,6 +679,36 @@ test('heatmap preserves missing calendar days, zeros and constant values', () =>
   assert.equal(result.stats.n, 2);
   assert.equal(result.stats.max, 0);
   assert.equal(d.heatmapRows(series, '2026-01-01', '2028-01-01')[0].cells.length, 366);
+});
+
+test('period heatmaps use calendar-end cells and preserve missing periods', () => {
+  const series = [
+    {
+      values: new Map([
+        ['2024-02-29', 0],
+        ['2024-04-30', 7],
+        ['2024-12-31', 5],
+      ]),
+    },
+  ];
+  const [monthly] = d.heatmapRows(series, '2024-02-12', '2024-05-12', 'month');
+  assert.deepEqual(
+    Array.from(monthly.cells, (cell) => [cell.date, cell.value]),
+    [
+      ['2024-02-29', 0],
+      ['2024-03-31', null],
+      ['2024-04-30', 7],
+    ],
+  );
+  const [annual] = d.heatmapRows(series, '2023-12-31', '2025-01-01', 'year');
+  assert.deepEqual(
+    Array.from(annual.cells, (cell) => [cell.date, cell.value]),
+    [
+      ['2023-12-31', null],
+      ['2024-12-31', 5],
+    ],
+  );
+  assert.equal(d.heatmapRows(series, '2024-02-01', '2024-02-28', 'month').length, 0);
 });
 
 test('count auto axis keeps zero and fits low maxima with integer ticks', () => {
@@ -815,6 +1014,50 @@ test('MAD flags only exploratory candidates and rejects degenerate samples', () 
   assert.equal(d.madCandidates(new Map([...values].map(([date]) => [date, 5]))), null);
 });
 
+test('Spearman uses average ranks for ties and detects monotone nonlinear relations', () => {
+  const pairs = [
+    { x: 1, y: 1 },
+    { x: 1, y: 1 },
+    { x: 2, y: 4 },
+    { x: 3, y: 9 },
+  ];
+  const ranks = d.averageRanks([1, 1, 2, 3]);
+  assert.equal(JSON.stringify(ranks), '[1.5,1.5,3,4]');
+  assert.ok(Math.abs(d.rankCorrelation(pairs).r - 1) < 1e-12);
+  assert.equal(d.rankCorrelation(pairs.map((p) => ({ ...p, x: 1 }))), null);
+});
+
+test('lag profile reports paired sample count even when undefined', () => {
+  const a = new Map([
+    ['2024-01-01', 1],
+    ['2024-01-02', 2],
+    ['2024-01-03', 3],
+  ]);
+  const profile = d.lagProfile(a, a, 1);
+  assert.equal(profile.length, 3);
+  assert.equal(profile[0].n, 2);
+  assert.equal(profile[0].r, null);
+  assert.equal(profile[1].n, 3);
+  assert.ok(Math.abs(profile[1].r - 1) < 1e-12);
+});
+
+test('distribution retains all values, interpolates quartiles and handles constants', () => {
+  const data = d.distributionSummary([1, 2, 3, 4, 100, NaN]);
+  assert.equal(data.n, 5);
+  assert.equal(data.q1, 2);
+  assert.equal(data.q3, 4);
+  assert.equal(data.whiskerHigh, 4);
+  assert.equal(data.outside, 1);
+  assert.equal(
+    data.bins.reduce((sum, bin) => sum + bin.n, 0),
+    5,
+  );
+  const constant = d.distributionSummary([0, 0, 0]);
+  assert.equal(constant.bins.length, 1);
+  assert.equal(constant.bins[0].n, 3);
+  assert.equal(d.distributionSummary([]), null);
+});
+
 test('clock auto axis resolves minute-level changes and respects the day boundary', () => {
   const values = new Map();
   values.set('a', 6 + 12 / 60);
@@ -831,6 +1074,33 @@ test('clock auto axis resolves minute-level changes and respects the day boundar
     assert.ok(edge.lo >= 0 && edge.hi <= 24 && edge.lo < edge.hi);
     assert.ok(edge.lo <= value && value <= edge.hi);
   }
+});
+
+test('cloud cover screens modest daily fluctuations and describes large changes briefly', () => {
+  const make = (values) => ({
+    key: JSON.stringify(['WX.雲量', 'fixture', 'fixture', 'OBS', '%', ...Array(27).fill(null)]),
+    id: 'WX.雲量',
+    unit: '%',
+    source: 'fixture',
+    location: 'fixture',
+    values: new Map(values.map((v, i) => ['2024-01-0' + (i + 1), v])),
+  });
+  const card = { style: 'line', period: 'day' },
+    start = '2024-01-01',
+    end = '2024-01-07';
+  assert.equal(
+    d.observationComment([make([30, 40, 50, 35, 45, 30, 40])], card, start, end, true),
+    '日常',
+  );
+  const changed = d.observationComment(
+    [make([80, 80, 80, 10, 10, 10, 10])],
+    card,
+    start,
+    end,
+    true,
+  );
+  assert.match(changed.concise, /雲量が急減/);
+  assert.match(changed.concise, /湿潤層.*未照合/);
 });
 
 test('chart picker defaults to multiple parameters and keeps explicit detail accessible', () => {
@@ -875,4 +1145,48 @@ test('insight selects only aligned related metrics and excludes incompatible or 
   assert.equal(select([make('WX.08', 'OBS', 'l', 'UTC')]).length, 0);
   assert.equal(select([{ ...b, values: new Map([['2026-01-01', 1]]) }]).length, 0);
   assert.equal(select([make('WX.08', 'OBS', 'l', '')]).length, 0);
+});
+
+test('distribution guards numeric range and retains representable histogram edges', () => {
+  assert.equal(d.distributionSummary([-Number.MAX_VALUE, Number.MAX_VALUE]), null);
+  for (const values of [
+    [0, Number.MIN_VALUE],
+    [1, 1 + Number.EPSILON],
+  ]) {
+    const stat = d.distributionSummary(values);
+    assert.equal(stat.bins.length, 1);
+    assert.equal(stat.bins[0].n, 2);
+  }
+  const large = d.distributionSummary([1e308, 1.1e308]);
+  assert.ok(large.bins.every((bin) => Number.isFinite(bin.start) && Number.isFinite(bin.end)));
+  assert.equal(
+    large.bins.reduce((sum, bin) => sum + bin.n, 0),
+    2,
+  );
+});
+
+test('cross-domain matrix accepts sourced daily observations, including zero, and excludes period summaries', () => {
+  const card = d.makeCards()[0];
+  const [daily] = d.collectSeries([row('WX.01', 0)], card, 'OBS');
+  assert.equal(daily.values.get('2026-01-01'), 0);
+  assert.equal(d.crossDomainObservation(daily), true);
+  assert.equal(d.crossDomainObservation({ ...daily, unit: '°' }), false);
+  assert.equal(d.crossDomainObservation({ ...daily, location: '' }), false);
+  assert.equal(d.crossDomainObservation({ ...daily, source: '' }), false);
+  assert.equal(d.crossDomainObservation({ ...daily, kind: 'FCST' }), false);
+  assert.equal(d.crossDomainObservation({ ...daily, kind: 'ANALYSIS' }), false);
+  assert.equal(d.crossDomainObservation({ ...daily, rawValues: daily.values }), false);
+  const [estimated] = d.collectSeries(
+    [row('WX.01', 0, '2026-01-01', { estimate: true })],
+    card,
+    'OBS',
+  );
+  assert.equal(estimated.kind, 'OBS');
+  assert.equal(d.crossDomainObservation(estimated), false);
+  const [monthly] = d.collectSeries(
+    [row('WX.01', 0, '2026-01-01', { period_type: 'month' })],
+    card,
+    'OBS',
+  );
+  assert.equal(d.crossDomainObservation(monthly), false);
 });

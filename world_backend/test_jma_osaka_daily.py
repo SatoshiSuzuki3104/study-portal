@@ -90,6 +90,8 @@ class DailyTests(unittest.TestCase):
         direct = set(common.FIELDS["main"]) | set(common.FIELDS["detail"])
         daily_derived = {"WX.07", "WX.44", "WX.45"}
         normal_derived = {"WX.05", "WX.06"}
+        import jma_osaka_extrema_probe as extrema
+
         hourly_derived = set(hourly.ROUTES)
         expected = direct | daily_derived | normal_derived | hourly_derived
 
@@ -115,6 +117,7 @@ class DailyTests(unittest.TestCase):
                     {
                         "jma-osaka-daily-1",
                         "jma-osaka-hourly-1",
+                        extrema.VERSION,
                         "jma-osaka-normal-departure-1",
                     },
                 )
@@ -122,7 +125,13 @@ class DailyTests(unittest.TestCase):
                 if metric in normal_derived:
                     self.assertIn("auxiliary_source_url", route)
                     self.assertEqual(route["normal_baseline"], "1991-2020")
-                if metric in hourly_derived:
+                if metric in extrema.FIELDS:
+                    self.assertEqual(route["parser_version"], extrema.VERSION)
+                    self.assertEqual(route["expected_samples"], 144)
+                    self.assertEqual(route["valid_samples_required"], 144)
+                    self.assertIn("10min_s1.php", route["source_url"])
+                    self.assertIn("hourly_s1.php", route["auxiliary_source_url"])
+                elif metric in hourly_derived:
                     self.assertEqual(route["expected_samples"], 24)
                     self.assertEqual(route["valid_samples_required"], 24)
 
@@ -145,6 +154,18 @@ class DailyTests(unittest.TestCase):
             self.assertIs(getattr(jma, name), getattr(common, name))
         self.assertEqual(c.DOC[common.SOURCE], common.DOC)
         self.assertIn("気象庁", c.ATTR[common.SOURCE])
+
+    def test_table_normalization_and_unclosed_cell_recovery(self):
+        from jma_temperature_live import DailyTable as TemperatureDailyTable
+
+        raw = "<p>見出し</p><table><tr><th> Ａ Ｂ </th><td>欠測</tr><tr>続き</td></tr></table>"
+        for parser, expected in (
+            (jma.DailyTable(), [["A B"], ["欠測続き"]]),
+            (TemperatureDailyTable(), [["A B"], []]),
+        ):
+            parser.feed(raw)
+            self.assertEqual(parser.rows, expected)
+            self.assertEqual("".join(parser.text), "見出し Ａ Ｂ 欠測続き")
 
     def test_columns_and_units(self):
         rows = self.parse("main", self.main)
@@ -258,12 +279,8 @@ class DailyTests(unittest.TestCase):
                     jma.save_and_verify([row])
 
     def test_completeness_requires_every_expected_metric(self):
-        for layout, count in (
-            ("main", 18),
-            ("detail", 2),
-            ("normal", 2),
-            ("hourly", 9),
-        ):
+        layouts = (("main", 18), ("detail", 2), ("normal", 2), ("hourly", 7), ("ten_minute", 2))
+        for layout, count in layouts:
             with self.subTest(layout=layout):
                 rows = [{"metric_id": metric} for metric in sorted(jma.expected_metrics(layout))]
                 self.assertEqual(len(rows), count)
