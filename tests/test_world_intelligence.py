@@ -68,6 +68,18 @@ class IntelligenceTest(unittest.TestCase):
         self.assertEqual(allowed["author"], "Fixture author")
         self.assertEqual(restricted["summary"], "")
 
+    def test_html_doctype_in_feed_content(self):
+        rss = b"""<rss><channel><item><title>Science news</title>
+            <description><![CDATA[<p><!DOCTYPE html><b>Orbit</b></p>]]></description>
+            <link>https://news.example/orbit</link>
+            <pubDate>Fri, 11 Dec 2026 18:00:00 GMT</pubDate></item></channel></rss>"""
+        [item] = intelligence.parse_feed(rss, self.source, self.terms)
+        self.assertEqual(item["summary"], "Orbit")
+        with self.assertRaisesRegex(ValueError, "unsupported XML"):
+            intelligence.parse_feed(
+                b'<!DOCTYPE rss SYSTEM "https://news.example/dtd">' + rss, self.source, self.terms
+            )
+
     def test_reject_untrusted_xml_scheme_and_hosts(self):
         for url in ("javascript:alert(1)", "https://bad.example", "https://user@news.example"):
             self.assertIsNone(intelligence.checked_url(url, self.source["hosts"]))
@@ -185,6 +197,32 @@ class IntelligenceTest(unittest.TestCase):
         with patch.object(intelligence, "download", side_effect=OSError):
             _, status, _ = intelligence.collect_source(self.source, {}, when, when, now, self.terms)
         self.assertEqual(status["state"], "failed")
+
+    def test_home_rotation_and_host_budget(self):
+        now = "2026-12-14T12:00:00+09:00"
+        sources = {"a": self.source, "b": {**self.source, "name": "Other"}}
+        self.assertEqual(intelligence.due_sources(sources, {"a": {"checkedAt": now}}, now), [])
+        rows = [
+            {
+                "id": str(i),
+                "source": source,
+                "title": title,
+                "url": "https://news.example/" + path,
+                "published": f"2026-12-14T{hour}:00:00+09:00",
+            }
+            for i, (source, title, path, hour) in enumerate(
+                [
+                    ("a", "Old", "0", "01"),
+                    ("a", "One", "1", "11"),
+                    ("a", "Two", "2", "11"),
+                    ("b", "ＯＮＥ", "3", "11"),
+                    ("b", "Copy", "2#part", "11"),
+                    ("b", "Three", "4", "11"),
+                ]
+            )
+        ]
+        result = intelligence.home_digest_items(rows, rows, sources, now)
+        self.assertEqual([r["title"] for r in result], ["One", "Three", "Two", "Old"])
 
     def test_home_digest_fills_to_ten_without_duplicates(self):
         daily = [

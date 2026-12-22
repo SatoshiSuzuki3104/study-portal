@@ -71,6 +71,71 @@ class TestSavedCoverage(unittest.TestCase):
             assess("AIR.15", "nra_air_dose_obs", "OBS", 7)["state"], "within_age_limit"
         )
 
+    def test_air07_regional_forecast_route_is_not_observation(self):
+        forecast = dict(row("AIR.07", str(CUTOFF), "FCST"), source_id="om_air07_region")
+        item = {"metric_id": "AIR.07", "latest_record": forecast}
+        entry = {"routes": [{"source_id": "om_air", "data_kind": "FCST"}]}
+        result = saved.saved_freshness(item, entry, CUTOFF)
+        self.assertEqual(result["route_evidence"], "adapter")
+        self.assertEqual(result["state"], "fcst_covers_date")
+        self.assertEqual(
+            saved.saved_freshness(
+                {**item, "latest_record": {**forecast, "data_type": "OBS"}}, entry, CUTOFF
+            )["state"],
+            "unlisted_kind",
+        )
+
+    def test_market_date_weekend_target_holidays_and_release_window(self):
+        def assess(source, kind, day, cutoff):
+            record = dict(row("FIN.71", day, kind), source_id=source)
+            return saved.saved_freshness(
+                {"metric_id": "FIN.71", "latest_record": record},
+                {"routes": [{"source_id": source, "data_kind": kind}]},
+                dt.date.fromisoformat(cutoff),
+            )
+
+        self.assertEqual(
+            assess("ecb_cross521", "DERIVED", "2026-12-18", "2026-12-21")["state"],
+            "market_reference_covered",
+        )
+        self.assertEqual(
+            assess("ecb_cross521", "DERIVED", "2026-12-18", "2026-12-22")["state"],
+            "market_publication_window",
+        )
+        self.assertEqual(
+            assess("ecb_fx", "OBS", "2026-04-02", "2026-04-07")["state"],
+            "market_reference_covered",
+        )
+        self.assertEqual(
+            assess("ecb_fx", "OBS", "2026-12-23", "2026-12-29")["state"],
+            "market_age_review",
+        )
+        self.assertEqual(
+            assess("treasury_spread521", "DERIVED", "2026-12-18", "2026-12-22")["state"],
+            "market_reference_covered",
+        )
+        self.assertEqual(
+            assess("treasury_nom520", "OBS", "2026-12-23", "2026-12-29")["state"],
+            "market_calendar_review",
+        )
+        self.assertEqual(
+            assess("ecb_fx", "DERIVED", "2026-12-18", "2026-12-21")["state"],
+            "policy_unknown",
+        )
+
+    def test_missing_license_holds_are_not_collection_failures(self):
+        catalog = load_catalog()
+        report = coverage(catalog, CUTOFF, lambda *_: [])
+        indexed = {item["metric_id"]: item for item in report["metrics"]}
+        for mid, expected in (
+            ("PWR.21", "license_hold"),
+            ("FIN.38", "collection_or_publication_unverified"),
+            ("WX.57", "collection_or_publication_unverified"),
+            ("FIN.01", "catalog_unrouted"),
+        ):
+            self.assertEqual(indexed[mid]["saved_freshness"]["availability_reason"], expected)
+        self.assertEqual(sum(report["missing_reason_counts"].values()), 700)
+
     def test_old_annual_record_is_present_not_stale(self):
         result = inspect_metric(metric(), CUTOFF, lambda *_: [row()])
         self.assertEqual(result["status"], "record_present")

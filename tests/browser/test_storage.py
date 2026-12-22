@@ -735,6 +735,89 @@ def check_origin(page):
     dialog.wait_for(state="detached")
 
 
+def check_diary_sync(desktop, phone, remote):
+    day = "2025-02-01"
+    history = [{"summary": {"full": "earlier"}, "updated": "2025-02-01T09:00:00Z"}]
+    row = {
+        "date": day,
+        "summary": {"one": "fixture", "full": "fixture", "five": [], "ten": []},
+        "self": {"mood": 0},
+        "scores": {},
+        "questions": [],
+        "coverage": "",
+        "good": [],
+        "bad": [],
+        "tomorrow": [],
+        "revisions": history,
+        "updated": "2025-02-01T10:00:00Z",
+    }
+
+    def sync(page, conflict=False):
+        with page.expect_response(lambda r: "/rest/v1/study_portal_state?" in r.url):
+            page.evaluate("document.querySelector('#syncNow').click()")
+        page.wait_for_function(
+            "!document.querySelector('#syncConflict').hidden"
+            if conflict
+            else "document.querySelector('#syncBadge').textContent === '同期済み'"
+        )
+
+    desktop.evaluate("r => {state.diaryStudy.items[r.date] = r; persist()}", row)
+    sync(desktop)
+    sync(phone)
+    assert phone.evaluate("state.diaryStudy.items")[day] == row
+
+    def add_milestone(page, title):
+        page.evaluate("document.querySelector('#modeDiary').click()")
+        panel = page.locator("#chronicleMilestones")
+        panel.locator("summary").click()
+        panel.get_by_label("出来事").fill(title)
+        panel.get_by_role("button", name="重要な出来事を登録").click()
+
+    add_milestone(desktop, "desktop")
+    desktop.get_by_text("日記を一覧から削除", exact=True).evaluate("b => b.click()")
+    sync(desktop)
+    deleted = remote["payload"]["diaryStudy"]["items"][day]
+    assert deleted["deleted"] and deleted["revisions"] == history
+    # The phone edits its older copy before pulling the desktop deletion.
+    add_milestone(phone, "phone")
+    phone.evaluate(
+        """day => {
+        const r = state.diaryStudy.items[day];
+        r.self.mood = 7;
+        r.updated = '2025-02-01T12:00:00Z';
+        persist();
+    }""",
+        day,
+    )
+    edited = phone.evaluate("state.diaryStudy.items")[day]
+    sync(phone, conflict=True)
+    assert remote["payload"]["diaryStudy"]["items"][day] == deleted
+    picker = phone.locator("#conflictList select")
+    assert picker.count() == 1
+    picker.select_option("local")
+    with phone.expect_response(lambda r: r.url.endswith("/rpc/study_portal_commit")):
+        phone.evaluate("document.querySelector('#conflictApply').click()")
+    phone.wait_for_function("document.querySelector('#syncConflict').hidden")
+    assert phone.evaluate("state.diaryStudy.items")[day] == edited
+    phone.wait_for_function("document.querySelector('#syncBadge').textContent === '同期済み'")
+    sync(desktop)
+    diary = remote["payload"]["diaryStudy"]
+    assert diary["items"][day] == edited
+    assert sorted(m["title"] for m in diary["milestones"].values()) == ["desktop", "phone"]
+    assert desktop.evaluate("state.diaryStudy") == diary
+    phone.reload(wait_until="domcontentloaded")
+    phone.wait_for_function("document.querySelector('#syncBadge').textContent === '同期済み'")
+    assert phone.evaluate("state.diaryStudy") == diary
+    backups = phone.evaluate("portalDB.recovery()")
+    conflicts = [entry["data"]["conflict"] for entry in backups if "conflict" in entry["data"]]
+    assert any(
+        c["remote"]["diaryStudy"]["items"][day] == deleted
+        and c["local"]["diaryStudy"]["items"][day] == edited
+        for c in conflicts
+        if c.get("kind") == "sync"
+    )
+
+
 def check_cloud_restore(browser):
     checks = []
     remote = {
@@ -912,6 +995,7 @@ def check_cloud_restore(browser):
             assert archive.evaluate("node => node.scrollWidth <= node.clientWidth")
             archive.get_by_text("閉じる", exact=True).tap()
             archive.wait_for(state="detached")
+            check_diary_sync(desktop, phone, remote)
         finally:
             phone_context.close()
     finally:

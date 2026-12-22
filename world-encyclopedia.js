@@ -7412,6 +7412,7 @@ URB.04|~1~0^1I^1J^1K^1H^18<path d='M510 205q40-10 80 0t80 0t80 0t80 0' stroke='#
     }
     root.append(grid);
     if (activeLevel) root.querySelector('[data-level="' + activeLevel + '"]')?.focus();
+    else active?.dispatchEvent(new Event('nexus-after-redraw'));
   }
   function renderDepth(c) {
     const data = c.entry.learning_depth[c.depth];

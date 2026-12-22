@@ -211,7 +211,8 @@ class DailyTests(unittest.TestCase):
                     jma.save_and_verify([row])
 
     def test_completeness_requires_every_expected_metric(self):
-        for layout, count in (("main", 16), ("detail", 2), ("normal", 2), ("hourly", 9)):
+        layouts = (("main", 16), ("detail", 2), ("normal", 2), ("hourly", 7), ("ten_minute", 2))
+        for layout, count in layouts:
             with self.subTest(layout=layout):
                 rows = [{"metric_id": metric} for metric in sorted(jma.expected_metrics(layout))]
                 self.assertEqual(len(rows), count)

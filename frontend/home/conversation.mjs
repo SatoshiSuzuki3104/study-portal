@@ -1,4 +1,4 @@
-import { conversations } from './conversations.mjs?v=1';
+import { conversations } from './conversations.mjs?v=2';
 
 const STORAGE_KEY = 'nexus.home.conversations.v1';
 const RARE_CHANCE = 0.06;
@@ -6,16 +6,17 @@ const RARE_CHANCE = 0.06;
 function mountConversation() {
   const scene = document.getElementById('nx-observatory');
   const bubble = scene?.querySelector('.nx-greeting');
+  const guide = scene?.querySelector('.nx-observatory-guide');
   const home = document.getElementById('homePane');
   const artwork = window.NexusCharacterArt;
-  if (!bubble || !home || !artwork) return;
+  if (!bubble || !guide || !home || !artwork) return;
 
   const portrait = document.createElement('div');
   portrait.className = 'nx-observer';
   portrait.hidden = true;
   portrait.setAttribute('aria-hidden', 'true');
   portrait.append(document.createElement('i'));
-  scene.append(portrait);
+  guide.append(portrait);
   bubble.insertAdjacentHTML(
     'beforeend',
     `<output class="nx-conversation-line" role="status" aria-atomic="true" hidden>
@@ -71,6 +72,21 @@ function mountConversation() {
       turn += 1;
     }
 
+    renderTurn();
+  });
+
+  bubble.addEventListener('keydown', (event) => {
+    if (!conversation || event.repeat || event.defaultPrevented) return;
+    if (event.key === 'Escape') close.click();
+    else if (event.key === 'ArrowLeft' && turn > 0) {
+      turn -= 1;
+      renderTurn();
+    } else if (event.key === 'ArrowRight') next.click();
+    else return;
+    event.preventDefault();
+  });
+
+  function renderTurn() {
     const [id, expression, line] = conversation.turns[turn];
     const character = artwork.characters.find((entry) => entry.id === id);
     const { src, position, scale } = character.images.joy;
@@ -81,12 +97,13 @@ function mountConversation() {
     portrait.hidden = false;
     scene.dataset.conversation = '';
     speech.hidden = false;
+    speaker.dataset.progress = `${turn + 1} / ${conversation.turns.length}`;
     speaker.textContent = character.name;
     text.textContent = line;
     rare.hidden = !conversation.rare;
     close.hidden = false;
     next.textContent = turn === conversation.turns.length - 1 ? '別の会話' : '次の発言';
-  });
+  }
 
   close.addEventListener('click', () => {
     conversation = undefined;
