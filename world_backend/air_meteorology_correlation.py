@@ -5,11 +5,10 @@ from collections import defaultdict
 import datetime as dt
 import hashlib
 import json
-import math
 import os
 from pathlib import Path
 import re
-import statistics
+import sys
 import urllib.parse
 import urllib.request
 
@@ -18,6 +17,7 @@ from nexus_core import JST, UTC
 from correlation_time_quality import (
     AUTOCORRELATION_WARNING,
     CHANGE_WARNING,
+    correlation_or_none,
     temporal_diagnostics,
 )
 
@@ -113,9 +113,10 @@ def candidate(row):
     if not isinstance(coverage, dict) or not isinstance(extra, dict):
         return None
     value = p.get("value_numeric")
+    # Direct comparison avoids converting oversized JSON integers to float.
     if (
         type(value) not in (int, float)
-        or not math.isfinite(value)
+        or not -sys.float_info.max <= value <= sys.float_info.max
         or (value < 0 and metric != "WX.03")
         or p.get("canonical_unit") != unit
         or extra.get("aggregation") != aggregation
@@ -163,12 +164,6 @@ def average_ranks(values):
             ranks[index] = rank
         first = end
     return ranks
-
-
-def correlation_or_none(x, y):
-    if len(x) < 2 or min(x) == max(x) or min(y) == max(y):
-        return None
-    return statistics.correlation(x, y)
 
 
 def correlation_diagnostics(x, y, days, coefficient):
