@@ -20,6 +20,11 @@ def check_workspace(engine, serve_portal):
     page.locator("#modePaper").click()
     page.locator("#paperResearchLab").wait_for()
     assert page.locator("#paperDailyResearch .paper-item").count() == 10
+    priority = page.locator('#paperField optgroup[label="重点探究（研究領域・手法）"] option')
+    assert priority.count() == 9
+    assert "逆問題・逆解析" in priority.all_text_contents()
+    assert "トライボロジー" in priority.all_text_contents()
+    assert "176" in page.locator("#paperDailyResearch").inner_text()
     page.locator("#paperResearchNotes summary").first.click()
     note = {
         "version": 1,
