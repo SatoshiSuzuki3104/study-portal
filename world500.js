@@ -5545,10 +5545,10 @@ function createObservationDashboard({
     #world500Chart .world500-chart-card { container-type:inline-size; min-width:0; padding:20px; border:1px solid rgba(127,127,127,.24); border-radius:12px; overflow-wrap:anywhere; }
     #world500Chart .world500-chart-preview { position:relative; min-height:44px; }
     #world500Chart .world500-chart-preview .world500-event-history,
-    #world500Chart .world500-chart-preview :is(div, section) > :not(.world500-main-plot, :has(.world500-main-plot)),
+    #world500Chart .world500-chart-preview :is(div, section):not(.world500-chart-legend, .world500-chart-legend *) > :not(.world500-main-plot, .world500-chart-legend, :has(.world500-main-plot, .world500-chart-legend)),
     #world500Chart .world500-chart-preview > .world500-card-status { display:none !important; }
     #world500Chart .world500-chart-preview:not(:has(.world500-main-plot))::before { content:"グラフ未表示（タップで詳細）"; font-size:13px; }
-    #world500Chart .world500-chart-details-button { position:absolute; inset:0; width:100%; height:100%; border:none; background:transparent; box-shadow:none; cursor:pointer; z-index:1; }
+    #world500Chart .world500-chart-details-button { position:absolute; inset:0; width:100%; height:100%; border:none; background:transparent; box-shadow:none; padding:0; margin:0; appearance:none; touch-action:pan-y pinch-zoom; cursor:pointer; z-index:1; }
     #world500Chart .world500-chart-details-button:focus-visible { outline:2px solid currentColor; }
     #world500Chart .nexus-chart-sheet { cursor:auto; box-sizing:border-box; }
     #world500Chart .world500-chart-detail-content[hidden] { display:none; }
@@ -8368,7 +8368,6 @@ function createObservationDashboard({
         if (detailsPanel === slot.panel) chartDetails.close();
         slot.panel.remove();
         slot.panel = null;
-        slot.updateUnavailable();
         delta = -1;
       }
       if (delta) {
@@ -8461,16 +8460,6 @@ function createObservationDashboard({
     function registerPanel(panel, open) {
       activate.set(panel, open);
       if (observer) observer.observe(panel);
-      else {
-        const button = el('button', '読み込む');
-        button.type = 'button';
-        button.onclick = () => {
-          button.remove();
-          queuePanel(panel);
-          void drawReadyPanels();
-        };
-        panel.append(button);
-      }
     }
     if (favoritesOnly && !cards.length)
       layout.append(el('p', 'この条件に一致するお気に入りグラフはありません。', 'muted'));
@@ -8488,11 +8477,7 @@ function createObservationDashboard({
         'border:1px solid rgba(127,127,127,.24);border-radius:14px;padding:14px;margin:18px 0;min-width:0';
       family.append(el('h3', theme.title + '（' + theme.metrics.length + '項目）'));
       const familyGrid = el('div', '', 'world500-theme-grid');
-      const unavailable = el('details');
-      unavailable.hidden = true;
-      const unavailableSummary = el('summary', 'データ未確認');
-      unavailable.append(unavailableSummary);
-      family.append(familyGrid, unavailable);
+      family.append(familyGrid);
       layout.append(family);
       family.hidden = true;
       categoryGroups.get(theme.category).families.push(family);
@@ -8504,12 +8489,6 @@ function createObservationDashboard({
         list.append(detail);
         pickerGroup = { detail, slots: [] };
         pickerGroups.set(theme.category, pickerGroup);
-      }
-      function updateUnavailable() {
-        const count = unavailable.querySelectorAll(':scope > section').length;
-        unavailable.hidden = count === 0;
-        unavailableSummary.textContent =
-          '対象期間・種別の保存地点なし（' + count + 'グラフ・詳細を展開）';
       }
       function mountCard(card, slot) {
         const panel = el('section', '', 'world500-item world500-chart-card');
@@ -8597,7 +8576,37 @@ function createObservationDashboard({
           queuePanel(panel);
           void drawReadyPanels();
         }
-        detailsButton.onclick = openChartDetails;
+        // Keep normal scrolling and dragging distinct from a deliberate tap/click.
+        let press = null;
+        let moved = false;
+        detailsButton.addEventListener('pointerdown', (event) => {
+          if (!event.isPrimary || event.button !== 0) return;
+          press = { id: event.pointerId, x: event.clientX, y: event.clientY };
+          moved = false;
+        });
+        function trackMovement(event) {
+          if (
+            press?.id === event.pointerId &&
+            Math.hypot(event.clientX - press.x, event.clientY - press.y) > 8
+          )
+            moved = true;
+        }
+        detailsButton.addEventListener('pointermove', trackMovement);
+        detailsButton.addEventListener('pointerup', (event) => {
+          trackMovement(event);
+          if (press?.id === event.pointerId) press = null;
+        });
+        function cancelPress(event) {
+          if (press?.id !== event.pointerId) return;
+          moved = true;
+          press = null;
+        }
+        detailsButton.addEventListener('pointercancel', cancelPress);
+        detailsButton.addEventListener('pointerleave', cancelPress);
+        detailsButton.onclick = (event) => {
+          // Keyboard and assistive-technology activation has detail 0.
+          if (event.detail === 0 || !moved) openChartDetails();
+        };
         panel.addEventListener('fullscreenchange', () => {
           if (detailsPanel === panel) chartDetails.close();
         });
@@ -8842,10 +8851,6 @@ function createObservationDashboard({
             const shown = shared ? preferSharedAstroRows(rows) : rows;
             allSeries = card.style === 'event' ? [] : collectSeries(shown, card, cardKind);
             eventRows = card.style === 'event' ? collectEvents(shown, card, cardKind) : [];
-            if (panel.parentNode === unavailable) {
-              familyGrid.append(panel);
-              updateUnavailable();
-            }
             const label = preferred
               ? '観測ログの選択地点（' + preferredLocations.length + '系列地点）'
               : loc === '__sampled__'
@@ -8965,10 +8970,6 @@ function createObservationDashboard({
               chart,
               '保存地点が確認できないため、観測内容を評価できません。',
             );
-            if (selected === '__all__') {
-              unavailable.append(panel);
-              updateUnavailable();
-            }
           }
         }
         function retryDiscovery() {
@@ -9015,7 +9016,6 @@ function createObservationDashboard({
           row,
           checkbox,
           family,
-          updateUnavailable,
           searchText: [card.title, ...card.metrics.map((metric) => metric.id + ' ' + metric.name)]
             .join(' ')
             .toLowerCase(),
