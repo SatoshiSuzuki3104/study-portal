@@ -120,6 +120,15 @@ test('install caches all declared app files and preserves compatibility entrypoi
   await w.lifecycle('install');
   assert.equal(w.stores.get(w.config.CACHE).size, w.config.ASSETS.length);
   assert.equal(w.skipped(), true);
+  for (const asset of [
+    'assets/startup/observers.webp',
+    'frontend/home/character-art.js',
+    'frontend/home/observatory.css',
+    'frontend/home/observatory.js',
+  ]) {
+    const response = await w.fetchEvent(scope + asset);
+    assert.equal(await response.text(), 'app', asset);
+  }
   for (const file of ['world500.js', 'world-encyclopedia.js', 'portal4.js']) {
     const asset = w.config.ASSETS.find((entry) =>
       new URL(entry, scope).pathname.endsWith('/' + file),
@@ -127,7 +136,45 @@ test('install caches all declared app files and preserves compatibility entrypoi
     assert.ok(asset);
     assert.ok(await w.store(w.config.CACHE).match(new URL(asset, scope)));
   }
+  const html = fs.readFileSync(
+    path.join(__dirname, '../../技術資格 Study Portal Ver.2.6.html'),
+    'utf8',
+  );
+  const portalScript = html.match(/<script src="(portal4\.js\?[^"]+)"/)[1];
+  assert.ok(w.config.ASSETS.includes('./' + portalScript));
   assert.equal(await (await w.fetchEvent(scope + 'portal4.js?v=6.0-activity-days')).text(), 'app');
+});
+test('character art preserves offline access without precaching the HOME portrait', async () => {
+  const entry = scope + 'frontend/home/character-art.js?v=2';
+  const atlas = scope + 'assets/startup/observers.webp';
+  const portrait = scope + 'assets/startup/labo.webp';
+  let online = true;
+  const w = worker(async () => {
+    if (!online) throw Error('offline');
+    return new Response('portrait');
+  });
+  await w.lifecycle('install');
+  const cache = w.store(w.config.CACHE);
+  assert.ok(await cache.match(entry));
+  assert.ok(await cache.match(atlas));
+  const portraits = ['asto', 'terra', 'meteo', 'labo', 'rio', 'infra'].map(
+    (id) => scope + `assets/startup/${id}.webp`,
+  );
+  for (const url of portraits) {
+    assert.equal(await cache.match(url), undefined);
+    assert.equal(await (await w.fetchEvent(url)).text(), 'portrait');
+  }
+  online = false;
+  for (const url of portraits) {
+    assert.equal(await (await w.fetchEvent(url)).text(), 'portrait');
+  }
+
+  const updated = worker();
+  await updated.store('study-portal-old').put(portrait, new Response('previous portrait'));
+  await updated.lifecycle('install');
+  await updated.lifecycle('activate');
+  assert.equal(await (await updated.fetchEvent(portrait)).text(), 'previous portrait');
+  assert.equal(updated.stores.has('study-portal-old'), false);
 });
 test('activation migrates old encyclopedia resources but leaves unrelated caches alone', async () => {
   const w = worker();
@@ -220,10 +267,15 @@ test('versioned app requests share a declared cache key without changing network
   assert.equal(requests.length, 3);
   assert.equal(requests[2], scope + 'world500.js?v=6.2');
   assert.equal(w.stores.get(w.config.CACHE).size, initial);
-  assert.equal(
-    await (await w.store(w.config.CACHE).match(scope + 'world500.js')).text(),
-    'fresh app',
+  const declared = w.config.ASSETS.filter((asset) =>
+    new URL(asset, scope).pathname.endsWith('/world500.js'),
   );
+  assert.equal(declared.length, 1);
+  const cacheKey = new URL(declared[0], scope).href;
+  assert.equal(await (await w.store(w.config.CACHE).match(cacheKey)).text(), 'fresh app');
+  for (const url of requests) {
+    if (url !== cacheKey) assert.equal(await w.store(w.config.CACHE).match(url), undefined);
+  }
 });
 
 test('encyclopedia resources keep distinct revision cache keys', async () => {

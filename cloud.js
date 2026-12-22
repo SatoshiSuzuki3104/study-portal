@@ -3,7 +3,8 @@
   'use strict';
   const PREFIX = 'techStudyPortal.v2.',
     CFG = PREFIX + 'config',
-    AUTH = PREFIX + 'session';
+    AUTH = PREFIX + 'session',
+    GUEST = 'techStudyPortal.v1';
   const clone = (x) => (x === undefined ? undefined : JSON.parse(JSON.stringify(x)));
   const plain = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
   function eq(a, b) {
@@ -146,10 +147,14 @@
     session = read(AUTH),
     meta = null,
     accountKey = null,
+    confirmedRemote = null,
     stamp = null,
     conflict = null,
     busy = false,
     transition = false,
+    restoreInFlight = false,
+    restoreSaving = false,
+    restoreSyncPending = false,
     blocked = false,
     pausedStorage = false,
     timer = null,
@@ -167,18 +172,53 @@
   if (!config || session?.project !== config.url || !session?.user?.id) session = null;
   const uuid = () =>
     crypto.randomUUID?.() || Date.now() + '-' + Math.random().toString(36).slice(2);
+  // An account without a confirmed revision has not completed its first cloud restore.
+  function restorePending() {
+    return !!session && meta?.revision == null;
+  }
+  function restoreBlocked(allowConflict = false) {
+    const confirmingCloud =
+      allowConflict &&
+      conflict?.kind === 'sync' &&
+      Number.isSafeInteger(conflict.rev) &&
+      conflict.rev >= 0;
+    return (
+      busy ||
+      transition ||
+      blocked ||
+      pausedStorage ||
+      (restorePending() && !confirmingCloud) ||
+      !window.portalDB.ready ||
+      !!window.portalDB.fault ||
+      (!allowConflict && !!conflict)
+    );
+  }
+  function updateRestoreControls() {
+    $('guestImport').disabled = !session || restoreInFlight || restoreBlocked();
+    $('conflictApply').disabled = !conflict || restoreInFlight || restoreBlocked(true);
+  }
   function label(s, d = '') {
+    const pending = restorePending();
     if (s === '同期済み') window.portalRecommendSynced?.();
     else window.portalRecommendStatus?.(s);
-    $('syncBadge').textContent = s;
+    $('syncBadge').textContent = pending ? s + '・履歴未復元' : s;
     $('cloudPanel').dataset.syncCompact = String(s === '同期済み');
-    $('syncDetail').textContent = d;
+    const notice = ' ／ 履歴未復元：表示件数は未確定です。';
+    $('syncDetail').textContent = pending ? d + notice : d;
+    $('resetStudy').disabled =
+      pending ||
+      busy ||
+      transition ||
+      blocked ||
+      pausedStorage ||
+      !!conflict ||
+      !window.portalDB.ready;
     $('syncTime').textContent = meta?.syncedAt
       ? '最終同期：' + new Date(meta.syncedAt).toLocaleString('ja-JP')
       : '最終同期：未実施';
     $('syncNow').disabled =
       !session || busy || transition || blocked || pausedStorage || !!conflict;
-    $('guestImport').disabled = !session || busy || transition || blocked || pausedStorage;
+    updateRestoreControls();
     $('cloudLogin').disabled = !!session || busy || transition || pausedStorage;
     $('cloudConfig').disabled = !!session || busy || transition || pausedStorage;
     $('cloudLogout').disabled = busy || transition || pausedStorage;
@@ -186,6 +226,7 @@
     $('cloudIdentity').textContent = session
       ? '利用者：' + (session.user.email || session.user.id) + '（端末データはアカウント別に保存）'
       : 'ログインしていません。ローカルモードです。';
+    window.dispatchEvent(new Event('nexus-discovery-context'));
   }
   function download(name, obj) {
     let u = URL.createObjectURL(
@@ -215,10 +256,15 @@
     return PREFIX + 'account.' + encodeURIComponent(config.url) + '.' + session.user.id;
   }
   function store(x) {
+    if (restoreSaving) {
+      if (rendering) return;
+      throw Error('復元の保存中です。完了後に再試行してください。');
+    }
     if (blocked || pausedStorage || !window.portalDB.ready || window.portalDB.fault)
       throw Error('端末保存停止中。バックアップしてください');
     if (!session || !accountKey) {
-      write('techStudyPortal.v1', x);
+      write(GUEST, x);
+      if (!rendering) seq++;
       return;
     }
     const old = read(accountKey);
@@ -245,12 +291,199 @@
     }
   }
   async function durable() {
+    const scope = restoreScope();
+    const checkTarget = () => {
+      if (!eq(scope, restoreScope())) throw Error('保存対象が変更されました。再確認してください。');
+    };
     await window.portalDB.flush();
-    if (accountKey) await window.portalDB.verify(accountKey);
-    else await window.portalDB.verify('techStudyPortal.v1');
+    checkTarget();
+    await window.portalDB.verify(scope.key);
+    checkTarget();
   }
   window.portalStore = store;
+  // Read-only Discovery context: no access/refresh tokens or account state exposed.
+  window.portalDiscoveryContext = () => {
+    const db = window.portalDB;
+    if (!db?.ready || db.fault || transition || blocked || pausedStorage) return null;
+    if (session && (!accountKey || accountKey !== account())) return null;
+    const scope = accountKey || 'guest';
+    let completed = null;
+    if (!restorePending() && !db.stats().pending) {
+      const record = accountKey
+        ? db.read(accountKey, null)?.state
+        : db.read('techStudyPortal.v1', null);
+      const learning = record?.v15?.learning;
+      completed = Object.values(plain(learning) ? learning : {}).filter(
+        (item) => item?.completed === true && /^\d{4}-\d{2}-\d{2}$/.test(item.completedDate || ''),
+      ).length;
+    }
+    return { scope, completed };
+  };
+  // EXP uses the existing account authority and committed account envelope.
+  function expOwner() {
+    const target = restoreScope();
+    return target.user &&
+      !transition &&
+      !blocked &&
+      !pausedStorage &&
+      !restorePending() &&
+      !conflict &&
+      window.portalDB.ready &&
+      !window.portalDB.fault &&
+      sameRestoreScope(target)
+      ? target.user
+      : null;
+  }
+  function expReadableOwner() {
+    return !restoreInFlight && !window.portalDB.stats().pending ? expOwner() : null;
+  }
+  function expState(scope) {
+    return scope && expReadableOwner() === scope ? (read(accountKey)?.state ?? null) : null;
+  }
+  window.portalExpansionAccount = {
+    owner: expOwner,
+    readableOwner: expReadableOwner,
+    read: expState,
+  };
+  window.portalExpansionCheckpoint = {
+    read({ scope, id }) {
+      const saved = expState(scope);
+      if (!saved) return { status: 'unavailable' };
+      return saved.practiceStudy?.expCheckpoints?.[id] ?? { status: 'empty' };
+    },
+    async commit({ record, expectedRevision, revision }) {
+      const scope = record?.scope;
+      if (!expState(scope) || !/^w:ojt-trouble-(01|03|04|11)$/.test(record.id))
+        return { status: 'unavailable' };
+      const current = state.practiceStudy?.expCheckpoints?.[record.id];
+      if ((current?.revision ?? 0) !== expectedRevision || revision !== expectedRevision + 1)
+        return { status: 'conflict' };
+      const stored = { status: 'stored', revision, record: clone(record) };
+      const next = normalize(state);
+      next.practiceStudy.expCheckpoints[record.id] = stored;
+      const result = await withRestoreOperation(async () => {
+        await commitRestore(next, {}, (saved) => {
+          state = saved;
+        });
+        return stored;
+      });
+      return expOwner() === scope && result ? result : { status: 'unavailable' };
+    },
+  };
+  // Seven consecutive HOME activations. Never trust cached user claims.
+  const brand = document.querySelector('.sp41brand');
+  const home = $('homePane');
+  if (brand && home) {
+    let taps = 0,
+      last = 0,
+      originRequest,
+      originGeneration = 0,
+      archiveDialog;
+    brand.tabIndex = 0;
+    brand.setAttribute('role', 'button');
+    brand.setAttribute('aria-label', 'NEXUS');
+    brand.style.touchAction = 'manipulation';
+    brand.style.userSelect = 'none';
+    function resetOrigin() {
+      taps = 0;
+      originGeneration++;
+      originRequest?.abort();
+      originRequest = undefined;
+      brand.removeAttribute('aria-busy');
+      archiveDialog?.close();
+    }
+    new MutationObserver(resetOrigin).observe(home, {
+      attributes: true,
+      attributeFilter: ['hidden'],
+    });
+    window.addEventListener('pagehide', resetOrigin);
+    window.addEventListener('storage', (event) => {
+      if (!event.key || event.key === AUTH || event.key === CFG) resetOrigin();
+    });
+    brand.addEventListener('keydown', (event) => {
+      if (
+        event.defaultPrevented ||
+        event.isComposing ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey
+      )
+        return;
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        if (!event.repeat) brand.click();
+      }
+    });
+    brand.addEventListener('click', async () => {
+      if (originRequest || archiveDialog?.open || home.hidden) return;
+      const now = performance.now();
+      taps = now - last > 1500 ? 1 : taps + 1;
+      last = now;
+      if (taps < 7) return;
+      taps = 0;
+      if (!session) return toast('「設定・ログイン」からログインしてください。');
+      if (restorePending() || transition || blocked || pausedStorage)
+        return toast('同期・復元・端末保存の状態を確認してください。');
+      const pending = new AbortController();
+      const timeout = setTimeout(() => pending.abort(), 20000);
+      originRequest = pending;
+      brand.setAttribute('aria-busy', 'true');
+      const generation = originGeneration;
+      const scope = restoreScope();
+      const valid = () =>
+        generation === originGeneration &&
+        !home.hidden &&
+        !transition &&
+        !blocked &&
+        !pausedStorage &&
+        !restorePending() &&
+        sameRestoreScope(scope);
+      let loadingArchive = false;
+      try {
+        if (!valid()) return;
+        // Pin the existing WORLD_SUPABASE_URL deployment before sending credentials.
+        const digest = await crypto.subtle.digest(
+          'SHA-256',
+          new TextEncoder().encode(scope.project),
+        );
+        const project = Array.from(new Uint8Array(digest), (b) =>
+          b.toString(16).padStart(2, '0'),
+        ).join('');
+        if (!valid()) return;
+        if (project !== '0335fc01dd0cca2cb3629f5206e77adf9e3b8199b42ddf2a46f80a74ea7f93a7')
+          return toast('クラウドの接続先が一致しません。');
+        const archive = await api('/functions/v1/nexus-origin', {
+          signal: pending.signal,
+          redirect: 'error',
+        });
+        if (!valid()) return;
+        if (archive?.owner !== scope.user || !Array.isArray(archive.days))
+          return toast('本人確認の応答を確認できませんでした。');
+        loadingArchive = true;
+        const { openOrigin } = await import('./frontend/origin/archive.mjs');
+        if (!valid()) return;
+        archiveDialog = openOrigin(
+          archive.days,
+          scope.key + '.origin',
+          window.portalDiscoveryContext()?.completed,
+          valid,
+        );
+      } catch (error) {
+        if (!valid()) return;
+        if (loadingArchive) return toast('展示ファイルの読み込みに失敗しました。');
+        const status = Number.isInteger(error?.status) ? '（HTTP ' + error.status + '）' : '';
+        toast('本人確認に失敗しました' + status + '。');
+      } finally {
+        clearTimeout(timeout);
+        if (originRequest === pending) {
+          originRequest = undefined;
+          brand.removeAttribute('aria-busy');
+        }
+      }
+    });
+  }
   function redraw(s) {
+    window.dispatchEvent(new Event('nexus-exp-state-replacing'));
     state = normalize(s);
     answerEdit = null;
     answerFormKey = null;
@@ -267,6 +500,7 @@
   }
   function setAccount() {
     accountKey = account();
+    confirmedRemote = null;
     let prior = read(accountKey);
     stamp = prior?.stamp ?? null;
     meta = prior
@@ -286,17 +520,20 @@
     if (initial.sel.id === 'gasC') initial.sel = { ...initial.sel, id: 'gasK' };
     redraw(initial);
     window.portalRecommendStart?.(true);
-    label('同期待ち', '端末記録を読み込みました。');
+    const detail = prior ? '端末記録を読み込みました。' : 'クラウド履歴を確認します。';
+    label('同期待ち', detail);
   }
-  function dirty() {
+  function dirty(navigationControl = null) {
+    const active = document.activeElement;
     return (
       !!$('packet40')?.value.trim() ||
       !!$('conversation40')?.value.trim() ||
       !!$('paperPacket')?.value.trim() ||
       !!$('paperUrl')?.value.trim() ||
       draft.size > 0 ||
-      (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName) &&
-        document.activeElement?.closest('main') &&
+      (active !== navigationControl &&
+        ['INPUT', 'TEXTAREA', 'SELECT'].includes(active?.tagName) &&
+        active.closest('main') &&
         ![
           'filter',
           'answerSearch',
@@ -323,10 +560,10 @@
           'diary418Month',
           'diary418Search',
           'diary418Length',
-        ].includes(document.activeElement.id))
+        ].includes(active.id))
     );
   }
-  window.portalHasDraft = () => dirty();
+  window.portalHasDraft = (navigationControl) => dirty(navigationControl);
   window.sp414RegistrationBlock = () => {
     if (
       !window.portalDB.ready ||
@@ -439,7 +676,10 @@
     if (document.querySelector('aside')?.classList.contains('mobile-closed'))
       $('mobileNav').textContent = '資格一覧を表示（' + qual().n + '）';
   };
-  async function request(path, { method = 'GET', body, token, auth = false } = {}) {
+  async function request(
+    path,
+    { method = 'GET', body, token, auth = false, signal, redirect } = {},
+  ) {
     const headers = { apikey: config.key, Accept: 'application/json' };
     if (body !== undefined) headers['Content-Type'] = 'application/json';
     if (token) headers.Authorization = 'Bearer ' + token;
@@ -452,7 +692,8 @@
         headers,
         body: body === undefined ? undefined : JSON.stringify(body),
         cache: 'no-store',
-        signal: AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined,
+        signal: signal ?? (AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined),
+        redirect,
       });
     } catch (e) {
       throw Error('通信できません。ネットワークまたはSupabaseの状態を確認してください。');
@@ -472,6 +713,27 @@
     }
     return obj;
   }
+  // DISCOVERY uses the owner-only, free-tier Edge Function.
+  const discoveryAiReleaseApproved = true;
+  window.portalAskDiscovery = async (scope, payload, signal) => {
+    if (!discoveryAiReleaseApproved || !config)
+      throw Object.assign(Error('AI unavailable'), { status: 503 });
+    if (
+      !session?.access ||
+      session.project !== config.url ||
+      session.expires <= Date.now() ||
+      scope === 'guest' ||
+      window.portalDiscoveryContext()?.scope !== scope
+    )
+      throw Object.assign(Error('AI login required'), { status: 401 });
+    return request('/functions/v1/nexus-ai-insight', {
+      method: 'POST',
+      body: payload,
+      token: session.access,
+      signal,
+      redirect: 'error',
+    });
+  };
   function saveSession(r) {
     if (!r?.access_token || !r?.refresh_token || !r?.user?.id) throw Error('認証応答が不正です');
     session = {
@@ -558,7 +820,9 @@
       for (const x of [...l, ...r]) if (x?.k && !m.has(x.k)) m.set(x.k, x);
       return clone([...m.values()].slice(0, 15));
     }
-    if (plain(l) && plain(r) && (plain(b) || b === undefined)) {
+    const checkpoint =
+      path.length === 3 && path[0] === 'practiceStudy' && path[1] === 'expCheckpoints';
+    if (!checkpoint && plain(l) && plain(r) && (plain(b) || b === undefined)) {
       let out = {};
       for (const k of new Set([...Object.keys(b || {}), ...Object.keys(l), ...Object.keys(r)])) {
         let v = merge(b?.[k], l[k], r[k], [...path, k], items, choices);
@@ -613,6 +877,10 @@
     $('conflictList').replaceChildren();
   }
   function schedule(delay = 1500) {
+    if (restoreInFlight) {
+      restoreSyncPending = true;
+      return;
+    }
     clearTimeout(timer);
     if (!session || blocked || pausedStorage || conflict || !window.portalDB.ready) return;
     timer = setTimeout(() => sync(), delay);
@@ -638,6 +906,10 @@
     else state = s;
   }
   async function sync(manual = false) {
+    if (restoreInFlight) {
+      restoreSyncPending = true;
+      return;
+    }
     if (!session || busy || transition || blocked || pausedStorage || conflict) return;
     if (!navigator.onLine) {
       label('オフライン・端末保存', '未送信の変更は再接続時に同期します。');
@@ -655,17 +927,39 @@
     label('同期中', 'クラウドの変更と端末の変更を確認しています。');
     try {
       await durable();
+      const statePath =
+        '/rest/v1/study_portal_state?user_id=eq.' + encodeURIComponent(session.user.id);
       for (let retry = 0; retry < 4; retry++) {
-        const rows = await api(
-          '/rest/v1/study_portal_state?select=revision,payload,updated_at&user_id=eq.' +
-            encodeURIComponent(session.user.id),
-        );
-        if (!Array.isArray(rows)) throw Error('DB応答が不正です');
-        let row = rows[0];
-        if (row && !plain(row.payload)) throw Error('クラウドデータ形式が不正です');
-        if (meta.revision !== null && !row)
-          throw Error('クラウド記録が見つかりません。削除や設定変更を確認してください。');
-        const remote = row ? snapshot(full(row.payload)) : snapshot(defaults());
+        let row, remote;
+        const confirmed = confirmedRemote;
+        if (
+          !manual &&
+          retry === 0 &&
+          confirmed &&
+          confirmed.base === meta.base &&
+          confirmed.revision === meta.revision
+        ) {
+          // Reuse only an in-session base confirmed with both server version fields.
+          const versions = await api(statePath + '&select=revision,updated_at');
+          if (!Array.isArray(versions)) throw Error('DB応答が不正です');
+          const version = versions[0];
+          if (
+            Number(version?.revision) === confirmed.revision &&
+            version?.updated_at === confirmed.updatedAt
+          ) {
+            row = version;
+            remote = meta.base;
+          }
+        }
+        if (!row) {
+          const rows = await api(statePath + '&select=revision,payload,updated_at');
+          if (!Array.isArray(rows)) throw Error('DB応答が不正です');
+          row = rows[0];
+          if (row && !plain(row.payload)) throw Error('クラウドデータ形式が不正です');
+          if (meta.revision !== null && !row)
+            throw Error('クラウド記録が見つかりません。削除や設定変更を確認してください。');
+          remote = row ? snapshot(full(row.payload)) : snapshot(defaults());
+        }
         const rev = row ? Number(row.revision) : 0;
         const local = snapshot(state),
           base = meta.base ?? snapshot(defaults()),
@@ -682,6 +976,13 @@
           }
           adopt(merged, remote, rev, new Date().toISOString());
           await durable();
+          confirmedRemote =
+            Number.isSafeInteger(rev) &&
+            rev > 0 &&
+            typeof row.updated_at === 'string' &&
+            row.updated_at
+              ? { base: meta.base, revision: rev, updatedAt: row.updated_at }
+              : null;
           failures = 0;
           label('同期済み', '端末とクラウドの内容を確認しました。');
           return;
@@ -696,6 +997,7 @@
           method: 'POST',
           body: { p_expected: rev, p_payload: sent },
         });
+        confirmedRemote = null;
         if (!result?.ok) {
           if (result?.conflict) {
             continue;
@@ -749,98 +1051,265 @@
     } finally {
       busy = false;
       $('syncNow').disabled = !session || blocked || pausedStorage || !!conflict;
-      $('guestImport').disabled = !session || blocked || pausedStorage;
+      updateRestoreControls();
       $('cloudLogout').disabled = false;
+      $('resetStudy').disabled =
+        restorePending() || blocked || pausedStorage || !!conflict || !window.portalDB.ready;
     }
   }
-  // Import merges by key; defaults are common ancestor. Never silently replace an account.
-  async function importData(o) {
-    const incoming = normalize(o);
-    if (epoch(incoming) !== epoch(state) && (epoch(incoming) || epoch(state))) {
-      toast(
-        '初期化世代の異なるバックアップは自動復元できません。旧履歴の復活を防ぐため停止しました。',
+  function restoreScope() {
+    return { key: accountKey || GUEST, user: session?.user?.id, project: config?.url };
+  }
+  function sameRestoreScope(scope) {
+    const current = restoreScope();
+    if (!eq(scope, current)) return false;
+    if (!scope.user) return scope.key === GUEST;
+    const auth = read(AUTH);
+    return (
+      accountKey === account() &&
+      auth?.user?.id === scope.user &&
+      auth.project === scope.project &&
+      read(CFG)?.url === scope.project
+    );
+  }
+  function restoreUnchanged(checkpoint) {
+    return (
+      sameRestoreScope(checkpoint.scope) &&
+      checkpoint.seq === seq &&
+      checkpoint.stamp === stamp &&
+      checkpoint.revision === meta?.revision &&
+      checkpoint.conflict === conflict &&
+      eq(checkpoint.state, state) &&
+      !restoreBlocked(!!checkpoint.conflict) &&
+      !dirty()
+    );
+  }
+  async function prepareRestore(reason, detail) {
+    const checkpoint = {
+      scope: restoreScope(),
+      seq,
+      stamp,
+      revision: meta?.revision,
+      conflict,
+      state: clone(state),
+    };
+    await durable();
+    if (!restoreUnchanged(checkpoint))
+      throw Error('状態が変化しました。復元内容を再確認してください。');
+    if (!(await archive(reason, { local: checkpoint.state, ...detail })))
+      throw Error('現在の記録を退避できません。復元を停止しました。');
+    if (!restoreUnchanged(checkpoint))
+      throw Error('状態が変化しました。復元内容を再確認してください。');
+  }
+  async function withRestoreOperation(run, allowConflict = false) {
+    if (restoreInFlight || restoreBlocked(allowConflict))
+      return toast(
+        restorePending()
+          ? 'クラウド履歴の復元完了後に移行してください。'
+          : '同期・保存の完了と競合の状態を確認してから再試行してください。',
       );
-      return;
+    if (dirty()) return toast('学習入力を保存してから復元してください。');
+    restoreInFlight = true;
+    updateRestoreControls();
+    try {
+      return await run();
+    } catch (e) {
+      toast('復元を完了できません：' + e.message);
+    } finally {
+      restoreInFlight = false;
+      updateRestoreControls();
+      if (restoreSyncPending) {
+        restoreSyncPending = false;
+        schedule(100);
+      }
     }
-    if (!session) {
-      if (!confirm('旧版JSONをローカル記録に復元しますか？ 現在の記録を退避します。')) return;
-      if (!(await archive('ローカル復元前', { local: clone(state) }))) return;
-      redraw(incoming);
-      await durable();
-      toast('復元しました');
-      return;
+  }
+  function readBackup(o) {
+    if (!plain(o)) throw Error('学習記録JSONの形式が不正です。');
+    if (o.format === 'study-portal-device-v1') {
+      if (
+        o.completeness !== 'complete' ||
+        !Array.isArray(o.reasons) ||
+        o.reasons.length ||
+        Object.hasOwn(o, 'legacyAtExportStart')
+      )
+        throw Error('完全性を確認できない端末バックアップです。保全用として保存してください。');
+      if (!Array.isArray(o.entries) || !Array.isArray(o.legacyStillLocal))
+        throw Error('端末バックアップの記録一覧が不正です。');
+      const rows = [...o.entries, ...o.legacyStillLocal];
+      if (
+        rows.some(
+          (entry) =>
+            !plain(entry) || typeof entry.key !== 'string' || typeof entry.raw !== 'string',
+        )
+      )
+        throw Error('端末バックアップの記録形式が不正です。');
+      const key = accountKey || GUEST;
+      const values = new Set(rows.filter((entry) => entry.key === key).map((entry) => entry.raw));
+      if (!values.size) throw Error('現在のアカウントまたはゲストに対応する記録がありません。');
+      if (values.size !== 1) throw Error('保存元に異なる記録があり、安全に選択できません。');
+      const record = JSON.parse(values.values().next().value);
+      o = accountKey ? record?.state : record;
     }
-    if (busy || transition || blocked || pausedStorage || conflict) {
-      toast('同期完了または競合解消後に移行してください');
-      return;
+    if (
+      !plain(o) ||
+      Object.hasOwn(o, 'format') ||
+      Object.hasOwn(o, 'completeness') ||
+      !Object.hasOwn(o, 'sel') ||
+      !plain(o.sel) ||
+      !Object.hasOwn(o, 'records') ||
+      !plain(o.records) ||
+      Object.values(o.records).some((record) => !plain(record)) ||
+      !Object.hasOwn(o, 'prompts') ||
+      !plain(o.prompts) ||
+      (Object.hasOwn(o, 'historyEpoch') && o.historyEpoch !== '' && !epoch(o))
+    )
+      throw Error('学習記録JSONの形式が不正です。');
+    const incoming = normalize(o);
+    const { cards, cardReviews, reviews } = incoming.v15?.sp32 || {};
+    if (
+      (cards !== undefined &&
+        (!plain(cards) ||
+          Object.values(cards).some(
+            (card) =>
+              !plain(card) ||
+              ![card.key, card.q, card.a].every(
+                (value) => typeof value === 'string' && value.trim(),
+              ),
+          ))) ||
+      [cardReviews, reviews].some(
+        (entries) =>
+          entries !== undefined &&
+          (!plain(entries) ||
+            Object.values(entries).some(
+              (review) =>
+                !plain(review) ||
+                typeof review.correct !== 'boolean' ||
+                ![review.key, review.date, review.time].every(
+                  (value) => typeof value === 'string' && value.trim(),
+                ),
+            )),
+      )
+    )
+      throw Error('暗記カード・復習記録・自力解答の形式が不正です。');
+    const hasContent = (value) =>
+      plain(value) || Array.isArray(value)
+        ? Object.values(value).some(hasContent)
+        : value != null && value !== '';
+    if (
+      ![
+        incoming.records,
+        incoming.answers,
+        incoming.answerViews,
+        incoming.dailyActivity,
+        incoming.prompts,
+        incoming.chat,
+        incoming.urls,
+        incoming.fav,
+        incoming.actuaryCounts,
+        incoming.paperStudy,
+        incoming.practiceStudy,
+        incoming.textStudy,
+        incoming.diaryStudy,
+        incoming.v15?.learning,
+        incoming.v15?.dictionary,
+        incoming.v15?.sp32?.plans,
+        cards,
+        cardReviews,
+        reviews,
+      ].some(hasContent)
+    )
+      throw Error('復元できる学習記録がありません。');
+    if (epoch(incoming) !== epoch(state)) throw Error('初期化世代が異なるため復元できません。');
+    return incoming;
+  }
+  async function commitRestore(next, synced, publish = redraw) {
+    const scope = restoreScope();
+    const saved = normalize(next);
+    const nextMeta = session ? { ...meta, ...synced, state: saved, stamp: uuid() } : null;
+    const controls = [
+      ...document.querySelectorAll('main, header, aside, #cloudPanel, #global40'),
+    ].filter((node) => !node.inert);
+    restoreSaving = true;
+    for (const node of controls) node.inert = true;
+    try {
+      // The existing IndexedDB compare-and-set must commit before the restored view is published.
+      await window.portalDB.put(scope.key, nextMeta || saved, { afterCommit: true });
+      if (!sameRestoreScope(scope))
+        throw Error('保存対象が変化しました。再読み込みして確認してください。');
+      if (nextMeta) {
+        meta = nextMeta;
+        stamp = nextMeta.stamp;
+      }
+      publish(saved);
+      clearConflict();
+      if (session) schedule(100);
+      else label('ローカルモード', '復元した記録を端末に保存しました。');
+    } finally {
+      restoreSaving = false;
+      for (const node of controls) node.inert = false;
     }
-    if (dirty()) {
-      toast('入力欄を保存してから移行してください');
+  }
+  // Legacy single-state files carry no account identity. Always confirm the destination.
+  async function importDataCore(o, confirmTarget = true) {
+    const incoming = readBackup(o);
+    const destination = session
+      ? 'ログイン中のアカウント（' + (session.user.email || session.user.id) + '）'
+      : 'この端末のゲスト記録';
+    if (
+      confirmTarget &&
+      !confirm(destination + 'に学習記録を統合しますか？ 現在の記録を退避します。')
+    )
       return;
-    }
     const l = snapshot(state),
       r = snapshot(incoming),
       b = snapshot(defaults()),
-      items = [],
-      merged = merge(b, l, r, [], items);
-    if (!(await archive('移行前', { local: clone(state), incoming: clone(incoming) }))) return;
+      items = [];
+    const merged = merge(b, l, r, [], items);
+    await prepareRestore('復元前', { incoming: clone(incoming) });
     if (items.length) {
       showConflict({ kind: 'import', items, base: b, local: l, remote: r });
       return;
     }
-    redraw(full(merged, state.sel));
-    await durable();
+    await commitRestore(full(merged, state.sel));
     toast('記録を統合しました');
-    schedule(100);
   }
+  const importData = (o) => withRestoreOperation(() => importDataCore(o));
   window.portalImport = importData;
   $('conflictExport').onclick = () => {
     if (conflict) download('study-portal-conflict.json', conflict);
   };
-  $('conflictApply').onclick = async () => {
-    if (!conflict) return;
-    if (dirty()) {
-      toast('学習入力を保存してから競合を解消してください');
-      return;
-    }
-    const c = conflict;
-    if (!eq(snapshot(state), c.local)) {
-      clearConflict();
-      label('変更を再確認', '選択中にデータが変更されたため、競合を再計算します。');
-      if (c.kind === 'import') importData(full(c.remote));
-      else schedule(100);
-      return;
-    }
-    const choices = {};
-    for (const s of $('conflictList').querySelectorAll('select')) {
-      if (!s.value) {
-        toast('すべての競合項目を選択してください');
+  $('conflictApply').onclick = () =>
+    withRestoreOperation(async () => {
+      const c = conflict;
+      if (!c) return;
+      if (!eq(snapshot(state), c.local)) {
+        clearConflict();
+        label('変更を再確認', '選択中にデータが変更されたため、競合を再計算します。');
+        if (c.kind === 'import') await importDataCore(full(c.remote), false);
+        else schedule(100);
         return;
       }
-      choices[s.dataset.conflict] = s.value;
-    }
-    if (!(await archive('競合解消前', { conflict: clone(c), choices }))) {
-      download('study-portal-conflict.json', c);
-      return;
-    }
-    let m = c.pending || merge(c.base, c.local, c.remote, [], [], choices);
-    clearConflict();
-    try {
-      if (c.kind === 'sync') adopt(m, c.remote, c.rev, new Date().toISOString());
-      else redraw(full(m, state.sel));
-      await durable();
-      schedule(100);
-    } catch (e) {
-      showConflict(c);
-      toast('保存できません。退避JSONを確認してください');
-    }
-  };
+      const choices = {};
+      for (const s of $('conflictList').querySelectorAll('select')) {
+        if (!s.value) return toast('すべての競合項目を選択してください');
+        choices[s.dataset.conflict] = s.value;
+      }
+      await prepareRestore('競合解消前', { conflict: clone(c), choices });
+      const merged = c.pending || merge(c.base, c.local, c.remote, [], [], choices);
+      await commitRestore(
+        full(merged, state.sel),
+        c.kind === 'sync'
+          ? { base: clone(c.remote), revision: c.rev, syncedAt: new Date().toISOString() }
+          : undefined,
+      );
+    }, true);
   $('cloudToggle').onclick = () => ($('cloudSettings').open = !$('cloudSettings').open);
   $('cloudSettings').addEventListener('toggle', () => {
     $('cloudToggle').setAttribute('aria-expanded', String($('cloudSettings').open));
   });
   $('cloudConfig').onclick = () => {
-    if (session) return;
+    if (session || restoreInFlight) return;
     try {
       config = validConfig($('cloudUrl').value.trim(), $('cloudKey').value.trim());
       write(CFG, config);
@@ -850,7 +1319,7 @@
     }
   };
   $('cloudLogin').onclick = async () => {
-    if (busy || transition || session || pausedStorage) return;
+    if (busy || transition || session || pausedStorage || restoreInFlight) return;
     if (!config) {
       toast('接続設定を先に保存してください');
       return;
@@ -900,7 +1369,7 @@
     }
   };
   $('cloudLogout').onclick = async () => {
-    if (!session || busy || transition || pausedStorage) return;
+    if (!session || busy || transition || pausedStorage || restoreInFlight) return;
     if (
       dirty() &&
       !confirm('未保存の入力があります。ログアウトすると画面入力は破棄されます。続けますか？')
@@ -912,14 +1381,17 @@
       )
     )
       return;
+    transition = true;
+    clearTimeout(timer);
     try {
       await durable();
     } catch (e) {
+      transition = false;
+      updateRestoreControls();
+      schedule(0);
       toast('端末保存を確認できません。先にバックアップしてください。');
       return;
     }
-    transition = true;
-    clearTimeout(timer);
     try {
       if (navigator.onLine) {
         try {
@@ -944,14 +1416,10 @@
     }
   };
   $('guestImport').onclick = () => {
-    if (!confirm('この端末の旧版／ゲスト記録をアカウントに統合しますか？ 競合は手動で解消します。'))
-      return;
-    let o = read('techStudyPortal.v1');
-    if (!o) {
-      toast('端末の旧版記録がありません。JSONバックアップをご利用ください。');
-      return;
-    }
-    importData(o).catch((e) => toast(e.message));
+    if (!session) return;
+    const guest = read(GUEST);
+    if (!guest) return toast('端末の旧版記録がありません。JSONバックアップをご利用ください。');
+    return importData(guest);
   };
   $('cloudRecovery').onclick = async () => {
     try {
@@ -1015,11 +1483,13 @@
   $('deviceExport').onclick = async () => {
     try {
       const all = await window.portalDB.exportAll();
-      download('study-portal-device-backup.json', {
+      const complete = all.completeness === 'complete';
+      download(complete ? 'study-portal-device-backup.json' : 'study-portal-device-PARTIAL.json', {
         ...all,
         current: clone(state),
         conflict: clone(conflict),
       });
+      if (!complete) toast('部分バックアップ：全データの保存は未確認です。');
     } catch (e) {
       toast('端末バックアップ出力失敗：' + e.message);
     }
@@ -1087,7 +1557,8 @@
     }
   };
   $('resetStudy').onclick = async () => {
-    if (busy || transition || blocked || pausedStorage || conflict || !window.portalDB.ready)
+    if (restorePending()) return toast('クラウド履歴の復元完了後に初期化してください');
+    if (restoreInFlight || restoreBlocked())
       return toast('同期完了・競合解消後に初期化してください');
     if (session && !navigator.onLine)
       return toast('クラウドの履歴も消すにはオンラインで実行してください');
@@ -1148,7 +1619,7 @@
         label('初期化の保存未確認', '画面を閉じずバックアップと保存状況を確認してください。');
     } finally {
       transition = false;
-      $('resetStudy').disabled = blocked || pausedStorage;
+      $('resetStudy').disabled = restorePending() || blocked || pausedStorage;
       if (changed && session) schedule(0);
     }
   };
@@ -1241,7 +1712,9 @@
     );
     $('storageStatus').textContent = 'IndexedDB初期化・移行失敗：' + String(e.message || e);
   } finally {
-    $('resetStudy').disabled = blocked || pausedStorage || !window.portalDB.ready;
+    updateRestoreControls();
+    $('resetStudy').disabled =
+      restorePending() || blocked || pausedStorage || !window.portalDB.ready;
     document.getElementById('storageStartup').hidden = true;
     document.querySelector('main').inert = false;
     document.querySelector('aside').inert = false;

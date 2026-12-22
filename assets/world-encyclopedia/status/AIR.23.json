@@ -1,0 +1,8 @@
+{
+  "contract_version": 1,
+  "metric_id": "AIR.23",
+  "title_ja": "PM2.5／PM10 日平均濃度比",
+  "unit": "%",
+  "revision": 3,
+  "status": "作成中"
+}

@@ -1,0 +1,41 @@
+name: Detailed sounding local revision archive
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'world_backend/sounding_local_store.py'
+      - 'world_backend/test_sounding_local_store.py'
+      - '.github/workflows/sounding-local-store.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s world_backend -p test_sounding_local_store.py -v
+      - name: Real observation compression and backup-restore measurement
+        run: |
+          PYTHONPATH=world_backend python - <<'PY'
+          import json
+          import tempfile
+          from pathlib import Path
+          from sounding_local_store import ingest, read_revision, verified_copy
+          from test_sounding_local_store import evidence, NOMINAL
+          with tempfile.TemporaryDirectory() as tmp:
+              root = Path(tmp)
+              path = root / "evidence"
+              evidence(path, live=True)
+              original, backup, restored = (root / n for n in ("original", "backup", "restored"))
+              ingest(original, path, 2_000_000)
+              first = verified_copy(original, backup)
+              second = verified_copy(backup, restored)
+              assert first["logical_sha256"] == second["logical_sha256"]
+              assert read_revision(original, "47778", NOMINAL, 1) == read_revision(restored, "47778", NOMINAL, 1)
+              print(json.dumps({"real_sounding_backup_restore": "matched", **second}))
+          PY

@@ -1,0 +1,8 @@
+{
+  "contract_version": 1,
+  "metric_id": "SOIL.03",
+  "title_ja": "地温 18cm 日平均",
+  "unit": "℃",
+  "revision": 2,
+  "status": "作成中"
+}

@@ -1,13 +1,26 @@
 """Run real IndexedDB migration, queued writes and cross-tab conflict tests."""
 
+import hashlib
+import json
+from datetime import datetime
 from pathlib import Path
+from urllib.parse import parse_qs, unquote, urlsplit
 
 from playwright.sync_api import sync_playwright
+
+from test_research_workspace import check_workspace
 
 ROOT = Path(__file__).resolve().parents[2]
 URL = "https://mock.nexus.test/storage-fixture.html"
 SCRIPT = (ROOT / "storage.js").read_text(encoding="utf-8")
 KEY = "techStudyPortal.v1"
+GALLERY = "nexus.startup.gallery.v1"
+APP_HOST = "startup.nexus.test"
+APP_URL = f"https://{APP_HOST}/startup.html"
+PROJECT = "https://restore-fixture.supabase.co"
+AUTH = "techStudyPortal.v2.session"
+CFG = "techStudyPortal.v2.config"
+ACCOUNT = "techStudyPortal.v2.account.https%3A%2F%2Frestore-fixture.supabase.co.synthetic"
 
 
 def fixture(context):
@@ -16,6 +29,893 @@ def fixture(context):
     page.route(URL, lambda route: route.fulfill(body="<html></html>", content_type="text/html"))
     page.goto(URL)
     return page
+
+
+def serve_portal(page, storage_override=None, cloud=None):
+    def serve(route):
+        address = urlsplit(route.request.url)
+        if address.netloc == urlsplit(PROJECT).netloc and cloud:
+            cloud(route)
+            return
+        if address.netloc != APP_HOST:
+            route.abort()
+            return
+        name = unquote(address.path).lstrip("/")
+        asset = ROOT / ("技術資格 Study Portal Ver.2.6.html" if name == "startup.html" else name)
+        if not asset.is_file() or not asset.resolve().is_relative_to(ROOT):
+            route.abort()
+        elif name == "cloud.js" and cloud:
+            # Map only the deployment fingerprint to the isolated test origin.
+            script = asset.read_text().replace(
+                "0335fc01dd0cca2cb3629f5206e77adf9e3b8199b42ddf2a46f80a74ea7f93a7",
+                hashlib.sha256(PROJECT.encode()).hexdigest(),
+            )
+            route.fulfill(content_type="application/javascript", body=script)
+        elif name == "storage.js" and storage_override:
+            route.fulfill(content_type="application/javascript", body=storage_override)
+        else:
+            route.fulfill(path=asset)
+
+    page.route("**/*", serve)
+    page.goto(APP_URL, wait_until="domcontentloaded")
+
+
+def check_device_download(page):
+    button = page.locator("#deviceExport")
+    with page.expect_download() as event:
+        button.evaluate("node => node.click()")
+    download = event.value
+    assert download.suggested_filename == "study-portal-device-backup.json"
+    backup = json.loads(download.path().read_text(encoding="utf-8"))
+    assert backup["format"] == "study-portal-device-v1"
+    assert backup["completeness"] == "complete"
+    assert any(entry["key"] == KEY for entry in backup["entries"])
+
+    page.evaluate("""() => {
+        const transaction = IDBDatabase.prototype.transaction;
+        IDBDatabase.prototype.transaction = function (...args) {
+            if (args[1] === 'readonly') throw new DOMException('Injected', 'InvalidStateError');
+            return transaction.apply(this, args);
+        };
+        window.restoreBackupTestTransaction = () => {
+            IDBDatabase.prototype.transaction = transaction;
+        };
+    }""")
+    try:
+        with page.expect_download() as event:
+            button.evaluate("node => node.click()")
+        download = event.value
+        assert download.suggested_filename == "study-portal-device-PARTIAL.json"
+        backup = json.loads(download.path().read_text(encoding="utf-8"))
+        assert backup["completeness"] == "partial"
+        assert "indexeddb-read-failed" in backup["reasons"]
+        assert backup["current"]["theme"] == "light"
+        assert "部分バックアップ" in page.locator("#toast").inner_text()
+    finally:
+        page.evaluate("window.restoreBackupTestTransaction()")
+
+
+def check_home_diary_todo(browser):
+    context = browser.new_context(
+        viewport={"width": 390, "height": 844}, service_workers="block", timezone_id="UTC"
+    )
+    page = context.new_page()
+    page.clock.set_fixed_time(datetime.fromisoformat("2026-12-31T15:30:00+00:00"))
+    rows = {
+        "2026-12-30": {"tomorrow": ["古い予定"]},
+        "2026-12-31": {
+            "tomorrow": ["昨年の日記から引き継いだ予定", "<em>文字として表示</em>"],
+            "good": ["良かったこと"],
+        },
+        "2027-01-01": {"tomorrow": ["今日の日記から登録した予定"]},
+        "2027-01-02": {"tomorrow": ["削除済みの予定"], "deleted": True},
+        "2027-01-03": {"summary": {"one": "旧形式の記録"}},
+    }
+    for date, row in rows.items():
+        rows[date] = (
+            dict(
+                date=date,
+                summary={"one": "記録"},
+                questions=[],
+                coverage="",
+                good=[],
+                bad=[],
+                tomorrow=[],
+                scores={},
+                self={},
+            )
+            | row
+        )
+    seed = json.dumps({"diaryStudy": {"items": rows}})
+    page.add_init_script(f"localStorage.setItem('{KEY}', {json.dumps(seed)});")
+    serve_portal(page)
+    page.locator("#storageStartup").wait_for(state="hidden")
+
+    todo = page.locator("#homeTodo")
+    assert todo.locator("h3").all_text_contents() == ["今日", "明日"]
+    assert todo.locator("li").all_text_contents() == [
+        "昨年の日記から引き継いだ予定",
+        "<em>文字として表示</em>",
+        "今日の日記から登録した予定",
+    ]
+    assert todo.locator("em").count() == 0
+    boxes = todo.get_by_role("checkbox")
+    assert boxes.count() == 2
+    boxes.first.check()
+    assert "1 / 2 件達成" in todo.inner_text()
+    assert (
+        todo.locator("span").first.evaluate("e => getComputedStyle(e).textDecorationLine")
+        == "line-through"
+    )
+    page.locator("#modeDiary").click()
+    review = page.locator("#diaryTodoReview")
+    review.wait_for(state="visible")
+    assert review.locator("input").first.is_checked()
+    notes = page.locator("#diary418VoiceNotes")
+    notes.fill("下書き")
+    page.wait_for_function("typeof window.world500SetDate === 'function'")
+    page.evaluate("world500SetDate('2026-12-31')")
+    assert "古い予定" in review.inner_text()
+    page.evaluate("world500SetDate('2027-01-01')")
+    assert notes.input_value() == "下書き"
+    prompt = page.evaluate("diary418BuildPrompt()")
+    assert '達成 "昨年の日記から引き継いだ予定"' in prompt
+    assert '未チェック "<em>文字として表示</em>"' in prompt
+    assert "今日の日記から登録した予定" not in prompt
+    page.evaluate("document.getElementById('diary418Include').checked = false")
+    assert "昨年の日記から引き継いだ予定" not in page.evaluate("diary418BuildPrompt()")
+    review.locator("input").first.uncheck()
+    page.locator("#modeHome").click()
+    assert not boxes.first.is_checked()
+    boxes.first.check()
+    page.reload()
+    page.locator("#storageStartup").wait_for(state="hidden")
+    assert boxes.first.is_checked()
+
+    page.locator("#modeQual").click()
+    page.clock.set_fixed_time(datetime.fromisoformat("2027-01-01T15:30:00+00:00"))
+    page.locator("#modeHome").click()
+    assert todo.locator("h3").all_text_contents() == ["今日"]
+    assert todo.locator("li").all_text_contents() == ["今日の日記から登録した予定"]
+
+    page.clock.set_fixed_time(datetime.fromisoformat("2027-01-02T15:30:00+00:00"))
+    page.evaluate("window.dispatchEvent(new PageTransitionEvent('pageshow'))")
+    assert todo.locator("li").count() == 0
+    assert "登録された予定はありません" in todo.inner_text()
+    context.close()
+
+
+def check_startup_screen(browser):
+    delay_script = """
+    ;(() => {
+        const init = portalDB.init.bind(portalDB);
+        const gate = new Promise(resolve => {
+            window.releaseStartupTest = resolve;
+        });
+        portalDB.init = () => gate.then(init);
+    })();
+    """
+    for theme, width in (("light", 1200), ("dark", 390), ("green", 768), ("sepia", 320)):
+        viewport = {"width": width, "height": 844}
+        context = browser.new_context(viewport=viewport, service_workers="block")
+        page = context.new_page()
+        seed = f"localStorage.setItem('{KEY}', JSON.stringify({{theme: '{theme}'}}));"
+        page.add_init_script(seed)
+
+        serve_portal(page, storage_override=SCRIPT + delay_script)
+        page.wait_for_function("typeof window.releaseStartupTest === 'function'")
+        loader = page.locator("#storageStartup")
+        header = page.locator("header")
+        main = page.locator("main")
+        opacity = "(node) => getComputedStyle(node).opacity"
+        layout_opacity = "(node) => getComputedStyle(node.closest('.layout')).opacity"
+        assert loader.is_visible(), theme
+        artwork = loader.locator(".nx-launch-art")
+        artwork.wait_for(state="visible")
+        assert not page.locator("#startupHelp").is_visible()
+        assert loader.evaluate("(node) => getComputedStyle(node).position") == "fixed"
+        assert header.evaluate(opacity) == "0"
+        assert main.evaluate(layout_opacity) == "0"
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.evaluate("window.releaseStartupTest()")
+        loader.wait_for(state="hidden", timeout=60000)
+        artwork.wait_for(state="detached")
+        assert page.evaluate("portalDB.ready && !portalDB.fault"), theme
+        assert page.locator("html").get_attribute("data-theme") == theme
+        assert page.locator("#themeSelect").input_value() == theme
+        assert header.evaluate(opacity) == "1"
+        assert main.evaluate("(node) => !node.inert")
+        assert page.evaluate("(key) => portalDB.read(key).theme", KEY) == theme
+        if theme == "light":
+            check_device_download(page)
+        context.close()
+
+
+def check_startup_gallery(browser):
+    context = browser.new_context(
+        viewport={"width": 390, "height": 844}, reduced_motion="reduce", service_workers="block"
+    )
+    try:
+        first = context.new_page()
+        first.add_init_script(f"""
+            localStorage.setItem('{GALLERY}', JSON.stringify({{
+                history: Array.from({{length: 30}}, (_, i) => ({{theme: i, fact: 0, time: 30 - i}})),
+                discovered: Array.from({{length: 105}}, (_, i) => i)
+            }}));
+        """)
+        serve_portal(first)
+        first.wait_for_function(
+            "key => JSON.parse(localStorage.getItem(key)).history[0].time > 30", arg=GALLERY
+        )
+        first.locator("#storageStartup").wait_for(state="hidden")
+        opener = first.locator("#nx-launch-gallery-button")
+        opener.click()
+        gallery = first.locator("#nx-launch-gallery")
+        assert "105 / 105" in gallery.locator("[data-count]").inner_text()
+        assert gallery.locator("[data-history] button").count() == 30
+        assert gallery.evaluate("node => node.scrollWidth <= node.clientWidth")
+        before = first.evaluate("key => localStorage.getItem(key)", GALLERY)
+        gallery.locator("[data-history] button").nth(1).click()
+        assert gallery.locator("[data-panel] .nx-art-fact-status").inner_text() == "旧履歴の豆知識"
+        assert gallery.locator("[data-panel]").evaluate("node => node === document.activeElement")
+        assert gallery.evaluate("node => node.scrollTop < 200")
+        # Use the gallery's normal handlers for all stored scene IDs, including the ten rare ones.
+        assert gallery.evaluate("""node => {
+            const buttons = [...node.querySelectorAll('[data-collection] button')];
+            let rare = 0;
+            const allDrawn = buttons.every((button, index) => {
+                button.click();
+                const art = node.querySelector('[data-panel] .nx-launch-art');
+                if (art.querySelector('.nx-rare')) rare++;
+                const motion = art.querySelector('[class^="nx-ob-"]');
+                return Number(art.dataset.theme) === index + 1 &&
+                    art.querySelector('svg')?.getBoundingClientRect().width > 0 &&
+                    motion && getComputedStyle(motion).animationName === 'none';
+            });
+            return allDrawn && rare === 10;
+        }""")
+        assert first.evaluate("key => localStorage.getItem(key)", GALLERY) == before
+        first.keyboard.press("Escape")
+        gallery.wait_for(state="hidden")
+        assert opener.evaluate("node => node === document.activeElement")
+
+        first.evaluate(
+            """key => {
+            navigator.locks.request(key, () => new Promise(resolve => { window.releaseGallery = resolve; }));
+        }""",
+            GALLERY,
+        )
+        first.wait_for_function("typeof window.releaseGallery === 'function'")
+        tabs = [context.new_page(), context.new_page()]
+        for tab in tabs:
+            serve_portal(tab)
+        first.wait_for_function(
+            """async key => (await navigator.locks.query()).pending
+            .filter(lock => lock.name === key).length === 2""",
+            arg=GALLERY,
+        )
+        assert first.evaluate("key => localStorage.getItem(key)", GALLERY) == before
+        first.evaluate("window.releaseGallery()")
+        old = json.loads(before)
+        first.wait_for_function(
+            """([key, previous]) => {
+            const saved = JSON.parse(localStorage.getItem(key));
+            return saved.history[2].time === previous;
+        }""",
+            arg=[GALLERY, old["history"][0]["time"]],
+            polling=100,  # The first tab is now in the background.
+        )
+        saved = first.evaluate("key => JSON.parse(localStorage.getItem(key))", GALLERY)
+        assert saved["history"][2:] == old["history"][:28]
+        assert len(saved["discovered"]) == 105
+        opener.click()
+        assert (
+            gallery.locator("[data-history] button")
+            .nth(2)
+            .inner_text()
+            .endswith(
+                gallery.locator("[data-collection] button")
+                .nth(old["history"][0]["theme"])
+                .inner_text()
+            )
+        )
+    finally:
+        context.close()
+
+
+def check_concurrent_legacy_backup(page):
+    for operation in ("add", "change", "delete", "auth"):
+        result = page.evaluate(
+            """async ({key, operation}) => {
+            const iframe = document.createElement('iframe');
+            document.body.append(iframe);
+            const other = iframe.contentWindow.localStorage;
+            const before = '{"count":4}', after = '{"count":99}';
+            const authKey = 'synthetic-auth-only';
+            const original = IDBObjectStore.prototype.getAll;
+            let fired = false;
+            try {
+                if (operation === 'change' || operation === 'delete')
+                    localStorage.setItem(key, before);
+                IDBObjectStore.prototype.getAll = function (...args) {
+                    if (!fired && this.transaction.mode === 'readonly') {
+                        fired = true;
+                        if (operation === 'delete') other.removeItem(key);
+                        else if (operation === 'auth') other.setItem(authKey, 'synthetic');
+                        else other.setItem(key, after);
+                    }
+                    return original.apply(this, args);
+                };
+                const backup = await portalDB.exportAll();
+                return {fired, backup};
+            } finally {
+                IDBObjectStore.prototype.getAll = original;
+                localStorage.removeItem(key);
+                localStorage.removeItem(authKey);
+                iframe.remove();
+            }
+        }""",
+            {"key": KEY, "operation": operation},
+        )
+        assert result["fired"], operation
+        backup = result["backup"]
+        before = backup.get("legacyAtExportStart")
+        after = backup["legacyStillLocal"]
+        if operation == "auth":
+            assert backup["completeness"] == "complete"
+            assert before is None
+            assert not backup["reasons"]
+            assert all(item["key"] != "synthetic-auth-only" for item in backup["entries"] + after)
+        else:
+            assert backup["completeness"] == "partial", operation
+            assert "legacy-changed-during-export" in backup["reasons"]
+            assert before == ([] if operation == "add" else [{"key": KEY, "raw": '{"count":4}'}])
+            assert after == ([] if operation == "delete" else [{"key": KEY, "raw": '{"count":99}'}])
+        assert any(
+            item["key"] == KEY and item["raw"] == '{"count":4}' for item in backup["entries"]
+        )
+    clean = page.evaluate("() => portalDB.exportAll()")
+    assert clean["completeness"] == "complete"
+    assert "legacyAtExportStart" not in clean
+    assert page.evaluate("key => portalDB.read(key)", KEY) == {"count": 4}
+
+
+def backup_state(question, note):
+    return {
+        "sel": {"id": "den", "sub": 0, "year": "2024", "q": 1},
+        "records": {f"den|0|2024|{question}": {"note": note}},
+        "prompts": {},
+    }
+
+
+def device_backup(key, state, **fields):
+    return {
+        "format": "study-portal-device-v1",
+        "completeness": "complete",
+        "reasons": [],
+        "entries": [{"key": key, "raw": json.dumps(state)}],
+        "legacyStillLocal": [],
+        **fields,
+    }
+
+
+def saved_records(page, key=KEY):
+    return page.evaluate(
+        """key => {
+        const saved = portalDB.read(key);
+        return (saved?.state ?? saved)?.records;
+    }""",
+        key,
+    )
+
+
+def hold_restore(page, payload):
+    page.evaluate(
+        """o => {
+        const archive = portalDB.archive;
+        delete window.releaseRestoreArchive;
+        portalDB.archive = (data) => new Promise((resolve) => {
+            window.releaseRestoreArchive = () => {
+                portalDB.archive = archive;
+                resolve(archive(data));
+            };
+        });
+        window.pendingRestoreTest = portalImport(o);
+    }""",
+        payload,
+    )
+    page.wait_for_function("typeof window.releaseRestoreArchive === 'function'")
+
+
+def release_restore(page):
+    page.evaluate("() => { window.releaseRestoreArchive(); return window.pendingRestoreTest; }")
+
+
+def check_guest_restore(browser):
+    context = browser.new_context(service_workers="block")
+    page = context.new_page()
+    dialogs = []
+
+    def confirm(dialog):
+        dialogs.append(dialog.message)
+        dialog.accept()
+
+    page.on("dialog", confirm)
+    original = backup_state(1, "synthetic previous note")
+    incoming = backup_state(2, "synthetic incoming note")
+    page.add_init_script(
+        f"localStorage.setItem({json.dumps(KEY)}, {json.dumps(json.dumps(original))})"
+    )
+    serve_portal(page)
+    page.locator("#storageStartup").wait_for(state="hidden")
+    page.locator(".sp41brand").evaluate("node => { for(let i=0; i<7; i++) node.click(); }")
+    assert "ログインしてください" in page.locator("#toast").inner_text()
+    assert not page.locator("#nx-origin").count()
+    invalid = [
+        {},
+        {**incoming, "records": {}},
+        {**incoming, "records": {"bad": 42}},
+        {**incoming, "format": "unrecognized"},
+        {**incoming, "historyEpoch": "invalid"},
+        device_backup(KEY, incoming, completeness="partial"),
+        device_backup(KEY, incoming, completeness=None),
+        device_backup(KEY, incoming, reasons=["indexeddb-read-failed"]),
+        device_backup(KEY, incoming, legacyAtExportStart=[]),
+        device_backup(ACCOUNT, {"state": incoming}),
+        device_backup(
+            KEY, {**incoming, "v15": {"sp32": {"reviews": {"broken-attempt": {"correct": "true"}}}}}
+        ),
+        device_backup(KEY, incoming, legacyStillLocal=[{"key": KEY, "raw": json.dumps(original)}]),
+    ]
+    for sp32 in (
+        {"cards": {}, "cardReviews": {}, "reviews": {}},
+        {"cards": {"broken-card": {"q": "missing answer and problem key"}}},
+        {"cardReviews": {"broken-review": {"correct": "true"}}},
+    ):
+        invalid.append(
+            device_backup(
+                KEY,
+                {**incoming, "records": {}, "v15": {"sp32": sp32}},
+            )
+        )
+    for payload in invalid:
+        page.evaluate("o => portalImport(o)", payload)
+        assert saved_records(page) == original["records"], payload
+    assert not dialogs
+    file_input = page.locator("#importFile")
+    file_input.set_input_files(
+        {"name": "broken.json", "mimeType": "application/json", "buffer": b"{"}
+    )
+    page.get_by_text("バックアップファイルを読み込めません", exact=True).wait_for()
+    assert not dialogs
+    file_input.set_input_files(
+        {
+            "name": "device.json",
+            "mimeType": "application/json",
+            "buffer": json.dumps(device_backup(KEY, incoming)).encode(),
+        }
+    )
+    page.get_by_text("記録を統合しました", exact=True).wait_for()
+    expected = {**original["records"], **incoming["records"]}
+    assert saved_records(page) == expected and "ゲスト" in dialogs[-1]
+    legacy = backup_state(4, "synthetic old-format note")
+    page.evaluate("o => portalImport(o)", legacy)
+    expected.update(legacy["records"])
+    assert saved_records(page) == expected
+
+    card_id = "synthetic-card"
+    card = {
+        "key": "den|理論|2024|1",
+        "q": "Synthetic question",
+        "a": "Synthetic answer",
+        "created": "2026-12-07T03:00:00Z",
+    }
+    review = {
+        "key": card_id,
+        "correct": True,
+        "date": "2026-12-07",
+        "time": "2026-12-07T04:00:00Z",
+    }
+    study_packs = {
+        "cards": {card_id: card},
+        "cardReviews": {"synthetic-review": review},
+        "reviews": {"synthetic-attempt": {**review, "key": card["key"], "correct": False}},
+    }
+    for field, entries in study_packs.items():
+        study_state = {
+            "sel": original["sel"],
+            "records": {},
+            "prompts": {},
+            "v15": {"sp32": {field: entries}},
+        }
+        dialog_count = len(dialogs)
+        page.evaluate("o => portalImport(o)", device_backup(KEY, study_state))
+        assert len(dialogs) == dialog_count + 1, field
+        assert (
+            page.evaluate("field => portalDB.read('techStudyPortal.v1')?.v15?.sp32?.[field]", field)
+            == entries
+        )
+        assert saved_records(page) == expected
+    persisted_study = page.evaluate("() => portalDB.exportAll()")
+    raw = next(entry["raw"] for entry in persisted_study["entries"] if entry["key"] == KEY)
+    assert json.loads(raw)["v15"]["sp32"] == study_packs
+
+    # Delay the safety archive to exercise a concurrent edit and a duplicate restore attempt.
+    extra = backup_state(3, "synthetic must not be restored")
+    hold_restore(page, extra)
+    dialog_count = len(dialogs)
+    page.evaluate("o => portalImport(o)", extra)
+    assert len(dialogs) == dialog_count
+    page.evaluate("""() => {
+        state.records['den|0|2024|1'].note = 'synthetic concurrent local edit';
+        portalStore(state);
+    }""")
+    release_restore(page)
+    expected["den|0|2024|1"] = {"note": "synthetic concurrent local edit"}
+    assert saved_records(page) == expected
+
+    conflicted = backup_state(1, "synthetic chosen replacement")
+    page.evaluate("o => portalImport(o)", conflicted)
+    assert saved_records(page) == expected
+    page.locator("#conflictList select").select_option("remote")
+    page.evaluate("() => document.querySelector('#conflictApply').onclick()")
+    expected.update(conflicted["records"])
+    assert page.locator("#syncConflict").is_hidden() and saved_records(page) == expected
+
+    # A declined archive and a real IndexedDB transaction abort cannot publish the new view.
+    page.evaluate(
+        """async o => {
+        const archive = portalDB.archive;
+        try {
+            portalDB.archive = async () => false;
+            await portalImport(o);
+        } finally {
+            portalDB.archive = archive;
+        }
+    }""",
+        extra,
+    )
+    assert saved_records(page) == expected
+    page.evaluate(
+        """async o => {
+        const put = IDBObjectStore.prototype.put;
+        try {
+            IDBObjectStore.prototype.put = function (value, key) {
+                if (key === 'techStudyPortal.v1') return this.transaction.abort();
+                return put.call(this, value, key);
+            };
+            await portalImport(o);
+        } finally {
+            IDBObjectStore.prototype.put = put;
+        }
+    }""",
+        extra,
+    )
+    assert page.evaluate("Boolean(portalDB.fault)")
+    assert page.evaluate("state.records") == expected
+    assert saved_records(page) == expected
+    persisted = page.evaluate("() => portalDB.exportAll()")
+    raw = next(entry["raw"] for entry in persisted["entries"] if entry["key"] == KEY)
+    assert json.loads(raw)["records"] == expected
+    context.close()
+
+
+def check_study_navigation_drafts(browser):
+    draft_title = "Synthetic explanation title"
+    draft_url = "https://chatgpt.com/c/synthetic-study-draft"
+    for width in (320, 390):
+        with browser.new_context(
+            viewport={"width": width, "height": 844}, service_workers="block"
+        ) as context:
+            page = context.new_page()
+            dialogs = []
+            accept = False
+
+            def confirm(dialog):
+                dialogs.append(dialog.message)
+                dialog.accept() if accept else dialog.dismiss()
+
+            page.on("dialog", confirm)
+            serve_portal(page)
+            page.locator("#storageStartup").wait_for(state="hidden")
+            assert page.locator("#modeHome").get_attribute("aria-pressed") == "true"
+            page.locator("#modeQual").click()
+            page.locator("#next").click()
+            selection = page.evaluate("({...state.sel})")
+            assert selection["q"] == 2 and not dialogs
+            page.locator("#answerTitle").fill(draft_title)
+            page.locator("#answerUrl").fill(draft_url)
+            for selector in (
+                "#prev",
+                "#next",
+                "#questions button:not(.current)",
+                "#subject",
+                "#year",
+            ):
+                control = page.locator(selector).first
+                if selector in ("#subject", "#year"):
+                    other = control.evaluate(
+                        "select => [...select.options].find(o => o.value !== select.value).value"
+                    )
+                    control.focus()
+                    control.select_option(other)
+                    expected = selection["sub" if selector == "#subject" else "year"]
+                    assert control.input_value() == str(expected)
+                else:
+                    control.click()
+                assert page.evaluate("state.sel") == selection
+                assert page.locator("#answerTitle").input_value() == draft_title
+                assert page.locator("#answerUrl").input_value() == draft_url
+            assert len(dialogs) == 5 and all("未保存の入力" in message for message in dialogs)
+            page.locator("#questions button.current").click()
+            assert len(dialogs) == 5
+            accept = True
+            page.locator("#next").click()
+            assert len(dialogs) == 6
+            assert page.evaluate("state.sel.q") == 3
+            assert page.locator("#answerUrl").input_value() == ""
+            subject = page.locator("#subject")
+            subject.focus()
+            subject.select_option("1")
+            assert len(dialogs) == 6 and page.evaluate("state.sel.sub") == 1
+
+
+def check_origin(page):
+    brand = page.locator(".sp41brand")
+    dialog = page.locator("#nx-origin")
+    tap = "(node,n) => { for(let i=0; i<n; i++) node.click(); }"
+    brand.evaluate(tap, 6)
+    brand.press("Control+Enter")
+    assert not dialog.count() and brand.get_attribute("aria-busy") is None
+    with page.expect_response(lambda r: r.url.endswith("/functions/v1/nexus-origin")):
+        brand.press("Enter")
+    page.get_by_text("本人確認の応答を確認できませんでした。", exact=True).wait_for()
+    assert not dialog.count()
+    page.evaluate("""() => {
+        const fetch = window.fetch;
+        window.fetch = async (...args) => {
+            const response = await fetch(...args);
+            if (!response.url.endsWith('/functions/v1/nexus-origin')) return response;
+            window.fetch = fetch;
+            const data = await response.json();
+            window.abandonedOriginSignal = args[1].signal;
+            await new Promise(resolve => { window.releaseOrigin = resolve; });
+            return { ok: response.ok, status: response.status, json: async () => data };
+        };
+    }""")
+    brand.evaluate(tap, 7)
+    page.wait_for_function("typeof window.releaseOrigin === 'function'")
+    page.locator("#modeQual").click()
+    page.locator("#homePane").wait_for(state="hidden")
+    page.locator("#modeHome").click()
+    page.locator("#homePane").wait_for(state="visible")
+    assert page.evaluate("window.abandonedOriginSignal.aborted")
+    assert brand.get_attribute("aria-busy") is None
+    assert not dialog.count()
+    for _ in range(7):
+        brand.click()
+    dialog.wait_for()
+    # The abandoned response completes after the new dialog has opened.
+    page.evaluate("""async () => {
+        window.releaseOrigin();
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    }""")
+    assert dialog.count() == 1
+    assert "1 問" in dialog.inner_text()
+    assert dialog.locator(".origin-day").count() == 14
+    for width in (390, 820, 1200):
+        page.set_viewport_size({"width": width, "height": 844})
+        assert dialog.evaluate("node => node.scrollWidth <= node.clientWidth")
+    fields = dialog.locator('input[type="number"]')
+    for amount in ("960万円", "2,304万円", "4,800万円"):
+        assert dialog.get_by_text(amount, exact=True).is_visible()
+    assert not fields.first.is_visible()
+    dialog.get_by_text("標準の内訳と試算の根拠").click()
+    assert "130人日" in dialog.inner_text()
+    dialog.get_by_text("条件を変えて試算する（任意）").click()
+    assert fields.first.input_value() == "2880" and fields.last.input_value() == "8000"
+    fields.first.fill("0")
+    assert "整数を入力" in dialog.inner_text()
+    fields.first.fill("20")
+    fields.last.fill("3000")
+    assert "60,000" in dialog.inner_text()
+    dialog.locator("textarea").fill("synthetic letter")
+    dialog.locator('input[type="password"]').fill("synthetic phrase")
+    dialog.get_by_text("暗号化して保存", exact=True).click()
+    dialog.get_by_text("この端末に保存しました。").wait_for()
+    assert "synthetic letter" not in json.dumps(page.evaluate("portalDB.exportAll()"))
+    page.keyboard.press("Escape")
+    dialog.wait_for(state="detached")
+    brand.evaluate(tap, 7)
+    dialog.locator('input[type="password"]').fill("synthetic phrase")
+    dialog.get_by_text("手紙を開く", exact=True).click()
+    dialog.locator("textarea").wait_for()
+    assert dialog.locator("textarea").input_value() == "synthetic letter"
+    dialog.get_by_text("閉じる", exact=True).click()
+    dialog.wait_for(state="detached")
+
+
+def check_cloud_restore(browser):
+    checks = []
+    remote = {
+        "revision": 7,
+        "updated_at": "2026-12-11T00:00:00Z",
+        "payload": backup_state(1, "synthetic cloud history"),
+    }
+    remote["payload"].pop("sel")
+    remote["payload"]["v15"] = {
+        "learning": {"den|理論|2024|1": {"completed": True, "completedDate": "2026-12-11"}}
+    }
+    commits = []
+    reads = []
+    poll_bodies = []
+    unavailable = True
+
+    def cloud(route):
+        path = urlsplit(route.request.url).path
+        headers = {
+            "Access-Control-Allow-Origin": f"https://{APP_HOST}",
+            "Access-Control-Allow-Headers": "authorization, apikey, content-type",
+            "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+        }
+        if route.request.method == "OPTIONS":
+            route.fulfill(status=204, headers=headers)
+        elif path == "/functions/v1/nexus-origin":
+            checks.append(True)
+            route.fulfill(
+                headers=headers,
+                json={
+                    "owner": "synthetic" if len(checks) > 1 else "another",
+                    "days": [[16, "synthetic", "fixture"]],
+                },
+            )
+        elif path == "/rest/v1/study_portal_state":
+            columns = parse_qs(urlsplit(route.request.url).query)["select"][0].split(",")
+            reads.append(columns)
+            if unavailable:
+                route.fulfill(status=503, json={"message": "synthetic outage"}, headers=headers)
+            else:
+                body = json.dumps([{column: remote[column] for column in columns}]).encode()
+                poll_bodies.append(len(body))
+                route.fulfill(body=body, content_type="application/json", headers=headers)
+        elif path == "/rest/v1/rpc/study_portal_commit":
+            body = route.request.post_data_json
+            commits.append(body["p_expected"])
+            if body["p_expected"] != remote["revision"]:
+                route.fulfill(json={"conflict": True}, headers=headers)
+            else:
+                remote.update(revision=remote["revision"] + 1, payload=body["p_payload"])
+                route.fulfill(json={"ok": True, "revision": remote["revision"]}, headers=headers)
+        else:
+            route.abort()
+
+    def open_device(width):
+        context = browser.new_context(
+            viewport={"width": width, "height": 844},
+            has_touch=width < 600,
+            service_workers="block",
+        )
+        page = context.new_page()
+        page.on("dialog", lambda dialog: dialog.accept())
+        config = {"url": PROJECT, "key": "sb_publishable_synthetic"}
+        auth = {
+            "project": PROJECT,
+            "user": {"id": "synthetic", "email": "example@fixture.test"},
+            "access": "synthetic",
+        }
+        page.add_init_script(f"""
+            const setInterval = window.setInterval;
+            window.setInterval = (callback, delay, ...args) => {{
+                if (delay === 20000) {{
+                    window.runSyncPoll = callback;
+                    return 0;
+                }}
+                return setInterval(callback, delay, ...args);
+            }};
+            localStorage.setItem({json.dumps(CFG)}, {json.dumps(json.dumps(config))});
+            localStorage.setItem({json.dumps(AUTH)}, JSON.stringify({{
+                ...{json.dumps(auth)}, expires: Date.now() + 3_600_000
+            }}));
+        """)
+        serve_portal(page, cloud=cloud)
+        page.locator("#storageStartup").wait_for(state="hidden")
+        return context, page
+
+    desktop_context, desktop = open_device(1200)
+    try:
+        desktop.wait_for_function(
+            "document.querySelector('#syncBadge').textContent.includes('同期エラー')"
+        )
+        assert "履歴未復元" in desktop.locator("#syncBadge").inner_text()
+        assert desktop.evaluate("portalDiscoveryContext()") == {"scope": ACCOUNT, "completed": None}
+        assert (
+            desktop.locator("#guestImport").is_disabled()
+            and desktop.locator("#resetStudy").is_disabled()
+        )
+        extra = backup_state(2, "synthetic restored from device")
+        desktop.evaluate("o => portalImport(o)", extra)
+        assert not saved_records(desktop, ACCOUNT) and not commits
+
+        unavailable = False
+        desktop.evaluate("() => document.querySelector('#syncNow').click()")
+        desktop.wait_for_function("document.querySelector('#syncBadge').textContent === '同期済み'")
+        assert saved_records(desktop, ACCOUNT) == remote["payload"]["records"]
+        desktop.wait_for_function("portalDiscoveryContext()?.completed === 1")
+        check_origin(desktop)
+        assert len(checks) == 4
+        full_body = poll_bodies[-1]
+
+        def poll():
+            start = len(reads)
+            with desktop.expect_response(
+                lambda response: "/rest/v1/study_portal_state?" in response.url
+            ):
+                desktop.evaluate("window.runSyncPoll()")
+            desktop.wait_for_function(
+                "document.querySelector('#syncBadge').textContent === '同期済み'"
+            )
+            return reads[start:]
+
+        assert poll() == [["revision", "updated_at"]]
+        assert poll_bodies[-1] < full_body
+        print(f"SYNC_POLL_BODY_BYTES full={full_body} unchanged={poll_bodies[-1]}")
+        assert saved_records(desktop, ACCOUNT) == remote["payload"]["records"]
+        # A replaced or restored row can have the same revision and a different timestamp.
+        remote["updated_at"] = "2026-12-11T01:00:00Z"
+        remote["payload"]["records"] = backup_state(1, "synthetic remote revision reuse")["records"]
+        assert poll() == [["revision", "updated_at"], ["revision", "payload", "updated_at"]]
+        assert saved_records(desktop, ACCOUNT) == remote["payload"]["records"]
+        with desktop.expect_response(
+            lambda response: "/rest/v1/study_portal_state?" in response.url
+        ):
+            desktop.evaluate("() => document.querySelector('#syncNow').click()")
+        desktop.wait_for_function("document.querySelector('#syncBadge').textContent === '同期済み'")
+        assert reads[-1] == ["revision", "payload", "updated_at"]
+        assert not commits
+        desktop.evaluate(
+            "o => portalImport(o)", device_backup(ACCOUNT + "-another", {"state": extra})
+        )
+        assert saved_records(desktop, ACCOUNT) == remote["payload"]["records"]
+        scoped = device_backup(ACCOUNT, {"state": extra})
+        hold_restore(desktop, scoped)
+        original_auth = desktop.evaluate("key => localStorage.getItem(key)", AUTH)
+        desktop.evaluate(
+            "key => { const auth = JSON.parse(localStorage.getItem(key)); auth.user.id = 'another'; localStorage.setItem(key, JSON.stringify(auth)); }",
+            AUTH,
+        )
+        release_restore(desktop)
+        desktop.evaluate("([key, raw]) => localStorage.setItem(key, raw)", [AUTH, original_auth])
+        assert saved_records(desktop, ACCOUNT) == remote["payload"]["records"] and not commits
+        hold_restore(desktop, scoped)
+        read_count = len(reads)
+        desktop.evaluate("() => document.querySelector('#syncNow').click()")
+        assert len(reads) == read_count and not commits
+        with desktop.expect_response(
+            lambda response: response.url.endswith("/rpc/study_portal_commit")
+        ):
+            release_restore(desktop)
+        desktop.wait_for_function("document.querySelector('#syncBadge').textContent === '同期済み'")
+        assert commits == [7] and remote["revision"] == 8
+        assert saved_records(desktop, ACCOUNT) == remote["payload"]["records"]
+
+        phone_context, phone = open_device(390)
+        try:
+            phone.wait_for_function(
+                "document.querySelector('#syncBadge').textContent === '同期済み'"
+            )
+            assert saved_records(phone, ACCOUNT) == saved_records(desktop, ACCOUNT)
+            assert len(saved_records(phone, ACCOUNT)) == 2 and commits == [7]
+            for _ in range(7):
+                phone.locator(".sp41brand").tap()
+            archive = phone.locator("#nx-origin")
+            archive.wait_for()
+            assert archive.evaluate("node => node.scrollWidth <= node.clientWidth")
+            archive.get_by_text("閉じる", exact=True).tap()
+            archive.wait_for(state="detached")
+        finally:
+            phone_context.close()
+    finally:
+        desktop_context.close()
 
 
 def main():
@@ -68,10 +968,62 @@ def main():
         backup = second.evaluate("() => portalDB.exportAll()")
         expected = '{"count":4}'
         assert any(item["key"] == KEY and item["raw"] == expected for item in backup["entries"])
+        assert backup["completeness"] == "partial"
+        assert "writes-unconfirmed" in backup["reasons"]
         first.reload()
         first.add_script_tag(content=SCRIPT)
         first.evaluate("() => portalDB.init()")
         assert first.evaluate("key => portalDB.read(key)", KEY) == {"count": 4}
+        clean = first.evaluate("() => portalDB.exportAll()")
+        assert clean["completeness"] == "complete"
+        assert not clean["reasons"]
+        competing = first.evaluate(
+            """async key => {
+                localStorage.setItem(key, JSON.stringify({count: 99}));
+                try {
+                    return await portalDB.exportAll();
+                } finally {
+                    localStorage.removeItem(key);
+                }
+            }""",
+            KEY,
+        )
+        assert competing["completeness"] == "partial"
+        assert "legacy-snapshot-conflict" in competing["reasons"]
+        assert any(item["key"] == KEY and item["raw"] == expected for item in competing["entries"])
+        assert any(
+            item["key"] == KEY and item["raw"] == '{"count":99}'
+            for item in competing["legacyStillLocal"]
+        )
+        failure = first.evaluate(
+            """async key => {
+                const original = IDBDatabase.prototype.transaction;
+                localStorage.setItem(key, JSON.stringify({count: 99}));
+                try {
+                    IDBDatabase.prototype.transaction = function (...args) {
+                        if (args[1] === 'readonly') {
+                            throw new DOMException('Injected read failure', 'InvalidStateError');
+                        }
+                        return original.apply(this, args);
+                    };
+                    return await portalDB.exportAll();
+                } finally {
+                    IDBDatabase.prototype.transaction = original;
+                    localStorage.removeItem(key);
+                }
+            }""",
+            KEY,
+        )
+        assert failure["completeness"] == "partial"
+        assert "indexeddb-read-failed" in failure["reasons"]
+        assert any(
+            item["key"] == KEY and item["raw"] == '{"count":99}'
+            for item in failure["legacyStillLocal"]
+        )
+        recovered = first.evaluate("() => portalDB.exportAll()")
+        assert recovered["completeness"] == "complete"
+        assert any(item["key"] == KEY and item["raw"] == expected for item in recovered["entries"])
+        check_concurrent_legacy_backup(first)
         assert first.evaluate(
             """key => {
             try { portalDB.put(key,undefined); return false; }
@@ -80,7 +1032,15 @@ def main():
             KEY,
         )
         context.close()
+        check_home_diary_todo(browser)
+        check_startup_screen(browser)
+        check_startup_gallery(browser)
+        check_guest_restore(browser)
+        check_study_navigation_drafts(browser)
+        check_cloud_restore(browser)
         browser.close()
+        for engine in (p.chromium, p.webkit):
+            check_workspace(engine, serve_portal)
     print("PASS: real IndexedDB migration, single initialization, queue, conflict, backup, reload")
 
 

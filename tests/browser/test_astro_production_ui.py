@@ -138,6 +138,24 @@ def forecast_rows(day, now, live):
     return result
 
 
+def check_calculation(line, row):
+    payload = row["payload"]
+    name = payload["location"]["name"].replace("（標高0m）", "")
+    context = (row["local_date"], row["location_id"], row["metric_id"], payload.get("status"))
+    assert line.locator(".world-astro-location-name").inner_text(timeout=3000) == name, context
+    displayed = line.locator(".world-astro-value").inner_text(timeout=3000)
+    if payload.get("status") == "NOT_APPLICABLE":
+        assert payload.get("value_numeric") is None and displayed == "該当なし", context
+    elif row["metric_id"] == "AST.22":
+        assert displayed.endswith(" °"), (context, displayed)
+        assert abs(float(displayed.removesuffix(" °")) - payload["value_numeric"]) <= 0.000500001, (
+            context,
+            displayed,
+        )
+    elif payload.get("value_text") is not None:
+        assert payload["value_text"].removesuffix(" JST") in displayed, (context, displayed)
+
+
 def check_view(day, rows, forecasts=(), *, national_mode=False, all_locations=False):
     document = BeautifulSoup(HTML.read_text(encoding="utf-8"), "html.parser")
     pane_ids = ("diary418Pane", "world527LogPane", "world527StatsPane")
@@ -204,16 +222,16 @@ def check_view(day, rows, forecasts=(), *, national_mode=False, all_locations=Fa
             }""",
             day.isoformat(),
         )
-        group = page.locator('details[data-dashboard-group="AST"]')
+        group = page.locator('details[data-audit-group="AST"]')
         page.wait_for_function(
-            """document.querySelector('details[data-dashboard-group="AST"] summary')
+            """document.querySelector('details[data-audit-group="AST"] summary')
             ?.textContent.includes('30 / 30')"""
         )
         group.evaluate("node => node.open = true")
-        assert group.locator("article.world503-card").count() == 30
-        audit = page.locator('details[data-audit-group="AST"]')
-        audit.evaluate("node => node.open = true")
-        controls = audit.locator('[data-astro-control="audit"]')
+        controls = group.locator('[data-astro-control="audit"]')
+        controls.wait_for(state="attached")
+        assert group.locator("article.world517-audit-item").count() == 30
+        assert page.locator('[data-astro-control="audit"]').count() == 1
         if national_mode:
             regions = (
                 national.compact.REGIONS
@@ -231,23 +249,19 @@ def check_view(day, rows, forecasts=(), *, national_mode=False, all_locations=Fa
                     row = next(
                         r for r in rows if r["location_id"] == point and r["metric_id"] == metric
                     )
-                    card = audit.locator(f'[data-metric-id="{metric}"]')
+                    card = group.locator(f'[data-metric-id="{metric}"]')
                     line = card.locator(":scope > .world503-line")
                     assert line.count() == 1, (region, metric)
-                    name = row["payload"]["location"]["name"].replace("（標高0m）", "")
-                    assert line.locator(".world-astro-location-name").inner_text() == name
-                    value = row["payload"].get("value_text")
-                    if value is not None:
-                        assert value in line.inner_text()
+                    check_calculation(line, row)
                 for metric in sorted(national.compact.COMMON_METRICS):
-                    card = audit.locator(f'[data-metric-id="{metric}"]')
+                    card = group.locator(f'[data-metric-id="{metric}"]')
                     line = card.locator(":scope > .world503-line")
                     assert line.count() == 1, (region, metric)
                     assert "全国共通" in line.inner_text()
             controls.get_by_label("天文地点を検索").fill("")
             controls.get_by_role("button", name="全解除").click()
             for metric in sorted(national.compact.COMMON_METRICS):
-                card = audit.locator(f'[data-metric-id="{metric}"]')
+                card = group.locator(f'[data-metric-id="{metric}"]')
                 assert card.locator(":scope > .world503-line").count() == 1
             assert not errors, errors
             browser.close()
@@ -263,56 +277,39 @@ def check_view(day, rows, forecasts=(), *, national_mode=False, all_locations=Fa
                 if row["location_id"] != location:
                     continue
                 metric = row["metric_id"]
-                card = group.locator("article.world503-card").filter(
-                    has=page.locator(f'button[data-encyclopedia="{metric}"]')
-                )
+                card = group.locator(f'article[data-metric-id="{metric}"]')
                 line = card.locator(":scope > .world503-line")
                 series_count = 2 if metric == "AST.29" and forecasts else 1
                 assert card.count() == 1 and line.count() == series_count, (region, metric)
                 calc = line.filter(has_text="推算・計算")
-                name = row["payload"]["location"]["name"].replace("（標高0m）", "")
-                assert calc.locator(".world-astro-location-name").inner_text() == name
-                value = row["payload"].get("value_text")
-                if value is not None:
-                    assert value in calc.inner_text(), (region, metric)
-                audit_card = audit.locator(f'[data-metric-id="{metric}"]')
-                audit_line = audit_card.locator(":scope > .world503-line")
-                assert audit_line.count() == series_count, (region, metric)
-                audit_calc = audit_line.filter(has_text="推算・計算")
-                assert audit_calc.locator(".world-astro-location-name").inner_text() == name
+                check_calculation(calc, row)
                 if series_count == 2:
                     fcst = next(r for r in forecasts if r["location_id"] == location)
                     expected = fcst["payload"]["value_text"]
-                    for parent in (card, audit_card):
-                        forecast_line = parent.locator(":scope > .world503-line").filter(
-                            has_text="モデル予報"
-                        )
-                        assert forecast_line.count() == 1
-                        assert expected in forecast_line.inner_text()
-                        selector = parent.get_by_label("AST.29 データ種別")
-                        selector.select_option("FCST")
-                        assert expected in parent.inner_text()
-                        assert parent.locator(".world503-line:visible").count() == 1
-                        selector.select_option("CALC")
-                        assert expected not in parent.inner_text()
-                        selector.select_option("ALL")
+                    forecast_line = line.filter(has_text="モデル予報")
+                    assert forecast_line.count() == 1
+                    assert expected in forecast_line.inner_text()
+                    selector = card.get_by_label("AST.29 データ種別")
+                    selector.select_option("FCST")
+                    assert expected in card.inner_text()
+                    assert card.locator(".world503-line:visible").count() == 1
+                    selector.select_option("CALC")
+                    assert expected not in card.inner_text()
+                    selector.select_option("ALL")
                 count += 1
-            common = group.locator("article.world503-card").filter(
-                has=page.locator('button[data-encyclopedia="AST.30"]')
-            )
+            common = group.locator('article[data-metric-id="AST.30"]')
             assert common.locator(":scope > .world503-line").count() == 1
         assert count == 203
         controls.get_by_role("button", name="全解除").click()
         for region in ("kyoto", "wakayama"):
             point = regional.get_location(region)["id"]
             controls.locator(f'input[data-astro-key="{point}"]').check()
-        card = audit.locator('[data-metric-id="AST.01"]')
+        card = group.locator('[data-metric-id="AST.01"]')
         assert card.locator(":scope > .world503-line").count() == 2
-        dashboard_controls = group.locator('[data-astro-control="dashboard"]')
-        assert dashboard_controls.locator('input[data-astro-key="naoj-astro:kyoto"]').is_checked()
+        assert controls.locator('input[data-astro-key="naoj-astro:kyoto"]').is_checked()
         controls.get_by_role("button", name="全解除").click()
         assert card.locator(":scope > .world503-line").count() == 0
-        assert audit.locator('[data-metric-id="AST.30"] > .world503-line').count() == 1
+        assert group.locator('[data-metric-id="AST.30"] > .world503-line').count() == 1
         controls.get_by_role("button", name="塚本のみ").click()
         stored = page.evaluate("localStorage.getItem('nexus.world.astronomyLocations.v1')")
         assert regional.get_location("tsukamoto")["id"] in stored
@@ -325,7 +322,7 @@ def check_view(day, rows, forecasts=(), *, national_mode=False, all_locations=Fa
         search.fill("")
         controls.get_by_role("button", name="塚本のみ").click()
         if forecasts:
-            print("AST.29 FCST UI verified: 7 locations, CALC/FCST toggles in both views")
+            print("AST.29 FCST UI verified: 7 locations, CALC/FCST toggles in the observation list")
         assert not errors, errors
         browser.close()
     print("AST UI verified: 7 selected locations, 203 location values, common AST.30 on all")
@@ -341,7 +338,7 @@ def main():
         parser.error("--all-locations requires --national")
     now = dt.datetime.now(c.UTC)
     if not args.live:
-        now = dt.datetime(2026, 12, 8, 6, tzinfo=c.UTC)
+        now = dt.datetime(2026, 12, 16, 6, tzinfo=c.UTC)
     day = now.astimezone(c.JST).date()
     if args.national:
         expected = national.build_extension(now, 2)
@@ -370,6 +367,11 @@ def main():
     check_view(day, rows)
     tomorrow = day + dt.timedelta(days=1)
     future_rows = records(tomorrow, now, args.live)
+    if not args.live:
+        assert any(
+            r["metric_id"] == "AST.22" and r["payload"].get("status") == "NOT_APPLICABLE"
+            for r in future_rows
+        ), "fixture must cover a JST day without a moonset"
     forecasts = forecast_rows(tomorrow, now, args.live)
     check_view(tomorrow, future_rows, forecasts)
     print("PASS forecast context", len(forecasts), "future day", tomorrow)

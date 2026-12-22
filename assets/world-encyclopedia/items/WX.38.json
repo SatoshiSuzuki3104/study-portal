@@ -1,0 +1,1112 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "WX",
+  "items": {
+    "WX.38": {
+      "metric_id": "WX.38",
+      "title_ja": "蒸発散量",
+      "title_en": "Daily evapotranspiration",
+      "unit": "mm",
+      "content_status": "作成中",
+      "revision": 2,
+      "updated_at": "2026-12-10",
+      "wikipedia": {
+        "summary": "地表や水面からの蒸発と植物の蒸散を合わせ、水の深さに換算した日量。現行値は陸面モデルの推定値である。放射エネルギー、風、湿度、土壌水分、植物の気孔抵抗が水蒸気輸送を決める。乾燥した土壌では大気の蒸発要求が大きくても水供給が制限される。 1mmは面積1平方メートル当たり1リットルに相当する。",
+        "scope": "英語版の関連概念記事を確認。日本語版の直接対応記事は未確認。",
+        "difference": "一般概念の解説とNEXUS固有の前1時間量24区間の合計・モデル系列は別。",
+        "checked_at": "2026-12-08",
+        "ja": null,
+        "en": {
+          "title": "Evapotranspiration",
+          "url": "https://en.wikipedia.org/wiki/Evapotranspiration"
+        },
+        "attribution": "Wikipedia contributors（英語版、参考概念リンク）。本文は独自記述であり引用・転載なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "蒸発散量",
+        "lead": "地表や水面からの蒸発と植物の蒸散を合わせ、水の深さに換算した日量。現行値は陸面モデルの推定値である。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 世界を変える一つの問い",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "1mmは面積1平方メートル当たり1リットルに相当する。"
+                },
+                {
+                  "type": "text",
+                  "text": "地表や水面からの蒸発と植物の蒸散を合わせ、水の深さに換算した日量。現行値は陸面モデルの推定値である。"
+                },
+                {
+                  "type": "figure",
+                  "id": "series"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation",
+                "science"
+              ]
+            },
+            {
+              "title": "B02 何を測っているのか",
+              "depth": "入門",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "地表や水面からの蒸発と植物の蒸散を合わせ、水の深さに換算した日量。現行値は陸面モデルの推定値である。"
+                },
+                {
+                  "type": "key",
+                  "text": "最重要｜モデルが想定する土壌・植生と実際の校庭は一致しないことがある。符号規約によって凝結を負とする場合がある。"
+                },
+                {
+                  "type": "text",
+                  "text": "正式単位はmm。入力はevapotranspiration、現行集計は前1時間量24区間の合計。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation",
+                "science"
+              ]
+            },
+            {
+              "title": "B03 現象を目で理解する",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "放射エネルギー、風、湿度、土壌水分、植物の気孔抵抗が水蒸気輸送を決める。乾燥した土壌では大気の蒸発要求が大きくても水供給が制限される。"
+                },
+                {
+                  "type": "figure",
+                  "id": "comparison"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想例2：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 0.01、0.11、0.29、0.04 mm/時 とする。前1時間量24区間の合計とすると 2.7 mm となる。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation",
+                "science"
+              ]
+            },
+            {
+              "title": "B04 誤解を解く・歴史をたどる",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "モデルが想定する土壌・植生と実際の校庭は一致しないことがある。符号規約によって凝結を負とする場合がある。"
+                },
+                {
+                  "type": "text",
+                  "text": "従来の観測・物理量をモデル格子の時系列から日集計する場合は、計測の定義とデータ配信の定義を区別する。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation",
+                "science"
+              ]
+            },
+            {
+              "title": "B05 知識の地図",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "重量式ライシメータ、水収支法、渦相関法などが実測・推定に用いられる。測定の空間代表性は手法で異なる。"
+                },
+                {
+                  "type": "text",
+                  "text": "WX.39との関連：実際の陸面と基準面の違い。"
+                },
+                {
+                  "type": "text",
+                  "text": "1mmは面積1平方メートル当たり1リットルに相当する。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation",
+                "science"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 支配する法則",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "放射エネルギー、風、湿度、土壌水分、植物の気孔抵抗が水蒸気輸送を決める。乾燥した土壌では大気の蒸発要求が大きくても水供給が制限される。"
+                },
+                {
+                  "type": "math",
+                  "latex": "ET=E+T_r",
+                  "note": "Eは蒸発、T_rは蒸散、いずれも日積算水深mm。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation",
+                "science"
+              ]
+            },
+            {
+              "title": "T02 原理を導く",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "物理式で各時刻または区間の入力を定義した後、日集計は別の演算として実行する。前1時間量24区間の合計。"
+                },
+                {
+                  "type": "text",
+                  "text": "Eは蒸発、T_rは蒸散、いずれも日積算水深mm。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想例3：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 0.05、0.38、0.15、0.02 mm/時 とする。前1時間量24区間の合計とすると 3.6 mm となる。"
+                },
+                {
+                  "type": "math",
+                  "latex": "ET_d=\\sum_{i=1}^{24}ET_i",
+                  "note": "ET_iは前1時間積算水深mm。終端はJST当日1時から翌日0時。"
+                },
+                {
+                  "type": "math",
+                  "latex": "R_n-G=H+\\lambda E_m",
+                  "note": "簡略化した地表エネルギー収支。各項は同じ面積・時間基準。E_mは水の質量フラックス、Hは顕熱、λは蒸発潜熱。蓄熱・移流等を省略。"
+                },
+                {
+                  "type": "math",
+                  "latex": "L_d\\simeq 2.45ET_d",
+                  "note": "温度による潜熱変化を無視した日潜熱エネルギーMJ/m²。水深mmと質量kg/m²の数値が一致する近似。"
+                },
+                {
+                  "type": "text",
+                  "text": "蒸発散は土壌・植生・大気の水交換を表す。基準蒸発散量ET₀とは条件が異なる。現行のモデル入力は負値も許容するため、負の蒸発散が到着しても無断でゼロに置換せず、符号とモデル仕様を確認する。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation",
+                "science"
+              ]
+            },
+            {
+              "title": "T03 測定器とデータの旅",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "重量式ライシメータ、水収支法、渦相関法などが実測・推定に用いられる。測定の空間代表性は手法で異なる。"
+                },
+                {
+                  "type": "figure",
+                  "id": "aggregation"
+                },
+                {
+                  "type": "text",
+                  "text": "現行マスターは adapter_unverified（予報コードあり、実通信・保存は未検証）である。evapotranspiration をモデルAPIから取得する経路をコードで確認したが、地点・モデル実行時刻・対象日時・保存値と原典応答の突合は今回未実施。表示値の存在だけで観測の事実を保証しない。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation",
+                "science"
+              ]
+            },
+            {
+              "title": "T04 誤差と不確かさ",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "モデルが想定する土壌・植生と実際の校庭は一致しないことがある。符号規約によって凝結を負とする場合がある。"
+                },
+                {
+                  "type": "text",
+                  "text": "比較時はモデル名・格子/標高・地点・発表時刻/リードタイム・有効時刻・日界・単位・集計方式・欠測の扱いを揃える。取得時刻と有効時刻は別。実測、速報、解析、再解析、予報を同一の時系列として混ぜない。"
+                },
+                {
+                  "type": "text",
+                  "text": "全入力が揃わない日は値を作らず欠測とし、センサー誤差やモデル格子による代表性の限界を別に記録する。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation",
+                "science"
+              ]
+            },
+            {
+              "title": "T05 計算・推論の実験室",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想例1：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 0.02、0.15、0.38、0.05 mm/時 とする。前1時間量24区間の合計とすると 3.6 mm となる。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想例2：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 0.01、0.11、0.29、0.04 mm/時 とする。前1時間量24区間の合計とすると 2.7 mm となる。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想例3：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 0.05、0.38、0.15、0.02 mm/時 とする。前1時間量24区間の合計とすると 3.6 mm となる。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想例4：日蒸発散3.6mmなら、潜熱2.45MJ/kgの近似で8.82MJ/m²、24時間平均の潜熱フラックスは約102.1W/m²。これは地表エネルギー収支の一項であり設備電力ではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想例5：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 0.02、0.18、0.46、0.06 mm/時 とする。前1時間量24区間の合計とすると 4.32 mm となる。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation",
+                "science"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 数字を読む順序",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "比較時はモデル名・格子/標高・地点・発表時刻/リードタイム・有効時刻・日界・単位・集計方式・欠測の扱いを揃える。取得時刻と有効時刻は別。実測、速報、解析、再解析、予報を同一の時系列として混ぜない。"
+                },
+                {
+                  "type": "text",
+                  "text": "現行マスターは adapter_unverified（予報コードあり、実通信・保存は未検証）である。evapotranspiration をモデルAPIから取得する経路をコードで確認したが、地点・モデル実行時刻・対象日時・保存値と原典応答の突合は今回未実施。表示値の存在だけで観測の事実を保証しない。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation",
+                "science"
+              ]
+            },
+            {
+              "title": "E02 比較のものさし",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "単位mm、同じ計算法で比較する。実際の陸面と基準面の違いは補完関係であり、数値が同じ意味になるわけではない。"
+                },
+                {
+                  "type": "text",
+                  "text": "モデルが想定する土壌・植生と実際の校庭は一致しないことがある。符号規約によって凝結を負とする場合がある。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation",
+                "science"
+              ]
+            },
+            {
+              "title": "E03 データから発見する",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "figure",
+                  "id": "comparison"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想例1：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 0.02、0.15、0.38、0.05 mm/時 とする。前1時間量24区間の合計とすると 3.6 mm となる。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想例2：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 0.01、0.11、0.29、0.04 mm/時 とする。前1時間量24区間の合計とすると 2.7 mm となる。"
+                },
+                {
+                  "type": "text",
+                  "text": "日値の変化は -0.9 mm。この変化は図の仮想入力にのみ基づく。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation",
+                "science"
+              ]
+            },
+            {
+              "title": "E04 異常・限界・反例",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "1mmは面積1平方メートル当たり1リットルに相当する。"
+                },
+                {
+                  "type": "text",
+                  "text": "モデルが想定する土壌・植生と実際の校庭は一致しないことがある。符号規約によって凝結を負とする場合がある。"
+                },
+                {
+                  "type": "text",
+                  "text": "日集計が同じでも時間分布が異なる場合がある。日値だけで個別の事故や設備異常を推定しない。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation",
+                "science"
+              ]
+            },
+            {
+              "title": "E05 判断のチェックリスト",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "確認項目：①地点・日界 ②入力と単位 ③欠測 ④モデル/実測の区別 ⑤取得時刻と有効時刻 ⑥用途に合う時間分解能。"
+                },
+                {
+                  "type": "key",
+                  "text": "モデルが想定する土壌・植生と実際の校庭は一致しないことがある。符号規約によって凝結を負とする場合がある。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation",
+                "science"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 社会と産業を支える仕組み",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "公園・学校緑地の灌水水量、貯水池水収支、都市熱環境評価に利用できる気象指標である。"
+                },
+                {
+                  "type": "text",
+                  "text": "1mmは面積1平方メートル当たり1リットルに相当する。"
+                },
+                {
+                  "type": "text",
+                  "text": "運転・施工の判断は施設の現地センサー、運用規程、安全管理基準と組み合わせる。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation",
+                "science"
+              ]
+            },
+            {
+              "title": "P02 技術者のケーススタディ",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想ケース：公園・学校緑地の灌水水量、貯水池水収支、都市熱環境評価を担当し、同じモデル・地点で日1と日2の値を比較した。日1は3.6 mm、日2は2.7 mm。"
+                },
+                {
+                  "type": "text",
+                  "text": "差だけで設備容量や警報基準を決めない。モデルが想定する土壌・植生と実際の校庭は一致しないことがある。符号規約によって凝結を負とする場合がある。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation",
+                "science"
+              ]
+            },
+            {
+              "title": "P03 公共施設・設計・維持管理",
+              "depth": "発展",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "対象業務：公園・学校緑地の灌水水量、貯水池水収支、都市熱環境評価。施設側の点検記録と同じ時刻基準で突合し、外気条件と設備側の異常を切り分ける。"
+                },
+                {
+                  "type": "text",
+                  "text": "比較時はモデル名・格子/標高・地点・発表時刻/リードタイム・有効時刻・日界・単位・集計方式・欠測の扱いを揃える。取得時刻と有効時刻は別。実測、速報、解析、再解析、予報を同一の時系列として混ぜない。"
+                },
+                {
+                  "type": "text",
+                  "text": "設計値・法令上の判断基準・メーカー指定条件は個別資料で確認する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "V=\\frac{A\\,ET_d}{1000}",
+                  "note": "面積A[m²]、水深ET_d[mm]、水の体積V[m³]。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Delta S=P+I-ET-R-D",
+                  "note": "簡略化した同一期間の土壌水収支[mm]。P降水、I灌水、R流出、D深部浸透。横流入等を省略。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\overline{LE}=\\frac{10^6 L_d}{86400}",
+                  "note": "日潜熱エネルギーMJ/m²を24時間平均W/m²に換算。"
+                },
+                {
+                  "type": "text",
+                  "text": "仮想の公共施設緑地1000m²で日ETが3.6mmなら失われた水の等価体積は3.6m³。降水2mm、灌水1mm、流出0.2mm、深部浸透0.3mmなら貯留変化は−1.1mm。灌水ポンプの運転量は現地土壌水分と効率を踏まえて別途算定する。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation",
+                "science"
+              ]
+            },
+            {
+              "title": "P04 国家資格と次の学び",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "気象予報士：放射エネルギー、風、湿度、土壌水分、植物の気孔抵抗が水蒸気輸送を決める。乾燥した土壌では大気の蒸発要求が大きくても水供給が制限される。 技術士：数値の品質管理と工学判断。関連過去問番号は確認していないため記載しない。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation",
+                "science"
+              ]
+            },
+            {
+              "title": "P05 確認問題（25問）",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "quiz",
+                  "question": "基礎：WX.38は何を表し、単位は何か。",
+                  "answer": "地表や水面からの蒸発と植物の蒸散を合わせ、水の深さに換算した日量。現行値は陸面モデルの推定値である。 単位はmm。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "原理：この指標の変化を気温だけで説明できるか。",
+                  "answer": "放射エネルギー、風、湿度、土壌水分、植物の気孔抵抗が水蒸気輸送を決める。乾燥した土壌では大気の蒸発要求が大きくても水供給が制限される。 指標固有の入力と条件を確認する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "計算：仮想例1：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 0.02、0.15、0.38、0.05 mm/時 とする。日値はいくらか。",
+                  "answer": "前1時間量24区間の合計により3.6 mm。Eは蒸発、T_rは蒸散、いずれも日積算水深mm。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "実務：この日値からどのような施設管理に役立てられるか。",
+                  "answer": "公園・学校緑地の灌水水量、貯水池水収支、都市熱環境評価の参考になる。ただしモデルが想定する土壌・植生と実際の校庭は一致しないことがある。符号規約によって凝結を負とする場合がある。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "考察：保存値があれば現地実測と判断してよいか。",
+                  "answer": "いいえ。現行マスターは adapter_unverified（予報コードあり、実通信・保存は未検証）である。evapotranspiration をモデルAPIから取得する経路をコードで確認したが、地点・モデル実行時刻・対象日時・保存値と原典応答の突合は今回未実施。表示値の存在だけで観測の事実を保証しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "蒸発散の構成は。",
+                  "answer": "蒸発と植物の蒸散。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "水深1mmは1m²あたり何Lか。",
+                  "answer": "約1L。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "水深1mmの質量は1m²あたり。",
+                  "answer": "約1kg。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "水の蒸発潜熱の近似値は。",
+                  "answer": "2.45MJ/kg。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "ET3.6mmの潜熱エネルギーは。",
+                  "answer": "8.82MJ/m²。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "8.82MJ/m²の日平均フラックスは。",
+                  "answer": "約102.1W/m²。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "この潜熱はポンプ電力か。",
+                  "answer": "違う。地表の水蒸気輸送に伴うエネルギー。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "日集計のAPI積算を再び3600倍するか。",
+                  "answer": "しない。既にmmの水深。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "JST日内の前1時間積算の終端範囲は。",
+                  "answer": "当日1時から翌日0時。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "24区間の1つが欠測なら。",
+                  "answer": "現行集計では欠測。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "ET₀とETは常に等しいか。",
+                  "answer": "いいえ。基準面と実際の陸面は異なる。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "土壌が乾燥してもETが必ず増えるか。",
+                  "answer": "いいえ。水供給が制限され得る。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "1000m²・ET3.6mmの体積は。",
+                  "answer": "3.6m³。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "500m²・ET2mmの体積は。",
+                  "answer": "1m³。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "P2、I1、ET3.6、R0.2、D0.3mmなら貯留変化は。",
+                  "answer": "−1.1mm。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "流出量を無条件にゼロとしてよいか。",
+                  "answer": "不可。適用条件が必要。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "負のモデルETをゼロにしてよいか。",
+                  "answer": "不可。モデルの符号・品質を確認。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "地中熱Gは常に無視できるか。",
+                  "answer": "いいえ。時間尺度や地表条件による。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "屋外モデルETから屋上緑化の実測水量が確定するか。",
+                  "answer": "しない。面積・植生・基盤などが異なる。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "灌水量を決定する前に確認すべきものは。",
+                  "answer": "土壌水分、降水、効率、設備条件など。"
+                }
+              ],
+              "refs": [
+                "provider",
+                "implementation",
+                "science"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "series": {
+            "path": "figures/WX.38/series.svg",
+            "alt": "蒸発散量の仮想4区分入力",
+            "caption": "仮想例1：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 0.02、0.15、0.38、0.05 mm/時 とする。前1時間量24区間の合計とすると 3.6 mm となる。",
+            "source": "自作の仮想数値図。実測ではない。現行日集計を例示。"
+          },
+          "aggregation": {
+            "path": "figures/WX.38/aggregation.svg",
+            "alt": "evapotranspirationからWX.38を算出する手順",
+            "caption": "モデル入力を前1時間量24区間の合計して日値を算出。日界を統一する。",
+            "source": "自作模式図／NEXUS現行取得コード"
+          },
+          "comparison": {
+            "path": "figures/WX.38/comparison.svg",
+            "alt": "蒸発散量の仮想2日比較",
+            "caption": "仮想日1 3.6 mm、仮想日2 2.7 mm。",
+            "source": "自作の仮想数値図。実測ではない。"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "provider",
+          "organization": "Open-Meteo",
+          "title": "Weather forecast API documentation",
+          "url": "https://open-meteo.com/en/docs",
+          "section": "evapotranspiration",
+          "checked_at": "2026-12-08"
+        },
+        {
+          "id": "implementation",
+          "organization": "NEXUS",
+          "title": "extra512.py",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/e49017746d677eb7f83d01d40e21fa4539bdd295/world_backend/extra512.py",
+          "section": "WX.38 route / daily aggregation",
+          "checked_at": "2026-12-08"
+        },
+        {
+          "id": "science",
+          "organization": "FAO",
+          "title": "FAO-56 Chapter 1: Introduction to evapotranspiration",
+          "url": "https://www.fao.org/4/X0490E/x0490e04.htm",
+          "section": "物理原理と比較条件",
+          "checked_at": "2026-12-08"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 4,
+          "theme": "一般・専門：蒸発散量の定義、観測と予報の区別"
+        },
+        {
+          "id": "pe",
+          "name": "技術士・第一次",
+          "stars": 3,
+          "theme": "公園・学校緑地の灌水水量、貯水池水収支、都市熱環境評価"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "WX.39",
+          "relation": "実際の陸面と基準面の違い"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": true,
+        "description": "比較時はモデル名・格子/標高・地点・発表時刻/リードタイム・有効時刻・日界・単位・集計方式・欠測の扱いを揃える。取得時刻と有効時刻は別。実測、速報、解析、再解析、予報を同一の時系列として混ぜない。 モデルが想定する土壌・植生と実際の校庭は一致しないことがある。符号規約によって凝結を負とする場合がある。"
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "地表や水面からの蒸発と植物の蒸散を合わせ、水の深さに換算した日量。現行値は陸面モデルの推定値である。",
+            "1mmは面積1平方メートル当たり1リットルに相当する。",
+            "現行NEXUSは予報由来。モデルが想定する土壌・植生と実際の校庭は一致しないことがある。符号規約によって凝結を負とする場合がある。"
+          ],
+          "figures": [
+            "series"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 何を測っているのか"
+            }
+          ],
+          "refs": [
+            "provider",
+            "implementation",
+            "science"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "地表や水面からの蒸発と植物の蒸散を合わせ、水の深さに換算した日量。現行値は陸面モデルの推定値である。",
+            "放射エネルギー、風、湿度、土壌水分、植物の気孔抵抗が水蒸気輸送を決める。乾燥した土壌では大気の蒸発要求が大きくても水供給が制限される。",
+            "重量式ライシメータ、水収支法、渦相関法などが実測・推定に用いられる。測定の空間代表性は手法で異なる。",
+            "仮想例1：0〜6、6〜12、12〜18、18〜24時の各6サンプル（区間）をそれぞれ 0.02、0.15、0.38、0.05 mm/時 とする。前1時間量24区間の合計とすると 3.6 mm となる。 1mmは面積1平方メートル当たり1リットルに相当する。",
+            "公園・学校緑地の灌水水量、貯水池水収支、都市熱環境評価に活用できる。モデルが想定する土壌・植生と実際の校庭は一致しないことがある。符号規約によって凝結を負とする場合がある。",
+            "現行マスターは adapter_unverified（予報コードあり、実通信・保存は未検証）である。evapotranspiration をモデルAPIから取得する経路をコードで確認したが、地点・モデル実行時刻・対象日時・保存値と原典応答の突合は今回未実施。表示値の存在だけで観測の事実を保証しない。",
+            "比較時はモデル名・格子/標高・地点・発表時刻/リードタイム・有効時刻・日界・単位・集計方式・欠測の扱いを揃える。取得時刻と有効時刻は別。実測、速報、解析、再解析、予報を同一の時系列として混ぜない。"
+          ],
+          "figures": [
+            "series",
+            "aggregation",
+            "comparison"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 現象を目で理解する"
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定器とデータの旅"
+            },
+            {
+              "tab": "practice",
+              "index": 0,
+              "title": "P01 社会と産業を支える仕組み"
+            }
+          ],
+          "refs": [
+            "provider",
+            "implementation",
+            "science"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 世界を変える一つの問い",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 何を測っているのか",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "key"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 支配する法則",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 原理を導く",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                },
+                {
+                  "index": 5,
+                  "type": "math"
+                },
+                {
+                  "index": 6,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定器とデータの旅",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 誤差と不確かさ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 計算・推論の実験室",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "text"
+                },
+                {
+                  "index": 4,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 データから発見する",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "figure"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 3,
+              "title": "E04 異常・限界・反例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・設計・維持管理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                },
+                {
+                  "index": 5,
+                  "type": "math"
+                },
+                {
+                  "index": 6,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 確認問題（25問）",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "quiz"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                },
+                {
+                  "index": 7,
+                  "type": "quiz"
+                },
+                {
+                  "index": 8,
+                  "type": "quiz"
+                },
+                {
+                  "index": 9,
+                  "type": "quiz"
+                },
+                {
+                  "index": 10,
+                  "type": "quiz"
+                },
+                {
+                  "index": 11,
+                  "type": "quiz"
+                },
+                {
+                  "index": 12,
+                  "type": "quiz"
+                },
+                {
+                  "index": 13,
+                  "type": "quiz"
+                },
+                {
+                  "index": 14,
+                  "type": "quiz"
+                },
+                {
+                  "index": 15,
+                  "type": "quiz"
+                },
+                {
+                  "index": 16,
+                  "type": "quiz"
+                },
+                {
+                  "index": 17,
+                  "type": "quiz"
+                },
+                {
+                  "index": 18,
+                  "type": "quiz"
+                },
+                {
+                  "index": 19,
+                  "type": "quiz"
+                },
+                {
+                  "index": 20,
+                  "type": "quiz"
+                },
+                {
+                  "index": 21,
+                  "type": "quiz"
+                },
+                {
+                  "index": 22,
+                  "type": "quiz"
+                },
+                {
+                  "index": 23,
+                  "type": "quiz"
+                },
+                {
+                  "index": 24,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}
