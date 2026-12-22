@@ -265,7 +265,16 @@ test('all seven modes require structured lessons and galleries with the visual o
         '模式図や生成画像を実物写真の枚数に含めない',
         instruction,
         '該当する正文の解説直近に積極掲載する',
-        '原則7〜8枚程度',
+        '1問あたり異なる内容の確認済み参考画像を原則15枚以上、標準15〜20枚（上限なし）',
+        '主要テーマごとにも7〜8枚以上を目安',
+        '実物写真を原則10枚以上、目標10〜15枚',
+        '自作図・生成画像・公式図版・模式図・グラフは実物写真に数えない',
+        '実際の論点に対応する解説の直近に分散する',
+        '原典リンクだけ、空白枠は別画像として計上しない',
+        '枚数不足なら異なる検索語・公式資料・メーカー資料等を追加調査して補う',
+        '実物写真数・その他画像数・合計・未達理由を明示する',
+        '画像が学習上有用でない論点には枚数を課さない',
+        '問題ごとに実物写真・その他参考画像の重複除外後の枚数と目標を照合し',
         'クリック／タップで拡大、左右スワイプ／矢印で切替',
         '現在位置と総件数、画像ごとの出典とキャプション',
         'ネイティブ画像ギャラリーを優先',
@@ -299,6 +308,8 @@ for (const [version, file, length] of [
   ['7.0.4 (initial)', process.env.STUDY_V704_INITIAL_COMMON, 25606],
   ['7.0.4 (final)', process.env.STUDY_V704_FINAL_COMMON, 28645],
   ['7.0.5', process.env.STUDY_V705_COMMON, 30019],
+  ['7.0.6 (expanded)', process.env.STUDY_V706_EXPANDED_COMMON, 35064],
+  ['7.0.6 (original)', process.env.STUDY_V706_COMMON, 34483],
 ]) {
   if (!file) continue;
   test(`the shipped Ver.${version} default migrates but a one-character edit survives`, () => {

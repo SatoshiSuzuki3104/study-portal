@@ -282,7 +282,24 @@ def check(repo, pack=None):
         chars = 0
         for f in fs.values():
             rel = Path(f["path"])
-            need(rel.parts[:2] == ("figures", mid), "cross-ID figure reference")
+            owner = f.get("shared_from", mid)
+            need(rel.parts[:2] == ("figures", owner), "cross-ID figure reference: " + mid)
+            if "shared_from" in f:
+                need(
+                    owner != mid and any(x["id"] == owner for x in e["related_metrics"]),
+                    "unrelated shared figure owner: " + mid,
+                )
+                owner_path = b / "items" / (owner + ".json")
+                if pack and not owner_path.exists():
+                    owner_path = repo / BASE / "items" / owner_path.name
+                owner_figures = load(owner_path)["items"][owner]["article"]["figures"]
+                need(
+                    any(
+                        x["path"] == f["path"] and "shared_from" not in x
+                        for x in owner_figures.values()
+                    ),
+                    "shared figure is not registered by its owner: " + f["path"],
+                )
             fp = b / rel
             if pack and not fp.is_file():
                 fp = repo / BASE / rel

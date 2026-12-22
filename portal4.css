@@ -3469,3 +3469,29 @@ body.home-mode main > :not(#homePane),
 :is(#storageStartup, #homeWeather) .nx-startup-weather-source a {
   color: var(--accent);
 }
+
+/* Knowledge discovery uses the existing paper cards in both workspaces. */
+.paper-knowledge-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+.paper-knowledge-item {
+  min-width: 0;
+  white-space: normal;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.paper-knowledge-item .paper-title,
+.paper-knowledge-item .paper-meta {
+  display: block;
+}
+.paper-knowledge-item .paper-meta {
+  color: var(--mut);
+  font-size: 12px;
+  margin-top: 6px;
+}
+#paperKnowledgeDetail #paperReviewBox > .row[hidden] {
+  display: none;
+}
