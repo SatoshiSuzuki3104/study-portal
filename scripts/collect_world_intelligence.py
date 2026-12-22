@@ -201,13 +201,19 @@ def local_name(element):
     return element.tag.rsplit("}", 1)[-1]
 
 
+class FeedTreeBuilder(ET.TreeBuilder):
+    def doctype(self, name, pubid, system):
+        # Reject DTDs before entity expansion, but allow literal HTML in RSS CDATA.
+        raise ValueError("unsupported XML")
+
+
 def parse_feed(body, source, terms):
-    if re.search(rb"<!\s*(DOCTYPE|ENTITY)", body, re.I) or b"\x00" in body:
+    if b"\x00" in body:
         raise ValueError("unsupported XML")
     if re.search(rb"encoding\s*=\s*['\"](?:shift[-_]?jis|windows-31j|cp932)", body[:200], re.I):
         body = body.decode("cp932")
         body = re.sub(r'encoding\s*=\s*[\'"][^\'"]+[\'"]', 'encoding="utf-8"', body, count=1)
-    root = ET.fromstring(body)
+    root = ET.fromstring(body, parser=ET.XMLParser(target=FeedTreeBuilder()))
     container = root.find("channel") if local_name(root) == "rss" else root
     if container is None or local_name(root) not in {"rss", "feed", "RDF"}:
         raise ValueError("unsupported feed format")
