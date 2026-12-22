@@ -58,6 +58,12 @@ def setup_page(browser, width, successful_photo_urls, automatic=True, *, context
             )
         elif url == "https://fixture.test/nexus-discovery-catalog.json?v=24":
             route.fulfill(content_type="application/json", body=CATALOG)
+        elif url.split("/")[-1] in {
+            "nexus-mountains-index.json",
+            "nexus-rivers-index.json",
+            "nexus-volcanoes-catalog.json",
+        }:
+            route.fulfill(path=ROOT / url.split("/")[-1], content_type="application/json")
         elif url == "https://fixture.test/assets/exoplanets/nasa-20261209.json":
             route.fulfill(content_type="application/json", body=PLANETS)
         elif url == "https://fixture.test/nexus-discovery-lab.mjs?v=1":
@@ -701,6 +707,25 @@ def run_nature_pilot(browser, width):
         ("活火山図鑑", ["M001", "V001"]),
     ):
         panel.get_by_role("button", name=tab_name, exact=True).click()
+        index = panel.locator("details").filter(has_text="対象一覧を検索")
+        index.locator("summary").click()
+        search = index.get_by_role("searchbox")
+        search.wait_for()
+        count, term, hits = {
+            "M002": (100, "富士山", 1),
+            "R002": (109, "荒川水系", 2),
+            "V001": (111, "桜島", 1),
+        }[ids[-1]]
+        assert index.locator("li").count() == count
+        assert index.get_by_text("収録カードへ").count() == 2
+        index.get_by_text("詳細を見る", exact=True).first.click()
+        preview = index.locator("article")
+        assert "写真未収録" in preview.inner_text()
+        assert preview.get_attribute("data-dialogue-item") == "nature:" + ids[-1][0] + "101"
+        search.fill(term)
+        assert preview.count() == 0
+        assert index.locator("li").count() == hits
+        index.locator("summary").click()
         cards = panel.locator("article[data-nature-id]")
         assert cards.evaluate_all("els => els.map(el => el.dataset.natureId)") == ids
         assert cards.evaluate_all("els => els.map(el => el.dataset.dialogueItem)") == [
@@ -1073,6 +1098,10 @@ def verify_science_dialogue(browser, width):
 
     first_card = discovery.locator('article[data-dialogue-item="P01"]')
     select(1)
+    panel.get_by_text("カードに戻る").click()
+    assert not dock.evaluate("el => el.open")
+    select(1)
+    assert dock.evaluate("el => el.open")
     assert (
         first_card.evaluate("(card) => getComputedStyle(card).borderTopColor")
         == "rgb(197, 153, 69)"
@@ -1231,7 +1260,7 @@ def verify_cosmos(browser, width):
 
     page.route("**/*", serve_cosmos)
     page.goto("https://fixture.test/cosmos/index.html")
-    page.locator("#count").get_by_text("20件", exact=True).wait_for()
+    page.locator("#count").get_by_text("22件", exact=True).wait_for()
     assert page.locator("#category option").count() == 11
     page.locator("#query").fill("ＬＡＮＩＡＫＥＡ")
     assert page.locator("#topics article").count() == 1

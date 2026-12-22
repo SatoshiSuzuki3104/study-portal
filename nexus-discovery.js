@@ -773,6 +773,7 @@
     const topic = action(item.title, () => {
       const keyboardFocus = topic.matches(':focus-visible');
       selectDialogue(article, item);
+      dialoguePanel.dock.open = true;
       if (keyboardFocus) dialoguePanel.summary.focus();
     });
     topic.className = 'nx-discovery-topic';
@@ -1008,12 +1009,30 @@
       );
     }
     const controls = node('div', 'nx-discovery-ai-controls');
-    controls.append(depth, send, cancel, retry, clear);
+    controls.append(
+      depth,
+      send,
+      cancel,
+      retry,
+      clear,
+      action('カードに戻る', () => {
+        dialoguePanel.dock.open = false;
+        selectedCard?.querySelector('.nx-discovery-topic')?.focus();
+      }),
+    );
     form.append(question, controls, saveLabel);
     const source = disclosure('図鑑の記載', node('p', '', item.description));
     if (item.source) source.append(externalLink('カードの原典を開く', item.source));
     panel.replaceChildren(
-      node('p', '', item.category + ' ｜ ' + imageKinds[item.imageKind]),
+      node(
+        'p',
+        '',
+        item.category +
+          ' ｜ ' +
+          (item.imageKind === 'unknown' && item.id.startsWith('nature:')
+            ? '写真未収録'
+            : imageKinds[item.imageKind]),
+      ),
       node(
         'p',
         'nx-discovery-sub',
@@ -3389,6 +3408,174 @@
       .filter((other) => other.topics.length)
       .sort((a, b) => b.topics.length - a.topics.length);
   }
+  function natureIndex(kind, target, list) {
+    const details = node('details');
+    const summary = node('summary', '', '対象一覧を検索（' + target + '件）');
+    const status = node('p', 'nx-discovery-sub');
+    status.setAttribute('role', 'status');
+    details.append(summary, status);
+    const rivers = 'https://www.mlit.go.jp/river/basic_info/jigyo_keikaku/gaiyou/seibi/';
+    const mountains = kind === 'mountains';
+    const volcanoes = kind === 'volcanoes';
+    const file = volcanoes ? 'volcanoes-catalog' : kind + '-index';
+    const cards = mountains
+      ? { JM052: 'M001', JM063: 'M002' }
+      : volcanoes
+        ? { 'JMA-056': 'M001', 'JMA-091': 'V001' }
+        : { 'yodo_index.html': 'R001', 'shinanogawa_index.html': 'R002' };
+    let loading = false;
+    async function load() {
+      if (!details.open || loading) return;
+      loading = true;
+      status.textContent = '読込中…';
+      try {
+        const response = await fetch('./nexus-' + file + '.json');
+        if (!response.ok) throw Error();
+        const data = await response.json();
+        const rows = volcanoes ? data.items : data;
+        if (!Array.isArray(rows) || rows.length !== target) throw Error();
+        if (!details.isConnected) return;
+        const search = node('input');
+        search.type = 'search';
+        search.placeholder = '名称・番号で検索';
+        search.setAttribute('aria-label', natureLabels[kind] + 'の検索');
+        const results = node('ul');
+        const preview = node('div');
+        const gsi = 'https://www.gsi.go.jp/KOKUJYOHO/MOUNTAIN/1003zan20260331.csv';
+        function showEntry(row, label) {
+          // Preserve the pilot IDs. Index entries use the fixed first edition numbers from 101.
+          const number = mountains ? Number(row.id.slice(2)) : row.number;
+          const id = (mountains ? 'M' : volcanoes ? 'V' : 'R') + (100 + number);
+          const source = mountains ? gsi : volcanoes ? row.references[0] : rivers + row.path;
+          const note = mountains
+            ? '百名山の選定候補。原著未照合。国土地理院の参考地点（連番' +
+              row.serial +
+              '）の北緯' +
+              row.lat +
+              '度、東経' +
+              row.lon +
+              '度。'
+            : volcanoes
+              ? '気象庁の活火山表。活火山の分類だけでは現在の噴火の有無や警戒レベルは分かりません。'
+              : '整備基本方針の流域図で、本川と支川の合流点や分水界を探しましょう。水位は地点ごとの基準面からの高さで、水深とは異なります。';
+          const article = node('article', 'nx-discovery-card');
+          article.append(
+            node('h3', '', row.name),
+            node('p', '', label),
+            node('p', '', note),
+            node('small', '', '写真未収録。名称を選ぶとAIに質問できます。'),
+            externalLink(
+              mountains
+                ? '国土地理院の標高一覧（CSV）'
+                : volcanoes
+                  ? '気象庁の活火山表'
+                  : '河川整備基本方針',
+              source,
+            ),
+          );
+          if (volcanoes)
+            article.append(
+              externalLink('火山活動の履歴', row.references[1]),
+              externalLink(
+                '現在の火山情報',
+                'https://www.data.jma.go.jp/vois/data/report/activity_info/index.html',
+              ),
+            );
+          if (!mountains && !volcanoes)
+            article.append(externalLink('川の防災情報', 'https://www.river.go.jp/'));
+          preview.replaceChildren(article);
+          reconcileDialogueSelection();
+          addDialogueTarget(article, {
+            id: 'nature:' + id,
+            title: row.name,
+            category: natureLabels[kind],
+            description: label + '。' + note + '写真未収録。',
+            source,
+            imageKind: 'unknown',
+          });
+          article.querySelector('.nx-discovery-topic').focus();
+        }
+        const normalize = (value) => value.normalize('NFKC').toLowerCase();
+        function filter() {
+          const query = normalize(search.value.trim());
+          preview.replaceChildren();
+          reconcileDialogueSelection();
+          results.replaceChildren();
+          for (const row of rows) {
+            const label = mountains
+              ? row.id +
+                ' ' +
+                row.name +
+                ' ｜ ' +
+                row.point +
+                ' ' +
+                row.height +
+                ' m（' +
+                row.prefecture +
+                '）'
+              : volcanoes
+                ? row.id + ' ' + row.name + ' ' + row.roman + '（' + row.region + '）'
+                : row.number + ' ' + row.name;
+            if (!normalize(label).includes(query)) continue;
+            const entry = node('li');
+            if (mountains) {
+              entry.append(
+                externalLink(label, 'https://maps.gsi.go.jp/#14/' + row.lat + '/' + row.lon + '/'),
+              );
+            } else if (volcanoes) {
+              entry.textContent = label;
+            } else {
+              if (!/^[a-z0-9_]+\.html$/.test(row.path)) throw Error();
+              entry.append(externalLink(label, rivers + row.path));
+            }
+            const card = cards[row.id || row.path];
+            if (card)
+              entry.append(
+                action('収録カードへ', () => {
+                  details.open = false;
+                  list
+                    .querySelector('[data-nature-id="' + card + '"] .nx-discovery-topic')
+                    ?.focus();
+                }),
+              );
+            else entry.append(action('詳細を見る', () => showEntry(row, label)));
+            results.append(entry);
+          }
+          status.textContent = results.childElementCount + '件該当';
+        }
+        filter();
+        search.addEventListener('input', filter);
+        details.append(
+          node(
+            'p',
+            '',
+            mountains
+              ? '選定候補（深田久弥の原著との照合は未完了）。右側は国土地理院の参考地点。山群の全体や著者の登頂点とは限りません。'
+              : volcanoes
+                ? '気象庁の火山名一覧。現在の活動状況や警戒レベルは示しません。'
+                : '国交省の一覧番号と水系名。水系は本川と支川などのまとまりです。各リンクから整備基本方針を確認できます。',
+          ),
+          externalLink(
+            mountains
+              ? '国土地理院 2026年3月31日版（CSV）'
+              : volcanoes
+                ? '気象庁 活火山表'
+                : '国交省 一級水系一覧',
+            mountains ? gsi : volcanoes ? data.sourceUrl : rivers + 'index.html',
+          ),
+          search,
+          preview,
+          results,
+        );
+        details.removeEventListener('toggle', load);
+      } catch {
+        loading = false;
+        status.textContent = '一覧を取得できません。開き直して再試行できます。';
+      }
+    }
+    details.addEventListener('toggle', load);
+    return details;
+  }
   function renderNature(list, kind) {
     const items = natureItems.filter((item) => natureMatches(item, kind));
     const target = { mountains: 100, rivers: 109, volcanoes: 111 }[kind];
@@ -3398,6 +3585,7 @@
         'nx-discovery-sub',
         '先行収録 ' + items.length + ' / ' + target + '件｜実写真・原典付き',
       ),
+      natureIndex(kind, target, list),
     );
     for (const item of items) {
       const article = node('article', 'nx-discovery-card');
@@ -3461,8 +3649,8 @@
       addDialogueTarget(article, {
         id: 'nature:' + item.id,
         title: item.name,
-        category: natureLabels[natureKind(item)],
-        description: item.stats + '。' + item.summary,
+        category: natureLabels[kind],
+        description: item.stats + '。' + item.summary + item.study,
         source: item.source,
         imageKind: 'photograph',
       });
