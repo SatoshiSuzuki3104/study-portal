@@ -288,4 +288,24 @@ export const topics = [
     body: '光との相互作用で直接検出することが難しく、重力効果から存在が推定される物質成分。暗黒エネルギーとは別の概念。',
     refs: ['https://science.nasa.gov/dark-matter/'],
   },
+  {
+    id: 'COS-08-003',
+    cat: 7,
+    ja: 'おとめ座超銀河団',
+    en: 'Virgo Supercluster',
+    kind: '局所超銀河団',
+    body: 'おとめ座銀河団を中心に局所銀河群まで広がる銀河の分布に基づく呼称。銀河の固有運動から境界を推定したラニアケアとは定義が異なる。',
+    refs: ['https://arxiv.org/abs/1409.0880'],
+  },
+  {
+    id: 'COS-10-003',
+    cat: 9,
+    ja: '観測可能な宇宙',
+    en: 'Observable Universe',
+    kind: '観測者に依存する領域',
+    body: '宇宙の歴史の中で信号が私たちに届き得た範囲。光が進む間にも宇宙が膨張するため、現在の距離は光速と経過時間の積とは異なる。',
+    extra:
+      '粒子地平線は因果的な限界。宇宙背景放射が最後に散乱した面はその内側にあり、宇宙全体の端ではない。',
+    refs: ['https://arxiv.org/abs/astro-ph/0310571', 'https://arxiv.org/abs/astro-ph/0310808'],
+  },
 ];
