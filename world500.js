@@ -133,6 +133,10 @@
     DERIVED: '派生集計',
   };
   const sources = {
+    jepx_spot_daily: [
+      '日本卸電力取引所（JEPX）',
+      'https://www.jepx.jp/electricpower/market-data/spot/',
+    ],
     egov_law_updates: ['デジタル庁 e-Gov法令検索', 'https://laws.e-gov.go.jp/'],
     noaa_igra_derived: [
       'NOAA IGRA 観測由来・安定度指標',
