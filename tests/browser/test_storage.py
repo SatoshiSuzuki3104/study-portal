@@ -1,12 +1,13 @@
 """Run real IndexedDB migration, queued writes and cross-tab conflict tests."""
 
+from copy import deepcopy
 import hashlib
 import json
 from datetime import datetime
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 from test_research_workspace import check_workspace
 
@@ -735,11 +736,26 @@ def check_origin(page):
     dialog.wait_for(state="detached")
 
 
-def check_diary_sync(desktop, phone, remote):
-    day = "2025-02-01"
+def sync_device(page):
+    with page.expect_response(lambda r: "/rest/v1/study_portal_state?" in r.url):
+        page.evaluate("document.querySelector('#syncNow').click()")
+    expect(page.locator("#syncBadge")).to_have_text("同期済み", timeout=30000)
+
+
+def add_milestone(page, title):
+    page.evaluate("document.querySelector('#modeDiary').click()")
+    panel = page.locator("#chronicleMilestones")
+    panel.locator("summary").click()
+    panel.get_by_label("出来事").fill(title)
+    panel.get_by_role("button", name="重要な出来事を登録").click()
+
+
+def check_diary_sync(desktop, phone, read_remote, *, account_key=None):
+    choices = {"2025-02-01": "local"}
+    if account_key:
+        choices["2025-02-02"] = "remote"
     history = [{"summary": {"full": "earlier"}, "updated": "2025-02-01T09:00:00Z"}]
     row = {
-        "date": day,
         "summary": {"one": "fixture", "full": "fixture", "five": [], "ten": []},
         "self": {"mood": 0},
         "scores": {},
@@ -752,70 +768,74 @@ def check_diary_sync(desktop, phone, remote):
         "updated": "2025-02-01T10:00:00Z",
     }
 
-    def sync(page, conflict=False):
-        with page.expect_response(lambda r: "/rest/v1/study_portal_state?" in r.url):
-            page.evaluate("document.querySelector('#syncNow').click()")
-        page.wait_for_function(
-            "!document.querySelector('#syncConflict').hidden"
-            if conflict
-            else "document.querySelector('#syncBadge').textContent === '同期済み'"
-        )
-
-    desktop.evaluate("r => {state.diaryStudy.items[r.date] = r; persist()}", row)
-    sync(desktop)
-    sync(phone)
-    assert phone.evaluate("state.diaryStudy.items")[day] == row
-
-    def add_milestone(page, title):
-        page.evaluate("document.querySelector('#modeDiary').click()")
-        panel = page.locator("#chronicleMilestones")
-        panel.locator("summary").click()
-        panel.get_by_label("出来事").fill(title)
-        panel.get_by_role("button", name="重要な出来事を登録").click()
+    rows = {day: dict(row, date=day) for day in choices}
+    desktop.evaluate("rows => {Object.assign(state.diaryStudy.items, rows); persist()}", rows)
+    sync_device(desktop)
+    sync_device(phone)
+    assert phone.evaluate("state.diaryStudy.items") == rows
+    before = read_remote()
+    if account_key:
+        phone.context.set_offline(True)
 
     add_milestone(desktop, "desktop")
-    desktop.get_by_text("日記を一覧から削除", exact=True).evaluate("b => b.click()")
-    sync(desktop)
-    deleted = remote["payload"]["diaryStudy"]["items"][day]
-    assert deleted["deleted"] and deleted["revisions"] == history
-    # The phone edits its older copy before pulling the desktop deletion.
+    for day in choices:
+        card = desktop.locator(f'#diary418List [data-date="{day}"]')
+        card.get_by_text("日記を一覧から削除", exact=True).evaluate("b => b.click()")
+    sync_device(desktop)
+    during = read_remote()
+    deleted = during["payload"]["diaryStudy"]["items"]
+    for day in choices:
+        assert deleted[day]["deleted"] and deleted[day]["revisions"] == history
+
     add_milestone(phone, "phone")
-    phone.evaluate(
-        """day => {
-        const r = state.diaryStudy.items[day];
-        r.self.mood = 7;
-        r.updated = '2025-02-01T12:00:00Z';
+    phone.evaluate("""() => {
+        for (const r of Object.values(state.diaryStudy.items)) {
+            r.self.mood = 7;
+            r.updated = r.date + 'T12:00:00Z';
+        }
         persist();
-    }""",
-        day,
-    )
-    edited = phone.evaluate("state.diaryStudy.items")[day]
-    sync(phone, conflict=True)
-    assert remote["payload"]["diaryStudy"]["items"][day] == deleted
-    picker = phone.locator("#conflictList select")
-    assert picker.count() == 1
-    picker.select_option("local")
+    }""")
+    edited = phone.evaluate("state.diaryStudy.items")
+    if account_key:
+        phone.evaluate("document.querySelector('#syncNow').click()")
+        expect(phone.locator("#syncBadge")).to_contain_text("オフライン")
+        phone.evaluate("portalDB.flush()")
+        assert phone.evaluate("k => portalDB.read(k).state.diaryStudy.items", account_key) == edited
+        assert read_remote() == during
+        phone.context.set_offline(False)
+    else:
+        phone.evaluate("document.querySelector('#syncNow').click()")
+    expect(phone.locator("#syncConflict")).to_be_visible(timeout=30000)
+    assert read_remote() == during
+    assert phone.locator("#conflictList select").count() == len(choices)
+    selected = {}
+    for day, choice in choices.items():
+        phone.locator("#conflictList .conflict-row").filter(
+            has=phone.locator("strong", has_text=day)
+        ).locator("select").select_option(choice)
+        selected[day] = edited[day] if choice == "local" else deleted[day]
     with phone.expect_response(lambda r: r.url.endswith("/rpc/study_portal_commit")):
         phone.evaluate("document.querySelector('#conflictApply').click()")
-    phone.wait_for_function("document.querySelector('#syncConflict').hidden")
-    assert phone.evaluate("state.diaryStudy.items")[day] == edited
-    phone.wait_for_function("document.querySelector('#syncBadge').textContent === '同期済み'")
-    sync(desktop)
-    diary = remote["payload"]["diaryStudy"]
-    assert diary["items"][day] == edited
+    expect(phone.locator("#syncConflict")).to_be_hidden()
+    assert phone.evaluate("state.diaryStudy.items") == selected
+    expect(phone.locator("#syncBadge")).to_have_text("同期済み", timeout=30000)
+    sync_device(desktop)
+    diary = read_remote()["payload"]["diaryStudy"]
+    assert diary["items"] == selected
     assert sorted(m["title"] for m in diary["milestones"].values()) == ["desktop", "phone"]
     assert desktop.evaluate("state.diaryStudy") == diary
     phone.reload(wait_until="domcontentloaded")
-    phone.wait_for_function("document.querySelector('#syncBadge').textContent === '同期済み'")
+    expect(phone.locator("#syncBadge")).to_have_text("同期済み", timeout=30000)
     assert phone.evaluate("state.diaryStudy") == diary
     backups = phone.evaluate("portalDB.recovery()")
     conflicts = [entry["data"]["conflict"] for entry in backups if "conflict" in entry["data"]]
     assert any(
-        c["remote"]["diaryStudy"]["items"][day] == deleted
-        and c["local"]["diaryStudy"]["items"][day] == edited
+        c["remote"]["diaryStudy"]["items"] == deleted
+        and c["local"]["diaryStudy"]["items"] == edited
         for c in conflicts
         if c.get("kind") == "sync"
     )
+    return before, during
 
 
 def check_cloud_restore(browser):
@@ -995,7 +1015,7 @@ def check_cloud_restore(browser):
             assert archive.evaluate("node => node.scrollWidth <= node.clientWidth")
             archive.get_by_text("閉じる", exact=True).tap()
             archive.wait_for(state="detached")
-            check_diary_sync(desktop, phone, remote)
+            check_diary_sync(desktop, phone, lambda: deepcopy(remote))
         finally:
             phone_context.close()
     finally:
