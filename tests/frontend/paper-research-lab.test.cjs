@@ -231,7 +231,7 @@ test('research writes reuse the existing registration guard and fail closed', as
   assert.equal(flushes, 0);
 });
 
-test('150 disciplines, 1540 distinct themes, stable daily rotation and unseen-first selection', () => {
+test('176 research areas, 1808 distinct themes, stable daily rotation and unseen-first selection', () => {
   const catalog = source.slice(source.indexOf('const PAPER_DAILY_TOPICS ='), start);
   const context = { paperNorm: (value) => value.normalize('NFKC').toLowerCase().trim() };
   const { groups, fields, daily, pool } = vm.runInNewContext(
@@ -239,10 +239,30 @@ test('150 disciplines, 1540 distinct themes, stable daily rotation and unseen-fi
       '\n({groups:PAPER_DAILY_TOPICS, fields:PAPER_DISCOVERY_FIELDS, daily:paperDailyTopics, pool:paperDiscoveryPool})',
     context,
   );
-  assert.equal(fields.flat().length, 150);
+  assert.equal(fields.flat().length, 176);
   const topics = groups.flatMap((group, index) => pool(group, index, 3, new Set()));
-  assert.equal(topics.length, 1540);
-  assert.equal(new Set(topics.map((topic) => context.paperNorm(topic[1]))).size, 1540);
+  assert.equal(topics.length, 1808);
+  assert.equal(new Set(topics.map((topic) => context.paperNorm(topic[1]))).size, 1808);
+  const priority = [
+    '逆問題・逆解析',
+    'マルチスケール解析',
+    '自己組織化臨界現象',
+    '反応拡散系',
+    '非平衡熱力学',
+    '強化学習',
+    'デジタルツイン',
+    '数理生物学',
+    'トライボロジー',
+  ];
+  const selectableFields = vm.runInNewContext(
+    source.slice(0, source.indexOf("('use strict');")) + '\nPAPER_FIELDS',
+  );
+  for (const name of priority) {
+    assert.ok(selectableFields['重点探究（研究領域・手法）'].includes(name));
+    assert.ok(fields.flat().some(([field]) => field === name));
+    assert.ok(topics.some((topic) => topic[1] === name && topic[3].endsWith('？')));
+  }
+  assert.ok(fields.flat().every((row) => row.length === 11));
   const today = daily('2026-12-14');
   assert.equal(today.length, 10);
   assert.deepEqual(daily('2026-12-14', 1), daily('2026-12-15'));
