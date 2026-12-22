@@ -47,7 +47,7 @@ def cadence(item, entry):
         return "annual"
     if item.get("period_type") == "month":
         return "monthly"
-    if item["id"] in EVENT_METRICS:
+    if item["id"] in EVENT_METRICS or (item["id"] == "SOC.15" and resolution == "掲載日別"):
         return "event_based"
     if resolution == "月次採水":
         return "monthly_sampling"
@@ -84,6 +84,61 @@ def assess_period(item, entry, record, cutoff):
     day = dt.date.fromisoformat(record["local_date"])
     result["period_relation"] = (
         "at_or_after_reference" if day >= reference else "earlier_than_reference"
+    )
+    return result
+
+
+KANSAI_PUBLICATION_DOCS = {
+    "kansai_demand": "https://www.kansai-td.co.jp/denkiyoho/siteinfo.html",
+    "kansai_mix": "https://www.kansai-td.co.jp/denkiyoho/area-performance/index.html",
+    "kansai_renew510": "https://www.kansai-td.co.jp/denkiyoho/area-performance/index.html",
+}
+GML_APRIL_GROWTH = {
+    "gml_co2_growth515": ("GHG.05", "https://gml.noaa.gov/ccgg/trends/gl_gr.html"),
+    "gml_ch4_growth515": ("GHG.06", "https://gml.noaa.gov/ccgg/trends_ch4/"),
+}
+
+
+def assess_kansai(result, metric, source):
+    # Provider's hourly/half-hourly updates can lag, and today's day is incomplete.
+    # At date-only precision, compare dates without certifying the latest interval.
+    age = result["age_days"]
+    result["source_document"] = KANSAI_PUBLICATION_DOCS[source]
+    if metric == "PWR.03":
+        result["state"] = (
+            "completed_day_date_present"
+            if age == 1
+            else "incomplete_day_review"
+            if age == 0
+            else "publication_window"
+            if age == 2
+            else "age_review"
+        )
+    else:
+        result["state"] = (
+            "intraday_date_present"
+            if age == 0
+            else "previous_day_pending"
+            if age == 1
+            else "age_review"
+        )
+    return result
+
+
+def assess_gml_growth(result, source, day, cutoff):
+    # NOAA documents the first prior-year growth estimate in April, not a fixed day.
+    # The reference year is thus two years prior until April ends.
+    reference = dt.date(cutoff.year - (2 if cutoff.month <= 4 else 1), 12, 31)
+    latest_closed = dt.date(cutoff.year - 1, 12, 31)
+    result.update(
+        expected_through=reference.isoformat(), source_document=GML_APRIL_GROWTH[source][1]
+    )
+    result["state"] = (
+        "annual_reference_covered"
+        if day >= latest_closed
+        else "annual_publication_window"
+        if day >= reference
+        else "annual_age_review"
     )
     return result
 
@@ -193,6 +248,15 @@ def saved_freshness(item, entry, cutoff):
         result["state"] = "unlisted_kind"
     elif ECB_SOURCES.get(source) == kind or TREASURY_SOURCES.get(source) == kind:
         assess_market_date(result, source, dt.date.fromisoformat(row["local_date"]), cutoff)
+    elif (
+        source in KANSAI_PUBLICATION_DOCS
+        and metric
+        and metric.startswith("PWR.")
+        and kind in {"OBS", "DERIVED"}
+    ):
+        assess_kansai(result, metric, source)
+    elif source in GML_APRIL_GROWTH and metric == GML_APRIL_GROWTH[source][0] and kind == "DERIVED":
+        assess_gml_growth(result, source, dt.date.fromisoformat(row["local_date"]), cutoff)
     elif source == "era5_climate510" and kind == "DERIVED":
         # Same JST release window as extra510.climate. Earlier dates warrant provenance review.
         result["expected_through"] = (cutoff - dt.timedelta(days=6)).isoformat()
@@ -211,6 +275,10 @@ def saved_freshness(item, entry, cutoff):
     elif kind in {"FCST", "CALC"}:
         # Only target-date coverage is known, never forecast issue time or model freshness.
         result["state"] = kind.lower() + ("_covers_date" if age == 0 else "_earlier_date")
+    elif metric == "SOC.15" and source == "egov_law_updates" and kind == "OBS":
+        # The provider's dated update list can legitimately contain no entries.
+        # An older saved event is not proof of collection failure or current operation.
+        result["state"] = "event_dependent"
     elif metric in EVENT_METRICS:
         result["state"] = "event_dependent"
     elif source in MARINE_POLICY and MARINE_POLICY[source][0] == kind:
@@ -401,6 +469,8 @@ def main():
             "unlisted_source",
             "market_age_review",
             "market_calendar_review",
+            "annual_age_review",
+            "incomplete_day_review",
         }
     ]
     if review:
