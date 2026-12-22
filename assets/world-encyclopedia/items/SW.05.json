@@ -1,0 +1,711 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "SW",
+  "items": {
+    "SW.05": {
+      "metric_id": "SW.05",
+      "title_ja": "M級以上フレア数",
+      "title_en": "Daily count of M- and X-class solar flares",
+      "unit": "件",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-22",
+      "wikipedia": {
+        "summary": "太陽フレアがどれほど頻繁に起きたかを調べるには、放射の強さを記録した波形から、一定の手順で区別された個々の事象を数える必要がある。強い放射が続いた分数と独立に数えた現象の件数は同じではない。軟X線のピークによる分類を使うと、観測された現象のうち指定した等級以上の件数を集計できる。日別に比較するには、何時に日を区切ったか、対象の欄が報告済みかを併せて確認する。最大のピークだけを選ぶ方法とは違う問いに答える指標である。",
+        "scope": "太陽フレアの基礎と指標の読み方",
+        "difference": "NOAA Daily Solar DataのUTC日別表でX線分類のM欄とX欄を加算。JSTの最大等級や光学分類とは分ける。",
+        "checked_at": "2026-12-22",
+        "ja": {
+          "title": "太陽フレア",
+          "url": "https://ja.wikipedia.org/wiki/%E5%A4%AA%E9%99%BD%E3%83%95%E3%83%AC%E3%82%A2"
+        },
+        "en": {
+          "title": "Solar flare",
+          "url": "https://en.wikipedia.org/wiki/Solar_flare"
+        },
+        "attribution": "日英Wikipediaを参考に独自記述。本文・画像の転載なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "M級以上フレア数",
+        "lead": "SW.05はUTCの1日ごとに、M級とX級のフレアを合わせた件数です。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 長く続いたら何件か",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "一つの強いフレアが10分間続く場合と、短いフレアが間を空けて二つ起こる場合を比べよう。強い時間が長い方が件数も多いとは限らない。SW.05は報告された事象を単位とし、時間ごとの閾値超過回数を数えていない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "GOES",
+                "SCALE",
+                "NX"
+              ]
+            },
+            {
+              "title": "B02 何を含むか",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "この指標でいうM級以上は、軟X線ピークによるM級とX級である。M1.0は10の−5乗W/m²、X1.0は10の−4乗W/m²に相当する。X級がどれほど大きくても、一つの事象は一件として扱う。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "GOES",
+                "SCALE",
+                "NX"
+              ]
+            },
+            {
+              "title": "B03 表の見出しを追う",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "図のC、M、XはX線分類の三つの欄である。C級の棒が最も長いが、集計対象はMとXの棒だけだ。元の表にはさらに光学観測による区分が並ぶ。別の分類の数を足すと、同じ現象を重ねて数える可能性がある。"
+                },
+                {
+                  "type": "figure",
+                  "id": "concept"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "GOES",
+                "SCALE",
+                "NX"
+              ]
+            },
+            {
+              "title": "B04 ゼロが伝える範囲",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "報告済みの両欄が0の日も、C級やさらに弱い活動があるかもしれない。太陽に活動がなかったことや衛星に何も届かなかったことを表さない。そもそも表に日付がない場合は、件数の有無を判定できない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "GOES",
+                "SCALE",
+                "NX"
+              ]
+            },
+            {
+              "title": "B05 活動を別の角度で読む",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "同じ日次表には黒点数や10.7 cmの電波フラックスも掲載される。それぞれ数え方や単位が違い、黒点が一つ増えればM級フレアが一つ増える関係はない。比較には何日分の値がそろったかも記録する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "GOES",
+                "SCALE",
+                "NX"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 件数を加えられる理由",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "一つのフレアに一つのピーク等級を割り当てれば、同一の事象がM級とX級の両方に入ることはない。二つの区分が重ならないので、合計はそれぞれの件数の和になる。独立に発生するという確率上の仮定は不要だ。"
+                },
+                {
+                  "type": "math",
+                  "latex": "N_d=M_d+X_d",
+                  "note": "UTC日dの件数。両欄が有効な非負整数の場合に限る。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "GOES",
+                "SCALE",
+                "NX"
+              ]
+            },
+            {
+              "title": "T02 日平均への変換",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "複数日の合計を有効日数で割れば、1有効日あたりの平均件数が得られる。0件の日も報告が有効なら分母に含める。発生した日だけに限定した平均は条件の異なる統計である。全日欠測ならどちらの平均も計算しない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\bar N=\\frac{\\sum_{d\\in D}N_d}{|D|}",
+                  "note": "Dは有効日の集合で空集合を除く。結果は件/有効日。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "GOES",
+                "SCALE",
+                "NX"
+              ]
+            },
+            {
+              "title": "T03 観測から日次表まで",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "GOESの1〜8オングストローム帯の時系列からピークを読み、イベントの開始と終了を決める過程がある。NOAA日次表を読むこの指標は、受信した波形から独自にイベントを切り出していない。衛星の1分値を合計しても日次件数は再現できない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "GOES",
+                "SCALE",
+                "NX"
+              ]
+            },
+            {
+              "title": "T04 列ずれと欠測の検出",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "日次表は空白で区切られた文字列である。年月日を別々に数えたとき、先頭から11列目がM、12列目がX。無関係な列の欠測記号を削除して詰めると位置がずれる。見出しと行の列数を確かめ、対象の二欄に負の欠測符号があれば集計を止める。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "GOES",
+                "SCALE",
+                "NX"
+              ]
+            },
+            {
+              "title": "T05 最大等級と数の関係",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "甲の日にM3.0が一度、乙の日にM3.0とM1.0が一度ずつ起きたとする。どちらも最大はM3.0でも件数は1と2で違う。逆にX1.0が一度の日とM1.0が一度の日は同じ1件でもピークが10倍違う。"
+                },
+                {
+                  "type": "figure",
+                  "id": "compare"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "GOES",
+                "SCALE",
+                "NX"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 発行日と対象日",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "NOAAの表の冒頭にあるIssuedはその資料の発行時刻である。対象日は各行の年、月、日を読む。発行時刻をすべての行に使うと別の日の件数が一日に集まってしまう。再照合に備えて表の発行版と対象行を記録する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "GOES",
+                "SCALE",
+                "NX"
+              ]
+            },
+            {
+              "title": "E02 日付を合わせる",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "12月2日UTCの始まりは日本時間12月2日9時、終わりは12月3日9時の直前。日本時間12月2日午前1時のフレアはUTCではまだ12月1日だ。日別の件数しか手元にない場合、時刻を9時間ずらして日本の暦日別件数へ変換することはできない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "GOES",
+                "SCALE",
+                "NX"
+              ]
+            },
+            {
+              "title": "E03 公開表で再計算",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "2026年12月21日20時25分UT発行のDaily Solar Dataで、12月2日のX線欄はCが13、Mが1、Xが0。合計対象は1件。翌3日はCが8、Mが1、Xが0でやはり1件。C級の減少はこの二日間のM級以上の件数を変えない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "GOES",
+                "SCALE",
+                "NX"
+              ]
+            },
+            {
+              "title": "E04 集計期間が短いとき",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "二日間が同じ件数でも、長期に同じ頻度が続くとはいえない。太陽の活動領域が見えている期間や観測の空白によって、近い日どうしの結果は関連し得る。欠測を除いた期間、最長の連続欠測、採用した資料の版を示す。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "GOES",
+                "SCALE",
+                "NX"
+              ]
+            },
+            {
+              "title": "E05 判断できること",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "この表から答えられるのは報告された過去の件数である。明日のフレア発生確率を求めるには、別途予報対象期間と予報モデルを定め、過去に出した予報を検証する必要がある。日次件数を百分率に読み替えない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "GOES",
+                "SCALE",
+                "NX"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 通信運用の振り返り",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "短波通信の不調を調べるとき、日次件数で調査候補日を選べる。原因を絞るには個別のピーク時刻、昼側の伝搬経路、使用周波数、機器ログへ戻る。複数件あった日でも、障害が起きた時間と一致する保証はない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "GOES",
+                "SCALE",
+                "NX"
+              ]
+            },
+            {
+              "title": "P02 月報に欠測がある例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "三日分の記録が順に2件、0件、不明なら、報告済みの合計は2件、有効日あたり1件である。三日全体の平均は不明とする。発生日だけを残して平均2件と報告すると、活動の頻度を過大に伝えやすい。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "GOES",
+                "SCALE",
+                "NX"
+              ]
+            },
+            {
+              "title": "P03 庁舎の設備台帳",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "通信設備の保守日誌は日本時間で記録されることが多い。調査票に現地時刻、UTC、参照した資料の発行日、停電や保守の有無を並べる。件数だけで電源設備の故障原因を宇宙天気と決めず、現場側の試験記録も残す。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "GOES",
+                "SCALE",
+                "NX"
+              ]
+            },
+            {
+              "title": "P04 資料読解の練習",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "気象予報士の学習を補う時系列の課題として、時間の単位と集計対象を区別する。毎分の測定値は放射照度、ピーク等級は分類、日次件数は整数である。平均操作をする前に、どれを母集団としているかを説明しよう。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "GOES",
+                "SCALE",
+                "NX"
+              ]
+            },
+            {
+              "title": "P05 集計表の復元",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "次の独自問題では日次表に書かれたことと推定しないと分からないことを分ける。合計の対象列を囲み、欠測欄と報告済みの0を別の印で示してから計算する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "C級8件、M級2件、X級3件の合計対象は？",
+                  "answer": "5件。C級8件は含めない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "M欄が欠測でX欄が0なら？",
+                  "answer": "合計は未確定。M欄が0である根拠がない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "1件の日が2日、0件の日が3日なら平均は？",
+                  "answer": "2を5で割り0.4件/日。0件も有効日として含める。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "GOES",
+                "SCALE",
+                "NX"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "concept": {
+            "path": "figures/SW.05/concept.svg",
+            "alt": "C級・対象外 6 件、M級 2 件、X級 1 件",
+            "caption": "M級2件とX級1件で合計3件。C級を含む総数9件とは区別する。",
+            "source": "自作。本文の仮想例を図示。"
+          },
+          "compare": {
+            "path": "figures/SW.05/compare.svg",
+            "alt": "甲 M3のみ 1 件、乙 M3とM1 2 件",
+            "caption": "両日とも最大M3.0。乙には別にM1.0が一つあり、件数が異なる。",
+            "source": "自作。本文の仮想例を図示。"
+          }
+        }
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "SW.05はUTCの1日ごとに、M級とX級のフレアを合わせた件数です。",
+            "Mが2件、Xが1件なら3件。C級は件数が多くても足しません。",
+            "両欄が0なら0件です。片方の件数が不明なら合計も未確定です。"
+          ],
+          "figures": [
+            "concept"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 長く続いたら何件か"
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 表の見出しを追う"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "GOES",
+            "SCALE",
+            "NX"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "日次表のFlaresにはX線と光学の分類が並びます。X-Rayの見出しの下にあるC、M、XからMとXだけを選びます。",
+            "M級の中の数字はピークの倍率で、M5.0が一度なら1件です。1分ごとの観測値が5回連続して基準を超えても、5件の根拠にはなりません。",
+            "2026年12月2日UTCの公開表にはCが13件、Mが1件、Xが0件。M級以上は1件と計算できます。",
+            "日本の午前9時から翌朝9時の直前までが一つのUTC日です。日付が同じ日本時間の最大等級と直接突き合わせると区間がずれます。"
+          ],
+          "figures": [
+            "concept",
+            "compare"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 何を含むか"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 日平均への変換"
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 最大等級と数の関係"
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 公開表で再計算"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "GOES",
+            "SCALE",
+            "NX"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 長く続いたら何件か",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 何を含むか",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 表の見出しを追う",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 件数を加えられる理由",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 日平均への変換",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 観測から日次表まで",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 列ずれと欠測の検出",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 最大等級と数の関係",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 公開表で再計算",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 3,
+              "title": "E04 集計期間が短いとき",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 月報に欠測がある例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 集計表の復元",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "references": [
+        {
+          "id": "DATA",
+          "organization": "NOAA SWPC",
+          "title": "Daily Solar Data",
+          "url": "https://services.swpc.noaa.gov/text/daily-solar-indices.txt",
+          "section": "X-Ray Flares C M X",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "GOES",
+          "organization": "NOAA SWPC",
+          "title": "GOES X-ray Flux",
+          "url": "https://www.spaceweather.gov/products/goes-x-ray-flux",
+          "section": "1–8 Angstrom / peak time",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "SCALE",
+          "organization": "NOAA SWPC",
+          "title": "NOAA Space Weather Scales",
+          "url": "https://www.spaceweather.gov/noaa-scales-explanation",
+          "section": "Radio Blackouts",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "NX",
+          "organization": "NEXUS",
+          "title": "集計処理",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/63fb0f655951ea70d1313298217c91745a6839dc/world_backend/extra506.py",
+          "section": "SW.05",
+          "checked_at": "2026-12-22"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "SW.04",
+          "relation": "日本時間で集計した最大等級"
+        },
+        {
+          "id": "SW.03",
+          "relation": "連続観測のピーク"
+        },
+        {
+          "id": "SW.01",
+          "relation": "同じ日次表の黒点数"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 2,
+          "theme": "一般知識の補助・太陽放射と大気"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": false,
+        "description": "NOAA Daily Solar DataのUTC日別表でX線分類のM欄とX欄を加算。JSTの最大等級や光学分類とは分ける。"
+      }
+    }
+  }
+}
