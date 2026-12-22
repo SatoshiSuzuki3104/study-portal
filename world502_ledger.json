@@ -1146,10 +1146,10 @@
       },
       {
         "source_id": "jma_osaka_daily",
-        "variable": "JMA daily main table column 11: maximum wind speed",
+        "variable": "JMA daily main table column 11: mean wind speed",
         "unit": "m/s",
         "data_kind": "OBS",
-        "aggregation": "official completed-day maximum wind speed",
+        "aggregation": "official completed-day mean wind speed",
         "source_url": "https://www.data.jma.go.jp/stats/etrn/view/daily_s1.php?prec_no=62&block_no=47772&year={year}&month={month}&day=&view=p1",
         "parser_version": "jma-osaka-daily-1",
         "location_id": "jma-osaka-47772",
@@ -1171,7 +1171,7 @@
     "variable": [
       "wind_speed_10m",
       "wind_speed_10m",
-      "JMA daily main table column 11: maximum wind speed"
+      "JMA daily main table column 11: mean wind speed"
     ],
     "parser_version": [
       "5.0.2-pilot2",
@@ -1192,7 +1192,7 @@
     "aggregation": [
       "mean",
       "mean",
-      "official completed-day maximum wind speed"
+      "official completed-day mean wind speed"
     ],
     "formula": null,
     "inputs": null,
@@ -1229,10 +1229,10 @@
       },
       {
         "source_id": "jma_osaka_daily",
-        "variable": "JMA daily main table column 12: maximum instantaneous wind speed",
+        "variable": "JMA daily main table column 12: maximum wind speed",
         "unit": "m/s",
         "data_kind": "OBS",
-        "aggregation": "official completed-day maximum instantaneous wind speed",
+        "aggregation": "official completed-day maximum wind speed",
         "source_url": "https://www.data.jma.go.jp/stats/etrn/view/daily_s1.php?prec_no=62&block_no=47772&year={year}&month={month}&day=&view=p1",
         "parser_version": "jma-osaka-daily-1",
         "location_id": "jma-osaka-47772",
@@ -1253,7 +1253,7 @@
     "adapter": "extra506.py / jma_osaka_daily.py",
     "variable": [
       "max hourly 10m mean wind speed, not gust",
-      "JMA daily main table column 12: maximum instantaneous wind speed"
+      "JMA daily main table column 12: maximum wind speed"
     ],
     "parser_version": [
       "5.0.6-extra1",
@@ -1272,7 +1272,7 @@
     "schedule": "world506-extra.yml（明示許可後、JST 07:35/18:35）",
     "aggregation": [
       "max hourly 10m mean wind speed, not gust",
-      "official completed-day maximum instantaneous wind speed"
+      "official completed-day maximum wind speed"
     ],
     "formula": null,
     "inputs": null,
@@ -28773,9 +28773,18 @@
         "aggregation": "24時刻の最小",
         "source_url": "https://open-meteo.com/en/docs/dwd-api",
         "parser_version": "5.2.0"
+      },
+      {
+        "source_id": "om_hourly",
+        "variable": "visibility",
+        "unit": "m",
+        "data_kind": "FCST",
+        "aggregation": "24時刻の最小（全24点必須）",
+        "source_url": "https://open-meteo.com/en/docs",
+        "parser_version": "5.0.2-pilot2"
       }
     ],
-    "adapter": "extra520.py",
+    "adapter": "extra520.py / collect.py / expanded.py",
     "variable": [
       "visibility"
     ],
@@ -28789,7 +28798,7 @@
     "unit": "m",
     "resolution": "日次",
     "publication_rule": "原典日・発表時刻未確認",
-    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "schedule": "world520-extra.yml / world500.yml / 明示許可済みの収集経路のみ",
     "aggregation": [
       "24時刻の最小"
     ],
@@ -28801,8 +28810,8 @@
     "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
     "required_fields": "原典日・単位・値・系列識別・品質",
     "validation": "ローカル合成試験・本番未検証",
-    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。24時刻の最小",
-    "evidence": "https://open-meteo.com/en/docs/dwd-api / Open-Meteo / DWD ICON Global",
+    "blocker": "DWD ICONの視程提供終了。既存om_hourly予報の24時刻完全値を別系列で利用。本番通信・保存・表示未検証。",
+    "evidence": "https://open-meteo.com/en/docs/dwd-api / https://open-meteo.com/en/docs / Open-Meteo（異なるモデル格子・予報系列を区別）",
     "last_success": null,
     "next_retry": null,
     "connected": false,

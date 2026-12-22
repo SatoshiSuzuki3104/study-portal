@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 
 from bs4 import BeautifulSoup
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 from check_encyclopedia_cache_update import check_encyclopedia_cache_update
 from test_forecast_detail import check_forecast_detail
@@ -1442,6 +1442,23 @@ def check_upper_station_rows(browser):
         ];
     }""")
     source = (ROOT / "frontend/world/world.template.js").read_text(encoding="utf-8")
+    start = source.index("  function upperAuditMatches")
+    end = source.index("  function indexComparisons", start)
+    page.add_script_tag(content=source[start:end])
+    scope_result = page.evaluate("""() => {
+        const r = (id, location, region, kind) => ({
+            metric_id:id,location_id:location,data_type:kind,payload:{location:{region}}
+        });
+        const samples = [
+            r('UP.02','jma-upper-47778','近畿','OBS'),
+            r('UP.02','jma-upper-47646','関東','OBS'),
+            r('UP.21','model','近畿','FCST'),
+            r('UP.28','igra',null,'DERIVED'),
+            r('WX.01','other','関東','FCST')
+        ];
+        return samples.map(row => upperAuditMatches(row,'近畿','OBS'));
+    }""")
+    assert scope_result == [True, False, False, False, True]
     start = source.index("  function upperStationRows")
     end = source.index("  async function loadUpperStation", start)
     page.add_script_tag(content=source[start:end])
@@ -1688,15 +1705,11 @@ def check_analysis_detail_layout_audit(page):
             ):
                 page.set_viewport_size({"width": width, "height": height})
                 result = cards.evaluate_all("""nodes => {
-                    for (const node of nodes) {
-                        const parent = node.closest('details');
-                        if (parent) parent.open = true;
-                    }
                     return nodes.map(node => ({
                         id: node.dataset.chartId,
                         visible: node.getClientRects().length > 0 && node.clientWidth > 0,
                         columns: node.matches('.world500-theme-grid > *') ?
-                            getComputedStyle(node.parentElement).gridTemplateColumns.split(' ').length : 1,
+                            getComputedStyle(node.parentElement).gridTemplateColumns.split(' ').length : 0,
                         overflow: node.scrollWidth > node.clientWidth + 1,
                         structure: Boolean(node.querySelector('h4') &&
                             node.querySelector('.world500-card-controls') &&
@@ -3253,6 +3266,24 @@ def main():
         assert not first.locator(".world500-observation-comment").is_visible()
         assert not first.locator(".world500-scientific-insight").is_visible()
         assert first.locator("svg.world500-main-plot").is_visible()
+        legend = first.locator(".world500-chart-legend")
+        assert legend.is_visible() and legend.locator(":scope > span").first.is_visible()
+        assert "最高気温" in legend.inner_text()
+        assert details_trigger.inner_text() == ""
+        assert details_trigger.evaluate("node => getComputedStyle(node).backgroundColor") == (
+            "rgba(0, 0, 0, 0)"
+        )
+        details_trigger.scroll_into_view_if_needed()
+        bounds = details_trigger.bounding_box()
+        assert bounds and bounds["width"] > 100 and bounds["height"] > 40
+        x, y = bounds["x"] + 20, bounds["y"] + 20
+        # A drag ending back on the original hit target is still not a tap.
+        page.mouse.move(x, y)
+        page.mouse.down()
+        page.mouse.move(x + 70, y, steps=5)
+        page.mouse.move(x, y, steps=5)
+        page.mouse.up()
+        assert not sheet.is_visible()
         details_trigger.click()
         assert sheet.is_visible()
         comment = first.locator(".world500-observation-comment")
@@ -3541,6 +3572,19 @@ def main():
         assert all(r.get("metric_id", "").startswith("in.(") for r in requests)
         assert all("location_id" in r for r in requests if "payload" in r.get("select", ""))
         assert len(requests) < 25, "Offscreen cards eagerly fetched"
+        # An empty provider response must not move the selected card to a missing-data list.
+        search.fill("WX.07")
+        choice.check()
+        missing_card = page.locator('#world500Chart [data-chart-id="WX.07"]')
+        missing_card.locator(".world500-chart-details-button").click()
+        missing_status = missing_card.locator(".world500-card-status")
+        expect(missing_status).to_contain_text("保存地点候補なし")
+        assert missing_card.locator(".world500-card-advanced").is_visible()
+        page.keyboard.press("Escape")
+        assert missing_card.evaluate("node => node.parentElement.matches('.world500-theme-grid')")
+        assert page.get_by_text("対象期間・種別の保存地点なし", exact=False).count() == 0
+        choice.uncheck()
+        search.clear()
         details_trigger.click()
         favorite = sheet.get_by_role("button", name="お気に入り登録", exact=True)
         favorite.click()
@@ -3701,6 +3745,11 @@ def main():
         first.get_by_role("button", name="固定範囲を設定").click()
         assert "手動設定" in first.inner_text()
         assert "-20" in first.inner_text() and "60" in first.inner_text()
+        page.keyboard.press("Escape")
+        details_trigger.click()
+        assert "手動設定" in first.inner_text()
+        assert first.get_by_label("縦軸最小値").input_value() == "-20"
+        assert first.get_by_label("縦軸最大値").input_value() == "60"
         # Top-level filters and adjacent analysis sections must remain separated.
         page.keyboard.press("Escape")
         for width in (320, 390, 768, 1161, 1800):

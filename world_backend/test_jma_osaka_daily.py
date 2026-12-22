@@ -122,6 +122,23 @@ class DailyTests(unittest.TestCase):
                     },
                 )
                 self.assertIn(expected_kind, entry["data_kind"])
+                # JMA p1: column 11 is mean wind, 12 maximum wind, 14 maximum gust.
+                # Keep the ledger's route and flattened descriptions consistent with
+                # the separately tested official numeric column mapping.
+                wind = {
+                    "WX.15": (11, "mean wind speed"),
+                    "WX.16": (12, "maximum wind speed"),
+                    "WX.17": (14, "maximum gust speed"),
+                }
+                if metric in wind:
+                    column, meaning = wind[metric]
+                    variable = f"JMA daily main table column {column}: {meaning}"
+                    aggregation = f"official completed-day {meaning}"
+                    self.assertEqual(common.FIELDS["main"][metric][0], column)
+                    self.assertEqual(route["variable"], variable)
+                    self.assertEqual(route["aggregation"], aggregation)
+                    self.assertIn(variable, entry["variable"])
+                    self.assertIn(aggregation, entry["aggregation"])
                 if metric in normal_derived:
                     self.assertIn("auxiliary_source_url", route)
                     self.assertEqual(route["normal_baseline"], "1991-2020")

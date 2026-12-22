@@ -5545,10 +5545,10 @@ function createObservationDashboard({
     #world500Chart .world500-chart-card { container-type:inline-size; min-width:0; padding:20px; border:1px solid rgba(127,127,127,.24); border-radius:12px; overflow-wrap:anywhere; }
     #world500Chart .world500-chart-preview { position:relative; min-height:44px; }
     #world500Chart .world500-chart-preview .world500-event-history,
-    #world500Chart .world500-chart-preview :is(div, section) > :not(.world500-main-plot, :has(.world500-main-plot)),
+    #world500Chart .world500-chart-preview :is(div, section):not(.world500-chart-legend, .world500-chart-legend *) > :not(.world500-main-plot, .world500-chart-legend, :has(.world500-main-plot, .world500-chart-legend)),
     #world500Chart .world500-chart-preview > .world500-card-status { display:none !important; }
     #world500Chart .world500-chart-preview:not(:has(.world500-main-plot))::before { content:"グラフ未表示（タップで詳細）"; font-size:13px; }
-    #world500Chart .world500-chart-details-button { position:absolute; inset:0; width:100%; height:100%; border:none; background:transparent; box-shadow:none; cursor:pointer; z-index:1; }
+    #world500Chart .world500-chart-details-button { position:absolute; inset:0; width:100%; height:100%; border:none; background:transparent; box-shadow:none; padding:0; margin:0; appearance:none; touch-action:pan-y pinch-zoom; cursor:pointer; z-index:1; }
     #world500Chart .world500-chart-details-button:focus-visible { outline:2px solid currentColor; }
     #world500Chart .nexus-chart-sheet { cursor:auto; box-sizing:border-box; }
     #world500Chart .world500-chart-detail-content[hidden] { display:none; }
@@ -8368,7 +8368,6 @@ function createObservationDashboard({
         if (detailsPanel === slot.panel) chartDetails.close();
         slot.panel.remove();
         slot.panel = null;
-        slot.updateUnavailable();
         delta = -1;
       }
       if (delta) {
@@ -8461,16 +8460,6 @@ function createObservationDashboard({
     function registerPanel(panel, open) {
       activate.set(panel, open);
       if (observer) observer.observe(panel);
-      else {
-        const button = el('button', '読み込む');
-        button.type = 'button';
-        button.onclick = () => {
-          button.remove();
-          queuePanel(panel);
-          void drawReadyPanels();
-        };
-        panel.append(button);
-      }
     }
     if (favoritesOnly && !cards.length)
       layout.append(el('p', 'この条件に一致するお気に入りグラフはありません。', 'muted'));
@@ -8488,11 +8477,7 @@ function createObservationDashboard({
         'border:1px solid rgba(127,127,127,.24);border-radius:14px;padding:14px;margin:18px 0;min-width:0';
       family.append(el('h3', theme.title + '（' + theme.metrics.length + '項目）'));
       const familyGrid = el('div', '', 'world500-theme-grid');
-      const unavailable = el('details');
-      unavailable.hidden = true;
-      const unavailableSummary = el('summary', 'データ未確認');
-      unavailable.append(unavailableSummary);
-      family.append(familyGrid, unavailable);
+      family.append(familyGrid);
       layout.append(family);
       family.hidden = true;
       categoryGroups.get(theme.category).families.push(family);
@@ -8504,12 +8489,6 @@ function createObservationDashboard({
         list.append(detail);
         pickerGroup = { detail, slots: [] };
         pickerGroups.set(theme.category, pickerGroup);
-      }
-      function updateUnavailable() {
-        const count = unavailable.querySelectorAll(':scope > section').length;
-        unavailable.hidden = count === 0;
-        unavailableSummary.textContent =
-          '対象期間・種別の保存地点なし（' + count + 'グラフ・詳細を展開）';
       }
       function mountCard(card, slot) {
         const panel = el('section', '', 'world500-item world500-chart-card');
@@ -8597,7 +8576,37 @@ function createObservationDashboard({
           queuePanel(panel);
           void drawReadyPanels();
         }
-        detailsButton.onclick = openChartDetails;
+        // Keep normal scrolling and dragging distinct from a deliberate tap/click.
+        let press = null;
+        let moved = false;
+        detailsButton.addEventListener('pointerdown', (event) => {
+          if (!event.isPrimary || event.button !== 0) return;
+          press = { id: event.pointerId, x: event.clientX, y: event.clientY };
+          moved = false;
+        });
+        function trackMovement(event) {
+          if (
+            press?.id === event.pointerId &&
+            Math.hypot(event.clientX - press.x, event.clientY - press.y) > 8
+          )
+            moved = true;
+        }
+        detailsButton.addEventListener('pointermove', trackMovement);
+        detailsButton.addEventListener('pointerup', (event) => {
+          trackMovement(event);
+          if (press?.id === event.pointerId) press = null;
+        });
+        function cancelPress(event) {
+          if (press?.id !== event.pointerId) return;
+          moved = true;
+          press = null;
+        }
+        detailsButton.addEventListener('pointercancel', cancelPress);
+        detailsButton.addEventListener('pointerleave', cancelPress);
+        detailsButton.onclick = (event) => {
+          // Keyboard and assistive-technology activation has detail 0.
+          if (event.detail === 0 || !moved) openChartDetails();
+        };
         panel.addEventListener('fullscreenchange', () => {
           if (detailsPanel === panel) chartDetails.close();
         });
@@ -8842,10 +8851,6 @@ function createObservationDashboard({
             const shown = shared ? preferSharedAstroRows(rows) : rows;
             allSeries = card.style === 'event' ? [] : collectSeries(shown, card, cardKind);
             eventRows = card.style === 'event' ? collectEvents(shown, card, cardKind) : [];
-            if (panel.parentNode === unavailable) {
-              familyGrid.append(panel);
-              updateUnavailable();
-            }
             const label = preferred
               ? '観測ログの選択地点（' + preferredLocations.length + '系列地点）'
               : loc === '__sampled__'
@@ -8965,10 +8970,6 @@ function createObservationDashboard({
               chart,
               '保存地点が確認できないため、観測内容を評価できません。',
             );
-            if (selected === '__all__') {
-              unavailable.append(panel);
-              updateUnavailable();
-            }
           }
         }
         function retryDiscovery() {
@@ -9015,7 +9016,6 @@ function createObservationDashboard({
           row,
           checkbox,
           family,
-          updateUnavailable,
           searchText: [card.title, ...card.metrics.map((metric) => metric.id + ' ' + metric.name)]
             .join(' ')
             .toLowerCase(),
@@ -9629,9 +9629,21 @@ function savedCountItems(row) {
     auditExpandAll = false,
     auditQuery = '',
     auditFilter = 'all',
+    upperAuditRegion = 'all',
+    upperAuditKind = 'all',
     historyAudit = null,
     historyAuditStatus = '',
     historyAuditBusy = false;
+  function upperAuditMatches(record, region, kind) {
+    if (!record.metric_id.startsWith('UP.')) return true;
+    const locationRegion =
+      record.payload.location?.region ||
+      (/^tsukamoto(?:-|$)/.test(record.location_id) ? '近畿' : '');
+    return (
+      (region === 'all' || locationRegion === region) &&
+      (kind === 'all' || record.data_type === kind)
+    );
+  }
   function indexComparisons() {
     comparisonIndex = new Map();
     for (let r of [...comparisonRows, ...periodReference]) {
@@ -9896,6 +9908,7 @@ function savedCountItems(row) {
     controls.append(input, filter);
     const groups = panel.querySelector(':scope > [data-audit-groups]') || el('div');
     groups.dataset.auditGroups = '';
+    const inUpperScope = (row) => upperAuditMatches(row, upperAuditRegion, upperAuditKind);
     const metricsByPeriod = groupObservationRows(periodReference);
     const priorByMetric = groupObservationRows(comparisonRows);
     const rowsByMetric = new Map();
@@ -9903,7 +9916,7 @@ function savedCountItems(row) {
       if (rowsByMetric.has(m.id)) return rowsByMetric.get(m.id);
       const period = periodicIds.has(m.id);
       const candidates = (period ? metricsByPeriod : grouped).get(m.id) || [];
-      const selected = astronomyRows(m.id, candidates, astronomySelection);
+      const selected = astronomyRows(m.id, candidates, astronomySelection).filter(inUpperScope);
       let rows = [...(period ? latestPeriodByKey(selected) : latestByKey(selected)).values()];
       if (m.category === 'WX') rows = observationFirst(rows);
       const result = { rows, selected };
@@ -10002,7 +10015,10 @@ function savedCountItems(row) {
       const selectedDate = currentDate || $('world500Date').value;
       let fallbackRows = [];
       if (!has && !period) {
-        const past = [...(priorByMetric.get(m.id) || []), ...(recentByMetric.get(m.id) || [])];
+        const past = [
+          ...(priorByMetric.get(m.id) || []),
+          ...(recentByMetric.get(m.id) || []),
+        ].filter(inUpperScope);
         const selectedPast = astronomyRows(m.id, past, astronomySelection);
         fallbackRows = riverReferenceIds.has(m.id)
           ? riverReferenceRows(m.id, selectedDate, selectedPast)
@@ -10011,7 +10027,7 @@ function savedCountItems(row) {
           fallbackRows = sparseEqReference(m.id, selectedPast, selectedDate);
         }
         if (Object.hasOwn(upperGapSources, m.id)) {
-          fallbackRows = upperGapReference.filter((r) => r.metric_id === m.id);
+          fallbackRows = upperGapReference.filter((r) => r.metric_id === m.id && inUpperScope(r));
         }
       }
       return fallbackRows;
@@ -10061,7 +10077,9 @@ function savedCountItems(row) {
                     ? periodEmptyStatus()
                     : live
                       ? '当日の予報・直接取得'
-                      : missingStatus(m)),
+                      : code === 'UP' && (upperAuditRegion !== 'all' || upperAuditKind !== 'all')
+                        ? '表示条件に合う保存値なし（読込済み範囲）'
+                        : missingStatus(m)),
         ),
       );
       if (marineSamplingIds.has(m.id) && (has || referenceRows.length)) {
@@ -10125,7 +10143,7 @@ function savedCountItems(row) {
             if (d) {
               for (let r of latestByKey(
                 astronomyRows(m.id, priorByMetric.get(m.id) || [], astronomySelection).filter(
-                  (r) => r.local_date === d,
+                  (r) => r.local_date === d && inUpperScope(r),
                 ),
               ).values())
                 cell.append(
@@ -10147,7 +10165,11 @@ function savedCountItems(row) {
         });
         item.append(missingComparison);
         if (!period && !fallbackRows.length) {
-          let past = astronomyRows(m.id, priorByMetric.get(m.id) || [], astronomySelection);
+          let past = astronomyRows(
+            m.id,
+            (priorByMetric.get(m.id) || []).filter(inUpperScope),
+            astronomySelection,
+          );
           if (past.length) {
             let d = past.reduce((a, r) => (r.local_date > a ? r.local_date : a), '');
             const label = referenceDateLabel(d, selectedDate);
@@ -10161,7 +10183,9 @@ function savedCountItems(row) {
               );
             }
           }
-          let ref = astronomyRows(m.id, recentByMetric.get(m.id) || [], astronomySelection);
+          let ref = astronomyRows(m.id, recentByMetric.get(m.id) || [], astronomySelection).filter(
+            inUpperScope,
+          );
           if (ref.length) {
             let day = ref.reduce((d, r) => (r.local_date > d ? r.local_date : d), '');
             const label = referenceDateLabel(day, selectedDate);
@@ -10216,7 +10240,10 @@ function savedCountItems(row) {
           el(
             'small',
             days?.size
-              ? '保存行あり ' + days.size + '/31日 ｜ 最終 ' + [...days].sort().at(-1)
+              ? (code === 'UP' ? '全地域・全種別の保存行あり ' : '保存行あり ') +
+                  days.size +
+                  '/31日 ｜ 最終 ' +
+                  [...days].sort().at(-1)
               : '31日間に保存行なし（品質未検証）',
           ),
         );
@@ -10352,11 +10379,12 @@ function savedCountItems(row) {
           if (code === 'UP') {
             const coverage = savedCoverage(
               shownMetrics,
-              shownAvailable,
+              new Set([...shownAvailable, ...grouped.keys()]),
               new Set([...recentReference, ...upperGapReference].map((r) => r.metric_id)),
               new Set([...recentChecked, ...upperGapChecked]),
             );
-            summary += ' ｜ 直近保存値含む ' + coverage.available + ' / ' + coverage.total;
+            summary +=
+              ' ｜ 全地域・全種別の直近保存値含む ' + coverage.available + ' / ' + coverage.total;
             if (coverage.unchecked) summary += '（未確認 ' + coverage.unchecked + '項目）';
           }
           if (code === 'RIV') {
@@ -10391,7 +10419,44 @@ function savedCountItems(row) {
                 const body = el('div');
                 body.dataset.auditBody = '';
                 if (code === 'AST') body.append(astronomyRegionControl(grouped, 'audit'));
-                if (code === 'UP') body.append(upperStationPanel());
+                if (code === 'UP') {
+                  const controls = el('div', '', 'world517-controls');
+                  const region = el('select');
+                  region.setAttribute('aria-label', '高層気象の地域');
+                  region.append(new Option('全国・全保存地点', 'all'));
+                  for (const name of [
+                    '北海道',
+                    '東北',
+                    '関東',
+                    '中部',
+                    '近畿',
+                    '中国',
+                    '四国',
+                    '九州・沖縄',
+                  ]) {
+                    region.append(new Option(name, name));
+                  }
+                  region.value = upperAuditRegion;
+                  const kind = el('select');
+                  kind.setAttribute('aria-label', '高層気象のデータ種別');
+                  kind.append(new Option('全データ種別', 'all'));
+                  for (const type of ['OBS', 'DERIVED', 'ANALYSIS', 'FCST', 'CALC']) {
+                    kind.append(new Option(types[type], type));
+                  }
+                  kind.value = upperAuditKind;
+                  region.onchange = kind.onchange = () => {
+                    upperAuditRegion = region.value;
+                    upperAuditKind = kind.value;
+                    auditGroups.add('UP');
+                    draw();
+                  };
+                  controls.append(region, kind);
+                  body.append(
+                    controls,
+                    el('small', '読込済みの保存値を絞り込みます。地点別実測の照会は別枠です。'),
+                    upperStationPanel(),
+                  );
+                }
                 if (code === 'AIR') body.append(airResearchPanel());
                 if (code === 'SEA') {
                   body.append(
