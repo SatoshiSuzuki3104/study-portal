@@ -1,0 +1,741 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "SW",
+  "items": {
+    "SW.23": {
+      "metric_id": "SW.23",
+      "title_ja": "太陽風陽子密度 早朝平均",
+      "title_en": "Early morning mean proton density",
+      "unit": "個/cm³",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-22",
+      "wikipedia": {
+        "summary": "太陽風中の陽子の混み具合は、単位体積にどれほどの数があるかで記述できる。地球の上流では希薄な流れと圧縮された領域が交互に通過することがある。時間を固定して数密度を平均すると、特定の瞬間のばらつきをならしてその間の代表的な状態を比較できる。ただし、空間全体の平均を与えるわけではない。観測点を通る速度が変われば、等しい時間に通過する流れの長さも変わるからである。",
+        "scope": "太陽風の基礎と指標の読み方",
+        "difference": "日本時間0時から6時直前の主衛星のproton_densityを使用。有効な1分値の算術平均を採用。360分中324分以上が必要。",
+        "checked_at": "2026-12-22",
+        "ja": {
+          "title": "太陽風",
+          "url": "https://ja.wikipedia.org/wiki/%E5%A4%AA%E9%99%BD%E9%A2%A8"
+        },
+        "en": {
+          "title": "Solar wind",
+          "url": "https://en.wikipedia.org/wiki/Solar_wind"
+        },
+        "attribution": "日英Wikipediaを参考に独自記述。本文・画像の転載なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "太陽風陽子密度 早朝平均",
+        "lead": "陽子が1 cm³あたり何個あるかを早朝の有効な分で平均します。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 何を平均するか",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "観測点の周りに同じ体積の箱を考え、1分ごとに陽子の数密度を記録する。測っているのは箱に粒子が入ってくる回数ではない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "B02 対象と時刻",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "日本時間0時から6時直前の主衛星のproton_densityを使用。有効な1分値の算術平均を採用。360分中324分以上が必要。下限エネルギーを指定する粒子フラックスの欄とは単位も違う。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "B03 小数の意味",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "1分目が2、2分目が3なら両方の平均は2.5。平均値そのものがどこかで実測された必要はない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "concept"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "B04 一つの雲ではない",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "6時間の各分で衛星を通過するプラズマは入れ替わる。早朝平均を特定の同じ粒子群の密度変化とは解釈しない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "B05 関連する量",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "密度と速さの同時変化は動圧に影響する。密度だけを見て強い流れと結論しない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 数から質量へ",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "各陽子の質量は同じと考えられるので、数密度の平均に陽子質量を掛ければ陽子分の平均質量密度が得られる。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\bar\\rho_p=m_p\\bar n_p",
+                  "note": "質量kg、数密度個/m³で結果はkg/m³。電子や重イオンは含めない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "T02 集計の分母と範囲",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "体積の基準を統一して足す。計算後に一定倍率の単位換算を行っても結果は同じである。 式のIは対象列が有効な分の集合、Nはその個数。結果は個/cm³で表す。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\bar x=\\frac{1}{N}\\sum_{i\\in I}x_i",
+                  "note": "proton_densityを用いた算術平均。欠測は集合に含めない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "T03 入力を特定する",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "配信行のactiveが真であることを確かめ、UTC前日15時以上21時未満を選ぶ。プラズマの分布から推定される密度を扱い、検出器の生の計数は使わない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "T04 有効率の点検",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "3時31分と32分は入力が欠け、除外した。この2分を0で補っていない。 6時を過ぎても323分以下なら現行の集計は値を出さない。324分は採用条件の下限で、欠測の偏りがなくなる境界ではない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "T05 時間帯を分ける",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "0時台から5時台まで順に、各時台の平均は1.5243、1.4707、1.5202、1.5472、1.4043、1.566（個/cm³）。3時台の値は有効な58分で割った。欠けた2分が他と同じ密度だったかは分からない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "compare"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 桁を確認する",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "値が100万倍ずれて見えたら、体積の単位がm³かcm³かを調べる。分母の単位で数値が変わる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "E02 比較条件",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "朝の時刻を固定しても、日ごとに通過する磁気構造は異なる。日差を地上の昼夜変化のせいと決めない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "E03 速報で検算",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "2026年12月22日JST、NOAAのSOLAR1で有効358分。数密度の数値の合計538.87を358で割ると、1 m³あたり約150万5千個に相当する。 全区間の平均は1.5052 個/cm³。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "E04 空間平均との差",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "流れの長さに沿う平均を求めるなら各分に通過した長さも関係する。一定の速度を仮定しない限り、時間平均とは別の重みになる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "E05 比較の使い方",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "平均と最大の差が気になるときは、どの時台で密度が大きく、何分続いたかを元系列で確かめる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 入力の集約",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "多数の日を比較する場合は各日の平均を同じ重みで平均するか、全分値に同じ重みを与えるかを決める。欠測数が違うと両者は異なる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "P02 流れを比較する",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "密度が高いのに陽子の通過数が少なければ速度も調べる。面に垂直な流れでは数密度と速度の積が効く。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "P03 科学館の展示",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "同じ体積の箱に入れた粒子模型の数を時刻ごとに変え、平均数を求める。小数の平均は粒子を分割した意味ではない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "P04 単位換算",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "体積の換算では一辺の換算係数を三乗する。cm³あたりをm³あたりへ直す向きを確かめる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "P05 平均と総数",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "同じ大きさの箱を仮定して、密度と個数を別々に計算しよう。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "1.5個/cm³は1 m³あたり？",
+                  "answer": "150万個。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "2と4が等時間なら？",
+                  "answer": "3個/cm³。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "密度だけで粒子束は決まる？",
+                  "answer": "速度と方向の条件も要る。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "concept": {
+            "path": "figures/SW.23/concept.svg",
+            "alt": "1分目 2 個/cm³、2分目 3 個/cm³、平均 2.5 個/cm³",
+            "caption": "同じ時間幅で得た数密度。平均は小数になり得る。",
+            "source": "自作。本文の仮想例を図示。"
+          },
+          "compare": {
+            "path": "figures/SW.23/compare.svg",
+            "alt": "日本時間の開始時刻順。0時台 1.5243、1時台 1.4707、2時台 1.5202、3時台 1.5472、4時台 1.4043、5時台 1.566",
+            "caption": "主衛星の1分値から各時台の平均を計算。3時台は58分、他は各60分。表示は小数第4位まで。",
+            "source": "NOAA SWPC RTSW（DATA）から自作。"
+          }
+        }
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "陽子が1 cm³あたり何個あるかを早朝の有効な分で平均します。",
+            "2個と3個の平均は2.5個です。",
+            "電子やヘリウムまで含めた質量ではありません。"
+          ],
+          "figures": [
+            "concept"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 何を平均するか"
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 小数の意味"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "TRACE",
+            "PHYS",
+            "NX",
+            "MP"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "密度は空間の単位体積あたりの量です。",
+            "各分で同じ重みを付けると、同じ観測点の時間平均になります。",
+            "全区間の値を合計しても、通過した陽子の総数にはなりません。",
+            "別の単位に直すときは1 m³が100万cm³であることを使います。"
+          ],
+          "figures": [
+            "concept",
+            "compare"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 対象と時刻"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 集計の分母と範囲"
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 時間帯を分ける"
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 速報で検算"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "TRACE",
+            "PHYS",
+            "NX",
+            "MP"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 何を平均するか",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 対象と時刻",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 小数の意味",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 数から質量へ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 集計の分母と範囲",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 入力を特定する",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 有効率の点検",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 時間帯を分ける",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 速報で検算",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 3,
+              "title": "E04 空間平均との差",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 流れを比較する",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 平均と総数",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "references": [
+        {
+          "id": "DATA",
+          "organization": "NOAA SWPC",
+          "title": "Real Time Solar Wind",
+          "url": "https://services.swpc.noaa.gov/json/rtsw/rtsw_wind_1m.json",
+          "section": "SOLAR1 • 2026-12-22 00:00–06:00 JST • proton_density",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "TRACE",
+          "organization": "NOAA SWPC",
+          "title": "Real Time Solar Wind",
+          "url": "https://www.spaceweather.gov/products/solar-wind",
+          "section": "IMF GSM / Plasma",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "PHYS",
+          "organization": "NOAA SWPC",
+          "title": "Solar Wind",
+          "url": "https://www.spaceweather.gov/phenomena/solar-wind",
+          "section": "太陽風と地球磁気圏",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "NX",
+          "organization": "NEXUS",
+          "title": "早朝集計条件",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/71b69d7ca4e19e0f1f2523f4c3d16d69c494f019/world_backend/extra521.py",
+          "section": "solar_wind / SW.23",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "MP",
+          "organization": "NIST",
+          "title": "CODATA proton mass",
+          "url": "https://physics.nist.gov/cgi-bin/cuu/Value?mp",
+          "section": "陽子質量",
+          "checked_at": "2026-12-22"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "SW.07",
+          "relation": "一日の最後の陽子密度"
+        },
+        {
+          "id": "SW.24",
+          "relation": "早朝の最大密度"
+        },
+        {
+          "id": "SW.26",
+          "relation": "陽子動圧の入力"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 2,
+          "theme": "一般知識の補助・太陽放射と大気"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": false,
+        "description": "日本時間0時から6時直前の主衛星のproton_densityを使用。有効な1分値の算術平均を採用。360分中324分以上が必要。"
+      }
+    }
+  }
+}

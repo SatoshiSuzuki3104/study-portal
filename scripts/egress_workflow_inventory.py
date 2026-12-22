@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 import re
+from tempfile import TemporaryDirectory
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -35,6 +36,7 @@ def inspect_workflow(name, source):
         "push_review": review and "push" in events,
         "pr_review": review and "pull_request" in events,
         "schedule_review": review and "schedule" in events,
+        "manual_review": review and "workflow_dispatch" in events,
     }
 
 
@@ -49,6 +51,7 @@ def inventory(directory):
         "push_review",
         "pr_review",
         "schedule_review",
+        "manual_review",
     )
     return {
         "scope": "Static markers only; job conditions and indirect calls require review.",
@@ -79,6 +82,25 @@ class InventoryTests(unittest.TestCase):
         )
         self.assertTrue(row["review_required"])
         self.assertFalse(row["explicit_supabase_marker"])
+        self.assertTrue(row["manual_review"])
+        self.assertFalse(row["push_review"] or row["pr_review"] or row["schedule_review"])
+
+    def test_manual_review_count(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory)
+            (path / "live.yml").write_text(
+                "on:\n  workflow_dispatch:\n  schedule:\n"
+                "env:\n  DB_URL: ${{ secrets.WORLD_SUPABASE_URL }}\n",
+                encoding="utf-8",
+            )
+            (path / "fixture.yml").write_text(
+                "on:\n  workflow_dispatch:\nenv:\n  DB_URL: http://127.0.0.1:54321\n",
+                encoding="utf-8",
+            )
+            report = inventory(path)
+        self.assertEqual(report["counts"]["manual_review"], 1)
+        self.assertEqual(report["counts"]["schedule_review"], 1)
+        self.assertNotIn("WORLD_SUPABASE_URL", json.dumps(report))
 
     def test_cloud_host_not_localhost(self):
         self.assertTrue(

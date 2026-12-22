@@ -1,0 +1,741 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "SW",
+  "items": {
+    "SW.26": {
+      "metric_id": "SW.26",
+      "title_ja": "太陽風陽子動圧 早朝平均",
+      "title_en": "Early morning mean proton dynamic pressure",
+      "unit": "nPa",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-22",
+      "wikipedia": {
+        "summary": "流れが運ぶ運動量は、物質の密度と流速の両方に依存する。太陽風では陽子数密度と陽子の集団速度から運動量の流束を見積もることができる。速度が二乗で効くため、速い部分が短くても時間平均に寄与する。さらに速いときほど密度が小さければ、その寄与は小さくなる。各時点で観測された組を保存しておくことが必要である。陽子だけの近似ではヘリウムなど他の粒子による運動量は含まれない。",
+        "scope": "太陽風の基礎と指標の読み方",
+        "difference": "日本時間0時から6時直前の主衛星のproton_densityとproton_speedを使用。各分の陽子動圧を計算してから平均。360分中324分以上が必要。",
+        "checked_at": "2026-12-22",
+        "ja": {
+          "title": "太陽風",
+          "url": "https://ja.wikipedia.org/wiki/%E5%A4%AA%E9%99%BD%E9%A2%A8"
+        },
+        "en": {
+          "title": "Solar wind",
+          "url": "https://en.wikipedia.org/wiki/Solar_wind"
+        },
+        "attribution": "日英Wikipediaを参考に独自記述。本文・画像の転載なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "太陽風陽子動圧 早朝平均",
+        "lead": "同じ分の密度と速度で陽子動圧を計算し、その後に平均します。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 なぜ先に掛けるか",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "朝の前半は速く希薄、後半は遅く密だったとする。最高速度と最高密度を掛けると、その朝には存在しなかった流れを作ってしまう。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "B02 対象と時刻",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "日本時間0時から6時直前の主衛星のproton_densityとproton_speedを使用。各分の陽子動圧を計算してから平均。360分中324分以上が必要。実装の記録種別はOBSだが、測定した二つの量から計算する派生値である。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "B03 二つの棒の差",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "速度が平均から100ずつ離れているため、二乗平均と平均の二乗の差は100の二乗になる。差は速度の分散である。"
+                },
+                {
+                  "type": "figure",
+                  "id": "concept"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "B04 係数の混同",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "力学で使う運動エネルギー密度には2分の1が付く。ここでは運動量流束を扱うためその係数を掛けない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "B05 関連する量",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "密度と速度が同時に有効な分だけが対象である。個別項目で採用された時刻が必ず一致するわけではない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 陽子の寄与",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "陽子の質量と数密度を掛けて質量密度を作り、速度を二乗して掛ける。密度を個/cm³、速度をkm/sで与えると換算定数をまとめられる。"
+                },
+                {
+                  "type": "math",
+                  "latex": "P_i=1.67262192369\\times10^{-6}n_i v_i^2",
+                  "note": "nは個/cm³、vはkm/s、PはnPa。陽子分だけを計算。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "T02 集計の分母と範囲",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "各分の計算値をxとする。密度と速度のどちらかが欠けた分を除き、対応する値をずらさずに平均する。 式のIは対象列が有効な分の集合、Nはその個数。結果はnPaで表す。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\bar x=\\frac{1}{N}\\sum_{i\\in I}x_i",
+                  "note": "proton_densityとproton_speedを用いた算術平均。先に分ごとの動圧を求める。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "T03 入力を特定する",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "配信行のactiveが真であることを確かめ、UTC前日15時以上21時未満を選ぶ。同じ配信行から入力二列を読む。別々に欠測を消して上から連結すると時刻を取り違える。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "T04 有効率の点検",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "3時31分と32分は入力が欠け、除外した。この2分を0で補っていない。 6時を過ぎても323分以下なら現行の集計は値を出さない。324分は採用条件の下限で、欠測の偏りがなくなる境界ではない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "T05 時間帯を分ける",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "0時台から5時台まで順に、各時台の平均は0.322、0.3092、0.313、0.3205、0.285、0.3078（nPa）。最初の時台の平均が大きく、4時台では小さい。密度だけで説明せず両入力に戻る。"
+                },
+                {
+                  "type": "figure",
+                  "id": "compare"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 計算条件の確認",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "ヘリウム寄与を含む資料を比較する際は、粒子組成と質量係数の仮定を確認する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "E02 比較条件",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "同じ朝の平均密度約1.5052と平均速度約350.647の代入結果は約0.3096 nPa。近い値でも計算が等価な証明にはならない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "E03 速報で検算",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "2026年12月22日JST、NOAAのSOLAR1で有効358分。陽子密度と速度がそろった358組で再計算し、丸め前は約0.30953994 nPaだった。 全区間の平均は0.3095 nPa。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "E04 同時変化の影響",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "密度も変動すれば、速度の分散だけでは平均同士の積との違いを説明できない。密度と速度二乗の共分散も関係する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "E05 どこまで言えるか",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "6時間の運動量流束の代表値だけで、短時間の磁気圏境界の位置や地上設備の状態を決定できない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 負荷の見積もり",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "上流動圧の変化は地球の磁気圏が圧縮される条件を考える材料になる。時間平均を瞬間の最大負荷に置き換えない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "P02 対の欠落",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "速度があっても密度が欠ければ計算できない。直前値の持ち越しを行うと別の推定手法になる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "P03 公共施設の説明",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "配管で測る圧力と単位は同じでも、太陽風が庁舎にそのまま作用するわけではない。観測点を地図と模式図で区別する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "P04 換算の確認",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "速度をkm/sからm/sに換算してから二乗すると係数は百万倍。平方を忘れやすい箇所である。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "P05 二乗を先に計算する",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "2分の簡単な例で平均操作の順序を確かめる。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "密度一定で速度が2倍なら？",
+                  "answer": "動圧は4倍。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "密度が欠けた分は？",
+                  "answer": "その分の組を除く。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "二乗平均17万と平均の二乗16万の差は？",
+                  "answer": "1万 (km/s)²。これは速度分散。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "concept": {
+            "path": "figures/SW.26/concept.svg",
+            "alt": "二乗の平均 17 万、平均の二乗 16 万",
+            "caption": "300と500 km/sの等時間例。数値の単位は万 (km/s)²。",
+            "source": "自作。本文の仮想例を図示。"
+          },
+          "compare": {
+            "path": "figures/SW.26/compare.svg",
+            "alt": "日本時間の開始時刻順。0時台 0.322、1時台 0.3092、2時台 0.313、3時台 0.3205、4時台 0.285、5時台 0.3078",
+            "caption": "主衛星の1分値から各時台の平均を計算。3時台は58分、他は各60分。表示は小数第4位まで。",
+            "source": "NOAA SWPC RTSW（DATA）から自作。"
+          }
+        }
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "同じ分の密度と速度で陽子動圧を計算し、その後に平均します。",
+            "速度は二乗で効きます。",
+            "6時間平均の密度と速度を先に掛ける方法とは結果が違います。"
+          ],
+          "figures": [
+            "concept"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 なぜ先に掛けるか"
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 二つの棒の差"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "TRACE",
+            "PHYS",
+            "NX",
+            "MP"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "流れに垂直な面を通る運動量を考えます。",
+            "密度一定で速度が300と500なら、速度の二乗平均は17万です。",
+            "平均速度400を二乗すると16万にしかなりません。",
+            "各分で両方の入力が有効な組を使い、最後にnPaの平均を求めます。"
+          ],
+          "figures": [
+            "concept",
+            "compare"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 対象と時刻"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 集計の分母と範囲"
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 時間帯を分ける"
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 速報で検算"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "TRACE",
+            "PHYS",
+            "NX",
+            "MP"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 なぜ先に掛けるか",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 対象と時刻",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 二つの棒の差",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 陽子の寄与",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 集計の分母と範囲",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 入力を特定する",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 有効率の点検",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 時間帯を分ける",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 速報で検算",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 3,
+              "title": "E04 同時変化の影響",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 対の欠落",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 二乗を先に計算する",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "references": [
+        {
+          "id": "DATA",
+          "organization": "NOAA SWPC",
+          "title": "Real Time Solar Wind",
+          "url": "https://services.swpc.noaa.gov/json/rtsw/rtsw_wind_1m.json",
+          "section": "SOLAR1 • 2026-12-22 00:00–06:00 JST • proton_density / proton_speed",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "TRACE",
+          "organization": "NOAA SWPC",
+          "title": "Real Time Solar Wind",
+          "url": "https://www.spaceweather.gov/products/solar-wind",
+          "section": "IMF GSM / Plasma",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "PHYS",
+          "organization": "NOAA SWPC",
+          "title": "Solar Wind",
+          "url": "https://www.spaceweather.gov/phenomena/solar-wind",
+          "section": "太陽風と地球磁気圏",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "NX",
+          "organization": "NEXUS",
+          "title": "早朝集計条件",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/71b69d7ca4e19e0f1f2523f4c3d16d69c494f019/world_backend/extra521.py",
+          "section": "solar_wind / SW.26",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "MP",
+          "organization": "NIST",
+          "title": "CODATA proton mass",
+          "url": "https://physics.nist.gov/cgi-bin/cuu/Value?mp",
+          "section": "陽子質量",
+          "checked_at": "2026-12-22"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "SW.11",
+          "relation": "一つの組から求める動圧"
+        },
+        {
+          "id": "SW.21",
+          "relation": "速度の時間平均"
+        },
+        {
+          "id": "SW.23",
+          "relation": "密度の時間平均"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 2,
+          "theme": "一般知識の補助・太陽放射と大気"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": false,
+        "description": "日本時間0時から6時直前の主衛星のproton_densityとproton_speedを使用。各分の陽子動圧を計算してから平均。360分中324分以上が必要。"
+      }
+    }
+  }
+}

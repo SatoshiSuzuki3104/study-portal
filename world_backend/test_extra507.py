@@ -8,6 +8,22 @@ class Test507(unittest.TestCase):
         e.install()
         self.now = dt.datetime(2026, 12, 7, 8, tzinfo=c.UTC)
 
+    def test_mof_month_rollover(self):
+        def fixture(body):
+            return (("基準日,10年\n" + body).encode("cp932"), "hash", "url")
+
+        recent = fixture("R8.12.4,2.5\n")
+        with patch.object(e, "fetch", return_value=recent) as fetch:
+            self.assertEqual(len(e.run("mof_jgb10", self.now, 7)), 1)
+            fetch.assert_called_once_with("mof_jgb10", current_month=True)
+        archive = fixture("R8.11.30,2.4\nR8.12.4,2.5\n")
+        with patch.object(e, "fetch", side_effect=[recent, archive]):
+            rows = e.run("mof_jgb10", self.now, 14)
+            self.assertEqual([r["local_date"] for r in rows], ["2026-11-30", "2026-12-04"])
+        with patch.object(e, "fetch", side_effect=[recent, fixture("R8.12.4,2.6\n")]):
+            with self.assertRaisesRegex(ValueError, "conflicting"):
+                e.run("mof_jgb10", self.now, 14)
+
     def test_fred(self):
         rows = e.parse_fred(
             "fred_us10y",

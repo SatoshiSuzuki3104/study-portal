@@ -1,0 +1,750 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "SW",
+  "items": {
+    "SW.07": {
+      "metric_id": "SW.07",
+      "title_ja": "太陽風密度",
+      "title_en": "Solar wind proton number density",
+      "unit": "個/cm³",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-22",
+      "wikipedia": {
+        "summary": "太陽風は陽子や電子などからなる希薄なプラズマである。その混み具合を表すには、種類を決めて単位体積に含まれる粒子の数を数える。陽子だけについて求めた数密度は、電子まで合わせた総粒子数や単位体積あたりの質量とは意味が異なる。粒子が集団として運動すると、同じ密度でも速い流れほど一定時間に面を通過する粒子が多くなる。そこで、空間にどれだけ存在するかと、面をどれだけ通過するかを別々の量として扱う。",
+        "scope": "太陽風の基礎と指標の読み方",
+        "difference": "proton_densityの最新有効1分値を日本の日付で選択。全イオンの質量密度や粒子束と区別する。",
+        "checked_at": "2026-12-22",
+        "ja": {
+          "title": "太陽風",
+          "url": "https://ja.wikipedia.org/wiki/%E5%A4%AA%E9%99%BD%E9%A2%A8"
+        },
+        "en": {
+          "title": "Solar wind",
+          "url": "https://en.wikipedia.org/wiki/Solar_wind"
+        },
+        "attribution": "日英Wikipediaを参考に独自記述。本文・画像の転載なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "太陽風密度",
+        "lead": "太陽風密度は、ここでは1 cm³あたりの陽子数です。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 ひと箱には何個か",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "一辺1 cmの小さな箱を空間に想像する。そこに平均何個の陽子が含まれるかが密度の直感的な意味である。箱を通り抜けた個数を長時間数えた値とは違う。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "B02 数と質量の区別",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "1個の陽子と1個のヘリウム原子核は粒子としてはどちらも一つだが、質量が異なる。陽子数だけを報告する系列から、組成の情報を使わずに全プラズマの質量密度を決めることはできない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "B03 体積を広げる",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "図の密度はどの棒でも5個/cm³。1 cm³の箱を4個分に広げれば平均20個となる。大きい箱に粒子が多くても、個数を体積で割ると元の密度に戻る。"
+                },
+                {
+                  "type": "figure",
+                  "id": "concept"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "B04 小数が現れる理由",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "同じ大きさの領域で1個と2個が同じ頻度で見られるなら平均は1.5個になる。観測で報告する数密度は分布から推定した連続量で、1個の粒子を分割して観測したという意味はない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "B05 状態と流れ",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "密度が増えると、同じ流速なら通過数と動圧は増す。熱圧については温度も必要になる。一つの量からあらゆる圧力を求めようとせず、何を一定にしているかを確かめる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 三乗の換算",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "1 mの各辺には1 cmが100個ずつ入る。立方体を満たす小箱は100の三乗個である。1 cm³あたりの数値から1 m³あたりへ直すときはこの数を掛ける。"
+                },
+                {
+                  "type": "math",
+                  "latex": "n=N/V",
+                  "note": "Nは平均個数、Vは対象の体積。Vをm³で与えるとnは個/m³。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "T02 面を通過する柱",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "流れに直交する面積Aの後ろに、長さが速さと時間の積に等しい柱を考える。一定時間に面を通る陽子は、初めにこの柱の中にあった陽子に相当する。側方への拡散は無視した。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Gamma=\\frac{nAv\\Delta t}{A\\Delta t}=nv",
+                  "note": "面に垂直な一様流の正味の粒子束。SIでは個/(m² s)。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "T03 検出器が数えるもの",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "粒子計測器が受け入れる方向やエネルギーの範囲は限られている。検出した数から空間の密度へ直すには機器の応答や速度分布が必要だ。生のカウント数をセンサーの体積で割るだけではない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "T04 低い数値の不確かさ",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "独立な到来を仮定した単純な計数では、期待計数が少ないほど相対的な揺らぎが大きい。ただし配信された個/cm³は検出数そのものではない。密度の平方根をそのまま測定誤差にはできない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "T05 面積の単位を合わせる",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "400 km/sは毎秒4000万cm。5個/cm³を掛けると1 cm²あたり毎秒2億個になる。図の目盛りは千万個なので棒の値は20。m²あたりへ直すと面積が1万倍になり毎秒2兆個となる。"
+                },
+                {
+                  "type": "figure",
+                  "id": "compare"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 由来を追う",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "NOAAの主衛星を示すactiveが真の行から陽子数密度を選び、UTCの時刻を日本時間に直す。選んだ時刻に別の量も有効かは別途調べる。表示の日付が一致するだけでは同時刻とはいえない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "E02 密度変化の比較",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "密度が2から6個/cm³へ増えると差は4個/cm³で倍率は3倍。もとの値が0の場合は倍率を示せない。差と比を使い分け、欠測ならどちらも計算しない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "E03 1分値をSIへ",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "NOAA SOLAR1の2026年12月21日14時59分UTC、proton_densityは1.59個/cm³。日本時間23時59分に対応し、1 m³あたり159万個。陽子質量だけなら約2.66×10⁻²¹ kg/m³となる。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\rho_p=m_p n_p",
+                  "note": "陽子質量をkg、数密度を個/m³として陽子分の質量密度を求める。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "E04 混合した流れ",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "もし陽子100個に対して質量が陽子のおよそ4倍の粒子が5個あれば、陽子だけの質量より約20%多くなる。これは組成の仮想例である。ヘリウムの欄が欠けていても含有率を0とみなさない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "E05 圧縮を判断する材料",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "密度の急増があったら、同時刻の磁場強度や速度、衛星の切替を調べる。一点が高いだけでは、持続的に圧縮された領域か単発の変動かを区別できない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 監視グラフの更新",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "単位を個/cm³から個/m³へ変えたグラフを引き継ぐ際は換算の前後で一つの標本を検算する。100万倍の段差が物理変化として表示されないよう、軸の注記と換算履歴を確認する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "P02 交代時の欠測",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "14時に密度があり14時1分には速度しかない場合、最新表示をそのまま掛けると時刻がずれる。両方がある最後の行まで戻り、採用時刻を明示する。見つからない場合は未計算とする。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "P03 科学館の展示",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "1 cm³と1 m³を並べた模型で、同じ密度でも容器の大きさで平均の個数が変わることを示す。粒子の絵を実際の大きさと誤解しないよう、個数と図の縮尺を別々に説明する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "P04 次元で検算する",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "数密度の次元は長さの負の三乗。これに速度を掛けると長さの負の二乗と時間の負の一乗になる。粒子束の単位に面積と時間が現れることを確認する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "P05 個数を逆算する",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "以下では空間内で密度が一様と仮定する。密度と個数を区別してから、流れが必要な設問だけで速さを使う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "密度3個/cm³で20 cm³に何個？",
+                  "answer": "平均60個。体積を掛ける。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "1個/cm³は何個/m³か。",
+                  "answer": "100万個/m³。各辺の換算を三回行う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "流速が半分、密度が倍なら粒子束は？",
+                  "answer": "面の向きが同じなら積が一定で変わらない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "concept": {
+            "path": "figures/SW.07/concept.svg",
+            "alt": "1 cm³ 5 個、4 cm³ 20 個、10 cm³ 50 個",
+            "caption": "同じ密度なら想定体積に比例して平均個数が変わる。",
+            "source": "自作。本文の仮想例を図示。"
+          },
+          "compare": {
+            "path": "figures/SW.07/compare.svg",
+            "alt": "2個/cm³ 8 千万個、5個/cm³ 20 千万個、8個/cm³ 32 千万個",
+            "caption": "流れに直交する1 cm²を1秒間に通過する平均数。",
+            "source": "自作。本文の仮想例を図示。"
+          }
+        }
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "太陽風密度は、ここでは1 cm³あたりの陽子数です。",
+            "5個/cm³なら1 m³に平均500万個です。",
+            "粒子が通り過ぎる速さは別の指標で確認します。"
+          ],
+          "figures": [
+            "concept"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 ひと箱には何個か"
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 体積を広げる"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "TRACE",
+            "PHYS",
+            "NX",
+            "MP"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "一辺を100倍すると体積は100万倍になります。",
+            "1.5個/cm³という小数は、多数の試料から求めた平均的な数を表せます。",
+            "一様な流れが面へ垂直に入るなら、密度に速さを掛けて単位面積・単位時間あたりの通過数を計算できます。",
+            "別の時刻の速さを組み合わせると、実在しなかった粒子束を作るおそれがあります。"
+          ],
+          "figures": [
+            "concept",
+            "compare"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 数と質量の区別"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 面を通過する柱"
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 面積の単位を合わせる"
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 1分値をSIへ"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "TRACE",
+            "PHYS",
+            "NX",
+            "MP"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 ひと箱には何個か",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 数と質量の区別",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 体積を広げる",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 三乗の換算",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 面を通過する柱",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 検出器が数えるもの",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 低い数値の不確かさ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 面積の単位を合わせる",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 1分値をSIへ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 3,
+              "title": "E04 混合した流れ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 交代時の欠測",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 個数を逆算する",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "references": [
+        {
+          "id": "DATA",
+          "organization": "NOAA SWPC",
+          "title": "Real Time Solar Wind",
+          "url": "https://services.swpc.noaa.gov/json/rtsw/rtsw_wind_1m.json",
+          "section": "SOLAR1 • 2026-12-21 14:59 UTC • proton_density",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "TRACE",
+          "organization": "NOAA SWPC",
+          "title": "Real Time Solar Wind",
+          "url": "https://www.spaceweather.gov/products/solar-wind",
+          "section": "IMF GSM / Plasma",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "PHYS",
+          "organization": "NOAA SWPC",
+          "title": "Solar Wind",
+          "url": "https://www.spaceweather.gov/phenomena/solar-wind",
+          "section": "太陽風と地球磁気圏",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "NX",
+          "organization": "NEXUS",
+          "title": "日別値の選択条件",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/795223e7e30da328dd623c1c2cb73292a45b93a5/world_backend/extra506.py",
+          "section": "solar_wind / SW.07",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "MP",
+          "organization": "NIST",
+          "title": "CODATA proton mass",
+          "url": "https://physics.nist.gov/cgi-bin/cuu/Value?mp",
+          "section": "陽子質量",
+          "checked_at": "2026-12-22"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "SW.06",
+          "relation": "粒子束の計算に使う速度"
+        },
+        {
+          "id": "SW.08",
+          "relation": "熱圧に寄与する温度"
+        },
+        {
+          "id": "SW.11",
+          "relation": "陽子質量を掛けて動圧に換算"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 2,
+          "theme": "一般知識の補助・太陽放射と大気"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": false,
+        "description": "proton_densityの最新有効1分値を日本の日付で選択。全イオンの質量密度や粒子束と区別する。"
+      }
+    }
+  }
+}

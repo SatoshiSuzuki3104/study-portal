@@ -1,0 +1,741 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "SW",
+  "items": {
+    "SW.08": {
+      "metric_id": "SW.08",
+      "title_ja": "太陽風温度",
+      "title_en": "Solar wind proton temperature",
+      "unit": "K",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-22",
+      "wikipedia": {
+        "summary": "流れるプラズマの中では、粒子全体が進む運動と、その流れから見た粒子ごとの運動が重なる。温度は後者の広がりに関係する。同じ方向へ一斉に速く動く集団が、必ずしも高い温度を持つとは限らない。太陽風では陽子と電子の状態が違うことも、磁場に平行な方向と垂直な方向で運動の広がりが違うこともある。温度を一つの数字で表したときは、何の粒子に対して、どのような近似を置いているかに注意する。",
+        "scope": "太陽風の基礎と指標の読み方",
+        "difference": "proton_temperatureは陽子の温度。主衛星の日本時間日別の最新有効標本であり、電子温度、機体温度とは異なる。",
+        "checked_at": "2026-12-22",
+        "ja": {
+          "title": "太陽風",
+          "url": "https://ja.wikipedia.org/wiki/%E5%A4%AA%E9%99%BD%E9%A2%A8"
+        },
+        "en": {
+          "title": "Solar wind",
+          "url": "https://en.wikipedia.org/wiki/Solar_wind"
+        },
+        "attribution": "日英Wikipediaを参考に独自記述。本文・画像の転載なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "太陽風温度",
+        "lead": "陽子温度は、流れと一緒に動く視点で粒子の速度がどれほど散らばるかに関係します。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 流れの中に乗ってみる",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "地上から見るとどの粒子も猛速度で進んでいる。流れと同じ速度で移動する観測者には、先に進む粒子も後ろへ下がる粒子も見える。この相対的な運動に着目する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "B02 何の温度か",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "ここで読むのは陽子についての温度である。衝突の少ない太陽風では、陽子と電子が同じ温度に落ち着くとは限らない。単位が同じKであっても、対象の粒子名を省いて比較しない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "B03 平均を引く",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "390と410の平均は400。平均との差は−10と+10で、二乗して平均すると100になる。380と420では同じ計算が400になる。平均速度は同じでも二乗偏差に4倍の差がある。"
+                },
+                {
+                  "type": "figure",
+                  "id": "concept"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "B04 一斉に加速したら",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "すべての粒子に同じ速度を加えても、平均も同じだけ動くため平均との差は変わらない。流れ全体の運動エネルギーが増えたことだけから加熱されたとはいえない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "B05 熱圧へのつながり",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "等方的な理想気体の近似では温度に数密度とボルツマン定数を掛けると熱圧が得られる。温度が高くても密度が低ければ圧力は小さいことがある。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 速度分布の幅",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "一方向の速度の平均を求め、各値から平均を引き、二乗の平均を取る。流れの向きが変わっただけで熱運動が増えたと誤解しないため、基準にする流れを先に定める。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\sigma_x^2=\\langle(v_x-\\langle v_x\\rangle)^2\\rangle",
+                  "note": "山括弧は粒子集団の平均。分散は速度の二乗の単位。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "T02 熱運動への換算",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "古典的な等方平衡分布なら、一方向の平均運動エネルギーはボルツマン定数と温度の積の半分になる。質量と速度の分散を使った表現と等置すれば速度幅を求められる。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\sigma_x=\\sqrt{k_B T_p/m_p}",
+                  "note": "k_Bは1.380649×10⁻²³ J/K、陽子質量は約1.673×10⁻²⁷ kg。結果はm/s。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "T03 粒子分布を測る",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "分析器はエネルギーと到来方向ごとの粒子を測る。温度は分布の幅に関係するため、分布の中心だけでなく端の少数の粒子にも影響される。センサーに触れた物体の温度を読む仕組みとは異なる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "T04 方向の偏り",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "磁場方向とそれに直交する方向で幅が違う分布を一つの温度で表すと、その違いが見えなくなる。温度の一列だけを使って方向別の値を決めたり、平衡状態を証明したりはできない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "T05 平方根を確かめる",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "1万Kのモデルで約9.1 km/sなら、4万Kでは約18.2 km/s、9万Kでは約27.3 km/s。温度の比1対4対9が幅では1対2対3になる。図は一方向の幅で、三次元の速さの平均ではない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "compare"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 標本の選び方",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "NEXUSは主衛星の陽子温度について、対象の日本時間の日に取得できた最後の有効値を使う。昨日の値と比較する前に、標本時刻と衛星名が変わっていないかを確認する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "E02 換算の約束",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "絶対温度の比はKで計算する。摂氏表示に変えてから倍率を取ると、原点の違いで結果が変わる。温度差であれば1 Kの変化と摂氏1度の変化の大きさは等しい。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "E03 配信例で幅を推定",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "SOLAR1で2026年12月21日14時59分UTCに記録された陽子温度は39289 K。等方平衡モデルに当てはめると一方向の標準偏差は約18.0 km/s。後者は仮定を置いた計算であり、公開行の直接の測定欄ではない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "E04 混ざった分布",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "速さの異なる二つの狭い集団を一つとして扱えば、全体の分散は大きくなり得る。高温に見える理由を調べるには、速度分布が一つの山なのか複数の山なのかも確認する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "E05 地上への読み替え",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "数万Kという数だけで物体がどれだけ加熱されるかは分からない。単位時間に表面へ到達する粒子数、エネルギーの受け渡し、放射による熱の出入りが必要になる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 衛星運用資料",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "熱設計で扱う機器の許容温度とプラズマ温度のグラフは別の対象を示す。機器の温度上昇を調べるには搭載センサーと日照・日陰の履歴、運転状態を比較する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "P02 単位の取り違え",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "報告書に熱速度18 km/s、太陽風速度358 km/sとある。前者を地球までの伝播時間に代入すると、集団の移動を個々の粒子の散らばりで置き換えることになる。計算の前に速度の定義を書き出す。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "P03 学校での演示",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "同じ数のカードに平均をそろえた二組の速さを書き、平均からのずれを色別に並べる。符号付きの和はどちらもゼロでも、二乗和が異なる様子を手で確かめられる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "P04 物理量の点検",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "ボルツマン定数の単位はJ/K。温度を掛けて質量で割るとJ/kg、すなわちm²/s²になる。最後に平方根を取ることで速さの単位に戻る。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "P05 幅から考える",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "以下は陽子の等方平衡モデルについての問題である。速度の標準偏差と分散を混同しないよう、倍率を一度二乗して確かめよう。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "幅が3倍なら温度は？",
+                  "answer": "同じ粒子と仮定で9倍。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "全粒子に同じ速度を加えると分散は？",
+                  "answer": "変わらない。平均からのずれが保存される。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "陽子温度だけで電子温度は分かるか。",
+                  "answer": "分からない。粒子種ごとの分布が必要。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "concept": {
+            "path": "figures/SW.08/concept.svg",
+            "alt": "390と410 10 km/s、380と420 20 km/s",
+            "caption": "各速度が同数の仮想集団。一方向の母標準偏差を比較する。",
+            "source": "自作。本文の仮想例を図示。"
+          },
+          "compare": {
+            "path": "figures/SW.08/compare.svg",
+            "alt": "1万 K 9.1 km/s、4万 K 18.2 km/s、9万 K 27.3 km/s",
+            "caption": "等方な熱平衡モデル。温度の平方根に比例する。",
+            "source": "自作。本文の仮想例を図示。"
+          }
+        }
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "陽子温度は、流れと一緒に動く視点で粒子の速度がどれほど散らばるかに関係します。",
+            "同じ速さで進む二つの流れでも、温度は違い得ます。",
+            "単位はK。衛星そのものの表面温度ではありません。"
+          ],
+          "figures": [
+            "concept"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 流れの中に乗ってみる"
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 平均を引く"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "TRACE",
+            "PHYS",
+            "NX",
+            "MP"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "全粒子の速度から集団の平均速度を引いて考えます。",
+            "等方的なモデルで温度を4倍にすると、一方向の速度の標準偏差は2倍です。",
+            "1粒子あたりの熱運動の大きさと、単位体積あたりのエネルギーは別の量です。",
+            "衛星が受ける熱を論じるには、密度や太陽光、放熱も調べる必要があります。"
+          ],
+          "figures": [
+            "concept",
+            "compare"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 何の温度か"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 熱運動への換算"
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 平方根を確かめる"
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 配信例で幅を推定"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "TRACE",
+            "PHYS",
+            "NX",
+            "MP"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 流れの中に乗ってみる",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 何の温度か",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 平均を引く",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 速度分布の幅",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 熱運動への換算",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 粒子分布を測る",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 方向の偏り",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 平方根を確かめる",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 配信例で幅を推定",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 3,
+              "title": "E04 混ざった分布",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 単位の取り違え",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 幅から考える",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "references": [
+        {
+          "id": "DATA",
+          "organization": "NOAA SWPC",
+          "title": "Real Time Solar Wind",
+          "url": "https://services.swpc.noaa.gov/json/rtsw/rtsw_wind_1m.json",
+          "section": "SOLAR1 • 2026-12-21 14:59 UTC • proton_temperature",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "TRACE",
+          "organization": "NOAA SWPC",
+          "title": "Real Time Solar Wind",
+          "url": "https://www.spaceweather.gov/products/solar-wind",
+          "section": "IMF GSM / Plasma",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "PHYS",
+          "organization": "NOAA SWPC",
+          "title": "Solar Wind",
+          "url": "https://www.spaceweather.gov/phenomena/solar-wind",
+          "section": "太陽風と地球磁気圏",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "NX",
+          "organization": "NEXUS",
+          "title": "日別値の選択条件",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/795223e7e30da328dd623c1c2cb73292a45b93a5/world_backend/extra506.py",
+          "section": "solar_wind / SW.08",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "MP",
+          "organization": "NIST",
+          "title": "CODATA proton mass",
+          "url": "https://physics.nist.gov/cgi-bin/cuu/Value?mp",
+          "section": "陽子質量",
+          "checked_at": "2026-12-22"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "SW.06",
+          "relation": "集団の速さと熱運動"
+        },
+        {
+          "id": "SW.07",
+          "relation": "熱圧の計算に必要"
+        },
+        {
+          "id": "SW.11",
+          "relation": "流れの動圧との違い"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 2,
+          "theme": "一般知識の補助・太陽放射と大気"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": false,
+        "description": "proton_temperatureは陽子の温度。主衛星の日本時間日別の最新有効標本であり、電子温度、機体温度とは異なる。"
+      }
+    }
+  }
+}

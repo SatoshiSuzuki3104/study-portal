@@ -860,3 +860,42 @@ test('default detail opens the newest target period even when an older year was 
   }));
   assert.deepEqual(Array.from(sort(rows)), [rows[2], rows[1], rows[0]]);
 });
+
+test('consolidated science lessons keep catalog identity and resolve every schematic', () => {
+  const base = 'assets/world-encyclopedia';
+  const catalog = JSON.parse(read('world500_catalog.json')).metrics;
+  const lessons = catalog.filter(({ id }) =>
+    /^(UP\.3[1-7]|AST\.(0[1-9]|1[0-3]|19|2[0-9]|30)|SW\.0[1-3])$/.test(id),
+  );
+  const entries = new Map(
+    lessons.map(({ id }) => [id, JSON.parse(read(base + '/items/' + id + '.json')).items[id]]),
+  );
+
+  for (const metric of lessons) {
+    const entry = entries.get(metric.id);
+    const status = JSON.parse(read(base + '/status/' + metric.id + '.json'));
+    assert.ok(validator.valid528(entry, metric), metric.id);
+    assert.ok(validator.validStatus528(status, metric), metric.id);
+    assert.equal(entry.content_status, status.status);
+    assert.equal(entry.revision, status.revision);
+    for (const figure of Object.values(entry.article.figures)) {
+      assert.match(read(base + '/' + figure.path), /^<svg[\s>]/);
+      if (!figure.shared_from) continue;
+      const owner = entries.get(figure.shared_from);
+      assert.ok(
+        Object.values(owner.article.figures).some(
+          (original) => original.path === figure.path && !original.shared_from,
+        ),
+        figure.path,
+      );
+    }
+  }
+
+  const metric = lessons.find(({ id }) => id === 'AST.10');
+  const entry = structuredClone(entries.get(metric.id));
+  entry.article.figures.limits.shared_from = 'AST.11';
+  assert.equal(validator.valid528(entry, metric), false);
+  entry.article.figures.limits.shared_from = 'AST.09';
+  entry.related_metrics = entry.related_metrics.filter(({ id }) => id !== 'AST.09');
+  assert.equal(validator.valid528(entry, metric), false);
+});

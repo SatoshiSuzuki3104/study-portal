@@ -85,10 +85,34 @@ def audit(browser, markup):
             const observer = window.auditObserver;
             const targets = [...observer.targets];
             window.auditStale = {observer, target:targets[3]};
-            observer.callback(targets.slice(0,3).map(target=>({target,isIntersecting:true})));
+            const [first, skipped, current] = targets;
+            const notify = (target, isIntersecting) => observer.callback([{target,isIntersecting}]);
+            first.getBoundingClientRect = () => ({top:-600,bottom:-400});
+            skipped.getBoundingClientRect = () => ({top:-150,bottom:-50});
+            current.getBoundingClientRect = () => ({top:50,bottom:250});
+            notify(first, true);
+            notify(skipped, true);
+            notify(skipped, false);
+            notify(current, true);
+            notify(current, true);
+            window.auditSkipped = skipped;
         }""")
         page.wait_for_function("window.auditCalls === 2 && window.auditPending.length === 2")
-        assert page.evaluate("window.auditObserver.targets.size") == count - 3
+        assert page.evaluate("window.auditObserver.targets.size") == count - 2
+        assert page.evaluate("auditObserver.targets.has(auditSkipped)")
+        # Release the visible request. The skipped panel must remain idle until re-entry.
+        page.evaluate("auditPending.pop().finish()")
+        page.evaluate(
+            "() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))"
+        )
+        assert page.evaluate("auditCalls") == 2
+        page.evaluate("""() => {
+            auditSkipped.getBoundingClientRect = () => ({top:50,bottom:250});
+            const entry = {target:auditSkipped,isIntersecting:true};
+            auditObserver.callback([entry, entry]);
+        }""")
+        page.wait_for_function("auditCalls === 3 && auditPending.length === 2")
+        assert page.evaluate("!auditObserver.targets.has(auditSkipped)")
 
         page.evaluate(ENTER, "diary")
         assert page.evaluate("window.auditStale.observer.disconnectCount") == 1
@@ -102,7 +126,7 @@ def audit(browser, markup):
             observer.callback([{target,isIntersecting:true}]);
         }""")
         page.evaluate(DRAIN)
-        assert page.evaluate("window.auditCalls") == 2, "Queued or stale request started"
+        assert page.evaluate("window.auditCalls") == 3, "Queued or stale request started"
         assert page.locator("#world500Chart").inner_html() == chart_before, "Stale chart update"
 
         page.evaluate("""() => {
@@ -116,7 +140,7 @@ def audit(browser, markup):
             const observer = window.auditObserver;
             observer.callback([{target:[...observer.targets][0],isIntersecting:true}]);
         }""")
-        page.wait_for_function("window.auditCalls === 3 && window.auditPending.length === 1")
+        page.wait_for_function("window.auditCalls === 4 && window.auditPending.length === 1")
         page.evaluate(DRAIN)
         assert page.evaluate("window.auditPending.length") == 0
         page.evaluate(ENTER, "diary")

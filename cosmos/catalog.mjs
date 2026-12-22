@@ -1,0 +1,570 @@
+export const topics = [
+  {
+    id: 'COS-08-001',
+    cat: 7,
+    ja: 'ラニアケア超銀河団',
+    en: 'Laniakea Supercluster',
+    kind: '重力流域',
+    body: '2014年の研究では、平均的な宇宙膨張などを取り除いた銀河の速度場から、共通の流域を定義した。全体が重力で束縛されているとは限らない。',
+    scale: 521849600,
+    measure: '原著の代表直径 約160 Mpc',
+    extra: '原著推定質量 約10¹⁷太陽質量',
+    refs: [
+      'https://www.nature.com/articles/nature13674',
+      'https://www.nature.com/articles/s41550-024-02370-0',
+    ],
+    lessons: [
+      [
+        '導入',
+        'ラニアケアは銀河が多数分布する領域で、銀河の固有運動から推定した流域です。惑星や単独の銀河ではありません。',
+      ],
+      [
+        '基本',
+        '銀河の距離と視線速度を比較して宇宙膨張の寄与を除き、固有速度を推定します。水系の分水界に似た発想で流域境界を調べます。',
+      ],
+      [
+        '専門',
+        '近傍・低赤方偏移の近似では vpec ≈ vobs − H0 × d。速度は km/s、H0 は km/s/Mpc、d は Mpc。距離推定の誤差や基準系に注意します。仮想例：H0=70、d=50、vobs=3800 なら vpec≈+300 km/s。',
+      ],
+      [
+        '研究',
+        '2014年の流域定義では代表規模約160 Mpc、質量約10¹⁷太陽質量。2024年のCosmicflows-4解析では、より大きなシャプレー流域への所属がわずかに優勢です。確定した階層でも全体の重力束縛の証明でもありません。',
+      ],
+    ],
+    questions: [
+      [
+        'ラニアケアの分類は？',
+        ['単一の恒星', '銀河の重力流域', '太陽系外惑星'],
+        1,
+        '銀河の固有速度場から定義した流域です。',
+      ],
+      [
+        'H0=70、d=50 Mpc、vobs=3800 km/s の仮想例で固有速度は？',
+        ['−300 km/s', '3500 km/s', '+300 km/s'],
+        2,
+        '3800−70×50=300 km/s。低赤方偏移の近似です。',
+      ],
+      [
+        'シャプレーとの所属関係は？',
+        ['2024年に確定', '研究上の確率的な可能性', '関係がないと確定'],
+        1,
+        '2024年論文はわずかな確率的優勢を報告しています。',
+      ],
+    ],
+    media: {
+      label: '観測データに基づく速度場再構成図',
+      credit: 'Tully et al. (2014)',
+      source: 'https://www.nature.com/articles/nature13674',
+    },
+  },
+  {
+    id: 'COS-09-001',
+    cat: 8,
+    ja: 'グレート・アトラクター',
+    lessons: [
+      [
+        '観測と考察',
+        '銀河の赤方偏移を速度に換算し、別の方法で測った距離から膨張による成分を見積もります。差が固有速度の手掛かりです。',
+      ],
+    ],
+    questions: [
+      [
+        '遠ざかる銀河でも、膨張だけの場合より後退が遅ければ？',
+        ['こちら向きの固有速度があり得る', '必ずこちらへ接近している'],
+        0,
+        '後退速度全体が正でも、膨張分を引いた値は負になり得ます。',
+      ],
+    ],
+    en: 'Great Attractor',
+    kind: '重力流の収束領域',
+    body: '近傍銀河の固有運動を説明する質量集中領域。単一の天体やブラックホールではない。',
+    refs: [
+      'https://www.nature.com/articles/nature13674',
+      'https://www.nature.com/articles/s41550-024-02370-0',
+    ],
+  },
+  {
+    id: 'COS-06-001',
+    cat: 5,
+    ja: '天の川銀河',
+    lessons: [
+      ['観測と考察', '直径を約10万光年としたとき、光が円盤を端から端まで横切る時間を考えます。'],
+    ],
+    questions: [
+      [
+        '銀河の変化を無視すると、光の横断時間は？',
+        ['約10万秒', '約10万年'],
+        1,
+        '1光年は光が真空中を1年間に進む距離です。',
+      ],
+    ],
+    en: 'Milky Way',
+    kind: '銀河',
+    body: '太陽系を含む銀河。局所銀河群に属する。',
+    scale: 100000,
+    measure: '恒星円盤の代表直径 約10万光年',
+    refs: [
+      'https://science.nasa.gov/universe/galaxies/',
+      'https://science.nasa.gov/universe/exoplanets/our-milky-way-galaxy-how-big-is-space/',
+    ],
+    media: {
+      label: '科学的想像図・位置解説',
+      credit: 'NASA-JPL, Caltech, ESO, Robert Hurt',
+      source: 'https://science.nasa.gov/asset/webb/milky-way-and-our-location/',
+    },
+  },
+  {
+    id: 'COS-07-001',
+    cat: 6,
+    ja: '局所銀河群',
+    lessons: [
+      [
+        '観測と考察',
+        '天の川とアンドロメダ銀河を地図上で結び、各銀河の大きさと銀河間の距離を区別してみましょう。',
+      ],
+    ],
+    questions: [
+      [
+        '天の川とアンドロメダ銀河を含む集団は？',
+        ['局所銀河群', '太陽系'],
+        0,
+        '太陽系は天の川の内部にあり、二つの銀河は同じ銀河群の主要な構成員です。',
+      ],
+    ],
+    en: 'Local Group',
+    kind: '銀河群',
+    body: '天の川銀河、アンドロメダ銀河などを含む近傍の銀河群。',
+    scale: 10000000,
+    measure: '代表直径 約1000万光年',
+    refs: [
+      'https://science.nasa.gov/universe/galaxies/',
+      'https://science.nasa.gov/earth/earth-observatory/the-galaxy-next-door/',
+    ],
+  },
+  {
+    id: 'COS-07-002',
+    cat: 6,
+    ja: 'おとめ座銀河団',
+    lessons: [
+      [
+        '観測と考察',
+        '空の同じ方向に見える銀河でも、手前と奥では距離が大きく異なる場合があります。',
+      ],
+    ],
+    questions: [
+      [
+        '所属の検討で空の位置に加えて比較する量は？',
+        ['写真の枠の大きさ', '距離や視線速度'],
+        1,
+        '投影された位置だけでは、同じ銀河団に属するか判断できません。',
+      ],
+    ],
+    en: 'Virgo Cluster',
+    kind: '銀河団',
+    body: '近傍の銀河団。局所銀河群はその外側に位置する。おとめ座超銀河団と同一ではない。',
+    refs: [
+      'https://science.nasa.gov/universe/galaxies/',
+      'https://science.nasa.gov/universe/galaxies/large-scale-structures/',
+    ],
+  },
+  {
+    id: 'COS-09-002',
+    cat: 8,
+    ja: 'スローン・グレートウォール',
+    lessons: [
+      [
+        '観測と考察',
+        '赤方偏移調査の銀河分布図では、一つの点が一つの銀河を表します。密な点の連なりが壁状に見えます。',
+      ],
+    ],
+    questions: [
+      [
+        '報告された壁の長さは何を測ったもの？',
+        ['銀河分布の広がり', '地球から壁までの距離'],
+        0,
+        '長さと観測者からの距離は別の量です。長さは構造の境界の取り方にも依存します。',
+      ],
+    ],
+    en: 'Sloan Great Wall',
+    kind: '壁状構造',
+    body: '銀河分布の地図に現れる巨大な壁状構造。規模は構造の定義に依存する。',
+    scale: 1370000000,
+    measure: '2005年論文の長さ 約13.7億光年（採用した宇宙モデルによる）',
+    refs: ['https://arxiv.org/abs/astro-ph/0310571'],
+  },
+  {
+    id: 'COS-09-003',
+    cat: 8,
+    ja: '宇宙の網目構造',
+    lessons: [['観測と考察', '銀河の多い筋をたどり、筋が集まる場所とその間の低密度域を探します。']],
+    questions: [
+      [
+        'フィラメントの交点に多いのは？',
+        ['銀河団', '何もない真空'],
+        0,
+        '物質が集まる節に銀河団が形成されます。',
+      ],
+    ],
+    en: 'Cosmic Web',
+    kind: '一般概念',
+    body: '銀河団やフィラメント、壁状構造と低密度のボイドからなる大規模な物質分布。',
+    refs: [
+      'https://science.nasa.gov/universe/galaxies/',
+      'https://science.nasa.gov/universe/galaxies/large-scale-structures/',
+    ],
+  },
+  {
+    id: 'COS-09-004',
+    cat: 8,
+    ja: '宇宙ボイド',
+    lessons: [['観測と考察', '同じ体積の領域で、同じ明るさの基準を使って銀河数を比べます。']],
+    questions: [
+      [
+        '銀河が少ない領域で最初に確かめるのは？',
+        ['物質が存在しないこと', '暗い銀河を観測できる限界'],
+        1,
+        '遠い領域では暗い銀河を見落としやすいため、検出条件をそろえます。',
+      ],
+    ],
+    en: 'Cosmic Void',
+    kind: '一般概念',
+    body: '銀河などの物質密度が周辺より低い広大な領域。完全な真空という意味ではない。',
+    refs: [
+      'https://science.nasa.gov/universe/galaxies/',
+      'https://science.nasa.gov/universe/galaxies/large-scale-structures/',
+    ],
+  },
+  {
+    id: 'COS-01-001',
+    cat: 0,
+    ja: '地球',
+    lessons: [
+      ['観測と考察', '地軸の傾きによって、季節ごとに太陽の南中高度と昼の長さが変わります。'],
+    ],
+    questions: [
+      [
+        '北半球の中緯度が夏のとき、南半球の中緯度は？',
+        ['冬', '夏'],
+        0,
+        '太陽までの距離は両半球でほぼ同じでも、日射の受け方は反対に変化します。',
+      ],
+    ],
+    en: 'Earth',
+    kind: '惑星',
+    body: '太陽系の第3惑星。赤道直径と平均直径は異なる。',
+    refs: ['https://science.nasa.gov/earth/facts/'],
+    scale: 1.3483102638817994e-9,
+    measure: '赤道直径 約12,756 km',
+    media: {
+      label: '実写真｜アポロ17号から撮影した地球（1972年12月7日）',
+      credit: 'Apollo 17 crew / NASA',
+      source: 'https://science.nasa.gov/svs/the-blue-marble-from-apollo-17-101/',
+      terms: 'https://www.nasa.gov/nasa-brand-center/images-and-media/',
+      image: '../assets/cosmos/apollo17-blue-marble.webp',
+    },
+  },
+  {
+    id: 'COS-01-002',
+    cat: 0,
+    ja: '太陽系（海王星軌道まで）',
+    lessons: [
+      [
+        '観測と考察',
+        '海王星の軌道を半径約30天文単位の円とみなします。さらに遠くにも太陽の重力を受ける天体があります。',
+      ],
+    ],
+    questions: [
+      [
+        '軌道の直径はおよそ何天文単位？',
+        ['30', '60'],
+        1,
+        '直径は半径の2倍です。ここでの境界は惑星軌道の比較用です。',
+      ],
+    ],
+    en: 'Solar System (Neptune orbit)',
+    kind: '惑星軌道の規模',
+    body: '海王星の平均軌道半径は約30 AU。ここで示す60 AUは軌道の代表直径であり、オールトの雲を含む太陽系全体の境界ではない。',
+    refs: [
+      'https://science.nasa.gov/resource/oort-cloud-and-scale-of-the-solar-system-infographic/',
+    ],
+    scale: 0.0009487504445892394,
+    measure: '海王星軌道の代表直径 約60 AU',
+  },
+  {
+    id: 'COS-02-001',
+    cat: 1,
+    ja: '太陽系外惑星',
+    lessons: [
+      [
+        '観測と考察',
+        '恒星面の明るさが一様で、惑星が完全に恒星面内に見えると仮定すると、減光率は半径比の2乗に近くなります。',
+      ],
+    ],
+    questions: [
+      [
+        '恒星の光が1％減るとき、惑星の半径は恒星の約何倍？',
+        ['0.01倍', '0.1倍'],
+        1,
+        '面積比が0.01なので、半径比はその平方根の0.1です。星の縁の暗さなどは無視した計算です。',
+      ],
+    ],
+    en: 'Exoplanet',
+    kind: '一般概念',
+    body: '太陽系外にある惑星。多くは太陽以外の恒星を公転する。掲載画像は PDS 70 b の例。',
+    refs: ['https://science.nasa.gov/exoplanets/what-is-an-exoplanet/'],
+    portal: true,
+    media: {
+      label: '直接撮像｜PDS 70 b（中心の恒星光を抑制。惑星は中心の右側の輝点）',
+      credit: 'ESO/A. Müller et al.',
+      source: 'https://www.eso.org/public/images/eso1821a/',
+      terms: 'https://www.eso.org/public/outreach/copyright/',
+      image: '../assets/exoplanets/gallery/eso1821a.webp',
+    },
+  },
+  {
+    id: 'COS-03-001',
+    cat: 2,
+    ja: '太陽',
+    lessons: [
+      [
+        '観測と考察',
+        '太陽の中心では、水素の原子核からヘリウムができる過程で質量の一部がエネルギーに変わります。',
+      ],
+    ],
+    questions: [
+      [
+        '太陽が長期間光る主なエネルギー源は？',
+        ['核融合', '酸素による燃焼'],
+        0,
+        '中心の高温・高密度が核融合を支えています。',
+      ],
+    ],
+    en: 'Sun',
+    kind: '恒星',
+    body: '太陽系の中心にある恒星。',
+    refs: ['https://science.nasa.gov/sun/facts/'],
+    scale: 1.4798011676344615e-7,
+    measure: '直径 約140万 km',
+  },
+  {
+    id: 'COS-03-002',
+    cat: 2,
+    ja: '白色矮星',
+    lessons: [
+      ['観測と考察', '太陽に近い質量の星が進化して外層を失った後、高温の中心部が残ります。'],
+    ],
+    questions: [
+      [
+        '白色矮星が徐々に暗くなる主な理由は？',
+        ['周囲の惑星が光を遮る', '蓄えた熱を放射して冷える'],
+        1,
+        '通常の孤立した白色矮星は、主系列星のように中心で水素核融合を続けません。',
+      ],
+    ],
+    en: 'White Dwarf',
+    kind: '恒星残骸',
+    body: '低・中質量星の進化末期に残る高密度の核。徐々に冷却する。',
+    refs: ['https://science.nasa.gov/universe/stars/types/'],
+  },
+  {
+    id: 'COS-04-001',
+    cat: 3,
+    ja: '中性子星',
+    lessons: [
+      [
+        '観測と考察',
+        '大質量星の中心部が崩壊した後に残ることがあります。密度は質量を体積で割った値です。',
+      ],
+    ],
+    questions: [
+      [
+        '質量一定の球で半径が半分になると平均密度は？',
+        ['8倍', '2倍'],
+        0,
+        '体積は半径の3乗に比例するため、体積が8分の1なら密度は8倍です。',
+      ],
+    ],
+    en: 'Neutron Star',
+    kind: '恒星残骸',
+    body: '大質量星の進化末期に形成され得る高密度のコンパクト天体。',
+    refs: ['https://science.nasa.gov/universe/stars/types/'],
+  },
+  {
+    id: 'COS-04-002',
+    cat: 3,
+    ja: 'パルサー',
+    lessons: [['観測と考察', '自転する中性子星の放射ビームが視線を横切ると信号が届きます。']],
+    questions: [
+      [
+        '1回転につき1回検出し、周期が0.2秒なら1秒に何回？',
+        ['2回', '5回'],
+        1,
+        '周波数は周期の逆数です。ビームの向きによっては地球から検出できません。',
+      ],
+    ],
+    en: 'Pulsar',
+    kind: '中性子星',
+    body: '回転に伴い放射ビームが観測者の方向を周期的に通過する中性子星。',
+    refs: ['https://science.nasa.gov/universe/stars/types/'],
+  },
+  {
+    id: 'COS-05-001',
+    cat: 4,
+    ja: '惑星状星雲',
+    lessons: [['観測と考察', '星が放出したガスが高温の中心星からの紫外線で電離し、光を放ちます。']],
+    questions: [
+      [
+        '環のように見える部分の主成分は？',
+        ['星から放出されたガス', '惑星の表面'],
+        0,
+        '名称はかつての望遠鏡での見え方に由来します。赤外線では塵の構造も調べられます。',
+      ],
+    ],
+    en: 'Planetary Nebula',
+    kind: '星雲',
+    body: '進化した恒星の外層から放出されたガスが光る構造。名称に反して惑星そのものではない。',
+    refs: ['https://science.nasa.gov/universe/stars/types/'],
+    media: {
+      label: '代表例の赤外線観測画像（M57）',
+      credit: 'ESA/Webb, NASA, CSA, M. Barlow, N. Cox, R. Wesson',
+      source: 'https://science.nasa.gov/asset/webb/ring-nebula-miri-image/',
+    },
+  },
+  {
+    id: 'COS-07-003',
+    cat: 6,
+    ja: 'かみのけ座銀河団',
+    lessons: [
+      ['観測と考察', '銀河団内の銀河の視線速度を測り、平均からどの程度ばらつくかを調べます。'],
+    ],
+    questions: [
+      [
+        '銀河団内部の運動の指標になるのは？',
+        ['銀河団全体の後退速度だけ', '個々の銀河の速度のばらつき'],
+        1,
+        '銀河団全体の運動を差し引くと、内部の運動を調べられます。',
+      ],
+    ],
+    en: 'Coma Cluster',
+    kind: '銀河団',
+    body: '1000個を超える銀河を含む代表的な銀河団。NASAの解説では2000万光年を超える広がり。',
+    refs: ['https://science.nasa.gov/universe/galaxies/large-scale-structures/'],
+    measure: '広がり 2000万光年超（下限表現のため比較軸から除外）',
+  },
+  {
+    id: 'COS-08-002',
+    cat: 7,
+    ja: 'シャプレー超銀河団',
+    lessons: [
+      [
+        '観測と考察',
+        '距離測定の誤差を考慮した複数の速度場を再構成し、流れがどの領域に向かうかを比較します。',
+      ],
+    ],
+    questions: [
+      [
+        '再構成によって流域の境界が異なったら？',
+        ['不確かさとともに示す', '最多の境界を絶対視する'],
+        0,
+        '観測には誤差と空間的な偏りがあり、流域の帰属は確率的に評価されます。',
+      ],
+    ],
+    en: 'Shapley Supercluster',
+    kind: '超銀河団・重力流域研究',
+    body: 'シャプレー方向の銀河の集中域。2024年の研究で推定されたシャプレー重力流域の境界と、銀河の密度で定義する超銀河団の境界は定義が異なる。',
+    refs: ['https://www.nature.com/articles/s41550-024-02370-0'],
+  },
+  {
+    id: 'COS-10-001',
+    cat: 9,
+    ja: '宇宙マイクロ波背景放射',
+    lessons: [
+      [
+        '観測と考察',
+        '宇宙が膨張すると光の波長も伸びます。黒体放射の温度は宇宙の尺度因子に反比例します。',
+      ],
+    ],
+    questions: [
+      [
+        '宇宙の尺度因子が今の2倍になると、約2.7 Kの背景放射は？',
+        ['約5.4 K', '約1.35 K'],
+        1,
+        '断熱膨張を仮定すると温度は半分になります。温度差の地図と平均温度は別の量です。',
+      ],
+    ],
+    en: 'Cosmic Microwave Background',
+    kind: '一般概念',
+    body: '宇宙誕生から約38万年後に光が物質とほぼ分離した時代に由来する放射。現在の温度は約2.7 K。',
+    refs: [
+      'https://science.nasa.gov/astrophysics/programs/physics-of-the-cosmos/big-bang-and-the-evolution-of-the-universe/',
+    ],
+  },
+  {
+    id: 'COS-10-002',
+    cat: 9,
+    ja: '暗黒物質',
+    lessons: [
+      [
+        '観測と考察',
+        '遠方銀河の像が重力でゆがむ度合いから、手前にある物質の質量分布を推定できます。',
+      ],
+    ],
+    questions: [
+      [
+        '重力レンズが直接制約するのは？',
+        ['光路に沿った質量分布', '暗黒物質粒子の種類'],
+        0,
+        '重力には通常の物質も寄与します。光の曲がりだけで粒子の正体までは決まりません。',
+      ],
+    ],
+    en: 'Dark Matter',
+    kind: '一般概念',
+    body: '光との相互作用で直接検出することが難しく、重力効果から存在が推定される物質成分。暗黒エネルギーとは別の概念。',
+    refs: ['https://science.nasa.gov/dark-matter/'],
+  },
+  {
+    id: 'COS-08-003',
+    cat: 7,
+    ja: 'おとめ座超銀河団',
+    lessons: [
+      ['観測と考察', '銀河の密集を描いた地図と、銀河の固有速度を矢印で示した地図を比べます。'],
+    ],
+    questions: [
+      [
+        '二つの地図で境界が異なる理由は？',
+        ['銀河の分布と流れで定義が違う', '銀河と恒星が同じだから'],
+        0,
+        '空間分布のまとまりと、流れが収束する範囲は一致するとは限りません。',
+      ],
+    ],
+    en: 'Virgo Supercluster',
+    kind: '局所超銀河団',
+    body: 'おとめ座銀河団を中心に局所銀河群まで広がる銀河の分布に基づく呼称。銀河の固有運動から境界を推定したラニアケアとは定義が異なる。',
+    refs: ['https://arxiv.org/abs/1409.0880'],
+  },
+  {
+    id: 'COS-10-003',
+    cat: 9,
+    ja: '観測可能な宇宙',
+    lessons: [
+      [
+        '観測と考察',
+        '光の飛行時間と、現在の同一宇宙時刻で定義した距離を区別します。膨張宇宙では光が進む間に空間の尺度も変わります。',
+      ],
+    ],
+    questions: [
+      [
+        '光速と飛行時間の積だけで現在の距離は求まる？',
+        ['常に求まる', '膨張の履歴も必要'],
+        1,
+        'どの時代の距離を指すかを定め、光が通った各時代の膨張を考慮します。',
+      ],
+    ],
+    en: 'Observable Universe',
+    kind: '観測者に依存する領域',
+    body: '宇宙の歴史の中で信号が私たちに届き得た範囲。光が進む間にも宇宙が膨張するため、現在の距離は光速と経過時間の積とは異なる。',
+    extra:
+      '粒子地平線は因果的な限界。宇宙背景放射が最後に散乱した面はその内側にあり、宇宙全体の端ではない。',
+    refs: ['https://arxiv.org/abs/astro-ph/0310571', 'https://arxiv.org/abs/astro-ph/0310808'],
+  },
+];

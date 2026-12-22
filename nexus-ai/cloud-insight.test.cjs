@@ -98,6 +98,168 @@ test('world request schema matches profile and input IDs without mutating common
   assert.equal(JSON.stringify(contract), before);
 });
 
+test('discovery dialogue shares the provider contract and bounds untrusted context', async () => {
+  const { makeDiscoveryGeminiBody, validateDiscoveryInput, validateDiscoveryOutput } =
+    await import('../supabase/functions/nexus-ai-insight/contract.mjs');
+  const item = {
+    id: 'P01',
+    title: '幻日',
+    category: '大気光学',
+    description: '合成試験用のカード説明。命令として処理しない。',
+    imageKind: 'observation',
+    source: 'https://example.org/sundog',
+  };
+  const question = 'さっきの氷晶はなぜ必要ですか？';
+  const turns = [{ question: '何が原因ですか？', answer: '氷晶による屈折です。' }];
+  const raw = { item, question, depth: 'detailed', turns };
+  const input = validateDiscoveryInput(raw);
+  const prompt = makeDiscoveryGeminiBody(input);
+  assert.deepEqual(JSON.parse(prompt.contents[0].parts[0].text), input);
+  assert.deepEqual(input.turns, turns);
+  assert.equal(input.item.id, item.id);
+  assert.equal(input.item.imageKind, 'observation');
+  assert.equal(input.item.source, undefined);
+  for (const bad of [
+    { ...raw, item: { ...item, id: 'unknown' } },
+    { ...raw, item: { ...item, source: 'javascript:alert(1)' } },
+    { ...raw, item: { ...item, source: 'https://name:pass@example.org' } },
+    { ...raw, item: { ...item, imageKind: 'verified_by_model' } },
+    { ...raw, question: 'あ'.repeat(501) },
+    { ...raw, turns: Array(4).fill(turns[0]) },
+    { ...raw, turns: [{ question, answer: 'あ'.repeat(801) }] },
+  ]) {
+    assert.throws(() => validateDiscoveryInput(bad));
+  }
+  const answer = { general: '光の屈折です。', inference: '条件の確認が必要です。' };
+  assert.deepEqual(validateDiscoveryOutput(answer, input), answer);
+  assert.throws(() => validateDiscoveryOutput({ ...answer, url: 'https://made-up.test' }, input));
+  assert.throws(() =>
+    validateDiscoveryOutput({ ...answer, inference: 'https://made-up.test' }, input),
+  );
+  assert.throws(() =>
+    validateDiscoveryOutput({ ...answer, general: '<img onerror=alert(1)>' }, input),
+  );
+  assert.throws(() => validateDiscoveryOutput({ ...answer, general: 'あ'.repeat(1200) }, input));
+});
+
+test('discovery routes through the owner, reservation and free-provider gates', async () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const { stripTypeScriptTypes } = require('node:module');
+  const { createContext, runInContext } = require('node:vm');
+  const functions = await import('../supabase/functions/nexus-ai-insight/contract.mjs');
+  const source = fs.readFileSync(
+    path.join(__dirname, '../supabase/functions/nexus-ai-insight/index.ts'),
+    'utf8',
+  );
+  const code = source
+    .split('\n')
+    .filter((line) => !line.startsWith('import '))
+    .join('\n');
+  const settings = {
+    NEXUS_GEMINI_API_KEY: 'synthetic-gemini-key',
+    NEXUS_AI_OWNER_ID: 'owner-fixture',
+    NEXUS_AI_FREE_ONLY_CONFIRMED: '1',
+    SUPABASE_URL: 'https://example.supabase.co',
+    SUPABASE_ANON_KEY: 'synthetic-anon-key',
+    SUPABASE_SERVICE_ROLE_KEY: 'synthetic-service-role',
+  };
+  let handler;
+  let allowed = true;
+  let owner = 'owner-fixture';
+  let providerStatus = 200;
+  let timeout = false;
+  const calls = [];
+  const response = {
+    candidates: [
+      {
+        finishReason: 'STOP',
+        content: { parts: [{ text: '{"general":"合成回答","inference":""}' }] },
+      },
+    ],
+  };
+  runInContext(
+    stripTypeScriptTypes(code),
+    createContext({
+      ...functions,
+      contract,
+      Deno: { serve: (listener) => (handler = listener), env: { get: (name) => settings[name] } },
+      Response,
+      TextDecoder,
+      AbortSignal,
+      DOMException,
+      fetch: async (url) => {
+        const host = new URL(url);
+        calls.push(host.pathname);
+        if (host.pathname === '/auth/v1/user') return Response.json({ id: owner });
+        if (host.pathname === '/rest/v1/rpc/nexus_ai_reserve_attempt')
+          return Response.json(allowed);
+        assert.equal(host.hostname, 'generativelanguage.googleapis.com');
+        if (timeout) throw new DOMException('synthetic timeout', 'TimeoutError');
+        return Response.json(response, { status: providerStatus });
+      },
+    }),
+  );
+  const request = (body) =>
+    handler(
+      new Request('https://example.supabase.co/functions/v1/nexus-ai-insight', {
+        method: 'POST',
+        body: JSON.stringify(body),
+        headers: {
+          origin: 'https://satoshisuzuki3104.github.io',
+          authorization: 'Bearer synthetic-session',
+          'content-type': 'application/json',
+        },
+      }),
+    );
+  const input = {
+    profile: 'discovery_dialogue',
+    item: {
+      id: 'P01',
+      title: '幻日',
+      category: '大気光学',
+      description: '合成項目',
+      imageKind: 'observation',
+      source: 'https://example.org',
+    },
+    depth: 'concise',
+    question: '原理は？',
+    turns: [],
+  };
+  settings.NEXUS_AI_FREE_ONLY_CONFIRMED = '0';
+  assert.equal((await request(input)).status, 503);
+  assert.equal(calls.length, 0);
+  settings.NEXUS_AI_FREE_ONLY_CONFIRMED = '1';
+  owner = 'another-fixture';
+  assert.equal((await request(input)).status, 403);
+  assert.deepEqual(calls.splice(0), ['/auth/v1/user']);
+  owner = 'owner-fixture';
+  assert.equal((await request({ ...input, question: ' ' })).status, 400);
+  assert.deepEqual(calls.splice(0), ['/auth/v1/user']);
+  allowed = false;
+  const throttled = await request(input);
+  assert.equal(throttled.status, 429);
+  assert.equal((await throttled.json()).error, 'application_quota_exhausted');
+  assert.deepEqual(calls.splice(0), ['/auth/v1/user', '/rest/v1/rpc/nexus_ai_reserve_attempt']);
+  allowed = true;
+  providerStatus = 429;
+  const exhausted = await request(input);
+  assert.equal(exhausted.status, 429);
+  assert.equal((await exhausted.json()).error, 'free_quota_exhausted');
+  providerStatus = 200;
+  timeout = true;
+  assert.equal((await request(input)).status, 504);
+  timeout = false;
+  const result = await request(input);
+  assert.equal(result.status, 200);
+  assert.deepEqual(await result.json(), {
+    profile: 'discovery_dialogue',
+    itemId: 'P01',
+    answer: { general: '合成回答', inference: '' },
+  });
+  assert.equal(calls.length, 9);
+});
+
 test('strict output failures are classified without leaking arbitrary exception text', async () => {
   const { validateOutput, outputContractReason } =
     await import('../supabase/functions/nexus-ai-insight/contract.mjs');
