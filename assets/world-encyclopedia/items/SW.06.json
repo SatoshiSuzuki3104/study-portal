@@ -1,0 +1,711 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "SW",
+  "items": {
+    "SW.06": {
+      "metric_id": "SW.06",
+      "title_ja": "太陽風速度",
+      "title_en": "Solar wind proton bulk speed",
+      "unit": "km/s",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-22",
+      "wikipedia": {
+        "summary": "太陽の高温の外層から流れ出す荷電粒子は、惑星間空間へ広がる太陽風を作る。流れの中で陽子はそれぞれ異なる方向や速さで動くが、集団の動きには共通の向きがある。このまとまった運動の速さが太陽風の状態を知る手掛かりとなる。地球の太陽側に置いた衛星から得た速さに距離を組み合わせると、流れの変化が地球付近へ届くまでの時間を概算できる。流れの境界が傾いていると、同じ速さでも到達時刻は変わる。",
+        "scope": "太陽風の基礎と指標の読み方",
+        "difference": "NOAAの主衛星のproton_speedからJST各日の最新有効値を選ぶ。地上の風速や一日平均と区別する。",
+        "checked_at": "2026-12-22",
+        "ja": {
+          "title": "太陽風",
+          "url": "https://ja.wikipedia.org/wiki/%E5%A4%AA%E9%99%BD%E9%A2%A8"
+        },
+        "en": {
+          "title": "Solar wind",
+          "url": "https://en.wikipedia.org/wiki/Solar_wind"
+        },
+        "attribution": "日英Wikipediaを参考に独自記述。本文・画像の転載なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "太陽風速度",
+        "lead": "太陽風速度は、地球の上流を通る陽子集団の流れの速さです。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 変化はいつ届くか",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "上流の衛星で速さが急に上がったとき、同じ瞬間に地球の周りも変化するだろうか。衛星が流れの中の目印を見つけたと考え、その目印が残りの距離を進む時間から考えよう。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "B02 何の速さか",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "測る対象は陽子の集団としての流れである。個々の粒子には熱運動が重なる。進行方向の異なる粒子の速度ベクトルを平均してから大きさを取る操作と、各粒子の速さを平均する操作は一般に異なる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "B03 時間をそろえて比べる",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "図はどれも同じ60秒間である。300 km/sと500 km/sでは1秒に200 kmずつ差が開き、1分では1万2000 kmの差になる。縦に並ぶ三つの棒は同時に観測された別々の粒子ではなく、異なる流れの仮想例だ。"
+                },
+                {
+                  "type": "figure",
+                  "id": "concept"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "B04 信号と物質の違い",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "衛星から届く通信の電波は粒子の集団よりずっと速い。速報を受信できたことは、測定したプラズマがすでに地球へ来たことを意味しない。一方でデータ処理や伝送にも時間がかかり、見かけの余裕は短くなる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "B05 隣の量を読む",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "密度は単位体積中の粒子数、温度は流れに対する速度の散らばりを反映する。速い流れでも密度が小さければ、遅く密な流れより動圧が小さい場合がある。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 距離の式から出発",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "速さが一定で目標へまっすぐ進むなら、各秒に進む距離は等しい。残りの距離をその一秒分で割ると必要な秒数が求まる。距離をkm、速さをkm/sに統一すると長さの単位が消える。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Delta t=L/v",
+                  "note": "Lは経路長、vは正の一定速度。kmとkm/sなら結果は秒。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "T02 斜めの境界",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "平面状の変化が一定の流れに乗る場合、二地点を結ぶ線と境界の法線が一致するとは限らない。距離も速度も法線方向に射影して比べる。法線方向の速度がほぼゼロならこの方法は不安定になる。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Delta t=\\frac{\\Delta\\mathbf r\\cdot\\mathbf n}{\\mathbf v\\cdot\\mathbf n}",
+                  "note": "変位と流速を単位法線nに射影する。分母は非ゼロで、下流へ進む場合。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "T03 粒子を選別する",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "静電分析器では電荷あたりのエネルギーや入射角によって粒子を選り分ける。陽子の質量と電荷を使えばエネルギーを速さに結び付けられる。配信値は処理された量で、個別の粒子の飛行時間ではない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "T04 遅れの幅を試算",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "150万kmを500 km/sで進む例で速さを450と550に変えると約55.6分と45.5分になる。速さを同じ幅だけ変えても、時間の増減幅は対称にはならない。衛星位置の不確かさはこの計算に含まない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "T05 分への換算",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "図の最も遅い流れでは150万を250で割ると6000秒。さらに60で割って100分を得る。同じ距離を625 km/sで進めば2400秒で40分。差の60分は速さの仮定だけによる。"
+                },
+                {
+                  "type": "figure",
+                  "id": "compare"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 日付を確認する",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "時刻欄をUTCとして読み、日本時間へ9時間進めてから日付で分ける。時刻順が逆の一覧でも先頭行を無条件に採用せず、主衛星の有効な行から対象日に属する最後の標本を選ぶ。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "E02 比較する二つの時点",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "昨日の深夜の値と今日の朝の最新値を比較しても、丸一日の変化を測ったことにはならない。両方の標本時刻と間隔を記し、日平均の比較が目的なら時系列を別途用意する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "E03 速報からの計算",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "NOAAのSOLAR1、2026年12月21日14時59分UTCのproton_speedは358.3 km/s。日本では同日23時59分。仮に残り150万kmとすると約69.8分となる。速さは速報、距離は仮定であり、実際の到達を確かめた値ではない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "E04 変化を追える条件",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "離れた二点を同じ構造が通過するとは限らない。時間とともに流れが変形したり、観測点が構造の縁をかすめたりすれば、速さから予想した時刻に同じ形の変化が現れないこともある。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "E05 予測の使い方",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "計算結果は後から照合する時間帯を絞るために使える。影響の程度には磁場の向きや継続時間も関わるため、速度一つから磁気嵐のランクを付けない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 監視画面の時刻",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "通知が遅れたかを調べるには、衛星の標本時刻、配信の取得時刻、端末の受信時刻を並べる。伝送遅れを物理的な伝播時間に加算すると、到達を実際より遅く予想するおそれがある。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "P02 交代時の引継ぎ",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "12時の標本を12時10分に読み、伝播に50分と見積もったとする。目安は12時50分で、確認した時点から残る時間は40分。時計の起点をどこに置くかで判断が変わる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "P03 庁舎の設備記録",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "時刻同期の不調を調べる際は、受信機の衛星捕捉数やアンテナ電源、ネットワークの記録を保全する。上流の速度変化と時刻が近いという事情だけで地上の不具合の原因を決めない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "P04 単位の練習",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "気象で使うm/sへ直すならkm/sの値を1000倍する。通常の風の速さと同じ次元を持つが、扱う媒質と場所は違う。演習では値を代入する前に距離の単位を書き込もう。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "P05 到達計算を見直す",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "次の問いでは速度を固定して距離を変える場合と、距離を固定して速度を変える場合を区別する。答えには使った仮定も添える。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "120万kmを400 km/sで進む時間は？",
+                  "answer": "一定速度なら3000秒、50分。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "観測から15分後に読むと残りは？",
+                  "answer": "先ほどの仮定で35分。50分の起点は観測時刻。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "速度が倍なら所要時間は？",
+                  "answer": "経路長が同じなら半分。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "concept": {
+            "path": "figures/SW.06/concept.svg",
+            "alt": "300 km/s 18000 km、500 km/s 30000 km、700 km/s 42000 km",
+            "caption": "等速直線運動の60秒間。棒は速度ではなく移動距離。",
+            "source": "自作。本文の仮想例を図示。"
+          },
+          "compare": {
+            "path": "figures/SW.06/compare.svg",
+            "alt": "250 km/s 100 分、500 km/s 50 分、625 km/s 40 分",
+            "caption": "距離を固定した場合の所要時間。衛星の実際の軌道位置は用いていない。",
+            "source": "自作。本文の仮想例を図示。"
+          }
+        }
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "太陽風速度は、地球の上流を通る陽子集団の流れの速さです。",
+            "毎秒400 kmなら1分で約2万4000 km進みます。",
+            "衛星の測定時刻と地球への到達時刻には差があります。"
+          ],
+          "figures": [
+            "concept"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 変化はいつ届くか"
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 時間をそろえて比べる"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "TRACE",
+            "PHYS",
+            "NX"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "太陽と地球の間のL1付近で測った流れを考えます。",
+            "残り150万kmを毎秒500 kmで直進すると仮定すると、所要時間は3000秒、約50分です。",
+            "同じ距離なら速さが2倍になると所要時間は半分です。",
+            "表示されるのは対象日に取得できた最新の有効な1分値です。推定した時刻を地上の障害発生時刻とみなすことはできません。"
+          ],
+          "figures": [
+            "concept",
+            "compare"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 何の速さか"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 斜めの境界"
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 分への換算"
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 速報からの計算"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "TRACE",
+            "PHYS",
+            "NX"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 変化はいつ届くか",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 何の速さか",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 時間をそろえて比べる",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 距離の式から出発",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 斜めの境界",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 粒子を選別する",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 遅れの幅を試算",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 分への換算",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 速報からの計算",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 3,
+              "title": "E04 変化を追える条件",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 交代時の引継ぎ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 到達計算を見直す",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "references": [
+        {
+          "id": "DATA",
+          "organization": "NOAA SWPC",
+          "title": "Real Time Solar Wind",
+          "url": "https://services.swpc.noaa.gov/json/rtsw/rtsw_wind_1m.json",
+          "section": "SOLAR1 • 2026-12-21 14:59 UTC • proton_speed",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "TRACE",
+          "organization": "NOAA SWPC",
+          "title": "Real Time Solar Wind",
+          "url": "https://www.spaceweather.gov/products/solar-wind",
+          "section": "IMF GSM / Plasma",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "PHYS",
+          "organization": "NOAA SWPC",
+          "title": "Solar Wind",
+          "url": "https://www.spaceweather.gov/phenomena/solar-wind",
+          "section": "太陽風と地球磁気圏",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "NX",
+          "organization": "NEXUS",
+          "title": "日別値の選択条件",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/795223e7e30da328dd623c1c2cb73292a45b93a5/world_backend/extra506.py",
+          "section": "solar_wind / SW.06",
+          "checked_at": "2026-12-22"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "SW.07",
+          "relation": "通過粒子数には密度も必要"
+        },
+        {
+          "id": "SW.08",
+          "relation": "流れと熱運動を分ける"
+        },
+        {
+          "id": "SW.11",
+          "relation": "速度の二乗で動圧が変化"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 2,
+          "theme": "一般知識の補助・太陽放射と大気"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": false,
+        "description": "NOAAの主衛星のproton_speedからJST各日の最新有効値を選ぶ。地上の風速や一日平均と区別する。"
+      }
+    }
+  }
+}

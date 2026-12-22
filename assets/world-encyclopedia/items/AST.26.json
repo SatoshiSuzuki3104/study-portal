@@ -1,0 +1,1028 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "AST",
+  "items": {
+    "AST.26": {
+      "metric_id": "AST.26",
+      "title_ja": "次の望時刻",
+      "title_en": "Next full moon",
+      "unit": "JST",
+      "revision": 1,
+      "content_status": "作成中",
+      "updated_at": "2026-12-09",
+      "wikipedia": {
+        "summary": "月の満ち欠けは太陽と地球と月の相対的な位置関係によって生じる。朔、上弦、望、下弦は地心から見た月と太陽の視黄経の差がそれぞれ零度、九十度、百八十度、二百七十度となる瞬間を指す。朔から次の朔までの平均周期は約二十九日半であるが、公転運動が一様でないため個々の周期は変化する。次の月相の時刻は現在の月齢に一定の日数を足すだけで厳密には決まらない。月の軌道は黄道面と一致しないので朔や望のたびに食が起こるわけではない。月相の境界は天文計算上の時刻であり、地上から月が見える条件や円盤の照明率とは区別される。日付と時刻系および探索の起点を指定して比較する必要がある。",
+        "scope": "独自概念要約。Wikipediaリンク到達・原文対応未確認。",
+        "difference": "固定111番 AST.26 次の望時刻 JST。astro504.py: SearchMoonPhase(180,noon,35)。CALC、固定版実行比較未確認。",
+        "checked_at": "2026-12-09",
+        "ja": {
+          "title": "望",
+          "url": "https://ja.wikipedia.org/wiki/%E6%9C%9B"
+        },
+        "en": {
+          "title": "Full moon",
+          "url": "https://en.wikipedia.org/wiki/Full_moon"
+        },
+        "attribution": "独自要約。転載なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "次の望時刻：天体運動と暦の計算",
+        "lead": "対象日12:00 JSTを探索起点とする次の望の日時",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 このパラメータを学ぶ意味",
+              "depth": "入門",
+              "refs": [
+                "A",
+                "M",
+                "P",
+                "W"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "次の望時刻は対象日のJST正午を起点に、月と太陽の視黄経差が180°となる次の望を探索して日時を示す。月の満ち欠けを暦の時系列で追跡する材料となる。日付単位の月相の表示と瞬間のイベント時刻を区別する。この指標は時刻を指定した天文モデルの計算による。数値や名称が存在することと、実際に地上で現象を確認したことは別である。入力と評価時刻、出力の物理的な定義を保持して、観測データや別の暦の値を照合する際に比較の条件を明らかにする。仮想例は実際の観測の代用にはならない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "定義は。",
+                  "answer": "対象日12:00 JSTを探索起点とする次の望の日時"
+                }
+              ]
+            },
+            {
+              "title": "B02 定義・単位・測定対象",
+              "depth": "入門",
+              "refs": [
+                "A",
+                "M",
+                "P",
+                "W"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "共通解説は AST.25「B02 定義・単位・測定対象」を参照。"
+                },
+                {
+                  "type": "figure",
+                  "id": "definition"
+                },
+                {
+                  "type": "quiz",
+                  "question": "保存単位または型は。",
+                  "answer": "JST"
+                }
+              ]
+            },
+            {
+              "title": "B03 視覚的な理解",
+              "depth": "入門",
+              "refs": [
+                "A",
+                "M",
+                "P",
+                "W"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "地球中心から太陽方向を基準とした黄経差の円周図を描く。朔0°、上弦90°、望180°、下弦270°。今回の探索対象は180°である。月の公転面の傾きがあるためこの平面図から毎月の日食や月食の発生を推定しない。図解の目的は定義と幾何関係を視覚的に確認することである。代表値で描いた模式図の長さ、角度、時間の軸がどのような量を表すかを確認する。天体の距離の縮尺と天球上の角度は別の尺度であり、描画の都合による拡大を実際の測定値と混同しない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "concept"
+                },
+                {
+                  "type": "quiz",
+                  "question": "図は観測写真か。",
+                  "answer": "いいえ、模式図。"
+                }
+              ]
+            },
+            {
+              "title": "B04 よくある誤解・歴史的背景",
+              "depth": "標準",
+              "refs": [
+                "A",
+                "M",
+                "P",
+                "W"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "望は夜空で月が一番明るく見えた時刻ではない。視黄経差180°でも月の黄緯等のため円盤照明率が厳密に100%となる保証はない。 月齢、月相の瞬間、見かけの明るさ、食の発生を区別する。太陽と月の黄経差の定義は地心での天体位置に基づく。観測者から見た月の高度・方位は地点に依存するため、月相の時刻に月が地平線上にあることを保証しない。月面を実際に観測する計画では地表視の位置を別に計算する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "月相だけで食が決まるか。",
+                  "answer": "いいえ。"
+                }
+              ]
+            },
+            {
+              "title": "B05 関連分野・知識地図",
+              "depth": "標準",
+              "refs": [
+                "A",
+                "M",
+                "P",
+                "W"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "共通解説は AST.25「B05 関連分野・知識地図」を参照。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "関連量と同一の物理量か。",
+                  "answer": "定義を区別する。"
+                }
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 科学法則・基礎原理",
+              "depth": "標準",
+              "refs": [
+                "A",
+                "M",
+                "P",
+                "W"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "共通解説は AST.25「T01 科学法則・基礎原理」を参照。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Delta\\lambda=(\\lambda_M-\\lambda_S)\\bmod360^\\circ",
+                  "note": "地心視黄経差"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Delta\\lambda_{target}=180^\\circ",
+                  "note": "対象月相"
+                },
+                {
+                  "type": "math",
+                  "latex": "1/S=1/P-1/Y",
+                  "note": "平均角速度一定"
+                },
+                {
+                  "type": "quiz",
+                  "question": "対象黄経差は。",
+                  "answer": "180°。"
+                }
+              ]
+            },
+            {
+              "title": "T02 数式・理論の導出",
+              "depth": "標準",
+              "refs": [
+                "A",
+                "M",
+                "P",
+                "W"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "平均恒星月P≈27.32日、地球の公転周期Y≈365.26日の等速近似から1/S=1/P−1/Yを用いると平均朔望月は約29.53日。朔から望までの概略時間は平均周期の半分だが、実際の朔望の間隔は一定ではない。次の望の精密な時刻には天体位置が必要になる。 角度の平均速度を使った時間の概算は、入力時刻の天体位置を精密に評価した結果とは異なる。実際の位置の時間変化は非一様であり、平均値を用いる場合には概算であることを明示する。比較する暦の採用モデルや時刻尺度を確認する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "S\\approx29.53\\,\\mathrm{day}",
+                  "note": "平均朔望月"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\omega\\approx360^\\circ/S",
+                  "note": "等速近似"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Delta t\\approx((\\Delta\\lambda_{\\rm target}-\\Delta\\lambda)\\bmod360^\\circ)/\\omega",
+                  "note": "等速近似。現在値から目標までの進行方向に沿った残り角を使う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "平均朔望月は。",
+                  "answer": "約29.53日。"
+                }
+              ]
+            },
+            {
+              "title": "T03 測定機器・データの取得原理",
+              "depth": "標準",
+              "refs": [
+                "A",
+                "M",
+                "P",
+                "W"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "現行astro504.pyのSearchMoonPhase(180,noon,35)は正午から35日を探索する。過去の朔、次の朔、次の望も同時に検査し、各経過時間が0〜31日となることを求める。次の望時刻の時刻は日付を含むJST表示に加えevent_utcを保存する。コードの条件は起点と同時刻を許容するため、厳密な未来のみかどうかはライブラリの端点実行検証を要する。実装を照合した対象はastro504.pyであり、データ取得元識別子はastro_calcである。今回のコード読解で本番の計算実行や保存を確認したわけではない。ソースコードに記述された式と、実際にその入力で得られた結果の検証は別の段階とする。固定版の関数の実行比較は未実施である。"
+                },
+                {
+                  "type": "figure",
+                  "id": "inputs"
+                },
+                {
+                  "type": "quiz",
+                  "question": "保存種別は。",
+                  "answer": "CALC。"
+                }
+              ]
+            },
+            {
+              "title": "T04 測定誤差・精度・不確かさ",
+              "depth": "標準",
+              "refs": [
+                "A",
+                "M",
+                "P",
+                "W"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "共通解説は AST.25「T04 測定誤差・精度・不確かさ」を参照。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "表示の桁は精度保証か。",
+                  "answer": "いいえ。"
+                }
+              ]
+            },
+            {
+              "title": "T05 具体的な計算例・分析例",
+              "depth": "標準",
+              "refs": [
+                "A",
+                "M",
+                "P",
+                "W"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "国立天文台の2026年12月24日の望は10:28 JST。12月23日正午には次の望だが24日正午には既に過去。 12月23日12時から24日10時28分まで22時間28分。12月24日正午からは−1時間32分なので次の望の条件を満たさない。 公表分表示からの独自差分で、エンジンの実行値ではない。例に用いた数値の出所を明示する。公表暦の値は公表された表示桁のまま扱い、独自差分やモデル計算の結果を公表された精密値として記録しない。仮想値を特定日の実測に読み替えず、仮定した数値を変更した場合の計算も再現可能にする。"
+                },
+                {
+                  "type": "math",
+                  "latex": "t_{UTC}=t_{JST}-9\\,\\mathrm h",
+                  "note": "日付も変換"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Delta t_{ref}=t_{event}-t_{noon}",
+                  "note": "次回判定"
+                },
+                {
+                  "type": "math",
+                  "latex": "0\\leq\\Delta t_{ref}\\leq31\\,\\mathrm{day}",
+                  "note": "現行コードの採用条件"
+                },
+                {
+                  "type": "figure",
+                  "id": "calculation"
+                },
+                {
+                  "type": "quiz",
+                  "question": "計算または参照例は。",
+                  "answer": "国立天文台の2026年12月24日の望は10:28 JST。12月23日正午には次の望だが24日正午には既に過去。"
+                }
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 データを読む順序",
+              "depth": "標準",
+              "refs": [
+                "A",
+                "M",
+                "P",
+                "W"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "共通解説は AST.25「E01 データを読む順序」を参照。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "実運用を実行確認したか。",
+                  "answer": "未確認。"
+                }
+              ]
+            },
+            {
+              "title": "E02 比較基準・評価方法",
+              "depth": "標準",
+              "refs": [
+                "A",
+                "M",
+                "P",
+                "W"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "共通解説は AST.25「E02 比較基準・評価方法」を参照。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "比較時に基準時刻を揃えるか。",
+                  "answer": "必要。"
+                }
+              ]
+            },
+            {
+              "title": "E03 実測例・具体的な事例",
+              "depth": "標準",
+              "refs": [
+                "A",
+                "M",
+                "P",
+                "W"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "公表表では2026年11月24日23:54の望から12月24日10:28の望まで29日10時間34分である。 これは丸められた公表時刻から求めた差であり、精密な秒値は未取得。平均朔望月を各周期の固定値としない。実行比較の計画では参照資料と同じ定義および評価時刻を固定する。エンジンの出力と参照暦の差を記録し、丸めと定義差を分離する。今回は実日付のエンジン出力を取得していないため数値一致を認定しない。参照候補のリンクについても全ページの全主張照合は未完了である。次のイベントの選択では対象角の周期性を考慮する。直前のイベントと次のイベントは角度だけでは同じ条件になるので、探索方向と起点時刻が必要になる。起点とイベントが一致する端点では関数の仕様を固定版で試験する。今回はその端点での返却値を認定していない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "details"
+                },
+                {
+                  "type": "quiz",
+                  "question": "公表分表示から秒単位の精度を認定するか。",
+                  "answer": "不可。"
+                }
+              ]
+            },
+            {
+              "title": "E04 解釈の限界・注意事項",
+              "depth": "標準",
+              "refs": [
+                "A",
+                "M",
+                "P",
+                "W"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "共通解説は AST.25「E04 解釈の限界・注意事項」を参照。"
+                },
+                {
+                  "type": "figure",
+                  "id": "limits"
+                },
+                {
+                  "type": "quiz",
+                  "question": "月相時刻は現地での可視性を保証するか。",
+                  "answer": "いいえ。"
+                }
+              ]
+            },
+            {
+              "title": "E05 科学的判断のチェックリスト",
+              "depth": "標準",
+              "refs": [
+                "A",
+                "M",
+                "P",
+                "W"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "共通解説は AST.25「E05 科学的判断のチェックリスト」を参照。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "欠測をゼロで補うか。",
+                  "answer": "不可。"
+                }
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 社会・産業における活用",
+              "depth": "発展",
+              "refs": [
+                "A",
+                "M",
+                "P",
+                "W"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "満月付近の月面撮影や夜空背景の検討には次の望を参考にできるが、月が観測地点の地平線上にある時間や雲の状態を確認する。 暦だけで撮影可能性を保証しない。分析では時系列を揃え、欠測した期間や定義の変更点を把握する。比較に使うデータの元時刻、地点、観測方法、計算方法を記録する。暦上の分類と実測値の相関が見つかっても単独の因果関係が確定したとはみなさない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "単独指標で実際の光量を決定するか。",
+                  "answer": "不可。"
+                }
+              ]
+            },
+            {
+              "title": "P02 具体的な実務事例",
+              "depth": "発展",
+              "refs": [
+                "A",
+                "M",
+                "P",
+                "W"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "共通解説は AST.25「P02 具体的な実務事例」を参照。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "設備の安全を単独で判定するか。",
+                  "answer": "しない。"
+                }
+              ]
+            },
+            {
+              "title": "P03 公共施設・自治体業務への応用",
+              "depth": "発展",
+              "refs": [
+                "A",
+                "M",
+                "P",
+                "W"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "共通解説は AST.25「P03 公共施設・自治体業務への応用」を参照。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "元の日時と計算版を保存するか。",
+                  "answer": "はい。"
+                }
+              ]
+            },
+            {
+              "title": "P04 関連国家資格・学習分野",
+              "depth": "発展",
+              "refs": [
+                "A",
+                "M",
+                "P",
+                "W"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "共通解説は AST.25「P04 関連国家資格・学習分野」を参照。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "問題は過去問と照合済みか。",
+                  "answer": "未照合、独自制作。"
+                }
+              ]
+            },
+            {
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "depth": "発展",
+              "refs": [
+                "A",
+                "M",
+                "P",
+                "W"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "次の望時刻の定義、180°、JST正午の起点、探索範囲、月齢との違いを説明する。公表分表示からの時刻差を計算し、起点より過去の同日イベントを除く。実行比較、本番保存、独立校閲が未完了であることを区別する。本文と図解の構造および数値例の部分検査は正式な品質認定とは異なる。独立校閲、正式validator、実描画、固定版エンジンの実行比較、本番保存が未完了である。科学的な数値例と実際の運用状態を区別して学習する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "同じ時刻系で比較するか。",
+                  "answer": "はい。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "定義差を誤差と断定するか。",
+                  "answer": "しない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "仮想例を実測とみなすか。",
+                  "answer": "不可。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "観測条件は追加するか。",
+                  "answer": "はい。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "本番保存は認定済みか。",
+                  "answer": "未確認。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "独立実行比較は完了したか。",
+                  "answer": "未完了。"
+                }
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "definition": {
+            "path": "figures/AST.26/definition.svg",
+            "alt": "次の望時刻",
+            "caption": "定義の幾何模式図、軌道の形を強調。",
+            "source": "M W"
+          },
+          "concept": {
+            "path": "figures/AST.25/concept.svg",
+            "alt": "周期角と区分",
+            "caption": "幾何的な関係。",
+            "source": "M",
+            "shared_from": "AST.25"
+          },
+          "inputs": {
+            "path": "figures/AST.26/inputs.svg",
+            "alt": "計算の入出力",
+            "caption": "現行コードの経路。",
+            "source": "A"
+          },
+          "calculation": {
+            "path": "figures/AST.26/calculation.svg",
+            "alt": "公表時刻と正午の比較",
+            "caption": "代表値・公表分表示からの比較・仮想例。",
+            "source": "P"
+          },
+          "details": {
+            "path": "figures/AST.26/details.svg",
+            "alt": "周期と時刻差",
+            "caption": "計算条件の整理。",
+            "source": "M W"
+          },
+          "limits": {
+            "path": "figures/AST.25/limits.svg",
+            "alt": "天文計算と実地の条件",
+            "caption": "単独指標で実地の状態を断定しない。",
+            "source": "M",
+            "shared_from": "AST.25"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "A",
+          "organization": "Astronomy Engine",
+          "title": "Python programming reference",
+          "url": "https://github.com/cosinekitty/astronomy/blob/61dc07020aaa6885d2c7f688a4d82beaf6edb9ef/source/python/README.md",
+          "section": "現行コードが呼ぶ関数の参照候補（固定版実行未照合）",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "M",
+          "organization": "国立天文台",
+          "title": "月のあれこれ",
+          "url": "https://eco.mtk.nao.ac.jp/koyomi/faq/moon.html",
+          "section": "朔望の視黄経差・月齢",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "P",
+          "organization": "国立天文台",
+          "title": "令和8年（2026）暦要項 朔弦望",
+          "url": "https://eco.mtk.nao.ac.jp/koyomi/yoko/2026/rekiyou263.html",
+          "section": "2026年の公表時刻",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "W",
+          "organization": "国立天文台",
+          "title": "暦Wiki/月の満ち欠け",
+          "url": "https://eco.mtk.nao.ac.jp/koyomi/wiki/B7EEA4CECBFEA4C1B7E7A4B1.html",
+          "section": "視黄経差による月相",
+          "checked_at": "2026-12-09"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 2,
+          "theme": "一般知識の補助：地球の公転、日射、季節変化"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "AST.04",
+          "relation": "天体の位置・位相・日射・暦の関連指標"
+        },
+        {
+          "id": "AST.07",
+          "relation": "天体の位置・位相・日射・暦の関連指標"
+        },
+        {
+          "id": "AST.15",
+          "relation": "天体の位置・位相・日射・暦の関連指標"
+        },
+        {
+          "id": "AST.16",
+          "relation": "天体の位置・位相・日射・暦の関連指標"
+        },
+        {
+          "id": "AST.23",
+          "relation": "天体の位置・位相・日射・暦の関連指標"
+        },
+        {
+          "id": "AST.24",
+          "relation": "天体の位置・位相・日射・暦の関連指標"
+        },
+        {
+          "id": "AST.25",
+          "relation": "天体の位置・位相・日射・暦の関連指標"
+        },
+        {
+          "id": "AST.27",
+          "relation": "天体の位置・位相・日射・暦の関連指標"
+        },
+        {
+          "id": "AST.28",
+          "relation": "天体の位置・位相・日射・暦の関連指標"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": false,
+        "description": "固定111番 AST.26 次の望時刻 JST。astro504.py: SearchMoonPhase(180,noon,35)。CALC、固定版実行比較未確認。"
+      },
+      "emphasis": {
+        "principle": [
+          "次の望時刻",
+          "視黄経差"
+        ],
+        "critical": [
+          "欠測"
+        ],
+        "contrast": [
+          "月齢"
+        ],
+        "practice": [
+          "中央監視"
+        ]
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "対象日12:00 JSTを探索起点とする次の望の日時。",
+            "国立天文台の2026年12月24日の望は10:28 JST。12月23日正午には次の望だが24日正午には既に過去。",
+            "暦計算と実地観測を区別する。"
+          ],
+          "figures": [
+            "definition"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            }
+          ],
+          "refs": [
+            "A",
+            "M"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "次の望時刻は対象日のJST正午を起点に、月と太陽の視黄経差が180°となる次の望を探索して日時を示す。月の満ち欠けを暦の時系列で追跡する材料となる。日付単位の月相の表示と瞬間のイベント時刻を区別する。",
+            "望は夜空で月が一番明るく見えた時刻ではない。視黄経差180°でも月の黄緯等のため円盤照明率が厳密に100%となる保証はない。 月齢、月相の瞬間、見かけの明るさ、食の発生を区別する。",
+            "国立天文台の2026年12月24日の望は10:28 JST。12月23日正午には次の望だが24日正午には既に過去。",
+            "月の軌道面は黄道面に対して傾いている。黄経差0°や180°は食の必要な位相条件に関係するが、黄緯や交点との位置関係も必要であり、それだけで日食や月食の発生を判定しない。観測地点の可視条件はさらに別の問題となる。",
+            "設備判断は測定値と正式条件を用いる。"
+          ],
+          "figures": [
+            "concept",
+            "calculation",
+            "details"
+          ],
+          "chapters": [
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 科学法則・基礎原理"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出"
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 実測例・具体的な事例"
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用"
+            }
+          ],
+          "refs": [
+            "A",
+            "M",
+            "P",
+            "W"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 3,
+              "title": "B04 よくある誤解・歴史的背景",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 科学法則・基礎原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定機器・データの取得原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 具体的な計算例・分析例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "figure"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 0,
+              "title": "E01 データを読む順序",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 実測例・具体的な事例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 3,
+              "title": "E04 解釈の限界・注意事項",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 具体的な実務事例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

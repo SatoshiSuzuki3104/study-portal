@@ -1,0 +1,741 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "SW",
+  "items": {
+    "SW.25": {
+      "metric_id": "SW.25",
+      "title_ja": "太陽風陽子温度 早朝平均",
+      "title_en": "Early morning mean proton temperature",
+      "unit": "K",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-22",
+      "wikipedia": {
+        "summary": "陽子の動きには、太陽風全体とともに進む成分と、その流れに対してさまざまな向きに動く成分がある。後者の速度分布の広がりが温度に関係する。ある時間帯で陽子温度を平均すれば、その間の各時点で見られた広がりを要約できる。これに対して、時々刻々変わる平均流速を差し引かずに全粒子をまとめると、流れの速さの変動まで分布の広がりに含めてしまう。平均する前の処理が重要になる。",
+        "scope": "太陽風の基礎と指標の読み方",
+        "difference": "日本時間0時から6時直前の主衛星のproton_temperatureを使用。有効な1分値の算術平均を採用。360分中324分以上が必要。",
+        "checked_at": "2026-12-22",
+        "ja": {
+          "title": "太陽風",
+          "url": "https://ja.wikipedia.org/wiki/%E5%A4%AA%E9%99%BD%E9%A2%A8"
+        },
+        "en": {
+          "title": "Solar wind",
+          "url": "https://en.wikipedia.org/wiki/Solar_wind"
+        },
+        "attribution": "日英Wikipediaを参考に独自記述。本文・画像の転載なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "太陽風陽子温度 早朝平均",
+        "lead": "陽子の熱運動に関係する温度をKで平均します。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 平均は誰のものか",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "陽子の多い時間帯と少ない時間帯を等しく扱う時間平均と、各粒子を一票とする平均では、答える問いが異なる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "B02 対象と時刻",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "日本時間0時から6時直前の主衛星のproton_temperatureを使用。有効な1分値の算術平均を採用。360分中324分以上が必要。温度の値を集めており、6時間の粒子分布をあらためて測定したものではない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "B03 密度を変える例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "図の前半に後半の3倍の陽子があると想定すると、粒子数を重みにした温度は3万Kになる。一方、等時間での平均は4万Kのままである。"
+                },
+                {
+                  "type": "figure",
+                  "id": "concept"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "B04 測器の温度との違い",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "測器の筐体と衝突する粒子が少なければ、粒子の温度が高くても同じ温度まで筐体が熱せられるとはいえない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "B05 関連する量",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "温度と密度の積が熱圧に関係する。両者が同時に変化するため、別々の平均値の積から平均熱圧を決めない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 熱運動の幅",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "等方平衡の近似で陽子の一方向の速度分散は温度に比例する。温度の時間平均はこのモデルで分散の時間平均に比例する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\sigma_x^2=k_B T_p/m_p",
+                  "note": "陽子質量はkg、ボルツマン定数はJ/K。結果はm²/s²。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "T02 集計の分母と範囲",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "一つの分値ごとに流れの中心を除いて得た温度として読み、Kのまま平均する。 式のIは対象列が有効な分の集合、Nはその個数。結果はKで表す。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\bar x=\\frac{1}{N}\\sum_{i\\in I}x_i",
+                  "note": "proton_temperatureを用いた算術平均。欠測は集合に含めない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "T03 入力を特定する",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "配信行のactiveが真であることを確かめ、UTC前日15時以上21時未満を選ぶ。proton_temperatureは速度ではない。値が数万でもkm/sとして扱わない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "T04 有効率の点検",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "3時31分と32分は入力が欠け、除外した。この2分を0で補っていない。 6時を過ぎても323分以下なら現行の集計は値を出さない。324分は採用条件の下限で、欠測の偏りがなくなる境界ではない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "T05 時間帯を分ける",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "0時台から5時台まで順に、各時台の平均は39460.3167、41022.3167、44366.9、43020.5517、37677.1、40737.7167（K）。2時台の平均が最大であるが、個別の最高温度の時刻は元の分値で調べる必要がある。"
+                },
+                {
+                  "type": "figure",
+                  "id": "compare"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 有効桁の扱い",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "平均に小数が並んでも元の計測がその精度を持つとは限らない。説明用に約4.10万Kと丸めるときは元値も保存する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "E02 比較条件",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "温度が低い時間だけ欠測すれば平均は上に偏り得る。欠測率から偏りの方向までは決められない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "E03 速報で検算",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "2026年12月22日JST、NOAAのSOLAR1で有効358分。358標本の合計14691053を有効数で割った。これは温度の平均で、エネルギーの積算ではない。 全区間の平均は41036.4609 K。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "E04 分布の向き",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "磁場に平行な方向と垂直な方向の温度が違う場合、一つの代表温度だけでは異方性を復元できない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "E05 計測の評価",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "別の装置と差があれば観測時刻だけでなく、対象エネルギーや分布の推定手順も確認する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 熱環境の説明",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "宇宙機の熱設計では太陽光や放熱、入射粒子の数も必要になる。希薄なプラズマの温度を部品の許容温度と直接比較しない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "P02 高温区間の調査",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "温度上昇が続いたときは流速と密度の変化を同じ区間で調べる。温度のピークだけで衝撃波通過を確定しない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "P03 学校での演習",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "同じ平均で広がりの違う速度カードを並べ、集団の移動と内部の広がりを分けて説明する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "P04 絶対温度",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "温度の比を求めるときは絶対零度を基準にする。摂氏へ変換してから倍率を取ると結果は変わる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "P05 計算練習",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "以下では粒子種と質量を固定する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "2万Kと6万Kを等時間で平均すると？",
+                  "answer": "4万K。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "温度が4倍ならモデルの標準偏差は？",
+                  "answer": "平方根を取って2倍。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "数密度が倍なら必ず温度も倍か。",
+                  "answer": "別の物理量なので決まらない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "concept": {
+            "path": "figures/SW.25/concept.svg",
+            "alt": "前半 20000 K、後半 60000 K、平均 40000 K",
+            "caption": "密度で重み付けしない時間平均。",
+            "source": "自作。本文の仮想例を図示。"
+          },
+          "compare": {
+            "path": "figures/SW.25/compare.svg",
+            "alt": "日本時間の開始時刻順。0時台 39460.3167、1時台 41022.3167、2時台 44366.9、3時台 43020.5517、4時台 37677.1、5時台 40737.7167",
+            "caption": "主衛星の1分値から各時台の平均を計算。3時台は58分、他は各60分。表示は小数第4位まで。",
+            "source": "NOAA SWPC RTSW（DATA）から自作。"
+          }
+        }
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "陽子の熱運動に関係する温度をKで平均します。",
+            "プラズマ中の電子が同じ温度とは限りません。",
+            "6時間の平均だけでは最も熱い時刻は分かりません。"
+          ],
+          "figures": [
+            "concept"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 平均は誰のものか"
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 密度を変える例"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "TRACE",
+            "PHYS",
+            "NX",
+            "MP"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "同じ温度でも粒子が多ければ単位体積あたりの熱エネルギーは増えます。",
+            "ここで各分に付ける重みは同じです。",
+            "粒子数を重みにした平均が必要なら各時刻の密度を別に調べます。",
+            "有効分の少ない時台は平均をまとめる際の重みも小さくなります。"
+          ],
+          "figures": [
+            "concept",
+            "compare"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 対象と時刻"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 集計の分母と範囲"
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 時間帯を分ける"
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 速報で検算"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "TRACE",
+            "PHYS",
+            "NX",
+            "MP"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 平均は誰のものか",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 対象と時刻",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 密度を変える例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 熱運動の幅",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 集計の分母と範囲",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 入力を特定する",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 有効率の点検",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 時間帯を分ける",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 速報で検算",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 3,
+              "title": "E04 分布の向き",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 高温区間の調査",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 計算練習",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "references": [
+        {
+          "id": "DATA",
+          "organization": "NOAA SWPC",
+          "title": "Real Time Solar Wind",
+          "url": "https://services.swpc.noaa.gov/json/rtsw/rtsw_wind_1m.json",
+          "section": "SOLAR1 • 2026-12-22 00:00–06:00 JST • proton_temperature",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "TRACE",
+          "organization": "NOAA SWPC",
+          "title": "Real Time Solar Wind",
+          "url": "https://www.spaceweather.gov/products/solar-wind",
+          "section": "IMF GSM / Plasma",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "PHYS",
+          "organization": "NOAA SWPC",
+          "title": "Solar Wind",
+          "url": "https://www.spaceweather.gov/phenomena/solar-wind",
+          "section": "太陽風と地球磁気圏",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "NX",
+          "organization": "NEXUS",
+          "title": "早朝集計条件",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/71b69d7ca4e19e0f1f2523f4c3d16d69c494f019/world_backend/extra521.py",
+          "section": "solar_wind / SW.25",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "MP",
+          "organization": "NIST",
+          "title": "CODATA proton mass",
+          "url": "https://physics.nist.gov/cgi-bin/cuu/Value?mp",
+          "section": "陽子質量",
+          "checked_at": "2026-12-22"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "SW.08",
+          "relation": "陽子温度の定義"
+        },
+        {
+          "id": "SW.21",
+          "relation": "集団の流れ"
+        },
+        {
+          "id": "SW.23",
+          "relation": "熱圧に必要な数密度"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 2,
+          "theme": "一般知識の補助・太陽放射と大気"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": false,
+        "description": "日本時間0時から6時直前の主衛星のproton_temperatureを使用。有効な1分値の算術平均を採用。360分中324分以上が必要。"
+      }
+    }
+  }
+}

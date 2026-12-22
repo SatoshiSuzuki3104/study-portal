@@ -1,0 +1,711 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "SW",
+  "items": {
+    "SW.17": {
+      "metric_id": "SW.17",
+      "title_ja": "電波障害R等級",
+      "title_en": "Estimated radio blackout level",
+      "unit": "R",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-22",
+      "wikipedia": {
+        "summary": "太陽フレアによる軟X線が地球の昼側の大気に届くと、電離圏下部で電離が強まり、短波が吸収されやすくなる。これに伴う無線通信への影響の目安として、軟X線のピークの強さに応じた尺度が用いられる。太陽の放射は地球の昼側の広い範囲に届くが、実際の受信状況は送信側と受信側の位置、経路、周波数にも左右される。衛星が測った放射の強さと、ある受信機で記録された通信の途絶は別々に確認する必要がある。",
+        "scope": "太陽フレアの基礎と指標の読み方",
+        "difference": "GOESの0.1〜0.8 nm帯のfluxの日本時間日内取得最大からR相当を求める。地上での通信障害件数ではない。",
+        "checked_at": "2026-12-22",
+        "ja": {
+          "title": "太陽フレア",
+          "url": "https://ja.wikipedia.org/wiki/%E5%A4%AA%E9%99%BD%E3%83%95%E3%83%AC%E3%82%A2"
+        },
+        "en": {
+          "title": "Solar flare",
+          "url": "https://en.wikipedia.org/wiki/Solar_flare"
+        },
+        "attribution": "日英Wikipediaを参考に独自記述。本文・画像の転載なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "電波障害R等級",
+        "lead": "R等級は、太陽X線が強まったときに昼側の短波通信が受ける影響の目安です。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 放送が聞こえにくいとき",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "昼間に短波放送が急に弱くなったとする。太陽から来るX線は候補の一つだが、送信停止やアンテナ不調でも同じ現象は起こる。まず受信ログと衛星資料の時間を合わせよう。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX",
+                "SCALE"
+              ]
+            },
+            {
+              "title": "B02 対象とする放射",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "0.1〜0.8 nmは1〜8オングストロームに当たる。GOESが同時に測る別の短波長帯の値をこの閾値表に入れない。数値だけでなく波長帯をセットで確認する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX",
+                "SCALE"
+              ]
+            },
+            {
+              "title": "B03 不等間隔の境界",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "図の横軸は線形の放射照度である。R1からR2へは40 μW/m²の差、R2からR3へは50 μW/m²の差がある。番号を等間隔で描いた図から放射照度の差を推定しない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "concept"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX",
+                "SCALE"
+              ]
+            },
+            {
+              "title": "B04 通信方式による違い",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "電離圏での吸収が問題となる短波通信を考える。地上の光ファイバー回線やすべての無線方式に同じ影響が同じ時間だけ生じるとは限らない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX",
+                "SCALE"
+              ]
+            },
+            {
+              "title": "B05 フレア記録との関係",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "SW.03は時系列の最大、SW.04は掲載イベント中の最大等級である。この指標は前者の元になる測定列を使う。イベント表だけから判定したと書くと追跡先を誤る。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX",
+                "SCALE"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 光から電離へ",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "増加したX線が大気分子を電離すると、昼側の電離圏下部の自由電子が増える。電子と中性粒子の衝突が多い高度では、電波のエネルギーが失われやすくなり、受信強度が落ち得る。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX",
+                "SCALE"
+              ]
+            },
+            {
+              "title": "T02 単位の換算",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "1 Wは100万μWである。たとえば6×10の−5乗W/m²を換算すると60 μW/m²。単位をそろえた後で50以上100未満という区間を選ぶ。"
+                },
+                {
+                  "type": "math",
+                  "latex": "F_{\\mu}=10^6F_{\\mathrm W}",
+                  "note": "同じ面積基準の放射照度。右辺の入力はW/m²、左辺の数値はμW/m²。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX",
+                "SCALE"
+              ]
+            },
+            {
+              "title": "T03 測定列の違い",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "GOESのJSONにはfluxのほかにobserved_fluxや電子補正の情報を含む行がある。現行の集計対象はfluxである。名前の似た欄を代入したり、補正をさらに引いたりすると同じ結果にならない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX",
+                "SCALE"
+              ]
+            },
+            {
+              "title": "T04 境界近くの表示",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "49.99 μW/m²を整数で表示すれば50になるが、そのままではR2境界の手前である。元の値から判定してから丸める。等級の文字列から元の精度は復元できない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX",
+                "SCALE"
+              ]
+            },
+            {
+              "title": "T05 X級の中を分ける",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "X1、X10、X20の水準は100、1000、2000 μW/m²である。例として1500 μW/m²はR4相当。Xという文字だけではどの境界を超えたか分からない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "compare"
+                },
+                {
+                  "type": "math",
+                  "latex": "10^3\\leq F_{\\mu}<2\\times10^3",
+                  "note": "μW/m²で表した取得最大がR4相当になる範囲。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX",
+                "SCALE"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 時刻を固定する",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "最大の時刻をUTCと日本時間の両方で記録する。昼夜を考える場所は端末の所在地だけではない。送信点から受信点までの電波の通り道に目を向ける。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX",
+                "SCALE"
+              ]
+            },
+            {
+              "title": "E02 一日と一現象",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "日別に最大を取ると、同じ日に二つのフレアがあっても高い方の段階しか残らない。通信断が二回あったという主張を確かめるにはそれぞれの時刻付近の波形を確認する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX",
+                "SCALE"
+              ]
+            },
+            {
+              "title": "E03 NOAAの分値で確認",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "2026年12月21日JSTの1440時刻で衛星18の13時39分が最大。fluxは約1.97417×10⁻⁷ W/m²、約0.1974 μW/m²でR1下限の10に届かず内部値R0となる。公式な発令履歴の確認とは別である。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX",
+                "SCALE"
+              ]
+            },
+            {
+              "title": "E04 欠測と時刻分解能",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "分単位の資料ではそれより短い変化を細かく追えない。時刻数がそろうことと、観測された全値の品質が確定したことも別である。速報が更新された場合は取得版をそろえて比べる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX",
+                "SCALE"
+              ]
+            },
+            {
+              "title": "E05 因果関係を調べる",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "地上のログ、周波数、経路の日照、他地点での同時障害を並べる。衛星のピーク時刻と一局の不調が近いだけなら関連の候補にとどめる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX",
+                "SCALE"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 通信訓練の記録",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "訓練で用いた無線方式や周波数帯を伏せたままR番号だけを記録すると、後から影響の可能性を検討しにくい。業務上許される範囲で方式と時刻、受信品質を残す。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX",
+                "SCALE"
+              ]
+            },
+            {
+              "title": "P02 二つの受信局",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "同じ送信を受ける二つの局のうち一局だけが聞こえなかったなら、アンテナや局地的な雑音も調べる。両局で同時に弱くなった場合でも送信側の状態を先に確認する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX",
+                "SCALE"
+              ]
+            },
+            {
+              "title": "P03 公共施設の連絡網",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "庁舎の代替連絡手段を点検する場合、短波、地上系無線、有線の経路を区別する。参考値の番号だけで設備を停止せず、施設の手順と正式な情報を確認する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX",
+                "SCALE"
+              ]
+            },
+            {
+              "title": "P04 指数表記の練習",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "小数点の位置を六桁移してμW/m²に直し、逆に100万で割って元の値へ戻せるかを試す。倍率の変化と段階番号の変化を別々に答える。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX",
+                "SCALE"
+              ]
+            },
+            {
+              "title": "P05 境界を比較する",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Rの区分には共通の倍率がない。下限をすべて同じ単位で書いて、超えた境界のうち最も高いものを選ぶ。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "0.0001 W/m²は何段階？",
+                  "answer": "100 μW/m²なのでR3相当。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "X20の水準なら？",
+                  "answer": "2000 μW/m²でR5相当。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "R0は受信障害がない保証か。",
+                  "answer": "保証ではない。入力がR1未満という内部表記。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX",
+                "SCALE"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "concept": {
+            "path": "figures/SW.17/concept.svg",
+            "alt": "R1・M1 10 μW/m²、R2・M5 50 μW/m²、R3・X1 100 μW/m²",
+            "caption": "R2の下限はR1の5倍、R3はR2の2倍。",
+            "source": "自作。本文の仮想例を図示。"
+          },
+          "compare": {
+            "path": "figures/SW.17/compare.svg",
+            "alt": "R3・X1 100 μW/m²、R4・X10 1000 μW/m²、R5・X20 2000 μW/m²",
+            "caption": "X10はX1の10倍。前図と横軸の範囲が異なる。",
+            "source": "自作。本文の仮想例を図示。"
+          }
+        }
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "R等級は、太陽X線が強まったときに昼側の短波通信が受ける影響の目安です。",
+            "M1の水準でR1、M5でR2、X1でR3に達します。",
+            "NEXUSの参考段階は個々の無線局での障害を証明しません。"
+          ],
+          "figures": [
+            "concept"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 放送が聞こえにくいとき"
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 不等間隔の境界"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "DOC",
+            "NX",
+            "SCALE"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "GOESの長波長側のX線帯で放射照度を読みます。",
+            "M1、M5、X1はそれぞれ10、50、100 μW/m²。段階ごとの倍率は一定ではありません。",
+            "0.1〜0.8 nm帯の取得最大が60 μW/m²ならR2相当です。",
+            "地上の受信低下を調べるには日最大だけでなく、その時刻に通信経路が昼側だったかも確認します。"
+          ],
+          "figures": [
+            "concept",
+            "compare"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 対象とする放射"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 単位の換算"
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 X級の中を分ける"
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 NOAAの分値で確認"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "DOC",
+            "NX",
+            "SCALE"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 放送が聞こえにくいとき",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 対象とする放射",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 不等間隔の境界",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 光から電離へ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 単位の換算",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定列の違い",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 境界近くの表示",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 X級の中を分ける",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 NOAAの分値で確認",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 3,
+              "title": "E04 欠測と時刻分解能",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 二つの受信局",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 境界を比較する",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "references": [
+        {
+          "id": "DATA",
+          "organization": "NOAA SWPC",
+          "title": "GOES primary — xrays",
+          "url": "https://services.swpc.noaa.gov/json/goes/primary/xrays-7-day.json",
+          "section": "2026年12月21日JST • flux / energy / satellite",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "DOC",
+          "organization": "NOAA SWPC",
+          "title": "GOES x-ray flux",
+          "url": "https://www.spaceweather.gov/products/goes-x-ray-flux",
+          "section": "測定帯域と運用上の注意",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "NX",
+          "organization": "NEXUS",
+          "title": "集計・閾値",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/0450711c5f66722518cf230348eb2d67e76f7a05/world_backend/extra507.py",
+          "section": "parse_goes / SW.17",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "SCALE",
+          "organization": "NOAA SWPC",
+          "title": "NOAA Space Weather Scales",
+          "url": "https://www.spaceweather.gov/noaa-scales-explanation",
+          "section": "Radio Blackouts",
+          "checked_at": "2026-12-22"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "SW.03",
+          "relation": "入力となるX線フラックス"
+        },
+        {
+          "id": "SW.04",
+          "relation": "イベント表のフレア等級"
+        },
+        {
+          "id": "SW.16",
+          "relation": "陽子を対象とするS尺度"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 2,
+          "theme": "一般知識の補助・太陽放射と大気"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": false,
+        "description": "GOESの0.1〜0.8 nm帯のfluxの日本時間日内取得最大からR相当を求める。地上での通信障害件数ではない。"
+      }
+    }
+  }
+}

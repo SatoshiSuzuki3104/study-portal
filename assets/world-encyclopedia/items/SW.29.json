@@ -1,0 +1,711 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "SW",
+  "items": {
+    "SW.29": {
+      "metric_id": "SW.29",
+      "title_ja": "惑星間磁場Bz GSM 早朝平均",
+      "title_en": "Early morning mean GSM Bz",
+      "unit": "nT",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-22",
+      "wikipedia": {
+        "summary": "太陽風に含まれる磁場の南北成分は、地球の昼側の磁場とどのように結合するかを考えるために重要である。地球の磁気双極子を基準に軸を定めたGSM座標では、負のZ成分は南向きに対応する。この成分を一定の期間で平均すると、北向きと南向きの寄与の差を知ることができる。強い南向きの短い区間と、弱い南向きが長く続く区間が同じ平均になることもあるので、最小値や時間割合も合わせて読む。",
+        "scope": "太陽風の基礎と指標の読み方",
+        "difference": "日本時間0時から6時直前の主衛星のbz_gsmを使用。有効な1分値の算術平均を採用。360分中324分以上が必要。",
+        "checked_at": "2026-12-22",
+        "ja": {
+          "title": "太陽風",
+          "url": "https://ja.wikipedia.org/wiki/%E5%A4%AA%E9%99%BD%E9%A2%A8"
+        },
+        "en": {
+          "title": "Solar wind",
+          "url": "https://en.wikipedia.org/wiki/Solar_wind"
+        },
+        "attribution": "日英Wikipediaを参考に独自記述。本文・画像の転載なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "惑星間磁場Bz GSM 早朝平均",
+        "lead": "Bzの符号をそのまま残して平均します。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 平均ゼロの二通り",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "常に0の場合と、同じ幅で正負の間を往復する場合を考える。どちらも平均は0でも、後者には南向きの時間がある。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "B02 対象と時刻",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "日本時間0時から6時直前の主衛星のbz_gsmを使用。有効な1分値の算術平均を採用。360分中324分以上が必要。符号を反転した南向き成分ではなく、北側を正とした元の列を読む。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "B03 先に平均するか",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "図の上は−6と2を足して2で割った結果の絶対値、下は6と2を足して2で割った結果である。上の方が小さいのは相殺による。"
+                },
+                {
+                  "type": "figure",
+                  "id": "concept"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "B04 単一成分の意味",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Bzが0でもX方向やY方向に磁場があれば全強度は正となる。Z成分の平均が0のときにも同じ注意が必要だ。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "B05 関連する量",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "同じ平均でも極小の深さは異なる。負側の強さを調べるときは最小と継続時間の両方を見る。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 正負に分ける",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "正の寄与の合計から負の寄与の絶対値合計を引き、総有効数で割る。0の行も有効であれば分母に入る。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\bar z=(S_+-S_-)/N",
+                  "note": "S₊は正の和、S₋は負の値の絶対値の和。Nは有効な分数。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "T02 集計の分母と範囲",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "XやYの成分を足さず、bz_gsmだけを符号付きで集計する。 式のIは対象列が有効な分の集合、Nはその個数。結果はnTで表す。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\bar x=\\frac{1}{N}\\sum_{i\\in I}x_i",
+                  "note": "bz_gsmを用いた算術平均。欠測は集合に含めない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "T03 入力を特定する",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "配信行のactiveが真であることを確かめ、UTC前日15時以上21時未満を選ぶ。GSE座標のZ成分も並ぶため列名の末尾まで読む。座標変換前の値を代用しない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "T04 有効率の点検",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "各時台に60個ずつの標本があった。全時刻があることだけで測器の校正精度は保証できない。 6時を過ぎても323分以下なら現行の集計は値を出さない。324分は採用条件の下限で、欠測の偏りがなくなる境界ではない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "T05 時間帯を分ける",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "0時台から5時台まで順に、各時台の平均は0.17、0.6143、-2.2145、-2.7253、-0.2903、-0.3272（nT）。最初の二つの時台は正の平均だが、2時台と3時台の負の値が大きい。"
+                },
+                {
+                  "type": "figure",
+                  "id": "compare"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 最小値との比較",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "同じ標本から得た最小値が平均より大きい場合、符号や時間窓の選択を点検する。最小−3.63と平均−0.7955の関係はこの条件を満たす。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "E02 比較条件",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "他の資料が南向きを正に描く場合は、凡例で符号の規約を確認してから重ねる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "E03 速報で検算",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "2026年12月22日JST、NOAAのSOLAR1で有効360分。符号付き合計−286.38を360で割る。同じ分値の絶対値を先に取った平均は1.407 nTだった。 全区間の平均は-0.7955 nT。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "E04 影響の限界",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "磁気圏へのエネルギーの伝わり方は太陽風速度や継続時間にも依存する。Bzの平均だけで磁気嵐の規模を予測することはできない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "E05 表示の工夫",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "基準線0を示して、負の棒がどこから下がるか見えるようにする。片側だけの縦軸では符号反転を見落としやすい。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 変化の要約",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "南北の偏りを見る目的なら符号を残した平均、負の時間の長さを見る目的なら割合を用いる。両方を同じ図の二つの軸に載せる場合は単位を明記する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "P02 相殺の例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "午前1時までは正で後半に大きく負になる場合、6時間の平均から最初の向きは分からない。時台ごとの変化も保存する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "P03 公共測位の調査",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "測位の不調を調べるなら、受信機の時刻や捕捉状況、電離圏資料を併せて見る。負の早朝平均だけで原因を確定しない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "P04 符号の復習",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "負号を含む量は数直線上で足し引きする。絶対値に直す時点を変えるだけで問いが変わる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "P05 向きの演習",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "同じ時間幅で得た値について、南向きの長さと符号付き平均を区別しよう。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "−5と+5の平均は？",
+                  "answer": "0 nT。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "同じ二点の絶対値の平均は？",
+                  "answer": "5 nT。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "平均負なら全分負か。",
+                  "answer": "正が混じっても負の寄与が大きければ平均は負。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "concept": {
+            "path": "figures/SW.29/concept.svg",
+            "alt": "平均の絶対値 2 nT、絶対値の平均 4 nT",
+            "caption": "棒は非負量を比較する。符号付きの平均そのものは−2 nT。",
+            "source": "自作。本文の仮想例を図示。"
+          },
+          "compare": {
+            "path": "figures/SW.29/compare.svg",
+            "alt": "日本時間の開始時刻順。0時台 0.17、1時台 0.6143、2時台 -2.2145、3時台 -2.7253、4時台 -0.2903、5時台 -0.3272",
+            "caption": "主衛星の1分値から各時台の平均を計算。各時台60分。表示は小数第4位まで。",
+            "source": "NOAA SWPC RTSW（DATA）から自作。"
+          }
+        }
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "Bzの符号をそのまま残して平均します。",
+            "南向きの負と北向きの正は足すと相殺します。",
+            "負の平均でも全時間が南向きだったとは言えません。"
+          ],
+          "figures": [
+            "concept"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 平均ゼロの二通り"
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 先に平均するか"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "TRACE",
+            "PHYS",
+            "NX"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "GSMのZ軸の正は北側です。",
+            "等時間の−6と+2なら平均は−2 nTです。",
+            "絶対値の平均は4 nTで、向きの情報を失います。",
+            "南向きだった時間を知るには負の分を別に数えます。"
+          ],
+          "figures": [
+            "concept",
+            "compare"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 対象と時刻"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 集計の分母と範囲"
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 時間帯を分ける"
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 速報で検算"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "TRACE",
+            "PHYS",
+            "NX"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 平均ゼロの二通り",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 対象と時刻",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 先に平均するか",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 正負に分ける",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 集計の分母と範囲",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 入力を特定する",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 有効率の点検",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 時間帯を分ける",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 速報で検算",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 3,
+              "title": "E04 影響の限界",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 相殺の例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 向きの演習",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "references": [
+        {
+          "id": "DATA",
+          "organization": "NOAA SWPC",
+          "title": "Real Time Solar Wind",
+          "url": "https://services.swpc.noaa.gov/json/rtsw/rtsw_mag_1m.json",
+          "section": "SOLAR1 • 2026-12-22 00:00–06:00 JST • bz_gsm",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "TRACE",
+          "organization": "NOAA SWPC",
+          "title": "Real Time Solar Wind",
+          "url": "https://www.spaceweather.gov/products/solar-wind",
+          "section": "IMF GSM / Plasma",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "PHYS",
+          "organization": "NOAA SWPC",
+          "title": "Geomagnetic Storms",
+          "url": "https://www.spaceweather.gov/phenomena/geomagnetic-storms",
+          "section": "太陽風と地球磁気圏",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "NX",
+          "organization": "NEXUS",
+          "title": "早朝集計条件",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/71b69d7ca4e19e0f1f2523f4c3d16d69c494f019/world_backend/extra521.py",
+          "section": "solar_wind / SW.29",
+          "checked_at": "2026-12-22"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "SW.10",
+          "relation": "GSMの符号"
+        },
+        {
+          "id": "SW.30",
+          "relation": "負側の極値"
+        },
+        {
+          "id": "SW.32",
+          "relation": "負の分数を数える"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 2,
+          "theme": "一般知識の補助・太陽放射と大気"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": false,
+        "description": "日本時間0時から6時直前の主衛星のbz_gsmを使用。有効な1分値の算術平均を採用。360分中324分以上が必要。"
+      }
+    }
+  }
+}

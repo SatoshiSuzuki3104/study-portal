@@ -1,5 +1,7 @@
 # EXP-γ integration handoff
 
+> PR #383 の独立開発時点の記録です。統合後の実装は [8d3b18d0](https://github.com/SatoshiSuzuki3104/study-portal/commit/8d3b18d0) とその後の変更を参照してください。本番での受入確認は別途必要です。
+
 The host entry point is createExpansionHost(getContext, navigate). It owns
 one opt-in mount at a time. On an existing screen entry, call open with
 EX04, EX09 or EX10 and a dedicated root supplied by the existing screen.

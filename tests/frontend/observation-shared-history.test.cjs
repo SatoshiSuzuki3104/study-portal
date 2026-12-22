@@ -74,3 +74,134 @@ test('malformed, duplicate, and wrong-kind rows do not establish coverage', () =
   cache.remember(ticket, { ...q, kind: 'OBS' }, [row('4')]);
   assert.equal(cache.find(c, { ...request, kind: 'FCST' }), null);
 });
+
+const world = fs.readFileSync('frontend/world/world.template.js', 'utf8');
+
+test('encyclopedia shares one HTTP page and keeps the post-refresh response cached', async (t) => {
+  const { createServer } = require('node:http');
+  const { once } = require('node:events');
+  const calls = [];
+  const waiting = [];
+  let bodyBytes = 0;
+  const send = (response, rows) => {
+    const body = JSON.stringify(rows);
+    bodyBytes += Buffer.byteLength(body);
+    response.end(body);
+  };
+  const server = createServer((request, response) => {
+    calls.push(request.url);
+    const handle = waiting.shift();
+    if (handle) handle(response);
+    else send(response, [row]);
+  });
+  t.after(() => server.closeAllConnections());
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => server.close());
+  const root = 'http://127.0.0.1:' + server.address().port;
+  const nextRequest = () => new Promise((resolve) => waiting.push(resolve));
+  const source = world.slice(
+    world.indexOf('    async history(r, days) {'),
+    world.indexOf('    qualifications:'),
+  );
+  const cache = new Map();
+  let time = 0;
+  const bridge = vm.runInNewContext(
+    code + '\nconst { allRows } = createObservationRepository();\n({' + source + '})',
+    {
+      encHistoryCache: cache,
+      encStrictKey: (row) => row.location_id,
+      cfg: () => ({ root, key: 'fixture' }),
+      validDate: () => true,
+      validate: (rows) => rows,
+      today: () => '2026-12-12',
+      shift: () => '2026-11-12',
+      sharedObservationHistory: { find: () => null },
+      Date: { now: () => time },
+      AbortController,
+      URLSearchParams,
+      fetch: (url, options) => {
+        assert.equal(new URL(url).origin, root);
+        return fetch(url, { ...options, redirect: 'error' });
+      },
+      setTimeout,
+      clearTimeout,
+    },
+  );
+  const row = {
+    local_date: '2026-12-12',
+    metric_id: 'WX.01',
+    location_id: 'synthetic',
+    source_id: 'fixture',
+    data_type: 'OBS',
+    value: 1,
+  };
+  const firstRequest = nextRequest();
+  const first = bridge.history(row, 30);
+  const concurrent = bridge.history(row, 30);
+  const firstResponse = await firstRequest;
+  send(firstResponse, [row]);
+  assert.deepEqual(await first, await concurrent);
+  t.diagnostic(`Concurrent history: ${calls.length} HTTP responses, ${bodyBytes} body bytes`);
+  assert.equal(calls.length, 1);
+  assert.equal(new URL(calls[0], root).searchParams.get('limit'), '500');
+
+  time = 300000;
+  const expiredRequest = nextRequest();
+  const expired = bridge.history(row, 30);
+  const expiredResponse = await expiredRequest;
+  cache.clear();
+  const refreshedRequest = nextRequest();
+  const refreshed = bridge.history(row, 30);
+  send(await refreshedRequest, [{ ...row, value: 2 }]);
+  assert.equal((await refreshed)[0].value, 2);
+  send(expiredResponse, [row]);
+  assert.equal((await expired)[0].value, 1);
+  assert.equal((await bridge.history(row, 30))[0].value, 2);
+  assert.equal(calls.length, 3);
+
+  const failureRequest = nextRequest();
+  const failure = bridge.history(row, 366);
+  const failedResponse = await failureRequest;
+  failedResponse.writeHead(503).end();
+  await assert.rejects(failure, /503/);
+  const retryRequest = nextRequest();
+  const retry = bridge.history(row, 366);
+  send(await retryRequest, [row]);
+  assert.equal((await retry)[0].value, 1);
+  assert.equal(calls.length, 5);
+});
+
+test('a superseded upper-air failure keeps the replacement station request', async () => {
+  const start = world.indexOf(
+    '    async function draw(force = false)',
+    world.indexOf('  function upperStationPanel()'),
+  );
+  const source = world.slice(start, world.indexOf('    panel.ontoggle', start));
+  const pending = [];
+  let credentials = 'first-key';
+  const draw = vm.runInNewContext(source + '\ndraw', {
+    requestId: 0,
+    select: { value: '47778' },
+    currentDate: '2026-12-12',
+    cfg: () => ({ root: 'fixture', key: credentials }),
+    body: { replaceChildren() {}, append() {} },
+    el: () => ({}),
+    upperStations: { 47778: ['fixture'] },
+    upperStationCache: new Map(),
+    loadUpperStation: () => new Promise((resolve, reject) => pending.push({ resolve, reject })),
+  });
+  const old = draw();
+  const replacement = draw(true);
+  pending[0].reject(Error('fixture timeout'));
+  await old;
+  const revisit = draw();
+  assert.equal(pending.length, 2);
+  pending[1].resolve({ rows: [], profileRows: [] });
+  await Promise.all([replacement, revisit]);
+  credentials = 'second-key';
+  const differentConnection = draw();
+  assert.equal(pending.length, 3);
+  pending[2].resolve({ rows: [], profileRows: [] });
+  await differentConnection;
+});

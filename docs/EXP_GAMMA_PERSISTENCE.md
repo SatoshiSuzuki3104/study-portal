@@ -1,5 +1,7 @@
 # EXP-γ: persistence boundary and existing device health
 
+> PR #383 の独立開発時点の記録です。統合後の実装は [8d3b18d0](https://github.com/SatoshiSuzuki3104/study-portal/commit/8d3b18d0) とその後の変更を参照してください。本番での受入確認は別途必要です。
+
 The existing storage.js portalDB.stats() exposes device-wide approximate
 UTF-16 key/value byte counts, pending writes, recovery and legacy counts,
 readiness and a fault message. The EX09 adapter exposes only numeric

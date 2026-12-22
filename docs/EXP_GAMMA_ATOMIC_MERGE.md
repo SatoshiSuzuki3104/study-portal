@@ -1,5 +1,7 @@
 # EXP-γ atomic checkpoint merge candidate
 
+> PR #383 の独立開発時点の記録です。統合後の実装は [8d3b18d0](https://github.com/SatoshiSuzuki3104/study-portal/commit/8d3b18d0) とその後の変更を参照してください。本番での受入確認は別途必要です。
+
 Base: aeaf91de77dc1f57aedbb368945c1c378e5b5f2f.
 The existing cloud.js recursive merge is not suitable for checkpoint
 revision, answers and completion as separate fields. The candidate

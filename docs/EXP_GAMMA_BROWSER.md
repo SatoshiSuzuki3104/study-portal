@@ -1,17 +1,16 @@
 # EXP-γ isolated browser gate
 
+> PR #383 の独立開発時点の記録です。統合後の実装は [8d3b18d0](https://github.com/SatoshiSuzuki3104/study-portal/commit/8d3b18d0) とその後の変更を参照してください。本番での受入確認は別途必要です。
+
 Run `python tests/browser/test_exp_gamma.py` with the existing pinned
-Playwright requirements and Chromium/WebKit installed. The dedicated
-path-filtered PR workflow follows the existing Discovery pattern; no
-shared workflow is modified. Requests are intercepted, only fixture HTML
+Playwright requirements and Chromium/WebKit installed. The shared NEXUS quality gate runs this test
+in the EXP browser regression step on pull requests to main. Requests are intercepted, only fixture HTML
 and checked-in module sources are served, and no production API or DB
 is contacted. No new application dependency. Supplied measurements and
 identity are synthetic. It tests all three independent mounts, four
 viewport widths, navigation, account switching and browser exceptions.
 It does not validate production CSS/themes, real device performance,
-authentication, PWA cache or shared screen integration. Dedicated CI
-consumes runner time; coordinator may consolidate after integration.
-Rollback: remove this dedicated gate via a reviewed revert only.
+authentication, PWA cache or shared screen integration.
 
 Expanded coverage: explicit checkpoint restore across remount, all three
 decision stages and completion with an incorrect reporting answer, a

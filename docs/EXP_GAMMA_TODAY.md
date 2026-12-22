@@ -1,5 +1,7 @@
 # EXP-γ Phase III independent home projection and capacity display
 
+> PR #383 の独立開発時点の記録です。統合後の実装は [8d3b18d0](https://github.com/SatoshiSuzuki3104/study-portal/commit/8d3b18d0) とその後の変更を参照してください。本番での受入確認は別途必要です。
+
 EX10 consumes the proposed EXP-α/β home summary contract. The integration
 boundary must authenticate scope, select the existing shared JST date, validate
 provider integration and resolve feature IDs through existing navigation. The

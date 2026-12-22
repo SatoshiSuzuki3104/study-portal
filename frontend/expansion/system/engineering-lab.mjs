@@ -76,7 +76,11 @@ function restoreAttempt(input, scope) {
 
 function startAttempt(id, scope, existingRows) {
   const item = findCase(id);
-  if (!existingRows.some(([key, row]) => key === id && row.name === item.title)) {
+  if (
+    !existingRows.some(
+      ([key, row]) => key === id && row.name?.replace(/^判断演習：/u, '') === item.title,
+    )
+  ) {
     throw new Error('Existing OJT reference unavailable');
   }
   return restoreAttempt({ version: 1, scope, id, answers: [], completed: false }, scope);

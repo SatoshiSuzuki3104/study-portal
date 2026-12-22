@@ -1,5 +1,7 @@
 # EXP-γ Phase I checkpoint and capacity-audit adapter
 
+> PR #383 の独立開発時点の記録です。統合後の実装は [8d3b18d0](https://github.com/SatoshiSuzuki3104/study-portal/commit/8d3b18d0) とその後の変更を参照してください。本番での受入確認は別途必要です。
+
 ## EX04
 Explicit versioned checkpoint JSON export/import; no automatic writes. Validate the
 current trusted account scope and currently visible stable OJT reference on both

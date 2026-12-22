@@ -77,6 +77,17 @@ def main():
         "JSON bytes",
         payload_bytes,
     )
+    # This is a JSON payload estimate, not physical PostgreSQL storage or a quota check.
+    steady_daily_bytes = (payload_bytes + args.days - 1) // args.days
+    print(
+        "national payload estimate (not DB disk usage)",
+        "unique rows/day",
+        EXPECTED_PER_DAY,
+        "JSON bytes/day",
+        steady_daily_bytes,
+        "JSON bytes/365 days",
+        steady_daily_bytes * 365,
+    )
     if args.mode == "collect":
         changed, verified = save_and_verify(rows)
         print("submitted", len(rows), "inserted or revised", changed, "readback verified", verified)

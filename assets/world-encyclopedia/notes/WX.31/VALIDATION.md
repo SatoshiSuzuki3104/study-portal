@@ -1,0 +1,3 @@
+# WX.31 rev1 初稿検査記録
+基準main 2af399379d8609e89457a8f7450d9adfb0291ce4。固定割当、個別/旧分類/manifest、関連16PR直接変更パス、現行マスター・資格met確認。マスター候補jma_obs。現行expanded_model.pyのcloud_cover_midは中層（高度3〜8km）の面積率の瞬時%をJST00〜23時の有効標本で平均（om_hourly FCST／om_hourly_archive ANALYSIS）。地上の観測天空割合・雲形/雲層別観測とは別系列。実採用・保存未確認。自動比較保留。
+{"id":"WX.31","body":4674,"wiki":246,"fig":6,"math":8,"quiz":25,"refs":12,"chapters":20,"emRemoved":7,"emOverflow":0}。本文text/keyのみ。主要JSON SchemaキーワードJS部分検査、項目/status/章/図/出典/学習深度・関連ID照合、図ファイル存在検査、強調候補の段落4件/30%上限を保守的に静的検査、基準WX.01 rev7の4タブ章数比較を実施。正式validator・全主張独立校閲・全面的な質的比較・SVG/MathJax・各端末実描画・最新CI・採用/保存・正式マージ・公開未確認。作成中・Draft。

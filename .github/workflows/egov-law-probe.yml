@@ -6,10 +6,16 @@ on:
       - 'world_backend/test_egov_law_updates.py'
       - '.github/workflows/egov-law-probe.yml'
   workflow_dispatch:
+  schedule:
+    - cron: '41 3 * * *'
 permissions:
   contents: read
+concurrency:
+  group: egov-law-collection
+  cancel-in-progress: false
 jobs:
   verification:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -24,3 +30,16 @@ jobs:
           name: egov-law-probe
           path: egov_evidence.json
           retention-days: 7
+  collect:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.WORLD_EGOV_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s world_backend -p test_egov_law_updates.py -v
+      - name: Ingest official recent update lists and verify saved payloads
+        env:
+          WORLD_EGOV_ENABLED: ${{ vars.WORLD_EGOV_ENABLED }}
+          WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
+          WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
+        run: python3 world_backend/egov_law_updates.py --mode collect --days 7

@@ -62,6 +62,20 @@ def expected_source(metric):
     raise ValueError("unknown EQ route")
 
 
+def is_no_event(metric_id, payload):
+    """Validate the saved no-event marker shared by the EQ audits."""
+    coverage = payload.get("coverage")
+    return (
+        metric_id in NOT_APPLICABLE
+        and payload.get("status") == "NOT_APPLICABLE"
+        and payload.get("value_numeric") is None
+        and payload.get("value_text") in (None, "該当なし")
+        and isinstance(coverage, dict)
+        and type(coverage.get("events")) is int
+        and coverage["events"] == 0
+    )
+
+
 def assess(metric, row, today):
     if row is None:
         return "NO_SAVED_RECORD"
@@ -96,7 +110,7 @@ def assess(metric, row, today):
     if not isinstance(coverage, dict):
         return "INVALID"
     if payload.get("status") == "NOT_APPLICABLE":
-        if metric_id not in NOT_APPLICABLE or value is not None or coverage.get("events") != 0:
+        if not is_no_event(metric_id, payload):
             return "INVALID"
         return "NO_EVENT" if coverage.get("complete_time_window") is True else "PARTIAL_NO_EVENT"
     if metric_id in TEXT_METRICS:
