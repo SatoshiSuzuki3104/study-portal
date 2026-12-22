@@ -1760,6 +1760,79 @@ def check_analysis_detail_layout_audit(page):
     print(f"PASS: {len(expected)} detail card shells; {total} layout conditions; no live DB")
 
 
+def check_forecast_history_mode(browser):
+    """Exercise the actual card default, visible type label and snapshot switch."""
+    page = browser.new_page(viewport={"width": 390, "height": 844})
+    url = "https://forecast-history-fixture.test/"
+    page.route("**/*", lambda route: route.abort())
+    page.route(
+        url,
+        lambda route: route.fulfill(
+            status=200,
+            content_type="text/html",
+            body="""
+        <input id="world500Date" value="2024-03-01" type="date">
+        <input id="world500Period" value="10">
+        <input id="world500Metric" value="WX.29">
+        <input id="world500Series" value="FCST">
+        <div id="world500ChartStatus"></div><div id="world500Chart"></div>
+        """,
+        ),
+    )
+    try:
+        page.goto(url)
+        for path in (
+            "frontend/shared/utc-day.js",
+            "frontend/ui/chart-bottom-sheet.js",
+            "frontend/world/observation-dashboard.js",
+        ):
+            page.add_script_tag(content=(ROOT / path).read_text(encoding="utf-8"))
+        page.evaluate("""() => {
+            const metric = {id: 'WX.29', name: '全雲量', category: 'WX', unit: '%', supported: true};
+            const rows = ['2024-02-27','2024-02-28','2024-03-01'].map((local_date,i) => ({
+                metric_id: metric.id, source_id: 'om_hourly', location_id: 'tsukamoto-grid:fixture',
+                data_type: 'FCST', local_date, revision: 1, payload: {
+                    canonical_unit: '%', value_numeric: i * 10, fetched_at: local_date+'T01:00:00Z',
+                    location: {name:'模擬塚本'}, extra: {model:'fixture'}
+                }
+            }));
+            window.forecastReads = 0;
+            const dashboard = createObservationDashboard({
+                catalog: [metric], groups: {WX:'気象'},
+                req: async () => {window.forecastReads++; return rows;},
+                cfg: () => ({root:'fixture', key:'fixture'}),
+                validate: rows => rows, numeric: row => Number.isFinite(row.payload.value_numeric),
+                partialRecord: () => false, validDate: day => Number.isFinite(Date.parse(day)),
+                shift: (day,n) => new Date(Date.parse(day)+n*86400000).toISOString().slice(0,10),
+                $: id => document.getElementById(id),
+                el: (tag,text,cls) => {
+                    const node = document.createElement(tag);
+                    if (text != null) node.textContent=text;
+                    if (cls) node.className=cls;
+                    return node;
+                },
+                sources: {om_hourly:['Open-Meteo']}, types: {FCST:'予報'}
+            });
+            dashboard.render();
+        }""")
+        card = page.locator(".world500-chart-card")
+        expect(card.locator("h4")).to_contain_text("保存予報履歴（実測ではない）")
+        expect(card.locator("svg.world500-main-plot [data-point-marker]")).to_have_count(3)
+        reads = page.evaluate("window.forecastReads")
+        card.get_by_role("button", name="詳細・設定を開く", exact=False).click()
+        picker = page.get_by_label("予報スナップショット")
+        expect(picker).to_have_value("__daily_saved_forecasts__")
+        picker.select_option("__latest_each_series__")
+        expect(card.locator("h4")).not_to_contain_text("保存予報履歴")
+        expect(page.locator("svg.world500-main-plot [data-point-marker]")).to_have_count(1)
+        picker.select_option("__daily_saved_forecasts__")
+        expect(card.locator("h4")).to_contain_text("保存予報履歴（実測ではない）")
+        expect(page.locator("svg.world500-main-plot [data-point-marker]")).to_have_count(3)
+        assert page.evaluate("window.forecastReads") == reads
+    finally:
+        page.close()
+
+
 def check_daily_forecast_history(page):
     """Saved forecasts retain target days and per-day provenance, never a trend line."""
     original = page.viewport_size
@@ -3906,6 +3979,7 @@ def main():
                     [view, cards.length]))};
         }""")
         print(f"PASS: full analysis inventory {counts}")
+        check_forecast_history_mode(browser)
         check_daily_forecast_history(page)
         check_catalog_event_ledgers(page)
         check_catalog_special_plots(page)

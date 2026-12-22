@@ -1,0 +1,711 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "SW",
+  "items": {
+    "SW.21": {
+      "metric_id": "SW.21",
+      "title_ja": "太陽風速度 早朝平均",
+      "title_en": "Early morning mean solar wind speed",
+      "unit": "km/s",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-22",
+      "wikipedia": {
+        "summary": "太陽の外層から吹き出すプラズマには、速さの異なる流れが存在する。地球の太陽側の観測点を通る陽子集団の速さを時間ごとに測ると、速い流れの到着やゆっくりした変化を調べられる。決まった時間帯の平均を比べる方法には、毎日同じ長さの区間を使える利点がある。ただし速度が変わった順序は平均から消える。特定の衛星から見た時間変化であり、一つの粒子が太陽から地球まで移動した平均速度とは異なる。",
+        "scope": "太陽風の基礎と指標の読み方",
+        "difference": "日本時間0時から6時直前の主衛星のproton_speedを使用。有効な1分値の算術平均を採用。360分中324分以上が必要。",
+        "checked_at": "2026-12-22",
+        "ja": {
+          "title": "太陽風",
+          "url": "https://ja.wikipedia.org/wiki/%E5%A4%AA%E9%99%BD%E9%A2%A8"
+        },
+        "en": {
+          "title": "Solar wind",
+          "url": "https://en.wikipedia.org/wiki/Solar_wind"
+        },
+        "attribution": "日英Wikipediaを参考に独自記述。本文・画像の転載なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "太陽風速度 早朝平均",
+        "lead": "早朝6時間の太陽風の速さを、使える分だけ足して平均します。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 速い流れはいつ来たか",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "前半300、後半500 km/sの例と、順序を入れ替えた例を比べる。どちらも代表値は400だが、最後に速くなったのは前者だけである。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "B02 対象と時刻",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "日本時間0時から6時直前の主衛星のproton_speedを使用。有効な1分値の算術平均を採用。360分中324分以上が必要。速度成分の符号を足すのではなく、流れの速さの配信欄を読む。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "B03 中間の棒",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "図の平均は前半と後半のちょうど中間である。もし前半が後半の2倍の長さなら、平均は300の側へ寄る。棒の高さを比べるときには各区間の長さを確認しよう。"
+                },
+                {
+                  "type": "figure",
+                  "id": "concept"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "B04 移動距離との違い",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "この値に6時間を掛けた量は、流れをそのまま追跡できたと仮定した距離である。固定点の時系列は次々に来る別の粒子集団を見ている。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "B05 関連する量",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "最大は短い高速区間に敏感で、平均は長く続いた流れの影響を受ける。両方を並べると一時的な変化を見分けるきっかけになる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 時台をまとめ直す",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "時間帯ごとの和はその平均に有効数を掛ければ元に戻る。元の和をすべて足して総有効数で割る。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\bar v=\\frac{\\sum_h N_h\\bar v_h}{\\sum_h N_h}",
+                  "note": "時台hの有効数と平均速度を使う。標本のない時台は除く。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "T02 集計の分母と範囲",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "同じ間隔の速度を一つずつ加える。欠測は速さゼロの標本ではないので分母にも入れない。 式のIは対象列が有効な分の集合、Nはその個数。結果はkm/sで表す。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\bar x=\\frac{1}{N}\\sum_{i\\in I}x_i",
+                  "note": "proton_speedを用いた算術平均。欠測は集合に含めない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "T03 入力を特定する",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "配信行のactiveが真であることを確かめ、UTC前日15時以上21時未満を選ぶ。配信のproton_speedと、向きを含む速度ベクトルのX成分を区別する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "T04 有効率の点検",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "3時31分と32分は入力が欠け、除外した。この2分を0で補っていない。 6時を過ぎても323分以下なら現行の集計は値を出さない。324分は採用条件の下限で、欠測の偏りがなくなる境界ではない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "T05 時間帯を分ける",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "0時台から5時台まで順に、各時台の平均は355.3483、354.515、350.8833、351.9448、348.3817、342.8533（km/s）。3時台だけ58点である。重みをすべて60に固定すると、この時台をわずかに過大評価する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "compare"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 出所の確認",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "単位km/s、対象時刻、主衛星の順で確認する。日別最新値を表示するSW.06が早朝後の標本なら一致しなくてもよい。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "E02 比較条件",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "前日より速くなったと判断する前に、欠測時刻が高速部分に偏っていないかを調べる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "E03 速報で検算",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "2026年12月22日JST、NOAAのSOLAR1で有効358分。有効値の和125531.7を358で割った。単純な和に距離の意味はない。 全区間の平均は350.6472 km/s。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "E04 逆数に注意",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "速さの平均から距離を割った時間は、各速度から求めた伝播時間の平均とは一般に違う。速度が小さいほど逆数への影響が大きい。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "E05 用途の選択",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "6時間の傾向は平均で、特定の現象の伝播はその時刻付近の値で考える。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 衛星運用の日報",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "流れが全体に速かったかを振り返るには区間平均が使える。受信時刻に合わせて区間をずらすと別の平均になるため、比較表の先頭に日本時間と書く。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "P02 夜勤引継ぎ",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "前日23時の高速流は対象外である。夜勤全体を調べるときは勤務開始からの資料も追加し、早朝だけの統計を勤務全体の記録として転記しない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "P03 科学館の解説",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "移動するベルトに一定間隔で印を付け、1分ごとの速さと全区間の平均を比較する。観測点を通過する流れを同一粒子の追跡と混同しないようにする。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "P04 時間重みの練習",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "毎分の標本が同じ長さを代表している場合だけ単純平均が時間平均の近似になる。区間の長さが違う表では各値が代表する時間を掛けてから合計する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "P05 平均を求める",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "次の演習では少数の値で算術平均を試す。実装の採用本数とは別の計算練習である。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "300、300、600の平均は？",
+                  "answer": "合計1200を3で割り400 km/s。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "3時台が58点なら分母は？",
+                  "answer": "他が完全なら358点。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "6時00分は入るか。",
+                  "answer": "入らない。最後は5時59分。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "concept": {
+            "path": "figures/SW.21/concept.svg",
+            "alt": "前半 300 km/s、後半 500 km/s、平均 400 km/s",
+            "caption": "同じ長さの区間を仮定した算術平均。",
+            "source": "自作。本文の仮想例を図示。"
+          },
+          "compare": {
+            "path": "figures/SW.21/compare.svg",
+            "alt": "日本時間の開始時刻順。0時台 355.3483、1時台 354.515、2時台 350.8833、3時台 351.9448、4時台 348.3817、5時台 342.8533",
+            "caption": "主衛星の1分値から各時台の平均を計算。3時台は58分、他は各60分。表示は小数第4位まで。",
+            "source": "NOAA SWPC RTSW（DATA）から自作。"
+          }
+        }
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "早朝6時間の太陽風の速さを、使える分だけ足して平均します。",
+            "350 km/sなら1秒間で約350 km進む速さです。",
+            "早朝の最後の値や最大値とは別に読みます。"
+          ],
+          "figures": [
+            "concept"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 速い流れはいつ来たか"
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 中間の棒"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "TRACE",
+            "PHYS",
+            "NX"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "0時ちょうどの行は含み、6時ちょうどの行は含めません。",
+            "同じ1分刻みなら各時刻の速さに同じ重みを置きます。",
+            "一部の時間帯が欠けた日は、各時台の平均をもう一度単純平均しても正しい値になるとは限りません。",
+            "速度から地球までの到達時間を考える場合は、流れの向きと観測点の位置も必要です。"
+          ],
+          "figures": [
+            "concept",
+            "compare"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 対象と時刻"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 集計の分母と範囲"
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 時間帯を分ける"
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 速報で検算"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "TRACE",
+            "PHYS",
+            "NX"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 速い流れはいつ来たか",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 対象と時刻",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 中間の棒",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 時台をまとめ直す",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 集計の分母と範囲",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 入力を特定する",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 有効率の点検",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 時間帯を分ける",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 速報で検算",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 3,
+              "title": "E04 逆数に注意",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 夜勤引継ぎ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 平均を求める",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "references": [
+        {
+          "id": "DATA",
+          "organization": "NOAA SWPC",
+          "title": "Real Time Solar Wind",
+          "url": "https://services.swpc.noaa.gov/json/rtsw/rtsw_wind_1m.json",
+          "section": "SOLAR1 • 2026-12-22 00:00–06:00 JST • proton_speed",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "TRACE",
+          "organization": "NOAA SWPC",
+          "title": "Real Time Solar Wind",
+          "url": "https://www.spaceweather.gov/products/solar-wind",
+          "section": "IMF GSM / Plasma",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "PHYS",
+          "organization": "NOAA SWPC",
+          "title": "Solar Wind",
+          "url": "https://www.spaceweather.gov/phenomena/solar-wind",
+          "section": "太陽風と地球磁気圏",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "NX",
+          "organization": "NEXUS",
+          "title": "早朝集計条件",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/71b69d7ca4e19e0f1f2523f4c3d16d69c494f019/world_backend/extra521.py",
+          "section": "solar_wind / SW.21",
+          "checked_at": "2026-12-22"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "SW.06",
+          "relation": "日別の最新速度"
+        },
+        {
+          "id": "SW.22",
+          "relation": "同じ窓での最高速度"
+        },
+        {
+          "id": "SW.26",
+          "relation": "速度の二乗を使う動圧"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 2,
+          "theme": "一般知識の補助・太陽放射と大気"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": false,
+        "description": "日本時間0時から6時直前の主衛星のproton_speedを使用。有効な1分値の算術平均を採用。360分中324分以上が必要。"
+      }
+    }
+  }
+}

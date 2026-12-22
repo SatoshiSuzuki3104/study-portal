@@ -6085,16 +6085,14 @@ function createObservationDashboard({
       function mountCard(card, slot) {
         const panel = el('section', '', 'world500-item world500-chart-card');
         panel.dataset.chartId = card.id;
-        panel.append(
-          el(
-            'h4',
-            card.title +
-              ' ｜ ' +
-              (card.unit || '単位なし') +
-              ' ｜ ' +
-              (card.period === 'day' ? '日別' : card.period === 'month' ? '月次' : '年次'),
-          ),
-        );
+        const title = card.title + ' ｜ ' + (card.unit || '単位なし');
+        const periodLabel =
+          card.period === 'day' ? '日別' : card.period === 'month' ? '月次' : '年次';
+        const heading = el('h4', title + ' ｜ ' + periodLabel);
+        panel.append(heading);
+        function labelKind(label = '') {
+          heading.textContent = title + (label ? ' ｜ ' + label : '') + ' ｜ ' + periodLabel;
+        }
         const actions = el('div', '', 'world500-chart-actions');
         const favorite = el('button');
         const full = el('button', '全画面表示');
@@ -6222,6 +6220,7 @@ function createObservationDashboard({
         const active = () => token === generation && panel.isConnected;
         function paint() {
           chart.replaceChildren();
+          labelKind(types?.[cardKind] || cardKind);
           if (card.style === 'event') {
             let rows = eventRows;
             if (cardKind === 'FCST' && rows.length) {
@@ -6284,6 +6283,7 @@ function createObservationDashboard({
             const latest = snapshotChoice === latestMode;
             forecastHistory = snapshotChoice === historyMode;
             if (forecastHistory) {
+              labelKind('保存予報履歴（実測ではない）');
               list = history;
               chart.append(
                 el(
@@ -6319,6 +6319,7 @@ function createObservationDashboard({
             cardKind === 'ANALYSIS' &&
             list.some((s) => ['om_archive', 'om_hourly_archive'].includes(s.source))
           ) {
+            labelKind('再解析（原典遅延）');
             chart.append(
               el(
                 'small',
@@ -6435,6 +6436,7 @@ function createObservationDashboard({
           if (!loc || !active()) return;
           const n = ++serial;
           location = loc;
+          labelKind();
           if (loc === '__none__') {
             chart.replaceChildren();
             msg.textContent = '観測ログで選択した地点なし。地点を個別に選択できます。';
@@ -6506,6 +6508,7 @@ function createObservationDashboard({
         }
         async function showLocations(nextKind) {
           cardKind = nextKind;
+          labelKind();
           serial++;
           location = '';
           locationSelect = null;
