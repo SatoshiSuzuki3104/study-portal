@@ -68,6 +68,18 @@ class IntelligenceTest(unittest.TestCase):
         self.assertEqual(allowed["author"], "Fixture author")
         self.assertEqual(restricted["summary"], "")
 
+    def test_html_doctype_in_feed_content(self):
+        rss = b"""<rss><channel><item><title>Science news</title>
+            <description><![CDATA[<p><!DOCTYPE html><b>Orbit</b></p>]]></description>
+            <link>https://news.example/orbit</link>
+            <pubDate>Fri, 11 Dec 2026 18:00:00 GMT</pubDate></item></channel></rss>"""
+        [item] = intelligence.parse_feed(rss, self.source, self.terms)
+        self.assertEqual(item["summary"], "Orbit")
+        with self.assertRaisesRegex(ValueError, "unsupported XML"):
+            intelligence.parse_feed(
+                b'<!DOCTYPE rss SYSTEM "https://news.example/dtd">' + rss, self.source, self.terms
+            )
+
     def test_reject_untrusted_xml_scheme_and_hosts(self):
         for url in ("javascript:alert(1)", "https://bad.example", "https://user@news.example"):
             self.assertIsNone(intelligence.checked_url(url, self.source["hosts"]))

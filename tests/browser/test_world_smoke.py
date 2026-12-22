@@ -390,7 +390,7 @@ def check_real_indicator_gallery(browser):
         page.add_style_tag(content=script[start:end])
     anchor = "  window.WorldEncyclopedia = { open, index, summaryStats };"
     assert script.count(anchor) == 1
-    hook = "\n  window.__galleryRender = renderOfficialIndicator;"
+    hook = "\n  window.__galleryRender = renderOfficialIndicator;\n  window.__galleryRedraw = renderDepthSelector;"
     page.add_script_tag(content=script.replace(anchor, anchor + hook))
     page.add_script_tag(content=gallery)
     for width in (390, 1200):
@@ -448,6 +448,42 @@ def check_real_indicator_gallery(browser):
             metrics,
         )
         assert result == 700
+        # A real data/depth rerender must not discard keyboard focus on the
+        # shared gallery control, or steal focus from another control.
+        page.evaluate(
+            """async m => {
+                const root = document.querySelector('#gallery-root');
+                const ctx = {id:m.id, m, day:'2026-12-10', r:null, b:{}, depth:'L4',
+                    depthSelector:root};
+                const outside = document.createElement('button');
+                outside.textContent = 'Focus outside gallery';
+                root.before(outside);
+                window.__galleryRedraw(ctx);
+                await Promise.resolve();
+                const current = () => root.querySelector('.nexus-background-toggle');
+                current().focus({preventScroll:true});
+                current().click();
+                if (document.activeElement !== current() || current().getAttribute('aria-pressed') !== 'true')
+                    throw Error('Gallery focus fixture not established');
+                const old = current();
+                window.__galleryRedraw(ctx);
+                await Promise.resolve();
+                if (old.isConnected || document.activeElement !== current()
+                    || current().getAttribute('aria-pressed') !== 'true')
+                    throw Error('Background gallery focus or state lost after redraw');
+                const scroll = root.closest('dialog').scrollTop;
+                current().click();
+                if (current().getAttribute('aria-pressed') !== 'false' || root.closest('dialog').scrollTop !== scroll)
+                    throw Error('Restored gallery control unavailable');
+                current().focus({preventScroll:true});
+                window.__galleryRedraw(ctx);
+                outside.focus();
+                await Promise.resolve();
+                if (document.activeElement !== outside) throw Error('Gallery stole focus on redraw');
+                outside.remove();
+            }""",
+            next(metric for metric in metrics if metric["id"] == "WX.19"),
+        )
     assert not errors, errors
     page.close()
 

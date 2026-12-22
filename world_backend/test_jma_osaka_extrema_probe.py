@@ -1,7 +1,12 @@
 """Synthetic fixtures for the read-only 10-minute extrema audit."""
 
 import datetime as dt
+import hashlib
 import unittest
+
+import collect as c
+import jma_osaka_daily as daily
+import jma_osaka_hourly as hourly
 
 import jma_osaka_extrema_probe as probe
 from test_jma_osaka_hourly import PUBLISHED, fixture, row_html
@@ -52,6 +57,34 @@ class ExtremaProbeTests(unittest.TestCase):
         self.assertEqual(result["WX.56"]["peak_times_jst"], ["00:10"])
         self.assertEqual(result["WX.59"]["valid_samples"], 144)
         self.assertEqual(result["WX.48"]["status"], "hourly_only")
+
+    def test_verified_records_keep_identity_and_provenance(self):
+        raw = ten_fixture(self.samples)
+        now = dt.datetime(2025, 11, 3, 12, tzinfo=c.UTC)
+        rows = probe.verified_records(raw, self.hourly, self.day, now)
+        coarse = {row["metric_id"]: row for row in hourly.parse(self.hourly, self.day, now)}
+        daily.verify_completeness("ten_minute", rows)
+        for row in rows:
+            metric = row["metric_id"]
+            self.assertEqual(row["record_id"], coarse[metric]["record_id"])
+            self.assertEqual(row["data_type"], "DERIVED")
+            self.assertEqual(row["raw_hash"], hashlib.sha256(raw).hexdigest())
+            expected_hash = hashlib.sha256(self.hourly).hexdigest()
+            self.assertEqual(row["extra"]["hourly_raw_hash"], expected_hash)
+            self.assertEqual(row["coverage"], {"expected_samples": 144, "valid_samples": 144})
+            self.assertEqual(row["value_numeric"], max(row["extra"]["source_values"]))
+            self.assertEqual(row["extra"]["sample_interval_minutes"], 10)
+            self.assertTrue(row["extra"]["not_continuous_extreme_or_duration"])
+            self.assertNotIn(metric, daily.expected_metrics("hourly"))
+
+    def test_no_rows_for_unverified_or_current_day(self):
+        now = dt.datetime(2025, 11, 3, 12, tzinfo=c.UTC)
+        with self.assertRaises(ValueError):
+            raw = ten_fixture(self.samples, mismatch=True)
+            probe.verified_records(raw, self.hourly, self.day, now)
+        with self.assertRaises(ValueError):
+            raw = ten_fixture(self.samples)
+            probe.verified_records(raw, self.hourly, self.day, now - dt.timedelta(days=1))
 
     def test_incomplete_qualified_or_conflicting_observation_rejected(self):
         for kwargs in ({"omit": 10}, {"qualified": True}, {"mismatch": True}):

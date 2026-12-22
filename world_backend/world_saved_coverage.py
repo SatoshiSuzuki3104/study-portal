@@ -14,7 +14,7 @@ import urllib.request
 
 from nexus_catalog import load_catalog, validate_catalog
 from world_operations_audit import catalog_consistency
-from saved_series_routes import ADAPTER_ROUTES
+from saved_series_routes import ADAPTER_ROUTES, WDI_SAVE_HOLDS
 from sea_quality_audit import POLICY as MARINE_POLICY
 from space_weather_audit import UTC_DAILY
 
@@ -88,6 +88,85 @@ def assess_period(item, entry, record, cutoff):
     return result
 
 
+ECB_SOURCES = {"ecb_fx": "OBS", "ecb_cross521": "DERIVED"}
+TREASURY_SOURCES = {
+    "treasury_nom520": "OBS",
+    "treasury_real520": "OBS",
+    "treasury_spread521": "DERIVED",
+}
+
+
+def target_holidays(year):
+    # Gregorian Easter Sunday (Meeus/Jones/Butcher), used for TARGET closures.
+    # https://www.ecb.europa.eu/paym/target/t2/html/index.en.html
+    golden = year % 19
+    century, short_year = divmod(year, 100)
+    leap_century, century_remainder = divmod(century, 4)
+    correction = (century - (century + 8) // 25 + 1) // 3
+    epact = (19 * golden + century - leap_century - correction + 15) % 30
+    leap_year, year_remainder = divmod(short_year, 4)
+    weekday = (32 + 2 * century_remainder + 2 * leap_year - epact - year_remainder) % 7
+    adjustment = (golden + 11 * epact + 22 * weekday) // 451
+    month, offset = divmod(epact + weekday - 7 * adjustment + 114, 31)
+    easter = dt.date(year, month, offset + 1)
+    return {
+        dt.date(year, 1, 1),
+        easter - dt.timedelta(days=2),
+        easter + dt.timedelta(days=1),
+        dt.date(year, 5, 1),
+        dt.date(year, 12, 25),
+        dt.date(year, 12, 26),
+    }
+
+
+def previous_market_day(day, target=False):
+    while day.weekday() >= 5 or (target and day in target_holidays(day.year)):
+        day -= dt.timedelta(days=1)
+    return day
+
+
+def assess_market_date(result, source, day, cutoff):
+    if source in ECB_SOURCES:
+        # ECB 16:00 CET/CEST can fall at the JST boundary. Date-only
+        # metadata cannot establish an exact release hour: allow one open day.
+        reference = previous_market_day(cutoff - dt.timedelta(days=1), target=True)
+        earlier = previous_market_day(reference - dt.timedelta(days=1), target=True)
+        result["expected_through"] = earlier.isoformat()
+        result["market_reference_date"] = reference.isoformat()
+        result["market_calendar"] = "TARGET"
+        result["state"] = (
+            "market_reference_covered"
+            if day >= reference
+            else "market_publication_window"
+            if day >= earlier
+            else "market_age_review"
+        )
+    else:
+        # Treasury quotations are taken ~15:30 US Eastern time, on the
+        # following JST date. Allow that full date. US market holiday dates
+        # (including unexpected closures) have not been independently verified.
+        reference = previous_market_day(cutoff - dt.timedelta(days=2))
+        result["market_reference_date"] = reference.isoformat()
+        result["market_calendar"] = "US_weekdays_only"
+        result["state"] = (
+            "market_reference_covered" if day >= reference else "market_calendar_review"
+        )
+    return result
+
+
+def missing_assessment(item, entry):
+    if item["status"] != "no_record_as_of":
+        return "query_unverified"
+    if not item["supported"]:
+        return "catalog_unrouted"
+    routes = entry.get("routes", [])
+    if routes and all(
+        (item["metric_id"], route["source_id"]) in WDI_SAVE_HOLDS for route in routes
+    ):
+        return "license_hold"
+    return "collection_or_publication_unverified"
+
+
 def saved_freshness(item, entry, cutoff):
     """Assess the returned series only. A metric-wide maximum cannot certify other routes."""
     row = item["latest_record"]
@@ -95,7 +174,8 @@ def saved_freshness(item, entry, cutoff):
         return {
             "state": item["status"]
             if item["supported"] or item["status"] == "query_error"
-            else "unrouted"
+            else "unrouted",
+            "availability_reason": missing_assessment(item, entry),
         }
     source, kind = row["source_id"], row["data_type"]
     age = (cutoff - dt.date.fromisoformat(row["local_date"])).days
@@ -111,6 +191,8 @@ def saved_freshness(item, entry, cutoff):
         result["state"] = "unlisted_source"
     elif not any(route["data_kind"] == kind for route in routes):
         result["state"] = "unlisted_kind"
+    elif ECB_SOURCES.get(source) == kind or TREASURY_SOURCES.get(source) == kind:
+        assess_market_date(result, source, dt.date.fromisoformat(row["local_date"]), cutoff)
     elif source == "era5_climate510" and kind == "DERIVED":
         # Same JST release window as extra510.climate. Earlier dates warrant provenance review.
         result["expected_through"] = (cutoff - dt.timedelta(days=6)).isoformat()
@@ -273,6 +355,13 @@ def coverage(catalog, cutoff, fetch=fetch_latest, ledger=None, *, clock=time.mon
         "status_counts": dict(Counter(item["status"] for item in metrics)),
         "categories": {category: dict(counts) for category, counts in categories.items()},
         "freshness_counts": dict(Counter(item["saved_freshness"]["state"] for item in metrics)),
+        "missing_reason_counts": dict(
+            Counter(
+                item["saved_freshness"]["availability_reason"]
+                for item in metrics
+                if "availability_reason" in item["saved_freshness"]
+            )
+        ),
         "cadence_counts": dict(Counter(item["period_assessment"]["cadence"] for item in metrics)),
         "period_relation_counts": dict(
             Counter(item["period_assessment"]["period_relation"] for item in metrics)
@@ -291,6 +380,7 @@ def main():
     print("budget exhausted:", report["budget_exhausted_count"])
     print(json.dumps(report["status_counts"], ensure_ascii=False))
     print("Saved series:", report["freshness_counts"])
+    print("Missing reasons:", report["missing_reason_counts"])
     overdue = [
         item["metric_id"]
         for item in report["metrics"]
@@ -304,7 +394,14 @@ def main():
     review = [
         item["metric_id"]
         for item in report["metrics"]
-        if item["saved_freshness"]["state"] in {"age_review", "unlisted_kind", "unlisted_source"}
+        if item["saved_freshness"]["state"]
+        in {
+            "age_review",
+            "unlisted_kind",
+            "unlisted_source",
+            "market_age_review",
+            "market_calendar_review",
+        }
     ]
     if review:
         print("::warning::Check stored dates or source identity: " + ", ".join(review))

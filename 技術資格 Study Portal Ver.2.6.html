@@ -1021,6 +1021,14 @@ document.querySelector("main").inert=true;document.querySelector("aside").inert=
       else activeByRoot.delete(root);
       apply(active);
     });
+    // The focused, detached control receives this notification after a redraw.
+    toggle.addEventListener('nexus-after-redraw', () => queueMicrotask(() => {
+      const dialog = root.closest('dialog[open]');
+      if (!dialog || ![document.body, document.documentElement, dialog].includes(document.activeElement)) return;
+      const replacement = root.querySelector('.nexus-background-toggle');
+      if (replacement?.nextElementSibling?.dataset.background === panel.dataset.background)
+        replacement.focus({ preventScroll: true });
+    }));
     panel.before(toggle);
     // renderDepthSelector replaces the panel when async data or study depth changes.
     apply(activeByRoot.get(root) === panel.dataset.background);
