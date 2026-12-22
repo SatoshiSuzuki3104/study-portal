@@ -1,0 +1,380 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "SW",
+  "items": {
+    "SW.20": {
+      "metric_id": "SW.20",
+      "title_en": "Total Electron Content",
+      "content_status": "作成中",
+      "qualifications": [
+        {
+          "id": "radio",
+          "name": "第一級陸上無線技術士",
+          "stars": 5,
+          "theme": "電波伝搬・電離層"
+        },
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 2,
+          "theme": "大気・太陽活動の周辺知識"
+        },
+        {
+          "id": "pe",
+          "name": "技術士",
+          "stars": 4,
+          "theme": "電気電子部門・通信"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "SW.01",
+          "relation": "太陽活動"
+        },
+        {
+          "id": "SW.02",
+          "relation": "太陽放射の指標"
+        },
+        {
+          "id": "SW.03",
+          "relation": "電離圏に関わる太陽X線フラックス"
+        },
+        {
+          "id": "SW.21",
+          "relation": "太陽風"
+        }
+      ],
+      "title_ja": "電離圏TEC",
+      "unit": "TECU",
+      "revision": 3,
+      "updated_at": "2026-12-14",
+      "wikipedia": {
+        "summary": "電離層には太陽放射などの作用で生じた電離成分がある。自由電子の密度は高度や地方時、季節、地磁気活動に応じて変化する。電波の伝搬経路に沿って電子密度を積分した値を全電子数と呼び、衛星測位の伝搬補正や宇宙天気の追跡に利用する。航空・測量などで使う位置情報では、電離層の影響を他の測位誤差要因と区別して評価する。",
+        "scope": "電離層の一般概念",
+        "difference": "NEXUSの候補系列は大阪周辺のNOAA GloTEC同化解析の時点値。直接観測や日平均とは区別する。",
+        "checked_at": "2026-12-14",
+        "ja": {
+          "title": "電離層",
+          "url": "https://ja.wikipedia.org/wiki/%E9%9B%BB%E9%9B%A2%E5%B1%A4"
+        },
+        "en": {
+          "title": "Total electron content",
+          "url": "https://en.wikipedia.org/wiki/Total_electron_content"
+        },
+        "attribution": "日英Wikipediaを参照した独自要約。版・著者・利用条件は各記事の履歴・ライセンスを参照。"
+      },
+      "references": [
+        {
+          "id": "TEC",
+          "organization": "NOAA SWPC",
+          "title": "Total Electron Content",
+          "url": "https://www.spaceweather.gov/phenomena/total-electron-content",
+          "section": "電波経路のTECと伝搬への影響",
+          "checked_at": "2026-12-14"
+        },
+        {
+          "id": "GLOTEC",
+          "organization": "NOAA SWPC",
+          "title": "GloTEC",
+          "url": "https://www.spaceweather.gov/products/glotec",
+          "section": "GNSS等を用いる格子同化解析",
+          "checked_at": "2026-12-14"
+        },
+        {
+          "id": "NCEI",
+          "organization": "NOAA NCEI",
+          "title": "Total Electron Content",
+          "url": "https://www.ncei.noaa.gov/products/space-weather/ionospheric-program/total-electron-content",
+          "section": "TEC製品の資料・データの由来",
+          "checked_at": "2026-12-14"
+        },
+        {
+          "id": "NEXUS",
+          "organization": "NEXUS",
+          "title": "現行観測カタログ",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/3bde3ade2b9e6971789bdefeb2ca9b94ea15c00f/world500_catalog.json",
+          "section": "SW.20の正式名称、単位、系列候補",
+          "checked_at": "2026-12-14"
+        },
+        {
+          "id": "ESA",
+          "organization": "ESA",
+          "title": "Ionospheric Delay",
+          "url": "https://gssc.esa.int/navipedia/index.php/Ionospheric_Delay",
+          "section": "一次群遅延の係数、経路積分、搬送波位相との符号差",
+          "checked_at": "2026-12-14"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": false,
+        "description": "モデル版・格子・時刻とVTEC/STECの条件をそろえる。日平均や直接観測と混ぜず、公式の異常区分への自動判定はしない。"
+      },
+      "article": {
+        "version": 1,
+        "title": "電離圏TEC",
+        "lead": "TECは、電波の経路に沿う自由電子の面積当たりの総数です。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 どの経路の電子数か",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "電子密度の鉛直分布を一つの数に集約する場合は鉛直全電子数（VTEC）を使う。受信機と衛星を結ぶ経路では斜め全電子数（STEC）を使う。衛星仰角や通過する場所で経路は変わる。経路ごとの数値から、特定高度の電子密度を一意には求められない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "path"
+                }
+              ],
+              "refs": [
+                "TEC",
+                "NCEI"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 電子密度を経路長で積分",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "高度や場所によって変わる電子密度を、経路を細かく区切って各区間の長さと掛け合わせ、足し合わせる。一定密度を仮定すると単純な掛け算になる。2×10¹¹ 個/m³を200,000 mにわたって積分すると4×10¹⁶ 個/m²、すなわち4 TECUである。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\mathrm{TEC}=\\int_L n_e\\,\\mathrm ds,\\quad [\\mathrm{TEC}]=\\mathrm{m}^{-2}",
+                  "note": "nₑは個/m³、dsはm、Lは積分対象の経路。電子の個数を面積当たりで表す。"
+                },
+                {
+                  "type": "figure",
+                  "id": "column"
+                }
+              ],
+              "refs": [
+                "TEC"
+              ]
+            },
+            {
+              "title": "T02 衛星測位の群遅延",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "電離層のプラズマの影響は電波の周波数に依存する。二周波GNSSは周波数の異なる観測を組み合わせ、一次の電離層影響を見積もる。群遅延の距離換算値は、同じ斜め経路なら周波数が高いほど小さい。位相への一次効果の符号は群遅延と異なる。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Delta\\rho_{\\mathrm{group}}\\simeq 40.3\\,\\frac{\\mathrm{STEC}}{f^2}",
+                  "note": "一次の群遅延の距離換算。STECは個/m²、fはHz、Δρはm。1 TECU = 10¹⁶ 個/m²。搬送波位相への一次効果は逆符号。"
+                },
+                {
+                  "type": "text",
+                  "text": "同じ斜め経路に10 TECUあると仮定する。GPS L1の周波数1,575.42 MHzをHzに直し、10×10¹⁶ 個/m²を使うと群遅延の距離換算は約+1.62 m。これは仮想の一次近似で、特定時刻の測位誤差や電離圏の直接観測値ではない。"
+                }
+              ],
+              "refs": [
+                "TEC",
+                "NCEI",
+                "ESA"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 地図を比べる条件",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "GloTECの格子値を時刻で比べるときは、格子位置、観測時刻または解析時刻、版、VTEC/STECを揃える。地磁気嵐では電離と輸送、再結合が変化し、特定の地域でTECが常に増加するとは限らない。NEXUSのカタログは大阪周辺代表格子の瞬時解析を示し、保存・表示の確認は別扱いである。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "恒等的にVTECよりSTECが大きいと判断できるか？",
+                  "answer": "同じ一様な層を斜めに長く通る模式例ではそうなる。異なる場所の電子分布を通る実際の経路は、その幾何と分布を条件に比較する。"
+                }
+              ],
+              "refs": [
+                "GLOTEC",
+                "NEXUS"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 測位品質の読み方",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "測量や災害時の位置情報を確認するときは、受信機の品質表示、衛星配置、信号遮蔽などを合わせて調べる。TECだけで通信や測位の成否は判定できない。前後時刻を比較して異常と判断するには、地方時と季節の影響を扱う比較基準が必要である。"
+                }
+              ],
+              "refs": [
+                "GLOTEC",
+                "NCEI"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "path": {
+            "path": "figures/SW.20/tec-path.svg",
+            "alt": "鉛直TECと衛星への斜めTECの経路概念図",
+            "caption": "VTECとSTECの区別（縮尺不同）",
+            "source": "自作模式図。NOAA SWPCのTEC定義を参考。"
+          },
+          "column": {
+            "path": "figures/SW.20/column-example.svg",
+            "alt": "経路100 km 2 TECU、経路200 km 4 TECU、経路300 km 6 TECU",
+            "caption": "仮想電子密度を通る経路長と積分値。経路100 km 2 TECU、経路200 km 4 TECU、経路300 km 6 TECU。中央の縦線は0。",
+            "source": "自作。本文の仮想値に基づく教材図。"
+          }
+        }
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "TECは、電波の経路に沿う自由電子の面積当たりの総数です。",
+            "1 TECUは1 m²当たり10¹⁶個に相当します。電子密度そのものの単位は個/m³です。",
+            "斜め経路のSTECと鉛直方向のVTECを区別して読みます。"
+          ],
+          "figures": [
+            "path"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 どの経路の電子数か"
+            }
+          ],
+          "refs": [
+            "TEC",
+            "NEXUS"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "電子密度が同じでも、通過する経路が長ければ積分した電子数は大きくなります。",
+            "仮に一定の電子密度2×10¹¹ 個/m³の領域を200 km通ると、積分値は4 TECUになります。",
+            "GloTECではGNSSなどの情報とモデルから格子の電子密度を推定します。地点の格子値と特定衛星への斜め経路の推定値は別々に扱います。"
+          ],
+          "figures": [
+            "path",
+            "column"
+          ],
+          "chapters": [
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 電子密度を経路長で積分"
+            },
+            {
+              "tab": "evaluation",
+              "index": 0,
+              "title": "E01 地図を比べる条件"
+            }
+          ],
+          "refs": [
+            "TEC",
+            "GLOTEC",
+            "NCEI",
+            "NEXUS"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 どの経路の電子数か",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 電子密度を経路長で積分",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 衛星測位の群遅延",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 0,
+              "title": "E01 地図を比べる条件",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 0,
+              "title": "P01 測位品質の読み方",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}
