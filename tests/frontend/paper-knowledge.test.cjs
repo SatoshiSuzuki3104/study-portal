@@ -10,6 +10,7 @@ const makeContext = () => {
   const data = { items: {} };
   const sandbox = {
     URL,
+    paperVerify: '原典確認',
     state: { paperStudy: data },
     sp32Map: (value) => (value && typeof value === 'object' && !Array.isArray(value) ? value : {}),
     sp32Id: () => 'fixture-' + ++sequence,
@@ -125,4 +126,19 @@ test('invalid topics are rejected rather than silently registered', () => {
       sandbox.paperParse(packet('discover', [{ ...row, knowledgeTopics }]), '').rejected.length,
       1,
     );
+});
+
+test('term lesson requests advanced formulas with explanations, photos and Q&A code', () => {
+  const { sandbox, data } = makeContext();
+  const { id, next } = sandbox.paperParse(packet('discover', [row]), '').changes[0];
+  data()[id] = next;
+  const [topic] = sandbox.paperKnowledgeRows();
+  const prompt = sandbox.paperKnowledgePrompt(topic, topic.sources[0], '2026-12-22');
+  assert.match(prompt, /主要な数式を2～3個/);
+  assert.match(prompt, /大学専門課程・大学院/);
+  assert.match(prompt, /高校レベルの式だけで済ませない/);
+  assert.match(prompt, /変数・単位・成立条件・物理的意味/);
+  assert.match(prompt, /根拠のない数式を作らず/);
+  assert.match(prompt, /原則15枚以上/);
+  assert.match(prompt, /一問一答12～20問/);
 });

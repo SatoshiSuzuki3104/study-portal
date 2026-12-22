@@ -62,6 +62,7 @@ def check_knowledge_discovery(engine, serve_portal):
     detail.get_by_role("button", name="面白さを知る・ChatGPTへ").click()
     prompt = page.locator("#paperPrompt").input_value()
     assert "原則15枚以上" in prompt and "一問一答12～20問" in prompt
+    assert "主要な数式を2～3個" in prompt and "高校レベルの式だけで済ませない" in prompt
     metadata = json.loads(prompt.split("STUDY_PORTAL_PAPER_META ", 1)[1])
     assert metadata["knowledgeTerm"] == "試験用技術A"
     metadata["rows"][0]["cards"] = [
