@@ -1,0 +1,681 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "SW",
+  "items": {
+    "SW.14": {
+      "metric_id": "SW.14",
+      "title_ja": "Dst指数",
+      "title_en": "Daily minimum hourly Dst",
+      "unit": "nT",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-22",
+      "wikipedia": {
+        "summary": "地磁気の変化を調べるために、低緯度の複数の観測所で捉えた水平成分をもとに作られる指数がDstである。磁気嵐の発達時には、地球を取り巻く電流の変化によって値が大きく負になることがある。ただし磁気圏の境界を流れる電流なども影響し、一つの数字から個別の電流の強さを決めることはできない。時別値を日ごとに一つの値にまとめるときには、下がり方を知りたいのか、最終状態を知りたいのかで使う統計が変わる。",
+        "scope": "磁気嵐の基礎と指標の読み方",
+        "difference": "京都大学WDCの時別Dstを日本の日付で区切り、有効な値の最小を計算する。時別指数そのものと日別派生値を区別する。",
+        "checked_at": "2026-12-22",
+        "ja": {
+          "title": "磁気嵐",
+          "url": "https://ja.wikipedia.org/wiki/%E7%A3%81%E6%B0%97%E5%B5%90"
+        },
+        "en": {
+          "title": "Geomagnetic storm",
+          "url": "https://en.wikipedia.org/wiki/Geomagnetic_storm"
+        },
+        "attribution": "日英Wikipediaを参考に独自記述。本文・画像の転載なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "Dst指数",
+        "lead": "Dstは地磁気の変化を符号付きのnTで示します。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 最も低い時を探す",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "地磁気の変化が一度大きく下がった後、夜までに戻ったとする。最後の値だけでは低下の深さが見えない。時別の列から一番小さい数を選ぶと、その日に捉えた谷の深さを記録できる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TABLE",
+                "NX0"
+              ]
+            },
+            {
+              "title": "B02 基準からの変化",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Dstは地磁気の総強度ではない。低緯度で観測される水平成分について基線や静穏時の変化を考慮した指数である。負の値は地球の磁場全体が逆向きになったという意味ではない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TABLE",
+                "NX0"
+              ]
+            },
+            {
+              "title": "B03 正の最小値",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "図では8、2、5 nTの順に変化している。最低の2も正である。最小を探す計算を0から始めると、この例では観測されていない0が答えになってしまう。"
+                },
+                {
+                  "type": "figure",
+                  "id": "concept"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TABLE",
+                "NX0"
+              ]
+            },
+            {
+              "title": "B04 絶対値の落とし穴",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "+30と−10 nTを比べると、原点から遠いのは+30だが小さいのは−10である。負の変化を調べる日最小と、両方向の変化の最大振幅を問う統計を混ぜない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TABLE",
+                "NX0"
+              ]
+            },
+            {
+              "title": "B05 上流と地上",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "惑星間磁場の南北成分もnTで表すが、測定する場所と向きの基準が違う。太陽風の変化と地磁気の応答には時間差もあるため、同時刻の数値を引いて測定誤差とはいえない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TABLE",
+                "NX0"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 谷の位置を定義する",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "日本時間の対象日に入る時別標本を選び、欠測符号を取り除く。残ったすべての値以下であり、実際の標本の一つと一致する数が最小値だ。同率の場合は時刻をすべて保持するとよい。"
+                },
+                {
+                  "type": "math",
+                  "latex": "D_{\\min}=\\min_{i\\in I}D_i",
+                  "note": "Iは対象日の有効な時別標本の集合。空なら未定義。単位nT。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TABLE",
+                "NX0"
+              ]
+            },
+            {
+              "title": "T02 平均との関係",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "各時別値から最小を引いた差は必ず0以上である。差を足して有効数で割れば、平均が最小以上であることが分かる。等号になるのはすべての値が同じときである。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\bar D-D_{\\min}=\\frac1N\\sum_i(D_i-D_{\\min})\\geq0",
+                  "note": "Nは正の有効標本数。同じ集合での平均と最小を比較する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TABLE",
+                "NX0"
+              ]
+            },
+            {
+              "title": "T03 地上観測の役割",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "複数地点の地磁気記録から共通する擾乱を調べると、ある地点だけの変化と区別しやすくなる。磁気嵐の主相では環電流の発達が負の変化に寄与するが、圧縮による正の寄与もあり得る。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TABLE",
+                "NX0"
+              ]
+            },
+            {
+              "title": "T04 速報の注意",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "京都大学WDCはリアルタイム値に人為的な雑音や基線のずれが入り得ると注意している。最小は単一の異常標本に左右されるため、突出した一点があれば前後の時間と後日の改訂を確認する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TABLE",
+                "NX0"
+              ]
+            },
+            {
+              "title": "T05 抜けた時刻の影響",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "図の3標本から2 nTの時刻だけが抜けると、残った8と5の最小は5になる。同じ元データから一部を除けば最小は上がるか変わらない。欠測を0と置くとこの性質さえ失われる。"
+                },
+                {
+                  "type": "figure",
+                  "id": "compare"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TABLE",
+                "NX0"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 時刻欄を保持する",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "HAPIの時刻をUTCとして読み、9時間進めて日付を決める。時刻には分秒が付く。時別の代表値に付された時刻であり、その秒に瞬間的な極小が起きたことを意味しない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TABLE",
+                "NX0"
+              ]
+            },
+            {
+              "title": "E02 掲載版の比較",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "速報と確定版を比較するなら同じ時間帯の24個を両方から抽出する。日最小が同じでも、その時刻がずれたり他の時別値が更新されたりする。日集計だけで全標本の一致を宣言しない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TABLE",
+                "NX0"
+              ]
+            },
+            {
+              "title": "E03 京都大学の公開例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "2026年12月21日JSTのHAPI時別24標本では最小は+2 nT。UTCの10時29分30秒と11時29分30秒の二行が該当し、日本では19時台と20時台になる。12月22日参照の速報例である。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TABLE",
+                "NX0"
+              ]
+            },
+            {
+              "title": "E04 欠測を読む",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "現行処理は欠測符号99999を値に含めず、有効標本数と期待数24を記録する。一部しか得られない日は取得範囲内での最小となる。全件欠測の日に最小0を作らない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TABLE",
+                "NX0"
+              ]
+            },
+            {
+              "title": "E05 地上影響の評価",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "特定の地点で地磁気が急変したかを調べるには、現地に近い観測の短い時間間隔の記録が必要だ。時別Dstの最小だけでは、局所的な変化率や誘導電流を決められない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TABLE",
+                "NX0"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 配電調査の入口",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "地磁気変化と設備記録を比較する際には、線路の長さ、方位、接地条件を別資料として準備する。磁場のどのような変化が起きたかと設備にどの程度電流が流れたかは別々に確認する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TABLE",
+                "NX0"
+              ]
+            },
+            {
+              "title": "P02 同率最小の照合",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "最小の標本が二つあったら、片方だけを設備異常の発生時刻に合わせて選ばない。両時刻とその前後の系列、時刻同期状態を残す。後から別の人が同じ判定をたどれる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TABLE",
+                "NX0"
+              ]
+            },
+            {
+              "title": "P03 公共施設の日誌",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "庁舎の異常報告書には現地機器の保護動作時刻と、後から調査した宇宙天気資料の取得日を別々に書く。過去の速報が改訂された場合も、当時の判断材料と現在の知見を区別できる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TABLE",
+                "NX0"
+              ]
+            },
+            {
+              "title": "P04 符号の検算",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "気象で最低気温を選ぶ場合と同様、数直線の左側を取る。平均や絶対値を求める演習と並べ、同じ列でも問いによって答えが異なることを確かめる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TABLE",
+                "NX0"
+              ]
+            },
+            {
+              "title": "P05 欠測を含む練習",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "正、負、欠測を含む記録から有効な時刻だけを抜き出す。答えに有効数を添えると、部分的な集計かどうかを判断しやすい。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "−6、−20、+31の最小は？",
+                  "answer": "−20 nT。絶対値が最も大きい+31ではない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "+4、欠測、+9なら？",
+                  "answer": "有効2点の最小は+4 nT。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "同じ最小が二つなら値は倍になるか。",
+                  "answer": "ならない。時刻が二つで最小値は一つ。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TABLE",
+                "NX0"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "concept": {
+            "path": "figures/SW.14/concept.svg",
+            "alt": "第1時 8 nT、第2時 2 nT、第3時 5 nT",
+            "caption": "仮想3標本。最小は2 nTで、初期値に0を加えてはいけない。",
+            "source": "自作。本文の仮想例を図示。"
+          },
+          "compare": {
+            "path": "figures/SW.14/compare.svg",
+            "alt": "全3時 2 nT、第2時なし 5 nT",
+            "caption": "前図の第2時を除くと最小が5 nTに変わる。欠測自体は数値として描いていない。",
+            "source": "自作。本文の仮想例を図示。"
+          }
+        }
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "Dstは地磁気の変化を符号付きのnTで示します。",
+            "SW.14は日本時間の対象日で得られた時別値のうち最も小さい値です。",
+            "一日中プラスなら最小もプラスになります。"
+          ],
+          "figures": [
+            "concept"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 最も低い時を探す"
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 正の最小値"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "TABLE",
+            "NX0"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "時別値が+8、−12、−5 nTなら最小は−12 nTです。",
+            "絶対値を取ってから比較すると意味が変わります。",
+            "京都大学の速報には基線のずれや雑音が残る場合があります。",
+            "24標本がそろったか、速報か確定値かを日付とともに記録します。"
+          ],
+          "figures": [
+            "concept",
+            "compare"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 基準からの変化"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 平均との関係"
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 抜けた時刻の影響"
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 京都大学の公開例"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "TABLE",
+            "NX0"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 最も低い時を探す",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 基準からの変化",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 正の最小値",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 谷の位置を定義する",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 平均との関係",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 地上観測の役割",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 速報の注意",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 抜けた時刻の影響",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 京都大学の公開例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 3,
+              "title": "E04 欠測を読む",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 同率最小の照合",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 欠測を含む練習",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "references": [
+        {
+          "id": "DATA",
+          "organization": "京都大学 WDC",
+          "title": "Hourly Dst",
+          "url": "https://wdc.kugi.kyoto-u.ac.jp/hapi/data?id=hour_dst&parameters=dstValue&time.min=2026-12-20T15%3A00%3A00Z&time.max=2026-12-21T15%3A00%3A00Z&format=csv",
+          "section": "2026年12月21日JSTの24時値",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "TABLE",
+          "organization": "京都大学 WDC",
+          "title": "Hourly Equatorial Dst Values",
+          "url": "https://wdc.kugi.kyoto-u.ac.jp/dst_realtime/202612/index.html",
+          "section": "2026年12月20〜21日UT",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "NX0",
+          "organization": "NEXUS",
+          "title": "集計処理 extra508.py",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/426bd753287750202b2ecfbb1d8e03ed471decfb/world_backend/extra508.py",
+          "section": "SW.14",
+          "checked_at": "2026-12-22"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "SW.13",
+          "relation": "日最大を使うKpとの違い"
+        },
+        {
+          "id": "SW.10",
+          "relation": "上流の南北磁場成分"
+        },
+        {
+          "id": "SW.11",
+          "relation": "磁気圏境界に関わる動圧"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 2,
+          "theme": "一般知識の補助・地球を取り巻く環境と時系列の読解"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": false,
+        "description": "京都大学WDCの時別Dstを日本の日付で区切り、有効な値の最小を計算する。時別指数そのものと日別派生値を区別する。"
+      }
+    }
+  }
+}
