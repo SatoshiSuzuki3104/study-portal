@@ -11,7 +11,7 @@ import hashlib
 import json
 import os
 import sys
-from urllib.parse import urlencode
+from urllib.parse import parse_qs, urlencode, urlsplit
 from urllib.request import Request
 
 from nexus_core import number
@@ -47,6 +47,10 @@ def fetch_annual(opener, base_url, routes, version, url):
         or not any(set(variables) <= group for group in allowed)
     ):
         raise ValueError("source allowlist")
+    if len(variables) > 1:
+        query = parse_qs(urlsplit(url).query)
+        if query.get("source") != ["2"] or query.get("format") != ["json"]:
+            raise ValueError("WDI batch requires explicit source 2 and JSON")
     with opener.open(
         Request(
             url,
@@ -66,6 +70,9 @@ def fetch_annual(opener, base_url, routes, version, url):
 def split_annual_batch(raw, variables):
     """Validate the complete batch before passing isolated rows to the established parser.
 
+    Grouped WDI responses omit sourceid (official probe 2026-12-22);
+    fetch_annual requires source=2 explicitly and the returned indicator IDs
+    must match the allowlisted request. Reject a conflicting sourceid if present.
     The caller retains the actual batch URL and SHA-256 of the original bytes.
     """
     payload = json.loads(raw)
@@ -74,7 +81,7 @@ def split_annual_batch(raw, variables):
         or len(payload) != 2
         or not isinstance(payload[0], dict)
         or str(payload[0].get("pages")) != "1"
-        or str(payload[0].get("sourceid")) != "2"
+        or (payload[0].get("sourceid") is not None and str(payload[0]["sourceid"]) != "2")
         or not isinstance(payload[1], list)
     ):
         raise ValueError("WDI batch schema/pagination/source mismatch")

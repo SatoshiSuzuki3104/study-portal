@@ -52,12 +52,19 @@ class AnnualCollection(unittest.TestCase):
 
     def test_batch_allowlist(self):
         self.routes["other"] = {"c": {"variable": "C"}}
-        fetch_annual(self.opener, self.base, self.routes, "5.1.8", self.base + "A;B")
+        fetch_annual(
+            self.opener, self.base, self.routes, "5.1.8", self.base + "A;B?source=2&format=json"
+        )
         self.opener.open.assert_called_once()
         self.opener.open.reset_mock()
         for indicators in ("A;C", "A;A", "A;B;C", "A;"):
             with self.assertRaisesRegex(ValueError, "source allowlist"):
                 fetch_annual(self.opener, self.base, self.routes, "5.1.8", self.base + indicators)
+        for query in ("", "?source=3&format=json", "?source=2&source=3&format=json", "?source=2"):
+            with self.assertRaisesRegex(ValueError, "explicit source 2"):
+                fetch_annual(
+                    self.opener, self.base, self.routes, "5.1.8", self.base + "A;B" + query
+                )
         self.opener.open.assert_not_called()
 
     @staticmethod
@@ -71,6 +78,13 @@ class AnnualCollection(unittest.TestCase):
         return json.dumps(
             [{"pages": 1, "sourceid": "2", "total": len(rows), **metadata}, rows]
         ).encode()
+
+    def test_official_grouped_header_may_omit_sourceid(self):
+        payload = json.loads(self.batch_fixture(["A", "B"]))
+        del payload[0]["sourceid"]
+        parts = split_annual_batch(json.dumps(payload).encode(), ["A", "B"])
+        self.assertEqual(set(parts), {"A", "B"})
+        self.assertEqual([r["indicator"]["id"] for r in json.loads(parts["B"])[1]], ["B", "B"])
 
     def test_batch_rejects_incomplete_or_crossed_identity(self):
         for raw in (
