@@ -186,6 +186,32 @@ class IntelligenceTest(unittest.TestCase):
             _, status, _ = intelligence.collect_source(self.source, {}, when, when, now, self.terms)
         self.assertEqual(status["state"], "failed")
 
+    def test_home_rotation_and_host_budget(self):
+        now = "2026-12-14T12:00:00+09:00"
+        sources = {"a": self.source, "b": {**self.source, "name": "Other"}}
+        self.assertEqual(intelligence.due_sources(sources, {"a": {"checkedAt": now}}, now), [])
+        rows = [
+            {
+                "id": str(i),
+                "source": source,
+                "title": title,
+                "url": "https://news.example/" + path,
+                "published": f"2026-12-14T{hour}:00:00+09:00",
+            }
+            for i, (source, title, path, hour) in enumerate(
+                [
+                    ("a", "Old", "0", "01"),
+                    ("a", "One", "1", "11"),
+                    ("a", "Two", "2", "11"),
+                    ("b", "ＯＮＥ", "3", "11"),
+                    ("b", "Copy", "2#part", "11"),
+                    ("b", "Three", "4", "11"),
+                ]
+            )
+        ]
+        result = intelligence.home_digest_items(rows, rows, sources, now)
+        self.assertEqual([r["title"] for r in result], ["One", "Three", "Two", "Old"])
+
     def test_home_digest_fills_to_ten_without_duplicates(self):
         daily = [
             {
