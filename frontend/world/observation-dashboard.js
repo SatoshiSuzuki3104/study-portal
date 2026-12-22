@@ -729,30 +729,58 @@ function createObservationDashboard({
     const p = r.payload;
     return JSON.stringify([p.model_run_at || '', p.issued_at || '', p.fetched_at || '']);
   }
+  function forecastSnapshotTime(key, requireZone = false) {
+    const stamps = JSON.parse(key);
+    const value = [...stamps]
+      .reverse()
+      .find(
+        (stamp) =>
+          (!requireZone || /(?:Z|[+-]\d{2}:\d{2})$/i.test(stamp)) &&
+          Number.isFinite(Date.parse(stamp)),
+      );
+    const milliseconds = value ? Date.parse(value) : -Infinity;
+    const fraction = value?.match(/\.(\d+)(?:Z|[+-]\d{2}:\d{2})$/i)?.[1] || '';
+    return [milliseconds, fraction.padEnd(9, '0')];
+  }
+  function newerForecastSnapshot(next, previous, requireZone = false) {
+    const [time, fraction] = forecastSnapshotTime(next, requireZone);
+    const [oldTime, oldFraction] = forecastSnapshotTime(previous, requireZone);
+    return time > oldTime || (time === oldTime && fraction > oldFraction);
+  }
   // Keep the entire newest snapshot per physical series, never stitch different runs.
   function latestForecastSeries(series) {
     const latest = new Map();
-    function timeKey(item) {
-      const stamps = JSON.parse(item.snapshot);
-      const value = [...stamps].reverse().find((stamp) => Number.isFinite(Date.parse(stamp)));
-      const milliseconds = value ? Date.parse(value) : -Infinity;
-      const fraction = value?.match(/\.(\d+)(?:Z|[+-]\d{2}:\d{2})$/i)?.[1] || '';
-      return [milliseconds, fraction.padEnd(9, '0')];
-    }
     for (const item of series) {
       const identityKey = JSON.stringify(JSON.parse(item.key).slice(0, -1));
       const previous = latest.get(identityKey);
-      if (!previous) {
+      if (!previous || newerForecastSnapshot(item.snapshot, previous.snapshot))
         latest.set(identityKey, item);
-        continue;
-      }
-      const [time, fraction] = timeKey(item);
-      const [oldTime, oldFraction] = timeKey(previous);
-      if (time > oldTime || (time === oldTime && fraction > oldFraction)) {
-        latest.set(identityKey, item);
-      }
     }
     return [...latest.values()];
+  }
+  // A separate daily archive of saved forecasts, not one forecast run or observations.
+  // Preserve every row's original identity and never fill absent dates.
+  function dailyForecastHistory(series) {
+    const groups = new Map();
+    for (const item of series) {
+      if (item.kind !== 'FCST' || !item.snapshot) continue;
+      if (!Number.isFinite(forecastSnapshotTime(item.snapshot, true)[0])) continue;
+      // Never combine different sources, grids, parameters, windows or adapter versions.
+      const key = JSON.stringify([...JSON.parse(item.key).slice(0, -1), null]);
+      let group = groups.get(key);
+      if (!group) {
+        group = { ...item, key, snapshot: null, dateMap: new Map(), values: new Map() };
+        groups.set(key, group);
+      }
+      for (const [day, row] of item.dateMap) {
+        const old = group.dateMap.get(day);
+        if (!old || newerForecastSnapshot(item.snapshot, snapshot(old), true)) {
+          group.dateMap.set(day, row);
+          group.values.set(day, item.values.get(day));
+        }
+      }
+    }
+    return [...groups.values()].filter((item) => item.values.size);
   }
   function formatSnapshotLabel(key) {
     const labels = ['モデル初期時刻', '発表時刻', '取得時刻'];
@@ -1806,6 +1834,7 @@ function createObservationDashboard({
   }
   function isDailyScalar(series, card) {
     return (
+      !card.forecastHistory &&
       card.period === 'day' &&
       !['clock', 'rose', 'event', 'stack'].includes(card.style) &&
       !/^(°|度|deg|JST 時|JST)$/.test(series.unit)
@@ -3426,7 +3455,10 @@ function createObservationDashboard({
         item.append(dot, el('span', name + ' '), el('strong', formatSeriesValue(value, s.unit)));
         if (original) item.append(el('small', original));
         item.append(el('small', '（' + provenance + '）', 'muted'));
-        if (s.snapshot) item.append(el('small', formatSnapshotLabel(s.snapshot), 'muted'));
+        const shot =
+          s.snapshot ||
+          (card.forecastHistory && s.dateMap.get(date) ? snapshot(s.dateMap.get(date)) : null);
+        if (shot) item.append(el('small', formatSnapshotLabel(shot), 'muted'));
         values.append(item);
       }
       svg.dispatchEvent(new CustomEvent('nexus-profile-date', { detail: date }));
@@ -3888,7 +3920,11 @@ function createObservationDashboard({
         averages,
         zoomAxis: view.zoomAxis,
       });
-      if (visible.length && typeof paperMountChartResearch === 'function') {
+      if (
+        !card.forecastHistory &&
+        visible.length &&
+        typeof paperMountChartResearch === 'function'
+      ) {
         const selection = {
           series: visible,
           start: a,
@@ -4002,6 +4038,7 @@ function createObservationDashboard({
       [...new Set(series.map((item) => item.location))].sort(),
       JSON.parse(series[0].key)[3],
       ...(card.latestForecast ? ['latest-forecast'] : []),
+      ...(card.forecastHistory ? ['daily-forecast-history'] : []),
       // Keep the four-index comparison independent of legacy single-series choices.
       ...(card.category === 'CLM' && card.metrics.length > 1 ? ['climate-comparison'] : []),
     ]);
@@ -4011,7 +4048,7 @@ function createObservationDashboard({
       markerIndex: index,
     }));
     const firstByMetric = new Map();
-    if (card.latestForecast) {
+    if (card.latestForecast || card.forecastHistory) {
       for (const item of candidates) {
         if (!firstByMetric.has(item.id)) firstByMetric.set(item.id, item);
       }
@@ -5165,7 +5202,10 @@ function createObservationDashboard({
             fmtNumber(v) +
             ' ' +
             s.unit +
-            (s.rawValues?.has(d) ? ' ｜ 原値 ' + s.rawValues.get(d) + ' ' + s.rawUnit : '');
+            (s.rawValues?.has(d) ? ' ｜ 原値 ' + s.rawValues.get(d) + ' ' + s.rawUnit : '') +
+            (card.forecastHistory
+              ? ' ｜ 保存予報・' + formatSnapshotLabel(snapshot(s.dateMap.get(d)))
+              : '');
           p.append(t);
         }
       }
@@ -5225,7 +5265,7 @@ function createObservationDashboard({
       svg,
       series.filter((item) => isDailyScalar(item, card)),
     );
-    appendPressureProfile(root, svg, series);
+    if (!card.forecastHistory) appendPressureProfile(root, svg, series);
     attachChartCursor(
       root,
       svg,
@@ -5250,8 +5290,10 @@ function createObservationDashboard({
           'muted world500-bar-density-note',
         ),
       );
-    appendObservationComment(root, observationComment(series, card, start, end, true));
-    appendScientificInsight(root, series, card, start, end);
+    if (!card.forecastHistory) {
+      appendObservationComment(root, observationComment(series, card, start, end, true));
+      appendScientificInsight(root, series, card, start, end);
+    }
     const legend = el('div', '', 'world500-chart-legend');
     const duplicateIds = duplicateSeriesIds(series);
     series.forEach((s, i) => {
@@ -5266,8 +5308,20 @@ function createObservationDashboard({
     });
     root.append(legend);
     const details = el('details', '', 'world500-chart-statistics');
-    details.append(el('summary', '基礎統計・系列条件・相関'));
+    details.append(
+      el('summary', card.forecastHistory ? '保存予報の件数・CSV' : '基礎統計・系列条件・相関'),
+    );
     for (const s of series) {
+      if (card.forecastHistory) {
+        const dates = [...s.values.keys()].sort();
+        details.append(
+          el(
+            'p',
+            labelSeries(s) + ' ｜ ' + dates.length + '日 ｜ ' + dates[0] + ' ～ ' + dates.at(-1),
+          ),
+        );
+        continue;
+      }
       const a = summary(s.values.values());
       if (!a) continue;
       details.append(
@@ -5291,7 +5345,7 @@ function createObservationDashboard({
         ),
       );
     }
-    if (series.length >= 2) {
+    if (!card.forecastHistory && series.length >= 2) {
       const first = series[0];
       for (const s of series.slice(1)) {
         const c = correlation(first.values, s.values);
@@ -5345,7 +5399,7 @@ function createObservationDashboard({
             v,
             s.rawUnit || s.unit,
             s.rawValues?.get(d) ?? v,
-            s.key,
+            card.forecastHistory ? identity(s.dateMap.get(d)) : s.key,
           ]);
       const a = el('a');
       a.download = 'NEXUS_statistics_' + card.id + '_' + start + '_' + end + '.csv';
@@ -5357,11 +5411,13 @@ function createObservationDashboard({
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     };
-    appendDailyAnalysis(details, series, card);
-    appendMadAnalysis(details, series, card);
-    appendDistribution(details, series, card);
-    appendHeatmap(details, series, card, start, end);
-    appendCorrelationMatrix(details, series, card);
+    if (!card.forecastHistory) {
+      appendDailyAnalysis(details, series, card);
+      appendMadAnalysis(details, series, card);
+      appendDistribution(details, series, card);
+      appendHeatmap(details, series, card, start, end);
+      appendCorrelationMatrix(details, series, card);
+    }
     details.append(csv);
     root.append(details);
   }
@@ -6207,17 +6263,36 @@ function createObservationDashboard({
           }
           let list = allSeries;
           const latestMode = '__latest_each_series__';
+          const historyMode = '__daily_saved_forecasts__';
+          let forecastHistory = false;
           if (cardKind === 'FCST' && list.length) {
             const shots = [...new Set(list.map((s) => s.snapshot))].sort().reverse();
-            const options = [[latestMode, '各系列の最新取得（標準）']];
+            const history =
+              card.period === 'day' && ['line', 'bar'].includes(card.style)
+                ? dailyForecastHistory(list)
+                : [];
+            const options = [[latestMode, '各系列の最新取得（系列ごと1予報回）']];
+            if (history.length)
+              options.unshift([historyMode, '日別の保存予報履歴（標準・実測ではない）']);
             options.push(...shots.map((s) => [s, formatSnapshotLabel(s)]));
-            if (!options.some(([value]) => value === snapshotChoice)) snapshotChoice = latestMode;
+            if (!options.some(([value]) => value === snapshotChoice))
+              snapshotChoice = history.length ? historyMode : latestMode;
             addSelect(chart, '予報スナップショット', options, snapshotChoice, (v) => {
               snapshotChoice = v;
               paint();
             });
             const latest = snapshotChoice === latestMode;
-            if (latest) {
+            forecastHistory = snapshotChoice === historyMode;
+            if (forecastHistory) {
+              list = history;
+              chart.append(
+                el(
+                  'small',
+                  '各対象日・同じ系列の最新保存予報を表示。予報時刻を確認できない行は除外し、異なる予報回は接続しません。実測ではなく、欠測は補いません。日別の時刻はグラフ直下とCSVで確認できます。',
+                  'muted',
+                ),
+              );
+            } else if (latest) {
               list = latestForecastSeries(list);
             } else {
               list = list.filter((s) => s.snapshot === snapshotChoice);
@@ -6239,6 +6314,18 @@ function createObservationDashboard({
             chart.append(el('p', '有効データなし（未取得・欠測・対象外など）。', 'muted'));
             appendObservationComment(chart, observationComment([], card, start, end));
             return;
+          }
+          if (
+            cardKind === 'ANALYSIS' &&
+            list.some((s) => ['om_archive', 'om_hourly_archive'].includes(s.source))
+          ) {
+            chart.append(
+              el(
+                'small',
+                '再解析の収集対象は最新5日を除きます。保存済みの予報は保存種別を予報に切り替えて確認できます（再解析・実測とは別系列）。',
+                'muted',
+              ),
+            );
           }
           if (card.style === 'index') {
             const normalized = indexSeries(list);
@@ -6334,6 +6421,8 @@ function createObservationDashboard({
                 ...card,
                 axis: unit === card.unit ? card.axis : null,
                 latestForecast: cardKind === 'FCST' && snapshotChoice === latestMode,
+                forecastHistory,
+                style: forecastHistory && card.style === 'line' ? 'points' : card.style,
               },
               start,
               end,
@@ -6632,6 +6721,7 @@ function createObservationDashboard({
     displayLocation,
     formatSnapshotLabel,
     latestForecastSeries,
+    dailyForecastHistory,
     formatSeriesValue,
     formatEventValue,
     preferredAstroLocations,

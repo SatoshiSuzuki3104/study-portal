@@ -1760,6 +1760,61 @@ def check_analysis_detail_layout_audit(page):
     print(f"PASS: {len(expected)} detail card shells; {total} layout conditions; no live DB")
 
 
+def check_daily_forecast_history(page):
+    """Saved forecasts retain target days and per-day provenance, never a trend line."""
+    original = page.viewport_size
+    try:
+        for width in (390, 768, 1200):
+            page.set_viewport_size({"width": width, "height": 900})
+            result = page.evaluate("""() => {
+                const api = window.__fixturePlotAudit;
+                const metric = WORLD500_CATALOG.find(m => m.id === 'WX.29');
+                const days = ['2024-02-27', '2024-02-28', '2024-03-01'];
+                const rows = days.map((local_date, i) => {
+                    const fields = {metric_id: metric.id, local_date, source_id: 'om_hourly',
+                        location_id: 'tsukamoto-grid:fixture', data_type: 'FCST'};
+                    return {...fields, record_id: 'forecast:' + i, revision: 1,
+                        payload: {...fields, schema_version: 1, canonical_unit: '%',
+                            value_numeric: i * 10, fetched_at: local_date + 'T01:00:00Z',
+                            location: {name: '模擬塚本'}, extra: {model: 'fixture'}}};
+                });
+                const card = {...api.makeCards([metric])[0], period: 'day', forecastHistory: true};
+                const snapshots = api.collectSeries(rows, card, 'FCST');
+                const history = api.dailyForecastHistory(snapshots);
+                const root = document.createElement('div');
+                document.getElementById('world500Chart').append(root);
+                const results = [];
+                try {
+                    for (const style of ['points', 'bar']) {
+                        root.replaceChildren();
+                        api.draw(root, history, {...card, style}, days[0], days.at(-1), true);
+                        const svg = root.querySelector('svg.world500-main-plot');
+                        const markers = [...svg.querySelectorAll('[data-point-marker]')];
+                        results.push({
+                            style, points: markers.length,
+                            paths: svg.querySelectorAll('path[stroke-width="1.7"]').length,
+                            dates: markers.map(p => p.querySelector('title')?.textContent),
+                            insight: Boolean(root.querySelector('.world500-scientific-insight')),
+                            overflow: root.scrollWidth > root.clientWidth + 1,
+                        });
+                    }
+                } finally { root.remove(); }
+                return results;
+            }""")
+            for plot in result:
+                assert plot["points"] == 3 and plot["paths"] == 0, plot
+                assert not plot["insight"] and not plot["overflow"], plot
+                assert all(
+                    "保存予報" in label and "取得時刻" in label for label in plot["dates"]
+                ), plot
+                assert not any(label.startswith("2024-02-29") for label in plot["dates"]), plot
+    finally:
+        page.set_viewport_size(original)
+    print(
+        "PASS: saved forecast history points/bar, per-day timestamps, no interpolation (3 widths)"
+    )
+
+
 def check_catalog_event_ledgers(page):
     """Use production filtering, ledger row rendering and time-series drawing in isolation."""
     original_viewport = page.viewport_size
@@ -3851,6 +3906,7 @@ def main():
                     [view, cards.length]))};
         }""")
         print(f"PASS: full analysis inventory {counts}")
+        check_daily_forecast_history(page)
         check_catalog_event_ledgers(page)
         check_catalog_special_plots(page)
         check_market_and_seismic_plots(page)
