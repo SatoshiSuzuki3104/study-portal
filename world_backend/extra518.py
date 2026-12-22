@@ -664,7 +664,7 @@ def parse(s, m, raw, digest, url, now, periods):
 
 
 def run(s, now, periods):
-    return run_annual(ROUTES, s, now, periods, request_url, fetch, parse)
+    return run_annual(ROUTES, s, now, periods, request_url, fetch, parse, batch_base=WB)
 
 
 def saveable(s, rows):

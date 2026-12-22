@@ -1,8 +1,15 @@
+import datetime as dt
 import hashlib
+import json
 import unittest
 from unittest.mock import MagicMock, Mock
 
-from nexus_adapters.world_bank import fetch_annual, run_annual
+from nexus_adapters.world_bank import (
+    annual_request_url,
+    fetch_annual,
+    run_annual,
+    split_annual_batch,
+)
 
 
 class AnnualCollection(unittest.TestCase):
@@ -42,6 +49,112 @@ class AnnualCollection(unittest.TestCase):
             self.response.read.return_value = data
             with self.assertRaisesRegex(ValueError, "invalid HTTP response"):
                 fetch_annual(self.opener, self.base, self.routes, "5.1.9", self.base + "A")
+
+    def test_batch_allowlist(self):
+        self.routes["other"] = {"c": {"variable": "C"}}
+        fetch_annual(self.opener, self.base, self.routes, "5.1.8", self.base + "A;B")
+        self.opener.open.assert_called_once()
+        self.opener.open.reset_mock()
+        for indicators in ("A;C", "A;A", "A;B;C", "A;"):
+            with self.assertRaisesRegex(ValueError, "source allowlist"):
+                fetch_annual(self.opener, self.base, self.routes, "5.1.8", self.base + indicators)
+        self.opener.open.assert_not_called()
+
+    @staticmethod
+    def batch_fixture(variables, **metadata):
+        # Synthetic, with null publication values retained.
+        rows = [
+            {"indicator": {"id": v}, "countryiso3code": "JPN", "date": str(y), "value": n}
+            for v in variables
+            for y, n in ((2024, 0), (2025, None))
+        ]
+        return json.dumps(
+            [{"pages": 1, "sourceid": "2", "total": len(rows), **metadata}, rows]
+        ).encode()
+
+    def test_batch_rejects_incomplete_or_crossed_identity(self):
+        for raw in (
+            self.batch_fixture(["A"]),
+            self.batch_fixture(["A", "B", "C"]),
+            self.batch_fixture(["A", "A", "B"]),
+            self.batch_fixture(["A", "B"], pages=2),
+            self.batch_fixture(["A", "B"], sourceid="3"),
+            self.batch_fixture(["A", "B"], total=5),
+            self.batch_fixture(["A", "B"]).replace(b"JPN", b"USA"),
+        ):
+            with self.assertRaises(ValueError):
+                split_annual_batch(raw, ["A", "B"])
+
+    def test_batch_preserves_row_identity_nulls_and_provenance(self):
+        import extra516
+
+        extra516.install()
+
+        source = "wb_water516"
+        routes = extra516.ROUTES[source]
+        now = dt.datetime(2026, 12, 22, tzinfo=dt.timezone.utc)
+        urls = []
+
+        def fetch(url):
+            urls.append(url)
+            variables = url.split("/indicator/")[1].split("?")[0].split(";")
+            raw = self.batch_fixture(variables)
+            return raw, hashlib.sha256(raw).hexdigest()
+
+        rows, warnings = run_annual(
+            extra516.ROUTES,
+            source,
+            now,
+            5,
+            extra516.request_url,
+            fetch,
+            extra516.parse,
+            batch_base=extra516.WB,
+        )
+        single_rows, single_warnings = run_annual(
+            extra516.ROUTES, source, now, 5, extra516.request_url, fetch, extra516.parse
+        )
+        self.assertEqual(warnings, single_warnings)
+        self.assertEqual(len(urls), (len(routes) + 3) // 4 + len(routes))
+        self.assertTrue(rows)
+        self.assertEqual(
+            [(r["record_id"], r["value_numeric"]) for r in rows],
+            [(r["record_id"], r["value_numeric"]) for r in single_rows],
+        )
+        for row in rows:
+            self.assertEqual(
+                row["raw_hash"],
+                hashlib.sha256(
+                    self.batch_fixture(
+                        row["source_url"].split("/indicator/")[1].split("?")[0].split(";")
+                    )
+                ).hexdigest(),
+            )
+            self.assertIn(routes[row["metric_id"]]["variable"], row["source_url"])
+            self.assertEqual(row["local_date"], "2024-12-31")
+
+    def test_batch_failure_adds_only_one_request_and_keeps_individual_results(self):
+        now = dt.datetime(2026, 12, 22)
+        routes = {"s": {v: {"variable": v} for v in "ABCDEFGH"}}
+
+        def url(route, now):
+            return annual_request_url(self.base, route["variable"], now)
+
+        def fetch(url):
+            if ";" in url:
+                raise TimeoutError("unavailable")
+            return b"single", "hash"
+
+        request = Mock(side_effect=fetch)
+        parse = Mock(side_effect=lambda s, m, *_: ([m], []))
+        self.assertEqual(
+            run_annual(routes, "s", now, 5, url, request, parse, batch_base=self.base),
+            (list("ABCDEFGH"), []),
+        )
+        self.assertEqual(request.call_count, 9)
+        self.assertIn("A;B;C;D", request.call_args_list[0].args[0])
+        self.assertIn("per_page=60", request.call_args_list[0].args[0])
+        self.assertTrue(all(";" not in c.args[0] for c in request.call_args_list[1:]))
 
     def test_run_preserves_order_and_partial_failures(self):
         def request_url(route, now):

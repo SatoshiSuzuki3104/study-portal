@@ -16,9 +16,11 @@ from urllib.request import Request
 
 from nexus_core import number
 
+BATCH_SIZE = 4
+
 
 def annual_request_url(base_url, variable, now):
-    """Keep the established source, year window, page size and query ordering."""
+    """Keep the single-indicator contract; enlarge the page only for grouped requests."""
     return (
         base_url
         + variable
@@ -28,7 +30,7 @@ def annual_request_url(base_url, variable, now):
                 "format": "json",
                 "source": 2,
                 "date": f"{now.year - 15}:{now.year - 1}",
-                "per_page": 50,
+                "per_page": max(50, 15 * len(variable.split(";"))),
             }
         )
     )
@@ -36,7 +38,14 @@ def annual_request_url(base_url, variable, now):
 
 def fetch_annual(opener, base_url, routes, version, url):
     base = url.split("?")[0]
-    if base not in {base_url + r["variable"] for rs in routes.values() for r in rs.values()}:
+    variables = base.removeprefix(base_url).split(";")
+    allowed = [{r["variable"] for r in rs.values()} for rs in routes.values()]
+    if (
+        not base.startswith(base_url)
+        or not 1 <= len(variables) <= BATCH_SIZE
+        or len(set(variables)) != len(variables)
+        or not any(set(variables) <= group for group in allowed)
+    ):
         raise ValueError("source allowlist")
     with opener.open(
         Request(
@@ -52,6 +61,39 @@ def fetch_annual(opener, base_url, routes, version, url):
         if response.status != 200 or not raw or len(raw) > 1_000_000:
             raise ValueError("invalid HTTP response")
     return raw, hashlib.sha256(raw).hexdigest()
+
+
+def split_annual_batch(raw, variables):
+    """Validate the complete batch before passing isolated rows to the established parser.
+
+    The caller retains the actual batch URL and SHA-256 of the original bytes.
+    """
+    payload = json.loads(raw)
+    if (
+        not isinstance(payload, list)
+        or len(payload) != 2
+        or not isinstance(payload[0], dict)
+        or str(payload[0].get("pages")) != "1"
+        or str(payload[0].get("sourceid")) != "2"
+        or not isinstance(payload[1], list)
+    ):
+        raise ValueError("WDI batch schema/pagination/source mismatch")
+    groups = {variable: [] for variable in variables}
+    seen = set()
+    for row in payload[1]:
+        variable = row.get("indicator", {}).get("id")
+        if row.get("countryiso3code") != "JPN" or variable not in groups:
+            raise ValueError("WDI batch country/indicator mismatch")
+        key = (variable, int(row["date"]))
+        if key in seen:
+            raise ValueError("duplicate WDI batch year")
+        seen.add(key)
+        groups[variable].append(row)
+    if any(not rows for rows in groups.values()):
+        raise ValueError("WDI batch missing indicator")
+    if payload[0].get("total") is not None and int(payload[0]["total"]) != len(payload[1]):
+        raise ValueError("WDI batch incomplete page")
+    return {variable: json.dumps([payload[0], rows]).encode() for variable, rows in groups.items()}
 
 
 def parse_annual(route, metric, raw, now, periods, make_record):
@@ -163,15 +205,37 @@ def recover_archive(variable, now):
     return archive_japan(raw, variable, now), hashlib.sha256(raw).hexdigest(), url
 
 
-def run_annual(routes, s, now, periods, request_url, fetch, parse):
+def run_annual(routes, s, now, periods, request_url, fetch, parse, *, batch_base=None):
     rows = []
     warnings = []
     archive_budget = 3 if os.getenv("GITHUB_EVENT_NAME") == "workflow_dispatch" else 0
-    for m, r in routes[s].items():
+    pending = list(routes[s].items())
+    batches = {}
+    # Probe one group at a time, disable grouping for the rest of this source
+    # on the first failure. At worst one extra request per source; no retries
+    # of the same batch. Archive recovery keeps the original separate budget.
+    for start in range(0, len(pending), BATCH_SIZE):
+        group = pending[start : start + BATCH_SIZE]
+        if not batch_base or len(group) < 2:
+            break
+        variables = [r["variable"] for _, r in group]
+        url = annual_request_url(batch_base, ";".join(variables), now)
+        try:
+            raw, digest = fetch(url)
+            parts = split_annual_batch(raw, variables)
+        except Exception:
+            print(s, "WDI batch unavailable; using individual indicator requests")
+            break
+        for m, r in group:
+            batches[m] = (parts[r["variable"]], digest, url)
+    for m, r in pending:
         url = request_url(r, now)
         try:
             try:
-                raw, digest = fetch(url)
+                if m in batches:
+                    raw, digest, url = batches[m]
+                else:
+                    raw, digest = fetch(url)
             except TimeoutError:
                 if not archive_budget or not r.get("allowed"):
                     raise
