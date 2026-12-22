@@ -1,0 +1,8 @@
+{
+  "contract_version": 1,
+  "metric_id": "SW.21",
+  "title_ja": "太陽風速度 早朝平均",
+  "unit": "km/s",
+  "revision": 1,
+  "status": "作成中"
+}

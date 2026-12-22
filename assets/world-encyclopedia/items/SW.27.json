@@ -1,0 +1,711 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "SW",
+  "items": {
+    "SW.27": {
+      "metric_id": "SW.27",
+      "title_ja": "惑星間磁場Bt 早朝平均",
+      "title_en": "Early morning mean total interplanetary field",
+      "unit": "nT",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-22",
+      "wikipedia": {
+        "summary": "地球の上流を通過する太陽風には磁場が伴う。磁場は向きと強さを持つため、どちらに注目するかで時間平均の意味も変わる。方向が急に逆転した場合でも、強さが同じなら個々の大きさの平均には変化がない。これに対し、符号の付いた成分を平均すると反対向きの寄与は相殺される。強度の平均は一定の時間帯にどの程度の大きさの磁場が存在したかを知る指標で、どちらを向く場が優勢だったかは成分を用いて調べる。",
+        "scope": "太陽風の基礎と指標の読み方",
+        "difference": "日本時間0時から6時直前の主衛星のbtを使用。有効な1分値の算術平均を採用。360分中324分以上が必要。",
+        "checked_at": "2026-12-22",
+        "ja": {
+          "title": "太陽風",
+          "url": "https://ja.wikipedia.org/wiki/%E5%A4%AA%E9%99%BD%E9%A2%A8"
+        },
+        "en": {
+          "title": "Solar wind",
+          "url": "https://en.wikipedia.org/wiki/Solar_wind"
+        },
+        "attribution": "日英Wikipediaを参考に独自記述。本文・画像の転載なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "惑星間磁場Bt 早朝平均",
+        "lead": "各分の磁場の強さを平均します。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 磁場は消えたか",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "南を向く5 nTと北を向く5 nTが交互に現れたとする。向きを含めると平均ゼロになるが、両方の瞬間で磁場は存在する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "B02 対象と時刻",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "日本時間0時から6時直前の主衛星のbtを使用。有効な1分値の算術平均を採用。360分中324分以上が必要。btは磁場全体の大きさとして提供される量である。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "B03 長さだけの平均",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "図の上は両方の長さを合わせて2で割る。下は向きを保ったまま足し合わせてから2で割り、最後に長さを測る。"
+                },
+                {
+                  "type": "figure",
+                  "id": "concept"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "B04 磁力計の場所",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "太陽風の中の磁場を測る衛星と地上の観測所では測定対象が違う。nTと表記されることだけでは同じ観測量とは限らない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "B05 関連する量",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "同じ時刻のBzの絶対値は理想的な一つのベクトルの強度を超えない。実配信では集計単位や丸めにも注意する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 不等式を使う",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "二つのベクトルを平行移動してつなぐ。始点から終点への直線距離は折れ線の長さ以下で、両辺を2で割っても大小関係は保たれる。"
+                },
+                {
+                  "type": "math",
+                  "latex": "|\\mathbf a+\\mathbf b|/2\\le (|\\mathbf a|+|\\mathbf b|)/2",
+                  "note": "同じ重みで二つの磁場を比較する。両辺はnT。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "T02 集計の分母と範囲",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "ベクトルを再構成せず、配信された各分の大きさをxとして足し合わせる。 式のIは対象列が有効な分の集合、Nはその個数。結果はnTで表す。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\bar x=\\frac{1}{N}\\sum_{i\\in I}x_i",
+                  "note": "btを用いた算術平均。欠測は集合に含めない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "T03 入力を特定する",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "配信行のactiveが真であることを確かめ、UTC前日15時以上21時未満を選ぶ。磁場の測定には宇宙機の向きや磁力計の基線が関わる。主衛星名も保存する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "T04 有効率の点検",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "各時台に60個ずつの標本があった。全時刻があることだけで測器の校正精度は保証できない。 6時を過ぎても323分以下なら現行の集計は値を出さない。324分は採用条件の下限で、欠測の偏りがなくなる境界ではない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "T05 時間帯を分ける",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "0時台から5時台まで順に、各時台の平均は2.3673、2.7123、3.0738、3.643、2.5085、2.0393（nT）。すべて60点ずつであるため、丸める前の時台平均を等しく平均しても一致する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "compare"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 大きい時台",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "3時台の平均は約3.643 nT。最も大きい時台を見つけたら、短時間のピークか持続した増加かを元系列で見る。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "E02 比較条件",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "切替があれば衛星ごとの時間帯を分け、同一の測定条件が継続したかを調べる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "E03 速報で検算",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "2026年12月22日JST、NOAAのSOLAR1で有効360分。btの数値合計980.66を360で割る。向きを平均した後に求めた値ではない。 全区間の平均は2.7241 nT。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "E04 復元の限界",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "単独の強度から3方向の成分を決定することはできない。同じ長さの矢印は無数の向きを取り得る。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "E05 読み取りの順序",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "強度の大小、方向の変化、速度の変化をそれぞれ確認してから一つの出来事としての関連を検討する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 比較表の作り方",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "強度の平均と南北成分の平均を隣り合わせにする。片方だけでは向きの変化と強さの変化を区別できない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "P02 向きが反転した朝",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "前半と後半で方向が反対でも強度が同じならこの値は変化しない。反転の有無は成分の波形で確かめる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "P03 科学館の模型",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "同じ長さの二本の矢印を逆向きに並べ、長さを足す場合と矢印を合成する場合の違いを見せる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "P04 数学の接点",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "三角不等式を使うと、平均ベクトルの長さが個々の長さの平均を上回らないことを説明できる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "P05 強さの計算",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "矢印がどちらを向いていても長さには負の符号が付かない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "長さ3と7の平均は？",
+                  "answer": "5 nT。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "両方が逆向きなら強度の平均は変わる？",
+                  "answer": "長さが変わらなければ同じ。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "強度から南向きと分かるか。",
+                  "answer": "分からない。GSMのZ成分を見る。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "concept": {
+            "path": "figures/SW.27/concept.svg",
+            "alt": "強度の平均 5 nT、合成後の長さ 0 nT",
+            "caption": "理想化した二つのベクトル。0は計算結果で欠測ではない。",
+            "source": "自作。本文の仮想例を図示。"
+          },
+          "compare": {
+            "path": "figures/SW.27/compare.svg",
+            "alt": "日本時間の開始時刻順。0時台 2.3673、1時台 2.7123、2時台 3.0738、3時台 3.643、4時台 2.5085、5時台 2.0393",
+            "caption": "主衛星の1分値から各時台の平均を計算。各時台60分。表示は小数第4位まで。",
+            "source": "NOAA SWPC RTSW（DATA）から自作。"
+          }
+        }
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "各分の磁場の強さを平均します。",
+            "逆向きでも、同じ強さなら平均で打ち消されません。",
+            "北向きか南向きかはBzを読みます。"
+          ],
+          "figures": [
+            "concept"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 磁場は消えたか"
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 長さだけの平均"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "TRACE",
+            "PHYS",
+            "NX"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "NOAAが配信するbtの値を使用します。",
+            "長さ5の矢印が逆向きに二本なら、長さの平均は5、ベクトル平均の長さは0です。",
+            "先に各成分を平均してから長さを求めると別の結果になります。",
+            "値の単位はnT。地上での磁場の強さとは測定場所が異なります。"
+          ],
+          "figures": [
+            "concept",
+            "compare"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 対象と時刻"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 集計の分母と範囲"
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 時間帯を分ける"
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 速報で検算"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "TRACE",
+            "PHYS",
+            "NX"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 磁場は消えたか",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 対象と時刻",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 長さだけの平均",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 不等式を使う",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 集計の分母と範囲",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 入力を特定する",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 有効率の点検",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 時間帯を分ける",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 速報で検算",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 3,
+              "title": "E04 復元の限界",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 向きが反転した朝",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 強さの計算",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "references": [
+        {
+          "id": "DATA",
+          "organization": "NOAA SWPC",
+          "title": "Real Time Solar Wind",
+          "url": "https://services.swpc.noaa.gov/json/rtsw/rtsw_mag_1m.json",
+          "section": "SOLAR1 • 2026-12-22 00:00–06:00 JST • bt",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "TRACE",
+          "organization": "NOAA SWPC",
+          "title": "Real Time Solar Wind",
+          "url": "https://www.spaceweather.gov/products/solar-wind",
+          "section": "IMF GSM / Plasma",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "PHYS",
+          "organization": "NOAA SWPC",
+          "title": "Geomagnetic Storms",
+          "url": "https://www.spaceweather.gov/phenomena/geomagnetic-storms",
+          "section": "太陽風と地球磁気圏",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "NX",
+          "organization": "NEXUS",
+          "title": "早朝集計条件",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/71b69d7ca4e19e0f1f2523f4c3d16d69c494f019/world_backend/extra521.py",
+          "section": "solar_wind / SW.27",
+          "checked_at": "2026-12-22"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "SW.09",
+          "relation": "配信btの読み方"
+        },
+        {
+          "id": "SW.28",
+          "relation": "最大強度"
+        },
+        {
+          "id": "SW.29",
+          "relation": "南北の符号付き平均"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 2,
+          "theme": "一般知識の補助・太陽放射と大気"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": false,
+        "description": "日本時間0時から6時直前の主衛星のbtを使用。有効な1分値の算術平均を採用。360分中324分以上が必要。"
+      }
+    }
+  }
+}
