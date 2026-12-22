@@ -9,7 +9,93 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[2]
 
 
+def check_knowledge_discovery(engine, serve_portal):
+    """Synthetic paper fixture: no external research, ChatGPT calls, or cloud writes."""
+    browser = engine.launch()
+    page = browser.new_page(viewport={"width": 390, "height": 844}, service_workers="block")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.set_default_timeout(30000)
+    serve_portal(page)
+    page.locator("#storageStartup").wait_for(state="hidden")
+    home = page.locator("#paperHomeKnowledge")
+    home.wait_for()
+    page.evaluate("""() => {
+      window.testKnowledgeOpen = '';
+      window.open = (url) => { window.testKnowledgeOpen = url; };
+      document.execCommand = (command) => command === 'copy';
+    }""")
+    home.get_by_role("button", name="最新論文から新しい知識を発見", exact=False).click()
+    assert page.evaluate("window.testKnowledgeOpen") == "https://chatgpt.com/"
+    assert "knowledgeTopics" in page.locator("#paperPrompt").input_value()
+    assert page.locator("#paperDailyResearch .paper-item").count() == 10
+    row = {
+        "title": "Synthetic knowledge fixture",
+        "titleJa": "試験用の論文",
+        "authors": ["Fixture author"],
+        "year": 2025,
+        "url": "https://example.org/fixture",
+        "knowledgeTopics": [
+            {"term": "試験用技術A", "interest": "見えなかった振動を識別できる。"},
+            {"term": "試験用技術B", "interest": "異なる波の動きを区別できる。"},
+        ],
+    }
+    packet = {"version": 1, "mode": "discover", "field": "all", "rows": [row]}
+    importer = page.locator("#paperIndividualImport")
+
+    def register(meta, url=""):
+        if not importer.evaluate("node => node.open"):
+            importer.locator("summary").click()
+        page.locator("#paperPacket").fill(
+            "STUDY_PORTAL_PAPER_META " + json.dumps(meta, ensure_ascii=False)
+        )
+        page.locator("#paperUrl").fill(url)
+        page.locator("#paperImport").click()
+        page.wait_for_function("document.getElementById('paperPacket').value === ''")
+
+    register(packet)
+    topics = page.locator("#paperKnowledgeTopics")
+    assert topics.get_by_role("button", name="試験用技術A", exact=False).count() == 1
+    topics.get_by_role("button", name="試験用技術A", exact=False).click()
+    detail = page.locator("#paperKnowledgeDetail")
+    assert "見えなかった振動を識別できる。" in detail.inner_text()
+    detail.get_by_role("button", name="面白さを知る・ChatGPTへ").click()
+    prompt = page.locator("#paperPrompt").input_value()
+    assert "原則15枚以上" in prompt and "一問一答12～20問" in prompt
+    assert "主要な数式を2～3個" in prompt and "高校レベルの式だけで済ませない" in prompt
+    metadata = json.loads(prompt.split("STUDY_PORTAL_PAPER_META ", 1)[1])
+    assert metadata["knowledgeTerm"] == "試験用技術A"
+    metadata["rows"][0]["cards"] = [
+        {"q": "合成試験問題", "a": "合成試験の答え"},
+        {"q": "二つ目の問題", "a": "二つ目の答え"},
+    ]
+    register(metadata, "https://chatgpt.com/c/fixture-knowledge")
+    detail.wait_for()
+    review = detail.locator("#paperReviewBox")
+    assert "合成試験問題" in review.inner_text()
+    review.get_by_role("button", name="答えを表示").click()
+    assert "合成試験の答え" in review.inner_text()
+    review.get_by_role("button", name="覚えた", exact=True).click()
+    assert page.evaluate("Object.values(paperData().reviews).length") == 1
+    assert page.evaluate("paperRows()[0][1].level") == 0
+    await_save = "window.portalDB.flush()"
+    page.evaluate(await_save)
+    page.reload()
+    page.locator("#storageStartup").wait_for(state="hidden")
+    page.locator("#modeHome").click()
+    home.get_by_role("button", name="試験用技術A", exact=False).click()
+    assert detail.locator("#paperCardFace").inner_text().find("1 / 2") >= 0
+    assert page.evaluate("Object.values(paperData().reviews).length") == 1
+    topics.get_by_role("button", name="試験用技術B", exact=False).click()
+    assert "詳細解説の登録コードから暗記カード" in detail.locator("#paperCardFace").inner_text()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+    assert not errors, errors
+    browser.close()
+    print(engine.name, "PASS knowledge discovery and persistent review")
+
+
 def check_workspace(engine, serve_portal):
+    check_knowledge_discovery(engine, serve_portal)
     browser = engine.launch()
     page = browser.new_page(service_workers="block")
     page.set_default_timeout(30000)

@@ -514,6 +514,7 @@ function sp40PaperCommit(p) {
       mode: 'paper',
       id,
       label: x.items[id].titleJa || x.items[id].title,
+      ...(p.meta.knowledgeTerm ? { knowledgeTerm: p.meta.knowledgeTerm } : {}),
     })),
     message: paperPreviewText(plan),
     field: p.meta.field,
@@ -634,6 +635,10 @@ function sp40Move(t, field) {
     $('paperYear').value = '';
     $('paperDifficulty').value = '';
     paperChoose(t.id);
+    if (t.knowledgeTerm) {
+      paperKnowledgeChoose(paperKnowledgeKey(t.knowledgeTerm));
+      return;
+    }
     let idx = paperFiltered().findIndex(([id]) => id === t.id);
     if (idx >= paperLimit) {
       paperLimit = idx + 1;
