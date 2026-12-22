@@ -170,6 +170,14 @@ body.practice-mode main > :not(#practicePane):not(#global40) {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
   gap: 10px;
 }
+/* The unified observation ledger is one full-width panel, not a metric tile. */
+#world500Metrics.g40primarymetrics {
+  grid-template-columns: minmax(0, 1fr);
+}
+#world500Metrics > .world517-audit {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
 .g40metric {
   padding: 14px;
   border: 1px solid var(--line);
@@ -3100,6 +3108,12 @@ header.nexus-command-center {
     min-width: 0;
     overflow-wrap: anywhere;
   }
+  #practicePane .g40filters > label {
+    overflow: clip;
+  }
+  #practicePane .g40filters > label > :is(select, input):focus-visible {
+    outline-offset: -2px;
+  }
   #ojt408Stages,
   #workList {
     display: grid;
@@ -3354,6 +3368,38 @@ button.world500-ai-button:focus-visible {
 #worldIntelligenceSections {
   row-gap: 8px;
 }
+#worldIntelligenceContent .intelligence-filters {
+  display: grid;
+  gap: 6px;
+  margin-block: 12px;
+}
+#worldIntelligenceContent .intelligence-filter {
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+#worldIntelligenceContent .intelligence-filter summary {
+  cursor: pointer;
+  padding-block: 5px;
+  font-weight: 600;
+}
+#worldIntelligenceContent .intelligence-filter-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 2px 12px;
+  margin-block-start: 4px;
+}
+#worldIntelligenceContent .intelligence-filter label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  cursor: pointer;
+}
+#worldIntelligenceContent .intelligence-filter input {
+  flex: none;
+  margin: 0;
+}
 #worldIntelligenceContent article {
   padding-block: 12px;
   border-block-end: 1px solid var(--line);
@@ -3404,23 +3450,6 @@ body.home-mode main > :not(#homePane),
   margin: 12px 0;
   overflow-wrap: anywhere;
 }
-#homeChanges > div {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  padding: 9px 0;
-  border-top: 1px solid var(--line);
-}
-#homeChanges strong {
-  border-radius: 6px;
-  padding: 2px 6px;
-  background: #ffe6e6;
-  color: #a31724;
-}
-#homeChanges .home-fall {
-  background: #e1efff;
-  color: #124ba8;
-}
 .nexus-command-center #studyModes .nexus-module[data-module='home'] {
   --module-accent: #18aa94;
 }
@@ -3441,57 +3470,28 @@ body.home-mode main > :not(#homePane),
   color: var(--accent);
 }
 
-/* HOME: make rapid changes readable without hiding comparable values. */
-#homeChanges .home-change-item {
+/* Knowledge discovery uses the existing paper cards in both workspaces. */
+.paper-knowledge-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 5px 12px;
-  align-items: center;
-  padding: 10px 0;
-  border-top: 1px solid var(--line);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 10px;
+  margin: 12px 0;
 }
-#homeChanges .home-change-name {
+.paper-knowledge-item {
   min-width: 0;
+  white-space: normal;
+  text-align: left;
   overflow-wrap: anywhere;
-  font-weight: 650;
 }
-#homeChanges .home-current-value {
-  justify-self: end;
-  color: var(--txt);
-  font-size: 13px;
-  text-align: right;
+.paper-knowledge-item .paper-title,
+.paper-knowledge-item .paper-meta {
+  display: block;
 }
-#homeChanges .home-rise,
-#homeChanges .home-fall {
-  justify-self: end;
-  border-radius: 6px;
-  padding: 2px 7px;
+.paper-knowledge-item .paper-meta {
+  color: var(--mut);
   font-size: 12px;
-  white-space: nowrap;
+  margin-top: 6px;
 }
-#homeChanges .home-rise {
-  background: #ffe6e6;
-  color: #a31724;
-}
-#homeChanges .home-fall {
-  background: #e1efff;
-  color: #124ba8;
-}
-#homeChanges .home-change-meta,
-#homeChanges .home-change-baseline {
-  grid-column: 1 / -1;
-  overflow-wrap: anywhere;
-}
-#homeChanges .home-change-actions {
-  grid-column: 1 / -1;
-}
-@media (max-width: 560px) {
-  #homeChanges .home-change-item {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  #homeChanges .home-current-value,
-  #homeChanges .home-rise,
-  #homeChanges .home-fall {
-    justify-self: start;
-  }
+#paperKnowledgeDetail #paperReviewBox > .row[hidden] {
+  display: none;
 }

@@ -65,8 +65,9 @@ def install():
     c.register_source_metadata(SOURCES)
 
 
-def fetch(s, params=None):
-    url = SOURCES[s][0] + ("?" + urllib.parse.urlencode(params) if params else "")
+def fetch(s, params=None, *, current_month=False):
+    base = MOF + "jgbcm.csv" if current_month and s == "mof_jgb10" else SOURCES[s][0]
+    url = base + ("?" + urllib.parse.urlencode(params) if params else "")
     with c.OPENER.open(
         urllib.request.Request(
             url, headers={"User-Agent": "StudyPortal-WorldLog/5.0.7 noncommercial", "Accept": "*/*"}
@@ -374,8 +375,20 @@ def run(s, now, days):
         raw, digest, url = fetch(s, params)
         return parse_fred(s, raw, digest, url, now, days)
     if s == "mof_jgb10":
-        raw, digest, url = fetch(s, params)
-        return parse_jgb(raw, digest, url, now, days)
+        # MOF publishes current rates separately from the completed-month archive.
+        raw, digest, url = fetch(s, current_month=True)
+        recent = parse_jgb(raw, digest, url, now, days)
+        if start >= end.replace(day=1) and recent:
+            return recent
+        raw, digest, url = fetch(s)
+        archive = parse_jgb(raw, digest, url, now, days)
+        by_date = {row["local_date"]: row for row in archive}
+        for row in recent:
+            day = row["local_date"]
+            if day in by_date and by_date[day]["value_numeric"] != row["value_numeric"]:
+                raise ValueError("MOF conflicting yields for " + day)
+            by_date.setdefault(day, row)
+        return [by_date[day] for day in sorted(by_date)]
     # A rolling NOAA JSON feed may be malformed during a transient publication failure.
     # Retry only decoding failures; never repair bytes or suppress schema validation.
     for attempt in range(3):

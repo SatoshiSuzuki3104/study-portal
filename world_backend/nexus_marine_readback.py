@@ -33,7 +33,7 @@ def verify_saved(expected, actual):
     return len(found)
 
 
-def readback(rows, opener, verify=verify_saved):
+def readback(rows, opener, verify=verify_saved, *, report_source=True):
     root = os.environ.get("WORLD_SUPABASE_URL", "").rstrip("/")
     key = os.environ.get("WORLD_SUPABASE_SECRET", "")
     if not re.fullmatch(r"https://[a-z0-9-]+\.supabase\.co", root) or not key:
@@ -53,6 +53,8 @@ def readback(rows, opener, verify=verify_saved):
         with opener.open(req, timeout=30) as response:
             actual = json.load(response)
         count += verify(batch, actual)
+    if not report_source:
+        return count
     for source in sorted({r["source_id"] for r in rows}):
         metrics = Counter(r["metric_id"] for r in rows if r["source_id"] == source)
         print("SEA_READBACK_RESULT", json.dumps({"source": source, "metrics": metrics}))

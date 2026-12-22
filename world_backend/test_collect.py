@@ -232,6 +232,21 @@ class Test(unittest.TestCase):
                     )
                     self.assertEqual(run["error"], error)
 
+    @patch("nexus_marine_readback.readback")
+    def test_recovery_readback(self, read):
+        rows = [{"record_id": "a", "value_numeric": 1}]
+        with patch.dict(os.environ, GITHUB_EVENT_NAME="schedule"):
+            c.verify_recovery("mof_jgb10", rows)
+        with patch.dict(os.environ, GITHUB_EVENT_NAME="workflow_dispatch"):
+            c.verify_recovery("other", rows)
+            read.assert_not_called()
+            read.return_value = 1
+            c.verify_recovery("era5_climate510", rows)
+            read.assert_called_once_with(rows, c.OPENER, report_source=False)
+            read.side_effect = ValueError("mismatch")
+            with self.assertRaisesRegex(ValueError, "mismatch"):
+                c.verify_recovery("mof_jgb10", rows)
+
     def test_marine_readback_compatibility_and_filter(self):
         import nexus_marine_readback as marine
         import sea_readback as legacy

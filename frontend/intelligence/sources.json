@@ -22,6 +22,9 @@
   {"id":"riken","name":"理化学研究所","section":"professional","field":"科学","url":"https://www.riken.jp/press/","kind":"pending","hosts":["www.riken.jp"]},
   {"id":"ieej","name":"電気学会","section":"professional","field":"電気","url":"https://www.iee.jp/feed/","kind":"feed","hosts":["www.iee.jp"]},
   {"id":"nasa","name":"NASA","section":"professional","field":"科学","url":"https://www.nasa.gov/news-release/feed/","kind":"feed","hosts":["www.nasa.gov"]},
+  {"id":"arxiv-astronomy","name":"arXiv","section":"professional","field":"論文","url":"https://rss.arxiv.org/rss/astro-ph","kind":"feed","hosts":["rss.arxiv.org","arxiv.org"],"preprint":true},
+  {"id":"arxiv-physics","name":"arXiv","section":"professional","field":"論文","url":"https://rss.arxiv.org/rss/physics","kind":"feed","hosts":["rss.arxiv.org","arxiv.org"],"preprint":true},
+  {"id":"arxiv-earth","name":"arXiv","section":"professional","field":"論文","url":"https://rss.arxiv.org/rss/physics.ao-ph","kind":"feed","hosts":["rss.arxiv.org","arxiv.org"],"preprint":true},
   {"id":"nhk","name":"NHK","section":"daily","field":"社会","url":"https://news.web.nhk/n-data/conf/na/rss/cat1.xml","kind":"feed","hosts":["news.web.nhk"]},
   {"id":"nhk-science","name":"NHK","section":"daily","field":"文化","url":"https://news.web.nhk/n-data/conf/na/rss/cat3.xml","kind":"feed","hosts":["news.web.nhk"]},
   {"id":"nhk-world","name":"NHK","section":"daily","field":"国際","url":"https://news.web.nhk/n-data/conf/na/rss/cat6.xml","kind":"feed","hosts":["news.web.nhk"]},
@@ -30,5 +33,14 @@
   {"id":"bbc","name":"BBC","section":"daily","field":"国際","url":"https://feeds.bbci.co.uk/news/world/rss.xml","kind":"feed","hosts":["feeds.bbci.co.uk","www.bbc.co.uk","www.bbc.com"]},
   {"id":"bbc-business","name":"BBC","section":"daily","field":"経済","url":"https://feeds.bbci.co.uk/news/business/rss.xml","kind":"feed","hosts":["feeds.bbci.co.uk","www.bbc.co.uk","www.bbc.com"]},
   {"id":"bbc-culture","name":"BBC","section":"daily","field":"文化","url":"https://feeds.bbci.co.uk/news/entertainment_and_arts/rss.xml","kind":"feed","hosts":["feeds.bbci.co.uk","www.bbc.co.uk","www.bbc.com"]},
-  {"id":"bbc-sport","name":"BBC","section":"daily","field":"スポーツ","url":"https://feeds.bbci.co.uk/sport/rss.xml","kind":"feed","hosts":["feeds.bbci.co.uk","www.bbc.co.uk","www.bbc.com"]}
+  {"id":"bbc-sport","name":"BBC","section":"daily","field":"スポーツ","url":"https://feeds.bbci.co.uk/sport/rss.xml","kind":"feed","hosts":["feeds.bbci.co.uk","www.bbc.co.uk","www.bbc.com"]},
+  {"id":"nist","name":"米国国立標準技術研究所","section":"professional","field":"科学","url":"https://www.nist.gov/news-events/news/rss.xml","kind":"feed","hosts":["www.nist.gov"],"headlineOnly":true},
+  {"id":"fed","name":"米連邦準備制度理事会","section":"government","field":"経済","url":"https://www.federalreserve.gov/feeds/press_all.xml","kind":"feed","hosts":["www.federalreserve.gov"],"headlineOnly":true},
+  {"id":"boj","name":"日本銀行","section":"government","field":"経済","url":"https://www.boj.or.jp/rss/whatsnew.xml","kind":"feed","hosts":["www.boj.or.jp"],"headlineOnly":true},
+  {"id":"euro","name":"欧州中央銀行","section":"government","field":"経済","url":"https://www.ecb.europa.eu/rss/press.html","kind":"feed","hosts":["www.ecb.europa.eu"],"headlineOnly":true},
+  {"id":"bls","name":"米労働統計局","section":"government","field":"社会","url":"https://www.bls.gov/feed/bls_latest.rss","kind":"feed","hosts":["www.bls.gov"],"headlineOnly":true},
+  {"id":"usda","name":"米農務省","section":"government","field":"農業","url":"https://www.usda.gov/rss/latest-releases.xml","kind":"feed","hosts":["www.usda.gov"],"headlineOnly":true},
+  {"id":"ipa","name":"情報処理推進機構","section":"government","field":"デジタル","url":"https://www.ipa.go.jp/security/rss/alert.rdf","kind":"feed","hosts":["www.ipa.go.jp"],"headlineOnly":true},
+  {"id":"eia","name":"米エネルギー情報局","section":"government","field":"エネルギー","url":"https://www.eia.gov/rss/todayinenergy.xml","kind":"feed","hosts":["www.eia.gov"],"headlineOnly":true},
+  {"id":"fda","name":"米食品医薬品局","section":"government","field":"医療","url":"https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/press-releases/rss.xml","kind":"feed","hosts":["www.fda.gov"],"headlineOnly":true}
 ]

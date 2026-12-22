@@ -7,6 +7,7 @@
   const OSAKA_STATION = '62078'; // Osaka AMeDAS, also used by jma_temperature_live.py.
   const MINUTE = 60000;
   const DAY = 24 * 60 * MINUTE;
+  const OBSERVATION_AGE = 40 * MINUTE;
   const JST = 'Asia/Tokyo';
   const calendar = new Intl.DateTimeFormat('sv-SE', { timeZone: JST });
   const clock = new Intl.DateTimeFormat('ja-JP', {
@@ -61,8 +62,11 @@
     );
     const code = get('weatherCodes')[0]?.value ?? week('weatherCodes');
     const summary = get('weathers')[0]?.value;
+    const weather = /^\d{3}$/.test(code) ? String(code)[0] : '';
     return {
-      icon: /^\d{3}$/.test(code) ? icons[String(code)[0]] : null,
+      date: day,
+      weather,
+      icon: icons[weather],
       summary: typeof summary === 'string' ? summary.trim() : '',
       // JMA publishes the daily low at 00:00 and high at 09:00 in the short forecast.
       high: timedTemp('09:00') ?? number(week('tempsMax', OSAKA_STATION)),
@@ -107,7 +111,7 @@
     const base = 'amedas/data/';
     const latest = (await request(base + 'latest_time.txt', 'text')).trim();
     const match = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d):(\d\d)\+09:00$/.exec(latest);
-    if (!match || !isFresh(Date.parse(latest), Date.now(), 40 * MINUTE)) return null;
+    if (!match || !isFresh(Date.parse(latest), Date.now(), OBSERVATION_AGE)) return null;
     const [, year, month, day, hour, minute, second] = match;
     const date = year + month + day;
     const block = String(Math.floor(Number(hour) / 3) * 3).padStart(2, '0');
@@ -158,6 +162,13 @@
   }
 
   function showForecast(forecast) {
+    // Publish the same validated issuance for the HOME presentation.
+    const today = forecast?.days[0];
+    panel.dataset.forecastDate = today?.date ?? '';
+    panel.dataset.forecastWeather = today?.weather ?? '';
+    panel.dataset.forecastSummary = today?.summary ?? '';
+    panel.dataset.forecastIssued = forecast?.issued ?? '';
+    panel.dataset.forecastUntil = forecast ? forecast.issued + DAY : '';
     const source = panel.querySelector('[data-weather-issued]');
     source.textContent = forecast
       ? clock.format(forecast.issued) + ' 発表'
@@ -203,9 +214,14 @@
     'observation',
     5 * MINUTE,
     (data, now) =>
-      Number.isFinite(data?.temperature) && isFresh(data.observed, now, 40 * MINUTE) ? data : null,
+      Number.isFinite(data?.temperature) && isFresh(data.observed, now, OBSERVATION_AGE)
+        ? data
+        : null,
     requestObservation,
     (data) => {
+      panel.dataset.observedAt = data?.observed ?? '';
+      panel.dataset.observedTemperature = data?.temperature ?? '';
+      panel.dataset.observationUntil = data ? data.observed + OBSERVATION_AGE : '';
       panel.querySelector('[data-weather-current]').textContent = data
         ? '現在 ' + temperature(data.temperature) + '（' + clock.format(data.observed) + ' 観測）'
         : '現在気温 取得できません';

@@ -14,6 +14,9 @@ import urllib.request
 
 from nexus_catalog import load_catalog, validate_catalog
 from world_operations_audit import catalog_consistency
+from saved_series_routes import ADAPTER_ROUTES
+from sea_quality_audit import POLICY as MARINE_POLICY
+from space_weather_audit import UTC_DAILY
 
 JST = dt.timezone(dt.timedelta(hours=9))
 AUDIT_BUDGET_SECONDS = 300
@@ -83,6 +86,73 @@ def assess_period(item, entry, record, cutoff):
         "at_or_after_reference" if day >= reference else "earlier_than_reference"
     )
     return result
+
+
+def saved_freshness(item, entry, cutoff):
+    """Assess the returned series only. A metric-wide maximum cannot certify other routes."""
+    row = item["latest_record"]
+    if row is None:
+        return {
+            "state": item["status"]
+            if item["supported"] or item["status"] == "query_error"
+            else "unrouted"
+        }
+    source, kind = row["source_id"], row["data_type"]
+    age = (cutoff - dt.date.fromisoformat(row["local_date"])).days
+    result = {"age_days": age, "state": "policy_unknown"}
+    routes = [route for route in entry["routes"] if route["source_id"] == source]
+    metric = item.get("metric_id")
+    evidence = ADAPTER_ROUTES.get((metric, source))
+    if not routes and evidence:
+        expected_kind, url = evidence
+        routes = [{"data_kind": expected_kind}]
+        result.update(route_evidence="adapter", source_document=url)
+    if not routes:
+        result["state"] = "unlisted_source"
+    elif not any(route["data_kind"] == kind for route in routes):
+        result["state"] = "unlisted_kind"
+    elif source == "era5_climate510" and kind == "DERIVED":
+        # Same JST release window as extra510.climate. Earlier dates warrant provenance review.
+        result["expected_through"] = (cutoff - dt.timedelta(days=6)).isoformat()
+        result["state"] = {5: "current", 6: "publication_window"}.get(
+            age, "overdue" if age > 6 else "early_review"
+        )
+    elif source in {"usgs_world520", "usgs_japan520", "usgs_regions521"} and kind == "OBS":
+        # Counts cover completed JST days. Maxima and medians can be undefined without events.
+        if entry["unit"] == "件":
+            result["expected_through"] = (cutoff - dt.timedelta(days=1)).isoformat()
+            result["state"] = {0: "incomplete_day_review", 1: "current"}.get(
+                age, "previous_day_pending" if age == 2 else "overdue"
+            )
+        else:
+            result["state"] = "event_dependent"
+    elif kind in {"FCST", "CALC"}:
+        # Only target-date coverage is known, never forecast issue time or model freshness.
+        result["state"] = kind.lower() + ("_covers_date" if age == 0 else "_earlier_date")
+    elif metric in EVENT_METRICS:
+        result["state"] = "event_dependent"
+    elif source in MARINE_POLICY and MARINE_POLICY[source][0] == kind:
+        apply_age_limit(result, MARINE_POLICY[source][2])
+    elif source in {
+        "jma_osaka_temp_live",
+        "jma_osaka_daily",
+        "jma_upper_air",
+        "osaka_air_all_obs",
+        "nra_air_dose_obs",
+    }:
+        # Operational thresholds, not provider guarantees. AIR follows air_quality_audit.
+        apply_age_limit(result, 7 if source == "nra_air_dose_obs" else 2)
+    elif metric and metric.startswith("SW."):
+        # Date-only cutoff spans two UTC dates. Flag the ambiguous boundary for review.
+        apply_age_limit(result, 2)
+        if metric in UTC_DAILY and age == 3:
+            result["state"] = "utc_boundary_review"
+    return result
+
+
+def apply_age_limit(result, days):
+    result["review_after_days"] = days
+    result["state"] = "age_review" if result["age_days"] > days else "within_age_limit"
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -186,6 +256,7 @@ def coverage(catalog, cutoff, fetch=fetch_latest, ledger=None, *, clock=time.mon
         item["period_assessment"] = assess_period(
             index[mid], entries[mid], item["latest_record"], cutoff
         )
+        item["saved_freshness"] = saved_freshness(item, entries[mid], cutoff)
         if item["status"] == "query_error":
             item["period_assessment"]["period_relation"] = "query_error"
         counts = categories.setdefault(item["category"], Counter())
@@ -201,6 +272,7 @@ def coverage(catalog, cutoff, fetch=fetch_latest, ledger=None, *, clock=time.mon
         ),
         "status_counts": dict(Counter(item["status"] for item in metrics)),
         "categories": {category: dict(counts) for category, counts in categories.items()},
+        "freshness_counts": dict(Counter(item["saved_freshness"]["state"] for item in metrics)),
         "cadence_counts": dict(Counter(item["period_assessment"]["cadence"] for item in metrics)),
         "period_relation_counts": dict(
             Counter(item["period_assessment"]["period_relation"] for item in metrics)
@@ -218,6 +290,24 @@ def main():
     print("metric count:", report["metric_count"])
     print("budget exhausted:", report["budget_exhausted_count"])
     print(json.dumps(report["status_counts"], ensure_ascii=False))
+    print("Saved series:", report["freshness_counts"])
+    overdue = [
+        item["metric_id"]
+        for item in report["metrics"]
+        if item["saved_freshness"]["state"] == "overdue"
+    ]
+    if overdue:
+        print(
+            "::warning::Saved dates overdue, check publication and collection: "
+            + ", ".join(overdue)
+        )
+    review = [
+        item["metric_id"]
+        for item in report["metrics"]
+        if item["saved_freshness"]["state"] in {"age_review", "unlisted_kind", "unlisted_source"}
+    ]
+    if review:
+        print("::warning::Check stored dates or source identity: " + ", ".join(review))
     print("cadence:", json.dumps(report["cadence_counts"], ensure_ascii=False))
     print("period relation:", json.dumps(report["period_relation_counts"], ensure_ascii=False))
     for category, counts in report["categories"].items():

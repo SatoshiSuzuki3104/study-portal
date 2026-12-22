@@ -1,6 +1,11 @@
 """Shared request, parsing and collection helpers for World Bank annual WDI adapters."""
 
 import argparse
+import csv
+import io
+import re
+import zipfile
+from itertools import islice
 import datetime as dt
 import hashlib
 import json
@@ -85,13 +90,94 @@ def parse_annual(route, metric, raw, now, periods, make_record):
     return sorted(out, key=lambda x: x["local_date"])[-min(periods, 5) :], warnings
 
 
+def archive_japan(raw, variable, now):
+    """Extract Japan from the official DS2 archive without extracting files to disk."""
+    with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+        matches = [
+            info
+            for info in archive.infolist()
+            if re.fullmatch(
+                r"API_" + re.escape(variable) + r"_DS2_en_csv_v2_\d+\.csv", info.filename
+            )
+        ]
+        if len(matches) != 1 or matches[0].file_size > 2_000_000:
+            raise ValueError("invalid WDI archive member")
+        with archive.open(matches[0]) as stream:
+            data = stream.read(2_000_001)
+    if len(data) != matches[0].file_size:
+        raise ValueError("invalid WDI archive size")
+    reader = csv.reader(io.StringIO(data.decode("utf-8-sig")), strict=True)
+    dataset, updated, header = islice((row for row in reader if row), 3)
+    if (
+        dataset[:2] != ["Data Source", "World Development Indicators"]
+        or updated[0] != "Last Updated Date"
+    ):
+        raise ValueError("WDI archive source mismatch")
+    if not 0 <= (now.date() - dt.date.fromisoformat(updated[1])).days <= 90:
+        raise ValueError("WDI archive release outside recovery window")
+    if header[:4] != ["Country Name", "Country Code", "Indicator Name", "Indicator Code"]:
+        raise ValueError("WDI archive columns mismatch")
+    years = header[4:-1] if header[-1] == "" else header[4:]
+    if not years or any(not re.fullmatch(r"[0-9]{4}", year) for year in years):
+        raise ValueError("invalid WDI years")
+    if len(set(years)) != len(years):
+        raise ValueError("duplicate WDI year")
+    rows = [row for row in reader if row[1:2] == ["JPN"]]
+    if (
+        len(rows) != 1
+        or len(rows[0]) != len(header)
+        or rows[0][0] != "Japan"
+        or rows[0][3] != variable
+    ):
+        raise ValueError("WDI Japan identity mismatch")
+    return json.dumps(
+        [
+            {"pages": 1, "sourceid": "2"},
+            [
+                {
+                    "indicator": {"id": variable},
+                    "countryiso3code": "JPN",
+                    "date": year,
+                    "value": float(value),
+                }
+                for year, value in zip(years, rows[0][4:])
+                if value.strip()
+            ],
+        ],
+        allow_nan=False,
+    ).encode()
+
+
+def recover_archive(variable, now):
+    from collect import OPENER
+
+    if not re.fullmatch(r"[A-Z0-9.]+", variable):
+        raise ValueError("invalid WDI indicator")
+    url = f"https://api.worldbank.org/v2/en/indicator/{variable}?downloadformat=csv"
+    with OPENER.open(
+        Request(url, headers={"User-Agent": "NEXUS WDI recovery"}), timeout=85
+    ) as response:
+        raw = response.read(1_000_001)
+        if response.status != 200 or len(raw) > 1_000_000:
+            raise ValueError("invalid WDI download")
+    return archive_japan(raw, variable, now), hashlib.sha256(raw).hexdigest(), url
+
+
 def run_annual(routes, s, now, periods, request_url, fetch, parse):
     rows = []
     warnings = []
+    archive_budget = 3 if os.getenv("GITHUB_EVENT_NAME") == "workflow_dispatch" else 0
     for m, r in routes[s].items():
         url = request_url(r, now)
         try:
-            raw, digest = fetch(url)
+            try:
+                raw, digest = fetch(url)
+            except TimeoutError:
+                if not archive_budget or not r.get("allowed"):
+                    raise
+                archive_budget -= 1
+                raw, digest, url = recover_archive(r["variable"], now)
+                print(m, "WDI timeout, using official DS2 archive")
             rs, ws = parse(s, m, raw, digest, url, now, periods)
             rows.extend(rs)
             warnings.extend(ws)
@@ -100,6 +186,17 @@ def run_annual(routes, s, now, periods, request_url, fetch, parse):
         except Exception as e:
             warnings.append(f"{m} {public_error_code(e)}")
     return rows, warnings
+
+
+def protect_existing_years(rows):
+    """Only the fallback archive is gap-only. Regular API updates retain their revision policy."""
+    from nexus_readback import read_saved_rows
+
+    candidates = [row for row in rows if row["source_url"].endswith("?downloadformat=csv")]
+    if not candidates:
+        return rows
+    existing = {row["record_id"] for row in read_saved_rows(candidates)}
+    return [row for row in rows if row["record_id"] not in existing]
 
 
 def annual_cli(ctx, routes, run, saveable, version, enabled_variable):
@@ -140,8 +237,21 @@ def annual_cli(ctx, routes, run, saveable, version, enabled_variable):
             held = metrics.keys() - {row["metric_id"] for row in save}
             if held:
                 warnings.append("license hold; not saved " + ",".join(sorted(held)))
+            manual = os.getenv("GITHUB_EVENT_NAME") == "workflow_dispatch"
+            if manual:
+                save = protect_existing_years(save)
             for count in ctx.ingest_batches(save):
                 accepted += count
+            if manual and save:
+                from nexus_readback import read_saved_rows
+                from nexus_marine_readback import verify_saved
+
+                print(
+                    source,
+                    "missing years verified",
+                    verify_saved(save, read_saved_rows(save)),
+                    sorted({row["metric_id"] for row in save}),
+                )
         for warning in warnings:
             print("::warning::" + warning)
     except Exception as exc:

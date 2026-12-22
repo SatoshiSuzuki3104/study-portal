@@ -1,0 +1,631 @@
+#nx-observatory {
+  --season-light: transparent;
+  --phase-light: transparent;
+  --forecast-light: transparent;
+  --labo-light: 1;
+  display: none;
+}
+
+body.home-mode #nx-observatory {
+  grid-column: 1 / -1;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 47fr) minmax(85px, 53fr);
+  align-items: end;
+  min-height: clamp(205px, 22vw, 340px);
+  width: 100%;
+  max-width: 1340px;
+  margin-inline: auto;
+  border-radius: 18px;
+  overflow: hidden;
+  color: #fff;
+  background:
+    linear-gradient(var(--forecast-light), var(--forecast-light)),
+    radial-gradient(ellipse at 75% 62%, #ffdc9a38, transparent 38%),
+    linear-gradient(180deg, var(--phase-light), transparent 88%),
+    linear-gradient(20deg, transparent, var(--season-light)),
+    linear-gradient(90deg, #07172dec 0%, #091d38a8 35%, transparent 65%),
+    #183969 url('../../assets/startup/observatory.webp') center / cover no-repeat;
+}
+
+.nx-observatory-copy {
+  align-self: center;
+  padding: clamp(12px, 3vw, 46px);
+  min-width: 0;
+}
+
+#nx-observatory-title {
+  margin: 0;
+  font-size: clamp(22px, 4.6vw, 52px);
+  line-height: 1.18;
+  letter-spacing: 0.035em;
+}
+
+.nx-clock {
+  display: flex;
+  align-items: baseline;
+  gap: 4px 12px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  font-size: clamp(12px, 1.3vw, 17px);
+  font-variant-numeric: tabular-nums;
+}
+
+.nx-clock strong {
+  font-size: 1.5em;
+}
+
+#nx-observatory .nx-clock small {
+  color: inherit;
+  font-size: 1em;
+}
+
+.nx-greeting {
+  display: grid;
+  gap: 3px;
+  width: fit-content;
+  max-width: 44ch;
+  margin: 10px 0 0;
+  padding: 8px 12px;
+  border: 1px solid #b4d1fc5c;
+  border-radius: 10px;
+  background: #07172dd9;
+  line-height: 1.5;
+  font-size: clamp(12px, 1.25vw, 17px);
+}
+
+.nx-greeting b {
+  color: #c1dcff;
+  font-size: 0.9em;
+}
+
+.nx-greeting span {
+  white-space: pre-line;
+}
+
+#nx-observatory .nx-greeting small {
+  color: #c9d9ee;
+}
+
+#nx-observatory .nx-guide {
+  align-self: center;
+  justify-self: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  justify-items: center;
+  gap: 10px;
+  padding: 14px 5px;
+  width: min(100%, clamp(110px, 33vw, 380px));
+  border: 0;
+  background: transparent;
+  color: #fff;
+  box-shadow: none;
+}
+
+.nx-guide-face {
+  position: relative;
+  display: block;
+  min-width: 0;
+  width: min(100%, clamp(96px, 22vw, 252px));
+  aspect-ratio: 1;
+  transform-origin: center 85%;
+  filter: brightness(var(--labo-light)) drop-shadow(0 7px 8px #081933b3);
+}
+
+.nx-guide-quote {
+  position: relative;
+  max-width: 100%;
+  padding: 8px clamp(6px, 1.2vw, 16px);
+  border-radius: 13px;
+  background: #fff3d4;
+  color: #162640;
+  box-shadow: 0 3px 12px #07172d4d;
+  font-size: clamp(11px, 1.38vw, 16px);
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.nx-guide-quote::after {
+  content: '';
+  position: absolute;
+  inset-block-start: calc(100% - 1px);
+  inset-inline-start: calc(50% - 6px);
+  border: 6px solid transparent;
+  border-top: 7px solid #fff3d4;
+}
+
+.nx-guide-face img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.nx-guide-face .nx-character-atlas {
+  object-fit: cover;
+}
+
+.nx-guide .nx-guide-label {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding-inline: clamp(5px, 1.1vw, 10px);
+  border: 1px solid #b4d1fc91;
+  border-radius: 20px;
+  background: #0b2447;
+  font-size: clamp(11px, 1.25vw, 15px);
+  text-align: center;
+  text-wrap: balance;
+}
+
+#nx-observatory .nx-guide:focus-visible {
+  outline: 3px solid #e0efff;
+  outline-offset: -3px;
+}
+
+body.home-mode .nexus-command-center #studyModes {
+  max-width: 1340px;
+  margin-inline: auto;
+}
+
+body.home-mode #studyModes .nexus-module-number {
+  display: none;
+}
+
+#homePane {
+  max-width: 1340px;
+}
+
+#homePane .home-columns {
+  grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+  align-items: start;
+}
+
+#homePane .home-columns > * {
+  min-width: 0;
+}
+
+#homePane .home-columns > .card {
+  margin: 0;
+}
+
+#homeWeather .nx-startup-weather {
+  max-width: none;
+  margin-bottom: 8px;
+}
+
+#homeWeather .nx-startup-weather-head {
+  color: var(--txt);
+}
+
+#homeStudy {
+  width: 100%;
+}
+
+#homePane :is(button, summary) {
+  min-height: 44px;
+}
+
+#worldIntelligenceHome {
+  grid-column: 1 / -1;
+}
+
+#homeChanges .home-change-item {
+  display: grid;
+  gap: 4px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+
+#homeChanges .home-change-open {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 6px 10px;
+  width: 100%;
+  text-align: start;
+}
+
+.home-current-value {
+  margin-inline-start: auto;
+}
+
+#homeChanges :is(.home-rise, .home-fall, .home-change-neutral) {
+  font-size: 12px;
+  color: var(--txt);
+  font-variant-numeric: tabular-nums;
+}
+
+#homeChanges .home-rise {
+  color: var(--accent);
+}
+
+#homeChanges .home-fall,
+#homeChanges :is(.home-change-meta, .home-change-baseline) {
+  color: var(--mut);
+  font-size: 12px;
+}
+
+#homeChanges .home-change-more > summary {
+  display: list-item;
+  align-content: center;
+  cursor: pointer;
+  color: var(--accent);
+}
+
+@media (min-width: 850px) {
+  body.home-mode .nexus-command-center #studyModes {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  body.home-mode #studyModes .nexus-module {
+    min-height: 62px;
+    padding-block: 6px 8px;
+  }
+}
+
+@media (max-width: 680px) {
+  body.home-mode #nx-observatory {
+    grid-template-columns: minmax(0, 1fr) clamp(106px, 32%, 178px);
+    border-radius: 12px;
+    background:
+      linear-gradient(var(--forecast-light), var(--forecast-light)),
+      radial-gradient(ellipse at 83% 62%, #ffdc9a38, transparent 43%),
+      linear-gradient(180deg, var(--phase-light), transparent 88%),
+      linear-gradient(20deg, transparent, var(--season-light)),
+      linear-gradient(90deg, #07172de6, #07172d70 60%, #07172d22),
+      #183969 url('../../assets/startup/observatory.webp') 96% center / cover no-repeat;
+  }
+
+  body.home-mode .nexus-command-center #studyModes {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  body.home-mode #studyModes .nexus-module-name {
+    font-size: clamp(10px, 3vw, 12px);
+  }
+
+  #homePane .home-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (forced-colors: active) {
+  .nx-greeting,
+  .nx-guide-quote,
+  .nx-guide .nx-guide-label {
+    border: 1px solid ButtonText;
+  }
+
+  .nx-guide-quote::after {
+    display: none;
+  }
+}
+
+#nx-observatory[data-season='spring'] {
+  --season-light: #f9b2c844;
+}
+#nx-observatory[data-season='summer'] {
+  --season-light: #f8df5342;
+}
+#nx-observatory[data-season='autumn'] {
+  --season-light: #ed9b4655;
+}
+#nx-observatory[data-season='winter'] {
+  --season-light: #b7e5ff66;
+}
+#nx-observatory[data-phase='morning'] {
+  --phase-light: #ffc790ed;
+}
+#nx-observatory[data-phase='day'] {
+  --phase-light: #8bc8f2f5;
+}
+#nx-observatory[data-phase='evening'] {
+  --phase-light: #57306dbb;
+  --labo-light: 0.94;
+}
+#nx-observatory[data-phase='night'] {
+  --phase-light: #031337e6;
+  --labo-light: 0.88;
+}
+#nx-observatory[data-weather='clear'] {
+  --forecast-light: #fff1a01a;
+}
+#nx-observatory[data-weather='cloud'] {
+  --forecast-light: #71809944;
+}
+#nx-observatory[data-weather='rain'] {
+  --forecast-light: #254f7355;
+}
+#nx-observatory[data-weather='snow'] {
+  --forecast-light: #c8dfff55;
+}
+#nx-character-gallery {
+  box-sizing: border-box;
+  width: min(320px, calc(100% - 24px));
+  max-height: calc(100% - 24px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+  color: var(--txt);
+  padding: 16px;
+}
+
+#nx-character-gallery::backdrop {
+  background: #07121aab;
+}
+
+#nx-character-gallery h2 {
+  margin: 0 0 12px;
+  font-size: 1.1rem;
+}
+
+#nx-character-gallery label {
+  display: grid;
+  gap: 4px;
+  margin-block: 8px;
+}
+
+#nx-character-gallery .nx-character-preview {
+  display: grid;
+  place-items: center;
+  width: 144px;
+  aspect-ratio: 1;
+  margin: 12px auto;
+  border-radius: 10px;
+  background: radial-gradient(circle, #ffda8240, transparent 70%);
+}
+
+#nx-character-gallery .nx-character-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+#nx-character-gallery [role='status'] {
+  min-height: 1.5em;
+  margin-block: 8px;
+}
+
+#nx-character-gallery .nx-character-preview .nx-character-atlas {
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+/* HOME daily edition */
+#homePane #homeStudy {
+  margin-block: 10px;
+  background: linear-gradient(110deg, #174576, #087371);
+  color: white;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+#homeTodo ul,
+#worldIntelligenceDigest > ul {
+  display: grid;
+  gap: 10px;
+  list-style: none;
+  padding: 0;
+}
+
+#homeTodo li {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+#homeTodo ul:not(.todo-list) li::before {
+  content: '';
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #18978c;
+  box-shadow: 0 0 0 4px #18978c20;
+}
+
+#homeTodo ul:not(.todo-list) li:nth-child(3n + 2)::before {
+  background: #e89e38;
+  box-shadow: 0 0 0 4px #e89e3820;
+}
+
+#worldIntelligenceHome > .answer-head {
+  --sky: #307bb0;
+  min-height: 110px;
+  padding: 20px;
+  border-radius: 12px;
+  gap: 12px;
+  flex-wrap: wrap;
+  background:
+    linear-gradient(90deg, #0b2249 0%, #0b2249b8 44%, transparent 72%),
+    linear-gradient(0deg, var(--sky), transparent 90%),
+    #142846 url('../../assets/startup/observatory.webp') center 48% / cover;
+}
+
+#worldIntelligenceHome[data-sky='dawn'] > .answer-head {
+  --sky: #dc794f;
+  background-position:
+    center,
+    center,
+    center 60%;
+}
+
+#worldIntelligenceHome[data-sky='dusk'] > .answer-head {
+  --sky: #765397;
+  background-position:
+    center,
+    center,
+    center 30%;
+}
+
+#worldIntelligenceHome > .answer-head h2 {
+  color: white;
+  font-size: clamp(17px, 2vw, 25px);
+  text-shadow: 0 1px 5px #071831;
+  text-wrap: balance;
+}
+
+#worldIntelligenceOpen {
+  color: #15395a;
+  background: #fcfdff;
+  font-size: 14px;
+}
+
+#worldIntelligenceDigest h3,
+#homeTodo h3 {
+  border-inline-start: 4px solid #169b93;
+  padding-inline-start: 10px;
+  margin: 22px 0 12px;
+  font-size: 1rem;
+}
+
+#worldIntelligenceDigest > ul {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  align-items: start;
+}
+
+#worldIntelligenceDigest > .digest-cards {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  counter-reset: story;
+}
+
+#worldIntelligenceDigest > ul > li {
+  padding: 14px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 6%, var(--panel));
+  line-height: 1.6;
+}
+
+#worldIntelligenceDigest .digest-cards > li {
+  border: 1px solid var(--line);
+  background: linear-gradient(140deg, #1cafa51a, transparent 80%);
+}
+
+#worldIntelligenceDigest .digest-cards > li::before {
+  counter-increment: story;
+  content: counter(story, decimal-leading-zero);
+  display: block;
+  font:
+    bold 1.5rem Georgia,
+    serif;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+
+#worldIntelligenceDigest > ul > li > a {
+  display: block;
+  font-size: 1rem;
+  font-weight: 650;
+  color: var(--txt);
+  text-decoration-color: #169b9380;
+  text-underline-offset: 4px;
+}
+
+#worldIntelligenceDigest > ul > li > a:hover {
+  color: var(--accent);
+}
+
+#worldIntelligenceDigest .muted {
+  display: block;
+  margin-block: 8px;
+  font-size: 0.88rem;
+}
+
+#worldIntelligenceDigest summary {
+  padding-block: 10px;
+  cursor: pointer;
+  color: var(--accent);
+}
+
+#diaryTodoReview:not(:empty) {
+  margin-block: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px;
+  background: #169b930a;
+}
+:is(#diaryTodoReview, #homeTodo) .todo-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 12px;
+}
+:is(#diaryTodoReview, #homeTodo) .todo-heading h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+.todo-heading strong {
+  border-radius: 20px;
+  padding: 4px 12px;
+  background: #169b9322;
+  font-size: 0.9rem;
+}
+#diaryTodoReview .todo-list,
+#homeTodo .todo-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  gap: 0;
+}
+.todo-list label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 42px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.todo-list input[type='checkbox'] {
+  flex: none;
+  width: 19px;
+  height: 19px;
+  accent-color: #087b70;
+}
+.todo-list input:checked + span {
+  text-decoration: line-through;
+  opacity: 0.68;
+}
+
+#worldIntelligenceDigest .paper-choice {
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+#worldIntelligenceDigest .paper-choice input {
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: var(--accent);
+  margin-right: 8px;
+}
+
+#worldIntelligenceDigest .paper-choice:has(input:checked) {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--panel));
+}
+
+#worldIntelligenceDigest .paper-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  overflow-wrap: anywhere;
+  margin-block: 12px;
+}
+
+#worldIntelligenceDigest .paper-actions span {
+  flex: 1 1 240px;
+}

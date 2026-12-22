@@ -14,6 +14,7 @@ function normalizePractice(x) {
     items: sp40Map(o.items),
     events: sp40Map(o.events),
     projects: sp40Map(o.projects),
+    expCheckpoints: sp40Map(o.expCheckpoints),
   };
 }
 function workData() {
@@ -30,6 +31,8 @@ function workRows() {
     .filter(([, r]) => r.name && !r.deleted);
 }
 const homePane = $('homePane');
+let expansionPortal;
+let expansionLoading;
 let mode40 = paperMode ? 'paper' : homePane ? 'home' : 'qual',
   workSelected = '',
   workLimit = 30,
@@ -43,10 +46,42 @@ const status40 = (t, err = false) => {
 };
 // During a PWA update the cached pre-HOME document can load this bundle.
 if (homePane) {
+  $('homeStudy')?.addEventListener('click', () => $('modeQual').click());
   $('homeObservation').onclick = () => $('modeWorld').click();
   $('homeAnalysis').onclick = () => $('modeWorldStats').click();
-  $('homeAiInsight').onclick = () =>
-    toast('AI考察は準備中です。AI分析の公開確認後に利用できます。');
+  $('homeAiInsight').onclick = async () => {
+    const assistant = $('world500Assistant');
+    if (!assistant) {
+      toast('AI観測アシスタントは公開準備中です。');
+      return;
+    }
+    $('homeObservation').click();
+    await window.nexusExpansionWorldReady?.();
+    if ($('world500LogContent').hidden || !homePane.hidden) return;
+    if (!assistant.firstElementChild) {
+      await new Promise((resolve) => {
+        const observer = new MutationObserver(() => {
+          if (assistant.firstElementChild) finish();
+        });
+        const timeout = setTimeout(finish, 5000);
+        function finish() {
+          observer.disconnect();
+          clearTimeout(timeout);
+          resolve();
+        }
+        observer.observe(assistant, { childList: true });
+      });
+    }
+    if ($('world500LogContent').hidden || !homePane.hidden) return;
+    const panel = assistant.querySelector('details');
+    if (!panel) {
+      toast('AI観測アシスタントを読み込めませんでした。');
+      return;
+    }
+    panel.open = true;
+    panel.querySelector('summary').focus({ preventScroll: true });
+    panel.scrollIntoView({ block: 'start' });
+  };
   const weatherPanel = $('startupWeather');
   const syncHomeWeather = () => {
     const copy = weatherPanel.cloneNode(true);
@@ -57,6 +92,36 @@ if (homePane) {
   new MutationObserver(syncHomeWeather).observe(weatherPanel, { childList: true, subtree: true });
 }
 
+function legacyHomeSnapshotParts(item) {
+  const parts = String(item?.label || '').split(' · ');
+  if (parts.length < 5 || !/^\d{4}-\d{2}-\d{2} 比$/.test(parts.at(-1))) return null;
+  return {
+    metricName: parts.slice(0, -4).join(' · '),
+    location: parts.at(-4) || '',
+    dataType: parts.at(-3) || '',
+    currentValue: parts.at(-2) || '',
+  };
+}
+
+let homeMetricTimer;
+function renderHomeTodo() {
+  const root = $('homeTodo');
+  if (!root || typeof diary418Today !== 'function') return;
+
+  const today = diary418Today();
+  renderDiaryTodo(root, today, '今日');
+  const record = state.diaryStudy?.items?.[today];
+  if (!record?.deleted && Array.isArray(record?.tomorrow)) {
+    const list = el('ul', '');
+    for (const task of record.tomorrow) {
+      if (typeof task === 'string' && task.trim()) list.append(el('li', task));
+    }
+    if (list.childElementCount) root.append(el('h3', '明日'), list);
+  }
+  if (!root.childElementCount)
+    root.append(el('p', '人生記録の「明日」に登録された予定はありません。', 'muted'));
+}
+
 function renderHomeChanges() {
   const root = $('homeChanges');
   let snapshot;
@@ -64,34 +129,59 @@ function renderHomeChanges() {
     snapshot = JSON.parse(localStorage.getItem('nexus.home.changes'));
   } catch (_) {}
   if (!Array.isArray(snapshot?.items)) return;
+  const items = snapshot.items.filter(Boolean).slice(0, 10);
+  const wasExpanded = root.querySelector('.home-change-more')?.open;
   root.replaceChildren();
+  const legacyCount = items.filter(
+    (item) => !item.metricId || !item.currentValue || !item.baselineValue,
+  ).length;
   const label = document.createElement('p');
   label.className = 'muted';
-  label.textContent = snapshot.date + ' の保存分 · 読込済みの系列で比較';
+  label.textContent =
+    snapshot.date +
+    ' の保存分 · 読込済みの系列で比較' +
+    (legacyCount ? ' · 旧形式の保存値 ' + legacyCount + '件（世界観測で再照合が必要）' : '');
   root.append(label);
-  if (!snapshot.items.length) {
+  if (!items.length) {
     root.append('比較できた範囲に急変はありません。');
     return;
   }
-  for (const item of snapshot.items.slice(0, 10)) {
-    if (!item) continue;
+  const more = document.createElement('details');
+  more.className = 'home-change-more';
+  more.open = Boolean(wasExpanded);
+  const summary = document.createElement('summary');
+  summary.textContent = '残りの指標（' + (items.length - 3) + '件）';
+  more.append(summary);
+  for (const [index, item] of items.entries()) {
     const row = document.createElement('div');
     row.className = 'home-change-item';
+    const legacyParts = !item.metricId ? legacyHomeSnapshotParts(item) : null;
     const heading = document.createElement('strong');
     heading.className = 'home-change-name';
-    heading.textContent = item.metricName || item.label || item.metricId || '観測項目';
+    heading.textContent =
+      item.metricName || legacyParts?.metricName || item.label || item.metricId || '観測項目';
+    const legacyValue = !item.currentValue ? legacyParts?.currentValue || '' : '';
+    const currentValue = item.currentValue || legacyValue;
     const current = document.createElement('strong');
     current.className = 'home-current-value';
-    current.textContent = item.currentValue ? '現在値：' + item.currentValue : '現在値：未確認';
+    current.textContent = currentValue
+      ? '現在値：' + currentValue + (legacyValue ? '（旧保存ラベルから復元）' : '')
+      : '現在値：未確認';
     const change = document.createElement('strong');
-    change.className = item.direction === 'up' ? 'home-rise' : 'home-fall';
+    change.className =
+      item.direction === 'up'
+        ? 'home-rise'
+        : item.direction === 'down'
+          ? 'home-fall'
+          : 'home-change-neutral';
     change.textContent = item.text || '変化量未確認';
     const meta = document.createElement('small');
     meta.className = 'home-change-meta';
     meta.textContent = [
       item.categoryName || item.category || '',
-      item.location || '',
-      item.dataType || '',
+      item.location || legacyParts?.location || '',
+      item.dataType || legacyParts?.dataType || '',
+      item.source || '',
     ]
       .filter(Boolean)
       .join(' · ');
@@ -99,20 +189,42 @@ function renderHomeChanges() {
     baseline.className = 'home-change-baseline';
     baseline.textContent = item.baselineValue
       ? (item.comparisonDate || '比較日') + ' の基準値：' + item.baselineValue
-      : '比較基準値：未確認';
-    const actions = document.createElement('div');
-    actions.className = 'home-change-actions';
+      : legacyValue
+        ? '比較基準値：旧形式には未保存。世界観測で再照合してください'
+        : '比較基準値：未確認';
     const open = document.createElement('button');
     open.type = 'button';
-    open.className = 'small';
-    open.textContent = 'この指標と周辺項目を見る';
-    open.disabled = !item.metricId;
-    open.title = item.metricId ? item.metricId : '旧形式の保存項目には指標IDがありません';
-    open.addEventListener('click', () => {
+    open.className = 'home-change-open';
+    open.setAttribute(
+      'aria-label',
+      heading.textContent + 'の観測を開く。' + current.textContent + '。' + change.textContent,
+    );
+    open.append(heading, current, change);
+    open.disabled = !item.metricId && !legacyParts?.metricName;
+    open.title = item.metricId
+      ? item.metricId
+      : '旧形式の場合は項目名から照合します。曖昧な場合は移動しません。';
+    open.addEventListener('click', async () => {
+      let metricId = item.metricId;
+      if (!metricId) {
+        try {
+          metricId = await window.world500ResolveLegacyMetricName(legacyParts.metricName);
+        } catch (_) {
+          toast('観測項目の台帳を読み込めませんでした。もう一度お試しください。');
+          return;
+        }
+        if (homePane.hidden || !open.isConnected) return;
+        if (!metricId) {
+          toast('この保存項目を一意に特定できません。世界観測から項目を検索してください。');
+          return;
+        }
+      }
       let attempts = 0;
       const focusMetric = () => {
         if (typeof window.world500OpenMetric === 'function') {
-          window.world500OpenMetric(item.metricId, snapshot.date);
+          const opened = window.world500OpenMetric(metricId, snapshot.date);
+          if (!opened)
+            toast('この保存項目を一意に特定できません。世界観測から項目を検索してください。');
           return;
         }
         attempts += 1;
@@ -120,19 +232,19 @@ function renderHomeChanges() {
           toast('世界観測の読み込みに時間がかかっています。もう一度お試しください。');
           return;
         }
-        window.setTimeout(focusMetric, 50);
+        homeMetricTimer = window.setTimeout(focusMetric, 50);
       };
       if (typeof window.world500OpenMetric !== 'function') $('homeObservation').click();
       focusMetric();
     });
-    actions.append(open);
-    row.append(heading, current, change, meta, baseline, actions);
-    root.append(row);
+    row.append(open, meta, baseline);
+    (index < 3 ? root : more).append(row);
   }
+  if (items.length > 3) root.append(more);
 }
 // Scroll history is tab-local and never changes the stored learning records.
 const modeScroll40 = new Map();
-let cancelModeScroll40 = () => {};
+let cancelModeScroll40 = null;
 function restoreModeScroll40(mode) {
   const y = modeScroll40.get(mode) || 0;
   let frame = 0;
@@ -144,9 +256,17 @@ function restoreModeScroll40(mode) {
     clearTimeout(timeout);
     observer?.disconnect();
     for (const event of events) {
-      window.removeEventListener(event, cancel, true);
+      window.removeEventListener(event, cancelOnInput, true);
     }
-    cancelModeScroll40 = () => {};
+    cancelModeScroll40 = null;
+  }
+  function cancelOnInput(event) {
+    const activatesModule =
+      event.target.closest?.('#studyModes button[data-module]') &&
+      (event.type === 'pointerdown' ||
+        event.type === 'touchstart' ||
+        (event.type === 'keydown' && (event.key === 'Enter' || event.key === ' ')));
+    if (!activatesModule) cancel();
   }
   function attempt() {
     if (mode40 !== mode) return cancel();
@@ -155,7 +275,7 @@ function restoreModeScroll40(mode) {
   }
   cancelModeScroll40 = cancel;
   for (const event of events) {
-    window.addEventListener(event, cancel, { capture: true, passive: true });
+    window.addEventListener(event, cancelOnInput, { capture: true, passive: true });
   }
   // World data may enlarge the page after the initial mode switch.
   if (typeof ResizeObserver === 'function') {
@@ -166,10 +286,15 @@ function restoreModeScroll40(mode) {
   frame = requestAnimationFrame(attempt);
 }
 function setMode40(mode) {
+  window.clearTimeout(homeMetricTimer);
   if (mode === 'home' && !homePane) mode = 'qual';
-  cancelModeScroll40();
-  if (mode40 !== mode) modeScroll40.set(mode40, Math.max(0, window.scrollY));
+  // The shorter loading view may temporarily clamp the previous scroll position.
+  if (mode40 !== mode && !cancelModeScroll40) {
+    modeScroll40.set(mode40, Math.max(0, window.scrollY));
+  }
+  cancelModeScroll40?.();
   mode40 = mode;
+  expansionPortal?.modeChanged();
   paperSetMode(mode === 'paper');
   document.body.classList.toggle('practice-mode', mode === 'practice');
   document.body.classList.toggle('memory-mode', mode === 'memory');
@@ -184,7 +309,10 @@ function setMode40(mode) {
   document.body.classList.toggle('home-mode', mode === 'home');
   if (homePane) homePane.hidden = mode !== 'home';
   else $('worldIntelligenceHome').hidden = mode !== 'qual';
-  if (mode === 'home') renderHomeChanges();
+  if (mode === 'home') {
+    renderHomeChanges();
+    renderHomeTodo();
+  }
   $('worldIntelligencePane').hidden = mode !== 'intelligence';
   $('world527LogPane').hidden = mode !== 'world';
   $('world527StatsPane').hidden = mode !== 'worldStats';
@@ -386,6 +514,7 @@ function sp40PaperCommit(p) {
       mode: 'paper',
       id,
       label: x.items[id].titleJa || x.items[id].title,
+      ...(p.meta.knowledgeTerm ? { knowledgeTerm: p.meta.knowledgeTerm } : {}),
     })),
     message: paperPreviewText(plan),
     field: p.meta.field,
@@ -506,6 +635,10 @@ function sp40Move(t, field) {
     $('paperYear').value = '';
     $('paperDifficulty').value = '';
     paperChoose(t.id);
+    if (t.knowledgeTerm) {
+      paperKnowledgeChoose(paperKnowledgeKey(t.knowledgeTerm));
+      return;
+    }
     let idx = paperFiltered().findIndex(([id]) => id === t.id);
     if (idx >= paperLimit) {
       paperLimit = idx + 1;
@@ -2341,6 +2474,110 @@ function sp40SearchRows() {
     });
   return a;
 }
+async function loadExpansionPortal() {
+  if (!expansionLoading) {
+    expansionLoading = import('./frontend/expansion/portal-expansion.mjs')
+      .then(({ installExpansion }) => {
+        expansionPortal = installExpansion({
+          document,
+          events: window,
+          account: window.portalExpansionAccount,
+          checkpoints: window.portalExpansionCheckpoint,
+          portalDB: () => window.portalDB,
+          storage: navigator.storage,
+          getMode: () => mode40,
+          navigate(mode, control) {
+            if (
+              mode !== mode40 &&
+              window.portalHasDraft?.(control) &&
+              !confirm('未保存の入力があります。画面を切り替えますか？')
+            )
+              return false;
+            setMode40(mode);
+            return true;
+          },
+          worldReady: () => window.nexusExpansionWorldReady?.(),
+          worldData: () => window.nexusExpansionWorld?.(),
+          openNote: paperOpenExpansionDraft,
+          openSearch() {
+            $('global40').open = true;
+            $('search40').closest('details').open = true;
+            $('search40').focus();
+          },
+          study: {
+            todayJST,
+            sp32ReviewRows,
+            sp40SearchRows,
+            sp40Move,
+            learn,
+            activityDateLabel,
+            paperRows,
+            paperKeywords,
+            paperDue,
+            workRows,
+            text417Rows,
+            text417Label,
+            hasDraft: () => window.portalHasDraft?.(),
+            confirm: (message) => window.confirm(message),
+          },
+        });
+        return expansionPortal;
+      })
+      .catch((error) => {
+        expansionLoading = null;
+        throw error;
+      });
+  }
+  return expansionLoading;
+}
+function attachExpansionEntry(container, id, label, feature) {
+  if (!container) return;
+  const section = el('section', '', 'card');
+  section.style.minWidth = '0';
+  section.style.overflowWrap = 'anywhere';
+  const root = el('div');
+  const notice = el('p', '', 'muted');
+  notice.setAttribute('role', 'status');
+  const button = el('button', label, 'small');
+  button.type = 'button';
+  button.id = id;
+  button.onclick = async () => {
+    if (!window.portalExpansionAccount?.owner()) {
+      notice.textContent = 'アカウントと保存状態を確認してください。';
+      return;
+    }
+    const scope = window.portalExpansionAccount.owner();
+    const mode = mode40;
+    button.disabled = true;
+    try {
+      const expansion = await loadExpansionPortal();
+      if (mode !== mode40 || window.portalExpansionAccount.owner() !== scope) return;
+      notice.textContent = (await expansion.open(feature, root, button))
+        ? ''
+        : '現在は利用できません。';
+    } catch (_) {
+      notice.textContent = 'EXPを読み込めませんでした。';
+    } finally {
+      button.disabled = false;
+    }
+  };
+  section.append(button, notice, root);
+  if (container.tagName === 'DETAILS') container.append(section);
+  else container.prepend(section);
+}
+attachExpansionEntry($('practicePane'), 'exp-ojt-open', '実務判断訓練', 'EX04');
+const researchExpansion = el('details', '', 'card');
+researchExpansion.id = 'exp-research';
+researchExpansion.append(el('summary', '研究・実務演習（EXP）'));
+$('paperPane').prepend(researchExpansion);
+attachExpansionEntry(researchExpansion, 'exp-summary-open', '今日の要約', 'EX10');
+attachExpansionEntry(researchExpansion, 'exp-knowledge-open', '教材と関連知識', 'EX01');
+attachExpansionEntry(researchExpansion, 'exp-recall-open', '横断復習候補', 'EX08');
+attachExpansionEntry(researchExpansion, 'exp-monitor-open', '保存容量の診断', 'EX09');
+attachExpansionEntry($('world527LogPane'), 'exp-EX02-open', '観測品質と変化', 'EX02');
+attachExpansionEntry($('world527StatsPane'), 'exp-EX06-open', '異分野横断研究', 'EX06');
+attachExpansionEntry($('diary418Pane'), 'exp-EX05-open', '過去の今日', 'EX05');
+
 function sp40RenderResults() {
   let root = $('results40');
   if (!root.closest('details')?.open) return;
@@ -3930,6 +4167,7 @@ render = function () {
   else if (mode40 === 'qual') workRelatedFromQual();
   else if (mode40 === 'text') text417Render();
   else if (mode40 === 'diary') diary418Render();
+  else if (mode40 === 'home') renderHomeTodo();
   sp40RenderResults();
 };
 setMode40(
@@ -3950,4 +4188,8 @@ setMode40(
 );
 window.addEventListener('pageshow', () => {
   if (mode40 === 'practice') workRender();
+  else if (mode40 === 'home') renderHomeTodo();
+});
+document.addEventListener('visibilitychange', () => {
+  if (mode40 === 'home' && !document.hidden) renderHomeTodo();
 });

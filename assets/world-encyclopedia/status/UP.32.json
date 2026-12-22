@@ -1,0 +1,8 @@
+{
+  "contract_version": 1,
+  "metric_id": "UP.32",
+  "title_ja": "850–500hPa 気温減率",
+  "unit": "℃/km",
+  "revision": 1,
+  "status": "作成中"
+}

@@ -319,7 +319,171 @@
     }
     return { scope, completed };
   };
+  // EXP uses the existing account authority and committed account envelope.
+  function expOwner() {
+    const target = restoreScope();
+    return target.user &&
+      !transition &&
+      !blocked &&
+      !pausedStorage &&
+      !restorePending() &&
+      !conflict &&
+      window.portalDB.ready &&
+      !window.portalDB.fault &&
+      sameRestoreScope(target)
+      ? target.user
+      : null;
+  }
+  function expReadableOwner() {
+    return !restoreInFlight && !window.portalDB.stats().pending ? expOwner() : null;
+  }
+  function expState(scope) {
+    return scope && expReadableOwner() === scope ? (read(accountKey)?.state ?? null) : null;
+  }
+  window.portalExpansionAccount = {
+    owner: expOwner,
+    readableOwner: expReadableOwner,
+    read: expState,
+  };
+  window.portalExpansionCheckpoint = {
+    read({ scope, id }) {
+      const saved = expState(scope);
+      if (!saved) return { status: 'unavailable' };
+      return saved.practiceStudy?.expCheckpoints?.[id] ?? { status: 'empty' };
+    },
+    async commit({ record, expectedRevision, revision }) {
+      const scope = record?.scope;
+      if (!expState(scope) || !/^w:ojt-trouble-(01|03|04|11)$/.test(record.id))
+        return { status: 'unavailable' };
+      const current = state.practiceStudy?.expCheckpoints?.[record.id];
+      if ((current?.revision ?? 0) !== expectedRevision || revision !== expectedRevision + 1)
+        return { status: 'conflict' };
+      const stored = { status: 'stored', revision, record: clone(record) };
+      const next = normalize(state);
+      next.practiceStudy.expCheckpoints[record.id] = stored;
+      const result = await withRestoreOperation(async () => {
+        await commitRestore(next, {}, (saved) => {
+          state = saved;
+        });
+        return stored;
+      });
+      return expOwner() === scope && result ? result : { status: 'unavailable' };
+    },
+  };
+  // Seven consecutive HOME activations. Never trust cached user claims.
+  const brand = document.querySelector('.sp41brand');
+  const home = $('homePane');
+  if (brand && home) {
+    let taps = 0,
+      last = 0,
+      originRequest,
+      originGeneration = 0,
+      archiveDialog;
+    brand.tabIndex = 0;
+    brand.setAttribute('role', 'button');
+    brand.setAttribute('aria-label', 'NEXUS');
+    brand.style.touchAction = 'manipulation';
+    brand.style.userSelect = 'none';
+    function resetOrigin() {
+      taps = 0;
+      originGeneration++;
+      originRequest?.abort();
+      originRequest = undefined;
+      brand.removeAttribute('aria-busy');
+      archiveDialog?.close();
+    }
+    new MutationObserver(resetOrigin).observe(home, {
+      attributes: true,
+      attributeFilter: ['hidden'],
+    });
+    window.addEventListener('pagehide', resetOrigin);
+    window.addEventListener('storage', (event) => {
+      if (!event.key || event.key === AUTH || event.key === CFG) resetOrigin();
+    });
+    brand.addEventListener('keydown', (event) => {
+      if (
+        event.defaultPrevented ||
+        event.isComposing ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey
+      )
+        return;
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        if (!event.repeat) brand.click();
+      }
+    });
+    brand.addEventListener('click', async () => {
+      if (originRequest || archiveDialog?.open || home.hidden) return;
+      const now = performance.now();
+      taps = now - last > 1500 ? 1 : taps + 1;
+      last = now;
+      if (taps < 7) return;
+      taps = 0;
+      if (!session) return toast('「設定・ログイン」からログインしてください。');
+      if (restorePending() || transition || blocked || pausedStorage)
+        return toast('同期・復元・端末保存の状態を確認してください。');
+      const pending = new AbortController();
+      const timeout = setTimeout(() => pending.abort(), 20000);
+      originRequest = pending;
+      brand.setAttribute('aria-busy', 'true');
+      const generation = originGeneration;
+      const scope = restoreScope();
+      const valid = () =>
+        generation === originGeneration &&
+        !home.hidden &&
+        !transition &&
+        !blocked &&
+        !pausedStorage &&
+        !restorePending() &&
+        sameRestoreScope(scope);
+      let loadingArchive = false;
+      try {
+        if (!valid()) return;
+        // Pin the existing WORLD_SUPABASE_URL deployment before sending credentials.
+        const digest = await crypto.subtle.digest(
+          'SHA-256',
+          new TextEncoder().encode(scope.project),
+        );
+        const project = Array.from(new Uint8Array(digest), (b) =>
+          b.toString(16).padStart(2, '0'),
+        ).join('');
+        if (!valid()) return;
+        if (project !== '0335fc01dd0cca2cb3629f5206e77adf9e3b8199b42ddf2a46f80a74ea7f93a7')
+          return toast('クラウドの接続先が一致しません。');
+        const archive = await api('/functions/v1/nexus-origin', {
+          signal: pending.signal,
+          redirect: 'error',
+        });
+        if (!valid()) return;
+        if (archive?.owner !== scope.user || !Array.isArray(archive.days))
+          return toast('本人確認の応答を確認できませんでした。');
+        loadingArchive = true;
+        const { openOrigin } = await import('./frontend/origin/archive.mjs');
+        if (!valid()) return;
+        archiveDialog = openOrigin(
+          archive.days,
+          scope.key + '.origin',
+          window.portalDiscoveryContext()?.completed,
+          valid,
+        );
+      } catch (error) {
+        if (!valid()) return;
+        if (loadingArchive) return toast('展示ファイルの読み込みに失敗しました。');
+        const status = Number.isInteger(error?.status) ? '（HTTP ' + error.status + '）' : '';
+        toast('本人確認に失敗しました' + status + '。');
+      } finally {
+        clearTimeout(timeout);
+        if (originRequest === pending) {
+          originRequest = undefined;
+          brand.removeAttribute('aria-busy');
+        }
+      }
+    });
+  }
   function redraw(s) {
+    window.dispatchEvent(new Event('nexus-exp-state-replacing'));
     state = normalize(s);
     answerEdit = null;
     answerFormKey = null;
@@ -512,7 +676,10 @@
     if (document.querySelector('aside')?.classList.contains('mobile-closed'))
       $('mobileNav').textContent = '資格一覧を表示（' + qual().n + '）';
   };
-  async function request(path, { method = 'GET', body, token, auth = false } = {}) {
+  async function request(
+    path,
+    { method = 'GET', body, token, auth = false, signal, redirect } = {},
+  ) {
     const headers = { apikey: config.key, Accept: 'application/json' };
     if (body !== undefined) headers['Content-Type'] = 'application/json';
     if (token) headers.Authorization = 'Bearer ' + token;
@@ -525,7 +692,8 @@
         headers,
         body: body === undefined ? undefined : JSON.stringify(body),
         cache: 'no-store',
-        signal: AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined,
+        signal: signal ?? (AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined),
+        redirect,
       });
     } catch (e) {
       throw Error('通信できません。ネットワークまたはSupabaseの状態を確認してください。');
@@ -545,6 +713,27 @@
     }
     return obj;
   }
+  // DISCOVERY uses the owner-only, free-tier Edge Function.
+  const discoveryAiReleaseApproved = true;
+  window.portalAskDiscovery = async (scope, payload, signal) => {
+    if (!discoveryAiReleaseApproved || !config)
+      throw Object.assign(Error('AI unavailable'), { status: 503 });
+    if (
+      !session?.access ||
+      session.project !== config.url ||
+      session.expires <= Date.now() ||
+      scope === 'guest' ||
+      window.portalDiscoveryContext()?.scope !== scope
+    )
+      throw Object.assign(Error('AI login required'), { status: 401 });
+    return request('/functions/v1/nexus-ai-insight', {
+      method: 'POST',
+      body: payload,
+      token: session.access,
+      signal,
+      redirect: 'error',
+    });
+  };
   function saveSession(r) {
     if (!r?.access_token || !r?.refresh_token || !r?.user?.id) throw Error('認証応答が不正です');
     session = {
@@ -631,7 +820,9 @@
       for (const x of [...l, ...r]) if (x?.k && !m.has(x.k)) m.set(x.k, x);
       return clone([...m.values()].slice(0, 15));
     }
-    if (plain(l) && plain(r) && (plain(b) || b === undefined)) {
+    const checkpoint =
+      path.length === 3 && path[0] === 'practiceStudy' && path[1] === 'expCheckpoints';
+    if (!checkpoint && plain(l) && plain(r) && (plain(b) || b === undefined)) {
       let out = {};
       for (const k of new Set([...Object.keys(b || {}), ...Object.keys(l), ...Object.keys(r)])) {
         let v = merge(b?.[k], l[k], r[k], [...path, k], items, choices);
@@ -1032,7 +1223,7 @@
     if (epoch(incoming) !== epoch(state)) throw Error('初期化世代が異なるため復元できません。');
     return incoming;
   }
-  async function commitRestore(next, synced) {
+  async function commitRestore(next, synced, publish = redraw) {
     const scope = restoreScope();
     const saved = normalize(next);
     const nextMeta = session ? { ...meta, ...synced, state: saved, stamp: uuid() } : null;
@@ -1050,7 +1241,7 @@
         meta = nextMeta;
         stamp = nextMeta.stamp;
       }
-      redraw(saved);
+      publish(saved);
       clearConflict();
       if (session) schedule(100);
       else label('ローカルモード', '復元した記録を端末に保存しました。');
