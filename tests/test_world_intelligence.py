@@ -121,6 +121,23 @@ class IntelligenceTest(unittest.TestCase):
         self.assertEqual(state["retryAfter"], "2026-12-16T18:00:00+09:00")
         self.assertEqual(state["validators"], previous["feed"]["validators"])
 
+    def test_forbidden_host_cooldown(self):
+        now = "2026-12-13T17:30:00+09:00"
+        day = date.fromisoformat(now[:10])
+        sources = {"feed": self.source, "other": {**self.source, "id": "other"}}
+        legacy = {"feed": {"checkedAt": now, "reason": "http_403"}}
+        tomorrow = "2026-12-14T17:30:00+09:00"
+        self.assertFalse(intelligence.due_sources(sources, legacy, "2026-12-14T17:29:59+09:00"))
+        self.assertEqual(intelligence.due_sources(sources, legacy, tomorrow), [sources["other"]])
+        for seconds, expected in [("30", tomorrow), ("172800", "2026-12-15T17:30:00+09:00")]:
+            error = HTTPError(self.source["url"], 403, "fixture", {"Retry-After": seconds}, None)
+            with patch.object(intelligence, "download", side_effect=error):
+                _, state, _ = intelligence.collect_source(
+                    self.source, {}, day, day, now, self.terms
+                )
+            self.assertEqual(state["retryAfter"], expected)
+            self.assertEqual(state["reason"], "http_403")
+
     def test_rotation_and_host_cooldown(self):
         sources = {
             key: {**self.source, "id": key, "url": f"https://{key[0]}.example/rss"}
