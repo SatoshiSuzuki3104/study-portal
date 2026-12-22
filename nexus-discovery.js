@@ -3515,9 +3515,9 @@
       status.textContent = '読込中…';
       try {
         const [response, photos] = await Promise.all([
-          fetch('./nexus-' + file + '.json'),
+          fetch('./nexus-' + file + '.json?v=693'),
           mountains || volcanoes
-            ? fetch('./nexus-nature-photos.json')
+            ? fetch('./nexus-nature-photos.json?v=693')
                 .then((res) => (res.ok ? res.json() : null))
                 .catch(() => null)
             : {},
@@ -3920,7 +3920,7 @@
     if (catalog) return;
     if (!pending) {
       pending = (async () => {
-        const response = await fetch('./nexus-discovery-catalog.json?v=24', {
+        const response = await fetch('./nexus-discovery-catalog.json?v=25', {
           credentials: 'same-origin',
         });
         if (!response.ok) throw new Error('catalog unavailable');

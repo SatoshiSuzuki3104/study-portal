@@ -1,0 +1,711 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "SW",
+  "items": {
+    "SW.30": {
+      "metric_id": "SW.30",
+      "title_ja": "惑星間磁場Bz GSM 早朝最小",
+      "title_en": "Early morning minimum GSM Bz",
+      "unit": "nT",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-22",
+      "wikipedia": {
+        "summary": "磁場の南北成分を時間順に並べたとき、最も小さい値は南側への偏りが最も強かった標本を探す手掛かりになる。地球の磁気圏を基準にした座標では南向きが負であるため、絶対値の最大を取る操作では強い北向きの時間を誤って選ぶことがある。すべての時間が北向きであれば、最小値も正のまま残る。観測された範囲の中の極値と、南向き成分だけの大きさを区別する指標である。",
+        "scope": "太陽風の基礎と指標の読み方",
+        "difference": "日本時間0時から6時直前の主衛星のbz_gsmを使用。有効な1分値の最小を採用。360分中324分以上が必要。",
+        "checked_at": "2026-12-22",
+        "ja": {
+          "title": "太陽風",
+          "url": "https://ja.wikipedia.org/wiki/%E5%A4%AA%E9%99%BD%E9%A2%A8"
+        },
+        "en": {
+          "title": "Solar wind",
+          "url": "https://en.wikipedia.org/wiki/Solar_wind"
+        },
+        "attribution": "日英Wikipediaを参考に独自記述。本文・画像の転載なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "惑星間磁場Bz GSM 早朝最小",
+        "lead": "最も小さいBzを符号付きで残します。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 北向きばかりの朝",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "全分が+1と+4のいずれかなら最小は+1である。南向きがなかったという情報を残すため、元の符号を保持する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "B02 対象と時刻",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "日本時間0時から6時直前の主衛星のbz_gsmを使用。有効な1分値の最小を採用。360分中324分以上が必要。磁場の大きさbtの最小を求める項目ではない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "B03 どちらの棒を見るか",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "図は南向きだけを取り出した長さである。−4からは4、+8からは0を得る。原記録の最小は正の4ではなく−4である。"
+                },
+                {
+                  "type": "figure",
+                  "id": "concept"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "B04 一番大きい変化ではない",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "6時間ずっと−5なら最小は−5でも時間変化は0である。変化率を知るには隣接する標本を比べる必要がある。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "B05 関連する量",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "最小と割合を並べれば一時的な強い南向きと、弱いが続く南向きの違いを調べられる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 方向を限定する",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "負の値があればその最小の符号を反転する。負の値が一つもないときは南向きの大きさを0とする。入力がない場合はこの変換をしない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "B_{s,\\max}=\\max(0,-z_{\\min})",
+                  "note": "有効な最小が定義できる場合に限る。結果は南向きの大きさで単位nT。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "T02 集計の分母と範囲",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "最初の有効な標本を仮の最小として、より小さい値があるたびに更新する。 式のIは対象列が有効な分の集合、Nはその個数。結果はnTで表す。"
+                },
+                {
+                  "type": "math",
+                  "latex": "z_* = \\min_{i\\in I}B_{z,i}",
+                  "note": "bz_gsmを用いた最小。欠測は集合に含めない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "T03 入力を特定する",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "配信行のactiveが真であることを確かめ、UTC前日15時以上21時未満を選ぶ。配信で同じ値が複数の時刻に現れても重複時刻とは限らない。時刻と値を別々に点検する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "T04 有効率の点検",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "各時台に60個ずつの標本があった。全時刻があることだけで測器の校正精度は保証できない。 6時を過ぎても323分以下なら現行の集計は値を出さない。324分は採用条件の下限で、欠測の偏りがなくなる境界ではない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "T05 時間帯を分ける",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "0時台から5時台まで順に、各時台の最小は-2.16、-0.18、-3.53、-3.63、-2.25、-2.15（nT）。各時台で最も小さい値のうち、さらに小さいものが早朝の最小になる。"
+                },
+                {
+                  "type": "figure",
+                  "id": "compare"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 日付の判断",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "UTCで前日の夕方に起きた谷が日本時間で翌日早朝に入る。画面の暦日をそのままUTCの行の検索条件にしない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "E02 比較条件",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "当日すべての時間を使う日最小と比較すると、同じ有効標本を含む限り日最小は早朝最小以下である。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "E03 速報で検算",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "2026年12月22日JST、NOAAのSOLAR1で有効360分。最小の時刻は日本時間3時30分、UTCでは前日18時30分。南向きの大きさに直すと3.63 nTである。 全区間の最小は-3.63 nT。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "E04 欠測時の向き",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "一部の標本を削った後の最小は不変か上昇する。欠落によって本来より南向きが弱く見えることがある。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "E05 再確認の基準",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "孤立した谷があれば磁力計の品質情報を確認する。理由なく谷を除外すれば結果が変わる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 追跡に使う時刻",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "最小時刻に印を付けて前後10分を表示し、単発の谷か、長い南向きの中の底かを調べる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "P02 夜間の引継ぎ",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "最小の時刻とその時点での速度を記し、速度最大の時刻を誤って代入しない。伝播の目安は別計算にする。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "P03 展示資料の作成",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "南向きの強さを正の棒で説明するときは、符号付き系列も横に示す。変換後のグラフを元の観測列と区別する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "P04 極値の符号",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "マイナスを掛けると大小関係が逆転する。下限と上限のどちらが南向きピークに対応するかを確かめる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "P05 境界の演習",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "全標本が正の例と負の例を比較する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "−1、−3、+6で最小は？",
+                  "answer": "−3 nT。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "+1と+4だけなら南向きの最大量は？",
+                  "answer": "0 nT。元の最小は+1。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "一分欠ければ最小は必ず変わる？",
+                  "answer": "唯一の最小を失わない限り変わらない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "concept": {
+            "path": "figures/SW.30/concept.svg",
+            "alt": "Bz = −4 4 nT、Bz = +8 0 nT",
+            "caption": "元の最小は−4。+8の絶対値を選ぶと北向きを拾う。",
+            "source": "自作。本文の仮想例を図示。"
+          },
+          "compare": {
+            "path": "figures/SW.30/compare.svg",
+            "alt": "日本時間の開始時刻順。0時台 -2.16、1時台 -0.18、2時台 -3.53、3時台 -3.63、4時台 -2.25、5時台 -2.15",
+            "caption": "主衛星の1分値から各時台の最小を計算。各時台60分。表示は小数第4位まで。",
+            "source": "NOAA SWPC RTSW（DATA）から自作。"
+          }
+        }
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "最も小さいBzを符号付きで残します。",
+            "−7 nTは−3 nTより南向きに強い値です。",
+            "全分が正なら最小も正で、南向きの標本はありません。"
+          ],
+          "figures": [
+            "concept"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 北向きばかりの朝"
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 どちらの棒を見るか"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "TRACE",
+            "PHYS",
+            "NX"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "各分を数直線に置き、最も左の数を選びます。",
+            "−4と+8なら最小は−4で、絶対値最大とは異なります。",
+            "最小から南向きの最大量を求めるには符号を反転し、負になる場合だけ0にします。",
+            "最小の値だけではその状態の長さを推定できません。"
+          ],
+          "figures": [
+            "concept",
+            "compare"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 対象と時刻"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 集計の分母と範囲"
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 時間帯を分ける"
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 速報で検算"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "TRACE",
+            "PHYS",
+            "NX"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 北向きばかりの朝",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 対象と時刻",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 どちらの棒を見るか",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 方向を限定する",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 集計の分母と範囲",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 入力を特定する",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 有効率の点検",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 時間帯を分ける",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 速報で検算",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 3,
+              "title": "E04 欠測時の向き",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 夜間の引継ぎ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 境界の演習",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "references": [
+        {
+          "id": "DATA",
+          "organization": "NOAA SWPC",
+          "title": "Real Time Solar Wind",
+          "url": "https://services.swpc.noaa.gov/json/rtsw/rtsw_mag_1m.json",
+          "section": "SOLAR1 • 2026-12-22 00:00–06:00 JST • bz_gsm",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "TRACE",
+          "organization": "NOAA SWPC",
+          "title": "Real Time Solar Wind",
+          "url": "https://www.spaceweather.gov/products/solar-wind",
+          "section": "IMF GSM / Plasma",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "PHYS",
+          "organization": "NOAA SWPC",
+          "title": "Geomagnetic Storms",
+          "url": "https://www.spaceweather.gov/phenomena/geomagnetic-storms",
+          "section": "太陽風と地球磁気圏",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "NX",
+          "organization": "NEXUS",
+          "title": "早朝集計条件",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/71b69d7ca4e19e0f1f2523f4c3d16d69c494f019/world_backend/extra521.py",
+          "section": "solar_wind / SW.30",
+          "checked_at": "2026-12-22"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "SW.29",
+          "relation": "符号付き平均"
+        },
+        {
+          "id": "SW.28",
+          "relation": "全強度の最大"
+        },
+        {
+          "id": "SW.32",
+          "relation": "南向きの時間割合"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 2,
+          "theme": "一般知識の補助・太陽放射と大気"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": false,
+        "description": "日本時間0時から6時直前の主衛星のbz_gsmを使用。有効な1分値の最小を採用。360分中324分以上が必要。"
+      }
+    }
+  }
+}

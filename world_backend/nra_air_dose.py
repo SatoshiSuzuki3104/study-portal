@@ -256,6 +256,15 @@ def rendered_discovery(today, days):
             browser.close()
 
 
+class NoRecentReportsError(ValueError):
+    """The archive lists published reports only outside the observation window."""
+
+    def __init__(self, latest, earliest):
+        super().__init__("no recent published NRA reports discovered")
+        self.latest = latest
+        self.earliest = earliest
+
+
 def discover(today, days, fetch=read_index):
     earliest = today - dt.timedelta(days=days - 1)
     months = {(earliest + dt.timedelta(days=i)).strftime("%Y-%m") for i in range(days)}
@@ -279,8 +288,11 @@ def discover(today, days, fetch=read_index):
         found, _ = index_links(fetch(detail), detail)
         pdfs.update(found)
     by_day = {}
+    older = []
     for url in sorted(pdfs):
         day, published = report_dates(url)
+        if day < earliest and published <= today:
+            older.append(day)
         if earliest <= day <= today and published <= today:
             old = by_day.get(day)
             if old is None or (published, url.startswith(PREFIX)) > (
@@ -289,6 +301,8 @@ def discover(today, days, fetch=read_index):
             ):
                 by_day[day] = url
     if not by_day:
+        if older:
+            raise NoRecentReportsError(max(older), earliest)
         raise ValueError("no recent published NRA reports discovered")
     return [by_day[day] for day in sorted(by_day, reverse=True)]
 
@@ -347,6 +361,7 @@ def main():
     urls = []
     validated = accepted = verified = 0
     observed = []
+    archive = {}
     try:
         urls = rendered_discovery(today, args.days) if args.auto else [args.url]
         (folder / "discovered.json").write_text(json.dumps(urls, indent=2), encoding="utf-8")
@@ -363,6 +378,13 @@ def main():
             except Exception as exc:
                 # Avoid leaking credentials or URLs from exception messages.
                 errors.append(f"{day}: {c.public_error_code(exc)}")
+    except NoRecentReportsError as exc:
+        # Listed dates do not establish that a PDF parsed or that rows were saved.
+        archive = {
+            "latest_listed_observation_date": exc.latest.isoformat(),
+            "window_start": exc.earliest.isoformat(),
+        }
+        errors.append("discovery: NO_RECENT_REPORT")
     except Exception as exc:
         errors.append("discovery: " + c.public_error_code(exc))
     if args.mode == "collect":
@@ -372,6 +394,7 @@ def main():
             errors.append("run log: " + c.public_error_code(exc))
     latest = max(observed) if observed else None
     summary = {
+        **archive,
         "mode": args.mode,
         "status": "failed" if errors else "success",
         "source_id": SOURCE,

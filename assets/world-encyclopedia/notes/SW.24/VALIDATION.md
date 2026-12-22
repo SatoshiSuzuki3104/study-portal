@@ -1,0 +1,11 @@
+# SW.24 r1　2026-12-22
+
+71b69d7ca4e19e0f1f2523f4c3d16d69c494f019 のカタログと実装を照合。速報の更新により配信内容は変化する。2026年12月22日JST、NOAAのSOLAR1で有効358分。最大は5時48分JST。速度最大の0時1分とは5時間47分離れており、同時観測の組として扱えない。 全区間の最大は1.82 個/cm³。3時31分と32分は入力が欠け、除外した。この2分を0で補っていない。
+
+- [SOLAR1 • 2026-12-22 00:00–06:00 JST • proton_density](https://services.swpc.noaa.gov/json/rtsw/rtsw_wind_1m.json)
+- [IMF GSM / Plasma](https://www.spaceweather.gov/products/solar-wind)
+- [太陽風と地球磁気圏](https://www.spaceweather.gov/phenomena/solar-wind)
+- [solar_wind / SW.24](https://github.com/SatoshiSuzuki3104/study-portal/blob/71b69d7ca4e19e0f1f2523f4c3d16d69c494f019/world_backend/extra521.py)
+- [陽子質量](https://physics.nist.gov/cgi-bin/cuu/Value?mp)
+
+概念図は仮想例。時間別の図はNOAA速報から独自集計。本番保存・独立専門校閲は未確認。

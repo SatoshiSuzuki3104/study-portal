@@ -1,0 +1,8 @@
+{
+  "contract_version": 1,
+  "metric_id": "SW.09",
+  "title_ja": "惑星間磁場強度",
+  "unit": "nT",
+  "revision": 1,
+  "status": "作成中"
+}

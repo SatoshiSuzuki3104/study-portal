@@ -1,4 +1,4 @@
-import unittest, datetime as dt, json, pathlib
+import unittest, datetime as dt, json, pathlib, copy
 import collect as c, expanded as x
 from unittest.mock import patch
 
@@ -55,6 +55,39 @@ class TestExpanded(unittest.TestCase):
         self.assertTrue(rows)
         self.assertTrue(all(row["data_type"] == "ANALYSIS" for row in rows))
         self.assertEqual(fetch.call_args.args[0], url)
+
+    def test_visibility_minimum_reuses_complete_hourly_forecast(self):
+        data = self.sample("om_hourly")
+        data["hourly"]["visibility"] = [3000] * 23 + [500]
+        url = x.DEFS["om_hourly"][0]
+        with patch.object(c, "fetch", return_value=(data, "fixture-only", url)) as fetch:
+            forecast = copy.deepcopy(data)
+            forecast["hourly"]["time"] = [
+                (self.day + dt.timedelta(days=offset)).isoformat() + f"T{hour:02}:00"
+                for offset in range(3)
+                for hour in range(24)
+            ]
+            for key in forecast["hourly_units"]:
+                forecast["hourly"][key] *= 3
+            fetch.return_value = (forecast, "fixture-only", url)
+            rows = x.run("om_hourly", self.now, 1)
+        fetch.assert_called_once()
+        by_metric = {row["metric_id"]: row for row in rows if row["local_date"] == str(self.day)}
+        minimum = by_metric["WX.57"]
+        self.assertEqual(minimum["value_numeric"], 500)
+        self.assertEqual(minimum["canonical_unit"], "m")
+        self.assertEqual(minimum["source_id"], "om_hourly")
+        self.assertEqual(minimum["data_type"], "FCST")
+        self.assertEqual(minimum["coverage"], {"valid_hours": 24, "expected": 24})
+        self.assertEqual(minimum["extra"]["aggregation"], "min")
+        self.assertEqual(minimum["extra"]["hourly_values"], data["hourly"]["visibility"])
+        self.assertEqual(by_metric["WX.33"]["value_numeric"], round((23 * 3000 + 500) / 24, 5))
+        self.assertNotEqual(minimum["record_id"], by_metric["WX.33"]["record_id"])
+        for invalid in (None, 200001):
+            data["hourly"]["visibility"][-1] = invalid
+            ids = {row["metric_id"] for row in self.parse("om_hourly", data)}
+            self.assertIn("WX.33", ids)
+            self.assertNotIn("WX.57", ids)
 
     def test_air_not_observed(self):
         a = self.parse("om_air", self.sample("om_air"))

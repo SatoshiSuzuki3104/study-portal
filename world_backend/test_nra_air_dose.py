@@ -1,5 +1,8 @@
 import datetime as dt
+import json
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from copy import deepcopy
 from unittest.mock import patch
 
@@ -11,7 +14,9 @@ from nra_air_dose import (
     PREFIX,
     REPORT,
     STATIONS,
+    NoRecentReportsError,
     discover,
+    main,
     parse_report,
     report_dates,
 )
@@ -70,6 +75,44 @@ class RadiationTest(unittest.TestCase):
             detail: f'<a href="{newer}">corrected</a><a href="https://example.com/fake.pdf">fake</a>',
         }
         self.assertEqual(discover(dt.date(2026, 12, 8), 21, pages.__getitem__), [newer])
+
+    def test_window_uses_observation_date_and_rejects_unpublished_reports(self):
+        today = dt.date(2026, 12, 22)
+        old = JA_PREFIX + "192_20261130_20261202.pdf"
+        edge = PREFIX + "192_20261202_20261204.pdf"
+        future = PREFIX + "192_20261221_20261223.pdf"
+        html = f'<a href="{old}">old</a><a href="{future}">future</a>'
+        with self.assertRaises(NoRecentReportsError) as ctx:
+            discover(today, 21, lambda _: html)
+        self.assertEqual(ctx.exception.latest, dt.date(2026, 11, 30))
+        self.assertEqual(ctx.exception.earliest, dt.date(2026, 12, 2))
+        self.assertEqual(discover(today, 21, lambda _: html + f'<a href="{edge}">edge</a>'), [edge])
+        for page in ("", f'<a href="{future}">future</a>'):
+            with self.assertRaises(ValueError) as err:
+                discover(today, 21, lambda _: page)
+            self.assertNotIsInstance(err.exception, NoRecentReportsError)
+
+    def test_stale_archive_fails_without_ingestion_or_false_verified_date(self):
+        exc = NoRecentReportsError(dt.date(2026, 11, 30), dt.date(2026, 12, 2))
+        with (
+            TemporaryDirectory() as folder,
+            patch("sys.argv", ["nra", "--mode", "collect", "--auto", "--evidence", folder]),
+            patch.dict("os.environ", {"WORLD_NRA_AIR_DOSE_ENABLED": "true"}),
+            patch("nra_air_dose.rendered_discovery", side_effect=exc),
+            patch("nra_air_dose.ingest_verified") as ingest,
+            patch("nra_air_dose.log_run") as log,
+            patch("builtins.print"),
+        ):
+            with self.assertRaisesRegex(SystemExit, "discovery: NO_RECENT_REPORT"):
+                main()
+            ingest.assert_not_called()
+            self.assertEqual(log.call_args.args[1:], (0, "discovery: NO_RECENT_REPORT"))
+            result = json.loads((Path(folder) / "quality_summary.json").read_text())
+            self.assertEqual(result["status"], "failed")
+            self.assertEqual(result["latest_listed_observation_date"], "2026-11-30")
+            self.assertEqual(result["window_start"], "2026-12-02")
+            self.assertIsNone(result["latest_observation_date"])
+            self.assertEqual(result["verified_in_database"], 0)
 
     def test_no_reports_is_failure(self):
         with self.assertRaises(ValueError):
