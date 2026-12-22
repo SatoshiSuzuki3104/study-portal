@@ -27972,9 +27972,18 @@
         "aggregation": "24時刻の最小",
         "source_url": "https://open-meteo.com/en/docs/dwd-api",
         "parser_version": "5.2.0"
+      },
+      {
+        "source_id": "om_hourly",
+        "variable": "visibility",
+        "unit": "m",
+        "data_kind": "FCST",
+        "aggregation": "24時刻の最小（全24点必須）",
+        "source_url": "https://open-meteo.com/en/docs",
+        "parser_version": "5.0.2-pilot2"
       }
     ],
-    "adapter": "extra520.py",
+    "adapter": "extra520.py / collect.py / expanded.py",
     "variable": [
       "visibility"
     ],
@@ -27988,7 +27997,7 @@
     "unit": "m",
     "resolution": "日次",
     "publication_rule": "原典日・発表時刻未確認",
-    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "schedule": "world520-extra.yml / world500.yml / 明示許可済みの収集経路のみ",
     "aggregation": [
       "24時刻の最小"
     ],
@@ -28000,8 +28009,8 @@
     "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
     "required_fields": "原典日・単位・値・系列識別・品質",
     "validation": "ローカル合成試験・本番未検証",
-    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。24時刻の最小",
-    "evidence": "https://open-meteo.com/en/docs/dwd-api / Open-Meteo / DWD ICON Global",
+    "blocker": "DWD ICONの視程提供終了。既存om_hourly予報の24時刻完全値を別系列で利用。本番通信・保存・表示未検証。",
+    "evidence": "https://open-meteo.com/en/docs/dwd-api / https://open-meteo.com/en/docs / Open-Meteo（異なるモデル格子・予報系列を区別）",
     "last_success": null,
     "next_retry": null,
     "connected": false,
