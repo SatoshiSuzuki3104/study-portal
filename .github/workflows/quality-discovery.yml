@@ -6,6 +6,7 @@ on:
       - 'nexus-discovery.js'
       - 'nexus-discovery-lab.mjs'
       - 'nexus-discovery-catalog.json'
+      - 'nexus-nature-photos.json'
       - 'nexus-mountains-index.json'
       - 'nexus-rivers-index.json'
       - 'nexus-volcanoes-catalog.json'
