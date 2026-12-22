@@ -822,7 +822,13 @@
     }
     const checkpoint =
       path.length === 3 && path[0] === 'practiceStudy' && path[1] === 'expCheckpoints';
-    if (!checkpoint && plain(l) && plain(r) && (plain(b) || b === undefined)) {
+    // A field-level merge could hide the chosen edit behind the other device's deletion.
+    const diaryDeletion =
+      path.length === 3 &&
+      path[0] === 'diaryStudy' &&
+      path[1] === 'items' &&
+      Boolean(l?.deleted) !== Boolean(r?.deleted);
+    if (!checkpoint && !diaryDeletion && plain(l) && plain(r) && (plain(b) || b === undefined)) {
       let out = {};
       for (const k of new Set([...Object.keys(b || {}), ...Object.keys(l), ...Object.keys(r)])) {
         let v = merge(b?.[k], l[k], r[k], [...path, k], items, choices);

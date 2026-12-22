@@ -238,7 +238,7 @@ test('HTML preview or a real file carries all styled lessons when chat cannot re
 });
 
 test('a customized common prompt of the old default length is preserved', () => {
-  for (const length of [24877, 30019, 34483]) {
+  for (const length of [24877, 30019, 34483, 35006, 35064]) {
     const common = '独自設定'.padEnd(length, '文');
     assert.equal(
       vm.runInNewContext(definitions + '\nstudyCommon()', { state: { common } }),
@@ -308,7 +308,8 @@ for (const [version, file, length] of [
   ['7.0.4 (initial)', process.env.STUDY_V704_INITIAL_COMMON, 25606],
   ['7.0.4 (final)', process.env.STUDY_V704_FINAL_COMMON, 28645],
   ['7.0.5', process.env.STUDY_V705_COMMON, 30019],
-  ['7.0.6 (expanded)', process.env.STUDY_V706_EXPANDED_COMMON, 35064],
+  ['7.0.6 (expanded)', process.env.STUDY_V706_EXPANDED_COMMON, 35006],
+  ['7.0.6 (candidate)', process.env.STUDY_V706_CANDIDATE_COMMON, 35064],
   ['7.0.6 (original)', process.env.STUDY_V706_COMMON, 34483],
 ]) {
   if (!file) continue;

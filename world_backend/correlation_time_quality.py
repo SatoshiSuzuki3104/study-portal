@@ -1,8 +1,8 @@
 """Exploratory temporal correlation diagnostics for validated daily scalar observations."""
 
 import datetime as dt
+from decimal import Context, Decimal, localcontext
 import math
-import statistics
 
 MIN_PAIRS = 10
 MIN_COVERAGE = 0.8
@@ -10,14 +10,47 @@ CHANGE_WARNING = 0.3
 AUTOCORRELATION_WARNING = 0.7
 
 
+def _is_finite_number(value):
+    return type(value) is int or (type(value) is float and math.isfinite(value))
+
+
+def _integer_coordinates(values):
+    """Scale a series by a common power of two without rounding its values."""
+    if all(type(value) is int for value in values):
+        return values
+    ratios = [value.as_integer_ratio() for value in values]
+    denominator = max(q for _, q in ratios)
+    return [p * (denominator // q) for p, q in ratios]
+
+
+def correlation_or_none(x, y):
+    if len(x) != len(y):
+        raise ValueError("unequal series lengths")
+    if len(x) < 2:
+        return None
+    if any(not _is_finite_number(v) for series in (x, y) for v in series):
+        raise ValueError("nonfinite or invalid input")
+    a, b = _integer_coordinates(x), _integer_coordinates(y)
+    n = len(a)
+    sx, sy = sum(a), sum(b)
+    xx = n * sum(v * v for v in a) - sx * sx
+    yy = n * sum(v * v for v in b) - sy * sy
+    if not xx or not yy:
+        return None
+    xy = n * sum(u * v for u, v in zip(a, b)) - sx * sy
+    if not xy:
+        return 0.0
+    # Keep products and centered sums exact. Avoid squaring a tiny float correlation.
+    with localcontext(Context(prec=50)):
+        result = Decimal(xy) / (Decimal(xx) * Decimal(yy)).sqrt()
+        return float(result)
+
+
 def finite_values(values, start, end):
     return {
         day: value
         for day, value in values.items()
-        if type(day) is dt.date
-        and start <= day <= end
-        and type(value) in (int, float)
-        and math.isfinite(value)
+        if type(day) is dt.date and start <= day <= end and _is_finite_number(value)
     }
 
 
@@ -31,11 +64,8 @@ def evaluate_pairs(pairs, expected):
         result["status"] = "insufficient_coverage"
     else:
         x, y = zip(*pairs)
-        if min(x) == max(x) or min(y) == max(y):
-            result["status"] = "constant_series"
-        else:
-            result["r"] = statistics.correlation(x, y)
-            result["status"] = "descriptive_only"
+        result["r"] = correlation_or_none(x, y)
+        result["status"] = "constant_series" if result["r"] is None else "descriptive_only"
     return result
 
 
@@ -47,16 +77,17 @@ def temporal_diagnostics(a, b, start, end):
     b = finite_values(b, start, end)
     days = sorted(a.keys() & b.keys())
     expected = (end - start).days + 1
-    adjacent = [
-        (previous, day) for previous, day in zip(days, days[1:]) if (day - previous).days == 1
-    ]
-    levels = evaluate_pairs([(a[day], b[day]) for day in days], expected)
+    adjacent = [i for i in range(1, len(days)) if (days[i] - days[i - 1]).days == 1]
+    # Positive per-series scaling preserves correlation and keeps differences exact.
+    x = _integer_coordinates([a[day] for day in days])
+    y = _integer_coordinates([b[day] for day in days])
+    levels = evaluate_pairs(list(zip(x, y)), expected)
     differences = evaluate_pairs(
-        [(a[day] - a[previous], b[day] - b[previous]) for previous, day in adjacent],
+        [(x[i] - x[i - 1], y[i] - y[i - 1]) for i in adjacent],
         expected - 1,
     )
-    auto_a = evaluate_pairs([(a[previous], a[day]) for previous, day in adjacent], expected - 1)
-    auto_b = evaluate_pairs([(b[previous], b[day]) for previous, day in adjacent], expected - 1)
+    auto_a = evaluate_pairs([(x[i - 1], x[i]) for i in adjacent], expected - 1)
+    auto_b = evaluate_pairs([(y[i - 1], y[i]) for i in adjacent], expected - 1)
     warnings = []
     if levels["r"] is None or differences["r"] is None:
         warnings.append("temporal_comparison_unavailable")

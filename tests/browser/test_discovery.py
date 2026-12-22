@@ -56,8 +56,18 @@ def setup_page(browser, width, successful_photo_urls, automatic=True, *, context
                 content_type="text/html",
                 body='<button id="nx-discovery-open">日々の発見</button>',
             )
-        elif url == "https://fixture.test/nexus-discovery-catalog.json?v=24":
+        elif url == "https://fixture.test/nexus-discovery-catalog.json?v=25":
             route.fulfill(content_type="application/json", body=CATALOG)
+        elif url.split("/")[-1] in {
+            "nexus-nature-photos.json?v=693",
+            "nexus-mountains-index.json?v=693",
+            "nexus-rivers-index.json?v=693",
+            "nexus-volcanoes-catalog.json?v=693",
+        }:
+            route.fulfill(
+                path=ROOT / url.split("/")[-1].removesuffix("?v=693"),
+                content_type="application/json",
+            )
         elif url == "https://fixture.test/assets/exoplanets/nasa-20261209.json":
             route.fulfill(content_type="application/json", body=PLANETS)
         elif url == "https://fixture.test/nexus-discovery-lab.mjs?v=1":
@@ -701,6 +711,53 @@ def run_nature_pilot(browser, width):
         ("活火山図鑑", ["M001", "V001"]),
     ):
         panel.get_by_role("button", name=tab_name, exact=True).click()
+        index = panel.locator("details").filter(has_text="対象一覧を検索")
+        index.locator(":scope > summary").click()
+        search = index.get_by_role("searchbox")
+        search.wait_for()
+        count, term, hits = {
+            "M002": (100, "富士山", 1),
+            "R002": (109, "荒川水系", 2),
+            "V001": (111, "桜島", 1),
+        }[ids[-1]]
+        assert index.locator("li").count() == count
+        assert index.get_by_text("収録カードへ").count() == 2
+        index.get_by_text("詳細を見る", exact=True).first.click()
+        preview = index.locator("article")
+        assert "写真未収録" in preview.inner_text()
+        assert preview.get_attribute("data-dialogue-item") == "nature:" + ids[-1][0] + "101"
+        search.fill(term)
+        assert preview.count() == 0
+        assert index.locator("li").count() == hits
+        if ids[-1] == "R002":
+            search.fill("木曽川水系")
+            index.get_by_text("詳細を見る", exact=True).click()
+            assert "木曽川 229 km" in preview.inner_text()
+            assert "イタセンパラ" in preview.inner_text()
+            assert "長良川河口堰" in preview.inner_text()
+            assert (
+                preview.get_by_text("自然環境", exact=True)
+                .get_attribute("href")
+                .endswith("/0509_kiso_04.html")
+            )
+            search.fill("渡良瀬川")
+            assert "利根川水系" in index.inner_text()
+        else:
+            search.fill("羅臼岳")
+            index.get_by_text("詳細を見る", exact=True).click()
+            assert "663highland" in preview.inner_text()
+            assert "2014-08-28" in preview.inner_text()
+            assert (
+                preview.get_by_text("CC BY-SA 3.0", exact=True).get_attribute("href")
+                == "https://creativecommons.org/licenses/by-sa/3.0/"
+            )
+            if ids[-1] == "V001":
+                assert (
+                    preview.get_by_text("気象庁の写真集", exact=False)
+                    .get_attribute("href")
+                    .endswith("volpictures.html#102")
+                )
+        index.locator(":scope > summary").click()
         cards = panel.locator("article[data-nature-id]")
         assert cards.evaluate_all("els => els.map(el => el.dataset.natureId)") == ids
         assert cards.evaluate_all("els => els.map(el => el.dataset.dialogueItem)") == [
@@ -1073,6 +1130,10 @@ def verify_science_dialogue(browser, width):
 
     first_card = discovery.locator('article[data-dialogue-item="P01"]')
     select(1)
+    panel.get_by_text("カードに戻る").click()
+    assert not dock.evaluate("el => el.open")
+    select(1)
+    assert dock.evaluate("el => el.open")
     assert (
         first_card.evaluate("(card) => getComputedStyle(card).borderTopColor")
         == "rgb(197, 153, 69)"
@@ -1214,9 +1275,9 @@ def verify_cosmos(browser, width):
     page = browser.new_page(viewport={"width": width, "height": 850})
     assets = {
         "cosmos/index.html": "text/html",
-        "cosmos/atlas.css": "text/css",
-        "cosmos/atlas.mjs": "text/javascript",
-        "cosmos/catalog.mjs": "text/javascript",
+        "cosmos/atlas.css?v=693": "text/css",
+        "cosmos/atlas.mjs?v=693": "text/javascript",
+        "cosmos/catalog.mjs?v=693": "text/javascript",
         "assets/cosmos/apollo17-blue-marble.webp": "image/webp",
         "assets/exoplanets/gallery/eso1821a.webp": "image/webp",
     }
@@ -1225,14 +1286,19 @@ def verify_cosmos(browser, width):
         prefix = "https://fixture.test/"
         path = route.request.url.removeprefix(prefix)
         if path in assets:
-            route.fulfill(path=ROOT / path, content_type=assets[path])
+            route.fulfill(path=ROOT / path.removesuffix("?v=693"), content_type=assets[path])
         else:
             route.abort()
 
     page.route("**/*", serve_cosmos)
     page.goto("https://fixture.test/cosmos/index.html")
-    page.locator("#count").get_by_text("20件", exact=True).wait_for()
+    page.locator("#count").get_by_text("22件", exact=True).wait_for()
     assert page.locator("#category option").count() == 11
+    page.get_by_role("button", name="太陽系外惑星の詳細を見る", exact=True).click()
+    quiz = page.get_by_role("dialog")
+    quiz.get_by_role("button", name="0.1倍", exact=True).click()
+    assert quiz.get_by_text("面積比が0.01", exact=False).is_visible()
+    page.keyboard.press("Escape")
     page.locator("#query").fill("ＬＡＮＩＡＫＥＡ")
     assert page.locator("#topics article").count() == 1
     page.get_by_role("button", name="ラニアケア超銀河団の詳細を見る").click()

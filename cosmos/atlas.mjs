@@ -1,4 +1,4 @@
-import { topics } from './catalog.mjs';
+import { topics } from './catalog.mjs?v=693';
 
 const categories = [
   '太陽系',
@@ -109,7 +109,7 @@ function openTopic(topic) {
     );
   }
   if (topic.lessons) {
-    detail.append(element('h3', 'ラニアケアの学習'));
+    detail.append(element('h3', topic.ja + 'の学習'));
     for (const [level, body] of topic.lessons) {
       detail.append(element('h4', level), element('p', body));
     }

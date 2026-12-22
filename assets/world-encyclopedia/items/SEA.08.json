@@ -1,0 +1,354 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "SEA",
+  "items": {
+    "SEA.08": {
+      "metric_id": "SEA.08",
+      "title_en": "Observed hourly sea level",
+      "content_status": "作成中",
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 4,
+          "theme": "高潮・海洋気象"
+        },
+        {
+          "id": "pe",
+          "name": "技術士",
+          "stars": 4,
+          "theme": "建設・上下水道関連"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "SEA.09",
+          "relation": "実測潮位と偏差"
+        },
+        {
+          "id": "WX.58",
+          "relation": "気圧変化との関係"
+        }
+      ],
+      "title_ja": "実測潮位（時別）",
+      "unit": "cm",
+      "revision": 3,
+      "updated_at": "2026-12-14",
+      "wikipedia": {
+        "summary": "潮汐は月や太陽の起潮力に対する海洋の応答で、海面には周期的な昇降が現れる。現地の周期や振幅には水深、湾の形状、海底地形などが関係する。天文成分を予報できても、風や気圧による変動が重なるため実測と一致するとは限らない。海面の絶対的な高さを比較する場合、同じ高さの基準に換算することが前提となる。船舶用の潮位表、沿岸防災用の観測情報、検潮所の速報には用途に応じた基準がある。",
+        "scope": "潮汐の一般概念",
+        "difference": "NEXUSの毎時潮位は気象庁大阪OSの観測基準面を用いる平滑速報値。",
+        "checked_at": "2026-12-14",
+        "ja": {
+          "title": "潮汐",
+          "url": "https://ja.wikipedia.org/wiki/%E6%BD%AE%E6%B1%90"
+        },
+        "en": {
+          "title": "Tide",
+          "url": "https://en.wikipedia.org/wiki/Tide"
+        },
+        "attribution": "日英Wikipediaを参照した独自要約。版・著者・利用条件は各記事の履歴・ライセンスを参照。"
+      },
+      "references": [
+        {
+          "id": "JMA",
+          "organization": "気象庁",
+          "title": "潮汐観測資料 解説",
+          "url": "https://www.data.jma.go.jp/kaiyou/db/tide/sokuho/explanation.html",
+          "section": "平滑毎時値、観測基準面、潮位偏差の定義",
+          "checked_at": "2026-12-14"
+        },
+        {
+          "id": "DATUM",
+          "organization": "気象庁",
+          "title": "潮位観測情報 解説",
+          "url": "https://www.data.jma.go.jp/kaiyou/db/tide/explanation.html",
+          "section": "標高に換算した潮位と潮位偏差の違い",
+          "checked_at": "2026-12-14"
+        },
+        {
+          "id": "ROUTE",
+          "organization": "NEXUS",
+          "title": "大阪の毎時潮位・偏差の取込コード",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/3bde3ade2b9e6971789bdefeb2ca9b94ea15c00f/world_backend/tide_obs522.py",
+          "section": "24点充足時の代表日平均、欠測時の表示、速報",
+          "checked_at": "2026-12-14"
+        },
+        {
+          "id": "NEXUS",
+          "organization": "NEXUS",
+          "title": "現行観測カタログ",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/3bde3ade2b9e6971789bdefeb2ca9b94ea15c00f/world500_catalog.json",
+          "section": "SEA.08の正式名称、単位、系列候補",
+          "checked_at": "2026-12-14"
+        },
+        {
+          "id": "FORMAT",
+          "organization": "気象庁",
+          "title": "潮汐観測資料のテキストファイルフォーマット",
+          "url": "https://www.data.jma.go.jp/kaiyou/db/tide/sokuho/format.html",
+          "section": "0〜23時のJST・固定幅・欠測空白",
+          "checked_at": "2026-12-14"
+        },
+        {
+          "id": "OSDEC",
+          "organization": "気象庁",
+          "title": "大阪OS 2026年12月 毎時実測潮位速報",
+          "url": "https://www.data.jma.go.jp/kaiyou/data/db/tide/sokuho/202612/z_hry202612OS.txt",
+          "section": "2026年12月1日の24標本",
+          "checked_at": "2026-12-14"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": true,
+        "description": "同一の検潮所・基準面・時刻基準・品質の時別値、または完全な24値からの代表日平均同士を比較。"
+      },
+      "article": {
+        "version": 1,
+        "title": "実測潮位（時別）",
+        "lead": "実測潮位（時別）は、検潮所の観測基準面から測った海面の高さです。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 海面は何に対して高いか",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "検潮所の測定機器は一定の基準面から海面までの高さを記録する。潮位の上昇を観測するだけなら、同じ基準面を維持して差を読める。設備の設置高や別の検潮所と比べる場合は、基準面の標高を確認して換算する必要がある。大阪局の個別の機器型式はこの教材では特定していない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "datum"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "DATUM"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 観測基準面から標高へ",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "基準面の標高に高さを加える。基準面の標高が負なら、符号をそのまま使う。仮想の−80 cmと+145 cmを足すと、海面の標高は+65 cmになる。基準面から145 cm上という表示と、標高65 cmとは同じ海面を別の原点から読んだ結果である。"
+                },
+                {
+                  "type": "math",
+                  "latex": "Z_{\\mathrm{sea}}=Z_0+H_{\\mathrm{obs}}",
+                  "note": "Z₀は観測基準面の標高、Hobsは同じ面からの観測潮位。どちらもcmにそろえる。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "DATUM"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 毎時値と代表日平均を使い分ける",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "毎時速報は波浪や副振動の影響を抑えた点の系列である。NEXUSの取込コードは、ある日について24値がそろうときだけ代表日平均を数値にし、欠けた日は充足数を示す。速報の後日訂正もあるため、再分析では資料の取得日と版を記録する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\overline H=\\frac{1}{24}\\sum_{h=0}^{23} H_h",
+                  "note": "同じ局・基準面・日付の0時から23時の毎時値が全24点ある場合。単位cm。"
+                },
+                {
+                  "type": "figure",
+                  "id": "hourly"
+                },
+                {
+                  "type": "quiz",
+                  "question": "毎時24枠のうち1点が欠けたとき、欠測を0 cmとして平均してよいか？",
+                  "answer": "不可。0 cmは実際の高さになり得る。現行の取込コードは完全な日だけ数値の代表平均を作る。"
+                },
+                {
+                  "type": "text",
+                  "text": "気象庁の大阪OS速報ファイルから、2026年12月1日（JST）の固定幅24欄を読み取った例。0時378 cm、12時382 cm、23時351 cm。24点の算術平均は355.833 cm（小数第3位まで）。これは大阪OSの観測基準面に対する高さです。取得した速報の一例で、後日の訂正や確定値は別途照合する。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "ROUTE",
+                "FORMAT",
+                "OSDEC"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 排水施設の照合",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "河口の排水施設を検討するときは、検潮所の海面の高さを換算し、排水口や施設の標高と比較する。検潮所と対象地点の河道条件が異なる場合は水位差が生じ得る。非常電源の設置高や避難の判断には、所管機関の設計条件や正式情報を参照する。"
+                }
+              ],
+              "refs": [
+                "DATUM",
+                "NEXUS"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "datum": {
+            "path": "figures/SEA.08/height-datum.svg",
+            "alt": "観測基準面の標高 -80 cm、基準面からの海面高 145 cm、海面の標高 65 cm",
+            "caption": "海面の標高にそろえる仮想計算。観測基準面の標高 -80 cm、基準面からの海面高 145 cm、海面の標高 65 cm。中央の縦線は0。",
+            "source": "自作。本文の仮想値に基づく教材図。"
+          },
+          "hourly": {
+            "path": "figures/SEA.08/hourly-example.svg",
+            "alt": "09:00 105 cm、10:00 145 cm、11:00 129 cm",
+            "caption": "同じ基準面からの仮想毎時潮位。09:00 105 cm、10:00 145 cm、11:00 129 cm。中央の縦線は0。",
+            "source": "自作。本文の仮想値に基づく教材図。"
+          }
+        }
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "実測潮位（時別）は、検潮所の観測基準面から測った海面の高さです。",
+            "気象庁の毎時速報値は、波浪などの影響を抑えた平滑値をcmで示します。",
+            "ほかの地点や設備の標高と照合するときは同じ高さの基準に直します。"
+          ],
+          "figures": [
+            "datum"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 海面は何に対して高いか"
+            }
+          ],
+          "refs": [
+            "JMA",
+            "NEXUS"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "潮位表基準面と観測基準面は用途が異なります。速報表の数値をほかの表に移す前に、基準面の標高を調べます。",
+            "基準面の標高が−80 cm、その面からの高さが145 cmなら、海面の標高は+65 cmです。これは基準換算の仮想例です。",
+            "時別値と日を代表する平均には用途の違いがあります。高潮と満潮の重なりを見るときは、最新の時系列と警報を確認します。",
+            "気象庁の速報ファイルは0〜23時のJSTで、欠測欄は空白です。原典の観測地点、日付、速報版を確認します。"
+          ],
+          "figures": [
+            "datum",
+            "hourly"
+          ],
+          "chapters": [
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 観測基準面から標高へ"
+            },
+            {
+              "tab": "evaluation",
+              "index": 0,
+              "title": "E01 毎時値と代表日平均を使い分ける"
+            }
+          ],
+          "refs": [
+            "JMA",
+            "DATUM",
+            "ROUTE",
+            "NEXUS",
+            "FORMAT",
+            "OSDEC"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 海面は何に対して高いか",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 観測基準面から標高へ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 0,
+              "title": "E01 毎時値と代表日平均を使い分ける",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "figure"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                },
+                {
+                  "index": 4,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 0,
+              "title": "P01 排水施設の照合",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

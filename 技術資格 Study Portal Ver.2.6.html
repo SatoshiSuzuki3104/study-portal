@@ -254,7 +254,7 @@ html:has(#storageStartup:not([hidden])){overflow:hidden}
   :root[data-nexus-layout="research"] .layout main{max-width:none}
 }
 
-</style><link rel="stylesheet" href="portal4.css?v=6.0-shared-ui-final-v113-home-lab-ledger1-news-filters1"><link rel="stylesheet" href="frontend/home/observatory.css?v=8"><script defer src="frontend/home/character-art.js?v=2"></script><script defer src="frontend/home/observatory.js?v=7"></script></head><body><div id="storageStartup"><div class="nexus-startup-content"><div class="nexus-startup-brand"><img src="icon-192.png?v=20261209-watercolor" alt="" width="64" height="64"><div class="nexus-startup-title">NEXUS</div><div role="status" aria-live="polite"><div class="nexus-startup-spinner" aria-hidden="true"></div><p class="nexus-startup-message">起動しています<br>端末の保存データと配色設定を読み込んでいます。</p></div></div><section id="startupWeather" class="nx-startup-weather" aria-label="大阪の天気">
+</style><link rel="stylesheet" href="portal4.css?v=6.0-shared-ui-final-v113-home-lab-ledger1-news-filters1"><link rel="stylesheet" href="frontend/home/observatory.css?v=9"><script defer src="frontend/home/character-art.js?v=2"></script><script defer src="frontend/home/observatory.js?v=8"></script></head><body><div id="storageStartup"><div class="nexus-startup-content"><div class="nexus-startup-brand"><img src="icon-192.png?v=20261209-watercolor" alt="" width="64" height="64"><div class="nexus-startup-title">NEXUS</div><div role="status" aria-live="polite"><div class="nexus-startup-spinner" aria-hidden="true"></div><p class="nexus-startup-message">起動しています<br>端末の保存データと配色設定を読み込んでいます。</p></div></div><section id="startupWeather" class="nx-startup-weather" aria-label="大阪の天気">
   <div class="nx-startup-weather-head"><b>大阪の天気</b><span data-weather-current>現在気温 取得中</span></div>
   <div class="nx-startup-weather-days">
     <div data-weather-day><strong>今日</strong> <span data-weather-icon aria-hidden="true"></span> <span data-weather-summary></span><div data-weather-temperatures></div><div data-weather-pop></div></div>
@@ -452,7 +452,7 @@ const baseCommon="### 0.2 問題資料の取得\n\n添付資料がある場合�
 function isPreviousStudyDefault(value){
   if(typeof value!=='string')return false;
   // FNV-1a over the UTF-16 code units of the shipped Ver.6.0, Ver.6.2, Ver.6.5, Ver.6.6 Ver.6.7 Ver.7.0, Ver.7.0.1, Ver.7.0.2, Ver.7.0.3, both Ver.7.0.4 defaults, Ver.7.0.5, and both Ver.7.0.6 defaults.
-  const expectedHash={19385:0xc672e6b0,22878:0xb80f847e,22753:0xe93d3b2,23001:0x47b2b4b8,25417:0x963ced31,23331:0xd13af97f,24227:0x1832d765,24877:0xa95192f1,24909:0x23174a45,25606:0x9a892758,28645:0x57cb9787,30019:0x4a3d07ab,34483:0x6e479957,35064:0x4576f956}[value.length];
+  const expectedHash={19385:0xc672e6b0,22878:0xb80f847e,22753:0xe93d3b2,23001:0x47b2b4b8,25417:0x963ced31,23331:0xd13af97f,24227:0x1832d765,24877:0xa95192f1,24909:0x23174a45,25606:0x9a892758,28645:0x57cb9787,30019:0x4a3d07ab,34483:0x6e479957,35006:0xedfc249e,35064:0x4576f956}[value.length];
   if(expectedHash===undefined)return false;
   let hash=2166136261;
   for(let index=0;index<value.length;index++)hash=Math.imul(hash^value.charCodeAt(index),16777619);
@@ -979,7 +979,7 @@ const sp32OriginalRender=render;render=function(){if(window.portalRemoteRender){
 const answerStartBookmarkCode='javascript:('+answerStartBookmark.toString().replace(/\r?\n/g,' ')+')();void 0';
 $('answerStartBookmark').href=answerStartBookmarkCode;$('answerStartCopy').onclick=()=>copyGenreText(answerStartBookmarkCode);
 document.querySelector("main").inert=true;document.querySelector("aside").inert=true;document.querySelector("header").inert=true;document.querySelector("#cloudPanel").inert=true;
-</script><script>setTimeout(()=>{if(!document.getElementById('storageStartup').hidden)document.getElementById('startupHelp').hidden=false},12000);document.getElementById('startupRetry').onclick=()=>{if(confirm('準備中の処理を中断して再読み込みしますか？ 保存データの削除はしません。'))location.reload()};</script><script src="nexus-dialog-backdrop.js?v=1" defer></script><script src="chart-layers.js?v=3" defer></script><script src="storage.js?v=6.0" defer></script><script src="paper.js?v=6.0" defer></script><script src="nexus-discovery.js?v=46-nature517-direct511-dialogue-panel" defer></script><script src="practice-data.js?v=6.0" defer></script><script src="text417.js?v=6.0" defer></script><script src="diary418.js?v=6.0" defer></script><script src="world-loader.js?v=28-area-all" defer></script><script src="portal4.js?v=6.0-shared-ui-intelligence-home-lab-navigation-scroll-science-todo1" defer></script><script src="frontend/intelligence/intelligence.js?v=8-news-previews" defer></script><script src="memory-loader.js?v=1" defer></script><script src="cloud.js?v=6.0-compact-status-discovery-1-restore512-card-backup521-study-protection-attempt-backup-egress485-origin3-dialogue545-owner-release" defer></script><script src="direct414.js?v=6.0" defer></script><script id="nexus-background-gallery">
+</script><script>setTimeout(()=>{if(!document.getElementById('storageStartup').hidden)document.getElementById('startupHelp').hidden=false},12000);document.getElementById('startupRetry').onclick=()=>{if(confirm('準備中の処理を中断して再読み込みしますか？ 保存データの削除はしません。'))location.reload()};</script><script src="nexus-dialog-backdrop.js?v=1" defer></script><script src="chart-layers.js?v=3" defer></script><script src="storage.js?v=6.0" defer></script><script src="paper.js?v=6.0" defer></script><script src="nexus-discovery.js?v=47-nature517-direct511-dialogue-panel-atlas693" defer></script><script src="practice-data.js?v=6.0" defer></script><script src="text417.js?v=6.0" defer></script><script src="diary418.js?v=6.0" defer></script><script src="world-loader.js?v=29-chart-preview-forecast-history1" defer></script><script src="portal4.js?v=6.0-shared-ui-intelligence-home-lab-navigation-scroll-science-todo1" defer></script><script src="frontend/intelligence/intelligence.js?v=8-news-previews" defer></script><script src="memory-loader.js?v=1" defer></script><script src="cloud.js?v=6.0-compact-status-discovery-1-restore512-card-backup521-study-protection-attempt-backup-egress485-origin3-dialogue545-owner-release" defer></script><script src="direct414.js?v=6.0" defer></script><script id="nexus-background-gallery">
 (() => {
   'use strict';
   const selector = '.official-hero[data-background]';
@@ -1022,6 +1022,14 @@ document.querySelector("main").inert=true;document.querySelector("aside").inert=
       else activeByRoot.delete(root);
       apply(active);
     });
+    // The focused, detached control receives this notification after a redraw.
+    toggle.addEventListener('nexus-after-redraw', () => queueMicrotask(() => {
+      const dialog = root.closest('dialog[open]');
+      if (!dialog || ![document.body, document.documentElement, dialog].includes(document.activeElement)) return;
+      const replacement = root.querySelector('.nexus-background-toggle');
+      if (replacement?.nextElementSibling?.dataset.background === panel.dataset.background)
+        replacement.focus({ preventScroll: true });
+    }));
     panel.before(toggle);
     // renderDepthSelector replaces the panel when async data or study depth changes.
     apply(activeByRoot.get(root) === panel.dataset.background);
@@ -1044,6 +1052,6 @@ document.querySelector("main").inert=true;document.querySelector("aside").inert=
   }
 })();
 </script>
-<link rel="stylesheet" href="frontend/home/conversation.css?v=1">
-<script type="module" src="frontend/home/conversation.mjs?v=1"></script>
+<link rel="stylesheet" href="frontend/home/conversation.css?v=2">
+<script type="module" src="frontend/home/conversation.mjs?v=2"></script>
 </body></html>

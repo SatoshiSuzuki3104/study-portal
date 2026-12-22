@@ -201,13 +201,19 @@ def local_name(element):
     return element.tag.rsplit("}", 1)[-1]
 
 
+class FeedTreeBuilder(ET.TreeBuilder):
+    def doctype(self, name, pubid, system):
+        # Reject DTDs before entity expansion, but allow literal HTML in RSS CDATA.
+        raise ValueError("unsupported XML")
+
+
 def parse_feed(body, source, terms):
-    if re.search(rb"<!\s*(DOCTYPE|ENTITY)", body, re.I) or b"\x00" in body:
+    if b"\x00" in body:
         raise ValueError("unsupported XML")
     if re.search(rb"encoding\s*=\s*['\"](?:shift[-_]?jis|windows-31j|cp932)", body[:200], re.I):
         body = body.decode("cp932")
         body = re.sub(r'encoding\s*=\s*[\'"][^\'"]+[\'"]', 'encoding="utf-8"', body, count=1)
-    root = ET.fromstring(body)
+    root = ET.fromstring(body, parser=ET.XMLParser(target=FeedTreeBuilder()))
     container = root.find("channel") if local_name(root) == "rss" else root
     if container is None or local_name(root) not in {"rss", "feed", "RDF"}:
         raise ValueError("unsupported feed format")
@@ -350,7 +356,7 @@ def collect_source(source, previous, today, start, now, terms):
         status = {"state": "failed", "checkedAt": now, "reason": status_for(error)}
         if before.get("validators"):
             status["validators"] = before["validators"]
-        if isinstance(error, HTTPError) and error.code in {429, 503}:
+        if isinstance(error, HTTPError) and error.code in {403, 429, 503}:
             retry = error.headers.get("Retry-After", "")
             delay = 86400
             if retry.isdecimal():
@@ -364,6 +370,8 @@ def collect_source(source, previous, today, start, now, terms):
                             datetime.fromisoformat(until) - datetime.fromisoformat(now)
                         ).total_seconds(),
                     )
+            if error.code == 403:
+                delay = max(delay, 86400)
             status["retryAfter"] = (
                 datetime.fromisoformat(now) + timedelta(seconds=delay)
             ).isoformat()
@@ -600,6 +608,14 @@ def due_sources(sources, previous, now):
         host for key, host in hosts.items() if previous.get(key, {}).get("retryAfter", "") > now
     }
     active = [key for key, row in sources.items() if row["kind"] != "pending"]
+    # Also throttle manual reruns across sibling feeds on the same host.
+    current = datetime.fromisoformat(now)
+    for key, host in hosts.items():
+        state = previous.get(key, {})
+        # Older snapshots recorded forbidden responses without a retry deadline.
+        hours = 24 if state.get("reason") == "http_403" else 1
+        if state.get("checkedAt", "") > (current - timedelta(hours=hours)).isoformat():
+            busy.add(host)
     batch = []
     for key in sorted(active, key=lambda k: previous.get(k, {}).get("checkedAt", "")):
         if hosts[key] in busy:
@@ -798,19 +814,36 @@ def home_digest_items(top, retained, sources, now, *, limit=10, window_hours=24)
             continue
         eligible.append((stamp.timestamp(), item))
     eligible.sort(key=lambda entry: (entry[0], entry[1]["id"]), reverse=True)
-    by_id = {item["id"]: item for _, item in eligible}
-    ordered = [*top, *(item for _, item in eligible)]
-    result = []
-    seen = set()
-    for item in ordered:
-        item_id = item.get("id")
-        if item_id not in by_id or item_id in seen:
+    # Keep editorial ranking within six-hour bands. Rotate publishers before
+    # repeating one, without discarding articles from the full archive.
+    priority = {row["id"]: i for i, row in enumerate(top)}
+
+    def freshness_band(stamp):
+        return int((current.timestamp() - stamp) // 21600)
+
+    eligible.sort(
+        key=lambda pair: (freshness_band(pair[0]), priority.get(pair[1]["id"], len(priority)))
+    )
+    counts = {}
+    candidates = []
+    ids, urls, titles = set(), set(), set()
+    for stamp, item in eligible:
+        title = " ".join(normalized(item.get("title", "")).split())
+        url = item["url"].split("#", 1)[0]
+        if item["id"] in ids or url in urls or (title and title in titles):
             continue
-        source = sources[item["source"]]
-        seen.add(item_id)
-        result.append({**by_id[item_id], "publisher": source["name"]})
-        if len(result) >= limit:
-            break
+        ids.add(item["id"])
+        urls.add(url)
+        if title:
+            titles.add(title)
+        publisher = sources[item["source"]]["name"]
+        band = freshness_band(stamp)
+        key = (band, publisher)
+        count = counts.get(key, 0)
+        candidates.append((band, count, {**item, "publisher": publisher}))
+        counts[key] = count + 1
+    candidates.sort(key=lambda entry: entry[:2])
+    result = [row for _, _, row in candidates[: max(0, limit)]]
     return result
 
 

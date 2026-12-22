@@ -773,6 +773,7 @@
     const topic = action(item.title, () => {
       const keyboardFocus = topic.matches(':focus-visible');
       selectDialogue(article, item);
+      dialoguePanel.dock.open = true;
       if (keyboardFocus) dialoguePanel.summary.focus();
     });
     topic.className = 'nx-discovery-topic';
@@ -1008,12 +1009,30 @@
       );
     }
     const controls = node('div', 'nx-discovery-ai-controls');
-    controls.append(depth, send, cancel, retry, clear);
+    controls.append(
+      depth,
+      send,
+      cancel,
+      retry,
+      clear,
+      action('カードに戻る', () => {
+        dialoguePanel.dock.open = false;
+        selectedCard?.querySelector('.nx-discovery-topic')?.focus();
+      }),
+    );
     form.append(question, controls, saveLabel);
     const source = disclosure('図鑑の記載', node('p', '', item.description));
     if (item.source) source.append(externalLink('カードの原典を開く', item.source));
     panel.replaceChildren(
-      node('p', '', item.category + ' ｜ ' + imageKinds[item.imageKind]),
+      node(
+        'p',
+        '',
+        item.category +
+          ' ｜ ' +
+          (item.imageKind === 'unknown' && item.id.startsWith('nature:')
+            ? '写真情報はカード参照'
+            : imageKinds[item.imageKind]),
+      ),
       node(
         'p',
         'nx-discovery-sub',
@@ -3389,6 +3408,329 @@
       .filter((other) => other.topics.length)
       .sort((a, b) => b.topics.length - a.topics.length);
   }
+  function appendNaturePhoto(article, item) {
+    const jma = item.license === 'P-DATA-1.0';
+    const license = item.license.startsWith('CC ') ? item.license : 'CC BY-SA ' + item.license;
+    const art = node('div', 'nx-discovery-art');
+    let loading = false;
+    const show = action('実写真を表示', loadNaturePhoto);
+    function loadNaturePhoto() {
+      if (loading || !art.isConnected) return;
+      loading = true;
+      show.disabled = true;
+      show.textContent = '画像取得中';
+      const img = node('img', 'nx-discovery-photo');
+      img.alt = item.caption;
+      img.referrerPolicy = 'no-referrer';
+      img.decoding = 'async';
+      img.addEventListener(
+        'load',
+        () => {
+          if (art.isConnected) art.replaceChildren(img);
+        },
+        { once: true },
+      );
+      img.addEventListener(
+        'error',
+        () => {
+          loading = false;
+          if (!art.isConnected) return;
+          show.disabled = false;
+          show.textContent = '取得できませんでした・再試行';
+        },
+        { once: true },
+      );
+      img.src = item.image;
+    }
+    art.append(show);
+    observePhoto(art, loadNaturePhoto);
+    article.append(
+      art,
+      node('small', '', item.caption + '｜撮影 ' + item.date),
+      node('small', '', '撮影・提供: ' + item.author),
+      externalLink('写真原典', item.photoSource),
+      externalLink(
+        jma ? '気象庁利用条件（公共データ利用規約）' : license,
+        jma
+          ? 'https://www.jma.go.jp/jma/kishou/info/coment.html'
+          : 'https://creativecommons.org/licenses/' +
+              license.slice(3).toLowerCase().replace(' ', '/') +
+              '/',
+      ),
+    );
+  }
+
+  function riverProfileUrl(code, section = '00') {
+    return (
+      'https://www.mlit.go.jp/river/toukei_chousa/kasen/jiten/nihon_kawa/' +
+      code +
+      '/' +
+      code +
+      '_' +
+      section +
+      '.html'
+    );
+  }
+  function appendRiverProfile(article, row) {
+    article.append(
+      node('p', '', '国交省「日本の川」掲載河川：' + row.river + '。' + row.reference),
+      externalLink('河川概要・流域図', riverProfileUrl(row.profile)),
+      externalLink('自然環境', riverProfileUrl(row.profile, '04')),
+    );
+    if (row.fish)
+      article.append(
+        node(
+          'p',
+          '',
+          '自然環境資料に登場する魚類：' +
+            row.fish.join('・') +
+            '。現在の生息確認・釣果・遊漁許可は別途確認が必要です。',
+        ),
+      );
+    for (const related of row.related || [])
+      article.append(
+        externalLink('関連河川・区間：' + related.river, riverProfileUrl(related.profile)),
+      );
+  }
+
+  function natureIndex(kind, target, list) {
+    const details = node('details');
+    const summary = node('summary', '', '対象一覧を検索（' + target + '件）');
+    const status = node('p', 'nx-discovery-sub');
+    status.setAttribute('role', 'status');
+    details.append(summary, status);
+    const rivers = 'https://www.mlit.go.jp/river/basic_info/jigyo_keikaku/gaiyou/seibi/';
+    const mountains = kind === 'mountains';
+    const volcanoes = kind === 'volcanoes';
+    const file = volcanoes ? 'volcanoes-catalog' : kind + '-index';
+    const cards = mountains
+      ? { JM052: 'M001', JM063: 'M002' }
+      : volcanoes
+        ? { 'JMA-056': 'M001', 'JMA-091': 'V001' }
+        : { 'yodo_index.html': 'R001', 'shinanogawa_index.html': 'R002' };
+    let loading = false;
+    async function load() {
+      if (!details.open || loading) return;
+      loading = true;
+      status.textContent = '読込中…';
+      try {
+        const [response, photos] = await Promise.all([
+          fetch('./nexus-' + file + '.json?v=693'),
+          mountains || volcanoes
+            ? fetch('./nexus-nature-photos.json?v=693')
+                .then((res) => (res.ok ? res.json() : null))
+                .catch(() => null)
+            : {},
+        ]);
+        if (!response.ok) throw Error();
+        const data = await response.json();
+        const rows = volcanoes ? data.items : data;
+        if (!Array.isArray(rows) || rows.length !== target) throw Error();
+        if (!details.isConnected) return;
+        const search = node('input');
+        search.type = 'search';
+        search.placeholder =
+          mountains || volcanoes ? '名称・番号で検索' : '水系・支川・魚名・番号で検索';
+        search.setAttribute('aria-label', natureLabels[kind] + 'の検索');
+        const results = node('ul');
+        const preview = node('div');
+        const gsi = 'https://www.gsi.go.jp/KOKUJYOHO/MOUNTAIN/1003zan20260331.csv';
+        function clearPreview() {
+          const art = preview.querySelector('.nx-discovery-art');
+          if (art) {
+            photoObserver?.unobserve(art);
+            pendingPhotos.delete(art);
+          }
+          preview.replaceChildren();
+          reconcileDialogueSelection();
+        }
+        function showEntry(row, label) {
+          // Preserve the pilot IDs. Index entries use the fixed first edition numbers from 101.
+          const number = mountains ? Number(row.id.slice(2)) : row.number;
+          const id = (mountains ? 'M' : volcanoes ? 'V' : 'R') + (100 + number);
+          const source = mountains ? gsi : volcanoes ? row.references[0] : rivers + row.path;
+          const note = mountains
+            ? '百名山の選定候補。原著未照合。国土地理院の参考地点（連番' +
+              row.serial +
+              '）の北緯' +
+              row.lat +
+              '度、東経' +
+              row.lon +
+              '度。'
+            : volcanoes
+              ? '気象庁の活火山表。活火山の分類だけでは現在の噴火の有無や警戒レベルは分かりません。'
+              : '整備基本方針の流域図で、本川と支川の合流点や分水界を探しましょう。水位は地点ごとの基準面からの高さで、水深とは異なります。';
+          clearPreview();
+          const article = node('article', 'nx-discovery-card');
+          const photo = photos?.[row.name];
+          const facility =
+            row.facility && catalog.byType.T.find((item) => item.id === row.facility.id);
+          let imageKind = 'unknown';
+          let caption = photos ? '写真未収録。' : '写真台帳を取得できません。';
+          if (
+            photo &&
+            /^https:\/\/thumb\.wikimedia\.org\/wikipedia\/commons\/thumb\//.test(photo.image) &&
+            /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/.test(photo.photoSource) &&
+            /^CC BY(?:-SA)? [234]\.0$/.test(photo.license) &&
+            photo.author &&
+            photo.date
+          ) {
+            appendNaturePhoto(article, photo);
+            imageKind = 'photograph';
+            caption = 'Wikimedia Commons 縮小画像。' + photo.caption + '。';
+          } else if (facility) {
+            const art = node('div', 'nx-discovery-art');
+            article.append(art);
+            if (addPhoto(article, art, facility)) {
+              imageKind = 'photograph';
+              caption = facility.title + '（' + row.facility.date + '撮影）。水系内の施設です。';
+            }
+          }
+          article.append(
+            node('h3', '', row.name),
+            node('p', '', label),
+            node('p', '', note),
+            node('small', '', caption + '名称を選ぶとAIに質問できます。'),
+            externalLink(
+              mountains
+                ? '国土地理院の標高一覧（CSV）'
+                : volcanoes
+                  ? '気象庁の活火山表'
+                  : '河川整備基本方針',
+              source,
+            ),
+          );
+          if (volcanoes)
+            article.append(
+              externalLink(
+                '気象庁の写真集（撮影者は各写真を参照）',
+                'https://www.data.jma.go.jp/vois/data/filing/kazanbosai/volpictures.html#' +
+                  row.gallery,
+              ),
+              externalLink('火山活動の履歴', row.references[1]),
+              externalLink(
+                '現在の火山情報',
+                'https://www.data.jma.go.jp/vois/data/report/activity_info/index.html',
+              ),
+            );
+          if (!mountains && !volcanoes) {
+            appendRiverProfile(article, row);
+            article.append(externalLink('川の防災情報', 'https://www.river.go.jp/'));
+          }
+          preview.append(article);
+          addDialogueTarget(article, {
+            id: 'nature:' + id,
+            title: row.name,
+            category: natureLabels[kind],
+            description:
+              label +
+              '。' +
+              note +
+              caption +
+              (row.reference ? row.river + '。' + row.reference : ''),
+            source: row.profile ? riverProfileUrl(row.profile) : source,
+            imageKind,
+          });
+          article.querySelector('.nx-discovery-topic').focus();
+        }
+        const normalize = (value) => value.normalize('NFKC').toLowerCase();
+        function filter() {
+          const query = normalize(search.value.trim());
+          clearPreview();
+          results.replaceChildren();
+          for (const row of rows) {
+            const label = mountains
+              ? row.id +
+                ' ' +
+                row.name +
+                ' ｜ ' +
+                row.point +
+                ' ' +
+                row.height +
+                ' m（' +
+                row.prefecture +
+                '）'
+              : volcanoes
+                ? row.id + ' ' + row.name + ' ' + row.roman + '（' + row.region + '）'
+                : row.number + ' ' + row.name;
+            if (
+              !normalize(
+                [
+                  label,
+                  row.river,
+                  ...(row.fish || []),
+                  ...(row.related || []).map((item) => item.river),
+                ].join(' '),
+              ).includes(query)
+            )
+              continue;
+            const entry = node('li');
+            if (mountains) {
+              entry.append(
+                externalLink(label, 'https://maps.gsi.go.jp/#14/' + row.lat + '/' + row.lon + '/'),
+              );
+            } else if (volcanoes) {
+              entry.textContent = label;
+            } else {
+              if (!/^[a-z0-9_]+\.html$/.test(row.path)) throw Error();
+              entry.append(externalLink(label, rivers + row.path));
+            }
+            const card = cards[row.id || row.path];
+            if (row.facility || photos?.[row.name])
+              entry.append(node('small', '', ' ｜ 写真あり '));
+            if (row.profile && card) {
+              const profile = node('details');
+              profile.append(node('summary', '', '水系資料'));
+              appendRiverProfile(profile, row);
+              entry.append(profile);
+            }
+            if (card)
+              entry.append(
+                action('収録カードへ', () => {
+                  details.open = false;
+                  list
+                    .querySelector('[data-nature-id="' + card + '"] .nx-discovery-topic')
+                    ?.focus();
+                }),
+              );
+            else entry.append(action('詳細を見る', () => showEntry(row, label)));
+            results.append(entry);
+          }
+          status.textContent = results.childElementCount + '件該当';
+        }
+        filter();
+        search.addEventListener('input', filter);
+        details.append(
+          node(
+            'p',
+            '',
+            mountains
+              ? '選定候補（深田久弥の原著との照合は未完了）。右側は国土地理院の参考地点。山群の全体や著者の登頂点とは限りません。'
+              : volcanoes
+                ? '気象庁の火山名一覧。現在の活動状況や警戒レベルは示しません。'
+                : '国交省の一覧番号と水系名。水系は本川と支川などのまとまりです。各リンクから整備基本方針を確認できます。',
+          ),
+          externalLink(
+            mountains
+              ? '国土地理院 2026年3月31日版（CSV）'
+              : volcanoes
+                ? '気象庁 活火山表'
+                : '国交省 一級水系一覧',
+            mountains ? gsi : volcanoes ? data.sourceUrl : rivers + 'index.html',
+          ),
+          search,
+          preview,
+          results,
+        );
+        details.removeEventListener('toggle', load);
+      } catch {
+        loading = false;
+        status.textContent = '一覧を取得できません。開き直して再試行できます。';
+      }
+    }
+    details.addEventListener('toggle', load);
+    return details;
+  }
   function renderNature(list, kind) {
     const items = natureItems.filter((item) => natureMatches(item, kind));
     const target = { mountains: 100, rivers: 109, volcanoes: 111 }[kind];
@@ -3396,58 +3738,15 @@
       node(
         'p',
         'nx-discovery-sub',
-        '先行収録 ' + items.length + ' / ' + target + '件｜実写真・原典付き',
+        'ピックアップ ' + items.length + '件｜一覧から全' + target + '件の詳細・原典を検索',
       ),
+      natureIndex(kind, target, list),
     );
     for (const item of items) {
       const article = node('article', 'nx-discovery-card');
       article.dataset.natureId = item.id;
-      const art = node('div', 'nx-discovery-art');
-      let loading = false;
-      const show = action('実写真を表示', loadNaturePhoto);
-      function loadNaturePhoto() {
-        if (loading || !art.isConnected) return;
-        loading = true;
-        show.disabled = true;
-        show.textContent = '画像取得中';
-        const img = node('img', 'nx-discovery-photo');
-        img.alt = item.caption;
-        img.referrerPolicy = 'no-referrer';
-        img.decoding = 'async';
-        img.addEventListener(
-          'load',
-          () => {
-            if (art.isConnected) art.replaceChildren(img);
-          },
-          { once: true },
-        );
-        img.addEventListener(
-          'error',
-          () => {
-            loading = false;
-            if (!art.isConnected) return;
-            show.disabled = false;
-            show.textContent = '取得できませんでした・再試行';
-          },
-          { once: true },
-        );
-        img.src = item.image;
-      }
-      art.append(show);
-      observePhoto(art, loadNaturePhoto);
+      appendNaturePhoto(article, item);
       article.append(
-        art,
-        node('small', '', item.caption + '｜撮影 ' + item.date),
-        node('small', '', '撮影・提供: ' + item.author),
-        externalLink('写真原典', item.photoSource),
-        externalLink(
-          item.license === 'P-DATA-1.0'
-            ? '気象庁利用条件（公共データ利用規約）'
-            : 'CC BY-SA ' + item.license,
-          item.license === 'P-DATA-1.0'
-            ? 'https://www.jma.go.jp/jma/kishou/info/coment.html'
-            : 'https://creativecommons.org/licenses/by-sa/' + item.license + '/',
-        ),
         node('small', 'nx-discovery-category', natureLabels[kind]),
         node('h3', '', item.name),
         node('small', '', item.reading + '｜' + item.region),
@@ -3461,8 +3760,8 @@
       addDialogueTarget(article, {
         id: 'nature:' + item.id,
         title: item.name,
-        category: natureLabels[natureKind(item)],
-        description: item.stats + '。' + item.summary,
+        category: natureLabels[kind],
+        description: item.stats + '。' + item.summary + item.study,
         source: item.source,
         imageKind: 'photograph',
       });
@@ -3621,7 +3920,7 @@
     if (catalog) return;
     if (!pending) {
       pending = (async () => {
-        const response = await fetch('./nexus-discovery-catalog.json?v=24', {
+        const response = await fetch('./nexus-discovery-catalog.json?v=25', {
           credentials: 'same-origin',
         });
         if (!response.ok) throw new Error('catalog unavailable');

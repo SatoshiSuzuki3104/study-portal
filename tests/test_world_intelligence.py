@@ -68,6 +68,18 @@ class IntelligenceTest(unittest.TestCase):
         self.assertEqual(allowed["author"], "Fixture author")
         self.assertEqual(restricted["summary"], "")
 
+    def test_html_doctype_in_feed_content(self):
+        rss = b"""<rss><channel><item><title>Science news</title>
+            <description><![CDATA[<p><!DOCTYPE html><b>Orbit</b></p>]]></description>
+            <link>https://news.example/orbit</link>
+            <pubDate>Fri, 11 Dec 2026 18:00:00 GMT</pubDate></item></channel></rss>"""
+        [item] = intelligence.parse_feed(rss, self.source, self.terms)
+        self.assertEqual(item["summary"], "Orbit")
+        with self.assertRaisesRegex(ValueError, "unsupported XML"):
+            intelligence.parse_feed(
+                b'<!DOCTYPE rss SYSTEM "https://news.example/dtd">' + rss, self.source, self.terms
+            )
+
     def test_reject_untrusted_xml_scheme_and_hosts(self):
         for url in ("javascript:alert(1)", "https://bad.example", "https://user@news.example"):
             self.assertIsNone(intelligence.checked_url(url, self.source["hosts"]))
@@ -108,6 +120,23 @@ class IntelligenceTest(unittest.TestCase):
             )
         self.assertEqual(state["retryAfter"], "2026-12-16T18:00:00+09:00")
         self.assertEqual(state["validators"], previous["feed"]["validators"])
+
+    def test_forbidden_host_cooldown(self):
+        now = "2026-12-13T17:30:00+09:00"
+        day = date.fromisoformat(now[:10])
+        sources = {"feed": self.source, "other": {**self.source, "id": "other"}}
+        legacy = {"feed": {"checkedAt": now, "reason": "http_403"}}
+        tomorrow = "2026-12-14T17:30:00+09:00"
+        self.assertFalse(intelligence.due_sources(sources, legacy, "2026-12-14T17:29:59+09:00"))
+        self.assertEqual(intelligence.due_sources(sources, legacy, tomorrow), [sources["other"]])
+        for seconds, expected in [("30", tomorrow), ("172800", "2026-12-15T17:30:00+09:00")]:
+            error = HTTPError(self.source["url"], 403, "fixture", {"Retry-After": seconds}, None)
+            with patch.object(intelligence, "download", side_effect=error):
+                _, state, _ = intelligence.collect_source(
+                    self.source, {}, day, day, now, self.terms
+                )
+            self.assertEqual(state["retryAfter"], expected)
+            self.assertEqual(state["reason"], "http_403")
 
     def test_rotation_and_host_cooldown(self):
         sources = {
@@ -185,6 +214,32 @@ class IntelligenceTest(unittest.TestCase):
         with patch.object(intelligence, "download", side_effect=OSError):
             _, status, _ = intelligence.collect_source(self.source, {}, when, when, now, self.terms)
         self.assertEqual(status["state"], "failed")
+
+    def test_home_rotation_and_host_budget(self):
+        now = "2026-12-14T12:00:00+09:00"
+        sources = {"a": self.source, "b": {**self.source, "name": "Other"}}
+        self.assertEqual(intelligence.due_sources(sources, {"a": {"checkedAt": now}}, now), [])
+        rows = [
+            {
+                "id": str(i),
+                "source": source,
+                "title": title,
+                "url": "https://news.example/" + path,
+                "published": f"2026-12-14T{hour}:00:00+09:00",
+            }
+            for i, (source, title, path, hour) in enumerate(
+                [
+                    ("a", "Old", "0", "01"),
+                    ("a", "One", "1", "11"),
+                    ("a", "Two", "2", "11"),
+                    ("b", "ＯＮＥ", "3", "11"),
+                    ("b", "Copy", "2#part", "11"),
+                    ("b", "Three", "4", "11"),
+                ]
+            )
+        ]
+        result = intelligence.home_digest_items(rows, rows, sources, now)
+        self.assertEqual([r["title"] for r in result], ["One", "Three", "Two", "Old"])
 
     def test_home_digest_fills_to_ten_without_duplicates(self):
         daily = [
@@ -350,7 +405,7 @@ class ScheduledHomeSummaryTest(unittest.TestCase):
             / ".github/workflows/intelligence-public-snapshots.yml"
         ).read_text(encoding="utf-8")
         crons = re.findall(r"^\s*- cron: '([^']+)'", workflow, re.MULTILINE)
-        self.assertCountEqual(crons, [*digest.SLOTS, "37 3,9,21 * * *"])
+        self.assertCountEqual(crons, [*digest.SLOTS, "37 4,10,22 * * *"])
 
     def test_only_configured_scheduled_first_attempt_at_jst_hours(self):
         for args in (
@@ -360,7 +415,7 @@ class ScheduledHomeSummaryTest(unittest.TestCase):
             {"env": {"NEXUS_GEMINI_API_KEY": ""}},
             {"hour": 7},
             {"schedule": "0 0 * * *"},
-            {"schedule": "37 3,9,21 * * *"},
+            {"schedule": "37 4,10,22 * * *"},
         ):
             with self.subTest(args=args):
                 self.run_slot(**args)

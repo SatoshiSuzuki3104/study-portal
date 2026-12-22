@@ -1,7 +1,7 @@
 #nx-observatory[data-conversation] .nx-greeting > :is(b, strong, span) {
   display: none;
 }
-#nx-observatory[data-conversation] :is(.nx-guide, .nx-labo, .nx-labo-trigger) {
+#nx-observatory[data-conversation] .nx-guide {
   visibility: hidden;
 }
 .nx-conversation-line {
@@ -12,6 +12,12 @@
   font-style: normal;
   font-weight: 700;
 }
+.nx-conversation-speaker::after {
+  content: attr(data-progress);
+  margin-inline-start: 0.75em;
+  font-size: 0.8em;
+  font-variant-numeric: tabular-nums;
+}
 .nx-line-text {
   quotes: none;
 }
@@ -19,41 +25,42 @@
   margin-top: 5px;
   margin-inline-end: 4px;
 }
+.nx-observatory-guide > [hidden],
 .nx-greeting > [hidden] {
   display: none;
 }
-#nx-observatory:has(.nx-observatory-copy) {
-  position: relative;
-}
-#nx-observatory:has(.nx-observatory-copy) .nx-observer {
-  left: 71%;
-}
 .nx-greeting > :is(.nx-conversation-next, .nx-conversation-close) {
-  min-height: 32px;
-  padding: 2px 8px;
-  border: 1px solid #466c9c;
-  border-radius: 7px;
-  background: #f4f8ff;
-  color: #163b69;
-  font: 700 max(12px, 0.75em) / 1.2 system-ui;
+  min-height: 44px;
+  margin-top: 12px;
+  padding: 4px 14px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: #e7f4b4;
+  color: #172621;
+  font: 700 max(12px, 0.8em) / 1.3 system-ui;
+}
+.nx-greeting > .nx-conversation-close {
+  border-color: #dbedf36b;
+  background: #102838c9;
+  color: #f1f6fa;
 }
 .nx-greeting > :is(.nx-conversation-next, .nx-conversation-close):focus-visible {
-  outline: 2px solid #174e96;
+  outline: 2px solid #e7f4b4;
   outline-offset: 2px;
 }
 .nx-rare-conversation {
   margin-inline-start: 0.5em;
-  color: #704618;
+  color: #ffd495;
   font-size: 0.82em;
   white-space: nowrap;
 }
 #nx-observatory .nx-observer {
   position: absolute;
-  left: 16%;
-  bottom: 50%;
-  width: clamp(72px, 12vw, 144px);
+  inset-block-start: 42%;
+  inset-inline-start: 50%;
+  width: min(100%, clamp(108px, 19vw, 220px));
   aspect-ratio: 1;
-  transform: translate(-50%, 50%);
+  translate: -50% -50%;
   background-repeat: no-repeat;
   filter: drop-shadow(0 4px 6px #08193377);
   pointer-events: none;
@@ -100,13 +107,10 @@
   top: 0;
   height: 94%;
 }
-@media (max-width: 680px) {
-  #nx-observatory .nx-observer {
-    left: 17%;
-    bottom: 44%;
-  }
-}
 @media (prefers-reduced-motion: no-preference) {
+  .nx-observer[data-expression='pleased'] {
+    animation: nx-observer-react 0.5s ease-in-out;
+  }
   .nx-observer[data-expression='surprised'] {
     animation: nx-observer-react 0.35s ease-out;
   }

@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 
 from bs4 import BeautifulSoup
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 from check_encyclopedia_cache_update import check_encyclopedia_cache_update
 from test_forecast_detail import check_forecast_detail
@@ -390,7 +390,7 @@ def check_real_indicator_gallery(browser):
         page.add_style_tag(content=script[start:end])
     anchor = "  window.WorldEncyclopedia = { open, index, summaryStats };"
     assert script.count(anchor) == 1
-    hook = "\n  window.__galleryRender = renderOfficialIndicator;"
+    hook = "\n  window.__galleryRender = renderOfficialIndicator;\n  window.__galleryRedraw = renderDepthSelector;"
     page.add_script_tag(content=script.replace(anchor, anchor + hook))
     page.add_script_tag(content=gallery)
     for width in (390, 1200):
@@ -448,6 +448,42 @@ def check_real_indicator_gallery(browser):
             metrics,
         )
         assert result == 700
+        # A real data/depth rerender must not discard keyboard focus on the
+        # shared gallery control, or steal focus from another control.
+        page.evaluate(
+            """async m => {
+                const root = document.querySelector('#gallery-root');
+                const ctx = {id:m.id, m, day:'2026-12-10', r:null, b:{}, depth:'L4',
+                    depthSelector:root};
+                const outside = document.createElement('button');
+                outside.textContent = 'Focus outside gallery';
+                root.before(outside);
+                window.__galleryRedraw(ctx);
+                await Promise.resolve();
+                const current = () => root.querySelector('.nexus-background-toggle');
+                current().focus({preventScroll:true});
+                current().click();
+                if (document.activeElement !== current() || current().getAttribute('aria-pressed') !== 'true')
+                    throw Error('Gallery focus fixture not established');
+                const old = current();
+                window.__galleryRedraw(ctx);
+                await Promise.resolve();
+                if (old.isConnected || document.activeElement !== current()
+                    || current().getAttribute('aria-pressed') !== 'true')
+                    throw Error('Background gallery focus or state lost after redraw');
+                const scroll = root.closest('dialog').scrollTop;
+                current().click();
+                if (current().getAttribute('aria-pressed') !== 'false' || root.closest('dialog').scrollTop !== scroll)
+                    throw Error('Restored gallery control unavailable');
+                current().focus({preventScroll:true});
+                window.__galleryRedraw(ctx);
+                outside.focus();
+                await Promise.resolve();
+                if (document.activeElement !== outside) throw Error('Gallery stole focus on redraw');
+                outside.remove();
+            }""",
+            next(metric for metric in metrics if metric["id"] == "WX.19"),
+        )
     assert not errors, errors
     page.close()
 
@@ -1406,6 +1442,23 @@ def check_upper_station_rows(browser):
         ];
     }""")
     source = (ROOT / "frontend/world/world.template.js").read_text(encoding="utf-8")
+    start = source.index("  function upperAuditMatches")
+    end = source.index("  function indexComparisons", start)
+    page.add_script_tag(content=source[start:end])
+    scope_result = page.evaluate("""() => {
+        const r = (id, location, region, kind) => ({
+            metric_id:id,location_id:location,data_type:kind,payload:{location:{region}}
+        });
+        const samples = [
+            r('UP.02','jma-upper-47778','近畿','OBS'),
+            r('UP.02','jma-upper-47646','関東','OBS'),
+            r('UP.21','model','近畿','FCST'),
+            r('UP.28','igra',null,'DERIVED'),
+            r('WX.01','other','関東','FCST')
+        ];
+        return samples.map(row => upperAuditMatches(row,'近畿','OBS'));
+    }""")
+    assert scope_result == [True, False, False, False, True]
     start = source.index("  function upperStationRows")
     end = source.index("  async function loadUpperStation", start)
     page.add_script_tag(content=source[start:end])
@@ -1652,15 +1705,11 @@ def check_analysis_detail_layout_audit(page):
             ):
                 page.set_viewport_size({"width": width, "height": height})
                 result = cards.evaluate_all("""nodes => {
-                    for (const node of nodes) {
-                        const parent = node.closest('details');
-                        if (parent) parent.open = true;
-                    }
                     return nodes.map(node => ({
                         id: node.dataset.chartId,
                         visible: node.getClientRects().length > 0 && node.clientWidth > 0,
                         columns: node.matches('.world500-theme-grid > *') ?
-                            getComputedStyle(node.parentElement).gridTemplateColumns.split(' ').length : 1,
+                            getComputedStyle(node.parentElement).gridTemplateColumns.split(' ').length : 0,
                         overflow: node.scrollWidth > node.clientWidth + 1,
                         structure: Boolean(node.querySelector('h4') &&
                             node.querySelector('.world500-card-controls') &&
@@ -1709,6 +1758,134 @@ def check_analysis_detail_layout_audit(page):
             encoding="utf-8",
         )
     print(f"PASS: {len(expected)} detail card shells; {total} layout conditions; no live DB")
+
+
+def check_forecast_history_mode(browser):
+    """Exercise the actual card default, visible type label and snapshot switch."""
+    page = browser.new_page(viewport={"width": 390, "height": 844})
+    url = "https://forecast-history-fixture.test/"
+    page.route("**/*", lambda route: route.abort())
+    page.route(
+        url,
+        lambda route: route.fulfill(
+            status=200,
+            content_type="text/html",
+            body="""
+        <input id="world500Date" value="2024-03-01" type="date">
+        <input id="world500Period" value="10">
+        <input id="world500Metric" value="WX.29">
+        <input id="world500Series" value="FCST">
+        <div id="world500ChartStatus"></div><div id="world500Chart"></div>
+        """,
+        ),
+    )
+    try:
+        page.goto(url)
+        for path in (
+            "frontend/shared/utc-day.js",
+            "frontend/ui/chart-bottom-sheet.js",
+            "frontend/world/observation-dashboard.js",
+        ):
+            page.add_script_tag(content=(ROOT / path).read_text(encoding="utf-8"))
+        page.evaluate("""() => {
+            const metric = {id: 'WX.29', name: '全雲量', category: 'WX', unit: '%', supported: true};
+            const rows = ['2024-02-27','2024-02-28','2024-03-01'].map((local_date,i) => ({
+                metric_id: metric.id, source_id: 'om_hourly', location_id: 'tsukamoto-grid:fixture',
+                data_type: 'FCST', local_date, revision: 1, payload: {
+                    canonical_unit: '%', value_numeric: i * 10, fetched_at: local_date+'T01:00:00Z',
+                    location: {name:'模擬塚本'}, extra: {model:'fixture'}
+                }
+            }));
+            window.forecastReads = 0;
+            const dashboard = createObservationDashboard({
+                catalog: [metric], groups: {WX:'気象'},
+                req: async () => {window.forecastReads++; return rows;},
+                cfg: () => ({root:'fixture', key:'fixture'}),
+                validate: rows => rows, numeric: row => Number.isFinite(row.payload.value_numeric),
+                partialRecord: () => false, validDate: day => Number.isFinite(Date.parse(day)),
+                shift: (day,n) => new Date(Date.parse(day)+n*86400000).toISOString().slice(0,10),
+                $: id => document.getElementById(id),
+                el: (tag,text,cls) => {
+                    const node = document.createElement(tag);
+                    if (text != null) node.textContent=text;
+                    if (cls) node.className=cls;
+                    return node;
+                },
+                sources: {om_hourly:['Open-Meteo']}, types: {FCST:'予報'}
+            });
+            dashboard.render();
+        }""")
+        card = page.locator(".world500-chart-card")
+        expect(card.locator("h4")).to_contain_text("保存予報履歴（実測ではない）")
+        expect(card.locator("svg.world500-main-plot [data-point-marker]")).to_have_count(3)
+        reads = page.evaluate("window.forecastReads")
+        card.get_by_role("button", name="詳細・設定を開く", exact=False).click()
+        picker = page.get_by_label("予報スナップショット")
+        expect(picker).to_have_value("__daily_saved_forecasts__")
+        picker.select_option("__latest_each_series__")
+        expect(card.locator("h4")).not_to_contain_text("保存予報履歴")
+        expect(page.locator("svg.world500-main-plot [data-point-marker]")).to_have_count(1)
+        picker.select_option("__daily_saved_forecasts__")
+        expect(card.locator("h4")).to_contain_text("保存予報履歴（実測ではない）")
+        expect(page.locator("svg.world500-main-plot [data-point-marker]")).to_have_count(3)
+        assert page.evaluate("window.forecastReads") == reads
+    finally:
+        page.close()
+
+
+def check_daily_forecast_history(page):
+    """Saved forecasts retain target days and per-day provenance, never a trend line."""
+    original = page.viewport_size
+    try:
+        for width in (390, 768, 1200):
+            page.set_viewport_size({"width": width, "height": 900})
+            result = page.evaluate("""() => {
+                const api = window.__fixturePlotAudit;
+                const metric = WORLD500_CATALOG.find(m => m.id === 'WX.29');
+                const days = ['2024-02-27', '2024-02-28', '2024-03-01'];
+                const rows = days.map((local_date, i) => {
+                    const fields = {metric_id: metric.id, local_date, source_id: 'om_hourly',
+                        location_id: 'tsukamoto-grid:fixture', data_type: 'FCST'};
+                    return {...fields, record_id: 'forecast:' + i, revision: 1,
+                        payload: {...fields, schema_version: 1, canonical_unit: '%',
+                            value_numeric: i * 10, fetched_at: local_date + 'T01:00:00Z',
+                            location: {name: '模擬塚本'}, extra: {model: 'fixture'}}};
+                });
+                const card = {...api.makeCards([metric])[0], period: 'day', forecastHistory: true};
+                const snapshots = api.collectSeries(rows, card, 'FCST');
+                const history = api.dailyForecastHistory(snapshots);
+                const root = document.createElement('div');
+                document.getElementById('world500Chart').append(root);
+                const results = [];
+                try {
+                    for (const style of ['points', 'bar']) {
+                        root.replaceChildren();
+                        api.draw(root, history, {...card, style}, days[0], days.at(-1), true);
+                        const svg = root.querySelector('svg.world500-main-plot');
+                        const markers = [...svg.querySelectorAll('[data-point-marker]')];
+                        results.push({
+                            style, points: markers.length,
+                            paths: svg.querySelectorAll('path[stroke-width="1.7"]').length,
+                            dates: markers.map(p => p.querySelector('title')?.textContent),
+                            insight: Boolean(root.querySelector('.world500-scientific-insight')),
+                            overflow: root.scrollWidth > root.clientWidth + 1,
+                        });
+                    }
+                } finally { root.remove(); }
+                return results;
+            }""")
+            for plot in result:
+                assert plot["points"] == 3 and plot["paths"] == 0, plot
+                assert not plot["insight"] and not plot["overflow"], plot
+                assert all(
+                    "保存予報" in label and "取得時刻" in label for label in plot["dates"]
+                ), plot
+                assert not any(label.startswith("2024-02-29") for label in plot["dates"]), plot
+    finally:
+        page.set_viewport_size(original)
+    print(
+        "PASS: saved forecast history points/bar, per-day timestamps, no interpolation (3 widths)"
+    )
 
 
 def check_catalog_event_ledgers(page):
@@ -3217,6 +3394,24 @@ def main():
         assert not first.locator(".world500-observation-comment").is_visible()
         assert not first.locator(".world500-scientific-insight").is_visible()
         assert first.locator("svg.world500-main-plot").is_visible()
+        legend = first.locator(".world500-chart-legend")
+        assert legend.is_visible() and legend.locator(":scope > span").first.is_visible()
+        assert "最高気温" in legend.inner_text()
+        assert details_trigger.inner_text() == ""
+        assert details_trigger.evaluate("node => getComputedStyle(node).backgroundColor") == (
+            "rgba(0, 0, 0, 0)"
+        )
+        details_trigger.scroll_into_view_if_needed()
+        bounds = details_trigger.bounding_box()
+        assert bounds and bounds["width"] > 100 and bounds["height"] > 40
+        x, y = bounds["x"] + 20, bounds["y"] + 20
+        # A drag ending back on the original hit target is still not a tap.
+        page.mouse.move(x, y)
+        page.mouse.down()
+        page.mouse.move(x + 70, y, steps=5)
+        page.mouse.move(x, y, steps=5)
+        page.mouse.up()
+        assert not sheet.is_visible()
         details_trigger.click()
         assert sheet.is_visible()
         comment = first.locator(".world500-observation-comment")
@@ -3505,6 +3700,19 @@ def main():
         assert all(r.get("metric_id", "").startswith("in.(") for r in requests)
         assert all("location_id" in r for r in requests if "payload" in r.get("select", ""))
         assert len(requests) < 25, "Offscreen cards eagerly fetched"
+        # An empty provider response must not move the selected card to a missing-data list.
+        search.fill("WX.07")
+        choice.check()
+        missing_card = page.locator('#world500Chart [data-chart-id="WX.07"]')
+        missing_card.locator(".world500-chart-details-button").click()
+        missing_status = missing_card.locator(".world500-card-status")
+        expect(missing_status).to_contain_text("保存地点候補なし")
+        assert missing_card.locator(".world500-card-advanced").is_visible()
+        page.keyboard.press("Escape")
+        assert missing_card.evaluate("node => node.parentElement.matches('.world500-theme-grid')")
+        assert page.get_by_text("対象期間・種別の保存地点なし", exact=False).count() == 0
+        choice.uncheck()
+        search.clear()
         details_trigger.click()
         favorite = sheet.get_by_role("button", name="お気に入り登録", exact=True)
         favorite.click()
@@ -3665,6 +3873,11 @@ def main():
         first.get_by_role("button", name="固定範囲を設定").click()
         assert "手動設定" in first.inner_text()
         assert "-20" in first.inner_text() and "60" in first.inner_text()
+        page.keyboard.press("Escape")
+        details_trigger.click()
+        assert "手動設定" in first.inner_text()
+        assert first.get_by_label("縦軸最小値").input_value() == "-20"
+        assert first.get_by_label("縦軸最大値").input_value() == "60"
         # Top-level filters and adjacent analysis sections must remain separated.
         page.keyboard.press("Escape")
         for width in (320, 390, 768, 1161, 1800):
@@ -3766,6 +3979,8 @@ def main():
                     [view, cards.length]))};
         }""")
         print(f"PASS: full analysis inventory {counts}")
+        check_forecast_history_mode(browser)
+        check_daily_forecast_history(page)
         check_catalog_event_ledgers(page)
         check_catalog_special_plots(page)
         check_market_and_seismic_plots(page)
