@@ -1,15 +1,20 @@
 """Run real IndexedDB migration, queued writes and cross-tab conflict tests."""
 
+import hashlib
 import json
+from datetime import datetime
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
 from playwright.sync_api import sync_playwright
 
+from test_research_workspace import check_workspace
+
 ROOT = Path(__file__).resolve().parents[2]
 URL = "https://mock.nexus.test/storage-fixture.html"
 SCRIPT = (ROOT / "storage.js").read_text(encoding="utf-8")
 KEY = "techStudyPortal.v1"
+GALLERY = "nexus.startup.gallery.v1"
 APP_HOST = "startup.nexus.test"
 APP_URL = f"https://{APP_HOST}/startup.html"
 PROJECT = "https://restore-fixture.supabase.co"
@@ -39,6 +44,13 @@ def serve_portal(page, storage_override=None, cloud=None):
         asset = ROOT / ("技術資格 Study Portal Ver.2.6.html" if name == "startup.html" else name)
         if not asset.is_file() or not asset.resolve().is_relative_to(ROOT):
             route.abort()
+        elif name == "cloud.js" and cloud:
+            # Map only the deployment fingerprint to the isolated test origin.
+            script = asset.read_text().replace(
+                "0335fc01dd0cca2cb3629f5206e77adf9e3b8199b42ddf2a46f80a74ea7f93a7",
+                hashlib.sha256(PROJECT.encode()).hexdigest(),
+            )
+            route.fulfill(content_type="application/javascript", body=script)
         elif name == "storage.js" and storage_override:
             route.fulfill(content_type="application/javascript", body=storage_override)
         else:
@@ -83,6 +95,96 @@ def check_device_download(page):
         page.evaluate("window.restoreBackupTestTransaction()")
 
 
+def check_home_diary_todo(browser):
+    context = browser.new_context(
+        viewport={"width": 390, "height": 844}, service_workers="block", timezone_id="UTC"
+    )
+    page = context.new_page()
+    page.clock.set_fixed_time(datetime.fromisoformat("2026-12-31T15:30:00+00:00"))
+    rows = {
+        "2026-12-30": {"tomorrow": ["古い予定"]},
+        "2026-12-31": {
+            "tomorrow": ["昨年の日記から引き継いだ予定", "<em>文字として表示</em>"],
+            "good": ["良かったこと"],
+        },
+        "2027-01-01": {"tomorrow": ["今日の日記から登録した予定"]},
+        "2027-01-02": {"tomorrow": ["削除済みの予定"], "deleted": True},
+        "2027-01-03": {"summary": {"one": "旧形式の記録"}},
+    }
+    for date, row in rows.items():
+        rows[date] = (
+            dict(
+                date=date,
+                summary={"one": "記録"},
+                questions=[],
+                coverage="",
+                good=[],
+                bad=[],
+                tomorrow=[],
+                scores={},
+                self={},
+            )
+            | row
+        )
+    seed = json.dumps({"diaryStudy": {"items": rows}})
+    page.add_init_script(f"localStorage.setItem('{KEY}', {json.dumps(seed)});")
+    serve_portal(page)
+    page.locator("#storageStartup").wait_for(state="hidden")
+
+    todo = page.locator("#homeTodo")
+    assert todo.locator("h3").all_text_contents() == ["今日", "明日"]
+    assert todo.locator("li").all_text_contents() == [
+        "昨年の日記から引き継いだ予定",
+        "<em>文字として表示</em>",
+        "今日の日記から登録した予定",
+    ]
+    assert todo.locator("em").count() == 0
+    boxes = todo.get_by_role("checkbox")
+    assert boxes.count() == 2
+    boxes.first.check()
+    assert "1 / 2 件達成" in todo.inner_text()
+    assert (
+        todo.locator("span").first.evaluate("e => getComputedStyle(e).textDecorationLine")
+        == "line-through"
+    )
+    page.locator("#modeDiary").click()
+    review = page.locator("#diaryTodoReview")
+    review.wait_for(state="visible")
+    assert review.locator("input").first.is_checked()
+    notes = page.locator("#diary418VoiceNotes")
+    notes.fill("下書き")
+    page.wait_for_function("typeof window.world500SetDate === 'function'")
+    page.evaluate("world500SetDate('2026-12-31')")
+    assert "古い予定" in review.inner_text()
+    page.evaluate("world500SetDate('2027-01-01')")
+    assert notes.input_value() == "下書き"
+    prompt = page.evaluate("diary418BuildPrompt()")
+    assert '達成 "昨年の日記から引き継いだ予定"' in prompt
+    assert '未チェック "<em>文字として表示</em>"' in prompt
+    assert "今日の日記から登録した予定" not in prompt
+    page.evaluate("document.getElementById('diary418Include').checked = false")
+    assert "昨年の日記から引き継いだ予定" not in page.evaluate("diary418BuildPrompt()")
+    review.locator("input").first.uncheck()
+    page.locator("#modeHome").click()
+    assert not boxes.first.is_checked()
+    boxes.first.check()
+    page.reload()
+    page.locator("#storageStartup").wait_for(state="hidden")
+    assert boxes.first.is_checked()
+
+    page.locator("#modeQual").click()
+    page.clock.set_fixed_time(datetime.fromisoformat("2027-01-01T15:30:00+00:00"))
+    page.locator("#modeHome").click()
+    assert todo.locator("h3").all_text_contents() == ["今日"]
+    assert todo.locator("li").all_text_contents() == ["今日の日記から登録した予定"]
+
+    page.clock.set_fixed_time(datetime.fromisoformat("2027-01-02T15:30:00+00:00"))
+    page.evaluate("window.dispatchEvent(new PageTransitionEvent('pageshow'))")
+    assert todo.locator("li").count() == 0
+    assert "登録された予定はありません" in todo.inner_text()
+    context.close()
+
+
 def check_startup_screen(browser):
     delay_script = """
     ;(() => {
@@ -108,6 +210,8 @@ def check_startup_screen(browser):
         opacity = "(node) => getComputedStyle(node).opacity"
         layout_opacity = "(node) => getComputedStyle(node.closest('.layout')).opacity"
         assert loader.is_visible(), theme
+        artwork = loader.locator(".nx-launch-art")
+        artwork.wait_for(state="visible")
         assert not page.locator("#startupHelp").is_visible()
         assert loader.evaluate("(node) => getComputedStyle(node).position") == "fixed"
         assert header.evaluate(opacity) == "0"
@@ -115,6 +219,7 @@ def check_startup_screen(browser):
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         page.evaluate("window.releaseStartupTest()")
         loader.wait_for(state="hidden", timeout=60000)
+        artwork.wait_for(state="detached")
         assert page.evaluate("portalDB.ready && !portalDB.fault"), theme
         assert page.locator("html").get_attribute("data-theme") == theme
         assert page.locator("#themeSelect").input_value() == theme
@@ -123,6 +228,98 @@ def check_startup_screen(browser):
         assert page.evaluate("(key) => portalDB.read(key).theme", KEY) == theme
         if theme == "light":
             check_device_download(page)
+        context.close()
+
+
+def check_startup_gallery(browser):
+    context = browser.new_context(
+        viewport={"width": 390, "height": 844}, reduced_motion="reduce", service_workers="block"
+    )
+    try:
+        first = context.new_page()
+        first.add_init_script(f"""
+            localStorage.setItem('{GALLERY}', JSON.stringify({{
+                history: Array.from({{length: 30}}, (_, i) => ({{theme: i, fact: 0, time: 30 - i}})),
+                discovered: Array.from({{length: 105}}, (_, i) => i)
+            }}));
+        """)
+        serve_portal(first)
+        first.wait_for_function(
+            "key => JSON.parse(localStorage.getItem(key)).history[0].time > 30", arg=GALLERY
+        )
+        first.locator("#storageStartup").wait_for(state="hidden")
+        opener = first.locator("#nx-launch-gallery-button")
+        opener.click()
+        gallery = first.locator("#nx-launch-gallery")
+        assert "105 / 105" in gallery.locator("[data-count]").inner_text()
+        assert gallery.locator("[data-history] button").count() == 30
+        assert gallery.evaluate("node => node.scrollWidth <= node.clientWidth")
+        before = first.evaluate("key => localStorage.getItem(key)", GALLERY)
+        gallery.locator("[data-history] button").nth(1).click()
+        assert gallery.locator("[data-panel] .nx-art-fact-status").inner_text() == "旧履歴の豆知識"
+        assert gallery.locator("[data-panel]").evaluate("node => node === document.activeElement")
+        assert gallery.evaluate("node => node.scrollTop < 200")
+        # Use the gallery's normal handlers for all stored scene IDs, including the ten rare ones.
+        assert gallery.evaluate("""node => {
+            const buttons = [...node.querySelectorAll('[data-collection] button')];
+            let rare = 0;
+            const allDrawn = buttons.every((button, index) => {
+                button.click();
+                const art = node.querySelector('[data-panel] .nx-launch-art');
+                if (art.querySelector('.nx-rare')) rare++;
+                const motion = art.querySelector('[class^="nx-ob-"]');
+                return Number(art.dataset.theme) === index + 1 &&
+                    art.querySelector('svg')?.getBoundingClientRect().width > 0 &&
+                    motion && getComputedStyle(motion).animationName === 'none';
+            });
+            return allDrawn && rare === 10;
+        }""")
+        assert first.evaluate("key => localStorage.getItem(key)", GALLERY) == before
+        first.keyboard.press("Escape")
+        gallery.wait_for(state="hidden")
+        assert opener.evaluate("node => node === document.activeElement")
+
+        first.evaluate(
+            """key => {
+            navigator.locks.request(key, () => new Promise(resolve => { window.releaseGallery = resolve; }));
+        }""",
+            GALLERY,
+        )
+        first.wait_for_function("typeof window.releaseGallery === 'function'")
+        tabs = [context.new_page(), context.new_page()]
+        for tab in tabs:
+            serve_portal(tab)
+        first.wait_for_function(
+            """async key => (await navigator.locks.query()).pending
+            .filter(lock => lock.name === key).length === 2""",
+            arg=GALLERY,
+        )
+        assert first.evaluate("key => localStorage.getItem(key)", GALLERY) == before
+        first.evaluate("window.releaseGallery()")
+        old = json.loads(before)
+        first.wait_for_function(
+            """([key, previous]) => {
+            const saved = JSON.parse(localStorage.getItem(key));
+            return saved.history[2].time === previous;
+        }""",
+            arg=[GALLERY, old["history"][0]["time"]],
+            polling=100,  # The first tab is now in the background.
+        )
+        saved = first.evaluate("key => JSON.parse(localStorage.getItem(key))", GALLERY)
+        assert saved["history"][2:] == old["history"][:28]
+        assert len(saved["discovered"]) == 105
+        opener.click()
+        assert (
+            gallery.locator("[data-history] button")
+            .nth(2)
+            .inner_text()
+            .endswith(
+                gallery.locator("[data-collection] button")
+                .nth(old["history"][0]["theme"])
+                .inner_text()
+            )
+        )
+    finally:
         context.close()
 
 
@@ -251,6 +448,9 @@ def check_guest_restore(browser):
     )
     serve_portal(page)
     page.locator("#storageStartup").wait_for(state="hidden")
+    page.locator(".sp41brand").evaluate("node => { for(let i=0; i<7; i++) node.click(); }")
+    assert "ログインしてください" in page.locator("#toast").inner_text()
+    assert not page.locator("#nx-origin").count()
     invalid = [
         {},
         {**incoming, "records": {}},
@@ -418,6 +618,8 @@ def check_study_navigation_drafts(browser):
             page.on("dialog", confirm)
             serve_portal(page)
             page.locator("#storageStartup").wait_for(state="hidden")
+            assert page.locator("#modeHome").get_attribute("aria-pressed") == "true"
+            page.locator("#modeQual").click()
             page.locator("#next").click()
             selection = page.evaluate("({...state.sel})")
             assert selection["q"] == 2 and not dialogs
@@ -458,7 +660,83 @@ def check_study_navigation_drafts(browser):
             assert len(dialogs) == 6 and page.evaluate("state.sel.sub") == 1
 
 
+def check_origin(page):
+    brand = page.locator(".sp41brand")
+    dialog = page.locator("#nx-origin")
+    tap = "(node,n) => { for(let i=0; i<n; i++) node.click(); }"
+    brand.evaluate(tap, 6)
+    brand.press("Control+Enter")
+    assert not dialog.count() and brand.get_attribute("aria-busy") is None
+    with page.expect_response(lambda r: r.url.endswith("/functions/v1/nexus-origin")):
+        brand.press("Enter")
+    page.get_by_text("本人確認の応答を確認できませんでした。", exact=True).wait_for()
+    assert not dialog.count()
+    page.evaluate("""() => {
+        const fetch = window.fetch;
+        window.fetch = async (...args) => {
+            const response = await fetch(...args);
+            if (!response.url.endsWith('/functions/v1/nexus-origin')) return response;
+            window.fetch = fetch;
+            const data = await response.json();
+            window.abandonedOriginSignal = args[1].signal;
+            await new Promise(resolve => { window.releaseOrigin = resolve; });
+            return { ok: response.ok, status: response.status, json: async () => data };
+        };
+    }""")
+    brand.evaluate(tap, 7)
+    page.wait_for_function("typeof window.releaseOrigin === 'function'")
+    page.locator("#modeQual").click()
+    page.locator("#homePane").wait_for(state="hidden")
+    page.locator("#modeHome").click()
+    page.locator("#homePane").wait_for(state="visible")
+    assert page.evaluate("window.abandonedOriginSignal.aborted")
+    assert brand.get_attribute("aria-busy") is None
+    assert not dialog.count()
+    for _ in range(7):
+        brand.click()
+    dialog.wait_for()
+    # The abandoned response completes after the new dialog has opened.
+    page.evaluate("""async () => {
+        window.releaseOrigin();
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    }""")
+    assert dialog.count() == 1
+    assert "1 問" in dialog.inner_text()
+    assert dialog.locator(".origin-day").count() == 14
+    for width in (390, 820, 1200):
+        page.set_viewport_size({"width": width, "height": 844})
+        assert dialog.evaluate("node => node.scrollWidth <= node.clientWidth")
+    fields = dialog.locator('input[type="number"]')
+    for amount in ("960万円", "2,304万円", "4,800万円"):
+        assert dialog.get_by_text(amount, exact=True).is_visible()
+    assert not fields.first.is_visible()
+    dialog.get_by_text("標準の内訳と試算の根拠").click()
+    assert "130人日" in dialog.inner_text()
+    dialog.get_by_text("条件を変えて試算する（任意）").click()
+    assert fields.first.input_value() == "2880" and fields.last.input_value() == "8000"
+    fields.first.fill("0")
+    assert "整数を入力" in dialog.inner_text()
+    fields.first.fill("20")
+    fields.last.fill("3000")
+    assert "60,000" in dialog.inner_text()
+    dialog.locator("textarea").fill("synthetic letter")
+    dialog.locator('input[type="password"]').fill("synthetic phrase")
+    dialog.get_by_text("暗号化して保存", exact=True).click()
+    dialog.get_by_text("この端末に保存しました。").wait_for()
+    assert "synthetic letter" not in json.dumps(page.evaluate("portalDB.exportAll()"))
+    page.keyboard.press("Escape")
+    dialog.wait_for(state="detached")
+    brand.evaluate(tap, 7)
+    dialog.locator('input[type="password"]').fill("synthetic phrase")
+    dialog.get_by_text("手紙を開く", exact=True).click()
+    dialog.locator("textarea").wait_for()
+    assert dialog.locator("textarea").input_value() == "synthetic letter"
+    dialog.get_by_text("閉じる", exact=True).click()
+    dialog.wait_for(state="detached")
+
+
 def check_cloud_restore(browser):
+    checks = []
     remote = {
         "revision": 7,
         "updated_at": "2026-12-11T00:00:00Z",
@@ -482,6 +760,15 @@ def check_cloud_restore(browser):
         }
         if route.request.method == "OPTIONS":
             route.fulfill(status=204, headers=headers)
+        elif path == "/functions/v1/nexus-origin":
+            checks.append(True)
+            route.fulfill(
+                headers=headers,
+                json={
+                    "owner": "synthetic" if len(checks) > 1 else "another",
+                    "days": [[16, "synthetic", "fixture"]],
+                },
+            )
         elif path == "/rest/v1/study_portal_state":
             columns = parse_qs(urlsplit(route.request.url).query)["select"][0].split(",")
             reads.append(columns)
@@ -504,7 +791,9 @@ def check_cloud_restore(browser):
 
     def open_device(width):
         context = browser.new_context(
-            viewport={"width": width, "height": 844}, service_workers="block"
+            viewport={"width": width, "height": 844},
+            has_touch=width < 600,
+            service_workers="block",
         )
         page = context.new_page()
         page.on("dialog", lambda dialog: dialog.accept())
@@ -552,6 +841,8 @@ def check_cloud_restore(browser):
         desktop.wait_for_function("document.querySelector('#syncBadge').textContent === '同期済み'")
         assert saved_records(desktop, ACCOUNT) == remote["payload"]["records"]
         desktop.wait_for_function("portalDiscoveryContext()?.completed === 1")
+        check_origin(desktop)
+        assert len(checks) == 4
         full_body = poll_bodies[-1]
 
         def poll():
@@ -614,6 +905,13 @@ def check_cloud_restore(browser):
             )
             assert saved_records(phone, ACCOUNT) == saved_records(desktop, ACCOUNT)
             assert len(saved_records(phone, ACCOUNT)) == 2 and commits == [7]
+            for _ in range(7):
+                phone.locator(".sp41brand").tap()
+            archive = phone.locator("#nx-origin")
+            archive.wait_for()
+            assert archive.evaluate("node => node.scrollWidth <= node.clientWidth")
+            archive.get_by_text("閉じる", exact=True).tap()
+            archive.wait_for(state="detached")
         finally:
             phone_context.close()
     finally:
@@ -734,11 +1032,15 @@ def main():
             KEY,
         )
         context.close()
+        check_home_diary_todo(browser)
         check_startup_screen(browser)
+        check_startup_gallery(browser)
         check_guest_restore(browser)
         check_study_navigation_drafts(browser)
         check_cloud_restore(browser)
         browser.close()
+        for engine in (p.chromium, p.webkit):
+            check_workspace(engine, serve_portal)
     print("PASS: real IndexedDB migration, single initialization, queue, conflict, backup, reload")
 
 

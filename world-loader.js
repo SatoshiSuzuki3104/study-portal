@@ -25,15 +25,18 @@
     retry.className = 'small';
     retry.textContent = '再試行';
     retry.hidden = true;
-    retry.onclick = () => load();
+    retry.onclick = () => {
+      loading = load();
+    };
     root.append(message, retry);
     pane.prepend(root);
     return { root, message, retry };
   });
 
   let state = 'idle';
-  let catalogLoaded = false;
+  let catalogLoading;
   let selectedDate = '';
+  let loading;
   function show(message, canRetry = false) {
     for (const status of statuses) {
       status.root.hidden = !message;
@@ -54,6 +57,18 @@
       document.head.append(tag);
     });
   }
+  function loadCatalog() {
+    catalogLoading ??= script('world500-catalog.js?v=6.0').catch((error) => {
+      catalogLoading = undefined;
+      throw error;
+    });
+    return catalogLoading;
+  }
+  window.world500ResolveLegacyMetricName = async (name) => {
+    await loadCatalog();
+    const matches = WORLD500_CATALOG.filter((metric) => metric.name === name);
+    return matches.length === 1 ? matches[0].id : null;
+  };
   function visibleTab() {
     return Object.keys(panes).find((key) => !panes[key].hidden);
   }
@@ -68,7 +83,7 @@
     }
   }
   const enter = (tab) => {
-    if (Object.hasOwn(panes, tab) && !panes[tab].hidden && state === 'idle') load();
+    if (Object.hasOwn(panes, tab) && !panes[tab].hidden && state === 'idle') loading = load();
   };
   function open(tab, date) {
     rememberDate(date);
@@ -81,9 +96,18 @@
     window.scrollTo(0, 0);
   };
   const openDiary = (date) => open('diary', date);
+  window.nexusExpansionWorldReady = () => loading;
   window.world527Enter = enter;
   window.world500OpenLog = openLog;
   window.world500OpenDiary = openDiary;
+  const openEncyclopedia = async (id) => {
+    if (panes.log.hidden) setMode40('world');
+    if (state === 'idle' || state === 'failed') loading = load();
+    await loading;
+    if (window.nexusWorldEncyclopedia === openEncyclopedia) throw Error('百科事典の読み込み失敗');
+    if (!panes.log.hidden) await window.nexusWorldEncyclopedia(id, byId('modeWorld'));
+  };
+  window.nexusWorldEncyclopedia = openEncyclopedia;
 
   async function load() {
     if (state !== 'idle' && state !== 'failed') return;
@@ -92,17 +116,14 @@
     selectedDate = selectedDate || byId('diary418Date')?.value || '';
     show('世界観測・解析を読み込み中…');
     try {
-      if (!catalogLoaded) {
-        await script('world500-catalog.js?v=6.0');
-        if (typeof WORLD500_CATALOG === 'undefined') {
-          state = 'broken';
-          show('観測台帳の初期化に失敗しました。ページを再読み込みしてください。');
-          return;
-        }
-        catalogLoaded = true;
+      await loadCatalog();
+      if (typeof WORLD500_CATALOG === 'undefined') {
+        state = 'broken';
+        show('観測台帳の初期化に失敗しました。ページを再読み込みしてください。');
+        return;
       }
       await script(
-        'world500.js?v=6.0-regression-8-clock-axis-10-mobile-layout-audit-analysis-chart-datum-gaps-audit-collapse-finite-event-ledger-chart-details-egress485-analytics-layers',
+        'world500.js?v=6.0-regression-8-clock-axis-10-mobile-layout-audit-analysis-chart-datum-gaps-audit-collapse-finite-event-ledger-chart-details-egress485-analytics-layers-observation-cards-backdrop566-observation-quality-intelligence-home-legacy-snapshot-observation-list-science-area-all1',
       );
     } catch (_) {
       state = 'failed';
@@ -127,5 +148,5 @@
     if (tab) window.world527Enter(tab);
   }
 
-  if (visibleTab()) load();
+  if (visibleTab()) loading = load();
 })();

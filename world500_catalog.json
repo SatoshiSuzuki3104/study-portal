@@ -1299,6 +1299,7 @@
     {
       "id": "SW.01",
       "name": "太陽黒点数",
+      "count_reference": {"kind": "sunspot"},
       "category": "SW",
       "supported": true,
       "unit": "個",
@@ -1343,6 +1344,7 @@
     {
       "id": "SW.05",
       "name": "M級以上フレア数",
+      "count_reference": {"kind": "xray"},
       "category": "SW",
       "supported": true,
       "unit": "件",
@@ -2157,6 +2159,7 @@
     {
       "id": "EQ.01",
       "name": "世界M4.5以上地震数",
+      "count_reference": {"kind": "usgs", "magnitude": 4.5},
       "category": "EQ",
       "supported": true,
       "unit": "件",
@@ -2168,6 +2171,7 @@
     {
       "id": "EQ.02",
       "name": "日本周辺M3以上地震数（定義域固定）",
+      "count_reference": {"kind": "usgs", "magnitude": 3, "bounds": [24, 46, 122, 150]},
       "category": "EQ",
       "supported": true,
       "unit": "件",
@@ -2179,6 +2183,7 @@
     {
       "id": "EQ.03",
       "name": "国内有感地震数",
+      "count_reference": {"kind": "jma"},
       "category": "EQ",
       "supported": true,
       "unit": "件",
@@ -2190,6 +2195,7 @@
     {
       "id": "EQ.04",
       "name": "近畿有感地震数",
+      "count_reference": {"kind": "jma"},
       "category": "EQ",
       "supported": true,
       "unit": "件",
@@ -2289,6 +2295,7 @@
     {
       "id": "EQ.13",
       "name": "代表火山火山性地震数",
+      "count_reference": {"kind": "volcano"},
       "category": "EQ",
       "supported": true,
       "unit": "件",
@@ -2949,6 +2956,7 @@
     {
       "id": "BIO.13",
       "name": "野鳥種数",
+      "count_reference": {"kind": "birds"},
       "category": "BIO",
       "supported": false,
       "unit": "未設定",
@@ -3015,6 +3023,7 @@
     {
       "id": "SOC.04",
       "name": "熱中症搬送数",
+      "count_reference": {"kind": "heatstroke"},
       "category": "SOC",
       "supported": false,
       "unit": "未設定",
@@ -3037,6 +3046,7 @@
     {
       "id": "SOC.06",
       "name": "交通事故公表件数",
+      "count_reference": {"kind": "traffic"},
       "category": "SOC",
       "supported": false,
       "unit": "未設定",
@@ -3048,6 +3058,7 @@
     {
       "id": "SOC.07",
       "name": "火災公表件数",
+      "count_reference": {"kind": "fires"},
       "category": "SOC",
       "supported": false,
       "unit": "未設定",
@@ -3103,6 +3114,7 @@
     {
       "id": "SOC.12",
       "name": "大阪市行政発表",
+      "count_reference": {"kind": "osaka"},
       "category": "SOC",
       "supported": true,
       "unit": "件",
@@ -3114,6 +3126,7 @@
     {
       "id": "SOC.13",
       "name": "吹田市行政発表",
+      "count_reference": {"kind": "suita"},
       "category": "SOC",
       "supported": true,
       "unit": "件",
@@ -4999,6 +5012,7 @@
     {
       "id": "SCI.03",
       "name": "日本 居住者特許出願件数（年次）",
+      "count_reference": {"kind": "patent"},
       "category": "SCI",
       "supported": true,
       "unit": "件",
@@ -5011,6 +5025,7 @@
     {
       "id": "SCI.04",
       "name": "日本 非居住者特許出願件数（年次）",
+      "count_reference": {"kind": "patent"},
       "category": "SCI",
       "supported": true,
       "unit": "件",
@@ -5023,6 +5038,7 @@
     {
       "id": "SCI.05",
       "name": "日本 居住者意匠出願意匠数（年次）",
+      "count_reference": {"kind": "design"},
       "category": "SCI",
       "supported": true,
       "unit": "意匠数",
@@ -5035,6 +5051,7 @@
     {
       "id": "SCI.06",
       "name": "日本 非居住者意匠出願意匠数（年次）",
+      "count_reference": {"kind": "design"},
       "category": "SCI",
       "supported": true,
       "unit": "意匠数",
@@ -5047,6 +5064,7 @@
     {
       "id": "SCI.07",
       "name": "日本 科学技術雑誌論文数（年次）",
+      "count_reference": {"kind": "papers"},
       "category": "SCI",
       "supported": true,
       "unit": "件",
@@ -5839,6 +5857,7 @@
     {
       "id": "ENV.07",
       "name": "日本 絶滅危惧鳥類種数（年次）",
+      "count_reference": {"kind": "redlist"},
       "category": "ENV",
       "supported": true,
       "unit": "種",
@@ -5851,6 +5870,7 @@
     {
       "id": "ENV.08",
       "name": "日本 絶滅危惧哺乳類種数（年次）",
+      "count_reference": {"kind": "redlist"},
       "category": "ENV",
       "supported": true,
       "unit": "種",
@@ -5863,6 +5883,7 @@
     {
       "id": "ENV.09",
       "name": "日本 絶滅危惧魚類種数（年次）",
+      "count_reference": {"kind": "redlist"},
       "category": "ENV",
       "supported": true,
       "unit": "種",
@@ -6492,6 +6513,7 @@
     {
       "id": "EQ.16",
       "name": "全球 M5以上地震数",
+      "count_reference": {"kind": "usgs", "magnitude": 5},
       "category": "EQ",
       "supported": true,
       "unit": "件",
@@ -6503,6 +6525,7 @@
     {
       "id": "EQ.17",
       "name": "全球 M6以上地震数",
+      "count_reference": {"kind": "usgs", "magnitude": 6},
       "category": "EQ",
       "supported": true,
       "unit": "件",
@@ -6514,6 +6537,7 @@
     {
       "id": "EQ.18",
       "name": "全球 M7以上地震数",
+      "count_reference": {"kind": "usgs", "magnitude": 7},
       "category": "EQ",
       "supported": true,
       "unit": "件",
@@ -6525,6 +6549,7 @@
     {
       "id": "EQ.19",
       "name": "全球 M4.5以上 浅発地震数（70km未満）",
+      "count_reference": {"kind": "usgs", "magnitude": 4.5, "max_depth": 70},
       "category": "EQ",
       "supported": true,
       "unit": "件",
@@ -6536,6 +6561,7 @@
     {
       "id": "EQ.20",
       "name": "全球 M4.5以上 中深発地震数（70–300km未満）",
+      "count_reference": {"kind": "usgs", "magnitude": 4.5, "min_depth": 70, "max_depth": 300},
       "category": "EQ",
       "supported": true,
       "unit": "件",
@@ -6547,6 +6573,7 @@
     {
       "id": "EQ.21",
       "name": "全球 M4.5以上 深発地震数（300km以上）",
+      "count_reference": {"kind": "usgs", "magnitude": 4.5, "min_depth": 300},
       "category": "EQ",
       "supported": true,
       "unit": "件",
@@ -6569,6 +6596,7 @@
     {
       "id": "EQ.23",
       "name": "日本周辺固定矩形 M4以上地震数",
+      "count_reference": {"kind": "usgs", "magnitude": 4, "bounds": [24, 46, 122, 150]},
       "category": "EQ",
       "supported": true,
       "unit": "件",
@@ -6580,6 +6608,7 @@
     {
       "id": "EQ.24",
       "name": "日本周辺固定矩形 M5以上地震数",
+      "count_reference": {"kind": "usgs", "magnitude": 5, "bounds": [24, 46, 122, 150]},
       "category": "EQ",
       "supported": true,
       "unit": "件",
@@ -7306,6 +7335,7 @@
     {
       "id": "SW.34",
       "name": "新活動領域数",
+      "count_reference": {"kind": "regions"},
       "category": "SW",
       "supported": true,
       "unit": "件",
@@ -7317,6 +7347,7 @@
     {
       "id": "SW.35",
       "name": "C級X線フレア数",
+      "count_reference": {"kind": "xray"},
       "category": "SW",
       "supported": true,
       "unit": "件",
@@ -7328,6 +7359,7 @@
     {
       "id": "SW.36",
       "name": "M級X線フレア数",
+      "count_reference": {"kind": "xray"},
       "category": "SW",
       "supported": true,
       "unit": "件",
@@ -7339,6 +7371,7 @@
     {
       "id": "SW.37",
       "name": "X級X線フレア数",
+      "count_reference": {"kind": "xray"},
       "category": "SW",
       "supported": true,
       "unit": "件",
@@ -7350,6 +7383,7 @@
     {
       "id": "SW.38",
       "name": "光学フレア S級件数",
+      "count_reference": {"kind": "optical"},
       "category": "SW",
       "supported": true,
       "unit": "件",
@@ -7361,6 +7395,7 @@
     {
       "id": "SW.39",
       "name": "光学フレア 1級件数",
+      "count_reference": {"kind": "optical"},
       "category": "SW",
       "supported": true,
       "unit": "件",
@@ -7372,6 +7407,7 @@
     {
       "id": "SW.40",
       "name": "光学フレア 2級件数",
+      "count_reference": {"kind": "optical"},
       "category": "SW",
       "supported": true,
       "unit": "件",
@@ -7383,6 +7419,7 @@
     {
       "id": "SW.41",
       "name": "光学フレア 3級件数",
+      "count_reference": {"kind": "optical"},
       "category": "SW",
       "supported": true,
       "unit": "件",
@@ -7614,6 +7651,7 @@
     {
       "id": "EQ.26",
       "name": "アラスカ周辺 固定矩形 M4.5以上地震数",
+      "count_reference": {"kind": "usgs", "magnitude": 4.5, "bounds": [50, 72, -180, -130]},
       "category": "EQ",
       "supported": true,
       "unit": "件",
@@ -7636,6 +7674,7 @@
     {
       "id": "EQ.28",
       "name": "カリフォルニア周辺 固定矩形 M4.5以上地震数",
+      "count_reference": {"kind": "usgs", "magnitude": 4.5, "bounds": [32, 42, -125, -114]},
       "category": "EQ",
       "supported": true,
       "unit": "件",
@@ -7658,6 +7697,7 @@
     {
       "id": "EQ.30",
       "name": "中米周辺 固定矩形 M4.5以上地震数",
+      "count_reference": {"kind": "usgs", "magnitude": 4.5, "bounds": [7, 24, -105, -77]},
       "category": "EQ",
       "supported": true,
       "unit": "件",
@@ -7680,6 +7720,7 @@
     {
       "id": "EQ.32",
       "name": "アンデス西岸周辺 固定矩形 M4.5以上地震数",
+      "count_reference": {"kind": "usgs", "magnitude": 4.5, "bounds": [-56, 7, -82, -65]},
       "category": "EQ",
       "supported": true,
       "unit": "件",
@@ -7702,6 +7743,7 @@
     {
       "id": "EQ.34",
       "name": "アイスランド周辺 固定矩形 M4.5以上地震数",
+      "count_reference": {"kind": "usgs", "magnitude": 4.5, "bounds": [63, 68, -26, -12]},
       "category": "EQ",
       "supported": true,
       "unit": "件",
@@ -7724,6 +7766,7 @@
     {
       "id": "EQ.36",
       "name": "地中海周辺 固定矩形 M4.5以上地震数",
+      "count_reference": {"kind": "usgs", "magnitude": 4.5, "bounds": [30, 46, -6, 40]},
       "category": "EQ",
       "supported": true,
       "unit": "件",
@@ -7746,6 +7789,7 @@
     {
       "id": "EQ.38",
       "name": "ヒマラヤ周辺 固定矩形 M4.5以上地震数",
+      "count_reference": {"kind": "usgs", "magnitude": 4.5, "bounds": [25, 37, 65, 100]},
       "category": "EQ",
       "supported": true,
       "unit": "件",
@@ -7768,6 +7812,7 @@
     {
       "id": "EQ.40",
       "name": "台湾周辺 固定矩形 M4.5以上地震数",
+      "count_reference": {"kind": "usgs", "magnitude": 4.5, "bounds": [21, 26, 119, 122]},
       "category": "EQ",
       "supported": true,
       "unit": "件",
@@ -7790,6 +7835,7 @@
     {
       "id": "EQ.42",
       "name": "インドネシア周辺 固定矩形 M4.5以上地震数",
+      "count_reference": {"kind": "usgs", "magnitude": 4.5, "bounds": [-11, 5, 95, 141]},
       "category": "EQ",
       "supported": true,
       "unit": "件",
@@ -7812,6 +7858,7 @@
     {
       "id": "EQ.44",
       "name": "フィリピン周辺 固定矩形 M4.5以上地震数",
+      "count_reference": {"kind": "usgs", "magnitude": 4.5, "bounds": [5, 21, 116, 130]},
       "category": "EQ",
       "supported": true,
       "unit": "件",
@@ -7834,6 +7881,7 @@
     {
       "id": "EQ.46",
       "name": "ニュージーランド周辺 固定矩形 M4.5以上地震数",
+      "count_reference": {"kind": "usgs", "magnitude": 4.5, "bounds": [-49, -33, 165, 180]},
       "category": "EQ",
       "supported": true,
       "unit": "件",
@@ -7856,6 +7904,7 @@
     {
       "id": "EQ.48",
       "name": "トンガ・フィジー東方周辺 固定矩形 M4.5以上地震数",
+      "count_reference": {"kind": "usgs", "magnitude": 4.5, "bounds": [-30, -12, -180, -170]},
       "category": "EQ",
       "supported": true,
       "unit": "件",

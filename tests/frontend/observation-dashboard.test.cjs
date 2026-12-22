@@ -18,6 +18,7 @@ const d = factory({
   groups: { WX: '気象', X: 'その他' },
   validate: (r) => r,
   numeric: (r) => Number.isFinite(r.payload.value_numeric),
+  metricDataKind: (r) => (r.payload.extra?.estimate ? 'ESTIMATE' : r.data_type),
   partialRecord: (r) => r.payload.partial === true,
 });
 const row = (id, v, date = '2026-01-01', extra = {}, other = {}) => ({
@@ -55,6 +56,67 @@ test('different model identities, missing and partial excluded; zero retained', 
   assert.equal(s.length, 2);
   assert.equal(s.find((x) => x.values.has('2026-01-01')).values.get('2026-01-01'), 0);
 });
+test('quality disclaimers retain valid values and explicit missing or rejected records are excluded', () => {
+  const metric = { id: 'WX.01' };
+  const card = { period: 'day', metrics: [metric] };
+  const records = [
+    row(metric.id, 0, '2026-01-01', {}, { quality_flag: '財務省公表日別金利・休日は欠測ではない' }),
+    row(
+      metric.id,
+      2,
+      '2026-01-02',
+      {},
+      { quality_flag: 'NOAA sounding-derived; missing levels not substituted' },
+    ),
+    row(
+      metric.id,
+      3,
+      '2026-01-03',
+      {},
+      { quality_flag: '速報・取得範囲の集計・欠測/改訂あり。日内途中の値は確定日値ではない。' },
+    ),
+    row(metric.id, 4, '2026-01-04', {}, { quality_flag: 'REJECTED: validation' }),
+    row(metric.id, 5, '2026-01-05', {}, { status: 'MISSING' }),
+    row(metric.id, 6, '2026-01-06', {}, { quality_flag: '欠測' }),
+    row(metric.id, 7, '2026-01-07', {}, { partial: true, quality_flag: '欠測/改訂あり' }),
+    row(metric.id, 8, '2026-01-08', {}, { status: 'INVALID' }),
+  ];
+  const [series] = d.collectSeries(records, card, 'OBS');
+  assert.deepEqual(Array.from(series.values.values()), [0, 2, 3]);
+  assert.deepEqual(
+    Array.from(d.collectEvents(records, card, 'OBS'), (r) => r.payload.value_numeric),
+    [3, 2, 0],
+  );
+});
+
+test('a verified published one-hour observation can be charted without claiming daily coverage', () => {
+  const metric = { id: 'AIR.15' };
+  const card = { period: 'day', metrics: [metric] };
+  const reading = (date, finish) => ({
+    ...row(
+      metric.id,
+      0.06,
+      date,
+      { aggregation: '09:00–10:00 JST mean; not daily mean' },
+      {
+        partial: true,
+        canonical_unit: 'μSv/h',
+        coverage: { complete_time_window: false, observed_hours: 1, expected: 24 },
+        valid_from: date + 'T00:00:00Z',
+        valid_to: date + finish,
+      },
+    ),
+    source_id: 'nra_air_dose_obs',
+  });
+  const good = reading('2026-01-01', 'T01:00:00Z');
+  const wrongTime = reading('2026-01-02', 'T02:00:00Z');
+  const wrongSource = { ...reading('2026-01-03', 'T01:00:00Z'), source_id: 'other' };
+  const [series] = d.collectSeries([good, wrongTime, wrongSource], card, 'OBS');
+  assert.equal(series.values.size, 1);
+  assert.equal(series.values.get('2026-01-01'), 0.06);
+  assert.equal(d.missingBridge(series, card), null);
+});
+
 test('water fill requires a compatible, known datum and quantity', () => {
   const card = { period: 'day', metrics: ['SEA.08', 'SEA.09'].map((id) => ({ id })) };
   const level = (model, datum, id = 'SEA.08', metadata = {}) =>
@@ -1101,4 +1163,30 @@ test('distribution guards numeric range and retains representable histogram edge
     large.bins.reduce((sum, bin) => sum + bin.n, 0),
     2,
   );
+});
+
+test('cross-domain matrix accepts sourced daily observations, including zero, and excludes period summaries', () => {
+  const card = d.makeCards()[0];
+  const [daily] = d.collectSeries([row('WX.01', 0)], card, 'OBS');
+  assert.equal(daily.values.get('2026-01-01'), 0);
+  assert.equal(d.crossDomainObservation(daily), true);
+  assert.equal(d.crossDomainObservation({ ...daily, unit: '°' }), false);
+  assert.equal(d.crossDomainObservation({ ...daily, location: '' }), false);
+  assert.equal(d.crossDomainObservation({ ...daily, source: '' }), false);
+  assert.equal(d.crossDomainObservation({ ...daily, kind: 'FCST' }), false);
+  assert.equal(d.crossDomainObservation({ ...daily, kind: 'ANALYSIS' }), false);
+  assert.equal(d.crossDomainObservation({ ...daily, rawValues: daily.values }), false);
+  const [estimated] = d.collectSeries(
+    [row('WX.01', 0, '2026-01-01', { estimate: true })],
+    card,
+    'OBS',
+  );
+  assert.equal(estimated.kind, 'OBS');
+  assert.equal(d.crossDomainObservation(estimated), false);
+  const [monthly] = d.collectSeries(
+    [row('WX.01', 0, '2026-01-01', { period_type: 'month' })],
+    card,
+    'OBS',
+  );
+  assert.equal(d.crossDomainObservation(monthly), false);
 });

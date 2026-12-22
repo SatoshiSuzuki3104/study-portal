@@ -9,8 +9,8 @@
       "title_en": "GNI per capita, Atlas method (current US$)",
       "unit": "USD/人",
       "content_status": "作成中",
-      "revision": 1,
-      "updated_at": "2026-12-09",
+      "revision": 2,
+      "updated_at": "2026-12-14",
       "wikipedia": {
         "summary": "国民総所得は一定期間に居住者へ帰属する第一次所得の総額を表す国民経済計算の概念で、GDPに海外との第一次所得純受取を加えて求める。人口と通貨の異なる国を比較する際には一人当たりの額を共通の通貨で評価する方法が必要になる。世界銀行のAtlas方式は当年と過去二年の為替を相対的な物価変化で調整して用いる換算方法であり、短期の為替変動の影響を緩和する。購買力平価や実質所得を測る方式ではなく、平均額は所得分布や個人給与を表すものでもない。比較する目的と対象年、人口、換算方法をそろえることが重要である。",
         "scope": "国民総所得の一般概念",
@@ -593,8 +593,7 @@
             "path": "figures/FIN.42/official.svg",
             "alt": "世界銀行の方法説明例：単年、単純平均、Atlas",
             "caption": "原典例示／USD/人。単年 2,000、単純平均 2,500、Atlas 2,194。本文の条件を参照。",
-            "source": "World Bank Atlas method detailed methodology の方法説明例に基づく自作図",
-            "original_url": "https://datahelpdesk.worldbank.org/knowledgebase/articles/378832-what-is-the-world-bank-atlas-method"
+            "source": "World Bank Atlas method detailed methodology の方法説明例に基づく自作図"
           },
           "estimate": {
             "path": "figures/FIN.42/estimate.svg",
