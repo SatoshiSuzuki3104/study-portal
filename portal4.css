@@ -49,6 +49,7 @@ body:is(
     .memory-mode,
     .text-mode,
     .diary-mode,
+    .intelligence-mode,
     .world527-log-mode,
     .world527-stats-mode
   )
@@ -60,6 +61,7 @@ body:is(
     .memory-mode,
     .text-mode,
     .diary-mode,
+    .intelligence-mode,
     .world527-log-mode,
     .world527-stats-mode
   )
@@ -167,6 +169,14 @@ body.practice-mode main > :not(#practicePane):not(#global40) {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
   gap: 10px;
+}
+/* The unified observation ledger is one full-width panel, not a metric tile. */
+#world500Metrics.g40primarymetrics {
+  grid-template-columns: minmax(0, 1fr);
+}
+#world500Metrics > .world517-audit {
+  grid-column: 1 / -1;
+  min-width: 0;
 }
 .g40metric {
   padding: 14px;
@@ -2545,6 +2555,7 @@ body:is(
 }
 
 /* 5.2.7: independent observation and statistics workspaces. */
+body.intelligence-mode main > :not(#worldIntelligencePane),
 body.world527-log-mode main > :not(#world527LogPane):not(#global40),
 body.world527-stats-mode main > :not(#world527StatsPane):not(#global40) {
   display: none !important;
@@ -2648,6 +2659,9 @@ header.nexus-command-center {
 .nexus-command-center #studyModes .nexus-module[data-module='chronicle'] {
   --module-accent: #d394a2;
 }
+.nexus-command-center #studyModes .nexus-module[data-module='intelligence'] {
+  --module-accent: #8dc5b0;
+}
 .nexus-command-center #studyModes .nexus-module[data-module='observatory'] {
   --module-accent: #73bcaa;
 }
@@ -2730,6 +2744,12 @@ header.nexus-command-center {
   #studyModes
   .nexus-module[data-module='chronicle'] {
   --module-accent: #ce6384;
+}
+:root:is([data-theme='light'], [data-theme='green'], [data-theme='sepia'])
+  .nexus-command-center
+  #studyModes
+  .nexus-module[data-module='intelligence'] {
+  --module-accent: #20665a;
 }
 :root:is([data-theme='light'], [data-theme='green'], [data-theme='sepia'])
   .nexus-command-center
@@ -3088,6 +3108,12 @@ header.nexus-command-center {
     min-width: 0;
     overflow-wrap: anywhere;
   }
+  #practicePane .g40filters > label {
+    overflow: clip;
+  }
+  #practicePane .g40filters > label > :is(select, input):focus-visible {
+    outline-offset: -2px;
+  }
   #ojt408Stages,
   #workList {
     display: grid;
@@ -3332,4 +3358,140 @@ button.world500-ai-button:focus-visible {
   .world517-strip:not(:has(.world517-up, .world517-down)) {
     display: none;
   }
+}
+
+#worldIntelligencePane,
+#worldIntelligenceHome {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#worldIntelligenceSections {
+  row-gap: 8px;
+}
+#worldIntelligenceContent .intelligence-filters {
+  display: grid;
+  gap: 6px;
+  margin-block: 12px;
+}
+#worldIntelligenceContent .intelligence-filter {
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+#worldIntelligenceContent .intelligence-filter summary {
+  cursor: pointer;
+  padding-block: 5px;
+  font-weight: 600;
+}
+#worldIntelligenceContent .intelligence-filter-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 2px 12px;
+  margin-block-start: 4px;
+}
+#worldIntelligenceContent .intelligence-filter label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  cursor: pointer;
+}
+#worldIntelligenceContent .intelligence-filter input {
+  flex: none;
+  margin: 0;
+}
+#worldIntelligenceContent article {
+  padding-block: 12px;
+  border-block-end: 1px solid var(--line);
+}
+#worldIntelligenceContent article:last-of-type {
+  border-block-end: 0;
+}
+#worldIntelligenceContent article h3 {
+  margin-block: 4px;
+}
+#worldIntelligenceContent .intelligence-chart {
+  display: block;
+  width: 100%;
+  max-width: 640px;
+  height: auto;
+  color: var(--accent);
+}
+#worldIntelligenceContent .intelligence-chart .nexus-chart-missing {
+  fill: none;
+  stroke: currentColor;
+  stroke-dasharray: 3 4;
+  opacity: 0.5;
+}
+
+body.home-mode .layout {
+  grid-template-columns: minmax(0, 1fr);
+}
+body.home-mode aside,
+body.home-mode main > :not(#homePane),
+#homePane[hidden] {
+  display: none !important;
+}
+#homePane {
+  max-width: 1120px;
+  margin: auto;
+}
+#homeWeather .nx-startup-weather {
+  margin: 0 auto 16px;
+  padding: clamp(12px, 2vw, 24px);
+  width: 100%;
+}
+.home-columns {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 390px), 1fr));
+}
+#homeChanges {
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+.nexus-command-center #studyModes .nexus-module[data-module='home'] {
+  --module-accent: #18aa94;
+}
+
+/* HOME weather follows the selected Appearance palette. */
+:is(#storageStartup, #homeWeather) .nx-startup-weather {
+  border-color: var(--line);
+  color: var(--txt);
+  background: var(--card);
+}
+:is(#storageStartup, #homeWeather) .nx-startup-weather-days > [data-weather-day] {
+  background: var(--inset);
+}
+:is(#storageStartup, #homeWeather) .nx-startup-weather-source {
+  color: var(--mut);
+}
+:is(#storageStartup, #homeWeather) .nx-startup-weather-source a {
+  color: var(--accent);
+}
+
+/* Knowledge discovery uses the existing paper cards in both workspaces. */
+.paper-knowledge-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+.paper-knowledge-item {
+  min-width: 0;
+  white-space: normal;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.paper-knowledge-item .paper-title,
+.paper-knowledge-item .paper-meta {
+  display: block;
+}
+.paper-knowledge-item .paper-meta {
+  color: var(--mut);
+  font-size: 12px;
+  margin-top: 6px;
+}
+#paperKnowledgeDetail #paperReviewBox > .row[hidden] {
+  display: none;
 }

@@ -284,6 +284,19 @@ def group_metric_rows(rows):
     return grouped
 
 
+def verify_recovery(source, rows):
+    # Limit readback to targeted manual recovery. Scheduled collections incur no extra traffic.
+    if (
+        source not in ("era5_climate510", "mof_jgb10")
+        or os.getenv("GITHUB_EVENT_NAME") != "workflow_dispatch"
+    ):
+        return
+    from nexus_marine_readback import readback
+
+    verified = readback(rows, OPENER, report_source=False)
+    print(source, "recovery readback verified", verified)
+
+
 def collect_recent(
     options,
     run,
@@ -326,6 +339,7 @@ def collect_recent(
                 accepted += count
             if readback:
                 readback(rows)
+            verify_recovery(source, rows)
     except Exception as exc:
         error = public_error_code(exc)
         print(error, file=sys.stderr)
@@ -343,6 +357,7 @@ def collect_coverage(
     *,
     empty_error,
     warn_limit=None,
+    undefined_metrics=None,
     count_response=False,
     readback=None,
 ):
@@ -375,6 +390,8 @@ def collect_coverage(
                 row["canonical_unit"],
             )
         missing = set(routes[source]) - metrics.keys()
+        if missing and undefined_metrics:
+            missing -= undefined_metrics(metrics, now, options.days)
         if missing:
             warnings.append("no values in window: " + ",".join(sorted(missing)))
         if not rows:
