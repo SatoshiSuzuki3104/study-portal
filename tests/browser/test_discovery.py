@@ -56,15 +56,18 @@ def setup_page(browser, width, successful_photo_urls, automatic=True, *, context
                 content_type="text/html",
                 body='<button id="nx-discovery-open">日々の発見</button>',
             )
-        elif url == "https://fixture.test/nexus-discovery-catalog.json?v=24":
+        elif url == "https://fixture.test/nexus-discovery-catalog.json?v=25":
             route.fulfill(content_type="application/json", body=CATALOG)
         elif url.split("/")[-1] in {
-            "nexus-nature-photos.json",
-            "nexus-mountains-index.json",
-            "nexus-rivers-index.json",
-            "nexus-volcanoes-catalog.json",
+            "nexus-nature-photos.json?v=693",
+            "nexus-mountains-index.json?v=693",
+            "nexus-rivers-index.json?v=693",
+            "nexus-volcanoes-catalog.json?v=693",
         }:
-            route.fulfill(path=ROOT / url.split("/")[-1], content_type="application/json")
+            route.fulfill(
+                path=ROOT / url.split("/")[-1].removesuffix("?v=693"),
+                content_type="application/json",
+            )
         elif url == "https://fixture.test/assets/exoplanets/nasa-20261209.json":
             route.fulfill(content_type="application/json", body=PLANETS)
         elif url == "https://fixture.test/nexus-discovery-lab.mjs?v=1":
@@ -1272,9 +1275,9 @@ def verify_cosmos(browser, width):
     page = browser.new_page(viewport={"width": width, "height": 850})
     assets = {
         "cosmos/index.html": "text/html",
-        "cosmos/atlas.css": "text/css",
-        "cosmos/atlas.mjs": "text/javascript",
-        "cosmos/catalog.mjs": "text/javascript",
+        "cosmos/atlas.css?v=693": "text/css",
+        "cosmos/atlas.mjs?v=693": "text/javascript",
+        "cosmos/catalog.mjs?v=693": "text/javascript",
         "assets/cosmos/apollo17-blue-marble.webp": "image/webp",
         "assets/exoplanets/gallery/eso1821a.webp": "image/webp",
     }
@@ -1283,7 +1286,7 @@ def verify_cosmos(browser, width):
         prefix = "https://fixture.test/"
         path = route.request.url.removeprefix(prefix)
         if path in assets:
-            route.fulfill(path=ROOT / path, content_type=assets[path])
+            route.fulfill(path=ROOT / path.removesuffix("?v=693"), content_type=assets[path])
         else:
             route.abort()
 
