@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 import re
+import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -39,12 +40,23 @@ class NoDoctypeTreeBuilder(ET.TreeBuilder):
         raise ValueError("DTD is not allowed")
 
 
-def parse(raw, day, now):
+def parse(raw, day, now, *, not_found=False):
     if not dt.date(2020, 11, 24) <= day <= now.astimezone(JST).date():
         raise ValueError("unsupported update date")
     if not raw or len(raw) > MAX_BYTES or re.search(rb"<!DOCTYPE|<!ENTITY", raw, re.I):
         raise ValueError("unsafe or invalid response")
     root = ET.fromstring(raw, parser=ET.XMLParser(target=NoDoctypeTreeBuilder()))
+    if not_found:
+        if (
+            root.tag == "DataRoot"
+            and root.findtext("Result/Code") == "1"
+            and root.findtext("Result/Message")
+            == "取得結果が０件でした。取得条件に誤りがないかご確認ください。"
+            and root.findtext("ApplData/Date") == day.strftime("%Y%m%d")
+            and root.find(".//LawNameListInfo") is None
+        ):
+            return []
+        raise ValueError("unconfirmed e-Gov no-data response")
     if root.tag != "DataRoot" or root.findtext("Result/Code") != "0":
         raise ValueError("provider did not confirm a successful response")
     data = root.find("ApplData")
@@ -113,6 +125,17 @@ def fetch(day):
         return response.read(MAX_BYTES + 1)
 
 
+def read_day(day, now):
+    try:
+        raw = fetch(day)
+    except urllib.error.HTTPError as error:
+        with error:
+            if error.code != 404 or error.geturl() != BASE + day.strftime("%Y%m%d"):
+                raise
+            return parse(error.read(MAX_BYTES + 1), day, now, not_found=True)
+    return parse(raw, day, now)
+
+
 def collect_days(days, now, mode):
     days = tuple(days)
     today = now.astimezone(JST).date()
@@ -130,7 +153,7 @@ def collect_days(days, now, mode):
     for day in days:
         if mode == "collect":
             try:
-                parsed = parse(fetch(day), day, now)
+                parsed = read_day(day, now)
                 verified = ingest_verified(parsed)[1] if parsed else 0
             except Exception:
                 collect.db_request(
@@ -165,7 +188,7 @@ def collect_days(days, now, mode):
                 },
             )
         else:
-            parsed = parse(fetch(day), day, now)
+            parsed = read_day(day, now)
         rows.extend(parsed)
     return rows
 

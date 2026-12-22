@@ -1,10 +1,12 @@
 """Synthetic fixtures for the public law update adapter."""
 
 import datetime as dt
+import io
 import unittest
+from urllib.error import HTTPError
 from unittest.mock import patch
 
-from egov_law_updates import collect_days, parse
+from egov_law_updates import BASE, collect_days, parse
 from nexus_core import JST
 
 DAY = dt.date(2026, 12, 7)
@@ -36,6 +38,35 @@ class EgovLawUpdateTests(unittest.TestCase):
         self.assertEqual(entry["EnforcementDate"], "2027-04-01")
         self.assertEqual(entry["EnforcementFlg"], "1")
         self.assertEqual(row["extra"]["published_entry_count"], 1)
+
+    @patch.dict("os.environ", {"WORLD_EGOV_ENABLED": "true"})
+    @patch("collect.db_request")
+    @patch("nexus_readback.ingest_verified")
+    @patch("egov_law_updates.fetch")
+    def test_confirmed_empty_day_continues_without_writing_zero(self, fetch, ingest, log):
+        empty = fixture(entries="", code="1").replace(
+            b"</Result>",
+            "<Message>取得結果が０件でした。取得条件に誤りがないかご確認ください。</Message></Result>".encode(),
+        )
+        url = BASE + "20261207"
+        ingest.return_value = (1, 1)
+        fetch.side_effect = [
+            HTTPError(url, 404, "", {}, io.BytesIO(empty)),
+            fixture(day="20261206"),
+        ]
+        rows = collect_days([DAY, DAY - dt.timedelta(days=1)], NOW, "collect")
+        self.assertEqual([r["local_date"] for r in rows], ["2026-12-06"])
+        ingest.assert_called_once_with(rows)
+        self.assertEqual(
+            [c.args[1]["p_run"]["status"] for c in log.call_args_list], ["no_data", "success"]
+        )
+        for raw in (empty.replace(b"20261207", b"20261206"), fixture(code="1"), b"<html/>"):
+            fetch.side_effect = HTTPError(url, 404, "", {}, io.BytesIO(raw))
+            with self.assertRaises(ValueError):
+                collect_days([DAY], NOW, "probe")
+        fetch.side_effect = HTTPError(url, 503, "", {}, io.BytesIO(empty))
+        with self.assertRaises(HTTPError):
+            collect_days([DAY], NOW, "probe")
 
     def test_missing_not_zero(self):
         self.assertEqual(parse(fixture(entries=""), DAY, NOW), [])
