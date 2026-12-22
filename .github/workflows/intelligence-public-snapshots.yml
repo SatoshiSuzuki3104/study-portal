@@ -1,11 +1,12 @@
 name: World Intelligence public snapshots
+run-name: World Intelligence · ${{ github.event.schedule || github.event_name }} UTC
 on:
   schedule:
     # Avoid GitHub Actions' peak load at the start of each hour.
     - cron: '7 21 * * *' # 06:07 JST
     - cron: '7 3 * * *' # 12:07 JST
     - cron: '7 9 * * *' # 18:07 JST
-    - cron: '37 3,9,21 * * *' # Catch up on missing snapshots at 06:37, 12:37, 18:37 JST.
+    - cron: '37 4,10,22 * * *' # Catch up on missing snapshots at 07:37, 13:37, 19:37 JST.
   workflow_dispatch:
 
 permissions:

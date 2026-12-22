@@ -405,7 +405,7 @@ class ScheduledHomeSummaryTest(unittest.TestCase):
             / ".github/workflows/intelligence-public-snapshots.yml"
         ).read_text(encoding="utf-8")
         crons = re.findall(r"^\s*- cron: '([^']+)'", workflow, re.MULTILINE)
-        self.assertCountEqual(crons, [*digest.SLOTS, "37 3,9,21 * * *"])
+        self.assertCountEqual(crons, [*digest.SLOTS, "37 4,10,22 * * *"])
 
     def test_only_configured_scheduled_first_attempt_at_jst_hours(self):
         for args in (
@@ -415,7 +415,7 @@ class ScheduledHomeSummaryTest(unittest.TestCase):
             {"env": {"NEXUS_GEMINI_API_KEY": ""}},
             {"hour": 7},
             {"schedule": "0 0 * * *"},
-            {"schedule": "37 3,9,21 * * *"},
+            {"schedule": "37 4,10,22 * * *"},
         ):
             with self.subTest(args=args):
                 self.run_slot(**args)
