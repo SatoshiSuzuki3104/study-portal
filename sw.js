@@ -6,7 +6,7 @@ const ASSETS = [
   ENTRY,
   './frontend/home/conversation.css?v=2',
   './frontend/home/conversation.mjs?v=2',
-  './frontend/home/conversations.mjs?v=1',
+  './frontend/home/conversations.mjs?v=2',
   './cloud.js?v=6.0-compact-status-discovery-1-restore512-card-backup521-study-protection-attempt-backup-egress485-origin3-dialogue545-owner-release',
   './storage.js',
   './nexus-startup-art.js?v=16-character-gallery',

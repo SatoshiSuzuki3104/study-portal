@@ -600,6 +600,11 @@ def due_sources(sources, previous, now):
         host for key, host in hosts.items() if previous.get(key, {}).get("retryAfter", "") > now
     }
     active = [key for key, row in sources.items() if row["kind"] != "pending"]
+    # Also throttle manual reruns across sibling feeds on the same host.
+    cutoff = (datetime.fromisoformat(now) - timedelta(hours=1)).isoformat()
+    busy.update(
+        host for key, host in hosts.items() if previous.get(key, {}).get("checkedAt", "") > cutoff
+    )
     batch = []
     for key in sorted(active, key=lambda k: previous.get(k, {}).get("checkedAt", "")):
         if hosts[key] in busy:
@@ -798,19 +803,36 @@ def home_digest_items(top, retained, sources, now, *, limit=10, window_hours=24)
             continue
         eligible.append((stamp.timestamp(), item))
     eligible.sort(key=lambda entry: (entry[0], entry[1]["id"]), reverse=True)
-    by_id = {item["id"]: item for _, item in eligible}
-    ordered = [*top, *(item for _, item in eligible)]
-    result = []
-    seen = set()
-    for item in ordered:
-        item_id = item.get("id")
-        if item_id not in by_id or item_id in seen:
+    # Keep editorial ranking within six-hour bands. Rotate publishers before
+    # repeating one, without discarding articles from the full archive.
+    priority = {row["id"]: i for i, row in enumerate(top)}
+
+    def freshness_band(stamp):
+        return int((current.timestamp() - stamp) // 21600)
+
+    eligible.sort(
+        key=lambda pair: (freshness_band(pair[0]), priority.get(pair[1]["id"], len(priority)))
+    )
+    counts = {}
+    candidates = []
+    ids, urls, titles = set(), set(), set()
+    for stamp, item in eligible:
+        title = " ".join(normalized(item.get("title", "")).split())
+        url = item["url"].split("#", 1)[0]
+        if item["id"] in ids or url in urls or (title and title in titles):
             continue
-        source = sources[item["source"]]
-        seen.add(item_id)
-        result.append({**by_id[item_id], "publisher": source["name"]})
-        if len(result) >= limit:
-            break
+        ids.add(item["id"])
+        urls.add(url)
+        if title:
+            titles.add(title)
+        publisher = sources[item["source"]]["name"]
+        band = freshness_band(stamp)
+        key = (band, publisher)
+        count = counts.get(key, 0)
+        candidates.append((band, count, {**item, "publisher": publisher}))
+        counts[key] = count + 1
+    candidates.sort(key=lambda entry: entry[:2])
+    result = [row for _, _, row in candidates[: max(0, limit)]]
     return result
 
 
