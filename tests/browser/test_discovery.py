@@ -59,6 +59,7 @@ def setup_page(browser, width, successful_photo_urls, automatic=True, *, context
         elif url == "https://fixture.test/nexus-discovery-catalog.json?v=24":
             route.fulfill(content_type="application/json", body=CATALOG)
         elif url.split("/")[-1] in {
+            "nexus-nature-photos.json",
             "nexus-mountains-index.json",
             "nexus-rivers-index.json",
             "nexus-volcanoes-catalog.json",
@@ -708,7 +709,7 @@ def run_nature_pilot(browser, width):
     ):
         panel.get_by_role("button", name=tab_name, exact=True).click()
         index = panel.locator("details").filter(has_text="対象一覧を検索")
-        index.locator("summary").click()
+        index.locator(":scope > summary").click()
         search = index.get_by_role("searchbox")
         search.wait_for()
         count, term, hits = {
@@ -725,7 +726,35 @@ def run_nature_pilot(browser, width):
         search.fill(term)
         assert preview.count() == 0
         assert index.locator("li").count() == hits
-        index.locator("summary").click()
+        if ids[-1] == "R002":
+            search.fill("木曽川水系")
+            index.get_by_text("詳細を見る", exact=True).click()
+            assert "木曽川 229 km" in preview.inner_text()
+            assert "イタセンパラ" in preview.inner_text()
+            assert "長良川河口堰" in preview.inner_text()
+            assert (
+                preview.get_by_text("自然環境", exact=True)
+                .get_attribute("href")
+                .endswith("/0509_kiso_04.html")
+            )
+            search.fill("渡良瀬川")
+            assert "利根川水系" in index.inner_text()
+        else:
+            search.fill("羅臼岳")
+            index.get_by_text("詳細を見る", exact=True).click()
+            assert "663highland" in preview.inner_text()
+            assert "2014-08-28" in preview.inner_text()
+            assert (
+                preview.get_by_text("CC BY-SA 3.0", exact=True).get_attribute("href")
+                == "https://creativecommons.org/licenses/by-sa/3.0/"
+            )
+            if ids[-1] == "V001":
+                assert (
+                    preview.get_by_text("気象庁の写真集", exact=False)
+                    .get_attribute("href")
+                    .endswith("volpictures.html#102")
+                )
+        index.locator(":scope > summary").click()
         cards = panel.locator("article[data-nature-id]")
         assert cards.evaluate_all("els => els.map(el => el.dataset.natureId)") == ids
         assert cards.evaluate_all("els => els.map(el => el.dataset.dialogueItem)") == [
@@ -1262,6 +1291,11 @@ def verify_cosmos(browser, width):
     page.goto("https://fixture.test/cosmos/index.html")
     page.locator("#count").get_by_text("22件", exact=True).wait_for()
     assert page.locator("#category option").count() == 11
+    page.get_by_role("button", name="太陽系外惑星の詳細を見る", exact=True).click()
+    quiz = page.get_by_role("dialog")
+    quiz.get_by_role("button", name="0.1倍", exact=True).click()
+    assert quiz.get_by_text("面積比が0.01", exact=False).is_visible()
+    page.keyboard.press("Escape")
     page.locator("#query").fill("ＬＡＮＩＡＫＥＡ")
     assert page.locator("#topics article").count() == 1
     page.get_by_role("button", name="ラニアケア超銀河団の詳細を見る").click()
