@@ -1,0 +1,8 @@
+{
+  "contract_version": 1,
+  "metric_id": "UP.36",
+  "title_ja": "850hPa 水蒸気混合比（水面基準近似）",
+  "unit": "g/kg",
+  "revision": 1,
+  "status": "作成中"
+}
