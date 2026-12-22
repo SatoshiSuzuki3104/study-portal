@@ -2,7 +2,9 @@
 """Validate NEXUS individual item pack against the current repository. No network or secrets."""
 
 import argparse, datetime as dt, json, re, sys
+from collections import Counter
 from pathlib import Path
+import subprocess
 from urllib.parse import urlsplit
 import xml.etree.ElementTree as ET
 from jsonschema import Draft202012Validator
@@ -280,7 +282,24 @@ def check(repo, pack=None):
         chars = 0
         for f in fs.values():
             rel = Path(f["path"])
-            need(rel.parts[:2] == ("figures", mid), "cross-ID figure reference")
+            owner = f.get("shared_from", mid)
+            need(rel.parts[:2] == ("figures", owner), "cross-ID figure reference: " + mid)
+            if "shared_from" in f:
+                need(
+                    owner != mid and any(x["id"] == owner for x in e["related_metrics"]),
+                    "unrelated shared figure owner: " + mid,
+                )
+                owner_path = b / "items" / (owner + ".json")
+                if pack and not owner_path.exists():
+                    owner_path = repo / BASE / "items" / owner_path.name
+                owner_figures = load(owner_path)["items"][owner]["article"]["figures"]
+                need(
+                    any(
+                        x["path"] == f["path"] and "shared_from" not in x
+                        for x in owner_figures.values()
+                    ),
+                    "shared figure is not registered by its owner: " + f["path"],
+                )
             fp = b / rel
             if pack and not fp.is_file():
                 fp = repo / BASE / rel
@@ -334,17 +353,82 @@ def check(repo, pack=None):
     return results
 
 
+def audit_ledger(repo):
+    paths = [
+        BASE.as_posix(),
+        "world_backend/encyclopedia_contract",
+        "world500_catalog.json",
+        "world_encyclopedia_status.csv",
+    ]
+
+    def git(*args):
+        return subprocess.check_output(["git", "-C", str(repo), *args], text=True).strip()
+
+    revision = git("rev-parse", "HEAD")
+    need(
+        not git("status", "--porcelain", "--untracked-files=all", "--", *paths),
+        "commit the encyclopedia audit inputs before recording their Git revision",
+    )
+    individual = check(repo)
+    current_ids = {item["id"] for item in individual}
+    catalog = {m["id"]: m for m in load(repo / "world500_catalog.json")["metrics"]}
+    base = repo / BASE
+    manifest = load(base / "manifest.json")["items"]
+    need(set(manifest) <= catalog.keys(), "legacy manifest includes an unknown metric")
+    legacy = []
+    for metric_id, source in sorted(manifest.items()):
+        if metric_id in current_ids or not source.get("file"):
+            continue
+        file = source["file"]
+        need(Path(file).name == file, "invalid legacy article path: " + metric_id)
+        entry = load(base / file)["items"][metric_id]
+        need(
+            entry["metric_id"] == metric_id and entry["unit"] == catalog[metric_id]["unit"],
+            "legacy ID/unit mismatch: " + metric_id,
+        )
+        legacy.append(
+            {"id": metric_id, "revision": entry["revision"], "status": entry["content_status"]}
+        )
+    need(
+        git("rev-parse", "HEAD") == revision
+        and not git("status", "--porcelain", "--untracked-files=all", "--", *paths),
+        "encyclopedia audit inputs moved during the audit",
+    )
+    return {
+        "commit": revision,
+        "catalog_count": len(catalog),
+        "without_content_count": len(catalog) - len(individual) - len(legacy),
+        "individual": {
+            "count_by_status": dict(Counter(x["status"] for x in individual)),
+            "items": individual,
+        },
+        "legacy_only": {
+            "count_by_status": dict(Counter(x["status"] for x in legacy)),
+            "items": legacy,
+        },
+        "source_review": "not_assessed",
+    }
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--repo", type=Path, required=True)
-    ap.add_argument("--pack", type=Path)
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument("--pack", type=Path)
+    mode.add_argument("--audit-ledger", action="store_true")
     a = ap.parse_args()
     try:
+        repo = a.repo.resolve()
+        data = (
+            audit_ledger(repo)
+            if a.audit_ledger
+            else {"items": check(repo, a.pack.resolve() if a.pack else None)}
+        )
         print(
             json.dumps(
                 {
                     "result": "PASS",
-                    "items": check(a.repo.resolve(), a.pack.resolve() if a.pack else None),
+                    **data,
                     "limitations": "Structural checks only; not scientific, source or rendering verification.",
                 },
                 ensure_ascii=False,

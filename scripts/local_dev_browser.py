@@ -200,12 +200,7 @@ def live_app(workdir, executable):
                 expect(page.locator("#syncBadge")).to_have_text("同期済み", timeout=60000)
                 assert ("POST", "/auth/v1/token") in requests, "Browser login not observed"
                 assert ("POST", commit_path) in requests, "Browser save not observed"
-                question = page.evaluate("""() => {
-                    const selection = state.sel;
-                    const qualification = data.find(item => item.id === selection.id);
-                    return [selection.id, qualification.subjects[selection.sub].n,
-                        selection.year, selection.q].join('|');
-                }""")
+                question = page.evaluate("recordKey()")
                 page.context.close()
                 session = api.request(
                     "/auth/v1/token?grant_type=password",
@@ -225,6 +220,14 @@ def live_app(workdir, executable):
                     "time": datetime.now(timezone.utc).isoformat(),
                 }
                 payload["dailyActivity"][event_id] = event
+                answer_id = "synthetic-restore-answer"
+                answer_url = "https://chatgpt.com/c/synthetic-restore-answer"
+                view_id = "synthetic-restore-view"
+                view_event = {"kind": "manual", "time": event["time"]}
+                payload["answers"][question] = [
+                    {"id": answer_id, "title": "Synthetic restore answer", "url": answer_url}
+                ]
+                payload["answerViews"][question] = {answer_id: {answer_url: {view_id: view_event}}}
                 saved = api.request(
                     commit_path, anon, token=token, body={"p_expected": 1, "p_payload": payload}
                 )
@@ -261,13 +264,17 @@ def live_app(workdir, executable):
                 expect(badge).to_have_text("同期済み", timeout=60000)
                 expect(reset).to_be_enabled()
                 assert phone.evaluate("(id) => state.dailyActivity[id]", event_id) == event
+                expect(phone.locator("#answerList .view-count")).to_have_text("閲覧 1回")
+                assert phone.evaluate("() => state.answerViews") == payload["answerViews"]
                 account_key = (
                     f"techStudyPortal.v2.account.{quote(API_ORIGIN, safe='')}.{user['id']}"
                 )
                 backup = phone.evaluate("() => portalDB.exportAll()")
                 assert backup["completeness"] == "complete"
                 entry = next(entry for entry in backup["entries"] if entry["key"] == account_key)
-                assert json.loads(entry["raw"])["state"]["dailyActivity"][event_id] == event
+                restored = json.loads(entry["raw"])["state"]
+                assert restored["dailyActivity"][event_id] == event
+                assert restored["answerViews"] == payload["answerViews"]
                 assert all(path != commit_path for _, path in mobile_requests)
                 assert api.request(endpoint, anon, token=token) == expected
                 assert not external, "External browser network attempt escaped CSP"
@@ -278,6 +285,7 @@ def live_app(workdir, executable):
                             "browser_api_requests": len(requests) + len(mobile_requests),
                             "external_requests": len(external),
                             "restored_activity": 1,
+                            "restored_answer_views": 1,
                             "mobile_rpc_writes": 0,
                             "unchanged_remote_revision": saved["revision"],
                             "result": "PASS",

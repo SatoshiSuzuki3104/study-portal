@@ -783,6 +783,10 @@
                       "type": "string",
                       "pattern": "^figures/[A-Z]+\\.\\d+/[a-z0-9_-]+\\.(svg|png|jpg|jpeg|webp)$"
                     },
+                    "shared_from": {
+                      "type": "string",
+                      "pattern": "^[A-Z]+\\.\\d+$"
+                    },
                     "alt": {
                       "type": "string",
                       "minLength": 1

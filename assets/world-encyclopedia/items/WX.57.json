@@ -9,8 +9,8 @@
       "title_en": "Daily minimum visibility",
       "unit": "m",
       "content_status": "作成中",
-      "revision": 1,
-      "updated_at": "2026-12-10",
+      "revision": 2,
+      "updated_at": "2026-12-14",
       "wikipedia": {
         "summary": "視程は大気の透明度と物体の視認性に関連する距離の概念である。霧、降水、粒子などによる光の散乱や吸収が関係する。気象光学距離と肉眼視程、滑走路視距離は測定や定義の違いを考慮する必要がある。",
         "scope": "独自初稿。Wikipedia本文の照合は未実施。",
@@ -163,6 +163,10 @@
                 {
                   "type": "figure",
                   "id": "attenuation"
+                },
+                {
+                  "type": "figure",
+                  "id": "mor-comparison"
                 }
               ]
             },
@@ -525,6 +529,12 @@
             "alt": "光の指数減衰",
             "caption": "均質大気での直接光減衰",
             "source": "自作・仮想計算"
+          },
+          "mor-comparison": {
+            "path": "figures/WX.57/mor-comparison.svg",
+            "alt": "消散係数0.4・0.8・1.6 km⁻¹に対する気象光学距離の比較",
+            "caption": "均質大気・透過率5%の仮想計算。消散係数を2倍にすると距離は半分になる。",
+            "source": "自作・仮想計算。本文「気象光学距離の計算」の −ln(0.05)/β を使用。"
           }
         }
       },
@@ -620,7 +630,8 @@
             "トンネル内では煙や粉じんによる視認性低下を監視し、換気や交通管理設備との関係を考える。屋外気象モデルの視程から換気機の運転設定を直接決定しない。施設固有の設計条件と安全手順を優先する。"
           ],
           "figures": [
-            "attenuation"
+            "attenuation",
+            "mor-comparison"
           ],
           "chapters": [
             {
