@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEXUS スクショ問題作成</title>
+<style>
+  * { box-sizing:border-box }
+  body { margin:0; background:#f2f6fa; color:#17334a; font:15px/1.65 system-ui,sans-serif; padding:14px; overflow-wrap:anywhere }
+  h2 { font-size:18px; margin:0 0 8px }
+  p { margin:6px 0 12px }
+  small,summary { color:#38596d }
+  article,textarea,#drop { background:white; border:1px solid #b7cdda; padding:12px; border-radius:12px; margin:8px 0 }
+  #drop { border:2px dashed #65a7aa; text-align:center }
+  textarea { width:100%; font:inherit; color:inherit; resize:vertical }
+  button,.upload { display:inline-block; font:inherit; font-weight:600; padding:9px 13px; margin:4px 4px 4px 0; border:0; border-radius:10px; background:#dcebf3; color:#163f5b; cursor:pointer }
+  .primary,.upload { color:white; background:#006b67 }
+  button:disabled { opacity:.55 }
+  img { max-width:100%; max-height:280px; object-fit:contain }
+  mark { background:#fff0af }
+  b { color:#006b67 }
+</style>
+<h2>01　画像を読み取る</h2>
+<div id="drop" tabindex="0">
+  <button class="upload" id="choose">画像を選択</button>
+  <input hidden type="file" id="file" accept="image/png,image/jpeg,image/webp">
+  <div>ここをクリックして Ctrl＋V ／ ドロップ</div>
+  <small>PNG・JPEG・WebP（10 MBまで）</small>
+</div>
+<small>画像は保存せず端末内で解析。読取時に外部からOCRと日英辞書を取得します。文字だけでも作成できます。</small>
+<p id="status" role="status"></p>
+<img hidden id="preview" alt="読み取り元の画像">
+<h2><label for="source">02　原文を確認する</label></h2>
+<small>誤字・単位・改行を修正。隠したい範囲を選択すると指定できます。</small>
+<textarea id="source" rows="5" maxlength="6000" placeholder="ここに文章を貼り付けることもできます。"></textarea>
+<button class="primary" id="build">問題を作る</button>
+<button id="mask">選択部分を隠す</button>
+<button id="clear">クリア</button>
+<h2 id="count" aria-live="polite"></h2>
+<div id="cards"></div>
+<small>「暗記カードへ」で編集欄に転記します。保存したカードはログイン時に同期対象になります。</small>
+<script>
+  const el = id => document.getElementById(id);
+  const source = el('source');
+  const statusLine = el('status');
+  const preview = el('preview');
+  let busy = false;
+  let loader;
+
+  function loadOcr() {
+    loader ??= new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.integrity = 'sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F';
+      script.crossOrigin = 'anonymous';
+      script.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+      script.onload = resolve;
+      script.onerror = reject;
+      document.head.append(script);
+    });
+    return loader;
+  }
+
+  function discardImage() {
+    URL.revokeObjectURL(preview.src);
+    preview.removeAttribute('src');
+    preview.hidden = true;
+  }
+
+  async function readImage(file) {
+    if (busy || !file) return;
+    if (!/^image\/(png|jpeg|webp)$/.test(file.type) || file.size > 10485760) {
+      statusLine.textContent = '10 MB以下のPNG・JPEG・WebPを選んでください。';
+      return;
+    }
+    busy = true;
+    source.readOnly = true;
+    document.querySelectorAll('button').forEach(button => button.disabled = true);
+    discardImage();
+    preview.src = URL.createObjectURL(file);
+    statusLine.textContent = '画像と辞書を準備中…';
+    let worker;
+    let timer;
+    try {
+      await preview.decode();
+      if (preview.naturalWidth * preview.naturalHeight > 16000000) {
+        statusLine.textContent = '画像が大きすぎます。必要な部分を切り取ってください。';
+        discardImage();
+        return;
+      }
+      preview.hidden = false;
+      const deadline = new Promise((_, reject) => {
+        timer = setTimeout(reject, 90000);
+      });
+      await Promise.race([loadOcr(), deadline]);
+      const start = Tesseract.createWorker('jpn+eng', 1, {
+        cacheMethod: 'none',
+        workerPath: 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js',
+      });
+      try {
+        worker = await Promise.race([start, deadline]);
+      } catch (error) {
+        start.then(late => late.terminate(), () => {});
+        throw error;
+      }
+      statusLine.textContent = '文字を読み取り中…';
+      const { data } = await Promise.race([worker.recognize(file), deadline]);
+      const result = data.text.trim()
+        .replace(/[ \t]*([、。])[ \t]*/g, '$1')
+        .replace(/(?<=[一-龯ぁ-んァ-ヶー])[ \t]+(?=[一-龯ぁ-んァ-ヶー])/gu, '');
+      if (!result) throw new Error();
+      const next = [source.value.trim(), result].filter(Boolean).join('\n');
+      if (next.length > source.maxLength) {
+        statusLine.textContent = '合計6000字を超えるため追記できません。画像を分割してください。';
+        return;
+      }
+      source.value = next;
+      resetCards();
+      statusLine.textContent = (data.confidence < 75 ? '読取精度が低い可能性があります。' : '') +
+        result.length + '字を追記しました。画像と照合してください。';
+    } catch {
+      loader = null;
+      statusLine.textContent = '読み取れませんでした。画像を切り取って再試行するか、文字を貼り付けてください。';
+    } finally {
+      clearTimeout(timer);
+      busy = false;
+      source.readOnly = false;
+      document.querySelectorAll('button').forEach(button => button.disabled = false);
+      worker?.terminate();
+    }
+  }
+
+  el('choose').onclick = () => el('file').click();
+  el('file').onchange = event => {
+    readImage(event.target.files[0]);
+    event.target.value = '';
+  };
+  document.onpaste = event => {
+    const file = event.clipboardData.files[0];
+    if (file) {
+      event.preventDefault();
+      readImage(file);
+    }
+  };
+  document.ondragover = event => event.preventDefault();
+  document.ondrop = event => {
+    event.preventDefault();
+    readImage(event.dataTransfer.files[0]);
+  };
+
+  function resetCards() {
+    el('cards').replaceChildren();
+    el('count').textContent = '';
+  }
+  source.oninput = resetCards;
+  el('clear').onclick = () => {
+    discardImage();
+    source.value = '';
+    statusLine.textContent = '';
+    resetCards();
+  };
+
+  function addCard(kind, q, a, line) {
+    if (!a || !q || q.length > 160 || a.length > 240) return;
+    const card = document.createElement('article');
+    const title = document.createElement('b');
+    title.textContent = kind;
+    const prompt = document.createElement('p');
+    prompt.textContent = q;
+    const answer = document.createElement('details');
+    const summary = document.createElement('summary');
+    summary.textContent = '答えと根拠を見る';
+    const solution = document.createElement('p');
+    solution.textContent = a;
+    const evidence = document.createElement('small');
+    const index = line.indexOf(a);
+    const highlight = document.createElement('mark');
+    highlight.textContent = a;
+    evidence.append('原文　', line.slice(0, index), highlight, line.slice(index + a.length));
+    answer.append(summary, solution, evidence);
+    const send = document.createElement('button');
+    send.textContent = '暗記カードへ';
+    send.onclick = () => parent.postMessage({ type: 'capture-card', q, a }, '*');
+    card.append(title, prompt, answer, send);
+    el('cards').append(card);
+  }
+
+  function makeQuestions(line) {
+    const contrast = line.match(/^(.+?こと)と、?(.+?こと)は(?:別|異な)/);
+    const definition = !contrast && line.match(/^(.{1,32}?)(?<!こ)とは[、,]?(.{3,})/);
+    const rule = line.match(/^(.{2,36}?(?:には|際は|場合は))[、,](.+)/);
+    if (contrast) {
+      addCard('混同注意', '「' + contrast[1] + '」と区別すべきことは何か。', contrast[2], line);
+    } else if (definition) {
+      addCard('用語説明', definition[1] + 'とは何か。', definition[2], line);
+    } else if (rule) {
+      addCard('条件と対応', rule[1] + '、何に注意する必要があるか。', rule[2], line);
+    }
+    const numbers = line.match(/[+−-]?[0-9０-９]+(?:[.,．][0-9０-９]+)*(?:\s?(?:℃|°C|％|%|kPa|hPa|kW|kV|mm|cm|km|m\/s|秒|分|時間|日|年|度|回|[VWAΩm]))?/g);
+    const terms = line.match(/[一-龯々]{2,}|[ァ-ヶー]{3,}|[A-Z]{2,}/g) || [];
+    const ranked = terms.filter(word => !/^(必要|場合|以上|以下|重要|一般|注意|部分|使用|利用|可能|確認)$/.test(word))
+      .sort((a, b) => b.length - a.length);
+    const keys = new Set([definition?.[1], ...(numbers || []), ...ranked].filter(Boolean));
+    let made = 0;
+    for (const key of keys) {
+      if (line.replaceAll(key, '').length < 4) continue;
+      addCard('穴埋め', line.replaceAll(key, '【　】'), key, line);
+      if (++made === 2) break;
+    }
+  }
+
+  function showCount(skipped = 0) {
+    const total = el('cards').childElementCount;
+    el('count').textContent = (total ? '03　確認問題 ' + total + '問' : '原文の一部を選んで「選択部分を隠す」を押してください。') +
+      (skipped ? '（長文 ' + skipped + '件は分割してください）' : '');
+  }
+  el('build').onclick = () => {
+    resetCards();
+    let skipped = 0;
+    const lines = source.value.split(/(?<=[。！？])|\n/).map(line => line.trim()).filter(Boolean);
+    for (const line of new Set(lines)) {
+      if (line.length > 150) skipped++;
+      else makeQuestions(line);
+    }
+    showCount(skipped);
+  };
+  el('mask').onclick = () => {
+    const { value, selectionStart, selectionEnd } = source;
+    const key = value.slice(selectionStart, selectionEnd).trim();
+    const before = value.slice(0, selectionStart).split(/[。！？\n]/).pop();
+    const after = value.slice(selectionEnd).split(/[。！？\n]/)[0];
+    const line = (before + value.slice(selectionStart, selectionEnd) + after).trim();
+    if (!key || key === line || line.length > 150) {
+      statusLine.textContent = '150字以内の一文の一部を選んでください。';
+      return;
+    }
+    addCard('手動穴埋め', line.replaceAll(key, '【　】'), key, line);
+    showCount();
+  };
+</script>
+</html>
