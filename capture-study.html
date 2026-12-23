@@ -18,6 +18,10 @@
   img { max-width:100%; max-height:280px; object-fit:contain }
   mark { background:#fff0af }
   b { color:#006b67 }
+  .choices { display:grid; gap:6px }
+  .choices button { text-align:left; margin:0; overflow-wrap:anywhere }
+  .choices [aria-pressed=true] { color:white; background:#24547b }
+  article summary { padding:10px 0; cursor:pointer }
 </style>
 <h2>01　画像を読み取る</h2>
 <div id="drop" tabindex="0">
@@ -33,8 +37,10 @@
 <small>誤字・単位・改行を修正。隠したい範囲を選択すると指定できます。</small>
 <textarea id="source" rows="5" maxlength="6000" placeholder="ここに文章を貼り付けることもできます。"></textarea>
 <button class="primary" id="build">問題を作る</button>
+<button class="primary" id="advanced">四択・ひっかけ・応用を作る</button>
 <button id="mask">選択部分を隠す</button>
 <button id="clear">クリア</button>
+<p><small>発展問題は定義・条件・対比・数値の境界など、原文から判定できる形式だけ作ります。選択肢を押すと採点と解説が開きます。</small></p>
 <h2 id="count" aria-live="polite"></h2>
 <div id="cards"></div>
 <small>「暗記カードへ」で編集欄に転記します。保存したカードはログイン時に同期対象になります。</small>
@@ -176,22 +182,185 @@
     highlight.textContent = a;
     evidence.append('原文　', line.slice(0, index), highlight, line.slice(index + a.length));
     answer.append(summary, solution, evidence);
-    const send = document.createElement('button');
-    send.textContent = '暗記カードへ';
-    send.onclick = () => parent.postMessage({ type: 'capture-card', q, a }, '*');
-    card.append(title, prompt, answer, send);
+    card.append(title, prompt, answer, transferButton(q, a));
     el('cards').append(card);
   }
 
-  function makeQuestions(line) {
+  function transferButton(q, a) {
+    const send = document.createElement('button');
+    send.textContent = '暗記カードへ';
+    send.onclick = () => parent.postMessage({ type: 'capture-card', q, a }, '*');
+    return send;
+  }
+
+  // The first candidate is the key. Keep each explanation paired during shuffling.
+  function practice(line, kind, question, options, why) {
+    const choices = options.map((label, index) => ({ label, index }));
+    if (new Set(options).size !== options.length) return;
+    if (kind === '四択') {
+      for (let i = choices.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [choices[i], choices[j]] = [choices[j], choices[i]];
+      }
+    }
+    const card = document.createElement('article');
+    const title = document.createElement('b');
+    title.textContent = kind;
+    const prompt = document.createElement('p');
+    prompt.textContent = question;
+    const result = document.createElement('p');
+    result.setAttribute('role', 'status');
+    const answer = document.createElement('details');
+    const summary = document.createElement('summary');
+    summary.textContent = '正解・詳しい解説を見る';
+    const solution = document.createElement('b');
+    solution.textContent = '正解　' + options[0];
+    answer.append(summary, solution);
+    const stack = document.createElement('div');
+    stack.className = 'choices';
+    const labels = [];
+    for (const { label, index } of choices) {
+      const prefix = kind === '四択' ? 'ABCD'[labels.length] + '　' : '';
+      labels.push(prefix + label);
+      const button = document.createElement('button');
+      button.textContent = prefix + label;
+      button.onclick = () => {
+        for (const item of stack.children) item.removeAttribute('aria-pressed');
+        button.setAttribute('aria-pressed', 'true');
+        result.textContent = index ? '不正解　' + why[index] : '正解！　' + why[0];
+        answer.open = true;
+      };
+      stack.append(button);
+      const reason = document.createElement('p');
+      reason.textContent = (index ? '× ' : '○ ') + prefix + label + '　' + why[index];
+      answer.append(reason);
+    }
+    const evidence = document.createElement('small');
+    evidence.textContent = '根拠となる原文　' + line;
+    answer.append(evidence);
+    const q = question + '　' + labels.join(' ／ ');
+    const a = options[0] + '　' + why[0];
+    card.append(title, prompt, stack, result, answer);
+    if (q.length <= 160 && a.length <= 240) {
+      card.append(transferButton(q, a));
+    } else {
+      const note = document.createElement('small');
+      note.textContent = '暗記カードの文字数上限を超えるため、ここで演習できます。';
+      card.append(note);
+    }
+    el('cards').append(card);
+  }
+
+  function advanced(line, contrast, definition, rule, keys) {
+    const ask = (kind, question, options, why) => practice(line, kind, question, options, why);
+    const judge = (statement, valid, reason, trap) => {
+      const yes = ['正しい', '誤り'];
+      ask('ひっかけ', statement, valid ? yes : yes.reverse(), [reason, trap]);
+    };
+    const limit = line.normalize("NFKC").replaceAll("°C", "℃").match(/^([^0-9０-９+−.,．、-]{1,30}?)([0-9]{1,6})(℃|%|％|秒|分|時間|日|回|V|A|kW|mm|cm|m)(以上|以下|未満|超)(?:である|とする|です)?。?$/);
+    if (limit) {
+      const [, subject, value, unit, op] = limit;
+      const higher = op === '以上' || op === '超';
+      const equal = op === '以上' || op === '以下';
+      const boundary = value + unit;
+      const why = '「' + op + '」は' + boundary + (higher ? 'より大きい値' : 'より小さい値') +
+        'を指し、境界値そのものを' + (equal ? '含みます。' : '含みません。');
+      const wrong = ['以上', '以下', '未満', '超'].filter(word => word !== op);
+      ask('四択', '原文どおりに条件を完成させよう。' + subject + boundary + '【　】',
+        [op, ...wrong], [why, ...wrong.map(word => '「' + word + '」は' +
+          ({以上:'境界を含む上側', 以下:'境界を含む下側', 未満:'境界を除く下側', 超:'境界を除く上側'})[word] + 'です。')]);
+      judge(subject + boundary + op + '。ちょうど' + boundary + 'でも条件を満たす。', equal, why,
+        '等号の有無を確認しましょう。' + why);
+      const inside = (Number(value) + (higher ? 1 : -1)) + unit;
+      const outside = (Number(value) + (higher ? -1 : 1)) + unit;
+      const values = [inside, boundary, outside];
+      if (Math.random() < 0.5) values.reverse();
+      ask('応用', subject + boundary + op + '。記録が ' + values.join('、') + ' のとき、該当するのは何件？',
+        [equal ? '2件' : '1件', equal ? '1件' : '2件', '3件'],
+        [inside + 'は該当し、' + outside + 'は対象外です。' + why, '境界の扱いが逆です。' + why,
+          outside + 'は条件の範囲外です。']);
+      return;
+    }
+    if (contrast && /は(?:別(?:である|です|だ)?|異なる|異なります)。?$/.test(line)) {
+      const [, first, second] = contrast;
+      if (first === second) return;
+      const why = '原文は「' + first + '」と「' + second + '」を区別しています。一方の実施だけでは他方を確認できません。';
+      ask('四択', '「' + first + '」と「' + second + '」の関係として原文が示すのは？',
+        ['別々に区別する', '同じ意味である', '必ず同時に行う', '両立できない'],
+        [why, '対象や操作の違いを無視しています。', '区別するという記述から、同時実施の義務は導けません。', '別の事柄でも互いに排他的とは限りません。']);
+      judge('「' + second + '」を「' + first + '」と言い換えても意味は同じだ。', false, why,
+        '似た目的に見えても、操作を置き換えると確認する内容が変わります。');
+      ask('応用', '点検票に「' + second + '」だけが記録されています。「' + first + '」の欄をどう扱う？',
+        ['別に確認する', '実施済みにする', '未実施と断定する'],
+        [why, '記録の対象が違います。実施を示す証拠が必要です。', '記録がないことは未実施の証明にはなりません。']);
+      return;
+    }
+    if (contrast) return;
+    const protect = line.match(/^(?:([^、]+)[、])?([^、。を]{1,22})を([^、。から]{1,22})から保護する(?:必要がある|こと)?。?$/);
+    if (protect) {
+      const [, context, target, hazard] = protect;
+      if (target === hazard) return;
+      const why = '「を」の前の' + target + 'が保護対象で、「から」の前の' + hazard + 'が避ける要因です。';
+      ask('四択', (context || '原文で') + '、保護対象と避ける要因の組み合わせは？',
+        [target + 'を' + hazard + 'から守る', hazard + 'を' + target + 'から守る', target + 'を' + hazard + 'にさらす', '保護は不要'],
+        [why, '保護対象と要因が逆です。', 'さらすのは、影響を避ける操作と逆です。', '原文は保護するよう明記しています。']);
+      judge('「' + hazard + '」が保護される側である。', false, why, '「から」は保護する相手ではなく、避けたい要因を示します。');
+      ask('応用', '作業後も' + target + 'に' + hazard + 'の影響が残っています。原文の対策を点検するなら？',
+        [target + 'の保護状態を確認する', '作業記録だけで十分とする', hazard + 'への対策をやめる'],
+        [why + '作業の有無と対策の効果を分けて確認します。', '記録だけでは影響を防げたか分かりません。', '対策をやめると原文の目的を満たせません。']);
+      return;
+    }
+    const fact = !definition && !rule && line.match(/^([^、。は]{1,25})は([^、。]{1,40}?)である。?$/);
+    if (fact && !contrast && !/ではない|とは$/.test(fact[1])) {
+      const [, subject, value] = fact;
+      const reason = '「は」の前の「' + subject + '」が主題で、「' + value + '」はそれについて述べた内容です。';
+      ask('四択', '「' + subject + '」について、原文に一致する記述は？',
+        [value + 'である', value + 'ではない', value + 'かどうか未確定', '原文に記述がない'],
+        [reason, '肯定と否定が逆です。', '「である」は可能性を述べる表現ではありません。', '主題の直後に記されています。']);
+      judge('「' + subject + 'は' + value + 'ではない」という要約は原文と一致する。', false,
+        reason + '否定を加えると結論が逆になります。', '文末の「ではない」に注意しましょう。');
+      ask('応用', '資料の「' + subject + '」欄が「未確定」になっています。原文に沿った修正は？',
+        [value + 'と記す', '未確定のままにする', value + 'ではないと記す'],
+        [reason, '原文には判断を保留する表現がありません。', '原文の肯定を否定に変えています。']);
+      return;
+    }
+    const terms = [...keys].filter(key => key.length <= 24);
+    const key = terms[0];
+    if (!definition && !rule && key && terms.length >= 4 && line.replaceAll(key, '').length >= 4) {
+      ask('四択', '原文の空欄を補う語は？ ' + line.replaceAll(key, '【　】'), terms.slice(0, 4),
+        terms.slice(0, 4).map(word => '原文では「' + line.slice(Math.max(0, line.indexOf(word) - 6), line.indexOf(word) + word.length + 6) + '」の位置にあります。'));
+    }
+    if (definition && !/とは限ら|とは言え|とはいえ|とは異な|とは違|とは思|とは別/.test(line)) {
+      const [, term, meaning] = definition;
+      const reason = '「とは」の前が定義される用語、後ろが説明です。' + term + 'の説明は「' + meaning + '」です。';
+      judge('原文で「' + term + '」は説明される側の用語である。', true, reason, '説明と用語が逆です。' + reason);
+      ask('応用', '用語索引に「' + meaning + '」とあります。原文に対応する見出しは？',
+        [term, '該当する用語はない'], [reason, '原文の「とは」の直前に見出しがあります。']);
+      ask('四択', '原文の「' + term + '」と「' + meaning + '」の関係は？',
+        ['用語とその定義', '原因と結果', '二つの選択肢', '操作の順序'],
+        [reason, '因果を表す文ではありません。', '選択を求める記述ではありません。', '手順の前後を示す表現はありません。']);
+    } else if (rule) {
+      const [, condition, action] = rule;
+      const reason = '「' + condition + '」が適用条件です。原文が示す内容は「' + action + '」で、条件外の扱いは書かれていません。';
+      judge('「' + condition + '」という条件を外して、どんな場合にも当てはまると断定できる。', false, reason, '条件付きの説明をすべての場合に広げています。');
+      ask('応用', '「' + action + '」を別の事例に当てはめたい。最初に確認することは？',
+        ['「' + condition + '」に該当するか', '条件を確認せず適用する', '条件外では必ず逆と考える'],
+        [reason, '適用範囲の確認が抜けています。', '条件外での結論はこの一文からは導けません。']);
+      ask('四択', '「' + condition + '、' + action + '」から分かる適用範囲は？',
+        ['明記された条件下', '常に成立', '条件外だけ', '条件下では成立しない'],
+        [reason, '条件を無視しています。', '条件を逆に読んでいます。', '原文の結論を否定しています。']);
+    }
+  }
+
+  function makeQuestions(line, extended) {
     const contrast = line.match(/^(.+?こと)と、?(.+?こと)は(?:別|異な)/);
     const definition = !contrast && line.match(/^(.{1,32}?)(?<!こ)とは[、,]?(.{3,})/);
     const rule = line.match(/^(.{2,36}?(?:には|際は|場合は))[、,](.+)/);
-    if (contrast) {
+    if (!extended && contrast) {
       addCard('混同注意', '「' + contrast[1] + '」と区別すべきことは何か。', contrast[2], line);
-    } else if (definition) {
+    } else if (!extended && definition) {
       addCard('用語説明', definition[1] + 'とは何か。', definition[2], line);
-    } else if (rule) {
+    } else if (!extended && rule) {
       addCard('条件と対応', rule[1] + '、何に注意する必要があるか。', rule[2], line);
     }
     const numbers = line.match(/[+−-]?[0-9０-９]+(?:[.,．][0-9０-９]+)*(?:\s?(?:℃|°C|％|%|kPa|hPa|kW|kV|mm|cm|km|m\/s|秒|分|時間|日|年|度|回|[VWAΩm]))?/g);
@@ -199,6 +368,7 @@
     const ranked = terms.filter(word => !/^(必要|場合|以上|以下|重要|一般|注意|部分|使用|利用|可能|確認)$/.test(word))
       .sort((a, b) => b.length - a.length);
     const keys = new Set([definition?.[1], ...(numbers || []), ...ranked].filter(Boolean));
+    if (extended) return advanced(line, contrast, definition, rule, keys);
     let made = 0;
     for (const key of keys) {
       if (line.replaceAll(key, '').length < 4) continue;
@@ -212,16 +382,27 @@
     el('count').textContent = (total ? '03　確認問題 ' + total + '問' : '原文の一部を選んで「選択部分を隠す」を押してください。') +
       (skipped ? '（長文 ' + skipped + '件は分割してください）' : '');
   }
-  el('build').onclick = () => {
+  function generate(extended) {
     resetCards();
     let skipped = 0;
+    let unmatched = 0;
     const lines = source.value.split(/(?<=[。！？])|\n/).map(line => line.trim()).filter(Boolean);
     for (const line of new Set(lines)) {
       if (line.length > 150) skipped++;
-      else makeQuestions(line);
+      else {
+        const before = el('cards').childElementCount;
+        makeQuestions(line, extended);
+        if (before === el('cards').childElementCount) unmatched++;
+      }
     }
     showCount(skipped);
-  };
+    if (extended && unmatched) el('count').textContent += '（対象外 ' + unmatched + '文）';
+    if (extended && !el('cards').childElementCount) {
+      el('count').textContent = '発展問題を作れる文がありません。「温度は20℃以上。」のような短い文か、通常の問題作成をお試しください。';
+    }
+  }
+  el('build').onclick = () => generate(false);
+  el('advanced').onclick = () => generate(true);
   el('mask').onclick = () => {
     const { value, selectionStart, selectionEnd } = source;
     const key = value.slice(selectionStart, selectionEnd).trim();
