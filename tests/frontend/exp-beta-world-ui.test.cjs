@@ -137,3 +137,35 @@ test('EXP-beta optional DOM panels and explicit note handoff', async () => {
   const api = await import('../../frontend/expansion/world/world-ui.mjs');
   await verifyPanels(api, assert);
 });
+
+test('EX06 rejects impossible dates and transfers only comparable complete series', async () => {
+  const { validTimestamp } = await import('../../frontend/expansion/world/foundation.mjs');
+  const { analysisNote } = await import('../../frontend/expansion/research/analysis-note.mjs');
+  assert.ok(validTimestamp('2024-02-29T23:59:59.123456+09:00'));
+  for (const value of ['2025-02-29T00:00:00Z', '2024-02-29T24:00:00Z', '2026-04-31T08:00:00+09:00'])
+    assert.equal(validTimestamp(value), false);
+  const { result } = makeFixture();
+  result.missingRate = 0;
+  const note = JSON.parse(analysisNote(result));
+  assert.match(note.context, /欠測率0%/);
+  assert.match(note.findings[0], /因果関係を示しません/);
+  assert.ok(note.sources[1].limitations.includes(result.series[1].inputVersion));
+  for (const change of [
+    { n: 29 },
+    { missingRate: 0.1 },
+    { series: [null, null] },
+    { end: '2026-02-30' },
+  ])
+    assert.equal(analysisNote({ ...result, ...change }), null);
+  for (const change of [
+    { timeBasis: 'UTC' },
+    { location: 'other' },
+    { unit: 'A' },
+    { metricId: result.series[0].metricId },
+    { inputVersion: '' },
+  ])
+    assert.equal(
+      analysisNote({ ...result, series: [result.series[0], { ...result.series[1], ...change }] }),
+      null,
+    );
+});

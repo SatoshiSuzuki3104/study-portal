@@ -16,7 +16,31 @@ function createObservationRepository() {
       return null;
     }
   }
-  async function req(table, params, c, signal) {
+  // Limit public read concurrency; shared in-flight requests never retain credentials after completion.
+  const MAX_ACTIVE = 4;
+  let active = 0;
+  const waiting = [];
+  const pending = new Map();
+  function drain() {
+    while (active < MAX_ACTIVE && waiting.length) {
+      const task = waiting.shift();
+      active++;
+      task
+        .run()
+        .then(task.resolve, task.reject)
+        .finally(() => {
+          active--;
+          drain();
+        });
+    }
+  }
+  function scheduled(run) {
+    return new Promise((resolve, reject) => {
+      waiting.push({ run, resolve, reject });
+      drain();
+    });
+  }
+  async function readOnce(table, params, c, signal) {
     if (!c) throw Error('既存Supabaseの接続設定が必要です');
     let h = { apikey: c.key, Accept: 'application/json' };
     if (c.key.split('.').length === 3) h.Authorization = 'Bearer ' + c.key;
@@ -31,7 +55,12 @@ function createObservationRepository() {
         signal: ctl.signal,
         cache: 'no-store',
       });
-      if (!r.ok) throw Error('世界観測DB未導入または接続失敗（HTTP ' + r.status + '）');
+      if (!r.ok) {
+        const error = Error('世界観測DB未導入または接続失敗（HTTP ' + r.status + '）');
+        error.status = r.status;
+        error.retryAfter = r.headers?.get('Retry-After');
+        throw error;
+      }
       let j = await r.json();
       if (ctl.signal.aborted) throw ctl.signal.reason;
       if (!Array.isArray(j)) throw Error('応答形式不正');
@@ -41,14 +70,56 @@ function createObservationRepository() {
       clearTimeout(timer);
     }
   }
-  async function allRows(table, params, c, max = 30000) {
-    let out = [];
-    for (let i = 0; i < max; i += 500) {
-      let x = await req(table, { ...params, limit: 500, offset: i }, c);
-      out.push(...x);
-      if (x.length < 500) return out;
+  function retryDelay(error) {
+    if (error.retryAfter === undefined || ![429, 502, 503, 504].includes(error.status)) return null;
+    if (error.retryAfter == null || error.retryAfter === '') return 400;
+    const raw = String(error.retryAfter).trim();
+    const delay = /^\d+$/.test(raw) ? Number(raw) * 1000 : Date.parse(raw) - Date.now();
+    // Respect longer provider backoffs by surfacing the error, not retrying early.
+    if (!Number.isFinite(delay) || delay > 2000) return null;
+    return Math.max(400, delay);
+  }
+  async function readWithRetry(table, params, c) {
+    try {
+      return await scheduled(() => readOnce(table, params, c));
+    } catch (error) {
+      const delay = retryDelay(error);
+      if (delay === null) throw error;
+      await new Promise((resolve) => setTimeout(resolve, delay));
+      return scheduled(() => readOnce(table, params, c));
     }
-    throw Error('表示上限を超えました。期間を短くしてください。');
+  }
+  async function req(table, params, c, signal) {
+    if (!c) throw Error('既存Supabaseの接続設定が必要です');
+    if (signal) return readOnce(table, params, c, signal);
+    const query = new URLSearchParams(params);
+    query.sort();
+    const key = JSON.stringify([c.root, c.key, table, query.toString()]);
+    let request = pending.get(key);
+    if (!request) {
+      request = readWithRetry(table, query, c);
+      pending.set(key, request);
+      const clear = () => {
+        if (pending.get(key) === request) pending.delete(key);
+      };
+      request.then(clear, clear);
+    }
+    return JSON.parse(JSON.stringify(await request));
+  }
+  async function allRows(table, params, c, max = 30000) {
+    if (!Number.isSafeInteger(max) || max < 1) throw Error('表示上限の設定不正');
+    const out = [];
+    while (out.length < max) {
+      const limit = Math.min(500, max - out.length);
+      const rows = await readOnce(table, { ...params, limit, offset: out.length }, c);
+      if (rows.length > limit) throw Error('ページ応答件数不正');
+      out.push(...rows);
+      if (rows.length < limit) return out;
+    }
+    // Distinguish exactly max rows from truncation (including multiples of 500).
+    const extra = await readOnce(table, { ...params, limit: 1, offset: max }, c);
+    if (extra.length) throw Error('表示上限を超えました。期間を短くしてください。');
+    return out;
   }
   function db() {
     if (!dbPromise) {

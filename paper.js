@@ -1383,9 +1383,20 @@ async function paperResearchLibraryPersist(scope, mutate) {
     data.researchNotes = previous;
     throw Error('保存要求に失敗しました。JSON書出を利用してください。');
   }
-  await window.portalDB.flush();
-  if (paperResearchLibraryScope() !== scope)
-    throw Error('保存後にアカウント状態が変化しました。再表示して確認してください。');
+  const checkScope = () => {
+    if (paperResearchLibraryScope() !== scope)
+      throw Error('保存後にアカウント状態が変化しました。再表示して確認してください。');
+  };
+  const db = window.portalDB;
+  const key = scope === 'guest' ? 'techStudyPortal.v1' : scope;
+  await db.flush();
+  checkScope();
+  await db.verify(key);
+  checkScope();
+  const record = db.read(key, null);
+  const saved = (scope === 'guest' ? record : record?.state)?.paperStudy?.researchNotes;
+  if (!saved || JSON.stringify(saved) !== JSON.stringify(next))
+    throw Error('研究ノートの保存内容を確認できません。再表示して確認してください。');
 }
 function paperResearchRefreshLibrary() {
   const box = $('paperResearchNotes');

@@ -1,0 +1,673 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "SW",
+  "items": {
+    "SW.33": {
+      "metric_id": "SW.33",
+      "title_ja": "黒点総面積",
+      "title_en": "Total sunspot area",
+      "unit": "百万分の太陽半球",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-23",
+      "wikipedia": {
+        "summary": "黒点は周囲より暗く見える光球上の領域で、強い磁場を伴う。",
+        "scope": "黒点の基礎と指標の読み方",
+        "difference": "概説から一歩進み、日表のSunspot Area列をUTCの暦日ごとに読む。太陽面の縁では投影で狭く見える。写真の画素数と半球基準の面積を直接比べない。",
+        "checked_at": "2026-12-23",
+        "ja": {
+          "title": "黒点",
+          "url": "https://ja.wikipedia.org/wiki/%E9%BB%92%E7%82%B9"
+        },
+        "en": {
+          "title": "Sunspot",
+          "url": "https://en.wikipedia.org/wiki/Sunspot"
+        },
+        "attribution": "日英Wikipediaを参考に独自記述。本文・画像の転載なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "黒点総面積",
+        "lead": "黒点総面積はUTCの1日を単位に読む。見えている太陽半球の面積を百万等分した単位μHemで、黒点の広さをまとめる。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 何を測るか",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "見えている太陽半球の面積を百万等分した単位μHemで、黒点の広さをまとめる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DEF",
+                "NX"
+              ]
+            },
+            {
+              "title": "B02 背景",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "黒点は周囲より暗く見える光球上の領域で、強い磁場を伴う。日ごとの広さは同じ黒点を繰り返し含み得る。30日を代表する面積には日平均を使う。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DEF",
+                "NX"
+              ]
+            },
+            {
+              "title": "B03 例題",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "同じ2個でも50と50、20と180ならどちらが広いか。後者は200で前者100の2倍。"
+                },
+                {
+                  "type": "figure",
+                  "id": "concept"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DEF",
+                "NX"
+              ]
+            },
+            {
+              "title": "B04 対象日",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "UTCの0時は日本の午前9時。日表の1行は翌朝9時直前までを含み、日本の暦日には分割できない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DEF",
+                "NX"
+              ]
+            },
+            {
+              "title": "B05 日表の見出し",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "年・月・日を3列として左から第6列のSunspot Areaを読む。空白の幅は列番号に数えない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DEF",
+                "NX"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 定義から式へ",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "見えている太陽半球の面積を百万等分した単位μHemで、黒点の広さをまとめる。AはμHem単位の数値、fは半球に占める割合。100なら0.01%。"
+                },
+                {
+                  "type": "math",
+                  "latex": "f=A\\times10^{-6}",
+                  "note": "AはμHem単位の数値、fは半球に占める割合。100なら0.01%。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DEF",
+                "NX"
+              ]
+            },
+            {
+              "title": "T02 誤読の防止",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "太陽面の縁では投影で狭く見える。写真の画素数と半球基準の面積を直接比べない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DEF",
+                "NX"
+              ]
+            },
+            {
+              "title": "T03 非ゼロ日の割合",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "値を記録できた日だけを分母にする。1日で大きな値が出ても、その日が分子に加えるのは1だけ。"
+                },
+                {
+                  "type": "math",
+                  "latex": "q=100\\,d_{+}/d",
+                  "note": "有効日数dが正のとき、正の値の日数をd₊とする。今回は30÷30で約100.0%。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DEF",
+                "NX"
+              ]
+            },
+            {
+              "title": "T04 変動の要約",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "日最大は530μHem。期間で最初にこの値が載ったのは12月10日。ピーク日は期間全体の典型例とは限らない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DEF",
+                "NX"
+              ]
+            },
+            {
+              "title": "T05 区間で比べる",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "3区間の日平均は順に169、400.1、81μHem。等日数なので3平均の平均で全期間の値が戻る。"
+                },
+                {
+                  "type": "figure",
+                  "id": "compare"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DEF",
+                "NX"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 資料の版",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "NOAA SWPCのDaily Solar Data、2026年12月23日02時25分UT発行版を使用。発行日は最終観測日の翌日。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DEF",
+                "NX"
+              ]
+            },
+            {
+              "title": "E02 欠測の確認",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Sunspot Areaに非負整数が30個あることを確認した。他列の−999や星印はこの列のゼロに置き換えない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DEF",
+                "NX"
+              ]
+            },
+            {
+              "title": "E03 原典で検算",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "2026年11月23日〜12月22日UTCの30日で黒点総面積の日平均は216.7μHem。正の値は30日。日最大は530μHem。期間で最初にこの値が載ったのは12月10日。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DEF",
+                "NX"
+              ]
+            },
+            {
+              "title": "E04 別指標と照合",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "面積と新規数が逆方向に動く場合、既存領域の成長・減衰を調べる。同じ領域を翌日も測る。面積の延べ和は固有の領域の広さになるだろうか。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DEF",
+                "NX"
+              ]
+            },
+            {
+              "title": "E05 収集条件",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "既存のsolar_dailyは16列と日付重複を検査する。範囲外の整数や変換できない欄を除くため、出力件数も数える。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DEF",
+                "NX"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 再現の準備",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "発行時刻と見出しを含む原表を保存し、UTC日付とSunspot Areaだけの作業表を作る。更新後の末尾30行とは期間が変わる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DEF",
+                "NX"
+              ]
+            },
+            {
+              "title": "P02 手計算",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "同じ2個でも50と50、20と180ならどちらが広いか。まず分類や単位をそろえ、次に図の各棒の値を説明する。後者は200で前者100の2倍。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DEF",
+                "NX"
+              ]
+            },
+            {
+              "title": "P03 集計の確認",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "30行を古い順に10行ずつ区切り、各組で日平均と正の値の日数を求める。3区間の日平均は順に169、400.1、81μHem。等日数なので3平均の平均で全期間の値が戻る。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DEF",
+                "NX"
+              ]
+            },
+            {
+              "title": "P04 追加調査",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "同じ領域を翌日も測る。面積の延べ和は固有の領域の広さになるだろうか。必要な追加資料と、日表だけで検証できる仮説を分けて書こう。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DEF",
+                "NX"
+              ]
+            },
+            {
+              "title": "P05 理解の確認",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "黒点総面積について、対象期間、単位、比較の限界を添えて報告する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "同じ2個でも50と50、20と180ならどちらが広いか。",
+                  "answer": "後者は200で前者100の2倍。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "期間内の非ゼロ日数は？",
+                  "answer": "30日。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "この列の解釈で注意することは？",
+                  "answer": "太陽面の縁では投影で狭く見える。写真の画素数と半球基準の面積を直接比べない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DEF",
+                "NX"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "concept": {
+            "path": "figures/SW.33/concept.svg",
+            "alt": "50＋50 100μHem、20＋180 200μHem",
+            "caption": "同じ2個でも50と50、20と180ならどちらが広いか。後者は200で前者100の2倍。",
+            "source": "自作。本文の仮想例を図示。"
+          },
+          "compare": {
+            "path": "figures/SW.33/compare.svg",
+            "alt": "11/23–12/2 169μHem、12/3–12/12 400.1μHem、12/13–22 81μHem",
+            "caption": "NOAA日表の連続する30日を3等分。2026年11月23日〜12月22日UTCの30日で黒点総面積の日平均は216.7μHem。正の値は30日。",
+            "source": "NOAA SWPC Daily Solar Dataから独自集計。"
+          }
+        }
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "黒点総面積はUTCの1日を単位に読む。見えている太陽半球の面積を百万等分した単位μHemで、黒点の広さをまとめる。",
+            "同じ2個でも50と50、20と180ならどちらが広いか。",
+            "後者は200で前者100の2倍。"
+          ],
+          "figures": [
+            "concept"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 何を測るか"
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 例題"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "DEF",
+            "NX"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "黒点は周囲より暗く見える光球上の領域で、強い磁場を伴う。",
+            "日ごとの広さは同じ黒点を繰り返し含み得る。30日を代表する面積には日平均を使う。",
+            "2026年11月23日〜12月22日UTCの30日で黒点総面積の日平均は216.7μHem。正の値は30日。3区間の日平均は順に169、400.1、81μHem。等日数なので3平均の平均で全期間の値が戻る。",
+            "太陽面の縁では投影で狭く見える。写真の画素数と半球基準の面積を直接比べない。面積と新規数が逆方向に動く場合、既存領域の成長・減衰を調べる。"
+          ],
+          "figures": [
+            "concept",
+            "compare"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 背景"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 誤読の防止"
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 区間で比べる"
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 原典で検算"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "DEF",
+            "NX"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 何を測るか",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 背景",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 例題",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 定義から式へ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 誤読の防止",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 非ゼロ日の割合",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 変動の要約",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 区間で比べる",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 原典で検算",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 3,
+              "title": "E04 別指標と照合",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 手計算",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 理解の確認",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "references": [
+        {
+          "id": "DATA",
+          "organization": "NOAA SWPC",
+          "title": "Daily Solar Data",
+          "url": "https://services.swpc.noaa.gov/text/daily-solar-indices.txt",
+          "section": "2026-12-23 02:25 UT・第6列",
+          "checked_at": "2026-12-23"
+        },
+        {
+          "id": "DEF",
+          "organization": "NOAA SWPC",
+          "title": "Space Weather Glossary",
+          "url": "https://www.spaceweather.gov/content/space-weather-glossary",
+          "section": "sunspot",
+          "checked_at": "2026-12-23"
+        },
+        {
+          "id": "NX",
+          "organization": "NEXUS",
+          "title": "日次太陽指標",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/4f4f4355c384f3e04dc0c4f92b52ca9294c76aa2/world_backend/extra521.py",
+          "section": "SOLAR / solar_daily",
+          "checked_at": "2026-12-23"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "SW.34",
+          "relation": "面積と新規数が逆方向に動く場合、既存領域の成長・減衰を調べる。"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 2,
+          "theme": "一般知識の補助・太陽放射と大気"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": false,
+        "description": "概説から一歩進み、日表のSunspot Area列をUTCの暦日ごとに読む。太陽面の縁では投影で狭く見える。写真の画素数と半球基準の面積を直接比べない。"
+      }
+    }
+  }
+}

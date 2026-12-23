@@ -47,3 +47,11 @@ test('zero emphasis is not applied to clock labels or positive-only tiny values'
   assert.ok(dashboard.chartAxisTicks(axis, true).every((tick) => !tick.zero));
   assert.ok(dashboard.chartAxisTicks({ lo: 1e-12, hi: 5e-12 }).every((tick) => !tick.zero));
 });
+
+test('fixed quarter ticks retain the plotted values for WX.07, WX.38 and SEA.18', () => {
+  for (const hi of [25, 15, 5]) {
+    for (const tick of dashboard.chartAxisTicks({ lo: 0, hi })) {
+      assert.equal(Number(tick.label), tick.value);
+    }
+  }
+});
