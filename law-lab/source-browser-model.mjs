@@ -29,3 +29,14 @@ export function sourceCoverage(manifest, available) {
       known && expected === available && manifest.publicationStatus === 'complete-projection',
   };
 }
+
+// e-Gov law_data, 2026-12-23. Match only the two audited historical snapshots.
+export function revisionNotice(revisionId) {
+  if (
+    revisionId === '340CO0000000206_20260401_507CO0000000384' ||
+    revisionId === '407M50000400077_20260401_507M60000400068'
+  ) {
+    return ' 旧版を表示しています。収録版は2026年4月1日施行です。2026年12月23日にe-Govで同年12月2日施行版を確認しました。適用する条文は「公式法令を参照」で確認してください。';
+  }
+  return '';
+}
