@@ -20,6 +20,19 @@ function createObservationDashboard({
   onRefresh = () => {},
 }) {
   const byId = new Map(catalog.map((m) => [m.id, m]));
+  function storageNotice(metric) {
+    if (!metric.supported) return '';
+    if (metric.candidate_source === 'jepx_spot_daily') {
+      return 'JEPXは利用条件の確認と保存設定の有効化が必要です。取得試験だけでは保存されません。';
+    }
+    if (
+      metric.candidate_source?.startsWith('wb_') &&
+      /probeのみ|保存.*停止/.test(metric.blocker || '')
+    ) {
+      return '第三者の利用条件を確認するまで保存を保留しています。';
+    }
+    return '';
+  }
   const waterQuantities = new Map([
     ['RIV.01', 'level'],
     ['RIV.06', 'level'],
@@ -6127,6 +6140,10 @@ function createObservationDashboard({
           el('summary', '対象項目（' + card.metrics.length + '）'),
           el('small', card.metrics.map((m) => m.name).join(' / '), 'muted'),
         );
+        for (const metric of card.metrics) {
+          const notice = storageNotice(metric);
+          if (notice) metricDetails.append(el('p', metric.id + ' ' + notice));
+        }
         const holder = el('div', '', 'world500-card-controls'),
           msg = el('p', '表示位置に近づくと読み込みます。', 'muted world500-card-status'),
           chart = el('div');
@@ -6311,7 +6328,10 @@ function createObservationDashboard({
             }
           }
           if (!list.length) {
-            chart.append(el('p', '有効データなし（未取得・欠測・対象外など）。', 'muted'));
+            const notice = card.metrics.length === 1 && storageNotice(card.metrics[0]);
+            chart.append(
+              el('p', notice || '有効データなし（未取得・欠測・対象外など）。', 'muted'),
+            );
             appendObservationComment(chart, observationComment([], card, start, end));
             return;
           }
@@ -6703,6 +6723,7 @@ function createObservationDashboard({
   return {
     makeCards,
     makeIntegratedCards,
+    storageNotice,
     rangeBands,
     pressureProfiles,
     PROFILE_TYPES,

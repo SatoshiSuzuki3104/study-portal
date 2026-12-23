@@ -1236,3 +1236,15 @@ test('cross-domain matrix accepts sourced daily observations, including zero, an
   );
   assert.equal(d.crossDomainObservation(monthly), false);
 });
+
+test('storage notices separate conditional JEPX collection from WDI rights holds', () => {
+  const metrics = vm.runInNewContext(
+    fs.readFileSync('world500-catalog.js', 'utf8') + '\nWORLD500_CATALOG',
+  );
+  const notices = new Map(metrics.map((m) => [m.id, d.storageNotice(m)]));
+  for (const id of ['PWR.19', 'PWR.20']) assert.match(notices.get(id), /JEPX.*保存設定/);
+  for (const id of ['PWR.21', 'FIN.46', 'ENV.10']) assert.match(notices.get(id), /保存を保留/);
+  assert.equal(notices.get('FIN.38'), '');
+  assert.equal(notices.get('FIN.01'), '');
+  assert.equal([...notices.values()].filter(Boolean).length, 21);
+});
