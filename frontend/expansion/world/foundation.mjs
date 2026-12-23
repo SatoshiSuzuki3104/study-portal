@@ -15,7 +15,10 @@ function daysBetween(start, end) {
 function validTimestamp(value) {
   return (
     typeof value === 'string' &&
-    /(?:Z|[+-]\d{2}:\d{2})$/.test(value) &&
+    validDay(value.slice(0, 10)) &&
+    /^.{10}T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/.test(
+      value,
+    ) &&
     Number.isFinite(Date.parse(value))
   );
 }
@@ -348,6 +351,7 @@ function createSnapshotGuard(readScope, readDate) {
 }
 
 export {
+  daysBetween,
   validDay,
   validTimestamp,
   seriesGate,
