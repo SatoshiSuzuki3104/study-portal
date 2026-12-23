@@ -9,8 +9,8 @@
       "title_en": "Cumulative daily mean temperature",
       "unit": "℃・日",
       "content_status": "作成中",
-      "revision": 3,
-      "updated_at": "2026-12-09",
+      "revision": 4,
+      "updated_at": "2026-12-23",
       "wikipedia": {
         "summary": "生物季節学では生物の発育や季節現象を温度履歴と関連付けて理解するため、温度を時間について積算する方法が用いられる。代表的な度日の指標には基準温度を超えた部分を積算するものがあり、作物や昆虫の発育の推定などに利用される。ただし積算期間、基準温度、日平均温度の算出方法によって値は変わる。温度の積算は物体の熱エネルギーそのものを測定したものではない。用途によって指標の定義が異なるため、何を足し合わせた値なのかを確認する必要がある。",
         "scope": "関連概念：Growing degree-day（度日）",
@@ -591,37 +591,37 @@
         "figures": {
           "daily": {
             "path": "figures/BIO.08/daily.svg",
-            "alt": "仮想の日平均気温",
+            "alt": "仮想6日間の日平均気温は初日から順に-2、4、10、14、18、-1℃。",
             "caption": "6日間の−2、4、10、14、18、−1℃。",
             "source": "自作模式図／仮想条件（pipelineは現行取得コードに基づく）"
           },
           "cumulative": {
             "path": "figures/BIO.08/cumulative.svg",
-            "alt": "累積の推移",
+            "alt": "仮想6日間の各日終了時の積算値は初日から順に-2、2、12、26、44、43℃・日。",
             "caption": "−2、2、12、26、44、43℃・日。",
             "source": "自作模式図／仮想条件（pipelineは現行取得コードに基づく）"
           },
           "operation": {
             "path": "figures/BIO.08/operation.svg",
-            "alt": "日別寄与の計算",
+            "alt": "仮想6日間の日別寄与は初日から順に-2、4、10、14、18、-1℃・日。",
             "caption": "日平均気温の符号付き加算。",
             "source": "自作模式図／仮想条件（pipelineは現行取得コードに基づく）"
           },
           "pipeline": {
             "path": "figures/BIO.08/pipeline.svg",
-            "alt": "データ処理",
+            "alt": "ERA5の日別値を日本時間で取得し、年初から連続性を検査。欠測日以降はその年の積算値を出力しない。",
             "caption": "ERA5→API→日付・単位検査→年初から積算。",
             "source": "自作模式図／仮想条件（pipelineは現行取得コードに基づく）"
           },
           "comparison": {
             "path": "figures/BIO.08/comparison.svg",
-            "alt": "二つの積算法の比較",
+            "alt": "同じ仮想6日間で、日平均気温の代数和は43℃・日、10℃を超える分の積算は12℃・日。",
             "caption": "同一仮想系列でBIO.08=43、BIO.09=12℃・日。",
             "source": "自作模式図／仮想条件（pipelineは現行取得コードに基づく）"
           },
           "threshold": {
             "path": "figures/BIO.08/threshold.svg",
-            "alt": "温度と日別寄与",
+            "alt": "日平均気温が負ならその日の寄与も負になり、積算値が下がる。",
             "caption": "負の気温も符号付きで寄与。",
             "source": "自作模式図／仮想条件（pipelineは現行取得コードに基づく）"
           }
@@ -664,17 +664,17 @@
           "id": "CAT",
           "organization": "NEXUS",
           "title": "観測マスター",
-          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/main/world500_catalog.json",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/38e7efe94c4b04587042d5632dc0ce93b3c3ea93/world500_catalog.json",
           "section": "BIO.08/09",
-          "checked_at": "2026-12-09"
+          "checked_at": "2026-12-23"
         },
         {
           "id": "CODE",
           "organization": "NEXUS",
           "title": "extra510.py",
-          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/main/world_backend/extra510.py",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/38e7efe94c4b04587042d5632dc0ce93b3c3ea93/world_backend/extra510.py",
           "section": "climate_rows、daily、climate",
-          "checked_at": "2026-12-09"
+          "checked_at": "2026-12-23"
         }
       ],
       "qualifications": [
