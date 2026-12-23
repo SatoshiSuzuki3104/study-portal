@@ -53,6 +53,44 @@ def main():
         assert "【　】" in cards.last.inner_text()
         frame.locator("#clear").click()
         assert not source.input_value() and not cards.count()
+        for sentence in [
+            "センサーを日射から保護することと、観測地点を日陰にすることは別である。",
+            "気温を観測する際は、温度計を直射日光から保護する。",
+            "温度計とは、温度を測る器具である。",
+            "測定する場合は、水平に置く。",
+            "温度は２０℃以上。",
+            "電流の単位はアンペアである。",
+        ]:
+            source.fill(sentence)
+            frame.locator("#advanced").click()
+            assert cards.count() == 3
+            quiz = frame.locator("article").filter(has_text="四択").first
+            choices = quiz.locator(".choices button")
+            assert len(set(choices.all_text_contents())) == 4
+            assert not quiz.locator("details small").is_visible()
+            correct = 0
+            for choice in choices.all():
+                choice.click()
+                feedback = quiz.locator("[role=status]").inner_text()
+                correct += feedback.startswith("正解！")
+                assert len(feedback) > 8
+                assert sentence in quiz.locator("details small").inner_text()
+                assert quiz.locator("details p").count() == 4
+            assert correct == 1
+        for op, total in [("以上", 2), ("以下", 2), ("超", 1), ("未満", 1)]:
+            source.fill(f"温度は20℃{op}。")
+            frame.locator("#advanced").click()
+            cards.nth(1).get_by_text("正しい", exact=True).click()
+            feedback = cards.nth(1).locator("[role=status]").inner_text()
+            assert feedback.startswith("正解！") == (total == 2)
+            cards.last.get_by_text(f"{total}件", exact=True).click()
+            assert cards.last.locator("[role=status]").inner_text().startswith("正解！")
+        cards.first.get_by_text("暗記カードへ").click()
+        page.wait_for_function("document.getElementById('sp32CardA').value.includes('境界')")
+        source.fill("短い。")
+        frame.locator("#advanced").click()
+        assert cards.count() == 0
+        assert "発展問題を作れる文がありません" in frame.locator("#count").inner_text()
         browser.close()
 
 
