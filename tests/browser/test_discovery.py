@@ -59,13 +59,13 @@ def setup_page(browser, width, successful_photo_urls, automatic=True, *, context
         elif url == "https://fixture.test/nexus-discovery-catalog.json?v=25":
             route.fulfill(content_type="application/json", body=CATALOG)
         elif url.split("/")[-1] in {
-            "nexus-nature-photos.json?v=693",
+            "nexus-nature-photos.json?v=693-coverage1",
             "nexus-mountains-index.json?v=693",
             "nexus-rivers-index.json?v=693",
             "nexus-volcanoes-catalog.json?v=693",
         }:
             route.fulfill(
-                path=ROOT / url.split("/")[-1].removesuffix("?v=693"),
+                path=ROOT / url.split("/")[-1].split("?")[0],
                 content_type="application/json",
             )
         elif url == "https://fixture.test/assets/exoplanets/nasa-20261209.json":
@@ -743,6 +743,15 @@ def run_nature_pilot(browser, width):
             search.fill("渡良瀬川")
             assert "利根川水系" in index.inner_text()
         else:
+            for name, author, date in (
+                ("御嶽山", "Ans", "2006-02-18"),
+                ("大雪山", "Noriyoshi Emura", "2015-09-16"),
+            ):
+                search.fill(name)
+                index.get_by_text("詳細を見る", exact=True).click()
+                assert author in preview.inner_text()
+                assert date in preview.inner_text()
+                assert preview.get_by_text("CC BY-SA 3.0", exact=True).count() == 1
             search.fill("羅臼岳")
             index.get_by_text("詳細を見る", exact=True).click()
             assert "663highland" in preview.inner_text()
@@ -1276,8 +1285,8 @@ def verify_cosmos(browser, width):
     assets = {
         "cosmos/index.html": "text/html",
         "cosmos/atlas.css?v=693": "text/css",
-        "cosmos/atlas.mjs?v=693": "text/javascript",
-        "cosmos/catalog.mjs?v=693": "text/javascript",
+        "cosmos/atlas.mjs?v=693-coverage1": "text/javascript",
+        "cosmos/catalog.mjs?v=693-coverage1": "text/javascript",
         "assets/cosmos/apollo17-blue-marble.webp": "image/webp",
         "assets/exoplanets/gallery/eso1821a.webp": "image/webp",
     }
@@ -1286,13 +1295,13 @@ def verify_cosmos(browser, width):
         prefix = "https://fixture.test/"
         path = route.request.url.removeprefix(prefix)
         if path in assets:
-            route.fulfill(path=ROOT / path.removesuffix("?v=693"), content_type=assets[path])
+            route.fulfill(path=ROOT / path.split("?")[0], content_type=assets[path])
         else:
             route.abort()
 
     page.route("**/*", serve_cosmos)
     page.goto("https://fixture.test/cosmos/index.html")
-    page.locator("#count").get_by_text("22件", exact=True).wait_for()
+    page.locator("#count").get_by_text("26件", exact=True).wait_for()
     assert page.locator("#category option").count() == 11
     page.get_by_role("button", name="太陽系外惑星の詳細を見る", exact=True).click()
     quiz = page.get_by_role("dialog")
@@ -1305,6 +1314,7 @@ def verify_cosmos(browser, width):
     dialog = page.get_by_role("dialog")
     assert dialog.get_by_text("観測データに基づく速度場再構成図", exact=False).is_visible()
     assert dialog.locator("figure img").count() == 0
+    assert dialog.get_by_text("画像未収録（原典へのリンクのみ）", exact=True).is_visible()
     dialog.get_by_role("button", name="+300 km/s", exact=True).click()
     assert dialog.get_by_text(re.compile(r"^正解。")).is_visible()
     page.keyboard.press("Escape")
@@ -1312,6 +1322,14 @@ def verify_cosmos(browser, width):
     assert page.get_by_role("button", name="ラニアケア超銀河団の詳細を見る").evaluate(
         "(button) => document.activeElement === button"
     )
+    page.locator("#query").fill("ブラックホール")
+    page.get_by_role("button", name="ブラックホールの詳細を見る", exact=True).click()
+    assert dialog.get_by_text("画像未収録（原典へのリンクのみ）", exact=True).is_visible()
+    dialog.get_by_role("button", name="ブラックホール周囲の電波放射", exact=True).click()
+    assert dialog.get_by_text(re.compile(r"^正解。")).is_visible()
+    page.keyboard.press("Escape")
+    page.locator("#query").fill("Gravitational Waves")
+    assert page.locator("#topics article").count() == 1
     page.locator("#query").fill("")
     page.locator("#category").select_option("1")
     page.get_by_role("button", name="太陽系外惑星の詳細を見る").click()

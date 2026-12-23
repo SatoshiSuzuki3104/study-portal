@@ -3517,7 +3517,7 @@
         const [response, photos] = await Promise.all([
           fetch('./nexus-' + file + '.json?v=693'),
           mountains || volcanoes
-            ? fetch('./nexus-nature-photos.json?v=693')
+            ? fetch('./nexus-nature-photos.json?v=693-coverage1')
                 .then((res) => (res.ok ? res.json() : null))
                 .catch(() => null)
             : {},

@@ -278,5 +278,21 @@
     "author": "Jun Seita",
     "date": "2011-11-25",
     "license": "CC BY 2.0"
+  },
+  "御嶽山": {
+    "caption": "木曽駒森林公園から東側の稜線を望む御嶽山",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Ontake.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Ontake.jpg/330px-Ontake.jpg",
+    "author": "Ans（日本語版Wikipedia、Ans~jawiki）",
+    "date": "2006-02-18",
+    "license": "CC BY-SA 3.0"
+  },
+  "大雪山": {
+    "caption": "大雪山の旭岳を北北西から望む（旭岳の写真）",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Asahidake_2015-09-16.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Asahidake_2015-09-16.jpg/330px-Asahidake_2015-09-16.jpg",
+    "author": "Noriyoshi Emura",
+    "date": "2015-09-16",
+    "license": "CC BY-SA 3.0"
   }
 }
