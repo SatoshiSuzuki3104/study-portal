@@ -59,13 +59,13 @@ def setup_page(browser, width, successful_photo_urls, automatic=True, *, context
         elif url == "https://fixture.test/nexus-discovery-catalog.json?v=25":
             route.fulfill(content_type="application/json", body=CATALOG)
         elif url.split("/")[-1] in {
-            "nexus-nature-photos.json?v=693",
-            "nexus-mountains-index.json?v=693",
-            "nexus-rivers-index.json?v=693",
-            "nexus-volcanoes-catalog.json?v=693",
+            "nexus-nature-photos.json?v=694",
+            "nexus-mountains-index.json?v=694",
+            "nexus-rivers-index.json?v=694",
+            "nexus-volcanoes-catalog.json?v=694",
         }:
             route.fulfill(
-                path=ROOT / url.split("/")[-1].removesuffix("?v=693"),
+                path=ROOT / url.split("/")[-1].removesuffix("?v=694"),
                 content_type="application/json",
             )
         elif url == "https://fixture.test/assets/exoplanets/nasa-20261209.json":
@@ -731,10 +731,16 @@ def run_nature_pilot(browser, width):
         assert index.locator("li").count() == hits
         if ids[-1] == "R002":
             search.fill("木曽川水系")
+
             index.get_by_text("詳細を見る", exact=True).click()
             assert "木曽川 229 km" in preview.inner_text()
             assert "イタセンパラ" in preview.inner_text()
             assert "長良川河口堰" in preview.inner_text()
+            assert (
+                preview.get_by_text("主な災害（過去の記録）", exact=True)
+                .get_attribute("href")
+                .endswith("/0509_kiso_02.html")
+            )
             assert (
                 preview.get_by_text("自然環境", exact=True)
                 .get_attribute("href")
@@ -1276,8 +1282,8 @@ def verify_cosmos(browser, width):
     assets = {
         "cosmos/index.html": "text/html",
         "cosmos/atlas.css?v=693": "text/css",
-        "cosmos/atlas.mjs?v=693": "text/javascript",
-        "cosmos/catalog.mjs?v=693": "text/javascript",
+        "cosmos/atlas.mjs?v=694": "text/javascript",
+        "cosmos/catalog.mjs?v=694": "text/javascript",
         "assets/cosmos/apollo17-blue-marble.webp": "image/webp",
         "assets/exoplanets/gallery/eso1821a.webp": "image/webp",
     }
@@ -1286,14 +1292,18 @@ def verify_cosmos(browser, width):
         prefix = "https://fixture.test/"
         path = route.request.url.removeprefix(prefix)
         if path in assets:
-            route.fulfill(path=ROOT / path.removesuffix("?v=693"), content_type=assets[path])
+            route.fulfill(path=ROOT / path.split("?")[0], content_type=assets[path])
         else:
             route.abort()
 
     page.route("**/*", serve_cosmos)
     page.goto("https://fixture.test/cosmos/index.html")
-    page.locator("#count").get_by_text("22件", exact=True).wait_for()
+    page.locator("#count").get_by_text("26件", exact=True).wait_for()
     assert page.locator("#category option").count() == 11
+    page.get_by_role("button", name="月の詳細を見る", exact=True).click()
+    page.get_by_role("button", name="約2.56秒", exact=True).click()
+    assert page.get_by_text(re.compile(r"^正解。\s*往復")).is_visible()
+    page.keyboard.press("Escape")
     page.get_by_role("button", name="太陽系外惑星の詳細を見る", exact=True).click()
     quiz = page.get_by_role("dialog")
     quiz.get_by_role("button", name="0.1倍", exact=True).click()
