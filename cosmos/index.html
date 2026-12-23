@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>COSMOS | 宇宙科学図鑑</title>
+    <link rel="stylesheet" href="atlas.css?v=693">
+    <script type="module" src="atlas.mjs?v=694"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>COSMOS</h1>
+        <p>宇宙科学図鑑</p>
+      </header>
+      <section aria-labelledby="scale-title">
+        <h2 id="scale-title">対数スケール比較</h2>
+        <div class="pairs">
+          <label>対象 <select id="primary"></select></label>
+          <label>比較対象 <select id="secondary"></select></label>
+        </div>
+        <div class="scale" aria-hidden="true"><i id="marker"></i><i id="comparison"></i></div>
+        <p>10⁻⁹ ～ 10¹⁰ 光年（対数軸）</p>
+        <p id="scale-result" aria-live="polite"></p>
+      </section>
+      <section aria-labelledby="atlas-title">
+        <h2 id="atlas-title">天体・宇宙構造を探す</h2>
+        <div class="pairs">
+          <label>和名・英名 <input id="query" type="search"></label>
+          <label>研究分野 <select id="category"></select></label>
+        </div>
+        <p id="count" aria-live="polite"></p>
+        <div class="pairs" id="topics"></div>
+        <noscript>図鑑の検索と詳細表示には JavaScript が必要です。</noscript>
+      </section>
+      <section aria-labelledby="references-title">
+        <h2 id="references-title">地形・火山・水系の資料</h2>
+        <ul>
+          <li><a href="../docs/research/japan-hyakumeizan/selection-candidates.md">日本百名山の候補台帳</a> · <a href="https://maps.gsi.go.jp/3d/mountain/mountain.html">国土地理院の山岳標高</a></li>
+          <li><a href="../nexus-volcanoes-catalog.json">活火山対象マスター</a> · <a href="https://www.data.jma.go.jp/vois/data/report/activity_info/index.html">気象庁の最新火山情報</a></li>
+          <li><a href="https://www.mlit.go.jp/river/toukei_chousa/kasen/jiten/nihon_kawa/0616_yodogawa/0616_yodogawa_00.html">淀川水系</a> · <a href="https://www.mlit.go.jp/river/toukei_chousa/kasen/jiten/nihon_kawa/0405_shinano/0405_shinano_00.html">信濃川水系</a>（国土交通省）</li>
+        </ul>
+      </section>
+      <p><a href="../">NEXUS に戻る</a></p>
+    </main>
+    <dialog aria-labelledby="topic-title">
+      <form method="dialog"><button autofocus>閉じる</button></form>
+      <div id="topic-detail"></div>
+    </dialog>
+  </body>
+</html>

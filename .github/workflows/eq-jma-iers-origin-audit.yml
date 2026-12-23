@@ -1,0 +1,39 @@
+name: NEXUS - EQ JMA IERS independent origin audit
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'world_backend/eq_jma_iers_origin_audit.py'
+      - 'world_backend/test_extra_eq_jma_iers_origin_audit.py'
+      - '.github/workflows/eq-jma-iers-origin-audit.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'world_backend/eq_jma_iers_origin_audit.py'
+      - 'world_backend/test_extra_eq_jma_iers_origin_audit.py'
+      - '.github/workflows/eq-jma-iers-origin-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: eq-jma-iers-origin-audit-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  origin-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Independent origin fixtures
+        run: python3 -m unittest discover -s world_backend -p test_extra_eq_jma_iers_origin_audit.py -v
+      - name: Official feed and IERS probe without database
+        if: github.event_name == 'pull_request'
+        env:
+          EQ_AUDIT_MODE: probe
+        run: python3 world_backend/eq_jma_iers_origin_audit.py
+      - name: Compare latest stored metrics without writes
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
+          WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
+        run: python3 world_backend/eq_jma_iers_origin_audit.py

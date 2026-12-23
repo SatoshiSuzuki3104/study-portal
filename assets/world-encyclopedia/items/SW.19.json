@@ -1,0 +1,681 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "SW",
+  "items": {
+    "SW.19": {
+      "metric_id": "SW.19",
+      "title_ja": "電子フラックス",
+      "title_en": "Energetic electron integral flux",
+      "unit": "particles/(cm² s sr)",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-22",
+      "wikipedia": {
+        "summary": "地球の磁場に捕捉された粒子は放射線帯を形成する。外帯に多い高エネルギー電子の量は太陽風と磁気圏の状態に応じて変化し、静止軌道付近の観測にも現れる。電子の増加が続くと宇宙機の絶縁材料の内部に電荷が蓄積し、放電が機器に影響することがある。こうした環境を追うには電子のエネルギー下限、観測位置、観測時間をそろえる必要がある。また、陽子が強く増えたときには測定器の応答を点検し、電子として解釈できるか確かめる。",
+        "scope": "ヴァン・アレン帯の基礎と指標の読み方",
+        "difference": "GOES主衛星の電子2 MeV以上の配信値を日本時間の日内で比較。大きな陽子イベント時はチャネル汚染に注意する。",
+        "checked_at": "2026-12-22",
+        "ja": {
+          "title": "ヴァン・アレン帯",
+          "url": "https://ja.wikipedia.org/wiki/%E3%83%B4%E3%82%A1%E3%83%B3%E3%83%BB%E3%82%A2%E3%83%AC%E3%83%B3%E5%B8%AF"
+        },
+        "en": {
+          "title": "Van Allen radiation belt",
+          "url": "https://en.wikipedia.org/wiki/Van_Allen_radiation_belt"
+        },
+        "attribution": "日英Wikipediaを参考に独自記述。本文・画像の転載なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "電子フラックス",
+        "lead": "静止軌道付近で高エネルギー電子がどれだけ到来するかを表します。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 電子の多い場所",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "太陽から地球へ向かう流れと、地球の磁場に捕捉されている粒子は同じ集団ではない。静止軌道の観測で高い電子フラックスが現れたとき、まず観測位置と対象粒子を確認しよう。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX"
+              ]
+            },
+            {
+              "title": "B02 2 MeVという条件",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "エネルギーを下限として選んだ電子の積分フラックスである。2 MeVは検出したすべての電子が同じエネルギーを持つという意味ではない。資料の表示とJSONのenergy欄を対にして読む。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX"
+              ]
+            },
+            {
+              "title": "B03 時刻をそろえた比較",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "図の8時と12時で値は4倍になり、16時には正午の半分になる。三つの時刻以外の挙動はこの図からは分からない。観測点の間を結んだ線を実測値として取り出さない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "concept"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX"
+              ]
+            },
+            {
+              "title": "B04 電子数との区別",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "電離圏のTECは経路に沿って電子数密度を積分する。こちらは高エネルギー電子が単位時間に面を通過する量で、立体角の基準も付く。電離圏での測位誤差をこの値から直接計算することはできない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX"
+              ]
+            },
+            {
+              "title": "B05 周囲の観測を並べる",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "陽子の増加は電子チャネルの解釈に影響する。陽子用の測定資料と電子用の資料について衛星名と時刻を確認し、同じ日付に二つのピークがあっただけで混入の有無を断定しない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 時間を積み上げる",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "電子の到来が一定なら、面積と立体角の基準を保ったまま時間を掛けると区間中の到来量を求められる。強さの単位に秒が含まれるため、時間を秒へ変換する必要がある。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Phi=F\\Delta t",
+                  "note": "一定フラックスFに秒数を掛けた量。単位は個/(cm² sr)。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX"
+              ]
+            },
+            {
+              "title": "T02 倍率と絶対差",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "800から400に下がる変化は差が−400で比が0.5。反対に400から800へは差が+400で比が2になる。基準値が0のときに比を無理に計算せず、差で表す。"
+                },
+                {
+                  "type": "math",
+                  "latex": "r=(F_2-F_1)/F_1",
+                  "note": "始めの値が正の場合の相対変化。百分率なら100倍。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX"
+              ]
+            },
+            {
+              "title": "T03 検出器の注意点",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "強い陽子が電子用の測定に影響する場合がある。NOAAは大きな陽子イベント中の対象電子データを無効としている。配信の数値が正であっても、物理的に使える電子の値だとは限らない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX"
+              ]
+            },
+            {
+              "title": "T04 欠測と混入",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "欠測なら測定値そのものがない。混入の疑いがある場合には数値が存在しても電子だけの寄与を識別できない。この二つを別の理由で保留にし、どちらも電子がゼロだった日と扱わない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX"
+              ]
+            },
+            {
+              "title": "T05 低い値が長く続く例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "毎秒の値800が1時間続く場合と400が3時間続く場合を比べる。時間を秒でそろえれば前者は288万、後者は432万で後者が1.5倍。これは到来量の比較であって放電の確率ではない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "compare"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 データの選択",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "主衛星の積分電子ファイルで2 MeV以上の行を選び、時刻を日本時間に変換する。取得できた有効数値の最大とその時刻を残す。受信時刻やデータの並び順だけでは最大を特定できない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX"
+              ]
+            },
+            {
+              "title": "E02 別日の比較",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "前日末と当日初めでピークが続くと、一つの増加が二日とも高い値として残る。継続時間を評価するときは日付境界を越えて元の時系列を追う。日最大が二つあることを二回の現象とは呼ばない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX"
+              ]
+            },
+            {
+              "title": "E03 電子の公表例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "2026年12月21日JSTの288時刻から選んだ配信最大は衛星19の23時45分、約482.688個/(cm² s sr)。UTCは14時45分である。ここで確認したのは数値の抽出で、粒子混入を独立に除いた値ではない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX"
+              ]
+            },
+            {
+              "title": "E04 適用できる場所",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "衛星の軌道や地方時、遮蔽材の違いで電子が到達する条件は変わる。静止軌道の値をそのまま低軌道の機器や地表の人の線量とすることはできない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX"
+              ]
+            },
+            {
+              "title": "E05 通知の読み方",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "NOAAの電子フラックス製品の説明には2 MeV超の電子に関する通知条件が示される。実際の通知の有無は発表記録で確かめる。取得最大があることと公式通知を受けたことは別の記録にする。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 内部帯電を考える",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "高エネルギー電子が遮蔽を通り抜けると絶縁体内部に電荷が蓄積することがある。材料の導電性や温度による漏れもあり、入ってくる粒子の数だけから内部の電位は決まらない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX"
+              ]
+            },
+            {
+              "title": "P02 障害の時刻に戻る",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "通信機器のリセットが起きた場合、直前のピークだけでなく高い状態の継続と機器の電源履歴も調べる。時間が離れた別のピークを原因と断定しない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX"
+              ]
+            },
+            {
+              "title": "P03 自治体の衛星回線",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "防災回線に不調が生じたときは、端末の電源、アンテナ、降雨、事業者側の障害情報を分けて記録する。宇宙環境の資料は候補を検討する補助であり、切替操作は既存の手順に従う。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX"
+              ]
+            },
+            {
+              "title": "P04 物理量をたどる",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "粒子数のフラックスとエネルギーのフラックスは単位が違う。エネルギーの合計を求めるにはエネルギーごとの個数が必要で、下限の2 MeVを全電子の代表値として掛けるだけでは足りない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX"
+              ]
+            },
+            {
+              "title": "P05 受信値を吟味する",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "独自問題ではピークの有無、時間積分、測定の利用可否を切り分ける。数字が読めることだけを合格の根拠にしない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "400が3時間続くと時間積分は？",
+                  "answer": "400×10800＝432万個/(cm² sr)。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "電子の最大でS等級を計算できるか。",
+                  "answer": "できない。S尺度は対象エネルギー以上の陽子を使う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "陽子イベントで無効とされた値は0か。",
+                  "answer": "0に置換しない。電子の有効な測定として扱えない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "concept": {
+            "path": "figures/SW.19/concept.svg",
+            "alt": "08時 200、12時 800、16時 400",
+            "caption": "横軸の単位は個/(cm² s sr)。3点中の最大は正午の800。",
+            "source": "自作。本文の仮想例を図示。"
+          },
+          "compare": {
+            "path": "figures/SW.19/compare.svg",
+            "alt": "800で1時間 800、400で3時間 1200",
+            "caption": "単位は個·h/(cm² s sr)。強さと継続時間の積で、内部の蓄積電荷ではない。",
+            "source": "自作。本文の仮想例を図示。"
+          }
+        }
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "静止軌道付近で高エネルギー電子がどれだけ到来するかを表します。",
+            "SW.19は2 MeV以上の電子の取得最大です。",
+            "強い陽子イベントの際は電子の測定値が使えないことがあります。"
+          ],
+          "figures": [
+            "concept"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 電子の多い場所"
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 時刻をそろえた比較"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "DOC",
+            "NX"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "フラックスは面積、時間、立体角あたりの到来数です。",
+            "数値が同じでも電子と陽子は別の粒子です。陽子用のS尺度に当てはめません。",
+            "一時的なピークと長時間の蓄積は区別します。",
+            "NOAAの注意書きでは、強い陽子イベント中の2 MeV超の電子データは無効とされます。日最大を読む前に同時刻の陽子資料を見ます。"
+          ],
+          "figures": [
+            "concept",
+            "compare"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 2 MeVという条件"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 倍率と絶対差"
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 低い値が長く続く例"
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 電子の公表例"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "DOC",
+            "NX"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 電子の多い場所",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 2 MeVという条件",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 時刻をそろえた比較",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 時間を積み上げる",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 倍率と絶対差",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 検出器の注意点",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 欠測と混入",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 低い値が長く続く例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 電子の公表例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 3,
+              "title": "E04 適用できる場所",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 障害の時刻に戻る",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 受信値を吟味する",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "references": [
+        {
+          "id": "DATA",
+          "organization": "NOAA SWPC",
+          "title": "GOES primary — integral-electrons",
+          "url": "https://services.swpc.noaa.gov/json/goes/primary/integral-electrons-7-day.json",
+          "section": "2026年12月21日JST • flux / energy / satellite",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "DOC",
+          "organization": "NOAA SWPC",
+          "title": "GOES electron flux",
+          "url": "https://www.spaceweather.gov/products/goes-electron-flux",
+          "section": "測定帯域と運用上の注意",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "NX",
+          "organization": "NEXUS",
+          "title": "集計・閾値",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/0450711c5f66722518cf230348eb2d67e76f7a05/world_backend/extra507.py",
+          "section": "parse_goes / SW.19",
+          "checked_at": "2026-12-22"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "SW.18",
+          "relation": "陽子混入を検討する資料"
+        },
+        {
+          "id": "SW.16",
+          "relation": "放射線嵐の判定対象を区別"
+        },
+        {
+          "id": "SW.20",
+          "relation": "電離圏の電子数とは異なる量"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 2,
+          "theme": "一般知識の補助・太陽放射と大気"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": false,
+        "description": "GOES主衛星の電子2 MeV以上の配信値を日本時間の日内で比較。大きな陽子イベント時はチャネル汚染に注意する。"
+      }
+    }
+  }
+}

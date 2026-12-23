@@ -202,6 +202,34 @@ class Tests(unittest.TestCase):
         self.assertEqual(v["EQ.30"], 0)
         self.assertNotIn("EQ.31", v)
 
+    def test_region_maximum_requires_complete_zero_window(self):
+        with patch.object(c, "fetch", return_value=(feature([]), "h", "u")):
+            rows, _ = e.earthquakes(NOW, 2)
+        metrics = c.group_metric_rows(rows)
+        self.assertEqual(len(e.undefined_region_maxima(metrics, NOW, 2)), 12)
+        first, second = metrics["EQ.26"]
+        for change in (
+            {"value_numeric": 1},
+            {"coverage": {"complete_time_window": False, "events": 0}},
+            {"local_date": second["local_date"]},
+        ):
+            metrics["EQ.26"] = [{**first, **change}, second]
+            self.assertNotIn("EQ.27", e.undefined_region_maxima(metrics, NOW, 2))
+        metrics["EQ.26"] = [first]
+        self.assertNotIn("EQ.27", e.undefined_region_maxima(metrics, NOW, 2))
+
+    def test_collect_region_zero_events(self):
+        args = ["extra521.py", "--source", "usgs_regions521", "--mode", "collect", "--days", "2"]
+        with (
+            patch.object(c, "fetch", return_value=(feature([]), "h", "u")),
+            patch.object(c, "db_request") as db,
+            patch.dict(os.environ, {"WORLD_521_ENABLED": "true"}),
+            patch.object(sys, "argv", args),
+        ):
+            e.main()
+        run = db.call_args.args[1]["p_run"]
+        self.assertEqual((run["status"], run["accepted"]), ("success", 24))
+
     def test_regions_bad_count(self):
         a = feature([])
         a["metadata"]["count"] = 1

@@ -1,0 +1,25 @@
+name: LAW LAB official source probe
+on:
+  pull_request:
+    paths:
+      - 'law-lab/laws.json'
+      - 'law-lab/probe_catalog.py'
+      - 'law-lab/fetch_original.py'
+      - 'law-lab/export_original.py'
+      - '.github/workflows/law-lab-source-probe.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  read-only-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 law-lab/probe_catalog.py --output law-source-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: law-lab-source-evidence
+          path: law-source-evidence
+          retention-days: 7

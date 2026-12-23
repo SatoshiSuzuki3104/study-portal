@@ -1,0 +1,34 @@
+name: Upper-air legacy coverage regression
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/upper-air-integration.yml'
+      - 'world_backend/extra520.py'
+      - 'world_backend/test_extra520.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Preserve legacy forecast coverage assertion (read only)
+        run: |
+          PYTHONPATH=world_backend python - <<'PY'
+          import datetime as dt
+          import extra520 as adapter
+          import collect as c
+          adapter.install()
+          rows, warnings = adapter.run('om_upper520', dt.datetime.now(c.UTC), 3)
+          expected = {f'UP.{i:02}' for i in range(46, 60)}
+          actual = {r['metric_id'] for r in rows if r['data_type'] == 'FCST'}
+          print('UP.46–59 real model coverage:', len(actual & expected), '/', len(expected))
+          print('Missing:', sorted(expected - actual), 'warnings:', warnings)
+          assert expected <= actual
+          PY

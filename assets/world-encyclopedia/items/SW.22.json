@@ -1,0 +1,711 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "SW",
+  "items": {
+    "SW.22": {
+      "metric_id": "SW.22",
+      "title_ja": "太陽風速度 早朝最大",
+      "title_en": "Early morning maximum solar wind speed",
+      "unit": "km/s",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-22",
+      "wikipedia": {
+        "summary": "太陽風には時間的に速い部分と遅い部分がある。一定の窓を決めて最も速い標本を取り出せば、短時間の高速な流れにも注目できる。一方、観測間隔より細かい変化は記録に残るとは限らず、最大の一点だけでは高速な状態が続いた時間も分からない。衛星からの報告時刻、測器の状態、欠測区間を確認して、どの範囲から選んだ最大かを明らかにすることで、別の日の記録と比較できる。",
+        "scope": "太陽風の基礎と指標の読み方",
+        "difference": "日本時間0時から6時直前の主衛星のproton_speedを使用。有効な1分値の最大を採用。360分中324分以上が必要。",
+        "checked_at": "2026-12-22",
+        "ja": {
+          "title": "太陽風",
+          "url": "https://ja.wikipedia.org/wiki/%E5%A4%AA%E9%99%BD%E9%A2%A8"
+        },
+        "en": {
+          "title": "Solar wind",
+          "url": "https://en.wikipedia.org/wiki/Solar_wind"
+        },
+        "attribution": "日英Wikipediaを参考に独自記述。本文・画像の転載なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "太陽風速度 早朝最大",
+        "lead": "0時から6時直前までで、最も速かった有効な1分値を選びます。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 最速の時刻を探す",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "一番大きい数字を見つけたら、その時刻も書く。二つの区間に同じピークがあれば、どちらも最大を与える。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "B02 対象と時刻",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "日本時間0時から6時直前の主衛星のproton_speedを使用。有効な1分値の最大を採用。360分中324分以上が必要。対象は速さであり、最大の加速度を選ぶ処理ではない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "B03 同率の二点",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "図で最大は430。両端の棒が同じ高さでも、間の390まで430が続いていたことにはならない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "concept"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "B04 差分との区別",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "400から450への変化と、300から410への変化なら、到達した速さは前者が高いが増加幅は後者が大きい。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "B05 関連する量",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "速度が最も高い時刻に陽子密度も最大とは限らない。動圧を見積もるには同一時刻の対応を保つ。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 集合を分ける",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "前半と後半の最大を一つずつ求め、大きい方を選ぶ。全標本がいずれかに属すれば、分割の仕方で答えは変わらない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "v_{\\max}=\\max(v_{\\max,A},v_{\\max,B})",
+                  "note": "AとBは空でない二つの部分区間。単位km/s。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "T02 集計の分母と範囲",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "欠測の時刻を除き、残ったどの速さ以上でもある実在の値を選ぶ。 式のIは対象列が有効な分の集合、Nはその個数。結果はkm/sで表す。"
+                },
+                {
+                  "type": "math",
+                  "latex": "v_* = \\max_{i\\in I}v_i",
+                  "note": "proton_speedを用いた最大。欠測は集合に含めない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "T03 入力を特定する",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "配信行のactiveが真であることを確かめ、UTC前日15時以上21時未満を選ぶ。時系列の並びが新しい順でも、先頭の値が最大という保証はない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "T04 有効率の点検",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "3時31分と32分は入力が欠け、除外した。この2分を0で補っていない。 6時を過ぎても323分以下なら現行の集計は値を出さない。324分は採用条件の下限で、欠測の偏りがなくなる境界ではない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "T05 時間帯を分ける",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "0時台から5時台まで順に、各時台の最大は359.1、357.8、355.2、356.3、351、350.3（km/s）。各時台の最高速度がすべて区間内の有効値なので、これらの最大を取ればよい。"
+                },
+                {
+                  "type": "figure",
+                  "id": "compare"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 丸めた同率",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "整数表示が同じ二点も、元の小数第1位で差がある場合がある。時刻を特定する比較は表示用丸めの前に行う。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "E02 比較条件",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "観測できた範囲を広げれば、元の値が訂正されない限り最大は下がらない。標本数が違う日の比較にはこの性質が関わる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "E03 速報で検算",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "2026年12月22日JST、NOAAのSOLAR1で有効358分。最大は日本時間0時1分、UTC前日15時1分。早朝平均より約8.45 km/s高い。 全区間の最大は359.1 km/s。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "E04 欠けたピーク",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "欠けた2分が最大を超えたかは不明。採用基準を満たしていても連続6時間の真の上限と断定できない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "E05 極端な値の評価",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "前後の密度や温度に変化があったかを併記する。単発の変化を自動的に誤測定として捨てない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 監視の利用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "速度上昇を探すには最大時刻を手掛かりに前後の波形を取り出す。最大だけで高速流の始まりは判定できない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "P02 切替記録",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "最大の直前に主衛星が交代したら、交代時刻を別欄に記す。前後で同じ流れを測れたかを検討する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "P03 公共通信の調査",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "受信障害の時刻と比較する際は衛星からの伝播時間を考慮する。地上での同時刻の障害を上流のピークで直ちに説明しない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "P04 大小関係の検算",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "同一標本なら最大は平均以上である。逆転していれば選んだ時間帯、単位、有効数を照合する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "P05 極値の演習",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "最大の数値だけでなく、いつ何度現れたかも整理する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "350、430、390なら最大は？",
+                  "answer": "430 km/s。最後の390とは違う。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "同率2点の最大は2倍になる？",
+                  "answer": "ならない。時刻が二つある。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "5時59分は使うか。",
+                  "answer": "有効なら使う。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "concept": {
+            "path": "figures/SW.22/concept.svg",
+            "alt": "01時 430 km/s、02時 390 km/s、03時 430 km/s",
+            "caption": "同じ最大430を取る時刻は二つ。",
+            "source": "自作。本文の仮想例を図示。"
+          },
+          "compare": {
+            "path": "figures/SW.22/compare.svg",
+            "alt": "日本時間の開始時刻順。0時台 359.1、1時台 357.8、2時台 355.2、3時台 356.3、4時台 351、5時台 350.3",
+            "caption": "主衛星の1分値から各時台の最大を計算。3時台は58分、他は各60分。表示は小数第4位まで。",
+            "source": "NOAA SWPC RTSW（DATA）から自作。"
+          }
+        }
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "0時から6時直前までで、最も速かった有効な1分値を選びます。",
+            "値が高くても高速の状態が長く続いたとは限りません。",
+            "何時に最大になったかは元の列に戻って確認します。"
+          ],
+          "figures": [
+            "concept"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 最速の時刻を探す"
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 同率の二点"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "TRACE",
+            "PHYS",
+            "NX"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "対象は陽子集団の速さです。個々の陽子の最高速度ではありません。",
+            "各時台の最大を集め、その最大を求めれば全区間の最大になります。",
+            "標本が欠けると真のピークを取り逃がすことがあります。",
+            "前後の値と比較すると、孤立したピークかどうかが分かります。"
+          ],
+          "figures": [
+            "concept",
+            "compare"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 対象と時刻"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 集計の分母と範囲"
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 時間帯を分ける"
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 速報で検算"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "TRACE",
+            "PHYS",
+            "NX"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 最速の時刻を探す",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 対象と時刻",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 同率の二点",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 集合を分ける",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 集計の分母と範囲",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 入力を特定する",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 有効率の点検",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 時間帯を分ける",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 速報で検算",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 3,
+              "title": "E04 欠けたピーク",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 切替記録",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 極値の演習",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "references": [
+        {
+          "id": "DATA",
+          "organization": "NOAA SWPC",
+          "title": "Real Time Solar Wind",
+          "url": "https://services.swpc.noaa.gov/json/rtsw/rtsw_wind_1m.json",
+          "section": "SOLAR1 • 2026-12-22 00:00–06:00 JST • proton_speed",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "TRACE",
+          "organization": "NOAA SWPC",
+          "title": "Real Time Solar Wind",
+          "url": "https://www.spaceweather.gov/products/solar-wind",
+          "section": "IMF GSM / Plasma",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "PHYS",
+          "organization": "NOAA SWPC",
+          "title": "Solar Wind",
+          "url": "https://www.spaceweather.gov/phenomena/solar-wind",
+          "section": "太陽風と地球磁気圏",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "NX",
+          "organization": "NEXUS",
+          "title": "早朝集計条件",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/71b69d7ca4e19e0f1f2523f4c3d16d69c494f019/world_backend/extra521.py",
+          "section": "solar_wind / SW.22",
+          "checked_at": "2026-12-22"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "SW.21",
+          "relation": "早朝平均"
+        },
+        {
+          "id": "SW.24",
+          "relation": "密度の最大時刻と比較"
+        },
+        {
+          "id": "SW.06",
+          "relation": "最後の有効速度"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 2,
+          "theme": "一般知識の補助・太陽放射と大気"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": false,
+        "description": "日本時間0時から6時直前の主衛星のproton_speedを使用。有効な1分値の最大を採用。360分中324分以上が必要。"
+      }
+    }
+  }
+}
