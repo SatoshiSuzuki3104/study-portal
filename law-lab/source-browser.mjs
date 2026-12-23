@@ -1,5 +1,5 @@
 import { loadManifest, loadOriginal } from './original.mjs';
-import { availableArticles, sourceCoverage } from './source-browser-model.mjs';
+import { availableArticles, revisionNotice, sourceCoverage } from './source-browser-model.mjs';
 
 const byId = (id) => document.getElementById(id);
 const node = (tag, value) => {
@@ -49,7 +49,8 @@ async function selectLaw() {
       coverage.available +
       ' / ' +
       (coverage.expected ?? '総数未確定') +
-      '件。解説完成数とは異なります。';
+      '件。解説完成数とは異なります。' +
+      revisionNotice(manifest.revisionId);
     for (const article of articles) {
       const option = node('option', article.label + (article.deleted ? '（削除）' : ''));
       option.value = article.number;
