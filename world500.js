@@ -1091,7 +1091,31 @@ function createObservationRepository() {
       return null;
     }
   }
-  async function req(table, params, c, signal) {
+  // Limit public read concurrency; shared in-flight requests never retain credentials after completion.
+  const MAX_ACTIVE = 4;
+  let active = 0;
+  const waiting = [];
+  const pending = new Map();
+  function drain() {
+    while (active < MAX_ACTIVE && waiting.length) {
+      const task = waiting.shift();
+      active++;
+      task
+        .run()
+        .then(task.resolve, task.reject)
+        .finally(() => {
+          active--;
+          drain();
+        });
+    }
+  }
+  function scheduled(run) {
+    return new Promise((resolve, reject) => {
+      waiting.push({ run, resolve, reject });
+      drain();
+    });
+  }
+  async function readOnce(table, params, c, signal) {
     if (!c) throw Error('既存Supabaseの接続設定が必要です');
     let h = { apikey: c.key, Accept: 'application/json' };
     if (c.key.split('.').length === 3) h.Authorization = 'Bearer ' + c.key;
@@ -1106,7 +1130,12 @@ function createObservationRepository() {
         signal: ctl.signal,
         cache: 'no-store',
       });
-      if (!r.ok) throw Error('世界観測DB未導入または接続失敗（HTTP ' + r.status + '）');
+      if (!r.ok) {
+        const error = Error('世界観測DB未導入または接続失敗（HTTP ' + r.status + '）');
+        error.status = r.status;
+        error.retryAfter = r.headers?.get('Retry-After');
+        throw error;
+      }
       let j = await r.json();
       if (ctl.signal.aborted) throw ctl.signal.reason;
       if (!Array.isArray(j)) throw Error('応答形式不正');
@@ -1116,14 +1145,56 @@ function createObservationRepository() {
       clearTimeout(timer);
     }
   }
-  async function allRows(table, params, c, max = 30000) {
-    let out = [];
-    for (let i = 0; i < max; i += 500) {
-      let x = await req(table, { ...params, limit: 500, offset: i }, c);
-      out.push(...x);
-      if (x.length < 500) return out;
+  function retryDelay(error) {
+    if (error.retryAfter === undefined || ![429, 502, 503, 504].includes(error.status)) return null;
+    if (error.retryAfter == null || error.retryAfter === '') return 400;
+    const raw = String(error.retryAfter).trim();
+    const delay = /^\d+$/.test(raw) ? Number(raw) * 1000 : Date.parse(raw) - Date.now();
+    // Respect longer provider backoffs by surfacing the error, not retrying early.
+    if (!Number.isFinite(delay) || delay > 2000) return null;
+    return Math.max(400, delay);
+  }
+  async function readWithRetry(table, params, c) {
+    try {
+      return await scheduled(() => readOnce(table, params, c));
+    } catch (error) {
+      const delay = retryDelay(error);
+      if (delay === null) throw error;
+      await new Promise((resolve) => setTimeout(resolve, delay));
+      return scheduled(() => readOnce(table, params, c));
     }
-    throw Error('表示上限を超えました。期間を短くしてください。');
+  }
+  async function req(table, params, c, signal) {
+    if (!c) throw Error('既存Supabaseの接続設定が必要です');
+    if (signal) return readOnce(table, params, c, signal);
+    const query = new URLSearchParams(params);
+    query.sort();
+    const key = JSON.stringify([c.root, c.key, table, query.toString()]);
+    let request = pending.get(key);
+    if (!request) {
+      request = readWithRetry(table, query, c);
+      pending.set(key, request);
+      const clear = () => {
+        if (pending.get(key) === request) pending.delete(key);
+      };
+      request.then(clear, clear);
+    }
+    return JSON.parse(JSON.stringify(await request));
+  }
+  async function allRows(table, params, c, max = 30000) {
+    if (!Number.isSafeInteger(max) || max < 1) throw Error('表示上限の設定不正');
+    const out = [];
+    while (out.length < max) {
+      const limit = Math.min(500, max - out.length);
+      const rows = await readOnce(table, { ...params, limit, offset: out.length }, c);
+      if (rows.length > limit) throw Error('ページ応答件数不正');
+      out.push(...rows);
+      if (rows.length < limit) return out;
+    }
+    // Distinguish exactly max rows from truncation (including multiples of 500).
+    const extra = await readOnce(table, { ...params, limit: 1, offset: max }, c);
+    if (extra.length) throw Error('表示上限を超えました。期間を短くしてください。');
+    return out;
   }
   function db() {
     if (!dbPromise) {
@@ -2488,6 +2559,19 @@ function createObservationDashboard({
   onRefresh = () => {},
 }) {
   const byId = new Map(catalog.map((m) => [m.id, m]));
+  function storageNotice(metric) {
+    if (!metric.supported) return '';
+    if (metric.candidate_source === 'jepx_spot_daily') {
+      return 'JEPXは利用条件の確認と保存設定の有効化が必要です。取得試験だけでは保存されません。';
+    }
+    if (
+      metric.candidate_source?.startsWith('wb_') &&
+      /probeのみ|保存.*停止/.test(metric.blocker || '')
+    ) {
+      return '第三者の利用条件を確認するまで保存を保留しています。';
+    }
+    return '';
+  }
   const waterQuantities = new Map([
     ['RIV.01', 'level'],
     ['RIV.06', 'level'],
@@ -8595,6 +8679,10 @@ function createObservationDashboard({
           el('summary', '対象項目（' + card.metrics.length + '）'),
           el('small', card.metrics.map((m) => m.name).join(' / '), 'muted'),
         );
+        for (const metric of card.metrics) {
+          const notice = storageNotice(metric);
+          if (notice) metricDetails.append(el('p', metric.id + ' ' + notice));
+        }
         const holder = el('div', '', 'world500-card-controls'),
           msg = el('p', '表示位置に近づくと読み込みます。', 'muted world500-card-status'),
           chart = el('div');
@@ -8779,7 +8867,10 @@ function createObservationDashboard({
             }
           }
           if (!list.length) {
-            chart.append(el('p', '有効データなし（未取得・欠測・対象外など）。', 'muted'));
+            const notice = card.metrics.length === 1 && storageNotice(card.metrics[0]);
+            chart.append(
+              el('p', notice || '有効データなし（未取得・欠測・対象外など）。', 'muted'),
+            );
             appendObservationComment(chart, observationComment([], card, start, end));
             return;
           }
@@ -9171,6 +9262,7 @@ function createObservationDashboard({
   return {
     makeCards,
     makeIntegratedCards,
+    storageNotice,
     rangeBands,
     pressureProfiles,
     PROFILE_TYPES,
@@ -13616,6 +13708,8 @@ function savedCountItems(row) {
     card.append(details);
   }
   function missingStatus(m) {
+    const notice = observationDashboard.storageNotice(m);
+    if (notice) return notice;
     if (periodicIds.has(m.id)) return periodEmptyStatus();
     if (!lastFresh || fromCache) return '選択日保存値なし・オンライン未確認';
     if (riverReferenceIds.has(m.id)) {

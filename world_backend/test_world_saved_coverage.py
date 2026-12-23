@@ -206,6 +206,28 @@ class TestSavedCoverage(unittest.TestCase):
             self.assertEqual(indexed[mid]["saved_freshness"]["availability_reason"], expected)
         self.assertEqual(sum(report["missing_reason_counts"].values()), 700)
 
+    def test_jepx_probe_is_not_storage_or_a_provider_outage(self):
+        entry = {"routes": [{"source_id": "jepx_spot_daily"}]}
+        item = {"metric_id": "PWR.19", "status": "no_record_as_of", "supported": True}
+        unknown = "collection_or_publication_unverified"
+        with patch.dict(saved.os.environ, {}, clear=True):
+            self.assertEqual(saved.missing_assessment(item, entry), unknown)
+            for flag in ("", "false", "TRUE", "true"):
+                saved.os.environ["WORLD_JEPX_ENABLED"] = flag
+                expected = unknown if flag == "true" else "jepx_probe_only"
+                for mid in ("PWR.19", "PWR.20"):
+                    self.assertEqual(
+                        saved.missing_assessment(dict(item, metric_id=mid), entry), expected
+                    )
+                self.assertEqual(
+                    saved.missing_assessment(dict(item, status="query_error"), entry),
+                    "query_unverified",
+                )
+                self.assertEqual(
+                    saved.missing_assessment(dict(item, metric_id="PWR.18"), entry), unknown
+                )
+                self.assertEqual(saved.missing_assessment(item, {"routes": []}), unknown)
+
     def test_old_annual_record_is_present_not_stale(self):
         result = inspect_metric(metric(), CUTOFF, lambda *_: [row()])
         self.assertEqual(result["status"], "record_present")

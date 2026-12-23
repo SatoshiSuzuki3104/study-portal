@@ -116,8 +116,8 @@
       "title_ja": "気温（時別）",
       "unit": "℃",
       "content_status": "作成済み",
-      "revision": 5,
-      "updated_at": "2026-12-08",
+      "revision": 6,
+      "updated_at": "2026-12-23",
       "related_questions": [],
       "typical_range": null,
       "figures": [
@@ -320,6 +320,46 @@
           "section": "気温・湿度の観測／電気式温度計（白金抵抗型）と通風筒",
           "url": "https://www.data.jma.go.jp/kousou/obs_second_div/surface/index.html",
           "checked_at": "2026-12-08"
+        },
+        {
+          "id": "CONV",
+          "organization": "OpenStax",
+          "title": "1.6 Mechanisms of Heat Transfer - University Physics Volume 2",
+          "url": "https://openstax.org/books/university-physics-volume-2/pages/1-6-mechanisms-of-heat-transfer",
+          "section": "熱伝導・対流・放射",
+          "checked_at": "2026-12-23"
+        },
+        {
+          "id": "ADVT",
+          "organization": "NOAA National Weather Service",
+          "title": "National Weather Service Glossary — Advection",
+          "url": "https://forecast.weather.gov/glossary.php?word=advection",
+          "section": "Advection、Cold Advection、Warm Advection",
+          "checked_at": "2026-12-23"
+        },
+        {
+          "id": "SAMPLING",
+          "organization": "NI",
+          "title": "Acquiring an Analog Signal: Bandwidth, Nyquist Sampling Theorem, and Aliasing - NI Return to Ho",
+          "url": "https://www.ni.com/en/shop/data-acquisition/measurement-fundamentals/analog-fundamentals/acquiring-an-analog-signal--bandwidth--nyquist-sampling-theorem-.html",
+          "section": "ナイキスト周波数と折り返し",
+          "checked_at": "2026-12-23"
+        },
+        {
+          "id": "DG",
+          "organization": "U.S. EIA",
+          "title": "Degree-days - U.S. Energy Information Administration (EIA)",
+          "url": "https://www.eia.gov/energyexplained/units-and-calculators/degree-days.php",
+          "section": "暖冷房度日と需要の関係。個別施設の負荷は別途評価",
+          "checked_at": "2026-12-23"
+        },
+        {
+          "id": "MLIT",
+          "organization": "国土交通省",
+          "title": "官庁施設の環境保全性基準",
+          "url": "https://www.mlit.go.jp/gobuild/gobuild_tk7_000011.html",
+          "section": "基準の目的・改定案内。自治体の適用条件は別途確認",
+          "checked_at": "2026-12-10"
         }
       ],
       "wikipedia": {
@@ -432,7 +472,10 @@
                   "id": "front"
                 }
               ],
-              "refs": []
+              "refs": [
+                "CONV",
+                "JMA"
+              ]
             },
             {
               "title": "B04 誤解を解く・歴史をたどる",
@@ -484,7 +527,10 @@
                   "id": "family"
                 }
               ],
-              "refs": []
+              "refs": [
+                "STATS",
+                "TERM"
+              ]
             }
           ],
           "theory": [
@@ -528,7 +574,9 @@
                   "id": "advection"
                 }
               ],
-              "refs": []
+              "refs": [
+                "ADVT"
+              ]
             },
             {
               "title": "T02 原理を導く",
@@ -597,7 +645,9 @@
                   "id": "response"
                 }
               ],
-              "refs": []
+              "refs": [
+                "CONV"
+              ]
             },
             {
               "title": "T03 測定器とデータの旅",
@@ -695,7 +745,10 @@
                   "id": "biased"
                 }
               ],
-              "refs": []
+              "refs": [
+                "SAMPLING",
+                "SENSOR"
+              ]
             },
             {
               "title": "T05 計算・推論の実験室",
@@ -734,7 +787,11 @@
                   "text": "【最重要】数値演算の前に標本の時刻と単位を照合する。"
                 }
               ],
-              "refs": []
+              "refs": [
+                "OSAKA",
+                "DAY",
+                "STATS"
+              ]
             }
           ],
           "evaluation": [
@@ -908,7 +965,11 @@
                   "text": "【原理】共通有効時刻による比較は標本集合を揃える操作である。"
                 }
               ],
-              "refs": []
+              "refs": [
+                "CSV",
+                "STATS",
+                "OM"
+              ]
             }
           ],
           "practice": [
@@ -942,7 +1003,10 @@
                   "id": "load"
                 }
               ],
-              "refs": []
+              "refs": [
+                "DG",
+                "JMA"
+              ]
             },
             {
               "title": "P02 技術者のケーススタディ",
@@ -977,7 +1041,10 @@
                   "text": "【実務】予報から準備し、実測から状態を確かめ、機器仕様と安全手順に従って判断する。"
                 }
               ],
-              "refs": []
+              "refs": [
+                "DG",
+                "CONV"
+              ]
             },
             {
               "title": "P03 公共施設・設計・維持管理",
@@ -1027,7 +1094,10 @@
                   "id": "wall"
                 }
               ],
-              "refs": []
+              "refs": [
+                "MLIT",
+                "SENSOR"
+              ]
             },
             {
               "title": "P04 国家資格と次の学び",
@@ -1050,7 +1120,11 @@
                   "text": "【発見】気象学の温度曲線は、電気計測の標本化と建築設備の熱応答を共通の時間軸でつなぐ教材になる。"
                 }
               ],
-              "refs": []
+              "refs": [
+                "JMA",
+                "ADVT",
+                "STATS"
+              ]
             },
             {
               "title": "P05 25問で知識を自分のものに",
@@ -1182,7 +1256,13 @@
                   "answer": "結論：稼働時間や内部発熱が違い得る。 根拠：気温以外も電力負荷を左右する。 誤解・注意：比較条件を揃え複数日を評価。 参照：P01"
                 }
               ],
-              "refs": []
+              "refs": [
+                "OSAKA",
+                "DAY",
+                "STATS",
+                "SENSOR",
+                "OM"
+              ]
             }
           ]
         },

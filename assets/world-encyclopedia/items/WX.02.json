@@ -7,8 +7,8 @@
       "title_ja": "最低気温",
       "unit": "℃",
       "content_status": "作成中",
-      "revision": 9,
-      "updated_at": "2026-12-08",
+      "revision": 10,
+      "updated_at": "2026-12-23",
       "related_questions": [],
       "typical_range": null,
       "figures": [
@@ -1784,7 +1784,14 @@
                   "answer": "結論：必ずではない。\n根拠：混合で地表近くの冷却が弱まる場合もある。\n誤解・注意：風が冷気層を混ぜれば葉が暖まることがある。一方、広域の寒気を運ぶ風で葉が冷える場合もある。葉温と水蒸気量を調べて両者を区別する。\n参照：B04"
                 }
               ],
-              "refs": []
+              "refs": [
+                "JMA",
+                "OBS",
+                "DATA",
+                "FAQ",
+                "FROST",
+                "RTD"
+              ]
             }
           ]
         },

@@ -9,8 +9,8 @@
       "title_en": "Electricity production from nuclear sources (% of total), Japan",
       "unit": "%",
       "content_status": "作成中",
-      "revision": 2,
-      "updated_at": "2026-12-10",
+      "revision": 3,
+      "updated_at": "2026-12-23",
       "wikipedia": {
         "summary": "原子力発電は、原子核の変化に伴うエネルギーを熱として利用し、電気を得る技術である。一般的な軽水炉では水や蒸気を介してタービンと発電機を動かす。沸騰水型と加圧水型では蒸気の生成経路が異なる。発電設備の評価には発電量、設備利用率、熱効率などの異なる指標があり、安全確保、放射性廃棄物の管理、廃止措置、燃料供給なども考慮する必要がある。原子力の電源構成比を知ることは、これらの個別評価が完了したことを意味しない。",
         "scope": "日英Wikipediaの原子力発電一般。ページ取得確認。",
@@ -121,7 +121,10 @@
             {
               "title": "T01 熱から軸仕事、電力へ",
               "depth": "標準",
-              "refs": [],
+              "refs": [
+                "CON",
+                "THERM"
+              ],
               "blocks": [
                 {
                   "type": "text",
@@ -137,7 +140,10 @@
             {
               "title": "T02 一般的な発電設備の熱収支",
               "depth": "標準",
-              "refs": [],
+              "refs": [
+                "THERM",
+                "RATE"
+              ],
               "blocks": [
                 {
                   "type": "text",
@@ -158,7 +164,10 @@
             {
               "title": "T03 発電機と電気出力",
               "depth": "標準",
-              "refs": [],
+              "refs": [
+                "GEN",
+                "AC"
+              ],
               "blocks": [
                 {
                   "type": "text",
@@ -174,7 +183,10 @@
             {
               "title": "T04 設備利用率と運転時間",
               "depth": "標準",
-              "refs": [],
+              "refs": [
+                "CF",
+                "EFF2"
+              ],
               "blocks": [
                 {
                   "type": "text",
@@ -324,7 +336,11 @@
             {
               "title": "P02 庁舎の非常用電源・容量と電力量",
               "depth": "標準",
-              "refs": [],
+              "refs": [
+                "MLIT",
+                "AC",
+                "OHM"
+              ],
               "blocks": [
                 {
                   "type": "text",
@@ -345,7 +361,10 @@
             {
               "title": "P03 水処理施設の電力とサービス維持",
               "depth": "標準",
-              "refs": [],
+              "refs": [
+                "WATER",
+                "MLIT"
+              ],
               "blocks": [
                 {
                   "type": "text",
@@ -636,6 +655,78 @@
           "url": "https://www.env.go.jp/chemi/rhm/current/02-03-03.html",
           "section": "公式検索抜粋、放射能と吸収・防護量の区別。全文未照合",
           "checked_at": "2026-12-10"
+        },
+        {
+          "id": "CON",
+          "organization": "U.S. EIA",
+          "title": "How electricity is generated - U.S. Energy Information Administration (EIA)",
+          "url": "https://www.eia.gov/energyexplained/electricity/how-electricity-is-generated.php",
+          "section": "タービン・発電機による電力変換",
+          "checked_at": "2026-12-23"
+        },
+        {
+          "id": "THERM",
+          "organization": "OpenStax",
+          "title": "3.3 First Law of Thermodynamics - University Physics Volume 2",
+          "url": "https://openstax.org/books/university-physics-volume-2/pages/3-3-first-law-of-thermodynamics",
+          "section": "熱力学第一法則とエネルギー収支",
+          "checked_at": "2026-12-23"
+        },
+        {
+          "id": "RATE",
+          "organization": "U.S. EIA",
+          "title": "What is the efficiency of different types of power plants?",
+          "url": "https://www.eia.gov/tools/faqs/faq.php?id=107&t=3",
+          "section": "熱消費率と発電効率。個別の仮想燃料条件を除く",
+          "checked_at": "2026-12-23"
+        },
+        {
+          "id": "GEN",
+          "organization": "OpenStax",
+          "title": "13.6 Electric Generators and Back Emf - University Physics Volume 2",
+          "url": "https://openstax.org/books/university-physics-volume-2/pages/13-6-electric-generators-and-back-emf",
+          "section": "電磁誘導と発電機",
+          "checked_at": "2026-12-23"
+        },
+        {
+          "id": "AC",
+          "organization": "OpenStax",
+          "title": "15.4 Power in an AC Circuit - University Physics Volume 2",
+          "url": "https://openstax.org/books/university-physics-volume-2/pages/15-4-power-in-an-ac-circuit",
+          "section": "交流の有効電力と力率。平衡三相では各相の電力を合算",
+          "checked_at": "2026-12-23"
+        },
+        {
+          "id": "CF",
+          "organization": "U.S. EIA",
+          "title": "What is the difference between electric generation capacity and electricity generation?",
+          "url": "https://www.eia.gov/tools/faqs/faq.php?id=101&t=3",
+          "section": "出力と発電電力量の区別、設備利用率",
+          "checked_at": "2026-12-23"
+        },
+        {
+          "id": "EFF2",
+          "organization": "U.S. EIA",
+          "title": "How much electricity does a power plant generate?",
+          "url": "https://www.eia.gov/tools/faqs/faq.php?id=104&t=3",
+          "section": "発電電力量と運転時間",
+          "checked_at": "2026-12-23"
+        },
+        {
+          "id": "OHM",
+          "organization": "OpenStax",
+          "title": "9.5 Electrical Energy and Power - University Physics Volume 2",
+          "url": "https://openstax.org/books/university-physics-volume-2/pages/9-5-electrical-energy-and-power",
+          "section": "電力・電力量と抵抗損失",
+          "checked_at": "2026-12-23"
+        },
+        {
+          "id": "WATER",
+          "organization": "U.S. EPA",
+          "title": "Energy Efficiency for Water Utilities",
+          "url": "https://www.epa.gov/sustainable-water-infrastructure/energy-efficiency-water-utilities",
+          "section": "上下水道のエネルギー管理",
+          "checked_at": "2026-12-23"
         }
       ],
       "qualifications": [
