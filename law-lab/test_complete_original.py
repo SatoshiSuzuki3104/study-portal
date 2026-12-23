@@ -24,6 +24,11 @@ class CompleteOriginalTests(unittest.TestCase):
             self.assertEqual(manifest["publicationStatus"], "complete-projection")
             self.assertEqual(manifest["rawSha256"], sources[law_id]["rawSha256"])
             self.assertEqual(manifest["revisionId"], sources[law_id]["revisionId"])
+            self.assertEqual(manifest["articleCount"], counts["articleElements"])
+            self.assertEqual(manifest["mainArticleCount"], counts["mainArticles"])
+            if "source" in sources[law_id]:
+                self.assertEqual(manifest["source"], sources[law_id]["source"])
+                self.assertEqual(manifest["enforcementDate"], "2026-12-02")
             self.assertEqual(len(manifest["entries"]), counts["projectionEntries"])
             expected_main = {}
             expected_files = {"manifest.json"}
@@ -44,7 +49,7 @@ class CompleteOriginalTests(unittest.TestCase):
             self.assertEqual({p.name for p in folder.iterdir()}, expected_files)
             total_main += len(expected_main)
             total_entries += len(manifest["entries"])
-        self.assertEqual(total_main, 901)
-        self.assertEqual(total_entries, 1591)
+        self.assertEqual(total_main, 921)
+        self.assertEqual(total_entries, 1641)
         self.assertEqual(audit["publishedArticleCount"], total_main)
         self.assertEqual(audit["publishedProjectionEntries"], total_entries)

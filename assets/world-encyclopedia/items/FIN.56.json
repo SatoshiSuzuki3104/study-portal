@@ -1,0 +1,673 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "FIN",
+  "items": {
+    "FIN.56": {
+      "metric_id": "FIN.56",
+      "title_ja": "米国債1年パー利回り",
+      "title_en": "US Treasury 1-year par yield",
+      "unit": "%",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-23",
+      "wikipedia": {
+        "summary": "利回り曲線は、比較できる債券について残存期間と利回りの関係を描く。",
+        "scope": "イールドカーブの基礎と指標の読み方",
+        "difference": "米国市場日をそろえ、BC_1YEARとBC_10YEARを使って1年名目パー利回りを読む。米国債の基準年限に対応する名目の年率。物価による購買力の変化は差し引いていない。",
+        "checked_at": "2026-12-23",
+        "ja": {
+          "title": "イールドカーブ",
+          "url": "https://ja.wikipedia.org/wiki/%E3%82%A4%E3%83%BC%E3%83%AB%E3%83%89%E3%82%AB%E3%83%BC%E3%83%96"
+        },
+        "en": {
+          "title": "Yield curve",
+          "url": "https://en.wikipedia.org/wiki/Yield_curve"
+        },
+        "attribution": "日英Wikipediaを参考に独自記述。本文・画像の転載なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "米国債1年パー利回り",
+        "lead": "1年名目パー利回りは何を測るか。米国債の基準年限に対応する名目の年率。物価による購買力の変化は差し引いていない。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 着眼点",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "1年名目パー利回りは何を測るか。米国債の基準年限に対応する名目の年率。物価による購買力の変化は差し引いていない。"
+                }
+              ],
+              "refs": [
+                "DATA0",
+                "M",
+                "NX"
+              ]
+            },
+            {
+              "title": "B02 基準年限",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "額面と価格が一致するような利率を年限ごとに示すのがパー曲線。個別銘柄の約定値とは異なる。複数の受取時点があるため、単一の満期支払を割り引くゼロ金利とは用途が異なる。"
+                }
+              ],
+              "refs": [
+                "DATA0",
+                "M",
+                "NX"
+              ]
+            },
+            {
+              "title": "B03 図を読む",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "2026年12月22日、米財務省のBC_1YEARは4.74%、BC_10YEARは5.02%。1年の値は比較対象の10年より28bp低い。"
+                },
+                {
+                  "type": "figure",
+                  "id": "concept"
+                }
+              ],
+              "refs": [
+                "DATA0",
+                "M",
+                "NX"
+              ]
+            },
+            {
+              "title": "B04 時間の軸",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "同じ日の1年と10年を比べる操作と、同じ指標を異なる日に比べる操作を分ける。前者の横棒は年率で、保有期間の収益額を示していない。"
+                }
+              ],
+              "refs": [
+                "DATA0",
+                "M",
+                "NX"
+              ]
+            },
+            {
+              "title": "B05 市場日の選択",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "XMLのNEW_DATEで米国市場日を確かめる。日本で閲覧した日をそのまま対応させると比較日がずれる場合がある。"
+                }
+              ],
+              "refs": [
+                "DATA0",
+                "M",
+                "NX"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 差の向き",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Aは1年、Bは10年の年率を百分率の数値で表す。gは比較した年限との差をbpで表す。対象指標そのものはA。1ポイントは100bp。年率をすでに百分率で書いた場合、1bpは0.01ポイントに当たる。"
+                },
+                {
+                  "type": "math",
+                  "latex": "g_t=100(A_t-B_t)",
+                  "note": "Aは1年、Bは10年の年率を百分率の数値で表す。gは比較した年限との差をbpで表す。対象指標そのものはA。"
+                }
+              ],
+              "refs": [
+                "DATA0",
+                "M",
+                "NX"
+              ]
+            },
+            {
+              "title": "T02 計算例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "2026年12月22日、米財務省のBC_1YEARは4.74%、BC_10YEARは5.02%。1年の値は比較対象の10年より28bp低い。順序を逆にすると差の符号も逆になる。"
+                }
+              ],
+              "refs": [
+                "DATA0",
+                "M",
+                "NX"
+              ]
+            },
+            {
+              "title": "T03 変化幅",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "12月1日の4.69%から22日の4.74%へ、変化は+5bp。これは比率の増減率ではない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Delta_{\\mathrm{bp}}=100(v_2-v_1)",
+                  "note": "vは%単位の数値。添字1は12月1日、2は22日。"
+                }
+              ],
+              "refs": [
+                "DATA0",
+                "M",
+                "NX"
+              ]
+            },
+            {
+              "title": "T04 二つの要因",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "1日から22日まで1年は+5bp、10年は-4bp。前者から後者を引いた差の変化は+9bp。"
+                }
+              ],
+              "refs": [
+                "DATA0",
+                "M",
+                "NX"
+              ]
+            },
+            {
+              "title": "T05 三日間の比較",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "12月11日は4.69%。12月1日の4.69%から22日の4.74%へ、変化は+5bp。これは比率の増減率ではない。三つの点だけで期間最高や最低を判断しない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "compare"
+                }
+              ],
+              "refs": [
+                "DATA0",
+                "M",
+                "NX"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 資料を選ぶ",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "米財務省の2026年12月分でBC_1YEARとBC_10YEARを探す。BCは名目、TCは実質の系列。月と年の接尾辞も照合する。"
+                }
+              ],
+              "refs": [
+                "DATA0",
+                "M",
+                "NX"
+              ]
+            },
+            {
+              "title": "E02 欠測の扱い",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "対象の市場日がなければ補わない。差を作る場合はどちらかの欄が空なら計算を保留する。ゼロ金利と未公表は異なる。"
+                }
+              ],
+              "refs": [
+                "DATA0",
+                "M",
+                "NX"
+              ]
+            },
+            {
+              "title": "E03 原典の検算",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "2026年12月22日、米財務省のBC_1YEARは4.74%、BC_10YEARは5.02%。1年の値は比較対象の10年より28bp低い。12月1日の4.69%から22日の4.74%へ、変化は+5bp。これは比率の増減率ではない。"
+                }
+              ],
+              "refs": [
+                "DATA0",
+                "M",
+                "NX"
+              ]
+            },
+            {
+              "title": "E04 表示精度",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "二つの利回りが各0.01ポイント刻みに四捨五入されたと仮定すると、引き算で丸め誤差は最大約1bp。表示された桁より細かい差を論じる前に精度を確認する。"
+                }
+              ],
+              "refs": [
+                "DATA0",
+                "M",
+                "NX"
+              ]
+            },
+            {
+              "title": "E05 解釈の範囲",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "1年後の額面100の受取額だけから、今日の購入額を決められるか。途中の利払いがないと仮定し、さらに対応する割引率と複利規約が必要。パー利回りを自動的にゼロ金利と置かない。"
+                }
+              ],
+              "refs": [
+                "DATA0",
+                "M",
+                "NX"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 表の準備",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "市場日、BC_1YEAR、BC_10YEAR、差の4列を用意し、1日・11日・22日を転記する。差の単位はptと明記する。"
+                }
+              ],
+              "refs": [
+                "DATA0",
+                "M",
+                "NX"
+              ]
+            },
+            {
+              "title": "P02 応用課題",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "1年後の額面100の受取額だけから、今日の購入額を決められるか。図の数値で分かる部分と、仮定や追加情報が必要な部分を区別しよう。途中の利払いがないと仮定し、さらに対応する割引率と複利規約が必要。パー利回りを自動的にゼロ金利と置かない。"
+                }
+              ],
+              "refs": [
+                "DATA0",
+                "M",
+                "NX"
+              ]
+            },
+            {
+              "title": "P03 別経路の検算",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "各日の差を作ってから変化を求める方法と、先に年率ごとの変化を出す方法を比べる。1日から22日まで1年は+5bp、10年は-4bp。前者から後者を引いた差の変化は+9bp。"
+                }
+              ],
+              "refs": [
+                "DATA0",
+                "M",
+                "NX"
+              ]
+            },
+            {
+              "title": "P04 報告の練習",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "1年名目パー利回りの12月11日から22日までの変化を説明しよう。差は+5bp。金利の変化だけから政策の意図や将来の収益は決められない。"
+                }
+              ],
+              "refs": [
+                "DATA0",
+                "M",
+                "NX"
+              ]
+            },
+            {
+              "title": "P05 理解の確認",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "1年名目パー利回りの水準、比較対象、観測日を明記し、以下の問に単位を添えて答えよう。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "1年後の額面100の受取額だけから、今日の購入額を決められるか。",
+                  "answer": "途中の利払いがないと仮定し、さらに対応する割引率と複利規約が必要。パー利回りを自動的にゼロ金利と置かない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "12月1日から22日の変化は？",
+                  "answer": "12月1日の4.69%から22日の4.74%へ、変化は+5bp。これは比率の増減率ではない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "二つの年率の差の変化を求めよう。",
+                  "answer": "1日から22日まで1年は+5bp、10年は-4bp。前者から後者を引いた差の変化は+9bp。"
+                }
+              ],
+              "refs": [
+                "DATA0",
+                "M",
+                "NX"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "concept": {
+            "path": "figures/FIN.56/concept.svg",
+            "alt": "1年 4.74%、10年 5.02%",
+            "caption": "2026年12月22日、米財務省のBC_1YEARは4.74%、BC_10YEARは5.02%。1年の値は比較対象の10年より28bp低い。",
+            "source": "自作。米財務省の同日値を比較。"
+          },
+          "compare": {
+            "path": "figures/FIN.56/compare.svg",
+            "alt": "01日 4.69%、11日 4.69%、22日 4.74%",
+            "caption": "3市場日の抜取。間の日々の動きは省略。12月1日の4.69%から22日の4.74%へ、変化は+5bp。これは比率の増減率ではない。",
+            "source": "米財務省XMLから独自集計。"
+          }
+        }
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "1年名目パー利回りは何を測るか。米国債の基準年限に対応する名目の年率。物価による購買力の変化は差し引いていない。",
+            "2026年12月22日、米財務省のBC_1YEARは4.74%、BC_10YEARは5.02%。1年の値は比較対象の10年より28bp低い。",
+            "12月1日の4.69%から22日の4.74%へ、変化は+5bp。これは比率の増減率ではない。"
+          ],
+          "figures": [
+            "concept"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 着眼点"
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 図を読む"
+            }
+          ],
+          "refs": [
+            "DATA0",
+            "M",
+            "NX"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "額面と価格が一致するような利率を年限ごとに示すのがパー曲線。個別銘柄の約定値とは異なる。複数の受取時点があるため、単一の満期支払を割り引くゼロ金利とは用途が異なる。",
+            "2026年12月22日、米財務省のBC_1YEARは4.74%、BC_10YEARは5.02%。1年の値は比較対象の10年より28bp低い。",
+            "1日から22日まで1年は+5bp、10年は-4bp。前者から後者を引いた差の変化は+9bp。",
+            "1年後の額面100の受取額だけから、今日の購入額を決められるか。途中の利払いがないと仮定し、さらに対応する割引率と複利規約が必要。パー利回りを自動的にゼロ金利と置かない。"
+          ],
+          "figures": [
+            "concept",
+            "compare"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 基準年限"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 計算例"
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 三日間の比較"
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 原典の検算"
+            }
+          ],
+          "refs": [
+            "DATA0",
+            "M",
+            "NX"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 着眼点",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 基準年限",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 図を読む",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 差の向き",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 計算例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 変化幅",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 二つの要因",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 三日間の比較",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 原典の検算",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 3,
+              "title": "E04 表示精度",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 応用課題",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 理解の確認",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "references": [
+        {
+          "id": "DATA0",
+          "organization": "U.S. Department of the Treasury",
+          "title": "Daily Treasury Par Yield Curve Rates",
+          "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value_month=202612",
+          "section": "2026-12 • BC_1YEAR, BC_10YEAR",
+          "checked_at": "2026-12-23"
+        },
+        {
+          "id": "M",
+          "organization": "U.S. Department of the Treasury",
+          "title": "Treasury Yield Curve Methodology",
+          "url": "https://home.treasury.gov/policy-issues/financing-the-government/interest-rate-statistics/treasury-yield-curve-methodology",
+          "section": "Par yield curve",
+          "checked_at": "2026-12-23"
+        },
+        {
+          "id": "NX",
+          "organization": "NEXUS",
+          "title": "米国市場日の列対応",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/646d91cabdd516dd0d1eee1fb5f5f00da3ba4205/world_backend/extra520.py",
+          "section": "treasury_parse",
+          "checked_at": "2026-12-23"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "FIN.12",
+          "relation": "比較する年限や名目・実質の区別を確かめる。"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "pe",
+          "name": "技術士・第一次",
+          "stars": 2,
+          "theme": "数理・単位換算と感度分析"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": false,
+        "description": "米国市場日をそろえ、BC_1YEARとBC_10YEARを使って1年名目パー利回りを読む。米国債の基準年限に対応する名目の年率。物価による購買力の変化は差し引いていない。"
+      }
+    }
+  }
+}

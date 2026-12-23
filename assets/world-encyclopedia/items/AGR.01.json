@@ -9,8 +9,8 @@
       "title_en": "Japan: Forest area (% of land area), annual",
       "unit": "%",
       "content_status": "作成中",
-      "revision": 3,
-      "updated_at": "2026-12-10",
+      "revision": 4,
+      "updated_at": "2026-12-23",
       "wikipedia": {
         "summary": "森林は樹木を中心とする陸上の生態系で、樹冠、下層植生、土壌、生物群集が互いに作用する。気候や地形、土壌条件、人間の土地利用によって構造や樹種組成が変化し、天然林や人工林など異なる形態が存在する。木材供給に加えて、水循環、炭素循環、生物の生息環境などに関連する。森林の面積を研究する場合は、単なる樹木の存在だけでなく統計上の分類と土地利用を確認する必要がある。森林率が同じ場所でも生態的機能や管理の状態は異なり得る。",
         "scope": "森林そのものを扱う日英記事。WDI指標の直接記事ではない。目次と関連記述を参照、要約は独自記述。",
@@ -351,7 +351,10 @@
                   "note": "W。仮想条件で約14014 W。森林率を代入する式ではない。"
                 }
               ],
-              "refs": []
+              "refs": [
+                "PUMP2",
+                "OHM"
+              ]
             },
             {
               "title": "P03 公共施設周辺の緑地",
@@ -376,7 +379,11 @@
                   "text": "測量では面積の座標系と投影法、電気設備ではポンプ負荷と電力、建築設備では日射遮蔽と熱負荷、環境分野では炭素収支と水循環が関連する。学習の順序は指標定義、単位換算、現地条件、計算、誤差、意思決定の順とする。森林率を読んだときは何の比率であるかを最初に言葉で説明できるようにする。資格IDや過去問番号は現行マスタとの照合を終えるまで登録せず、関連分野の説明にとどめる。"
                 }
               ],
-              "refs": []
+              "refs": [
+                "GSI",
+                "PUMP2",
+                "FRA"
+              ]
             },
             {
               "title": "P05 独自確認問題",
@@ -600,6 +607,30 @@
           "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/0c138f2f02b99ebe18f9149a562f51877020b6c6/world_backend/extra515.py",
           "section": "WB_ROWS・parse_wb・record",
           "checked_at": "2026-12-10"
+        },
+        {
+          "id": "PUMP2",
+          "organization": "Hydraulic Institute",
+          "title": "Pump Curves",
+          "url": "https://datatool.pumps.org/pump-fundamentals/pump-curves.html",
+          "section": "流量・全揚程・ポンプ入力と効率。電動機を含む総合効率は演習の仮定",
+          "checked_at": "2026-12-23"
+        },
+        {
+          "id": "OHM",
+          "organization": "OpenStax",
+          "title": "9.5 Electrical Energy and Power - University Physics Volume 2",
+          "url": "https://openstax.org/books/university-physics-volume-2/pages/9-5-electrical-energy-and-power",
+          "section": "電力・電力量と抵抗損失",
+          "checked_at": "2026-12-23"
+        },
+        {
+          "id": "GSI",
+          "organization": "国土地理院",
+          "title": "わかりやすい平面直角座標系",
+          "url": "https://www.gsi.go.jp/sokuchikijun/jpc.html",
+          "section": "平面直角座標系と投影ひずみ",
+          "checked_at": "2026-12-23"
         }
       ],
       "qualifications": [],

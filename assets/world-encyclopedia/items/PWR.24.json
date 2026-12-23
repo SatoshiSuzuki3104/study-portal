@@ -9,8 +9,8 @@
       "title_en": "Electricity production from natural gas sources (% of total), Japan",
       "unit": "%",
       "content_status": "作成中",
-      "revision": 2,
-      "updated_at": "2026-12-10",
+      "revision": 3,
+      "updated_at": "2026-12-23",
       "wikipedia": {
         "summary": "コンバインドサイクル発電は、異なる熱機関を組み合わせて燃料のエネルギーを利用する方式である。代表的な設備ではガスタービンから出る高温排ガスで蒸気を作り、その蒸気で別のタービンを動かす。燃料の熱を一段階で使い終えないため、単純なガスタービン発電より多くの電力を得られる場合がある。一方、排熱回収設備や冷却系が必要で、負荷変動や起動停止時の挙動は設備によって異なる。電気と熱を供給する熱電併給とは区別し、効率を比較するときは燃料発熱量や出力計測点を確認する。",
         "scope": "関連概念：日英コンバインドサイクル発電。ページ取得確認。",
@@ -71,7 +71,9 @@
             {
               "title": "B03 LNGと都市ガスの供給",
               "depth": "標準",
-              "refs": [],
+              "refs": [
+                "GAS"
+              ],
               "blocks": [
                 {
                   "type": "text",
@@ -166,7 +168,10 @@
             {
               "title": "T03 実機効率と温度条件",
               "depth": "発展",
-              "refs": [],
+              "refs": [
+                "FEPC",
+                "NU"
+              ],
               "blocks": [
                 {
                   "type": "text",
@@ -213,7 +218,10 @@
             {
               "title": "T05 発熱量と燃料原単位",
               "depth": "標準",
-              "refs": [],
+              "refs": [
+                "RATE",
+                "CHPE"
+              ],
               "blocks": [
                 {
                   "type": "text",
@@ -277,7 +285,10 @@
             {
               "title": "E03 構成比と絶対量を分離する",
               "depth": "標準",
-              "refs": [],
+              "refs": [
+                "WDI",
+                "METI"
+              ],
               "blocks": [
                 {
                   "type": "text",
@@ -293,7 +304,10 @@
             {
               "title": "E04 排出量・エネルギー安全保障",
               "depth": "標準",
-              "refs": [],
+              "refs": [
+                "EM",
+                "GAS"
+              ],
               "blocks": [
                 {
                   "type": "text",
@@ -304,7 +318,9 @@
             {
               "title": "E05 計測境界を決めて診断する",
               "depth": "標準",
-              "refs": [],
+              "refs": [
+                "CHPE"
+              ],
               "blocks": [
                 {
                   "type": "text",
@@ -330,7 +346,9 @@
             {
               "title": "P02 仮想CHPの総合効率",
               "depth": "標準",
-              "refs": [],
+              "refs": [
+                "CHPE"
+              ],
               "blocks": [
                 {
                   "type": "text",
@@ -360,7 +378,10 @@
             {
               "title": "P03 下水処理場の消化ガス活用",
               "depth": "標準",
-              "refs": [],
+              "refs": [
+                "METH",
+                "CHP"
+              ],
               "blocks": [
                 {
                   "type": "text",
@@ -371,7 +392,10 @@
             {
               "title": "P04 設計・積算・施工監督",
               "depth": "標準",
-              "refs": [],
+              "refs": [
+                "CHP",
+                "SPEC"
+              ],
               "blocks": [
                 {
                   "type": "text",
@@ -618,6 +642,62 @@
           "title": "Improving an Air-Standard Power Cycle",
           "url": "https://www.qrg.northwestern.edu/thermo/design-library/airstd/brayton.html",
           "section": "理想サイクルと再生・再熱・中間冷却の比較（本文確認）",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "GAS",
+          "organization": "U.S. EIA",
+          "title": "Liquefied natural gas - U.S. Energy Information Administration (EIA)",
+          "url": "https://www.eia.gov/energyexplained/natural-gas/liquefied-natural-gas.php",
+          "section": "液化・輸送・再ガス化",
+          "checked_at": "2026-12-23"
+        },
+        {
+          "id": "RATE",
+          "organization": "U.S. EIA",
+          "title": "What is the efficiency of different types of power plants?",
+          "url": "https://www.eia.gov/tools/faqs/faq.php?id=107&t=3",
+          "section": "熱消費率と発電効率。個別の仮想燃料条件を除く",
+          "checked_at": "2026-12-23"
+        },
+        {
+          "id": "CHPE",
+          "organization": "U.S. EPA",
+          "title": "Methods for Calculating CHP Efficiency",
+          "url": "https://www.epa.gov/chp/methods-calculating-chp-efficiency",
+          "section": "正味電力と有効熱の合計に基づく効率",
+          "checked_at": "2026-12-23"
+        },
+        {
+          "id": "EM",
+          "organization": "U.S. EIA",
+          "title": "How much carbon dioxide is produced per kilowatthour of U.S. electricity generation?",
+          "url": "https://www.eia.gov/tools/faqs/faq.php?id=74&t=11",
+          "section": "発電時のCO₂排出原単位。米国の値を他国へ転用しない",
+          "checked_at": "2026-12-23"
+        },
+        {
+          "id": "METH",
+          "organization": "U.S. EPA",
+          "title": "How Does Anaerobic Digestion Work?",
+          "url": "https://www.epa.gov/agstar/how-does-anaerobic-digestion-work",
+          "section": "嫌気性消化とバイオガス",
+          "checked_at": "2026-12-23"
+        },
+        {
+          "id": "CHP",
+          "organization": "U.S. EPA",
+          "title": "What Is CHP?",
+          "url": "https://www.epa.gov/chp/what-chp",
+          "section": "熱電併給設備の仕組みと用途",
+          "checked_at": "2026-12-23"
+        },
+        {
+          "id": "SPEC",
+          "organization": "国土交通省",
+          "title": "公共建築工事標準仕様書（電気設備工事編）令和7年版",
+          "url": "https://www.mlit.go.jp/gobuild/gobuild_tk4_000017.html",
+          "section": "標準仕様書の案内・版を本文確認。PDF本文は未照合",
           "checked_at": "2026-12-10"
         }
       ],

@@ -9,8 +9,8 @@
       "title_en": "Food exports (% of merchandise exports)",
       "unit": "%",
       "content_status": "作成中",
-      "revision": 1,
-      "updated_at": "2026-12-09",
+      "revision": 2,
+      "updated_at": "2026-12-23",
       "wikipedia": {
         "summary": "輸出は、国内から国外に向けて財やサービスを提供する経済活動である。商品輸出のうち食料品に関係する取引には、農産物、水産物、加工食品、飲料などがあり、生産から加工、保存、輸送までの産業が関係する。食品の輸出額は数量だけでなく品質、価格、為替や商品構成にも影響される。全商品輸出額の中で食品の金額が占める割合を調べれば、輸出構造の一側面を把握できる。ただしこの割合から国内の食料供給や農業生産、食品企業の収益を直接推定することはできない。国際統計を比較するときは対象となる食品分類、輸出の定義、期間をそろえる必要がある。",
         "scope": "輸出の上位概念",
@@ -349,7 +349,10 @@
             {
               "title": "P02 具体的な実務事例",
               "depth": "標準",
-              "refs": [],
+              "refs": [
+                "HEAT2",
+                "COOL"
+              ],
               "blocks": [
                 {
                   "type": "text",
@@ -657,6 +660,22 @@
           "url": "https://www.engineer.or.jp/c_topics/011/011780.html",
           "section": "試験制度、個別過去問未確認",
           "checked_at": "2026-12-09"
+        },
+        {
+          "id": "HEAT2",
+          "organization": "OpenStax",
+          "title": "1.4 Heat Transfer, Specific Heat, and Calorimetry - University Physics Volume 2",
+          "url": "https://openstax.org/books/university-physics-volume-2/pages/1-4-heat-transfer-specific-heat-and-calorimetry",
+          "section": "比熱と温度変化による熱量",
+          "checked_at": "2026-12-23"
+        },
+        {
+          "id": "COOL",
+          "organization": "OpenStax",
+          "title": "4.3 Refrigerators and Heat Pumps - University Physics Volume 2",
+          "url": "https://openstax.org/books/university-physics-volume-2/pages/4-3-refrigerators-and-heat-pumps",
+          "section": "冷凍機と成績係数",
+          "checked_at": "2026-12-23"
         }
       ],
       "qualifications": [
