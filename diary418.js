@@ -887,6 +887,24 @@ function diary418MilestoneRows(items) {
     .filter(([, r]) => r && !r.deleted && typeof r.date === 'string')
     .sort((a, b) => b[1].date.localeCompare(a[1].date));
 }
+async function diary418WriteMilestone(id, item) {
+  const data = diary418Data();
+  const previous = data.milestones;
+  const next = { ...text417Map(previous), [id]: item };
+  data.milestones = next;
+  try {
+    persist();
+    if (!storageOK) throw Error('端末への保存要求に失敗しました。');
+  } catch (error) {
+    data.milestones = previous;
+    throw error;
+  }
+  // A queued write may already have committed. Never overwrite a later edit on flush failure.
+  await window.portalDB.flush();
+  if (state.diaryStudy?.milestones !== next)
+    throw Error('保存先または内容が変わりました。再表示して確認してください。');
+}
+
 function diary418Milestones(root, today) {
   const section = el('details');
   section.id = 'chronicleMilestones';
@@ -932,15 +950,23 @@ function diary418Milestones(root, today) {
       if (r.note) card.append(el('p', r.note));
       const remove = el('button', '削除', 'small');
       remove.type = 'button';
-      remove.onclick = () => {
-        if (!confirm('このマイルストーンを削除しますか？ 同期履歴に残る場合があります。')) return;
-        const data = diary418Data();
-        data.milestones = {
-          ...text417Map(data.milestones),
-          [id]: { deleted: true, updated: new Date().toISOString() },
-        };
-        persist();
-        draw();
+      remove.onclick = async () => {
+        if (
+          save.disabled ||
+          !confirm('このマイルストーンを削除しますか？ 同期履歴に残る場合があります。')
+        )
+          return;
+        save.disabled = true;
+        status.textContent = '削除中…';
+        try {
+          await diary418WriteMilestone(id, { deleted: true, updated: new Date().toISOString() });
+          status.textContent = '端末から削除しました。';
+          draw();
+        } catch {
+          status.textContent = '削除を確認できません。再表示して確認してください。';
+        } finally {
+          save.disabled = false;
+        }
       };
       card.append(remove);
       list.append(card);
@@ -948,8 +974,9 @@ function diary418Milestones(root, today) {
     if (!rows.length) list.append(el('p', '登録された重要な出来事はありません。', 'muted'));
     more.hidden = rows.length <= limit;
   };
-  form.onsubmit = (event) => {
+  form.onsubmit = async (event) => {
     event.preventDefault();
+    if (save.disabled) return;
     try {
       const item = diary418MilestoneInput(
         date.value,
@@ -958,18 +985,25 @@ function diary418Milestones(root, today) {
         note.value,
         today,
       );
-      const data = diary418Data();
-      data.milestones = {
-        ...text417Map(data.milestones),
-        [crypto.randomUUID()]: { ...item, updated: new Date().toISOString() },
-      };
-      persist();
-      title.value = '';
-      note.value = '';
-      status.textContent = '登録しました。';
+      save.disabled = true;
+      status.textContent = '保存中…';
+      const original = [title.value, note.value];
+      await diary418WriteMilestone(crypto.randomUUID(), {
+        ...item,
+        updated: new Date().toISOString(),
+      });
+      if (title.value === original[0] && note.value === original[1]) {
+        title.value = '';
+        note.value = '';
+      }
+      status.textContent = '端末に登録しました。';
       draw();
     } catch (error) {
-      status.textContent = error.message;
+      status.textContent = save.disabled
+        ? '保存を確認できません。再表示して確認してください。'
+        : error.message;
+    } finally {
+      save.disabled = false;
     }
   };
   more.onclick = () => {
