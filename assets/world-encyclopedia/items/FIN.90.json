@@ -1,0 +1,677 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "FIN",
+  "items": {
+    "FIN.90": {
+      "metric_id": "FIN.90",
+      "title_ja": "ルーマニアレウ対円 ECB換算（RON）",
+      "title_en": "RON to JPY via ECB reference rates",
+      "unit": "円/RON",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-23",
+      "wikipedia": {
+        "summary": "為替レートは二つの通貨を交換する比率。基準とする通貨を逆にすると数値は逆数になる。",
+        "scope": "為替レートの基礎と指標の読み方",
+        "difference": "ECBの共通基準EURを使い、RONの円価を公表日ごとに算出する。ECBが直接提示する売買価格ではない。",
+        "checked_at": "2026-12-23",
+        "ja": {
+          "title": "為替レート",
+          "url": "https://ja.wikipedia.org/wiki/%E7%82%BA%E6%9B%BF%E3%83%AC%E3%83%BC%E3%83%88"
+        },
+        "en": {
+          "title": "Exchange rate",
+          "url": "https://en.wikipedia.org/wiki/Exchange_rate"
+        },
+        "attribution": "日英Wikipediaを参考に独自記述。本文・画像の転載なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "ルーマニアレウ対円 ECB換算（RON）",
+        "lead": "史跡巡りの参加費が210 RONなら、12月22日の参照値で何円に相当するか。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 見積もりの問い",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "史跡巡りの参加費が210 RONなら、12月22日の参照値で何円に相当するか。210×(172.84÷5.349)で約6785.64円。実際の決済額には手数料や適用時点の差がある。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DEF",
+                "NX"
+              ]
+            },
+            {
+              "title": "B02 円価を読む",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "円/EURをRON/EURで割ると、分母と分子のEURが消え、円/RONが残る。円価が上がれば同じ210 RONに必要な円が増える。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DEF",
+                "NX"
+              ]
+            },
+            {
+              "title": "B03 数量を変える",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "史跡巡りの参加費を同額で3人分まとめて払えば、丸める前の換算額は約20356.927円。1人分を先に丸めた場合と比べよう。"
+                },
+                {
+                  "type": "figure",
+                  "id": "concept"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DEF",
+                "NX"
+              ]
+            },
+            {
+              "title": "B04 基準の通貨",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "為替レートは二つの通貨を交換する比率。基準とする通貨を逆にすると数値は逆数になる。ECBの共通基準EURを使い、RONの円価を公表日ごとに算出する。ECBが直接提示する売買価格ではない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DEF",
+                "NX"
+              ]
+            },
+            {
+              "title": "B05 取引との差",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "ECBの参照値は情報提供用。カード請求書との差を調査するには換算日、売買方向、上乗せ率、固定費を確認する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DEF",
+                "NX"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 式と単位",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "2026年12月22日のECB参照値は1 EUR当たり172.84円と5.349 RON。前者を後者で割ると約32.31258179円/RON。"
+                },
+                {
+                  "type": "math",
+                  "latex": "R_t=Y_t/F_t",
+                  "note": "Yは円/EUR、FはRON/EUR。両方が同じ公表日tの正の値であることを確かめる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DEF",
+                "NX"
+              ]
+            },
+            {
+              "title": "T02 逆向きの換算",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "逆に1万円なら10000×5.349÷172.84で約309.477 RON。通貨の最小支払単位は考慮していない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DEF",
+                "NX"
+              ]
+            },
+            {
+              "title": "T03 変化率を分ける",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "21日は173.05÷5.3488で約32.35305115円。22日の1 RON当たりの円価は前公表日比-0.1251%。分子と分母の伸び率を単純に引く方法は近似にとどまる。"
+                },
+                {
+                  "type": "math",
+                  "latex": "100\\left(\\frac{Y_1 F_0}{Y_0 F_1}-1\\right)",
+                  "note": "添字0は21日、1は22日。円価の比から1を引き百分率にする。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DEF",
+                "NX"
+              ]
+            },
+            {
+              "title": "T04 片側を固定する",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "RON側だけ21日に固定すると22日の試算は172.84÷5.3488で約32.31379001円。実際の両列で計算した値との差は1 RON当たり-0.0012082円。この差は計算上の比較であり、市場変動の原因を示さない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DEF",
+                "NX"
+              ]
+            },
+            {
+              "title": "T05 三つの公表日",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "18日は172.87÷5.3497で約32.31396153円。21日は173.05÷5.3488で約32.35305115円。22日の1 RON当たりの円価は前公表日比-0.1251%。18日から21日までは3暦日ある。"
+                },
+                {
+                  "type": "figure",
+                  "id": "compare"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DEF",
+                "NX"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 照合の入口",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "ECBの90日XMLで同じtime属性の中からJPYとRONを選ぶ。行の順序に頼らずcurrency属性で探す。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DEF",
+                "NX"
+              ]
+            },
+            {
+              "title": "E02 日付の境界",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "通常の更新目安は欧州中央時間16時ごろ。日本での閲覧日と欧州の公表日が違っても、元の日付を保持する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DEF",
+                "NX"
+              ]
+            },
+            {
+              "title": "E03 原典から再計算",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "2026年12月22日のECB参照値は1 EUR当たり172.84円と5.349 RON。前者を後者で割ると約32.31258179円/RON。21日は173.05÷5.3488で約32.35305115円。22日の1 RON当たりの円価は前公表日比-0.1251%。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DEF",
+                "NX"
+              ]
+            },
+            {
+              "title": "E04 精度を確かめる",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "RONの円価を先に小数第2位へ丸めると210単位で6785.10円。最後に丸めた6785.64円との差を確認する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DEF",
+                "NX"
+              ]
+            },
+            {
+              "title": "E05 データの欠落",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "RONの欄がない日に前日の値を入れると異なる公表日の比になる。欠測を残し、補った場合は推定と明示する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DEF",
+                "NX"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 作業表を作る",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "日付、JPY、RON、円価、史跡巡りの参加費の円換算額の5列を用意し、元の小数桁を保持する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DEF",
+                "NX"
+              ]
+            },
+            {
+              "title": "P02 応用課題",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "割引後の価格にさらに10%引きを適用すると、10%引きを2回行う場合の支払率は81%。値引率は加算できない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DEF",
+                "NX"
+              ]
+            },
+            {
+              "title": "P03 予算の検算",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "逆に1万円なら10000×5.349÷172.84で約309.477 RON。通貨の最小支払単位は考慮していない。得られた数量を丸めず円価と掛け、1万円に戻るか確かめよう。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DEF",
+                "NX"
+              ]
+            },
+            {
+              "title": "P04 比較実験",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "RON側だけ21日に固定すると22日の試算は172.84÷5.3488で約32.31379001円。実際の両列で計算した値との差は1 RON当たり-0.0012082円。次は円側だけを21日に固定し、どちらの変化が円価を押し上げたか調べよう。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DEF",
+                "NX"
+              ]
+            },
+            {
+              "title": "P05 報告の条件",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "史跡巡りの参加費の見積もりには通貨コード、欧州公表日、参照値、端数処理と手数料の有無を付ける。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "史跡巡りの参加費が210 RONなら、12月22日の参照値で何円に相当するか。",
+                  "answer": "210×(172.84÷5.349)で約6785.64円。実際の決済額には手数料や適用時点の差がある。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "1万円から逆算するには？",
+                  "answer": "逆に1万円なら10000×5.349÷172.84で約309.477 RON。通貨の最小支払単位は考慮していない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "RON側を前公表日に固定した場合は？",
+                  "answer": "RON側だけ21日に固定すると22日の試算は172.84÷5.3488で約32.31379001円。実際の両列で計算した値との差は1 RON当たり-0.0012082円。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DEF",
+                "NX"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "concept": {
+            "path": "figures/FIN.90/concept.svg",
+            "alt": "210 RON 6785.64円、420 RON 13571.28円、630 RON 20356.93円",
+            "caption": "12月22日の比率で数量だけを変えた試算。固定費を含まない。",
+            "source": "自作。本文の仮想の数量をECB参照値で換算。"
+          },
+          "compare": {
+            "path": "figures/FIN.90/compare.svg",
+            "alt": "12-18 32.31396153円、12-21 32.35305115円、12-22 32.31258179円",
+            "caption": "ECBの3公表日。横軸はゼロ始まり。微差は数値で比較する。",
+            "source": "ECB eurofxrefから独自集計。"
+          }
+        }
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "史跡巡りの参加費が210 RONなら、12月22日の参照値で何円に相当するか。",
+            "210×(172.84÷5.349)で約6785.64円。実際の決済額には手数料や適用時点の差がある。",
+            "ECBの共通基準EURを使い、RONの円価を公表日ごとに算出する。ECBが直接提示する売買価格ではない。"
+          ],
+          "figures": [
+            "concept"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 見積もりの問い"
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 数量を変える"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "DEF",
+            "NX"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "2026年12月22日のECB参照値は1 EUR当たり172.84円と5.349 RON。前者を後者で割ると約32.31258179円/RON。",
+            "円/EURをRON/EURで割ると、分母と分子のEURが消え、円/RONが残る。円価が上がれば同じ210 RONに必要な円が増える。",
+            "21日は173.05÷5.3488で約32.35305115円。22日の1 RON当たりの円価は前公表日比-0.1251%。",
+            "割引後の価格にさらに10%引きを適用すると、10%引きを2回行う場合の支払率は81%。値引率は加算できない。"
+          ],
+          "figures": [
+            "concept",
+            "compare"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 円価を読む"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 逆向きの換算"
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 三つの公表日"
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 原典から再計算"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "DEF",
+            "NX"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 見積もりの問い",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 円価を読む",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 数量を変える",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 式と単位",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 逆向きの換算",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 変化率を分ける",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 片側を固定する",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 三つの公表日",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 原典から再計算",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 3,
+              "title": "E04 精度を確かめる",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 応用課題",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 報告の条件",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "references": [
+        {
+          "id": "DATA",
+          "organization": "ECB",
+          "title": "Euro foreign exchange reference rates",
+          "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist-90d.xml",
+          "section": "2026-12-18, 21, 22 • JPY and RON",
+          "checked_at": "2026-12-23"
+        },
+        {
+          "id": "DEF",
+          "organization": "ECB",
+          "title": "Euro foreign exchange reference rates",
+          "url": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+          "section": "Publication and use",
+          "checked_at": "2026-12-23"
+        },
+        {
+          "id": "NX",
+          "organization": "NEXUS",
+          "title": "円換算の実装",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/9317caa005d02db5ffaa779f7e0fa152188688ef/world_backend/extra521.py",
+          "section": "fx_parse",
+          "checked_at": "2026-12-23"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "FIN.08",
+          "relation": "換算式の分子となるユーロ円。"
+        },
+        {
+          "id": "FIN.07",
+          "relation": "同じ計算を米ドルで検算できる。"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "pe",
+          "name": "技術士・第一次",
+          "stars": 2,
+          "theme": "数理・単位換算と感度分析"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": false,
+        "description": "ECBの共通基準EURを使い、RONの円価を公表日ごとに算出する。ECBが直接提示する売買価格ではない。"
+      }
+    }
+  }
+}
