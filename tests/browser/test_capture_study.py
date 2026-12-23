@@ -77,9 +77,12 @@ def main():
                 assert sentence in quiz.locator("details small").inner_text()
                 assert quiz.locator("details p").count() == 4
             assert correct == 1
+        source.evaluate("() => { Math.random = () => 0; }")
         for op, total in [("以上", 2), ("以下", 2), ("超", 1), ("未満", 1)]:
             source.fill(f"温度は20℃{op}。")
             frame.locator("#advanced").click()
+            assert cards.nth(1).locator(".choices button").first.inner_text() == "正しい"
+            assert cards.last.locator(".choices button").first.inner_text() != f"{total}件"
             cards.nth(1).get_by_text("正しい", exact=True).click()
             feedback = cards.nth(1).locator("[role=status]").inner_text()
             assert feedback.startswith("正解！") == (total == 2)
