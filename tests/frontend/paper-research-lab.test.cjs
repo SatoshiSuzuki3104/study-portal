@@ -177,7 +177,11 @@ test('account-scoped persistence preserves old state on immediate failure', asyn
   sandbox.window = {
     portalDiscoveryContext: () => ({ scope: 'account' }),
     sp414RegistrationBlock: () => '',
-    portalDB: { flush: async () => {} },
+    portalDB: {
+      flush: async () => {},
+      verify: async (key) => assert.equal(key, 'account'),
+      read: () => ({ state: { paperStudy: data } }),
+    },
   };
   sandbox.paperData = () => data;
   sandbox.persist = () => {};
@@ -292,4 +296,36 @@ test('legacy paper study data, unknown fields and research notes survive JSON ro
   assert.deepEqual(roundTrip(legacy), { ...legacy, researchNotes: {} });
   const extended = { ...legacy, researchNotes: { first: { note, savedAt: '2026-12-14' } } };
   assert.deepEqual(roundTrip(extended), extended);
+});
+
+test('research note confirmation requires durable readback from the same owner', async () => {
+  for (const fault of ['switch', 'stale', 'failure', 'none']) {
+    const data = { researchNotes: {} };
+    let owner = 'guest';
+    sandbox.paperData = () => data;
+    sandbox.persist = () => {};
+    sandbox.storageOK = true;
+    sandbox.window = {
+      portalDiscoveryContext: () => ({ scope: owner }),
+      sp414RegistrationBlock: () => '',
+      portalDB: {
+        flush: async () => {},
+        verify: async (key) => {
+          assert.equal(key, 'techStudyPortal.v1');
+          if (fault === 'switch') owner = 'other';
+          if (fault === 'failure') throw Error('unavailable');
+        },
+        read: (key) => {
+          assert.equal(key, 'techStudyPortal.v1');
+          assert.equal(owner, 'guest');
+          return { paperStudy: fault === 'stale' ? { researchNotes: {} } : data };
+        },
+      },
+    };
+    const result = sandbox.paperResearchLibraryPersist('guest', (map) => {
+      map.one = { note, savedAt: '2026-12-09' };
+    });
+    if (fault === 'none') await result;
+    else await assert.rejects(result, /アカウント状態|保存内容|unavailable/);
+  }
 });
