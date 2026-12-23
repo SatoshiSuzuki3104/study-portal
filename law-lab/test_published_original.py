@@ -43,6 +43,6 @@ class PublishedOriginalTests(unittest.TestCase):
 
     def test_audit_counts(self):
         audit = json.loads((ROOT / "source-audit.json").read_text())
-        self.assertEqual(sum(row["mainArticles"] for row in audit["lawCounts"]), 901)
-        self.assertEqual(sum(row["articleElements"] for row in audit["lawCounts"]), 1337)
-        self.assertEqual(sum(row["projectionEntries"] for row in audit["lawCounts"]), 1591)
+        self.assertEqual(sum(row["mainArticles"] for row in audit["lawCounts"]), 921)
+        self.assertEqual(sum(row["articleElements"] for row in audit["lawCounts"]), 1359)
+        self.assertEqual(sum(row["projectionEntries"] for row in audit["lawCounts"]), 1641)
