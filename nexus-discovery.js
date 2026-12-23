@@ -3476,6 +3476,7 @@
       node('p', '', '国交省「日本の川」掲載河川：' + row.river + '。' + row.reference),
       externalLink('河川概要・流域図', riverProfileUrl(row.profile)),
       externalLink('自然環境', riverProfileUrl(row.profile, '04')),
+      externalLink('主な災害（過去の記録）', riverProfileUrl(row.profile, '02')),
     );
     if (row.fish)
       article.append(
@@ -3515,9 +3516,9 @@
       status.textContent = '読込中…';
       try {
         const [response, photos] = await Promise.all([
-          fetch('./nexus-' + file + '.json?v=693'),
+          fetch('./nexus-' + file + '.json?v=694'),
           mountains || volcanoes
-            ? fetch('./nexus-nature-photos.json?v=693-coverage1')
+            ? fetch('./nexus-nature-photos.json?v=694')
                 .then((res) => (res.ok ? res.json() : null))
                 .catch(() => null)
             : {},

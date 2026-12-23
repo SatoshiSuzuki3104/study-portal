@@ -294,5 +294,45 @@
     "author": "Noriyoshi Emura",
     "date": "2015-09-16",
     "license": "CC BY-SA 3.0"
+  },
+  "五竜岳": {
+    "caption": "鹿島槍ヶ岳山頂から見る五竜岳",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Goryuu.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/Goryuu.jpg/330px-Goryuu.jpg",
+    "author": "Two yossy",
+    "date": "2005-06-25",
+    "license": "CC BY-SA 3.0"
+  },
+  "常念岳": {
+    "caption": "安曇野市穂高から見る常念岳",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Mt-Jounen_in_Azumino-Hotaka.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Mt-Jounen_in_Azumino-Hotaka.jpg/330px-Mt-Jounen_in_Azumino-Hotaka.jpg",
+    "author": "Yaga",
+    "date": "2007-04-27",
+    "license": "CC BY-SA 3.0"
+  },
+  "甲斐駒ヶ岳": {
+    "caption": "北杜市から見る甲斐駒ヶ岳",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Mt.Kaikomagatake_from_Hokuto-shi.JPG",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Mt.Kaikomagatake_from_Hokuto-shi.JPG/330px-Mt.Kaikomagatake_from_Hokuto-shi.JPG",
+    "author": "Σ64",
+    "date": "2007-06-23",
+    "license": "CC BY-SA 3.0"
+  },
+  "仙丈ヶ岳": {
+    "caption": "北岳から見る仙丈ヶ岳",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Mt.Senjogatake_from_Mt.Kitadake_03.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Mt.Senjogatake_from_Mt.Kitadake_03.jpg/330px-Mt.Senjogatake_from_Mt.Kitadake_03.jpg",
+    "author": "Σ64",
+    "date": "2009-08-17",
+    "license": "CC BY 3.0"
+  },
+  "宮之浦岳": {
+    "caption": "永田岳から見る屋久島の宮之浦岳",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Mount_Miyanoura_20071113_%28B%29_-_Flickr.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Mount_Miyanoura_20071113_%28B%29_-_Flickr.jpg/330px-Mount_Miyanoura_20071113_%28B%29_-_Flickr.jpg",
+    "author": "mako10",
+    "date": "2007-11-13",
+    "license": "CC BY 2.0"
   }
 }
