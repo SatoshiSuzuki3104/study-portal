@@ -1,0 +1,8 @@
+{
+  "contract_version": 1,
+  "metric_id": "SW.08",
+  "title_ja": "太陽風温度",
+  "unit": "K",
+  "revision": 1,
+  "status": "作成中"
+}

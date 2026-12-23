@@ -25,20 +25,47 @@
         "aggregation": "provider daily",
         "source_url": "https://open-meteo.com/en/docs/historical-weather-api",
         "parser_version": "5.0.2-pilot2"
+      },
+      {
+        "source_id": "jma_osaka_daily",
+        "variable": "daily maximum temperature (JMA Osaka station 47772, daily table column 7)",
+        "unit": "℃",
+        "data_kind": "OBS",
+        "aggregation": "official completed-day maximum temperature",
+        "source_url": "https://www.data.jma.go.jp/stats/etrn/view/daily_s1.php?prec_no=62&block_no=47772&year={year}&month={month}&day=&view=p1",
+        "parser_version": "jma-osaka-daily-1",
+        "location_id": "jma-osaka-47772",
+        "station_id": "47772",
+        "time_basis": "Asia/Tokyo completed local day",
+        "evidence_level": "code_and_fixture_verified; live_db_readback_and_display_unverified",
+        "required_fields": [
+          "station_id",
+          "local_date",
+          "data_type",
+          "canonical_unit",
+          "source_url",
+          "raw_hash",
+          "fetched_at"
+        ]
       }
     ],
-    "adapter": "collect.py / expanded.py",
+    "adapter": "collect.py / expanded.py / jma_osaka_daily.py",
     "variable": [
       "temperature_2m_max",
-      "temperature_2m_max"
+      "temperature_2m_max",
+      "daily maximum temperature (JMA Osaka station 47772, daily table column 7)"
     ],
-    "parser_version": "5.0.2-pilot2",
+    "parser_version": [
+      "5.0.2-pilot2",
+      "jma-osaka-daily-1"
+    ],
     "location_id": null,
     "geometry": "モデル格子/全球は系列メタデータ",
     "datum": null,
     "data_kind": [
       "FCST",
-      "ANALYSIS"
+      "ANALYSIS",
+      "OBS"
     ],
     "unit": "℃",
     "resolution": "日次・一部時別サンプル",
@@ -46,7 +73,8 @@
     "schedule": "GitHub Actions候補、明示許可後",
     "aggregation": [
       "provider daily",
-      "provider daily"
+      "provider daily",
+      "official completed-day maximum temperature"
     ],
     "formula": null,
     "inputs": null,
@@ -89,20 +117,47 @@
         "aggregation": "provider daily",
         "source_url": "https://open-meteo.com/en/docs/historical-weather-api",
         "parser_version": "5.0.2-pilot2"
+      },
+      {
+        "source_id": "jma_osaka_daily",
+        "variable": "daily minimum temperature (JMA Osaka station 47772, daily table column 8)",
+        "unit": "℃",
+        "data_kind": "OBS",
+        "aggregation": "official completed-day minimum temperature",
+        "source_url": "https://www.data.jma.go.jp/stats/etrn/view/daily_s1.php?prec_no=62&block_no=47772&year={year}&month={month}&day=&view=p1",
+        "parser_version": "jma-osaka-daily-1",
+        "location_id": "jma-osaka-47772",
+        "station_id": "47772",
+        "time_basis": "Asia/Tokyo completed local day",
+        "evidence_level": "code_and_fixture_verified; live_db_readback_and_display_unverified",
+        "required_fields": [
+          "station_id",
+          "local_date",
+          "data_type",
+          "canonical_unit",
+          "source_url",
+          "raw_hash",
+          "fetched_at"
+        ]
       }
     ],
-    "adapter": "collect.py / expanded.py",
+    "adapter": "collect.py / expanded.py / jma_osaka_daily.py",
     "variable": [
       "temperature_2m_min",
-      "temperature_2m_min"
+      "temperature_2m_min",
+      "daily minimum temperature (JMA Osaka station 47772, daily table column 8)"
     ],
-    "parser_version": "5.0.2-pilot2",
+    "parser_version": [
+      "5.0.2-pilot2",
+      "jma-osaka-daily-1"
+    ],
     "location_id": null,
     "geometry": "モデル格子/全球は系列メタデータ",
     "datum": null,
     "data_kind": [
       "FCST",
-      "ANALYSIS"
+      "ANALYSIS",
+      "OBS"
     ],
     "unit": "℃",
     "resolution": "日次・一部時別サンプル",
@@ -110,7 +165,8 @@
     "schedule": "GitHub Actions候補、明示許可後",
     "aggregation": [
       "provider daily",
-      "provider daily"
+      "provider daily",
+      "official completed-day minimum temperature"
     ],
     "formula": null,
     "inputs": null,
@@ -153,20 +209,47 @@
         "aggregation": "hourly temperature mean",
         "source_url": "https://open-meteo.com/en/docs",
         "parser_version": "5.0.6-extra1"
+      },
+      {
+        "source_id": "jma_osaka_daily",
+        "variable": "JMA daily main table column 6: mean temperature",
+        "unit": "℃",
+        "data_kind": "OBS",
+        "aggregation": "official completed-day mean temperature",
+        "source_url": "https://www.data.jma.go.jp/stats/etrn/view/daily_s1.php?prec_no=62&block_no=47772&year={year}&month={month}&day=&view=p1",
+        "parser_version": "jma-osaka-daily-1",
+        "location_id": "jma-osaka-47772",
+        "station_id": "47772",
+        "time_basis": "Asia/Tokyo completed local day",
+        "evidence_level": "code_and_fixture_verified; live_provider_db_display_unverified",
+        "required_fields": [
+          "station_id",
+          "local_date",
+          "data_type",
+          "canonical_unit",
+          "source_url",
+          "raw_hash",
+          "fetched_at"
+        ]
       }
     ],
-    "adapter": "extra506.py",
+    "adapter": "extra506.py / jma_osaka_daily.py",
     "variable": [
       "temperature_2m_mean",
-      "hourly temperature mean"
+      "hourly temperature mean",
+      "JMA daily main table column 6: mean temperature"
     ],
-    "parser_version": "5.0.6-extra1",
+    "parser_version": [
+      "5.0.6-extra1",
+      "jma-osaka-daily-1"
+    ],
     "location_id": null,
     "geometry": "モデル格子/全球は系列メタデータ",
     "datum": null,
     "data_kind": [
       "ANALYSIS",
-      "FCST"
+      "FCST",
+      "OBS"
     ],
     "unit": "℃",
     "resolution": "日次・一部時別サンプル",
@@ -174,7 +257,8 @@
     "schedule": "world506-extra.yml（明示許可後、JST 07:35/18:35）",
     "aggregation": [
       "provider daily",
-      "hourly temperature mean"
+      "hourly temperature mean",
+      "official completed-day mean temperature"
     ],
     "formula": null,
     "inputs": null,
@@ -272,13 +356,41 @@
         "aggregation": "同一ERA5格子・同月同日の1991–2020年日最高平均からの偏差",
         "source_url": "https://open-meteo.com/en/docs/historical-weather-api",
         "parser_version": "5.1.0"
+      },
+      {
+        "source_id": "jma_osaka_daily",
+        "variable": "JMA observed daily Tmax minus 1991–2020 daily normal Tmax; two official JMA inputs",
+        "unit": "℃",
+        "data_kind": "DERIVED",
+        "aggregation": "observed Tmax − JMA 1991–2020 normal Tmax; input WX.01 plus JMA normal table",
+        "source_url": "https://www.data.jma.go.jp/stats/etrn/view/daily_s1.php?prec_no=62&block_no=47772&year={year}&month={month}&day=&view=p1",
+        "parser_version": "jma-osaka-normal-departure-1",
+        "auxiliary_source_url": "https://www.data.jma.go.jp/stats/etrn/view/nml_sfc_d.php?prec_no=62&block_no=47772&year=&month={month}&day=&view=",
+        "normal_baseline": "1991-2020",
+        "location_id": "jma-osaka-47772",
+        "station_id": "47772",
+        "time_basis": "Asia/Tokyo completed local day",
+        "evidence_level": "code_and_fixture_verified; live_provider_db_display_unverified",
+        "required_fields": [
+          "station_id",
+          "local_date",
+          "data_type",
+          "canonical_unit",
+          "source_url",
+          "raw_hash",
+          "fetched_at"
+        ]
       }
     ],
-    "adapter": "extra510.py",
+    "adapter": "extra510.py / jma_osaka_daily.py",
     "variable": [
-      "同一ERA5格子・同月同日の1991–2020年日最高平均からの偏差"
+      "同一ERA5格子・同月同日の1991–2020年日最高平均からの偏差",
+      "JMA observed daily Tmax minus 1991–2020 daily normal Tmax; two official JMA inputs"
     ],
-    "parser_version": "5.1.0",
+    "parser_version": [
+      "5.1.0",
+      "jma-osaka-normal-departure-1"
+    ],
     "location_id": null,
     "geometry": "未確定",
     "datum": null,
@@ -290,7 +402,8 @@
     "publication_rule": "ERA5は7日遅れを起点に取得、取引所・IERSは公表対象日、潮名は計算、電力は最新有効区間",
     "schedule": "world510-extra.yml / 明示許可後",
     "aggregation": [
-      "同一ERA5格子・同月同日の1991–2020年日最高平均からの偏差"
+      "同一ERA5格子・同月同日の1991–2020年日最高平均からの偏差",
+      "observed Tmax − JMA 1991–2020 normal Tmax; input WX.01 plus JMA normal table"
     ],
     "formula": "同一ERA5格子・同月同日の1991–2020年日最高平均からの偏差",
     "inputs": null,
@@ -324,13 +437,41 @@
         "aggregation": "同一ERA5格子・同月同日の1991–2020年日最低平均からの偏差",
         "source_url": "https://open-meteo.com/en/docs/historical-weather-api",
         "parser_version": "5.1.0"
+      },
+      {
+        "source_id": "jma_osaka_daily",
+        "variable": "JMA observed daily Tmin minus 1991–2020 daily normal Tmin; two official JMA inputs",
+        "unit": "℃",
+        "data_kind": "DERIVED",
+        "aggregation": "observed Tmin − JMA 1991–2020 normal Tmin; input WX.02 plus JMA normal table",
+        "source_url": "https://www.data.jma.go.jp/stats/etrn/view/daily_s1.php?prec_no=62&block_no=47772&year={year}&month={month}&day=&view=p1",
+        "parser_version": "jma-osaka-normal-departure-1",
+        "auxiliary_source_url": "https://www.data.jma.go.jp/stats/etrn/view/nml_sfc_d.php?prec_no=62&block_no=47772&year=&month={month}&day=&view=",
+        "normal_baseline": "1991-2020",
+        "location_id": "jma-osaka-47772",
+        "station_id": "47772",
+        "time_basis": "Asia/Tokyo completed local day",
+        "evidence_level": "code_and_fixture_verified; live_provider_db_display_unverified",
+        "required_fields": [
+          "station_id",
+          "local_date",
+          "data_type",
+          "canonical_unit",
+          "source_url",
+          "raw_hash",
+          "fetched_at"
+        ]
       }
     ],
-    "adapter": "extra510.py",
+    "adapter": "extra510.py / jma_osaka_daily.py",
     "variable": [
-      "同一ERA5格子・同月同日の1991–2020年日最低平均からの偏差"
+      "同一ERA5格子・同月同日の1991–2020年日最低平均からの偏差",
+      "JMA observed daily Tmin minus 1991–2020 daily normal Tmin; two official JMA inputs"
     ],
-    "parser_version": "5.1.0",
+    "parser_version": [
+      "5.1.0",
+      "jma-osaka-normal-departure-1"
+    ],
     "location_id": null,
     "geometry": "未確定",
     "datum": null,
@@ -342,7 +483,8 @@
     "publication_rule": "ERA5は7日遅れを起点に取得、取引所・IERSは公表対象日、潮名は計算、電力は最新有効区間",
     "schedule": "world510-extra.yml / 明示許可後",
     "aggregation": [
-      "同一ERA5格子・同月同日の1991–2020年日最低平均からの偏差"
+      "同一ERA5格子・同月同日の1991–2020年日最低平均からの偏差",
+      "observed Tmin − JMA 1991–2020 normal Tmin; input WX.02 plus JMA normal table"
     ],
     "formula": "同一ERA5格子・同月同日の1991–2020年日最低平均からの偏差",
     "inputs": null,
@@ -385,20 +527,47 @@
         "aggregation": "difference",
         "source_url": "https://open-meteo.com/en/docs/historical-weather-api",
         "parser_version": "5.0.2-pilot2"
+      },
+      {
+        "source_id": "jma_osaka_daily",
+        "variable": "JMA daily maximum temperature minus minimum temperature",
+        "unit": "℃",
+        "data_kind": "DERIVED",
+        "aggregation": "Tmax − Tmin; inputs WX.01 and WX.02",
+        "source_url": "https://www.data.jma.go.jp/stats/etrn/view/daily_s1.php?prec_no=62&block_no=47772&year={year}&month={month}&day=&view=p1",
+        "parser_version": "jma-osaka-daily-1",
+        "location_id": "jma-osaka-47772",
+        "station_id": "47772",
+        "time_basis": "Asia/Tokyo completed local day",
+        "evidence_level": "code_and_fixture_verified; live_provider_db_display_unverified",
+        "required_fields": [
+          "station_id",
+          "local_date",
+          "data_type",
+          "canonical_unit",
+          "source_url",
+          "raw_hash",
+          "fetched_at"
+        ]
       }
     ],
-    "adapter": "collect.py / expanded.py",
+    "adapter": "collect.py / expanded.py / jma_osaka_daily.py",
     "variable": [
       "temperature_2m_max-temperature_2m_min",
-      "temperature_2m_max-temperature_2m_min"
+      "temperature_2m_max-temperature_2m_min",
+      "JMA daily maximum temperature minus minimum temperature"
     ],
-    "parser_version": "5.0.2-pilot2",
+    "parser_version": [
+      "5.0.2-pilot2",
+      "jma-osaka-daily-1"
+    ],
     "location_id": null,
     "geometry": "モデル格子/全球は系列メタデータ",
     "datum": null,
     "data_kind": [
       "FCST",
-      "ANALYSIS"
+      "ANALYSIS",
+      "DERIVED"
     ],
     "unit": "℃",
     "resolution": "日次・一部時別サンプル",
@@ -406,7 +575,8 @@
     "schedule": "GitHub Actions候補、明示許可後",
     "aggregation": [
       "difference",
-      "difference"
+      "difference",
+      "Tmax − Tmin; inputs WX.01 and WX.02"
     ],
     "formula": null,
     "inputs": null,
@@ -449,20 +619,47 @@
         "aggregation": "mean",
         "source_url": "https://open-meteo.com/en/docs/historical-weather-api",
         "parser_version": "5.0.2-pilot2"
+      },
+      {
+        "source_id": "jma_osaka_daily",
+        "variable": "JMA daily main table column 9: relative humidity",
+        "unit": "%",
+        "data_kind": "OBS",
+        "aggregation": "official completed-day relative humidity",
+        "source_url": "https://www.data.jma.go.jp/stats/etrn/view/daily_s1.php?prec_no=62&block_no=47772&year={year}&month={month}&day=&view=p1",
+        "parser_version": "jma-osaka-daily-1",
+        "location_id": "jma-osaka-47772",
+        "station_id": "47772",
+        "time_basis": "Asia/Tokyo completed local day",
+        "evidence_level": "code_and_fixture_verified; live_provider_db_display_unverified",
+        "required_fields": [
+          "station_id",
+          "local_date",
+          "data_type",
+          "canonical_unit",
+          "source_url",
+          "raw_hash",
+          "fetched_at"
+        ]
       }
     ],
-    "adapter": "collect.py / expanded.py",
+    "adapter": "collect.py / expanded.py / jma_osaka_daily.py",
     "variable": [
       "relative_humidity_2m",
-      "relative_humidity_2m"
+      "relative_humidity_2m",
+      "JMA daily main table column 9: relative humidity"
     ],
-    "parser_version": "5.0.2-pilot2",
+    "parser_version": [
+      "5.0.2-pilot2",
+      "jma-osaka-daily-1"
+    ],
     "location_id": null,
     "geometry": "モデル格子/全球は系列メタデータ",
     "datum": null,
     "data_kind": [
       "FCST",
-      "ANALYSIS"
+      "ANALYSIS",
+      "OBS"
     ],
     "unit": "%",
     "resolution": "日次・一部時別サンプル",
@@ -470,7 +667,8 @@
     "schedule": "GitHub Actions候補、明示許可後",
     "aggregation": [
       "mean",
-      "mean"
+      "mean",
+      "official completed-day relative humidity"
     ],
     "formula": null,
     "inputs": null,
@@ -620,25 +818,53 @@
         "aggregation": "vapour pressure from dew point",
         "source_url": "https://open-meteo.com/en/docs",
         "parser_version": "5.0.6-extra1"
+      },
+      {
+        "source_id": "jma_osaka_daily",
+        "variable": "JMA daily detail table column 15",
+        "unit": "hPa",
+        "data_kind": "OBS",
+        "aggregation": "official completed-day detail value; raw source column and unit preserved",
+        "source_url": "https://www.data.jma.go.jp/stats/etrn/view/daily_s1.php?prec_no=62&block_no=47772&year={year}&month={month}&day=&view=a2s",
+        "parser_version": "jma-osaka-daily-1",
+        "location_id": "jma-osaka-47772",
+        "station_id": "47772",
+        "time_basis": "Asia/Tokyo completed local day",
+        "evidence_level": "code_and_fixture_verified; live_provider_db_display_unverified",
+        "required_fields": [
+          "station_id",
+          "local_date",
+          "data_type",
+          "canonical_unit",
+          "source_url",
+          "raw_hash",
+          "fetched_at"
+        ]
       }
     ],
-    "adapter": "extra506.py",
+    "adapter": "extra506.py / jma_osaka_daily.py",
     "variable": [
-      "vapour pressure from dew point"
+      "vapour pressure from dew point",
+      "JMA daily detail table column 15"
     ],
-    "parser_version": "5.0.6-extra1",
+    "parser_version": [
+      "5.0.6-extra1",
+      "jma-osaka-daily-1"
+    ],
     "location_id": null,
     "geometry": "未確定",
     "datum": null,
     "data_kind": [
-      "FCST"
+      "FCST",
+      "OBS"
     ],
     "unit": "hPa",
     "resolution": "未確定",
     "publication_rule": "提供元の公表日・対象区間を区別。未公表は記録しない",
     "schedule": "world506-extra.yml（明示許可後、JST 07:35/18:35）",
     "aggregation": [
-      "vapour pressure from dew point"
+      "vapour pressure from dew point",
+      "official completed-day detail value; raw source column and unit preserved"
     ],
     "formula": null,
     "inputs": null,
@@ -681,20 +907,47 @@
         "aggregation": "mean",
         "source_url": "https://open-meteo.com/en/docs/historical-weather-api",
         "parser_version": "5.0.2-pilot2"
+      },
+      {
+        "source_id": "jma_osaka_daily",
+        "variable": "JMA daily main table column 1: station pressure",
+        "unit": "hPa",
+        "data_kind": "OBS",
+        "aggregation": "official completed-day station pressure",
+        "source_url": "https://www.data.jma.go.jp/stats/etrn/view/daily_s1.php?prec_no=62&block_no=47772&year={year}&month={month}&day=&view=p1",
+        "parser_version": "jma-osaka-daily-1",
+        "location_id": "jma-osaka-47772",
+        "station_id": "47772",
+        "time_basis": "Asia/Tokyo completed local day",
+        "evidence_level": "code_and_fixture_verified; live_provider_db_display_unverified",
+        "required_fields": [
+          "station_id",
+          "local_date",
+          "data_type",
+          "canonical_unit",
+          "source_url",
+          "raw_hash",
+          "fetched_at"
+        ]
       }
     ],
-    "adapter": "collect.py / expanded.py",
+    "adapter": "collect.py / expanded.py / jma_osaka_daily.py",
     "variable": [
       "surface_pressure",
-      "surface_pressure"
+      "surface_pressure",
+      "JMA daily main table column 1: station pressure"
     ],
-    "parser_version": "5.0.2-pilot2",
+    "parser_version": [
+      "5.0.2-pilot2",
+      "jma-osaka-daily-1"
+    ],
     "location_id": null,
     "geometry": "モデル格子/全球は系列メタデータ",
     "datum": null,
     "data_kind": [
       "FCST",
-      "ANALYSIS"
+      "ANALYSIS",
+      "OBS"
     ],
     "unit": "hPa",
     "resolution": "日次・一部時別サンプル",
@@ -702,7 +955,8 @@
     "schedule": "GitHub Actions候補、明示許可後",
     "aggregation": [
       "mean",
-      "mean"
+      "mean",
+      "official completed-day station pressure"
     ],
     "formula": null,
     "inputs": null,
@@ -745,20 +999,47 @@
         "aggregation": "mean",
         "source_url": "https://open-meteo.com/en/docs/historical-weather-api",
         "parser_version": "5.0.2-pilot2"
+      },
+      {
+        "source_id": "jma_osaka_daily",
+        "variable": "JMA daily main table column 2: sea-level pressure",
+        "unit": "hPa",
+        "data_kind": "OBS",
+        "aggregation": "official completed-day sea-level pressure",
+        "source_url": "https://www.data.jma.go.jp/stats/etrn/view/daily_s1.php?prec_no=62&block_no=47772&year={year}&month={month}&day=&view=p1",
+        "parser_version": "jma-osaka-daily-1",
+        "location_id": "jma-osaka-47772",
+        "station_id": "47772",
+        "time_basis": "Asia/Tokyo completed local day",
+        "evidence_level": "code_and_fixture_verified; live_provider_db_display_unverified",
+        "required_fields": [
+          "station_id",
+          "local_date",
+          "data_type",
+          "canonical_unit",
+          "source_url",
+          "raw_hash",
+          "fetched_at"
+        ]
       }
     ],
-    "adapter": "collect.py / expanded.py",
+    "adapter": "collect.py / expanded.py / jma_osaka_daily.py",
     "variable": [
       "pressure_msl",
-      "pressure_msl"
+      "pressure_msl",
+      "JMA daily main table column 2: sea-level pressure"
     ],
-    "parser_version": "5.0.2-pilot2",
+    "parser_version": [
+      "5.0.2-pilot2",
+      "jma-osaka-daily-1"
+    ],
     "location_id": null,
     "geometry": "モデル格子/全球は系列メタデータ",
     "datum": null,
     "data_kind": [
       "FCST",
-      "ANALYSIS"
+      "ANALYSIS",
+      "OBS"
     ],
     "unit": "hPa",
     "resolution": "日次・一部時別サンプル",
@@ -766,7 +1047,8 @@
     "schedule": "GitHub Actions候補、明示許可後",
     "aggregation": [
       "mean",
-      "mean"
+      "mean",
+      "official completed-day sea-level pressure"
     ],
     "formula": null,
     "inputs": null,
@@ -861,20 +1143,47 @@
         "aggregation": "mean",
         "source_url": "https://open-meteo.com/en/docs/historical-weather-api",
         "parser_version": "5.0.2-pilot2"
+      },
+      {
+        "source_id": "jma_osaka_daily",
+        "variable": "JMA daily main table column 11: mean wind speed",
+        "unit": "m/s",
+        "data_kind": "OBS",
+        "aggregation": "official completed-day mean wind speed",
+        "source_url": "https://www.data.jma.go.jp/stats/etrn/view/daily_s1.php?prec_no=62&block_no=47772&year={year}&month={month}&day=&view=p1",
+        "parser_version": "jma-osaka-daily-1",
+        "location_id": "jma-osaka-47772",
+        "station_id": "47772",
+        "time_basis": "Asia/Tokyo completed local day",
+        "evidence_level": "code_and_fixture_verified; live_provider_db_display_unverified",
+        "required_fields": [
+          "station_id",
+          "local_date",
+          "data_type",
+          "canonical_unit",
+          "source_url",
+          "raw_hash",
+          "fetched_at"
+        ]
       }
     ],
-    "adapter": "collect.py / expanded.py",
+    "adapter": "collect.py / expanded.py / jma_osaka_daily.py",
     "variable": [
       "wind_speed_10m",
-      "wind_speed_10m"
+      "wind_speed_10m",
+      "JMA daily main table column 11: mean wind speed"
     ],
-    "parser_version": "5.0.2-pilot2",
+    "parser_version": [
+      "5.0.2-pilot2",
+      "jma-osaka-daily-1"
+    ],
     "location_id": null,
     "geometry": "モデル格子/全球は系列メタデータ",
     "datum": null,
     "data_kind": [
       "FCST",
-      "ANALYSIS"
+      "ANALYSIS",
+      "OBS"
     ],
     "unit": "m/s",
     "resolution": "日次・一部時別サンプル",
@@ -882,7 +1191,8 @@
     "schedule": "GitHub Actions候補、明示許可後",
     "aggregation": [
       "mean",
-      "mean"
+      "mean",
+      "official completed-day mean wind speed"
     ],
     "formula": null,
     "inputs": null,
@@ -916,25 +1226,53 @@
         "aggregation": "max hourly 10m mean wind speed, not gust",
         "source_url": "https://open-meteo.com/en/docs",
         "parser_version": "5.0.6-extra1"
+      },
+      {
+        "source_id": "jma_osaka_daily",
+        "variable": "JMA daily main table column 12: maximum wind speed",
+        "unit": "m/s",
+        "data_kind": "OBS",
+        "aggregation": "official completed-day maximum wind speed",
+        "source_url": "https://www.data.jma.go.jp/stats/etrn/view/daily_s1.php?prec_no=62&block_no=47772&year={year}&month={month}&day=&view=p1",
+        "parser_version": "jma-osaka-daily-1",
+        "location_id": "jma-osaka-47772",
+        "station_id": "47772",
+        "time_basis": "Asia/Tokyo completed local day",
+        "evidence_level": "code_and_fixture_verified; live_provider_db_display_unverified",
+        "required_fields": [
+          "station_id",
+          "local_date",
+          "data_type",
+          "canonical_unit",
+          "source_url",
+          "raw_hash",
+          "fetched_at"
+        ]
       }
     ],
-    "adapter": "extra506.py",
+    "adapter": "extra506.py / jma_osaka_daily.py",
     "variable": [
-      "max hourly 10m mean wind speed, not gust"
+      "max hourly 10m mean wind speed, not gust",
+      "JMA daily main table column 12: maximum wind speed"
     ],
-    "parser_version": "5.0.6-extra1",
+    "parser_version": [
+      "5.0.6-extra1",
+      "jma-osaka-daily-1"
+    ],
     "location_id": null,
     "geometry": "未確定",
     "datum": null,
     "data_kind": [
-      "FCST"
+      "FCST",
+      "OBS"
     ],
     "unit": "m/s",
     "resolution": "未確定",
     "publication_rule": "提供元の公表日・対象区間を区別。未公表は記録しない",
     "schedule": "world506-extra.yml（明示許可後、JST 07:35/18:35）",
     "aggregation": [
-      "max hourly 10m mean wind speed, not gust"
+      "max hourly 10m mean wind speed, not gust",
+      "official completed-day maximum wind speed"
     ],
     "formula": null,
     "inputs": null,
@@ -977,20 +1315,47 @@
         "aggregation": "provider daily",
         "source_url": "https://open-meteo.com/en/docs/historical-weather-api",
         "parser_version": "5.0.2-pilot2"
+      },
+      {
+        "source_id": "jma_osaka_daily",
+        "variable": "JMA daily main table column 14: maximum gust speed",
+        "unit": "m/s",
+        "data_kind": "OBS",
+        "aggregation": "official completed-day maximum gust speed",
+        "source_url": "https://www.data.jma.go.jp/stats/etrn/view/daily_s1.php?prec_no=62&block_no=47772&year={year}&month={month}&day=&view=p1",
+        "parser_version": "jma-osaka-daily-1",
+        "location_id": "jma-osaka-47772",
+        "station_id": "47772",
+        "time_basis": "Asia/Tokyo completed local day",
+        "evidence_level": "code_and_fixture_verified; live_provider_db_display_unverified",
+        "required_fields": [
+          "station_id",
+          "local_date",
+          "data_type",
+          "canonical_unit",
+          "source_url",
+          "raw_hash",
+          "fetched_at"
+        ]
       }
     ],
-    "adapter": "collect.py / expanded.py",
+    "adapter": "collect.py / expanded.py / jma_osaka_daily.py",
     "variable": [
       "wind_gusts_10m_max",
-      "wind_gusts_10m_max"
+      "wind_gusts_10m_max",
+      "JMA daily main table column 14: maximum gust speed"
     ],
-    "parser_version": "5.0.2-pilot2",
+    "parser_version": [
+      "5.0.2-pilot2",
+      "jma-osaka-daily-1"
+    ],
     "location_id": null,
     "geometry": "モデル格子/全球は系列メタデータ",
     "datum": null,
     "data_kind": [
       "FCST",
-      "ANALYSIS"
+      "ANALYSIS",
+      "OBS"
     ],
     "unit": "m/s",
     "resolution": "日次・一部時別サンプル",
@@ -998,7 +1363,8 @@
     "schedule": "GitHub Actions候補、明示許可後",
     "aggregation": [
       "provider daily",
-      "provider daily"
+      "provider daily",
+      "official completed-day maximum gust speed"
     ],
     "formula": null,
     "inputs": null,
@@ -1093,20 +1459,47 @@
         "aggregation": "provider daily",
         "source_url": "https://open-meteo.com/en/docs/historical-weather-api",
         "parser_version": "5.0.2-pilot2"
+      },
+      {
+        "source_id": "jma_osaka_daily",
+        "variable": "JMA daily main table column 3: daily precipitation",
+        "unit": "mm",
+        "data_kind": "OBS",
+        "aggregation": "official completed-day precipitation",
+        "source_url": "https://www.data.jma.go.jp/stats/etrn/view/daily_s1.php?prec_no=62&block_no=47772&year={year}&month={month}&day=&view=p1",
+        "parser_version": "jma-osaka-daily-1",
+        "location_id": "jma-osaka-47772",
+        "station_id": "47772",
+        "time_basis": "Asia/Tokyo completed local day",
+        "evidence_level": "code_and_fixture_verified; live_provider_db_display_unverified",
+        "required_fields": [
+          "station_id",
+          "local_date",
+          "data_type",
+          "canonical_unit",
+          "source_url",
+          "raw_hash",
+          "fetched_at"
+        ]
       }
     ],
-    "adapter": "collect.py / expanded.py",
+    "adapter": "collect.py / expanded.py / jma_osaka_daily.py",
     "variable": [
       "precipitation_sum",
-      "precipitation_sum"
+      "precipitation_sum",
+      "JMA daily main table column 3: daily precipitation"
     ],
-    "parser_version": "5.0.2-pilot2",
+    "parser_version": [
+      "5.0.2-pilot2",
+      "jma-osaka-daily-1"
+    ],
     "location_id": null,
     "geometry": "モデル格子/全球は系列メタデータ",
     "datum": null,
     "data_kind": [
       "FCST",
-      "ANALYSIS"
+      "ANALYSIS",
+      "OBS"
     ],
     "unit": "mm",
     "resolution": "日次・一部時別サンプル",
@@ -1114,7 +1507,8 @@
     "schedule": "GitHub Actions候補、明示許可後",
     "aggregation": [
       "provider daily",
-      "provider daily"
+      "provider daily",
+      "official completed-day precipitation"
     ],
     "formula": null,
     "inputs": null,
@@ -1148,25 +1542,53 @@
         "aggregation": "max hourly precipitation",
         "source_url": "https://open-meteo.com/en/docs",
         "parser_version": "5.0.6-extra1"
+      },
+      {
+        "source_id": "jma_osaka_daily",
+        "variable": "JMA daily main table column 4: maximum hourly precipitation",
+        "unit": "mm",
+        "data_kind": "OBS",
+        "aggregation": "official completed-day maximum hourly precipitation",
+        "source_url": "https://www.data.jma.go.jp/stats/etrn/view/daily_s1.php?prec_no=62&block_no=47772&year={year}&month={month}&day=&view=p1",
+        "parser_version": "jma-osaka-daily-1",
+        "location_id": "jma-osaka-47772",
+        "station_id": "47772",
+        "time_basis": "Asia/Tokyo completed local day",
+        "evidence_level": "code_and_fixture_verified; live_provider_db_display_unverified",
+        "required_fields": [
+          "station_id",
+          "local_date",
+          "data_type",
+          "canonical_unit",
+          "source_url",
+          "raw_hash",
+          "fetched_at"
+        ]
       }
     ],
-    "adapter": "extra506.py",
+    "adapter": "extra506.py / jma_osaka_daily.py",
     "variable": [
-      "max hourly precipitation"
+      "max hourly precipitation",
+      "JMA daily main table column 4: maximum hourly precipitation"
     ],
-    "parser_version": "5.0.6-extra1",
+    "parser_version": [
+      "5.0.6-extra1",
+      "jma-osaka-daily-1"
+    ],
     "location_id": null,
     "geometry": "未確定",
     "datum": null,
     "data_kind": [
-      "FCST"
+      "FCST",
+      "OBS"
     ],
     "unit": "mm",
     "resolution": "未確定",
     "publication_rule": "提供元の公表日・対象区間を区別。未公表は記録しない",
     "schedule": "world506-extra.yml（明示許可後、JST 07:35/18:35）",
     "aggregation": [
-      "max hourly precipitation"
+      "max hourly precipitation",
+      "official completed-day maximum hourly precipitation"
     ],
     "formula": null,
     "inputs": null,
@@ -1261,20 +1683,47 @@
         "aggregation": "provider daily",
         "source_url": "https://open-meteo.com/en/docs/historical-weather-api",
         "parser_version": "5.0.2-pilot2"
+      },
+      {
+        "source_id": "jma_osaka_daily",
+        "variable": "JMA daily main table column 17: snowfall",
+        "unit": "cm",
+        "data_kind": "OBS",
+        "aggregation": "official completed-day snowfall",
+        "source_url": "https://www.data.jma.go.jp/stats/etrn/view/daily_s1.php?prec_no=62&block_no=47772&year={year}&month={month}&day=&view=p1",
+        "parser_version": "jma-osaka-daily-1",
+        "location_id": "jma-osaka-47772",
+        "station_id": "47772",
+        "time_basis": "Asia/Tokyo completed local day",
+        "evidence_level": "code_and_fixture_verified; live_provider_db_display_unverified",
+        "required_fields": [
+          "station_id",
+          "local_date",
+          "data_type",
+          "canonical_unit",
+          "source_url",
+          "raw_hash",
+          "fetched_at"
+        ]
       }
     ],
-    "adapter": "collect.py / expanded.py",
+    "adapter": "collect.py / expanded.py / jma_osaka_daily.py",
     "variable": [
       "snowfall_sum",
-      "snowfall_sum"
+      "snowfall_sum",
+      "JMA daily main table column 17: snowfall"
     ],
-    "parser_version": "5.0.2-pilot2",
+    "parser_version": [
+      "5.0.2-pilot2",
+      "jma-osaka-daily-1"
+    ],
     "location_id": null,
     "geometry": "モデル格子/全球は系列メタデータ",
     "datum": null,
     "data_kind": [
       "FCST",
-      "ANALYSIS"
+      "ANALYSIS",
+      "OBS"
     ],
     "unit": "cm",
     "resolution": "日次・一部時別サンプル",
@@ -1282,7 +1731,8 @@
     "schedule": "GitHub Actions候補、明示許可後",
     "aggregation": [
       "provider daily",
-      "provider daily"
+      "provider daily",
+      "official completed-day snowfall"
     ],
     "formula": null,
     "inputs": null,
@@ -1325,20 +1775,47 @@
         "aggregation": "max",
         "source_url": "https://open-meteo.com/en/docs/historical-weather-api",
         "parser_version": "5.0.2-pilot2"
+      },
+      {
+        "source_id": "jma_osaka_daily",
+        "variable": "JMA daily main table column 18: snow depth (raw cm × 0.01)",
+        "unit": "m",
+        "data_kind": "OBS",
+        "aggregation": "official completed-day maximum snow depth; raw cm converted to metres",
+        "source_url": "https://www.data.jma.go.jp/stats/etrn/view/daily_s1.php?prec_no=62&block_no=47772&year={year}&month={month}&day=&view=p1",
+        "parser_version": "jma-osaka-daily-1",
+        "location_id": "jma-osaka-47772",
+        "station_id": "47772",
+        "time_basis": "Asia/Tokyo completed local day",
+        "evidence_level": "code_and_fixture_verified; live_provider_db_display_unverified",
+        "required_fields": [
+          "station_id",
+          "local_date",
+          "data_type",
+          "canonical_unit",
+          "source_url",
+          "raw_hash",
+          "fetched_at"
+        ]
       }
     ],
-    "adapter": "collect.py / expanded.py",
+    "adapter": "collect.py / expanded.py / jma_osaka_daily.py",
     "variable": [
       "snow_depth",
-      "snow_depth"
+      "snow_depth",
+      "JMA daily main table column 18: snow depth (raw cm × 0.01)"
     ],
-    "parser_version": "5.0.2-pilot2",
+    "parser_version": [
+      "5.0.2-pilot2",
+      "jma-osaka-daily-1"
+    ],
     "location_id": null,
     "geometry": "モデル格子/全球は系列メタデータ",
     "datum": null,
     "data_kind": [
       "FCST",
-      "ANALYSIS"
+      "ANALYSIS",
+      "OBS"
     ],
     "unit": "m",
     "resolution": "日次・一部時別サンプル",
@@ -1346,7 +1823,8 @@
     "schedule": "GitHub Actions候補、明示許可後",
     "aggregation": [
       "max",
-      "max"
+      "max",
+      "official completed-day maximum snow depth; raw cm converted to metres"
     ],
     "formula": null,
     "inputs": null,
@@ -1389,20 +1867,47 @@
         "aggregation": "provider daily",
         "source_url": "https://open-meteo.com/en/docs/historical-weather-api",
         "parser_version": "5.0.2-pilot2"
+      },
+      {
+        "source_id": "jma_osaka_daily",
+        "variable": "JMA daily main table column 16: sunshine duration (raw h × 3600)",
+        "unit": "s",
+        "data_kind": "OBS",
+        "aggregation": "official completed-day sunshine duration; raw hours converted to seconds",
+        "source_url": "https://www.data.jma.go.jp/stats/etrn/view/daily_s1.php?prec_no=62&block_no=47772&year={year}&month={month}&day=&view=p1",
+        "parser_version": "jma-osaka-daily-1",
+        "location_id": "jma-osaka-47772",
+        "station_id": "47772",
+        "time_basis": "Asia/Tokyo completed local day",
+        "evidence_level": "code_and_fixture_verified; live_provider_db_display_unverified",
+        "required_fields": [
+          "station_id",
+          "local_date",
+          "data_type",
+          "canonical_unit",
+          "source_url",
+          "raw_hash",
+          "fetched_at"
+        ]
       }
     ],
-    "adapter": "collect.py / expanded.py",
+    "adapter": "collect.py / expanded.py / jma_osaka_daily.py",
     "variable": [
       "sunshine_duration",
-      "sunshine_duration"
+      "sunshine_duration",
+      "JMA daily main table column 16: sunshine duration (raw h × 3600)"
     ],
-    "parser_version": "5.0.2-pilot2",
+    "parser_version": [
+      "5.0.2-pilot2",
+      "jma-osaka-daily-1"
+    ],
     "location_id": null,
     "geometry": "モデル格子/全球は系列メタデータ",
     "datum": null,
     "data_kind": [
       "FCST",
-      "ANALYSIS"
+      "ANALYSIS",
+      "OBS"
     ],
     "unit": "s",
     "resolution": "日次・一部時別サンプル",
@@ -1410,7 +1915,8 @@
     "schedule": "GitHub Actions候補、明示許可後",
     "aggregation": [
       "provider daily",
-      "provider daily"
+      "provider daily",
+      "official completed-day sunshine duration; raw hours converted to seconds"
     ],
     "formula": null,
     "inputs": null,
@@ -2328,25 +2834,55 @@
         "aggregation": "JST 0時〜翌0時の1時間降水量0.1mm以上の時間数",
         "source_url": "https://open-meteo.com/en/docs",
         "parser_version": "5.1.2"
+      },
+      {
+        "source_id": "jma_osaka_daily",
+        "variable": "Count of hourly precipitation samples >= 0.1 mm",
+        "unit": "h",
+        "data_kind": "DERIVED",
+        "aggregation": "count of 24 complete hourly precipitation samples >= 0.1 mm",
+        "source_url": "https://www.data.jma.go.jp/stats/etrn/view/hourly_s1.php?prec_no=62&block_no=47772&year={year}&month={month}&day={day}&view=",
+        "parser_version": "jma-osaka-hourly-1",
+        "location_id": "jma-osaka-47772",
+        "station_id": "47772",
+        "time_basis": "JST 01:00–24:00; preceding-hour precipitation",
+        "expected_samples": 24,
+        "valid_samples_required": 24,
+        "evidence_level": "code_and_fixture_verified; live_provider_db_display_unverified",
+        "required_fields": [
+          "station_id",
+          "local_date",
+          "data_type",
+          "canonical_unit",
+          "source_url",
+          "raw_hash",
+          "fetched_at"
+        ]
       }
     ],
-    "adapter": "extra512.py",
+    "adapter": "extra512.py / jma_osaka_daily.py",
     "variable": [
-      "precipitation"
+      "precipitation",
+      "Count of hourly precipitation samples >= 0.1 mm"
     ],
-    "parser_version": "5.1.2",
+    "parser_version": [
+      "5.1.2",
+      "jma-osaka-hourly-1"
+    ],
     "location_id": null,
     "geometry": "塚本周辺モデル格子・渦度は周囲4格子",
     "datum": null,
     "data_kind": [
-      "FCST"
+      "FCST",
+      "DERIVED"
     ],
     "unit": "h",
     "resolution": "日次（24時刻）",
     "publication_rule": "モデル予報・実測ではない",
     "schedule": "world512-extra.yml / 明示許可後",
     "aggregation": [
-      "JST 0時〜翌0時の1時間降水量0.1mm以上の時間数"
+      "JST 0時〜翌0時の1時間降水量0.1mm以上の時間数",
+      "count of 24 complete hourly precipitation samples >= 0.1 mm"
     ],
     "formula": "JST 0時〜翌0時の1時間降水量0.1mm以上の時間数",
     "inputs": [
@@ -2490,25 +3026,55 @@
         "aggregation": "毎正時の気温が0℃未満のサンプル数（時間の近似）",
         "source_url": "https://open-meteo.com/en/docs/dwd-api",
         "parser_version": "5.1.3"
+      },
+      {
+        "source_id": "jma_osaka_daily",
+        "variable": "Count of hourly temperature samples below 0 ℃",
+        "unit": "h",
+        "data_kind": "DERIVED",
+        "aggregation": "count of 24 complete hourly temperature samples < 0 ℃",
+        "source_url": "https://www.data.jma.go.jp/stats/etrn/view/hourly_s1.php?prec_no=62&block_no=47772&year={year}&month={month}&day={day}&view=",
+        "parser_version": "jma-osaka-hourly-1",
+        "location_id": "jma-osaka-47772",
+        "station_id": "47772",
+        "time_basis": "JST 01:00–24:00; preceding-hour precipitation",
+        "expected_samples": 24,
+        "valid_samples_required": 24,
+        "evidence_level": "code_and_fixture_verified; live_provider_db_display_unverified",
+        "required_fields": [
+          "station_id",
+          "local_date",
+          "data_type",
+          "canonical_unit",
+          "source_url",
+          "raw_hash",
+          "fetched_at"
+        ]
       }
     ],
-    "adapter": "extra513.py",
+    "adapter": "extra513.py / jma_osaka_daily.py",
     "variable": [
-      "temperature_2m"
+      "temperature_2m",
+      "Count of hourly temperature samples below 0 ℃"
     ],
-    "parser_version": "5.1.3",
+    "parser_version": [
+      "5.1.3",
+      "jma-osaka-hourly-1"
+    ],
     "location_id": null,
     "geometry": "塚本周辺ICON Globalモデル格子",
     "datum": null,
     "data_kind": [
-      "FCST"
+      "FCST",
+      "DERIVED"
     ],
     "unit": "h",
     "resolution": "日次（24時刻）",
     "publication_rule": "モデル予報・実測ではない",
     "schedule": "world513-extra.yml / 明示許可後",
     "aggregation": [
-      "毎正時の気温が0℃未満のサンプル数（時間の近似）"
+      "毎正時の気温が0℃未満のサンプル数（時間の近似）",
+      "count of 24 complete hourly temperature samples < 0 ℃"
     ],
     "formula": "毎正時の気温が0℃未満のサンプル数（時間の近似）",
     "inputs": [
@@ -2544,25 +3110,53 @@
         "aggregation": "max(0,18−日平均気温)",
         "source_url": "https://open-meteo.com/en/docs/dwd-api",
         "parser_version": "5.1.3"
+      },
+      {
+        "source_id": "jma_osaka_daily",
+        "variable": "JMA daily heating degree contribution",
+        "unit": "℃・日",
+        "data_kind": "DERIVED",
+        "aggregation": "max(0, 18 − Tmean); input WX.03",
+        "source_url": "https://www.data.jma.go.jp/stats/etrn/view/daily_s1.php?prec_no=62&block_no=47772&year={year}&month={month}&day=&view=p1",
+        "parser_version": "jma-osaka-daily-1",
+        "location_id": "jma-osaka-47772",
+        "station_id": "47772",
+        "time_basis": "Asia/Tokyo completed local day",
+        "evidence_level": "code_and_fixture_verified; live_provider_db_display_unverified",
+        "required_fields": [
+          "station_id",
+          "local_date",
+          "data_type",
+          "canonical_unit",
+          "source_url",
+          "raw_hash",
+          "fetched_at"
+        ]
       }
     ],
-    "adapter": "extra513.py",
+    "adapter": "extra513.py / jma_osaka_daily.py",
     "variable": [
-      "temperature_2m"
+      "temperature_2m",
+      "JMA daily heating degree contribution"
     ],
-    "parser_version": "5.1.3",
+    "parser_version": [
+      "5.1.3",
+      "jma-osaka-daily-1"
+    ],
     "location_id": null,
     "geometry": "塚本周辺ICON Globalモデル格子",
     "datum": null,
     "data_kind": [
-      "FCST"
+      "FCST",
+      "DERIVED"
     ],
     "unit": "℃・日",
     "resolution": "日次（24時刻）",
     "publication_rule": "モデル予報・実測ではない",
     "schedule": "world513-extra.yml / 明示許可後",
     "aggregation": [
-      "max(0,18−日平均気温)"
+      "max(0,18−日平均気温)",
+      "max(0, 18 − Tmean); input WX.03"
     ],
     "formula": "max(0,18−日平均気温)",
     "inputs": [
@@ -2598,25 +3192,53 @@
         "aggregation": "max(0,日平均気温−24)",
         "source_url": "https://open-meteo.com/en/docs/dwd-api",
         "parser_version": "5.1.3"
+      },
+      {
+        "source_id": "jma_osaka_daily",
+        "variable": "JMA daily cooling degree contribution",
+        "unit": "℃・日",
+        "data_kind": "DERIVED",
+        "aggregation": "max(0, Tmean − 24); input WX.03",
+        "source_url": "https://www.data.jma.go.jp/stats/etrn/view/daily_s1.php?prec_no=62&block_no=47772&year={year}&month={month}&day=&view=p1",
+        "parser_version": "jma-osaka-daily-1",
+        "location_id": "jma-osaka-47772",
+        "station_id": "47772",
+        "time_basis": "Asia/Tokyo completed local day",
+        "evidence_level": "code_and_fixture_verified; live_provider_db_display_unverified",
+        "required_fields": [
+          "station_id",
+          "local_date",
+          "data_type",
+          "canonical_unit",
+          "source_url",
+          "raw_hash",
+          "fetched_at"
+        ]
       }
     ],
-    "adapter": "extra513.py",
+    "adapter": "extra513.py / jma_osaka_daily.py",
     "variable": [
-      "temperature_2m"
+      "temperature_2m",
+      "JMA daily cooling degree contribution"
     ],
-    "parser_version": "5.1.3",
+    "parser_version": [
+      "5.1.3",
+      "jma-osaka-daily-1"
+    ],
     "location_id": null,
     "geometry": "塚本周辺ICON Globalモデル格子",
     "datum": null,
     "data_kind": [
-      "FCST"
+      "FCST",
+      "DERIVED"
     ],
     "unit": "℃・日",
     "resolution": "日次（24時刻）",
     "publication_rule": "モデル予報・実測ではない",
     "schedule": "world513-extra.yml / 明示許可後",
     "aggregation": [
-      "max(0,日平均気温−24)"
+      "max(0,日平均気温−24)",
+      "max(0, Tmean − 24); input WX.03"
     ],
     "formula": "max(0,日平均気温−24)",
     "inputs": [
@@ -2708,25 +3330,55 @@
         "aggregation": "毎正時RH≥90%のサンプル数（時間の近似）",
         "source_url": "https://open-meteo.com/en/docs/dwd-api",
         "parser_version": "5.1.3"
+      },
+      {
+        "source_id": "jma_osaka_daily",
+        "variable": "Count of hourly relative humidity samples >= 90%",
+        "unit": "h",
+        "data_kind": "DERIVED",
+        "aggregation": "count of 24 complete hourly humidity samples >= 90%",
+        "source_url": "https://www.data.jma.go.jp/stats/etrn/view/hourly_s1.php?prec_no=62&block_no=47772&year={year}&month={month}&day={day}&view=",
+        "parser_version": "jma-osaka-hourly-1",
+        "location_id": "jma-osaka-47772",
+        "station_id": "47772",
+        "time_basis": "JST 01:00–24:00; preceding-hour precipitation",
+        "expected_samples": 24,
+        "valid_samples_required": 24,
+        "evidence_level": "code_and_fixture_verified; live_provider_db_display_unverified",
+        "required_fields": [
+          "station_id",
+          "local_date",
+          "data_type",
+          "canonical_unit",
+          "source_url",
+          "raw_hash",
+          "fetched_at"
+        ]
       }
     ],
-    "adapter": "extra513.py",
+    "adapter": "extra513.py / jma_osaka_daily.py",
     "variable": [
-      "relative_humidity_2m"
+      "relative_humidity_2m",
+      "Count of hourly relative humidity samples >= 90%"
     ],
-    "parser_version": "5.1.3",
+    "parser_version": [
+      "5.1.3",
+      "jma-osaka-hourly-1"
+    ],
     "location_id": null,
     "geometry": "塚本周辺ICON Globalモデル格子",
     "datum": null,
     "data_kind": [
-      "FCST"
+      "FCST",
+      "DERIVED"
     ],
     "unit": "h",
     "resolution": "日次（24時刻）",
     "publication_rule": "モデル予報・実測ではない",
     "schedule": "world513-extra.yml / 明示許可後",
     "aggregation": [
-      "毎正時RH≥90%のサンプル数（時間の近似）"
+      "毎正時RH≥90%のサンプル数（時間の近似）",
+      "count of 24 complete hourly humidity samples >= 90%"
     ],
     "formula": "毎正時RH≥90%のサンプル数（時間の近似）",
     "inputs": [
@@ -2762,25 +3414,55 @@
         "aggregation": "24時刻の最大",
         "source_url": "https://open-meteo.com/en/docs/dwd-api",
         "parser_version": "5.1.3"
+      },
+      {
+        "source_id": "jma_osaka_daily",
+        "variable": "Maximum dew point among 24 hourly samples",
+        "unit": "℃",
+        "data_kind": "DERIVED",
+        "aggregation": "maximum of 24 complete hourly dew-point samples",
+        "source_url": "https://www.data.jma.go.jp/stats/etrn/view/hourly_s1.php?prec_no=62&block_no=47772&year={year}&month={month}&day={day}&view=",
+        "parser_version": "jma-osaka-hourly-1",
+        "location_id": "jma-osaka-47772",
+        "station_id": "47772",
+        "time_basis": "JST 01:00–24:00; preceding-hour precipitation",
+        "expected_samples": 24,
+        "valid_samples_required": 24,
+        "evidence_level": "code_and_fixture_verified; live_provider_db_display_unverified",
+        "required_fields": [
+          "station_id",
+          "local_date",
+          "data_type",
+          "canonical_unit",
+          "source_url",
+          "raw_hash",
+          "fetched_at"
+        ]
       }
     ],
-    "adapter": "extra513.py",
+    "adapter": "extra513.py / jma_osaka_daily.py",
     "variable": [
-      "dew_point_2m"
+      "dew_point_2m",
+      "Maximum dew point among 24 hourly samples"
     ],
-    "parser_version": "5.1.3",
+    "parser_version": [
+      "5.1.3",
+      "jma-osaka-hourly-1"
+    ],
     "location_id": null,
     "geometry": "塚本周辺ICON Globalモデル格子",
     "datum": null,
     "data_kind": [
-      "FCST"
+      "FCST",
+      "DERIVED"
     ],
     "unit": "℃",
     "resolution": "日次（24時刻）",
     "publication_rule": "モデル予報・実測ではない",
     "schedule": "world513-extra.yml / 明示許可後",
     "aggregation": [
-      "24時刻の最大"
+      "24時刻の最大",
+      "maximum of 24 complete hourly dew-point samples"
     ],
     "formula": "24時刻の最大",
     "inputs": [
@@ -12163,31 +12845,47 @@
     "metric_id": "PWR.19",
     "name": "JEPX関西エリア価格",
     "category": "PWR",
-    "implementation_state": "not_implemented",
-    "source_id": "kansai_grid",
+    "implementation_state": "adapter_unverified",
+    "source_id": "jepx_spot_daily",
     "source_url": "https://www.jepx.jp/electricpower/market-data/spot/",
     "license": "要確認（運用有効化前）",
-    "routes": [],
-    "adapter": null,
-    "variable": [],
-    "parser_version": null,
-    "location_id": null,
-    "geometry": "未確定",
+    "routes": [
+      {
+        "source_id": "jepx_spot_daily",
+        "variable": "エリアプライス関西(円/kWh)",
+        "unit": "円/kWh",
+        "data_kind": "DERIVED",
+        "aggregation": "受渡日48コマの単純平均（約定量による加重なし）",
+        "source_url": "https://www.jepx.jp/electricpower/market-data/spot/",
+        "parser_version": "jepx-spot-1"
+      }
+    ],
+    "adapter": "jepx_spot.py",
+    "variable": [
+      "エリアプライス関西(円/kWh)"
+    ],
+    "parser_version": "jepx-spot-1",
+    "location_id": "jepx-kansai",
+    "geometry": "市場エリア",
     "datum": null,
-    "data_kind": [],
-    "unit": "未設定",
-    "resolution": "未確定",
-    "publication_rule": "未確定。公表周期を確認し、未公表・非対象・欠測を区別する。",
-    "schedule": "未設定",
-    "aggregation": [],
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "円/kWh",
+    "resolution": "30分の約定価格をJST受渡日単位に集計",
+    "publication_rule": "完了した受渡日で48コマが揃う場合のみ。欠測補完なし。",
+    "schedule": "world-jepx-spot.yml / 明示許可後",
+    "aggregation": [
+      "受渡日48コマの単純平均（約定量による加重なし）"
+    ],
     "formula": null,
     "inputs": null,
     "history_range": "提供元による・未検証",
     "backfill_policy": "再解析/USGSのみ期間指定・他は未実装",
     "required_fields": null,
-    "validation": "合成試験のみ、一部未試験",
-    "blocker": "未実装：関西エリア公式CSVの現行列・万kW/30分間隔・再利用条件を確認。JEPXは別取得元。CSV列・30分区間・電力量算出・利用条件を確認",
-    "evidence": "公式文書候補とソースコード。実通信なし",
+    "validation": "公式CSV probe・合成試験。本番保存と読戻しは未検証。",
+    "blocker": "公式CSVの実通信・48コマ集計確認済み。受渡日の単純平均（派生値）。本番保存・画面検証は未完了。",
+    "evidence": "https://www.jepx.jp/electricpower/market-data/spot/",
     "last_success": null,
     "next_retry": null,
     "connected": false,
@@ -12199,31 +12897,47 @@
     "metric_id": "PWR.20",
     "name": "JEPXシステム価格",
     "category": "PWR",
-    "implementation_state": "not_implemented",
-    "source_id": "kansai_grid",
+    "implementation_state": "adapter_unverified",
+    "source_id": "jepx_spot_daily",
     "source_url": "https://www.jepx.jp/electricpower/market-data/spot/",
     "license": "要確認（運用有効化前）",
-    "routes": [],
-    "adapter": null,
-    "variable": [],
-    "parser_version": null,
-    "location_id": null,
-    "geometry": "未確定",
+    "routes": [
+      {
+        "source_id": "jepx_spot_daily",
+        "variable": "システムプライス(円/kWh)",
+        "unit": "円/kWh",
+        "data_kind": "DERIVED",
+        "aggregation": "受渡日48コマの単純平均（約定量による加重なし）",
+        "source_url": "https://www.jepx.jp/electricpower/market-data/spot/",
+        "parser_version": "jepx-spot-1"
+      }
+    ],
+    "adapter": "jepx_spot.py",
+    "variable": [
+      "システムプライス(円/kWh)"
+    ],
+    "parser_version": "jepx-spot-1",
+    "location_id": "jepx-system",
+    "geometry": "システム全体",
     "datum": null,
-    "data_kind": [],
-    "unit": "未設定",
-    "resolution": "未確定",
-    "publication_rule": "未確定。公表周期を確認し、未公表・非対象・欠測を区別する。",
-    "schedule": "未設定",
-    "aggregation": [],
+    "data_kind": [
+      "DERIVED"
+    ],
+    "unit": "円/kWh",
+    "resolution": "30分の約定価格をJST受渡日単位に集計",
+    "publication_rule": "完了した受渡日で48コマが揃う場合のみ。欠測補完なし。",
+    "schedule": "world-jepx-spot.yml / 明示許可後",
+    "aggregation": [
+      "受渡日48コマの単純平均（約定量による加重なし）"
+    ],
     "formula": null,
     "inputs": null,
     "history_range": "提供元による・未検証",
     "backfill_policy": "再解析/USGSのみ期間指定・他は未実装",
     "required_fields": null,
-    "validation": "合成試験のみ、一部未試験",
-    "blocker": "未実装：関西エリア公式CSVの現行列・万kW/30分間隔・再利用条件を確認。JEPXは別取得元。CSV列・30分区間・電力量算出・利用条件を確認",
-    "evidence": "公式文書候補とソースコード。実通信なし",
+    "validation": "公式CSV probe・合成試験。本番保存と読戻しは未検証。",
+    "blocker": "公式CSVの実通信・48コマ集計確認済み。受渡日の単純平均（派生値）。本番保存・画面検証は未完了。",
+    "evidence": "https://www.jepx.jp/electricpower/market-data/spot/",
     "last_success": null,
     "next_retry": null,
     "connected": false,
@@ -14515,31 +15229,47 @@
     "metric_id": "SOC.15",
     "name": "法令公布・施行情報",
     "category": "SOC",
-    "implementation_state": "not_implemented",
-    "source_id": "social",
-    "source_url": "https://laws.e-gov.go.jp/",
+    "implementation_state": "adapter_unverified",
+    "source_id": "egov_law_updates",
+    "source_url": "https://laws.e-gov.go.jp/docs/law-data-basic/8529371-law-api-v1/",
     "license": "要確認（運用有効化前）",
-    "routes": [],
-    "adapter": null,
-    "variable": [],
-    "parser_version": null,
-    "location_id": null,
-    "geometry": "未確定",
+    "routes": [
+      {
+        "source_id": "egov_law_updates",
+        "variable": "update_law_list",
+        "unit": "",
+        "data_kind": "OBS",
+        "aggregation": "公式更新一覧の掲載情報（公布・施行件数とは異なる）",
+        "source_url": "https://laws.e-gov.go.jp/docs/law-data-basic/8529371-law-api-v1/",
+        "parser_version": "egov-law-updates-1"
+      }
+    ],
+    "adapter": "egov_law_updates.py",
+    "variable": [
+      "update_law_list"
+    ],
+    "parser_version": "egov-law-updates-1",
+    "location_id": "jp-egov",
+    "geometry": "日本全国",
     "datum": null,
-    "data_kind": [],
-    "unit": "未設定",
-    "resolution": "未確定",
-    "publication_rule": "未確定。公表周期を確認し、未公表・非対象・欠測を区別する。",
-    "schedule": "未設定",
-    "aggregation": [],
+    "data_kind": [
+      "OBS"
+    ],
+    "unit": "",
+    "resolution": "掲載日別",
+    "publication_rule": "公式更新一覧の掲載情報（公布・施行件数とは異なる）",
+    "schedule": "egov-law-probe.yml / WORLD_EGOV_ENABLED=true",
+    "aggregation": [
+      "公式更新一覧の掲載情報（公布・施行件数とは異なる）"
+    ],
     "formula": null,
     "inputs": null,
-    "history_range": "提供元による・未検証",
-    "backfill_policy": "再解析/USGSのみ期間指定・他は未実装",
-    "required_fields": null,
-    "validation": "合成試験のみ、一部未試験",
-    "blocker": "未実装：週次/随時発表・対象行政区域・訂正/重複管理・転載条件。日次ゼロに置換しない。各公表機関の機械可読資料、対象期間、公表日を確認",
-    "evidence": "公式文書候補とソースコード。実通信なし",
+    "history_range": "2020-11-24以降（全期間未検証）",
+    "backfill_policy": "直近7完了日を取得・未掲載は保存しない",
+    "required_fields": "掲載日・法令ID・法令名・法令番号・原典ハッシュ",
+    "validation": "公式API読み取り検査合格、本番保存・表示未検証",
+    "blocker": "公式更新一覧の実通信確認済み。保存・読戻し・表示コードあり、本番照合未確認。掲載日と公布・施行日を区別。",
+    "evidence": "https://laws.e-gov.go.jp/docs/law-data-basic/8529371-law-api-v1/",
     "last_success": null,
     "next_retry": null,
     "connected": false,
@@ -17246,25 +17976,55 @@
         "aggregation": "JST日内連続3時間の移動積算最大（日境界を越えない）",
         "source_url": "https://open-meteo.com/en/docs/dwd-api",
         "parser_version": "5.1.4"
+      },
+      {
+        "source_id": "jma_osaka_daily",
+        "variable": "Maximum within-day 3-hour precipitation sum",
+        "unit": "mm",
+        "data_kind": "DERIVED",
+        "aggregation": "maximum rolling 3-hour sum within the 24 JST hourly samples",
+        "source_url": "https://www.data.jma.go.jp/stats/etrn/view/hourly_s1.php?prec_no=62&block_no=47772&year={year}&month={month}&day={day}&view=",
+        "parser_version": "jma-osaka-hourly-1",
+        "location_id": "jma-osaka-47772",
+        "station_id": "47772",
+        "time_basis": "JST 01:00–24:00; preceding-hour precipitation",
+        "expected_samples": 24,
+        "valid_samples_required": 24,
+        "evidence_level": "code_and_fixture_verified; live_provider_db_display_unverified",
+        "required_fields": [
+          "station_id",
+          "local_date",
+          "data_type",
+          "canonical_unit",
+          "source_url",
+          "raw_hash",
+          "fetched_at"
+        ]
       }
     ],
-    "adapter": "extra514.py",
+    "adapter": "extra514.py / jma_osaka_daily.py",
     "variable": [
-      "precipitation"
+      "precipitation",
+      "Maximum within-day 3-hour precipitation sum"
     ],
-    "parser_version": "5.1.4",
+    "parser_version": [
+      "5.1.4",
+      "jma-osaka-hourly-1"
+    ],
     "location_id": null,
     "geometry": "塚本周辺ICON Globalモデル格子",
     "datum": null,
     "data_kind": [
-      "FCST"
+      "FCST",
+      "DERIVED"
     ],
     "unit": "mm",
     "resolution": "日次（24時刻）",
     "publication_rule": "モデル予報・実測ではない",
     "schedule": "world514-extra.yml / 明示許可後",
     "aggregation": [
-      "JST日内連続3時間の移動積算最大（日境界を越えない）"
+      "JST日内連続3時間の移動積算最大（日境界を越えない）",
+      "maximum rolling 3-hour sum within the 24 JST hourly samples"
     ],
     "formula": "JST日内連続3時間の移動積算最大（日境界を越えない）",
     "inputs": [
@@ -17300,25 +18060,55 @@
         "aggregation": "JST日内連続6時間の移動積算最大（日境界を越えない）",
         "source_url": "https://open-meteo.com/en/docs/dwd-api",
         "parser_version": "5.1.4"
+      },
+      {
+        "source_id": "jma_osaka_daily",
+        "variable": "Maximum within-day 6-hour precipitation sum",
+        "unit": "mm",
+        "data_kind": "DERIVED",
+        "aggregation": "maximum rolling 6-hour sum within the 24 JST hourly samples",
+        "source_url": "https://www.data.jma.go.jp/stats/etrn/view/hourly_s1.php?prec_no=62&block_no=47772&year={year}&month={month}&day={day}&view=",
+        "parser_version": "jma-osaka-hourly-1",
+        "location_id": "jma-osaka-47772",
+        "station_id": "47772",
+        "time_basis": "JST 01:00–24:00; preceding-hour precipitation",
+        "expected_samples": 24,
+        "valid_samples_required": 24,
+        "evidence_level": "code_and_fixture_verified; live_provider_db_display_unverified",
+        "required_fields": [
+          "station_id",
+          "local_date",
+          "data_type",
+          "canonical_unit",
+          "source_url",
+          "raw_hash",
+          "fetched_at"
+        ]
       }
     ],
-    "adapter": "extra514.py",
+    "adapter": "extra514.py / jma_osaka_daily.py",
     "variable": [
-      "precipitation"
+      "precipitation",
+      "Maximum within-day 6-hour precipitation sum"
     ],
-    "parser_version": "5.1.4",
+    "parser_version": [
+      "5.1.4",
+      "jma-osaka-hourly-1"
+    ],
     "location_id": null,
     "geometry": "塚本周辺ICON Globalモデル格子",
     "datum": null,
     "data_kind": [
-      "FCST"
+      "FCST",
+      "DERIVED"
     ],
     "unit": "mm",
     "resolution": "日次（24時刻）",
     "publication_rule": "モデル予報・実測ではない",
     "schedule": "world514-extra.yml / 明示許可後",
     "aggregation": [
-      "JST日内連続6時間の移動積算最大（日境界を越えない）"
+      "JST日内連続6時間の移動積算最大（日境界を越えない）",
+      "maximum rolling 6-hour sum within the 24 JST hourly samples"
     ],
     "formula": "JST日内連続6時間の移動積算最大（日境界を越えない）",
     "inputs": [
@@ -18702,7 +19492,7 @@
     "implementation_state": "adapter_unverified",
     "source_id": "wb_soc515",
     "source_url": "https://data.worldbank.org/indicator/SH.DYN.MORT?locations=JP",
-    "license": "個別利用条件未確認・保存停止",
+    "license": "WDI個別CC BY 4.0表示確認・追加条項・帰属表示",
     "routes": [
       {
         "source_id": "wb_soc515",
@@ -18740,8 +19530,8 @@
     "backfill_policy": "過去期間を期間終端日で保存・当日値へ転記しない",
     "required_fields": "期間・変数・値・地域・原典単位定義",
     "validation": "合成試験・本番未検証",
-    "blocker": "5.1.5期間統計コードあり。実通信・保存未検証。日次値ではない。 利用条件確認までprobeのみ。",
-    "evidence": "https://data.worldbank.org/indicator/SH.DYN.MORT?locations=JP",
+    "blocker": "5.1.5期間統計コードあり。実通信確認済み・保存再検証待ち。日次値ではない。 WDI個別CC BY 4.0表示確認・帰属必須。",
+    "evidence": "https://data.worldbank.org/indicator/SH.DYN.MORT?locations=JP / https://databank.worldbank.org/metadataglossary/world-development-indicators/series/SH.DYN.MORT / https://data.worldbank.org/summary-terms-of-use / https://data.unicef.org/open-data/",
     "last_success": null,
     "next_retry": null,
     "connected": false,
@@ -27844,25 +28634,53 @@
         "aggregation": "24時刻の最小",
         "source_url": "https://open-meteo.com/en/docs/dwd-api",
         "parser_version": "5.2.0"
+      },
+      {
+        "source_id": "jma_osaka_daily",
+        "variable": "JMA daily main table column 10",
+        "unit": "%",
+        "data_kind": "OBS",
+        "aggregation": "official completed-day humidity statistic; exact published column retained in raw evidence",
+        "source_url": "https://www.data.jma.go.jp/stats/etrn/view/daily_s1.php?prec_no=62&block_no=47772&year={year}&month={month}&day=&view=p1",
+        "parser_version": "jma-osaka-daily-1",
+        "location_id": "jma-osaka-47772",
+        "station_id": "47772",
+        "time_basis": "Asia/Tokyo completed local day",
+        "evidence_level": "code_and_fixture_verified; live_provider_db_display_unverified",
+        "required_fields": [
+          "station_id",
+          "local_date",
+          "data_type",
+          "canonical_unit",
+          "source_url",
+          "raw_hash",
+          "fetched_at"
+        ]
       }
     ],
-    "adapter": "extra520.py",
+    "adapter": "extra520.py / jma_osaka_daily.py",
     "variable": [
-      "relative_humidity_2m"
+      "relative_humidity_2m",
+      "JMA daily main table column 10"
     ],
-    "parser_version": "5.2.0",
+    "parser_version": [
+      "5.2.0",
+      "jma-osaka-daily-1"
+    ],
     "location_id": null,
     "geometry": "塚本周辺モデル格子",
     "datum": null,
     "data_kind": [
-      "FCST"
+      "FCST",
+      "OBS"
     ],
     "unit": "%",
     "resolution": "日次",
     "publication_rule": "原典日・発表時刻未確認",
     "schedule": "world520-extra.yml / 日次 / 明示許可後",
     "aggregation": [
-      "24時刻の最小"
+      "24時刻の最小",
+      "official completed-day humidity statistic; exact published column retained in raw evidence"
     ],
     "formula": "24時刻の最小",
     "inputs": [
@@ -27900,25 +28718,56 @@
         "aggregation": "24時刻の最大",
         "source_url": "https://open-meteo.com/en/docs/dwd-api",
         "parser_version": "5.2.0"
+      },
+      {
+        "source_id": "jma_osaka_daily",
+        "variable": "Maximum relative humidity among 144 ten-minute samples",
+        "unit": "%",
+        "data_kind": "DERIVED",
+        "aggregation": "maximum of 144 published 10-minute samples",
+        "source_url": "https://www.data.jma.go.jp/stats/etrn/view/10min_s1.php?prec_no=62&block_no=47772&year={year}&month={month}&day={day}&view=a1",
+        "auxiliary_source_url": "https://www.data.jma.go.jp/stats/etrn/view/hourly_s1.php?prec_no=62&block_no=47772&year={year}&month={month}&day={day}&view=",
+        "parser_version": "jma-osaka-ten-minute-extrema-1",
+        "location_id": "jma-osaka-47772",
+        "station_id": "47772",
+        "time_basis": "JST 00:10–24:00",
+        "expected_samples": 144,
+        "valid_samples_required": 144,
+        "evidence_level": "code_and_fixture_verified; live_provider_db_display_unverified",
+        "required_fields": [
+          "station_id",
+          "local_date",
+          "data_type",
+          "canonical_unit",
+          "source_url",
+          "raw_hash",
+          "fetched_at"
+        ]
       }
     ],
-    "adapter": "extra520.py",
+    "adapter": "extra520.py / jma_osaka_daily.py",
     "variable": [
-      "relative_humidity_2m"
+      "relative_humidity_2m",
+      "Maximum relative humidity among 144 ten-minute samples"
     ],
-    "parser_version": "5.2.0",
+    "parser_version": [
+      "5.2.0",
+      "jma-osaka-ten-minute-extrema-1"
+    ],
     "location_id": null,
     "geometry": "塚本周辺モデル格子",
     "datum": null,
     "data_kind": [
-      "FCST"
+      "FCST",
+      "DERIVED"
     ],
     "unit": "%",
     "resolution": "日次",
     "publication_rule": "原典日・発表時刻未確認",
     "schedule": "world520-extra.yml / 日次 / 明示許可後",
     "aggregation": [
-      "24時刻の最大"
+      "24時刻の最大",
+      "maximum of 144 published 10-minute samples"
     ],
     "formula": "24時刻の最大",
     "inputs": [
@@ -27956,9 +28805,18 @@
         "aggregation": "24時刻の最小",
         "source_url": "https://open-meteo.com/en/docs/dwd-api",
         "parser_version": "5.2.0"
+      },
+      {
+        "source_id": "om_hourly",
+        "variable": "visibility",
+        "unit": "m",
+        "data_kind": "FCST",
+        "aggregation": "24時刻の最小（全24点必須）",
+        "source_url": "https://open-meteo.com/en/docs",
+        "parser_version": "5.0.2-pilot2"
       }
     ],
-    "adapter": "extra520.py",
+    "adapter": "extra520.py / collect.py / expanded.py",
     "variable": [
       "visibility"
     ],
@@ -27972,7 +28830,7 @@
     "unit": "m",
     "resolution": "日次",
     "publication_rule": "原典日・発表時刻未確認",
-    "schedule": "world520-extra.yml / 日次 / 明示許可後",
+    "schedule": "world520-extra.yml / world500.yml / 明示許可済みの収集経路のみ",
     "aggregation": [
       "24時刻の最小"
     ],
@@ -27984,8 +28842,8 @@
     "backfill_policy": "取得可能範囲のみ・欠測は保存しない",
     "required_fields": "原典日・単位・値・系列識別・品質",
     "validation": "ローカル合成試験・本番未検証",
-    "blocker": "5.2.0取得コードあり。本番通信・保存未検証。24時刻の最小",
-    "evidence": "https://open-meteo.com/en/docs/dwd-api / Open-Meteo / DWD ICON Global",
+    "blocker": "DWD ICONの視程提供終了。既存om_hourly予報の24時刻完全値を別系列で利用。本番通信・保存・表示未検証。",
+    "evidence": "https://open-meteo.com/en/docs/dwd-api / https://open-meteo.com/en/docs / Open-Meteo（異なるモデル格子・予報系列を区別）",
     "last_success": null,
     "next_retry": null,
     "connected": false,
@@ -28012,25 +28870,53 @@
         "aggregation": "24時刻の最小",
         "source_url": "https://open-meteo.com/en/docs/dwd-api",
         "parser_version": "5.2.0"
+      },
+      {
+        "source_id": "jma_osaka_daily",
+        "variable": "JMA daily detail table column 3",
+        "unit": "hPa",
+        "data_kind": "OBS",
+        "aggregation": "official completed-day detail value; raw source column and unit preserved",
+        "source_url": "https://www.data.jma.go.jp/stats/etrn/view/daily_s1.php?prec_no=62&block_no=47772&year={year}&month={month}&day=&view=a2s",
+        "parser_version": "jma-osaka-daily-1",
+        "location_id": "jma-osaka-47772",
+        "station_id": "47772",
+        "time_basis": "Asia/Tokyo completed local day",
+        "evidence_level": "code_and_fixture_verified; live_provider_db_display_unverified",
+        "required_fields": [
+          "station_id",
+          "local_date",
+          "data_type",
+          "canonical_unit",
+          "source_url",
+          "raw_hash",
+          "fetched_at"
+        ]
       }
     ],
-    "adapter": "extra520.py",
+    "adapter": "extra520.py / jma_osaka_daily.py",
     "variable": [
-      "pressure_msl"
+      "pressure_msl",
+      "JMA daily detail table column 3"
     ],
-    "parser_version": "5.2.0",
+    "parser_version": [
+      "5.2.0",
+      "jma-osaka-daily-1"
+    ],
     "location_id": null,
     "geometry": "塚本周辺モデル格子",
     "datum": null,
     "data_kind": [
-      "FCST"
+      "FCST",
+      "OBS"
     ],
     "unit": "hPa",
     "resolution": "日次",
     "publication_rule": "原典日・発表時刻未確認",
     "schedule": "world520-extra.yml / 日次 / 明示許可後",
     "aggregation": [
-      "24時刻の最小"
+      "24時刻の最小",
+      "official completed-day detail value; raw source column and unit preserved"
     ],
     "formula": "24時刻の最小",
     "inputs": [
@@ -28068,25 +28954,56 @@
         "aggregation": "24時刻の最大",
         "source_url": "https://open-meteo.com/en/docs/dwd-api",
         "parser_version": "5.2.0"
+      },
+      {
+        "source_id": "jma_osaka_daily",
+        "variable": "Maximum sea-level pressure among 144 ten-minute samples",
+        "unit": "hPa",
+        "data_kind": "DERIVED",
+        "aggregation": "maximum of 144 published 10-minute samples",
+        "source_url": "https://www.data.jma.go.jp/stats/etrn/view/10min_s1.php?prec_no=62&block_no=47772&year={year}&month={month}&day={day}&view=a1",
+        "auxiliary_source_url": "https://www.data.jma.go.jp/stats/etrn/view/hourly_s1.php?prec_no=62&block_no=47772&year={year}&month={month}&day={day}&view=",
+        "parser_version": "jma-osaka-ten-minute-extrema-1",
+        "location_id": "jma-osaka-47772",
+        "station_id": "47772",
+        "time_basis": "JST 00:10–24:00",
+        "expected_samples": 144,
+        "valid_samples_required": 144,
+        "evidence_level": "code_and_fixture_verified; live_provider_db_display_unverified",
+        "required_fields": [
+          "station_id",
+          "local_date",
+          "data_type",
+          "canonical_unit",
+          "source_url",
+          "raw_hash",
+          "fetched_at"
+        ]
       }
     ],
-    "adapter": "extra520.py",
+    "adapter": "extra520.py / jma_osaka_daily.py",
     "variable": [
-      "pressure_msl"
+      "pressure_msl",
+      "Maximum sea-level pressure among 144 ten-minute samples"
     ],
-    "parser_version": "5.2.0",
+    "parser_version": [
+      "5.2.0",
+      "jma-osaka-ten-minute-extrema-1"
+    ],
     "location_id": null,
     "geometry": "塚本周辺モデル格子",
     "datum": null,
     "data_kind": [
-      "FCST"
+      "FCST",
+      "DERIVED"
     ],
     "unit": "hPa",
     "resolution": "日次",
     "publication_rule": "原典日・発表時刻未確認",
     "schedule": "world520-extra.yml / 日次 / 明示許可後",
     "aggregation": [
-      "24時刻の最大"
+      "24時刻の最大",
+      "maximum of 144 published 10-minute samples"
     ],
     "formula": "24時刻の最大",
     "inputs": [
@@ -28180,25 +29097,55 @@
         "aggregation": "10m風速0.5m/s未満の正時数（時間相当）",
         "source_url": "https://open-meteo.com/en/docs/dwd-api",
         "parser_version": "5.2.0"
+      },
+      {
+        "source_id": "jma_osaka_daily",
+        "variable": "Count of hourly wind-speed samples below 0.5 m/s",
+        "unit": "h",
+        "data_kind": "DERIVED",
+        "aggregation": "count of 24 complete hourly wind samples < 0.5 m/s",
+        "source_url": "https://www.data.jma.go.jp/stats/etrn/view/hourly_s1.php?prec_no=62&block_no=47772&year={year}&month={month}&day={day}&view=",
+        "parser_version": "jma-osaka-hourly-1",
+        "location_id": "jma-osaka-47772",
+        "station_id": "47772",
+        "time_basis": "JST 01:00–24:00; preceding-hour precipitation",
+        "expected_samples": 24,
+        "valid_samples_required": 24,
+        "evidence_level": "code_and_fixture_verified; live_provider_db_display_unverified",
+        "required_fields": [
+          "station_id",
+          "local_date",
+          "data_type",
+          "canonical_unit",
+          "source_url",
+          "raw_hash",
+          "fetched_at"
+        ]
       }
     ],
-    "adapter": "extra520.py",
+    "adapter": "extra520.py / jma_osaka_daily.py",
     "variable": [
-      "wind_speed_10m"
+      "wind_speed_10m",
+      "Count of hourly wind-speed samples below 0.5 m/s"
     ],
-    "parser_version": "5.2.0",
+    "parser_version": [
+      "5.2.0",
+      "jma-osaka-hourly-1"
+    ],
     "location_id": null,
     "geometry": "塚本周辺モデル格子",
     "datum": null,
     "data_kind": [
-      "FCST"
+      "FCST",
+      "DERIVED"
     ],
     "unit": "h",
     "resolution": "日次",
     "publication_rule": "原典日・発表時刻未確認",
     "schedule": "world520-extra.yml / 日次 / 明示許可後",
     "aggregation": [
-      "10m風速0.5m/s未満の正時数（時間相当）"
+      "10m風速0.5m/s未満の正時数（時間相当）",
+      "count of 24 complete hourly wind samples < 0.5 m/s"
     ],
     "formula": "10m風速0.5m/s未満の正時数（時間相当）",
     "inputs": [

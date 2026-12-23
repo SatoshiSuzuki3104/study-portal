@@ -1,0 +1,8 @@
+{
+  "contract_version": 1,
+  "metric_id": "GHG.05",
+  "title_ja": "全球二酸化炭素（CO₂） 年増加量",
+  "unit": "ppm/年",
+  "revision": 2,
+  "status": "作成中"
+}

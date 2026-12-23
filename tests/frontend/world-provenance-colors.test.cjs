@@ -73,3 +73,13 @@ test('partial and historical data have explicit textual warnings', () => {
       .some((badge) => badge.label === '参考値・対象日確認'),
   );
 });
+
+test('astronomy keeps its location when the selected day has no moonset', () => {
+  const moonset = {
+    ...row('CALC', { status: 'NOT_APPLICABLE', value_numeric: null, value_text: '当日該当なし' }),
+    metric_id: 'AST.22',
+  };
+  const heading = h.observationValueHeading(moonset);
+  assert.equal(heading.find((node) => node.cls === 'world-astro-location-name').label, '地点');
+  assert.equal(heading.find((node) => node.cls === 'world-astro-value').label, '該当なし');
+});

@@ -1,0 +1,8 @@
+{
+  "contract_version": 1,
+  "metric_id": "SW.20",
+  "title_ja": "電離圏TEC",
+  "unit": "TECU",
+  "revision": 3,
+  "status": "作成中"
+}

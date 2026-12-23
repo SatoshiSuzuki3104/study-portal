@@ -1,0 +1,1097 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "AST",
+  "items": {
+    "AST.02": {
+      "metric_id": "AST.02",
+      "title_ja": "日の入り時刻",
+      "title_en": "Sunset time",
+      "unit": "JST",
+      "revision": 1,
+      "content_status": "作成中",
+      "updated_at": "2026-12-09",
+      "wikipedia": {
+        "summary": "日の入りは地球の自転によって太陽が見かけ上の地平線を下向きに通過する現象である。暦では通常、太陽の中心ではなく上辺が見かけの地平線と一致するときの時刻を用いる。大気による光の屈折と太陽の視半径が計算に関係する。時刻は観測地点の緯度や経度、日付、標準時、地平線の条件によって変化する。地球の地軸の傾きと公転によって太陽の赤緯が季節的に変化し、昼の長さも変わる。薄明や実際に雲・山・建物の間から太陽が見える時刻とは区別する。高緯度では当日の出入りが存在しないこともあり、計算値を観測値と混同しない。",
+        "scope": "関連概念の独自要約。日英リンク到達・原文対応は独立確認待ち。",
+        "difference": "固定87番 AST.02 日の入り時刻 JST。astro504.pyはAstronomy Engine 2.1.19のSearchRiseSet(Sun, observer, Direction.Set, t, 1.0)で地平線通過を探索する。 CALC、当日JSTのイベント、UTC元時刻を保持。エンジン実行比較・本番保存未確認、自動評価保留。",
+        "checked_at": "2026-12-09",
+        "ja": {
+          "title": "日没",
+          "url": "https://ja.wikipedia.org/wiki/%E6%97%A5%E6%B2%A1"
+        },
+        "en": {
+          "title": "Sunset",
+          "url": "https://en.wikipedia.org/wiki/Sunset"
+        },
+        "attribution": "独自要約。転載なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "日の入り時刻：日周運動と夕方の地平線通過",
+        "lead": "太陽の上辺が見かけの地平線に一致する時刻（沈む側）",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 このパラメータを学ぶ意味",
+              "depth": "入門",
+              "refs": [
+                "D",
+                "J",
+                "W",
+                "A",
+                "E",
+                "S",
+                "T"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "日の入り時刻は、太陽の上辺が見かけの地平線に一致する時刻（沈む側）を日本標準時で表す天文指標である。太陽の見かけの日周運動を地球の自転と公転から理解する入口となる。季節による昼の長さや太陽の経路の違いを考える。共通解説は AST.01「B01 このパラメータを学ぶ意味」を参照。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "定義は。",
+                  "answer": "太陽の上辺が見かけの地平線に一致する時刻（沈む側）"
+                }
+              ]
+            },
+            {
+              "title": "B02 定義・単位・測定対象",
+              "depth": "入門",
+              "refs": [
+                "D",
+                "J",
+                "W",
+                "A",
+                "E",
+                "S",
+                "T"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "固定マスターAST.02の単位はJSTであり、文字列の時刻として表示する。太陽の中心の幾何高度がちょうど0°になる時刻とは異なる。標準的な大気差と視半径を考慮した上辺の通過を扱う。共通解説は AST.01「B02 定義・単位・測定対象」を参照。"
+                },
+                {
+                  "type": "figure",
+                  "id": "definition"
+                },
+                {
+                  "type": "quiz",
+                  "question": "表示時刻系は。",
+                  "answer": "JST。"
+                }
+              ]
+            },
+            {
+              "title": "B03 視覚的な理解",
+              "depth": "入門",
+              "refs": [
+                "D",
+                "J",
+                "W",
+                "A",
+                "E",
+                "S",
+                "T"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "共通解説は AST.01「B03 視覚的な理解」を参照。"
+                },
+                {
+                  "type": "figure",
+                  "id": "concept"
+                },
+                {
+                  "type": "quiz",
+                  "question": "模式図は現地撮影か。",
+                  "answer": "違う。"
+                }
+              ]
+            },
+            {
+              "title": "B04 よくある誤解・歴史的背景",
+              "depth": "標準",
+              "refs": [
+                "D",
+                "J",
+                "W",
+                "A",
+                "E",
+                "S",
+                "T"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "共通解説は AST.01「B04 よくある誤解・歴史的背景」を参照。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "太陽中心高度0°の時刻か。",
+                  "answer": "いいえ。"
+                }
+              ]
+            },
+            {
+              "title": "B05 関連分野・知識地図",
+              "depth": "標準",
+              "refs": [
+                "D",
+                "J",
+                "W",
+                "A",
+                "E",
+                "S",
+                "T"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "共通解説は AST.01「B05 関連分野・知識地図」を参照。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "可照時間と日照時間は同一か。",
+                  "answer": "異なる。"
+                }
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 科学法則・基礎原理",
+              "depth": "標準",
+              "refs": [
+                "D",
+                "J",
+                "W",
+                "A",
+                "E",
+                "S",
+                "T"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "共通解説は AST.01「T01 科学法則・基礎原理」を参照。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\sin h=\\sin\\phi\\sin\\delta+\\cos\\phi\\cos\\delta\\cos H",
+                  "note": "幾何高度、角度単位を統一。"
+                },
+                {
+                  "type": "math",
+                  "latex": "H=0",
+                  "note": "上方子午線通過。"
+                },
+                {
+                  "type": "math",
+                  "latex": "h_{\\rm tr}=90^\\circ-|\\phi-\\delta|",
+                  "note": "幾何南中高度、日内赤緯固定。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "上方通過時の時角は。",
+                  "answer": "0。"
+                }
+              ]
+            },
+            {
+              "title": "T02 数式・理論の導出",
+              "depth": "標準",
+              "refs": [
+                "D",
+                "J",
+                "W",
+                "A",
+                "E",
+                "S",
+                "T"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "共通解説は AST.01「T02 数式・理論の導出」を参照。"
+                },
+                {
+                  "type": "math",
+                  "latex": "H_0=\\arccos\\frac{\\sin h_0-\\sin\\phi\\sin\\delta}{\\cos\\phi\\cos\\delta}",
+                  "note": "通過が存在する場合、h0は近似中心高度。"
+                },
+                {
+                  "type": "math",
+                  "latex": "t_{\\rm tr}\\approx720+4(135^\\circ-\\lambda)-E",
+                  "note": "JST分、東経、E=視−平均の分。"
+                },
+                {
+                  "type": "math",
+                  "latex": "t_{\\rm rise}\\approx t_{\\rm tr}-4H_0",
+                  "note": "H0は度、日内変化を省略。"
+                },
+                {
+                  "type": "math",
+                  "latex": "t_{\\rm set}\\approx t_{\\rm tr}+4H_0",
+                  "note": "同上。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "均時差の符号を確認するか。",
+                  "answer": "必要。"
+                }
+              ]
+            },
+            {
+              "title": "T03 測定機器・データの取得原理",
+              "depth": "標準",
+              "refs": [
+                "D",
+                "J",
+                "W",
+                "A",
+                "E",
+                "S",
+                "T"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "共通解説は AST.01「T03 測定機器・データの取得原理」を参照。astro504.pyはAstronomy Engine 2.1.19のSearchRiseSet(Sun, observer, Direction.Set, t, 1.0)で地平線通過を探索する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "inputs"
+                },
+                {
+                  "type": "quiz",
+                  "question": "NEXUSの天文値の種別は。",
+                  "answer": "CALC。"
+                }
+              ]
+            },
+            {
+              "title": "T04 測定誤差・精度・不確かさ",
+              "depth": "標準",
+              "refs": [
+                "D",
+                "J",
+                "W",
+                "A",
+                "E",
+                "S",
+                "T"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "共通解説は AST.01「T04 測定誤差・精度・不確かさ」を参照。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "分表示で秒精度を保証するか。",
+                  "answer": "いいえ。"
+                }
+              ]
+            },
+            {
+              "title": "T05 具体的な計算例・分析例",
+              "depth": "標準",
+              "refs": [
+                "D",
+                "J",
+                "W",
+                "A",
+                "E",
+                "S",
+                "T"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "国立天文台の大阪（緯度34.6833°、東経135.4833°、標高0m）の2026年公表暦では、6月21日の日の入り時刻は19:14、12月21日は16:51である。12月から6月の差を比べるため時刻を分へ換算すると1154分と1011分となり、12月値−6月値は-143分である。共通解説は AST.01「T05 具体的な計算例・分析例」を参照。"
+                },
+                {
+                  "type": "math",
+                  "latex": "D\\approx8H_0",
+                  "note": "可照時間の分、同じ近似。"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Delta t=1011-1154=-143\\,\\mathrm{min}",
+                  "note": "公表暦の分表示からの独自差分。"
+                },
+                {
+                  "type": "figure",
+                  "id": "calculation"
+                },
+                {
+                  "type": "quiz",
+                  "question": "大阪6月21日の公表値は。",
+                  "answer": "19:14。"
+                }
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 データを読む順序",
+              "depth": "標準",
+              "refs": [
+                "D",
+                "J",
+                "W",
+                "A",
+                "E",
+                "S",
+                "T"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "astro504.pyはAstronomy Engine 2.1.19のSearchRiseSet(Sun, observer, Direction.Set, t, 1.0)で地平線通過を探索する。共通解説は AST.01「E01 データを読む順序」を参照。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "イベント時刻の元のUTCを保存するか。",
+                  "answer": "はい。"
+                }
+              ]
+            },
+            {
+              "title": "E02 比較基準・評価方法",
+              "depth": "標準",
+              "refs": [
+                "D",
+                "J",
+                "W",
+                "A",
+                "E",
+                "S",
+                "T"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "共通解説は AST.01「E02 比較基準・評価方法」を参照。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "異なる地点を同じ暦として比較するか。",
+                  "answer": "不可。"
+                }
+              ]
+            },
+            {
+              "title": "E03 実測例・具体的な事例",
+              "depth": "標準",
+              "refs": [
+                "D",
+                "J",
+                "W",
+                "A",
+                "E",
+                "S",
+                "T"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "共通解説は AST.01「E03 実測例・具体的な事例」を参照。日の入り時刻の単独の値から雲による遮蔽を推定しない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "details"
+                },
+                {
+                  "type": "quiz",
+                  "question": "大阪12月21日の公表値は。",
+                  "answer": "16:51。"
+                }
+              ]
+            },
+            {
+              "title": "E04 解釈の限界・注意事項",
+              "depth": "標準",
+              "refs": [
+                "D",
+                "J",
+                "W",
+                "A",
+                "E",
+                "S",
+                "T"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "共通解説は AST.01「E04 解釈の限界・注意事項」を参照。"
+                },
+                {
+                  "type": "figure",
+                  "id": "limits"
+                },
+                {
+                  "type": "quiz",
+                  "question": "地形を含めて実見時刻を保証するか。",
+                  "answer": "しない。"
+                }
+              ]
+            },
+            {
+              "title": "E05 科学的判断のチェックリスト",
+              "depth": "標準",
+              "refs": [
+                "D",
+                "J",
+                "W",
+                "A",
+                "E",
+                "S",
+                "T"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "共通解説は AST.01「E05 科学的判断のチェックリスト」を参照。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "当日該当なしを00:00に置換するか。",
+                  "answer": "不可。"
+                }
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 社会・産業における活用",
+              "depth": "発展",
+              "refs": [
+                "D",
+                "J",
+                "W",
+                "A",
+                "E",
+                "S",
+                "T"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "共通解説は AST.01「P01 社会・産業における活用」を参照。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "暦は実際の照度を直接測るか。",
+                  "answer": "いいえ。"
+                }
+              ]
+            },
+            {
+              "title": "P02 具体的な実務事例",
+              "depth": "発展",
+              "refs": [
+                "D",
+                "J",
+                "W",
+                "A",
+                "E",
+                "S",
+                "T"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "公共施設の屋外照明を検討する仮想事例では日の入り時刻を運転時刻の背景資料として参照できる。日の入り時刻を点灯の参考にできるが、薄明や曇天、施設の安全照度・利用時間の条件が関係する。共通解説は AST.01「P02 具体的な実務事例」を参照。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "単独の暦時刻で安全条件を確定するか。",
+                  "answer": "しない。"
+                }
+              ]
+            },
+            {
+              "title": "P03 公共施設・自治体業務への応用",
+              "depth": "発展",
+              "refs": [
+                "D",
+                "J",
+                "W",
+                "A",
+                "E",
+                "S",
+                "T"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "共通解説は AST.01「P03 公共施設・自治体業務への応用」を参照。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "エンジン版と地点を保存するか。",
+                  "answer": "はい。"
+                }
+              ]
+            },
+            {
+              "title": "P04 関連国家資格・学習分野",
+              "depth": "発展",
+              "refs": [
+                "D",
+                "J",
+                "W",
+                "A",
+                "E",
+                "S",
+                "T"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "共通解説は AST.01「P04 関連国家資格・学習分野」を参照。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "問題は実際の過去問か。",
+                  "answer": "独自制作。"
+                }
+              ]
+            },
+            {
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "depth": "発展",
+              "refs": [
+                "D",
+                "J",
+                "W",
+                "A",
+                "E",
+                "S",
+                "T"
+              ],
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "最終確認では日の入り時刻の定義、時刻の単位JST、計算地点、太陽上辺・大気差・地平線通過の方向を説明する。共通解説は AST.01「P05 確認問題・ひっかけ・解答解説」を参照。仮想の標準的な中心高度条件を0°から−0.833°へ変更すると、一般に日の出は早く、日の入りは遅くなる。通過時刻の変化量は高度の時間微分に依存するため、0.833°を常に4分/度で換算することはできない。時角方向の速度と高度方向の速度は同じではない。緯度と赤緯によって地平線を横切る角度が異なる。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "JSTとUTCの差は。",
+                  "answer": "+9時間。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "基準経度は。",
+                  "answer": "東経135°。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "時計時刻の差はHHMMを引くか。",
+                  "answer": "分・秒へ変換。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "極域のイベント不存在を数値0とするか。",
+                  "answer": "不可。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "公表暦は実測値か。",
+                  "answer": "天文計算値。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "本番エンジンとの照合済みか。",
+                  "answer": "未実行。"
+                }
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "definition": {
+            "path": "figures/AST.02/definition.svg",
+            "alt": "日の入り時刻",
+            "caption": "太陽中心ではなく定義上の通過を表す模式図。",
+            "source": "D E"
+          },
+          "concept": {
+            "path": "figures/AST.01/concept.svg",
+            "alt": "季節による太陽の経路",
+            "caption": "北半球中緯度での概念図、角度縮尺なし。",
+            "source": "S D",
+            "shared_from": "AST.01"
+          },
+          "inputs": {
+            "path": "figures/AST.01/inputs.svg",
+            "alt": "地点・日付から天文時刻へ",
+            "caption": "コードの計算入力と結果。",
+            "source": "A",
+            "shared_from": "AST.01"
+          },
+          "calculation": {
+            "path": "figures/AST.02/calculation.svg",
+            "alt": "公表暦：24時間軸",
+            "caption": "大阪公表暦の2日を同一時刻軸で比較。",
+            "source": "J W"
+          },
+          "details": {
+            "path": "figures/AST.02/details.svg",
+            "alt": "大阪公表暦の入力条件",
+            "caption": "2026年・JST。実地観測ではない。",
+            "source": "J W"
+          },
+          "limits": {
+            "path": "figures/AST.01/limits.svg",
+            "alt": "標準暦と現地の見え方",
+            "caption": "暦の定義と観測条件の区別。",
+            "source": "D T",
+            "shared_from": "AST.01"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "D",
+          "organization": "国立天文台",
+          "title": "こよみ用語解説",
+          "url": "https://eco.mtk.nao.ac.jp/koyomi/faq/glossary.html",
+          "section": "出入り・南中・大気差の定義",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "J",
+          "organization": "国立天文台",
+          "title": "大阪の日の出入り 2026年6月",
+          "url": "https://eco.mtk.nao.ac.jp/koyomi/dni/2026/s2806.html",
+          "section": "6月21日、大阪の計算地点",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "W",
+          "organization": "国立天文台",
+          "title": "大阪の日の出入り 2026年12月",
+          "url": "https://eco.mtk.nao.ac.jp/koyomi/dni/2026/s2812.html",
+          "section": "12月21日、大阪の計算地点",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "A",
+          "organization": "Cosine Kitty",
+          "title": "Astronomy Engine Python reference",
+          "url": "https://github.com/cosinekitty/astronomy/blob/61dc07020aaa6885d2c7f688a4d82beaf6edb9ef/source/python/README.md",
+          "section": "SearchRiseSet・SearchHourAngle",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "E",
+          "organization": "国立天文台",
+          "title": "日の出・南中・日の入",
+          "url": "https://eco.mtk.nao.ac.jp/koyomi/topics/html/topics1996.html",
+          "section": "時角・経度・均時差",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "S",
+          "organization": "国立天文台",
+          "title": "1年のうちで日の出、日の入が一番早い日（遅い日）",
+          "url": "https://www.nao.ac.jp/faq/a0104.html",
+          "section": "季節変化と南中時刻",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "T",
+          "organization": "国立天文台",
+          "title": "太陽の南中時刻は日によって変わるの？",
+          "url": "https://www.nao.ac.jp/faq/a0107.html",
+          "section": "均時差の符号と変化",
+          "checked_at": "2026-12-09"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 2,
+          "theme": "一般知識の補助：太陽高度、地球の運動、日射"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "AST.01",
+          "relation": "太陽の日周運動と暦計算"
+        },
+        {
+          "id": "AST.03",
+          "relation": "太陽の日周運動と暦計算"
+        },
+        {
+          "id": "AST.04",
+          "relation": "太陽の日周運動と暦計算"
+        },
+        {
+          "id": "AST.07",
+          "relation": "太陽の日周運動と暦計算"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": false,
+        "description": "固定87番 AST.02 日の入り時刻 JST。astro504.pyはAstronomy Engine 2.1.19のSearchRiseSet(Sun, observer, Direction.Set, t, 1.0)で地平線通過を探索する。 CALC、当日JSTのイベント、UTC元時刻を保持。エンジン実行比較・本番保存未確認、自動評価保留。"
+      },
+      "emphasis": {
+        "principle": [
+          "地平線通過",
+          "均時差"
+        ],
+        "critical": [
+          "当日該当なし"
+        ],
+        "contrast": [
+          "公表暦",
+          "標準時"
+        ],
+        "practice": [
+          "中央監視"
+        ]
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "太陽の上辺が見かけの地平線に一致する時刻（沈む側）。",
+            "表示はJST、天文計算値である。",
+            "実際の見え方・照度とは異なる。"
+          ],
+          "figures": [
+            "definition"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象"
+            }
+          ],
+          "refs": [
+            "D",
+            "A"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "日の入り時刻は、太陽の上辺が見かけの地平線に一致する時刻（沈む側）を日本標準時で表す天文指標である。太陽の見かけの日周運動を地球の自転と公転から理解する入口となる。季節による昼の長さや太陽の経路の違いを考える。 自然光と社会生活の関係を考える資料になるが、日射強度や照度そのものを計測した値ではない。暦上の計算時刻と、現地の地形・気象の影響を受けた実際の見え方を分けて扱う。",
+            "日の出、日の入り、南中、薄明を混同しない。日の出前や日の入り後にも大気中の散乱による明るさが残るため、計算上の地平線通過が直ちに明暗の切替を意味するわけではない。市民薄明などは別の太陽高度条件で定義される。 夏至や冬至に時刻の極値が必ず一致するという誤解も避ける。暦の時刻は光量の直接観測ではない。",
+            "大阪の公表暦：6月21日19:14、12月21日16:51。",
+            "適用限界として、高緯度では一日中太陽が沈まない、または昇らない日が存在する。逆余弦の入力が−1から1の範囲を外れる場合には、その高度の通過が存在しない可能性を検討する。 日の出入りの現地時刻は地形・観測者高度・大気条件により変わり、標準暦と一致しない場合がある。数値探索の範囲と現象の不存在を区別する。JSTの暦日の境界はUTCで前日の15時に対応する。例えば12月21日JSTの0時は12月20日15時UTC、翌日の0時は12月21日15時UTCとなる。日の出時刻をUTC日付で抽出すると前日側に入る場合がある。現行コ",
+            "実地観測と設備の正式な運用条件を区別する。"
+          ],
+          "figures": [
+            "concept",
+            "calculation",
+            "details"
+          ],
+          "chapters": [
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 科学法則・基礎原理"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出"
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 実測例・具体的な事例"
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用"
+            }
+          ],
+          "refs": [
+            "D",
+            "J",
+            "W",
+            "A",
+            "E",
+            "S",
+            "T"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 定義・単位・測定対象",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 3,
+              "title": "B04 よくある誤解・歴史的背景",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 科学法則・基礎原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 数式・理論の導出",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "math"
+                },
+                {
+                  "index": 4,
+                  "type": "math"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定機器・データの取得原理",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 具体的な計算例・分析例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                },
+                {
+                  "index": 3,
+                  "type": "figure"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 0,
+              "title": "E01 データを読む順序",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 実測例・具体的な事例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 3,
+              "title": "E04 解釈の限界・注意事項",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 具体的な実務事例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 公共施設・自治体業務への応用",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 確認問題・ひっかけ・解答解説",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                },
+                {
+                  "index": 4,
+                  "type": "quiz"
+                },
+                {
+                  "index": 5,
+                  "type": "quiz"
+                },
+                {
+                  "index": 6,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

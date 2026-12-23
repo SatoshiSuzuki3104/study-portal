@@ -1,5 +1,6 @@
 import copy
 import datetime as dt
+import json
 import unittest
 
 from air_meteorology_correlation import average_ranks, correlation_diagnostics, describe, summarize
@@ -65,6 +66,21 @@ class CorrelationTest(unittest.TestCase):
         self.assertEqual(result["excluded_rows"], 1)
         self.assertEqual(result["conflicting_station_metric_days"], 1)
         self.assertEqual(result["evaluated_pairs"], 0)
+
+    def test_oversized_json_integer_does_not_interrupt_report(self):
+        start = dt.date(2026, 11, 1)
+        rows = [row("AIR.01", start, 10**309)]
+        for i in range(10):
+            day = start + dt.timedelta(days=i)
+            rows.extend([row("AIR.01", day, 20 - i), row("WX.15", day, i)])
+
+        result = summarize(json.loads(json.dumps(rows)), start, start + dt.timedelta(days=9))
+
+        self.assertEqual(result["excluded_rows"], 1)
+        self.assertEqual(result["conflicting_station_metric_days"], 0)
+        pair = next(pair for pair in result["results"] if pair["weather"] == "WX.15")
+        self.assertEqual(pair["paired_days"], 10)
+        self.assertEqual(pair["pearson_r"], -1)
 
     def test_sparse_pair_coverage_suppresses_correlation(self):
         start = dt.date(2026, 11, 1)

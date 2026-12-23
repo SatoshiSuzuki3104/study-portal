@@ -1,39 +1,71 @@
 const CACHE =
-  'study-portal-v6.0-shared-ui-final-3-statistics-6-range-integrity-7-regression-8-clock-axis-5-startup-gallery-6-layout433-watercolor-logo-20261209-discovery-36-planets-size-lazy-memory1-lazy-world6-axis10-etag1-restore512-chronicle3';
+  'study-portal-v6.0-shared-ui-final-3-statistics-6-range-integrity-7-regression-8-clock-axis-5-startup-gallery-14-scenes105-observers-home-labo1-watercolor-logo-20261209-discovery-39-eso-gallery-planets-size-lazy-memory1-lazy-world6-axis10-etag1-restore512-backup521-restore521-mobile-layout-discovery40-audit-v91-css-air-intervals-discovery-history-utc-chart-datum-gaps-photos228-card-backup521-review-first95-study-protection-discovery-preservation-audit-collapse-finite-event-ledger-chart-details-attempt-backup-egress485-analytics-layers-observation-cards-backdrop566-observation-quality-intelligence-home-storage-startup-weather1-news-fields-nature517-home-weather-research-legacy-snapshot-origin2-direct511-dialogue545-exp615-discovery-dialogue-panel-discovery-owner-ai-origin3-home-conversation-navigation-scroll-scheduled-digest-observation-list-science-evidence-home-central1-area-all1-previous-edition-home-portraits1-welcome1-home-todo1-news-filters1-news-previews1-knowledge-discovery1-home-redesign1-gallery-focus1-chart-preview1-atlas693-forecast-history1';
 const ICON_CACHE = 'nexus-world-icons-v1';
 const ENTRY = './%E6%8A%80%E8%A1%93%E8%B3%87%E6%A0%BC%20Study%20Portal%20Ver.2.6.html';
 const ASSETS = [
   ENTRY,
-  './cloud.js?v=6.0-compact-status-discovery-1-restore512',
+  './frontend/home/conversation.css?v=2',
+  './frontend/home/conversation.mjs?v=2',
+  './frontend/home/conversations.mjs?v=2',
+  './cloud.js?v=6.0-compact-status-discovery-1-restore512-card-backup521-study-protection-attempt-backup-egress485-origin3-dialogue545-owner-release',
   './storage.js',
-  './nexus-startup-art.js?v=6-layout433',
-  './nexus-discovery.js?v=36',
+  './nexus-startup-art.js?v=16-character-gallery',
+  './assets/startup/observers.webp',
+  './assets/startup/observatory.webp',
+  './frontend/home/observatory.css?v=9',
+  './frontend/home/character-art.js?v=2',
+  './frontend/home/observatory.js?v=8',
+  './nexus-startup-weather.js?v=2',
+  './nexus-dialog-backdrop.js?v=1',
+  './nexus-discovery.js?v=47-nature517-direct511-dialogue-panel-atlas693',
+  './frontend/intelligence/intelligence.js?v=8-news-previews',
+  './frontend/intelligence/sources.json?v=2-science',
+  './frontend/intelligence/keywords.json?v=1',
   './nexus-discovery-lab.mjs?v=1',
-  './nexus-discovery-catalog.json?v=23',
+  './nexus-discovery-catalog.json?v=25',
   './paper.js',
-  './portal4.js?v=6.0-shared-ui-final',
+  './research-routes/guided-routes.mjs',
+  './frontend/expansion/research/observation-handoff.mjs',
+  './portal4.js?v=6.0-shared-ui-intelligence-home-lab-navigation-scroll-science-todo1',
   './text417.js',
-  './diary418.js?v=6.0-chronicle-dashboard-v3',
-  './world-loader.js?v=6',
-  './world500-catalog.js',
-  './world500.js?v=6.0-regression-8-clock-axis-10',
-  './world-encyclopedia.js',
+  './diary418.js',
+  './world-loader.js?v=29-chart-preview-forecast-history1',
+  './world500-catalog.js?v=6.0',
+  './world500.js?v=6.0-regression-8-clock-axis-10-mobile-layout-audit-analysis-chart-datum-gaps-audit-collapse-finite-event-ledger-chart-details-egress485-analytics-layers-observation-cards-backdrop566-observation-quality-intelligence-home-legacy-snapshot-observation-list-science-area-all1-chart-preview1-forecast-history1',
+  './world-encyclopedia.js?v=6.0-chart-layers-backdrop566',
   './memory-loader.js?v=1',
-  './memory.js',
+  './memory.js?v=6.0-voice11',
   './direct414.js',
   './register414.html',
   './practice-data.js',
-  './portal4.css?v=6.0-shared-ui-final',
+  './portal4.css?v=6.0-shared-ui-final-v113-home-lab-ledger1-news-filters1',
+  './chart-layers.js?v=3',
   './manifest.webmanifest?v=6.0-watercolor-20261209',
   './icon-192.png?v=20261209-watercolor',
   './icon-512.png?v=20261209-watercolor',
 ];
+const APP_ROOT = new URL(self.registration.scope);
+const ENTRY_URL = new URL(ENTRY, APP_ROOT).href;
+const LEGACY_ENTRY_PATH = new URL('./index.html', APP_ROOT).pathname;
+const ENCYCLOPEDIA_PATH = new URL('./assets/world-encyclopedia/', APP_ROOT).pathname;
+const WORLD_ICONS_PATH = new URL('./assets/world-icons/', APP_ROOT).pathname;
+const LAZY_PORTRAITS = new Set(
+  ['asto', 'terra', 'meteo', 'labo', 'rio', 'infra'].map(
+    (id) => new URL(`./assets/startup/${id}.webp`, APP_ROOT).href,
+  ),
+);
+const APP_ASSETS = new Map(
+  ASSETS.map((asset) => {
+    const url = new URL(asset, APP_ROOT);
+    return [url.pathname, url.href];
+  }),
+);
 self.addEventListener('install', (event) =>
   event.waitUntil(
     (async () => {
       const c = await caches.open(CACHE);
       await c.addAll(
-        ASSETS.map((x) => new Request(new URL(x, self.registration.scope), { cache: 'reload' })),
+        Array.from(APP_ASSETS.values(), (url) => new Request(url, { cache: 'reload' })),
       );
       await self.skipWaiting();
     })(),
@@ -49,7 +81,8 @@ self.addEventListener('activate', (event) =>
           try {
             const old = await caches.open(k);
             for (const req of await old.keys()) {
-              if (isWorldIcon(new URL(req.url))) {
+              const url = new URL(req.url);
+              if (isWorldIcon(url)) {
                 if (!iconCache) throw new Error('Icon cache unavailable');
                 if (!(await iconCache.match(req))) {
                   const response = await old.match(req);
@@ -58,9 +91,7 @@ self.addEventListener('activate', (event) =>
                 continue;
               }
               if (
-                new URL(req.url).pathname.startsWith(
-                  new URL('./assets/world-encyclopedia/', self.registration.scope).pathname,
-                ) &&
+                (LAZY_PORTRAITS.has(url.href) || url.pathname.startsWith(ENCYCLOPEDIA_PATH)) &&
                 !(await current.match(req))
               ) {
                 const response = await old.match(req);
@@ -95,8 +126,7 @@ async function matchSafely(cache, request, options) {
 }
 
 function isWorldIcon(url) {
-  const root = new URL('./assets/world-icons/', self.registration.scope);
-  return url.origin === root.origin && url.pathname.startsWith(root.pathname);
+  return url.origin === APP_ROOT.origin && url.pathname.startsWith(WORLD_ICONS_PATH);
 }
 
 function isPngResponse(response) {
@@ -116,20 +146,24 @@ async function retainedEncyclopediaMatch(request) {
   return undefined;
 }
 
-// Only the six measured public static assets may use an exact-URL validator.
-const REVALIDATABLE = new Set([
-  './world500-catalog.js',
-  './world500.js',
-  './world-encyclopedia.js',
-  './memory.js',
-  './nexus-discovery-lab.mjs',
-  './nexus-discovery-catalog.json',
-]);
+// Only measured public static assets may use an exact-URL validator.
+const REVALIDATABLE = new Set(
+  [
+    './world500-catalog.js',
+    './world500.js',
+    './world-encyclopedia.js',
+    './memory.js',
+    './nexus-discovery-lab.mjs',
+    './nexus-discovery-catalog.json',
+    './chart-layers.js',
+    './nexus-dialog-backdrop.js',
+    './nexus-startup-weather.js',
+  ].map((asset) => new URL(asset, APP_ROOT).pathname),
+);
 
-function assetValidator(request, saved, appAsset) {
+function assetValidator(request, saved, pathname) {
   if (
-    !appAsset ||
-    !REVALIDATABLE.has(appAsset.split('?')[0]) ||
+    !REVALIDATABLE.has(pathname) ||
     saved?.status !== 200 ||
     saved.redirected ||
     saved.url !== request.url ||
@@ -169,41 +203,37 @@ self.addEventListener('fetch', (event) => {
   if (
     event.request.method !== 'GET' ||
     u.origin !== self.location.origin ||
-    !u.pathname.startsWith(new URL(self.registration.scope).pathname)
+    !u.pathname.startsWith(APP_ROOT.pathname)
   )
     return;
-  const root = new URL(self.registration.scope),
-    appAsset = ASSETS.find((a) => new URL(a, root).pathname === u.pathname),
-    isApp = Boolean(appAsset);
+  const appAsset = APP_ASSETS.get(u.pathname);
   const isLegacyEntry =
     event.request.mode === 'navigate' &&
-    (u.pathname === root.pathname || u.pathname === new URL('./index.html', root).pathname);
+    (u.pathname === APP_ROOT.pathname || u.pathname === LEGACY_ENTRY_PATH);
   if (isLegacyEntry) {
-    event.respondWith(Promise.resolve(Response.redirect(new URL(ENTRY, root).href, 302)));
+    event.respondWith(Promise.resolve(Response.redirect(ENTRY_URL, 302)));
     return;
   }
-  const isEncy = u.pathname.startsWith(new URL('./assets/world-encyclopedia/', root).pathname);
+  const isEncy = u.pathname.startsWith(ENCYCLOPEDIA_PATH);
   const isIcon = isWorldIcon(u);
-  if (!isApp && !isEncy && !isIcon) return;
+  if (!appAsset && !isEncy && !isIcon && !LAZY_PORTRAITS.has(u.href)) return;
   /* Individual JSON is cached only after schema/revision validation by the encyclopedia loader. */ if (
     isEncy &&
-    ['items/', 'status/'].some((part) =>
-      u.pathname.startsWith(new URL('./assets/world-encyclopedia/' + part, root).pathname),
-    )
+    ['items/', 'status/'].some((part) => u.pathname.startsWith(ENCYCLOPEDIA_PATH + part))
   )
     return;
   event.respondWith(
     (async () => {
       // App files are static: store at the declared precache URL, not arbitrary query variants.
       // Encyclopedia and world icon requests keep their exact URL/revision identity.
-      const cacheKey = isApp ? new URL(appAsset, root).href : event.request;
+      const cacheKey = appAsset ?? event.request;
       const c = await openAppCache(isIcon ? ICON_CACHE : CACHE),
         controller = new AbortController(),
         timeout = setTimeout(() => controller.abort(), 4500);
       let network;
       try {
-        const cached = isApp ? await matchSafely(c, cacheKey) : undefined;
-        const validator = assetValidator(event.request, cached, appAsset);
+        const cached = appAsset ? await matchSafely(c, cacheKey) : undefined;
+        const validator = assetValidator(event.request, cached, u.pathname);
         if (validator) {
           const headers = new Headers(event.request.headers);
           headers.set('If-None-Match', validator);
@@ -241,7 +271,7 @@ self.addEventListener('fetch', (event) => {
         if (retained) return retained;
       }
       if (event.request.mode === 'navigate') {
-        const fallback = await matchSafely(c, new URL(ENTRY, root));
+        const fallback = await matchSafely(c, ENTRY_URL);
         if (fallback?.ok) return fallback;
         return new Response(
           '<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Study Portal 復旧</title><body><h1>Portalを読み込めませんでした</h1><p>通信を確認し、再読み込みしてください。保存データは削除していません。</p><button onclick="location.reload()">再読み込み</button></body></html>',
