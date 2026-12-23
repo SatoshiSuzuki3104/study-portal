@@ -488,6 +488,57 @@ def check_real_indicator_gallery(browser):
     page.close()
 
 
+def check_gallery_reading_position(browser):
+    """Late article text above the card must not push the active gallery out of view."""
+    page = browser.new_page(viewport={"width": 844, "height": 390}, has_touch=True)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.route("**/*", lambda route: route.abort())
+    page.route(
+        "https://fixture.test/",
+        lambda route: route.fulfill(content_type="text/html", body="<main></main>"),
+    )
+    page.goto("https://fixture.test/")
+    page.add_style_tag(path=ROOT / "portal4.css")
+    page.add_script_tag(path=ROOT / "world-encyclopedia.js")
+    html = HTML.read_text(encoding="utf-8")
+    page.add_script_tag(
+        content=html.split('<script id="nexus-background-gallery">', 1)[1].split("</script>", 1)[0]
+    )
+    metrics = json.loads((ROOT / "world500_catalog.json").read_text(encoding="utf-8"))["metrics"]
+    metric = next(m for m in metrics if m["id"] == "WX.19")
+    entry = json.loads(
+        (ROOT / "assets/world-encyclopedia/items/WX.19.json").read_text(encoding="utf-8")
+    )
+    page.evaluate(
+        """metric => {
+        window.fetch = url => String(url).includes('/items/WX.19.json')
+            ? new Promise(resolve => { window.finishEntry = data => resolve(Response.json(data)); })
+            : Promise.resolve(new Response(null, {status:404}));
+        WorldEncyclopedia.open({metric:()=>metric, records:()=>[], groups:{WX:'気象'},
+            study:()=>({}), missing:()=>"", qualifications:()=>[]}, metric.id, '2026-12-10');
+    }""",
+        metric,
+    )
+    page.wait_for_function("typeof finishEntry === 'function'")
+    toggle = page.locator(".nexus-background-toggle")
+    toggle.evaluate("button => button.scrollIntoView({block:'center'})")
+    toggle.press("Space")
+    expect(toggle).to_have_attribute("aria-pressed", "true")
+    panel = page.locator(".official-hero")
+    before = panel.bounding_box()
+    page.evaluate("entry => finishEntry(entry)", entry)
+    page.locator(".world528-wiki-intro").wait_for()
+    expect(toggle).to_be_focused()
+    expect(toggle).to_have_attribute("aria-pressed", "true")
+    assert abs(panel.bounding_box()["y"] - before["y"]) <= 1
+    page.keyboard.press("Space")
+    expect(toggle).to_have_attribute("aria-pressed", "false")
+    assert abs(panel.bounding_box()["y"] - before["y"]) <= 1
+    assert not errors, errors
+    page.close()
+
+
 def check_module_scroll(browser, width=390, touch=False):
     page = browser.new_page(viewport={"width": width, "height": 600}, has_touch=touch)
     page.set_content("""
@@ -3216,6 +3267,7 @@ def main():
         check_encyclopedia_click_affordance(browser)
         check_indicator_backgrounds(browser)
         check_real_indicator_gallery(browser)
+        check_gallery_reading_position(browser)
         check_encyclopedia_cache_update(browser)
         check_metric_kind_selection(browser)
         check_observation_row_detail(browser)

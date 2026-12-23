@@ -3029,6 +3029,9 @@ function studyTools526(root, entry) {
     }
   }
   function showHeader(c) {
+    c.depthSelector
+      ?.querySelector('.nexus-background-toggle')
+      ?.dispatchEvent(new Event('nexus-before-redraw'));
     header.replaceChildren();
     let p = c.r?.payload,
       h = E('div', null, 'world523-head');
