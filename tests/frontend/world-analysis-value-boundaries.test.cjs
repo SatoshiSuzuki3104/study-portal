@@ -104,3 +104,9 @@ test('ordinary large, small and constant series have finite nondegenerate axis b
     assert.ok(result.hi >= Math.max(...values));
   }
 });
+
+test('five significant digits survive locale and scientific formatting', () => {
+  assert.equal(dashboard.formatSeriesValue(0.0012345, 'm'), '0.0012345 m');
+  assert.equal(dashboard.formatSeriesValue(-0.00012345, 'm'), '-1.2345e-4 m');
+  assert.equal(dashboard.formatSeriesValue(123450, 'Pa'), '1.2345e+5 Pa');
+});
