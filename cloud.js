@@ -716,8 +716,12 @@
   // DISCOVERY uses the owner-only, free-tier Edge Function.
   const discoveryAiReleaseApproved = true;
   window.portalAskDiscovery = async (scope, payload, signal) => {
-    if (!discoveryAiReleaseApproved || !config)
-      throw Object.assign(Error('AI unavailable'), { status: 503 });
+    if (!config)
+      throw Object.assign(Error('Discovery configuration missing'), {
+        status: 503,
+        code: 'DISCOVERY_UNCONFIGURED',
+      });
+    if (!discoveryAiReleaseApproved) throw Object.assign(Error('AI unavailable'), { status: 503 });
     if (
       !session?.access ||
       session.project !== config.url ||
