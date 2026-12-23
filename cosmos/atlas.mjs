@@ -66,6 +66,8 @@ function renderMedia(topic) {
     );
     image.src = media.image;
     figure.append(image);
+  } else {
+    figure.append(element('p', '画像未収録（原典へのリンクのみ）'));
   }
   const caption = element('figcaption', `${media.label}｜${media.credit}`);
   figure.append(caption, link('画像原典', media.source));
