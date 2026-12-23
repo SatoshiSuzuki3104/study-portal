@@ -454,5 +454,37 @@
     "author": "Σ64",
     "date": "2007-08-06",
     "license": "CC BY-SA 3.0"
+  },
+  "北岳": {
+    "caption": "中白根山から望む北岳",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Mount_Kita_from_Mount_Nakashirane_2001-10-03.JPG",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Mount_Kita_from_Mount_Nakashirane_2001-10-03.JPG/330px-Mount_Kita_from_Mount_Nakashirane_2001-10-03.JPG",
+    "author": "alpsdake",
+    "date": "2001-10-03",
+    "license": "CC0 1.0"
+  },
+  "開聞岳": {
+    "caption": "海岸から望む開聞岳",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Kaimondake_2005_3_19.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Kaimondake_2005_3_19.jpg/330px-Kaimondake_2005_3_19.jpg",
+    "author": "alpsdake",
+    "date": "2005-03-19",
+    "license": "PD-self"
+  },
+  "筑波山": {
+    "caption": "西南西から望む筑波山",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Mount_Tsukuba_seen_from_the_WSW_%282006%29.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Mount_Tsukuba_seen_from_the_WSW_%282006%29.jpg/330px-Mount_Tsukuba_seen_from_the_WSW_%282006%29.jpg",
+    "author": "RESPITE",
+    "date": "2006-10-10",
+    "license": "PD-self"
+  },
+  "後方羊蹄山": {
+    "caption": "比羅夫から望む羊蹄山",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Yotei-zan-from-hirafu.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Yotei-zan-from-hirafu.jpg/330px-Yotei-zan-from-hirafu.jpg",
+    "author": "Oga",
+    "date": "2005",
+    "license": "CC BY-SA 3.0"
   }
 }

@@ -3413,7 +3413,12 @@
   }
   function appendNaturePhoto(article, item) {
     const jma = item.license === 'P-DATA-1.0';
-    const license = item.license.startsWith('CC ') ? item.license : 'CC BY-SA ' + item.license;
+    const license = /^[234]\.0$/.test(item.license) ? 'CC BY-SA ' + item.license : item.license;
+    const terms = {
+      'CC0 1.0': 'https://creativecommons.org/publicdomain/zero/1.0/',
+      'PD-self': item.photoSource,
+      'P-DATA-1.0': 'https://www.jma.go.jp/jma/kishou/info/coment.html',
+    };
     const art = node('div', 'nx-discovery-art');
     let loading = false;
     const show = action('実写真を表示', loadNaturePhoto);
@@ -3453,12 +3458,15 @@
       node('small', '', '撮影・提供: ' + item.author),
       externalLink('写真原典', item.photoSource),
       externalLink(
-        jma ? '気象庁利用条件（公共データ利用規約）' : license,
         jma
-          ? 'https://www.jma.go.jp/jma/kishou/info/coment.html'
-          : 'https://creativecommons.org/licenses/' +
-              license.slice(3).toLowerCase().replace(' ', '/') +
-              '/',
+          ? '気象庁利用条件（公共データ利用規約）'
+          : license === 'PD-self'
+            ? '著作者によるパブリックドメイン宣言'
+            : license,
+        terms[license] ||
+          'https://creativecommons.org/licenses/' +
+            license.slice(3).toLowerCase().replace(' ', '/') +
+            '/',
       ),
     );
   }
@@ -3522,7 +3530,7 @@
         const [response, photos] = await Promise.all([
           fetch('./nexus-' + file + '.json?v=694'),
           mountains || volcanoes
-            ? fetch('./nexus-nature-photos.json?v=695')
+            ? fetch('./nexus-nature-photos.json?v=718')
                 .then((res) => (res.ok ? res.json() : null))
                 .catch(() => null)
             : {},
@@ -3576,7 +3584,7 @@
             photo &&
             /^https:\/\/thumb\.wikimedia\.org\/wikipedia\/commons\/thumb\//.test(photo.image) &&
             /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/.test(photo.photoSource) &&
-            /^CC BY(?:-SA)? [234]\.0$/.test(photo.license) &&
+            /^(?:CC BY(?:-SA)? [234]\.0|CC0 1\.0|PD-self)$/.test(photo.license) &&
             photo.author &&
             photo.date
           ) {
