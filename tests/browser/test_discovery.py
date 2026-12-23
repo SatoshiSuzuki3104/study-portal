@@ -59,7 +59,7 @@ def setup_page(browser, width, successful_photo_urls, automatic=True, *, context
         elif url == "https://fixture.test/nexus-discovery-catalog.json?v=25":
             route.fulfill(content_type="application/json", body=CATALOG)
         elif url.split("/")[-1] in {
-            "nexus-nature-photos.json?v=695",
+            "nexus-nature-photos.json?v=718",
             "nexus-mountains-index.json?v=694",
             "nexus-rivers-index.json?v=694",
             "nexus-volcanoes-catalog.json?v=694",
@@ -734,6 +734,14 @@ def run_nature_pilot(browser, width):
         search.fill(term)
         assert preview.count() == 0
         assert index.locator("li").count() == hits
+        if ids[-1] == "M002":
+            for mountain, terms in (
+                ("北岳", "CC0 1.0"),
+                ("開聞岳", "著作者によるパブリックドメイン宣言"),
+            ):
+                search.fill(mountain)
+                index.get_by_text("詳細を見る", exact=True).click()
+                assert preview.get_by_role("link", name=terms, exact=True).is_visible()
         if ids[-1] == "R002":
             search.fill("木曽川水系")
             index.get_by_text("詳細を見る", exact=True).click()
@@ -1304,8 +1312,8 @@ def verify_cosmos(browser, width):
     assets = {
         "cosmos/index.html": "text/html",
         "cosmos/atlas.css?v=693": "text/css",
-        "cosmos/atlas.mjs?v=695": "text/javascript",
-        "cosmos/catalog.mjs?v=695": "text/javascript",
+        "cosmos/atlas.mjs?v=718": "text/javascript",
+        "cosmos/catalog.mjs?v=718": "text/javascript",
         "assets/cosmos/apollo17-blue-marble.webp": "image/webp",
         "assets/exoplanets/gallery/eso1821a.webp": "image/webp",
     }
@@ -1320,7 +1328,7 @@ def verify_cosmos(browser, width):
 
     page.route("**/*", serve_cosmos)
     page.goto("https://fixture.test/cosmos/index.html")
-    page.locator("#count").get_by_text("34件", exact=True).wait_for()
+    page.locator("#count").get_by_text("37件", exact=True).wait_for()
     page.get_by_role("button", name="水星の詳細を見る", exact=True).click()
     page.get_by_role("button", name="約2周", exact=True).click()
     assert page.get_by_text(re.compile(r"^正解。\s*176")).is_visible()
