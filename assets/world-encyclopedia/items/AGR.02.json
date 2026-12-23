@@ -9,7 +9,7 @@
       "title_en": "Japan: Agricultural land (% of land area), annual",
       "unit": "%",
       "content_status": "作成中",
-      "revision": 4,
+      "revision": 5,
       "updated_at": "2026-12-23",
       "wikipedia": {
         "summary": "農地は農業のために利用する土地であり、作物栽培や家畜の飼養と結び付いた土地利用の一つである。水田や畑に加えて、果樹園、採草地、放牧地などが農業生産の基盤になる。土地の利用実態を扱う統計の分類と、法令に基づく農地や区域の定義は必ずしも同じではない。農地面積を研究するときは、対象となる土地の範囲、休閑や転用の扱い、調査時点を確認しなければならない。生産量は面積だけでなく単収や栽培の頻度にも依存する。",
@@ -151,7 +151,9 @@
               ],
               "refs": [
                 "WAT",
-                "BAL"
+                "BAL",
+                "ETDEF",
+                "CYCLE"
               ]
             },
             {
@@ -650,7 +652,7 @@
           "organization": "USGS",
           "title": "Evapotranspiration and the Water Cycle",
           "url": "https://www.usgs.gov/special-topics/water-science-school/science/evapotranspiration-and-water-cycle",
-          "section": "蒸発散の定義と水循環",
+          "section": "蒸発散の定義と水循環（2026-12-23 再取得時HTTP 403、本文の再照合は未了）",
           "checked_at": "2026-12-23"
         },
         {
@@ -658,7 +660,7 @@
           "organization": "USGS",
           "title": "Water cycle",
           "url": "https://www.usgs.gov/special-topics/water-science-school/science/water-cycle",
-          "section": "水の移動と貯留",
+          "section": "水の移動と貯留（2026-12-23 再取得時HTTP 403、本文の再照合は未了）",
           "checked_at": "2026-12-23"
         },
         {
@@ -732,6 +734,22 @@
           "url": "https://www.maff.go.jp/j/nousin/mizu/sutomane/kinouhozen.html",
           "section": "令和8年4月ポンプ設備編・電気設備編・水管理制御編の掲載確認（PDF本文未照合）",
           "checked_at": "2026-12-10"
+        },
+        {
+          "id": "ETDEF",
+          "organization": "FAO",
+          "title": "Irrigation and Drainage Paper 56",
+          "url": "https://www.fao.org/4/x0490e/x0490e04.htm",
+          "section": "第1章 土面蒸発と作物の蒸散",
+          "checked_at": "2026-12-23"
+        },
+        {
+          "id": "CYCLE",
+          "organization": "NASA",
+          "title": "The Water Cycle",
+          "url": "https://science.nasa.gov/earth/earth-observatory/the-water-cycle/",
+          "section": "水の移動、地下水・土壌などの貯留",
+          "checked_at": "2026-12-23"
         }
       ],
       "qualifications": [],
