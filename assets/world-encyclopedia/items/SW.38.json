@@ -1,0 +1,673 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "SW",
+  "items": {
+    "SW.38": {
+      "metric_id": "SW.38",
+      "title_ja": "光学フレア S級件数",
+      "title_en": "Optical subflares",
+      "unit": "件",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-23",
+      "wikipedia": {
+        "summary": "太陽大気で局所的に放射が急増する現象。磁場に蓄えられたエネルギーの解放が関わる。",
+        "scope": "太陽フレアの基礎と指標の読み方",
+        "difference": "概説から一歩進み、日表のOptical S列をUTCの暦日ごとに読む。ここでのSは小規模な光学増光。高エネルギー陽子に基づく放射線嵐のS尺度とは別の分類。",
+        "checked_at": "2026-12-23",
+        "ja": {
+          "title": "太陽フレア",
+          "url": "https://ja.wikipedia.org/wiki/%E5%A4%AA%E9%99%BD%E3%83%95%E3%83%AC%E3%82%A2"
+        },
+        "en": {
+          "title": "Solar flare",
+          "url": "https://en.wikipedia.org/wiki/Solar_flare"
+        },
+        "attribution": "日英Wikipediaを参考に独自記述。本文・画像の転載なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "光学フレア S級件数",
+        "lead": "光学S級件数はUTCの1日を単位に読む。Hα線の増光面積が2.0平方度以下の小フレア（subflare）を数える。平方度は太陽半球上の面積尺度。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 何を測るか",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Hα線の増光面積が2.0平方度以下の小フレア（subflare）を数える。平方度は太陽半球上の面積尺度。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DEF",
+                "NX"
+              ]
+            },
+            {
+              "title": "B02 背景",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "太陽大気で局所的に放射が急増する現象。磁場に蓄えられたエネルギーの解放が関わる。光学の重要度は面積、F・N・Bは淡い・通常・明るいという輝度区分。数字と文字を分けて読む。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DEF",
+                "NX"
+              ]
+            },
+            {
+              "title": "B03 例題",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "面積1.9と2.1平方度の増光を別々に観測した。S級はいくつか。1件。2.1は重要度1に入る。"
+                },
+                {
+                  "type": "figure",
+                  "id": "concept"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DEF",
+                "NX"
+              ]
+            },
+            {
+              "title": "B04 対象日",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "UTCの0時は日本の午前9時。日表の1行は翌朝9時直前までを含み、日本の暦日には分割できない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DEF",
+                "NX"
+              ]
+            },
+            {
+              "title": "B05 日表の見出し",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "年・月・日を3列として左から第13列のOptical Sを読む。空白の幅は列番号に数えない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DEF",
+                "NX"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 定義から式へ",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Hα線の増光面積が2.0平方度以下の小フレア（subflare）を数える。平方度は太陽半球上の面積尺度。AはHα増光の面積。NOAA用語集の表示精度で判定する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "0<A\\le 2.0",
+                  "note": "AはHα増光の面積。NOAA用語集の表示精度で判定する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DEF",
+                "NX"
+              ]
+            },
+            {
+              "title": "T02 誤読の防止",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "ここでのSは小規模な光学増光。高エネルギー陽子に基づく放射線嵐のS尺度とは別の分類。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DEF",
+                "NX"
+              ]
+            },
+            {
+              "title": "T03 非ゼロ日の割合",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "値を記録できた日だけを分母にする。1日で大きな値が出ても、その日が分子に加えるのは1だけ。"
+                },
+                {
+                  "type": "math",
+                  "latex": "q=100\\,d_{+}/d",
+                  "note": "有効日数dが正のとき、正の値の日数をd₊とする。今回は9÷30で約30.0%。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DEF",
+                "NX"
+              ]
+            },
+            {
+              "title": "T04 変動の要約",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "日最大は3件。期間で最初にこの値が載ったのは12月10日。ピーク日は期間全体の典型例とは限らない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DEF",
+                "NX"
+              ]
+            },
+            {
+              "title": "T05 区間で比べる",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "3区間の合計は順に4、8、2件。3区間を合計すれば30日分に戻る。"
+                },
+                {
+                  "type": "figure",
+                  "id": "compare"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DEF",
+                "NX"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 資料の版",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "NOAA SWPCのDaily Solar Data、2026年12月23日02時25分UT発行版を使用。発行日は最終観測日の翌日。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DEF",
+                "NX"
+              ]
+            },
+            {
+              "title": "E02 欠測の確認",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Optical Sに非負整数が30個あることを確認した。他列の−999や星印はこの列のゼロに置き換えない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DEF",
+                "NX"
+              ]
+            },
+            {
+              "title": "E03 原典で検算",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "2026年11月23日〜12月22日UTCの30日で光学S級件数の合計は14件。正の値は9日。日最大は3件。期間で最初にこの値が載ったのは12月10日。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DEF",
+                "NX"
+              ]
+            },
+            {
+              "title": "E04 別指標と照合",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Hαの面積と軟X線のピークは異なる物理量。日表の両群を足すと同一現象を重複して数え得る。小さな増光ほど空間分解能に左右される。異なる望遠鏡の結果をどう比較するか。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DEF",
+                "NX"
+              ]
+            },
+            {
+              "title": "E05 収集条件",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "既存のsolar_dailyは16列と日付重複を検査する。範囲外の整数や変換できない欄を除くため、出力件数も数える。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DEF",
+                "NX"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 再現の準備",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "発行時刻と見出しを含む原表を保存し、UTC日付とOptical Sだけの作業表を作る。更新後の末尾30行とは期間が変わる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DEF",
+                "NX"
+              ]
+            },
+            {
+              "title": "P02 手計算",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "面積1.9と2.1平方度の増光を別々に観測した。S級はいくつか。まず分類や単位をそろえ、次に図の各棒の値を説明する。1件。2.1は重要度1に入る。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DEF",
+                "NX"
+              ]
+            },
+            {
+              "title": "P03 集計の確認",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "30行を古い順に10行ずつ区切り、各組で合計と正の値の日数を求める。3区間の合計は順に4、8、2件。3区間を合計すれば30日分に戻る。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DEF",
+                "NX"
+              ]
+            },
+            {
+              "title": "P04 追加調査",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "小さな増光ほど空間分解能に左右される。異なる望遠鏡の結果をどう比較するか。必要な追加資料と、日表だけで検証できる仮説を分けて書こう。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DEF",
+                "NX"
+              ]
+            },
+            {
+              "title": "P05 理解の確認",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "光学S級件数について、対象期間、単位、比較の限界を添えて報告する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "面積1.9と2.1平方度の増光を別々に観測した。S級はいくつか。",
+                  "answer": "1件。2.1は重要度1に入る。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "期間内の非ゼロ日数は？",
+                  "answer": "9日。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "この列の解釈で注意することは？",
+                  "answer": "ここでのSは小規模な光学増光。高エネルギー陽子に基づく放射線嵐のS尺度とは別の分類。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DEF",
+                "NX"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "concept": {
+            "path": "figures/SW.38/concept.svg",
+            "alt": "S級 1件、1級 1件",
+            "caption": "面積1.9と2.1平方度の増光を別々に観測した。S級はいくつか。1件。2.1は重要度1に入る。",
+            "source": "自作。本文の仮想例を図示。"
+          },
+          "compare": {
+            "path": "figures/SW.38/compare.svg",
+            "alt": "11/23–12/2 4件、12/3–12/12 8件、12/13–22 2件",
+            "caption": "NOAA日表の連続する30日を3等分。2026年11月23日〜12月22日UTCの30日で光学S級件数の合計は14件。正の値は9日。",
+            "source": "NOAA SWPC Daily Solar Dataから独自集計。"
+          }
+        }
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "光学S級件数はUTCの1日を単位に読む。Hα線の増光面積が2.0平方度以下の小フレア（subflare）を数える。平方度は太陽半球上の面積尺度。",
+            "面積1.9と2.1平方度の増光を別々に観測した。S級はいくつか。",
+            "1件。2.1は重要度1に入る。"
+          ],
+          "figures": [
+            "concept"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 何を測るか"
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 例題"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "DEF",
+            "NX"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "太陽大気で局所的に放射が急増する現象。磁場に蓄えられたエネルギーの解放が関わる。",
+            "光学の重要度は面積、F・N・Bは淡い・通常・明るいという輝度区分。数字と文字を分けて読む。",
+            "2026年11月23日〜12月22日UTCの30日で光学S級件数の合計は14件。正の値は9日。3区間の合計は順に4、8、2件。3区間を合計すれば30日分に戻る。",
+            "ここでのSは小規模な光学増光。高エネルギー陽子に基づく放射線嵐のS尺度とは別の分類。Hαの面積と軟X線のピークは異なる物理量。日表の両群を足すと同一現象を重複して数え得る。"
+          ],
+          "figures": [
+            "concept",
+            "compare"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 背景"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 誤読の防止"
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 区間で比べる"
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 原典で検算"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "DEF",
+            "NX"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 何を測るか",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 背景",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 例題",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 定義から式へ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 誤読の防止",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 非ゼロ日の割合",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 変動の要約",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 区間で比べる",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 原典で検算",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 3,
+              "title": "E04 別指標と照合",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 手計算",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 理解の確認",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "references": [
+        {
+          "id": "DATA",
+          "organization": "NOAA SWPC",
+          "title": "Daily Solar Data",
+          "url": "https://services.swpc.noaa.gov/text/daily-solar-indices.txt",
+          "section": "2026-12-23 02:25 UT・第13列",
+          "checked_at": "2026-12-23"
+        },
+        {
+          "id": "DEF",
+          "organization": "NOAA SWPC",
+          "title": "Space Weather Glossary",
+          "url": "https://www.spaceweather.gov/content/space-weather-glossary",
+          "section": "flare",
+          "checked_at": "2026-12-23"
+        },
+        {
+          "id": "NX",
+          "organization": "NEXUS",
+          "title": "日次太陽指標",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/4f4f4355c384f3e04dc0c4f92b52ca9294c76aa2/world_backend/extra521.py",
+          "section": "SOLAR / solar_daily",
+          "checked_at": "2026-12-23"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "SW.39",
+          "relation": "Hαの面積と軟X線のピークは異なる物理量。日表の両群を足すと同一現象を重複して数え得る。"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 2,
+          "theme": "一般知識の補助・太陽放射と大気"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": false,
+        "description": "概説から一歩進み、日表のOptical S列をUTCの暦日ごとに読む。ここでのSは小規模な光学増光。高エネルギー陽子に基づく放射線嵐のS尺度とは別の分類。"
+      }
+    }
+  }
+}
