@@ -1,0 +1,128 @@
+:root {
+  color-scheme: light;
+  font:
+    1rem/1.6 system-ui,
+    sans-serif;
+  color: #152238;
+  background: #fff;
+}
+
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+main {
+  max-width: 68rem;
+  margin: auto;
+  padding: clamp(1rem, 4vw, 2rem);
+}
+header {
+  padding: 1.5rem;
+  border-radius: 0.8rem;
+  background: #0e203a;
+  color: #fff;
+}
+h1,
+h2,
+header p {
+  margin: 0;
+}
+section {
+  margin-block: 1.5rem;
+}
+.pairs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+label {
+  display: grid;
+  gap: 0.25rem;
+}
+button,
+input,
+select {
+  max-width: 100%;
+  min-width: 0;
+  font: inherit;
+  padding: 0.45rem 0.65rem;
+  color: inherit;
+  border: 1px solid #7b8ba0;
+  border-radius: 0.4rem;
+  background: #fff;
+}
+button {
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 3px solid #1264ac;
+  outline-offset: 3px;
+}
+a {
+  color: #114e88;
+}
+article {
+  border: 1px solid #b8c6d6;
+  padding: 0.85rem;
+  border-radius: 0.6rem;
+  overflow-wrap: anywhere;
+}
+article h3 {
+  margin: 0.25rem 0;
+}
+.scale {
+  position: relative;
+  height: 0.5rem;
+  margin-top: 1rem;
+  background: #d9e4ef;
+}
+.scale i {
+  position: absolute;
+  top: -0.25rem;
+  width: 0.2rem;
+  height: 1rem;
+  background: #1264ac;
+}
+.scale #comparison {
+  top: 0.25rem;
+  height: 0.5rem;
+  background: #8a450e;
+}
+dialog {
+  width: min(92vw, 44rem);
+  max-height: 88vh;
+  padding: 1rem;
+  border: 1px solid #7b8ba0;
+  border-radius: 0.6rem;
+}
+dialog::backdrop {
+  background: rgb(14 32 58 / 65%);
+}
+dialog form {
+  text-align: right;
+}
+figure {
+  margin: 1rem 0;
+}
+img {
+  display: block;
+  max-width: 100%;
+  max-height: 24rem;
+  object-fit: contain;
+}
+fieldset {
+  min-width: 0;
+  margin: 0.75rem 0;
+  border: 1px solid #b8c6d6;
+}
+fieldset button {
+  margin: 0.15rem;
+}
+
+@media (max-width: 36rem) {
+  .pairs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

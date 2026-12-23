@@ -1,0 +1,750 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "SW",
+  "items": {
+    "SW.18": {
+      "metric_id": "SW.18",
+      "title_ja": "陽子フラックス",
+      "title_en": "Integral proton flux above the 10 MeV threshold",
+      "unit": "pfu",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-22",
+      "wikipedia": {
+        "summary": "宇宙空間の粒子を観測するとき、検出器を通った数は、観測した時間や受け入れる方向の広さで変わる。条件をそろえて比べるために面積、時間、立体角あたりの粒子数を使う。さらに特定のエネルギー以上の粒子をまとめて扱う量を積分フラックスという。ここで積分しているのはエネルギーの範囲であり、何時間も受け続けた総量を示すわけではない。太陽に由来する高エネルギー陽子の増加を追うには、選んだエネルギー帯を明記する必要がある。",
+        "scope": "宇宙天気の基礎と指標の読み方",
+        "difference": "GOES主衛星の10 MeV以上の陽子欄からJSTの日内取得最大を選ぶ。陽子数密度や一日の積算量とは別の量。",
+        "checked_at": "2026-12-22",
+        "ja": {
+          "title": "宇宙天気",
+          "url": "https://ja.wikipedia.org/wiki/%E5%AE%87%E5%AE%99%E5%A4%A9%E6%B0%97"
+        },
+        "en": {
+          "title": "Space weather",
+          "url": "https://en.wikipedia.org/wiki/Space_weather"
+        },
+        "attribution": "日英Wikipediaを参考に独自記述。本文・画像の転載なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "陽子フラックス",
+        "lead": "陽子フラックスは一定の面積・時間・立体角あたりに到来する陽子の数です。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 大きな検出器なら強いか",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "同じ粒子の流れに面積の違う二つの検出器を置けば大きい方が多く受ける。数だけで流れを比べないため、面積や時間をそろえた量を考える。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX",
+                "SCALE",
+                "SOL"
+              ]
+            },
+            {
+              "title": "B02 単位を解きほぐす",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "pfuには平方センチメートル、秒、ステラジアンが分母に入る。ステラジアンは視野の広がりを示す立体角の単位である。全方向から来た総数とは読み替えられない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX",
+                "SCALE",
+                "SOL"
+              ]
+            },
+            {
+              "title": "B03 入れ子の列",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "10 MeV以上に60、50 MeV以上に20、100 MeV以上に8という例では、最後の8は前の二つにも含まれる。三つの合計88を全体とする数え方は使えない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "concept"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX",
+                "SCALE",
+                "SOL"
+              ]
+            },
+            {
+              "title": "B04 太陽風との区別",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "太陽風の数密度は空間の単位体積あたりの粒子数である。高エネルギー粒子だけの方向別の到来数を知るには速度とエネルギー、角度の分布が要る。密度だけからpfuは決まらない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX",
+                "SCALE",
+                "SOL"
+              ]
+            },
+            {
+              "title": "B05 S尺度への接続",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "同一の陽子データから日内最大を選ぶ操作と、その値をS尺度に対応させる操作を分ける。段階に変換すると同じ区分内の細かな変化は見えなくなる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX",
+                "SCALE",
+                "SOL"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 積分する変数",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "エネルギーの狭い範囲ごとのフラックスを下限から上へ足すと、下限以上の積分値になる。時間の単位は分母に残る。微分フラックスがkeVあたりなら積分幅もkeVでそろえる。"
+                },
+                {
+                  "type": "math",
+                  "latex": "F(E_0)=\\int_{E_0}^{\\infty}j(E)\\,dE",
+                  "note": "jは単位エネルギーあたりの陽子フラックス。E₀は対象の下限。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX",
+                "SCALE",
+                "SOL"
+              ]
+            },
+            {
+              "title": "T02 差で帯域を取り出す",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "同じ時刻、同じ方向と校正条件で二つの下限を考える。低い下限の積分から高い下限の積分を引くと中間の帯域が残る。実データでは丸めや応答差による逆転を点検する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "F_{[10,50)}=F(10)-F(50)",
+                  "note": "エネルギーはMeV。10以上50未満のフラックスをpfuで求める。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX",
+                "SCALE",
+                "SOL"
+              ]
+            },
+            {
+              "title": "T03 計数の考え方",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "視野の中で一様な流れを仮定すると、フラックスに有効面積、立体角、秒数を掛けて計数の目安を得る。実際の検出器には入射角やエネルギーによる効率の違いがあるので、幾何面積だけを代入しない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX",
+                "SCALE",
+                "SOL"
+              ]
+            },
+            {
+              "title": "T04 データが小さいとき",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "速報の0と配信の欠落は別の情報である。低いフラックスでは少数の計数やバックグラウンドの影響を受け得る。表示された小数の桁数をそのまま測定の有効桁としない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX",
+                "SCALE",
+                "SOL"
+              ]
+            },
+            {
+              "title": "T05 時間積分の例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "20 pfuが60秒なら1200 pfu·s、5 pfuが600秒なら3000 pfu·s。高いピークを示す前者のほうが積算では小さくなる。どちらにも方向と面積の基準は残る。"
+                },
+                {
+                  "type": "figure",
+                  "id": "compare"
+                },
+                {
+                  "type": "math",
+                  "latex": "\\Phi\\simeq\\sum_i F_i\\Delta t_i",
+                  "note": "区間平均を用いた時間積分。時間は秒、欠測は除外範囲を明記する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX",
+                "SCALE",
+                "SOL"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 取得行を読む",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "JSONからenergyが10 MeV以上の行を探す。time_tagと衛星番号を残して日付を日本時間に直し、同じ帯域の有効なfluxだけを比較する。ほかの帯域に値があっても欠けた行を補わない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX",
+                "SCALE",
+                "SOL"
+              ]
+            },
+            {
+              "title": "E02 時間間隔と最大",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "5分刻みの配信が一日そろうと24×12で288時刻になる。この最大は掲載標本の最大であり、標本より短い間隔での最高値まで保証しない。件数だけでなく時刻間隔も見る。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX",
+                "SCALE",
+                "SOL"
+              ]
+            },
+            {
+              "title": "E03 GOES掲載値を読む",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "2026年12月21日JSTの10 MeV以上では288時刻のうち最大は約0.341418 pfu。衛星18の06時20分UTC、日本時間15時20分である。日平均や一日分の粒子総数として使わない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX",
+                "SCALE",
+                "SOL"
+              ]
+            },
+            {
+              "title": "E04 衛星交代の影響",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "主衛星という選択は永久に一つの機体を指すものではない。期間の違う最大値を比較するときは観測機器や処理の世代を記録し、段差が生じた時刻に切替がないか点検する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX",
+                "SCALE",
+                "SOL"
+              ]
+            },
+            {
+              "title": "E05 比較を限定する",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "航行高度や衛星軌道によって粒子が受ける遮蔽は異なる。特定機器への影響を評価するなら、その機器の環境、材質、エネルギーごとの応答が必要になる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX",
+                "SCALE",
+                "SOL"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 保守の解析",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "異常発生前後の短い波形を保存し、別のエネルギー帯が同時に増えたかを見る。日内最大が障害より後であれば、そのピークだけでは先に発生した異常を説明できない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX",
+                "SCALE",
+                "SOL"
+              ]
+            },
+            {
+              "title": "P02 記録の突き合わせ",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "担当者が1 MeV以上の図を読み、別の担当者が10 MeV以上の表を読めば同じ日時でも異なる値を報告する。比較表の見出しに粒子種と下限を含めると取り違えを発見できる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX",
+                "SCALE",
+                "SOL"
+              ]
+            },
+            {
+              "title": "P03 学校の公開講座",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "複数の大きさの玉を用意し、ある直径以上の個数を順に数えると入れ子の積分値を説明できる。玉の直径は教材上の対応で、陽子の物理的な大きさが異なるわけではない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX",
+                "SCALE",
+                "SOL"
+              ]
+            },
+            {
+              "title": "P04 次元の復習",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "pfuに秒を掛ければ時間の分母が消える。さらに面積と立体角を掛けて初めて粒子数の次元になる。時間だけ掛けた量を個数と書かない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX",
+                "SCALE",
+                "SOL"
+              ]
+            },
+            {
+              "title": "P05 帯域を区別する",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "次の設問では同時刻で同じ機器、応答がそろった仮想データを使う。差を求める向きと積分の変数を確かめよう。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "50以上20 pfu、100以上8 pfuなら50以上100未満は？",
+                  "answer": "12 pfu。二つの積分値の差。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "1 pfuが120秒一定なら時間積分は？",
+                  "answer": "120 pfu·s。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "一日288時刻で何件の嵐か。",
+                  "answer": "時刻数からイベント数は決まらない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX",
+                "SCALE",
+                "SOL"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "concept": {
+            "path": "figures/SW.18/concept.svg",
+            "alt": "10 MeV以上 60 pfu、50 MeV以上 20 pfu、100 MeV以上 8 pfu",
+            "caption": "同じスペクトルに対する仮想値。10以上50未満は60から20を引く。",
+            "source": "自作。本文の仮想例を図示。"
+          },
+          "compare": {
+            "path": "figures/SW.18/compare.svg",
+            "alt": "20 pfu×60秒 1200 pfu·s、5 pfu×600秒 3000 pfu·s",
+            "caption": "各区間で一定と仮定。棒はピーク値ではなく時間積分。",
+            "source": "自作。本文の仮想例を図示。"
+          }
+        }
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "陽子フラックスは一定の面積・時間・立体角あたりに到来する陽子の数です。",
+            "SW.18は10 MeV以上を対象にし、日本時間の一日で得られた最大を表示します。",
+            "単位はpfu。NOAAのS尺度の入力になる量です。"
+          ],
+          "figures": [
+            "concept"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 大きな検出器なら強いか"
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 入れ子の列"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "DOC",
+            "NX",
+            "SCALE",
+            "SOL"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "1 pfuは1 cm²、1秒、1ステラジアンあたり陽子1個に相当します。",
+            "10 MeV以上の欄には100 MeV以上の粒子も含まれるため、両欄を加えると重複します。",
+            "時間にわたる量を知るには、別に各時間区間の長さを掛けて合計します。",
+            "日内最大だけでは、長く続いた弱い流れと短いピークの総量を比べられません。"
+          ],
+          "figures": [
+            "concept",
+            "compare"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 単位を解きほぐす"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 差で帯域を取り出す"
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 時間積分の例"
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 GOES掲載値を読む"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "DOC",
+            "NX",
+            "SCALE",
+            "SOL"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 大きな検出器なら強いか",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 単位を解きほぐす",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 入れ子の列",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 積分する変数",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 差で帯域を取り出す",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 計数の考え方",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 データが小さいとき",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 時間積分の例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 GOES掲載値を読む",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 3,
+              "title": "E04 衛星交代の影響",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 記録の突き合わせ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 帯域を区別する",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "references": [
+        {
+          "id": "DATA",
+          "organization": "NOAA SWPC",
+          "title": "GOES primary — integral-protons",
+          "url": "https://services.swpc.noaa.gov/json/goes/primary/integral-protons-7-day.json",
+          "section": "2026年12月21日JST • flux / energy / satellite",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "DOC",
+          "organization": "NOAA SWPC",
+          "title": "GOES proton flux",
+          "url": "https://www.spaceweather.gov/products/goes-proton-flux",
+          "section": "測定帯域と運用上の注意",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "NX",
+          "organization": "NEXUS",
+          "title": "集計・閾値",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/0450711c5f66722518cf230348eb2d67e76f7a05/world_backend/extra507.py",
+          "section": "parse_goes / SW.18",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "SCALE",
+          "organization": "NOAA SWPC",
+          "title": "NOAA Space Weather Scales",
+          "url": "https://www.spaceweather.gov/noaa-scales-explanation",
+          "section": "Solar Radiation Storms",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "SOL",
+          "organization": "NOAA SWPC",
+          "title": "Solar Radiation Storm",
+          "url": "https://www.spaceweather.gov/phenomena/solar-radiation-storm",
+          "section": "陽子のエネルギーとpfu",
+          "checked_at": "2026-12-22"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "SW.16",
+          "relation": "強さをS尺度に対応付ける"
+        },
+        {
+          "id": "SW.07",
+          "relation": "太陽風陽子の体積あたり個数"
+        },
+        {
+          "id": "SW.19",
+          "relation": "電子は別の粒子種"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 2,
+          "theme": "一般知識の補助・太陽放射と大気"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": false,
+        "description": "GOES主衛星の10 MeV以上の陽子欄からJSTの日内取得最大を選ぶ。陽子数密度や一日の積算量とは別の量。"
+      }
+    }
+  }
+}

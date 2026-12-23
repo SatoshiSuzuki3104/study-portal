@@ -5,6 +5,18 @@
   if (!button) return;
   const key = 'nexus.discovery.v1';
   const recordKey = 'nexus.discovery.records.v1';
+  const dialogueKey = 'nexus.discovery.dialogue.v1';
+  const imageKinds = {
+    observation: '実観測画像',
+    photograph: '実写真',
+    schematic: '模式図',
+    illustration: '想像図',
+    unknown: '掲載画像の種別未確認',
+  };
+  const dialogueHistory = new Map();
+  let dialoguePanel;
+  let selectedCard;
+  let closeDialogue;
   const types = ['V', 'T', 'P'];
   const labels = {
     V: '今日の科学の絶景',
@@ -613,6 +625,14 @@
         ),
       );
       addRecordControls(item, 'lab:' + id);
+      addDialogueTarget(item, {
+        id: 'lab:' + id,
+        title,
+        category: '研究設備',
+        description: '図鑑の研究室に掲載されている設備。',
+        source: '',
+        imageKind: 'schematic',
+      });
       list.append(item);
     }
   }
@@ -743,6 +763,293 @@
       fn();
     });
     return el;
+  }
+  function markDialogueCard(card, selected) {
+    card.toggleAttribute('data-dialogue-selected', selected);
+    card.querySelector('.nx-discovery-topic').setAttribute('aria-pressed', String(selected));
+  }
+  function addDialogueTarget(article, item) {
+    article.dataset.dialogueItem = item.id;
+    const topic = action(item.title, () => {
+      const keyboardFocus = topic.matches(':focus-visible');
+      selectDialogue(article, item);
+      dialoguePanel.dock.open = true;
+      if (keyboardFocus) dialoguePanel.summary.focus();
+    });
+    topic.className = 'nx-discovery-topic';
+    topic.setAttribute('aria-controls', 'nx-discovery-ai-body');
+    topic.setAttribute('aria-pressed', 'false');
+    article.querySelector('h3').replaceChildren(topic);
+    article.addEventListener('click', (event) => {
+      if (!scopeMatches() || event.target.closest('a,button,details,input,label,select,textarea'))
+        return;
+      if (doc.defaultView.getSelection()?.toString()) return;
+      selectDialogue(article, item);
+    });
+    if (dialoguePanel.body.dataset.itemId === item.id) {
+      selectedCard = article;
+      markDialogueCard(article, true);
+    }
+  }
+  function buildDialoguePanel() {
+    const dock = node('details', 'nx-discovery-ai');
+    const summary = node('summary', '', 'AI科学対話');
+    const target = node('span', 'nx-discovery-ai-target', 'カードを選択');
+    target.setAttribute('aria-live', 'polite');
+    summary.append(target);
+    const body = node('div', 'nx-discovery-ai-body');
+    body.id = 'nx-discovery-ai-body';
+    body.append(node('p', '', 'カードを選ぶと、ここから質問できます。'));
+    dock.append(summary, body);
+    dock.open = doc.defaultView.matchMedia('(min-width: 900px)').matches;
+    return { dock, summary, target, body };
+  }
+  function reconcileDialogueSelection() {
+    if (!selectedCard || selectedCard.isConnected) return;
+    closeDialogue();
+    selectedCard = null;
+    delete dialoguePanel.body.dataset.itemId;
+    dialoguePanel.target.textContent = 'カードを選択';
+    dialoguePanel.body.replaceChildren(node('p', '', 'カードを選ぶと、ここから質問できます。'));
+  }
+  function selectDialogue(article, item) {
+    if (article === selectedCard) return;
+    if (selectedCard) markDialogueCard(selectedCard, false);
+    closeDialogue?.();
+    selectedCard = article;
+    markDialogueCard(article, true);
+
+    const scope = activeScope;
+    const storageId = storageKey(scope, dialogueKey) + ':' + encodeURIComponent(item.id);
+    const view = doc.defaultView;
+    const panel = dialoguePanel.body;
+    dialoguePanel.target.textContent = item.title;
+    panel.dataset.itemId = item.id;
+    panel.scrollTop = 0;
+    const status = node('p', '', '');
+    status.setAttribute('role', 'status');
+    const transcript = node('div', 'nx-discovery-ai-transcript');
+    const form = node('form');
+    const question = node('textarea');
+    question.rows = 3;
+    question.maxLength = 500;
+    question.required = true;
+    question.setAttribute('aria-label', '質問');
+    const depth = node('select');
+    depth.setAttribute('aria-label', '回答の詳しさ');
+    for (const [value, label] of [
+      ['concise', '簡潔に'],
+      ['detailed', '詳しく'],
+    ]) {
+      const option = node('option', '', label);
+      option.value = value;
+      depth.append(option);
+    }
+    const save = node('input');
+    save.type = 'checkbox';
+    const saveLabel = node('label', 'nx-discovery-ai-save');
+    saveLabel.append(save, doc.createTextNode('この端末に対話履歴を保存'));
+    const isAnswer = (answer) =>
+      typeof answer?.general === 'string' &&
+      !!answer.general.trim() &&
+      typeof answer.inference === 'string' &&
+      answer.general.length + answer.inference.length <= 1200;
+    let turns = dialogueHistory.get(item.id) ?? [];
+    try {
+      const saved = JSON.parse(view.localStorage.getItem(storageId) || 'null');
+      if (Array.isArray(saved)) {
+        save.checked = true;
+        turns = saved
+          .slice(-3)
+          .filter(
+            (turn) =>
+              typeof turn?.question === 'string' &&
+              turn.question.length <= 500 &&
+              isAnswer(turn.answer),
+          );
+      }
+    } catch {
+      status.textContent = '端末の対話履歴を読み込めません。';
+    }
+    let pending;
+    let failed;
+    const send = node('button', '', '送信');
+    send.type = 'submit';
+    const cancel = action('取消', () => pending?.abort('cancel'));
+    cancel.disabled = true;
+    const retry = action('再試行', () => failed && submit(failed));
+    retry.hidden = true;
+    const clear = action('履歴クリア', () => {
+      pending?.abort('clear');
+      turns = [];
+      failed = null;
+      retry.hidden = true;
+      renderTurns();
+      status.textContent = 'この項目の対話履歴を消去しました。';
+      saveTurns();
+    });
+    function saveTurns() {
+      if (!scopeMatches()) return;
+      dialogueHistory.delete(item.id);
+      if (turns.length) dialogueHistory.set(item.id, turns);
+      if (dialogueHistory.size > 20) dialogueHistory.delete(dialogueHistory.keys().next().value);
+      try {
+        if (save.checked) view.localStorage.setItem(storageId, JSON.stringify(turns));
+        else view.localStorage.removeItem(storageId);
+      } catch {
+        status.textContent = '端末の対話履歴を更新できませんでした。';
+      }
+    }
+    function renderTurns() {
+      transcript.replaceChildren();
+      for (const { question: asked, answer } of turns) {
+        transcript.append(
+          node('h3', '', '質問'),
+          node('p', '', asked),
+          node('h3', '', '一般科学知識'),
+          node('p', '', answer.general),
+        );
+        if (answer.inference)
+          transcript.append(node('h3', '', '推論・不確実性'), node('p', '', answer.inference));
+      }
+    }
+    const isActive = () => closeDialogue === dispose && dialog?.open && scopeMatches();
+    async function submit(draft) {
+      if (pending || !isActive() || !draft.question) return;
+      failed = draft;
+      retry.hidden = true;
+      if (view.navigator.onLine === false) {
+        status.textContent = 'オフラインです。接続後に再試行してください。';
+        retry.hidden = false;
+        return;
+      }
+      if (typeof view.portalAskDiscovery !== 'function') {
+        status.textContent = 'AI対話は未設定です。';
+        retry.hidden = false;
+        return;
+      }
+      const controller = new AbortController();
+      pending = controller;
+      send.disabled = true;
+      cancel.disabled = false;
+      status.textContent = '回答を待っています…';
+      const timer = view.setTimeout(() => controller.abort('timeout'), 55000);
+      try {
+        const data = await view.portalAskDiscovery(
+          scope,
+          {
+            profile: 'discovery_dialogue',
+            item,
+            ...draft,
+            turns: turns.map((turn) => ({
+              question: turn.question,
+              answer: [turn.answer.general, turn.answer.inference]
+                .filter(Boolean)
+                .join('\n')
+                .slice(0, 800),
+            })),
+          },
+          controller.signal,
+        );
+        if (controller.signal.aborted) throw Error('AI request aborted');
+        if (!isActive()) return;
+        if (
+          data?.profile !== 'discovery_dialogue' ||
+          data.itemId !== item.id ||
+          !isAnswer(data.answer)
+        )
+          throw Error('Invalid dialogue response');
+        const { general, inference } = data.answer;
+        turns = [...turns, { question: draft.question, answer: { general, inference } }].slice(-3);
+        if (question.value.trim() === draft.question) question.value = '';
+        failed = null;
+        status.textContent = '回答を受信しました。';
+        renderTurns();
+        saveTurns();
+      } catch (error) {
+        if (!isActive() || controller.signal.reason === 'clear') return;
+        status.textContent =
+          controller.signal.reason === 'timeout' || error?.status === 504
+            ? '応答がタイムアウトしました。'
+            : controller.signal.aborted
+              ? '送信を取り消しました。'
+              : {
+                  401: 'クラウド同期にログインしてから送信してください。',
+                  403: 'このアカウントにはAI対話の利用権限がありません。',
+                  429: 'AI無料枠または利用上限に達しました。時間をおいて再試行してください。',
+                  503: 'AI対話は未設定か、サービスが一時的に利用できません。',
+                }[error?.status] || 'AIの回答を取得できませんでした。';
+        retry.hidden = false;
+      } finally {
+        view.clearTimeout(timer);
+        pending = null;
+        send.disabled = false;
+        cancel.disabled = true;
+      }
+    }
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      submit({ question: question.value.trim(), depth: depth.value });
+    });
+    save.addEventListener('change', saveTurns);
+    const suggestions = node('div', 'nx-discovery-ai-controls');
+    for (const prompt of [
+      'どんな原理ですか？',
+      '発生条件は何ですか？',
+      '安全な観測方法は？',
+      '類似現象との違いは？',
+      '数式で説明できますか？',
+      '関連する百科事典の項目は？',
+    ]) {
+      suggestions.append(
+        action(prompt, () => {
+          question.value = prompt;
+          question.focus();
+        }),
+      );
+    }
+    const controls = node('div', 'nx-discovery-ai-controls');
+    controls.append(
+      depth,
+      send,
+      cancel,
+      retry,
+      clear,
+      action('カードに戻る', () => {
+        dialoguePanel.dock.open = false;
+        selectedCard?.querySelector('.nx-discovery-topic')?.focus();
+      }),
+    );
+    form.append(question, controls, saveLabel);
+    const source = disclosure('図鑑の記載', node('p', '', item.description));
+    if (item.source) source.append(externalLink('カードの原典を開く', item.source));
+    panel.replaceChildren(
+      node(
+        'p',
+        '',
+        item.category +
+          ' ｜ ' +
+          (item.imageKind === 'unknown' && item.id.startsWith('nature:')
+            ? '写真情報はカード参照'
+            : imageKinds[item.imageKind]),
+      ),
+      node(
+        'p',
+        'nx-discovery-sub',
+        '原典・画像はAI未確認。カードの概要、質問、直近3往復をGeminiに送信します。',
+      ),
+      form,
+      status,
+      transcript,
+      disclosure('質問例', suggestions),
+      source,
+    );
+    function dispose() {
+      pending?.abort('selection');
+      closeDialogue = null;
+    }
+    closeDialogue = dispose;
+    renderTurns();
   }
   async function persist({ progress, records }) {
     if (!scopeMatches()) return false;
@@ -1829,6 +2136,9 @@
     );
     caption.hidden = true;
     article.append(summarySource, show, caption);
+    if (item.id.startsWith('T')) return 'photograph';
+    if (item.id.startsWith('P')) return 'observation';
+    return 'unknown';
   }
   function card(item) {
     const type = item.id[0];
@@ -1843,7 +2153,7 @@
       node('p', 'nx-discovery-summary', item.summary || item.body),
     );
     if (item.summary) article.append(disclosure('従来の紹介文', node('p', '', item.body)));
-    addPhoto(article, art, item);
+    const imageKind = addPhoto(article, art, item) || 'schematic';
     const link = externalLink(
       type === 'V' ? '公式の観測画像・解説を見る' : '公式資料・画像を見る',
       item.url,
@@ -1881,6 +2191,14 @@
       article.append(save);
     }
     addRecordControls(article, item.id);
+    addDialogueTarget(article, {
+      id: item.id,
+      title: item.title,
+      category: item.category,
+      description: item.summary || item.body,
+      source: item.url,
+      imageKind,
+    });
     return article;
   }
   // Confirmed-planets starter snapshot; no simulated physical measurements.
@@ -2403,7 +2721,7 @@
     ['PDS 70 b', 'eso1821a', '観測画像', 'ESO/A. Müller et al.'],
     ['AB Pic b', 'eso0515d', '観測画像', 'ESO'],
     ['2MASS J12073346-3932539 b', 'eso0515a', '観測画像', 'ESO'],
-    ['bet Pic b', 'eso1024b', '想像図', 'ESO/L. Calçada'],
+    ['bet Pic b', 'eso1024c', '観測画像', 'ESO/A.-M. Lagrange'],
   ]) {
     planetImages.set(name, {
       file,
@@ -2413,11 +2731,12 @@
       license: 'https://creativecommons.org/licenses/by/4.0/',
     });
   }
-  function galleryRank(planet) {
+  function directPlanetImage(planet) {
     const image = planetImages.get(planet.pl_name);
-    if (!image) return 3;
-    if (image.kind === '観測画像') return 0;
-    return 1;
+    return image?.kind === '観測画像' ? image : undefined;
+  }
+  function galleryRank(planet) {
+    return directPlanetImage(planet) ? 0 : 3;
   }
   function discoveryPhoto(alt, attributes) {
     return Object.assign(node('img', 'nx-discovery-photo'), { alt }, attributes, {
@@ -2438,7 +2757,7 @@
       { once: true },
     );
     photo.src = './assets/exoplanets/gallery/' + image.file + '.webp';
-    art.append(photo, node('span', 'nx-discovery-art-label', image.kind));
+    art.append(photo);
     return art;
   }
   function selectPlanets(data, keyword, method, radius, sort) {
@@ -2769,11 +3088,13 @@
     ];
     let methodSource;
     let planetRecordIds;
+    let planetImageCount;
     function draw() {
       const keyword = planetView.search.trim().toLowerCase();
       if (methodSource !== planetRows) {
         methodSource = planetRows;
         planetRecordIds = planetRows.map((p) => 'planet:' + p.pl_name);
+        planetImageCount = planetRows.filter(directPlanetImage).length;
         const methods = [
           ...new Set(planetRows.map((p) => p.discoverymethod).filter(Boolean)),
         ].sort();
@@ -2801,11 +3122,15 @@
       planetView.page = Math.max(0, Math.min(planetView.page, pages - 1));
       summary.textContent =
         planetStatus +
-        '｜全 ' +
-        planetRows.length +
-        ' 件・該当 ' +
-        rows.length +
-        ' 件｜' +
+        '｜既存収録惑星' +
+        planetRows.length.toLocaleString('ja-JP') +
+        '天体｜該当' +
+        rows.length.toLocaleString('ja-JP') +
+        '天体｜直接撮像掲載' +
+        planetImageCount.toLocaleString('ja-JP') +
+        '天体・未収録' +
+        (planetRows.length - planetImageCount).toLocaleString('ja-JP') +
+        '天体｜' +
         (planetView.page + 1) +
         ' / ' +
         pages +
@@ -2817,14 +3142,22 @@
       list.replaceChildren();
       for (const p of rows.slice(planetView.page * 24, (planetView.page + 1) * 24)) {
         const article = node('article', 'nx-discovery-card');
-        const image = planetImages.get(p.pl_name);
+        const image = directPlanetImage(p);
         article.append(image ? planetImageCard(p, image) : planetSizeDiagram(p));
         if (image) {
           article.append(
             externalLink(image.kind + '・' + image.credit + '（原典）', image.source),
             externalLink('CC BY 4.0', image.license),
+            externalLink('画像を拡大', './assets/exoplanets/gallery/' + image.file + '.webp'),
             node('small', '', '掲載用WebP変換画像'),
+            node('small', '', '直接撮像による観測画像。惑星表面の写真ではありません。'),
           );
+          if (image.file === 'eso1024c')
+            article.append(
+              node('small', '', 'ESOが注記した合成画像。惑星の信号は2003年と2009年のNACO観測。'),
+            );
+        } else {
+          article.append(node('small', '', '直接撮像画像未収録・大きさ比較は模式図'));
         }
         article.append(
           node('small', 'nx-discovery-category', '太陽系外惑星'),
@@ -2851,17 +3184,28 @@
         if (p.pl_bmassprov) article.append(node('small', '', '質量の由来：' + p.pl_bmassprov));
         if (image) article.append(disclosure('地球との大きさ比較', planetSizeDiagram(p)));
         article.append(physicsDetails(p));
-        article.append(
-          externalLink(
-            '公式原典・詳細を見る',
-            p.source ||
-              'https://exoplanetarchive.ipac.caltech.edu/overview/' + encodeURIComponent(p.pl_name),
-          ),
-        );
-        addRecordControls(article, 'planet:' + p.pl_name);
+        const archiveUrl =
+          'https://exoplanetarchive.ipac.caltech.edu/overview/' + encodeURIComponent(p.pl_name);
+        article.append(externalLink('公式原典・詳細を見る', p.source || archiveUrl));
+        const id = 'planet:' + p.pl_name;
+        addRecordControls(article, id);
+        if (planetRows === planetSeed || planetRows === snapshotRows)
+          addDialogueTarget(article, {
+            id,
+            title: p.pl_name,
+            category: '太陽系外惑星',
+            description:
+              '恒星：' +
+              (p.hostname || '未収録') +
+              '。発見方法：' +
+              (p.discoverymethod || '未収録'),
+            source: archiveUrl,
+            imageKind: image ? 'observation' : 'schematic',
+          });
         list.append(article);
       }
       if (!rows.length) list.append(node('p', '', '一致する惑星はありません。'));
+      if (list.isConnected) reconcileDialogueSelection();
     }
     draw();
   }
@@ -3064,6 +3408,330 @@
       .filter((other) => other.topics.length)
       .sort((a, b) => b.topics.length - a.topics.length);
   }
+  function appendNaturePhoto(article, item) {
+    const jma = item.license === 'P-DATA-1.0';
+    const license = item.license.startsWith('CC ') ? item.license : 'CC BY-SA ' + item.license;
+    const art = node('div', 'nx-discovery-art');
+    let loading = false;
+    const show = action('実写真を表示', loadNaturePhoto);
+    function loadNaturePhoto() {
+      if (loading || !art.isConnected) return;
+      loading = true;
+      show.disabled = true;
+      show.textContent = '画像取得中';
+      const img = node('img', 'nx-discovery-photo');
+      img.alt = item.caption;
+      img.referrerPolicy = 'no-referrer';
+      img.decoding = 'async';
+      img.addEventListener(
+        'load',
+        () => {
+          if (art.isConnected) art.replaceChildren(img);
+        },
+        { once: true },
+      );
+      img.addEventListener(
+        'error',
+        () => {
+          loading = false;
+          if (!art.isConnected) return;
+          show.disabled = false;
+          show.textContent = '取得できませんでした・再試行';
+        },
+        { once: true },
+      );
+      img.src = item.image;
+    }
+    art.append(show);
+    observePhoto(art, loadNaturePhoto);
+    article.append(
+      art,
+      node('small', '', item.caption + '｜撮影 ' + item.date),
+      node('small', '', '撮影・提供: ' + item.author),
+      externalLink('写真原典', item.photoSource),
+      externalLink(
+        jma ? '気象庁利用条件（公共データ利用規約）' : license,
+        jma
+          ? 'https://www.jma.go.jp/jma/kishou/info/coment.html'
+          : 'https://creativecommons.org/licenses/' +
+              license.slice(3).toLowerCase().replace(' ', '/') +
+              '/',
+      ),
+    );
+  }
+
+  function riverProfileUrl(code, section = '00') {
+    return (
+      'https://www.mlit.go.jp/river/toukei_chousa/kasen/jiten/nihon_kawa/' +
+      code +
+      '/' +
+      code +
+      '_' +
+      section +
+      '.html'
+    );
+  }
+  function appendRiverProfile(article, row) {
+    article.append(
+      node('p', '', '国交省「日本の川」掲載河川：' + row.river + '。' + row.reference),
+      externalLink('河川概要・流域図', riverProfileUrl(row.profile)),
+      externalLink('自然環境', riverProfileUrl(row.profile, '04')),
+      externalLink('主な災害（過去の記録）', riverProfileUrl(row.profile, '02')),
+    );
+    if (row.fish)
+      article.append(
+        node(
+          'p',
+          '',
+          '自然環境資料に登場する魚類：' +
+            row.fish.join('・') +
+            '。現在の生息確認・釣果・遊漁許可は別途確認が必要です。',
+        ),
+      );
+    for (const related of row.related || [])
+      article.append(
+        externalLink('関連河川・区間：' + related.river, riverProfileUrl(related.profile)),
+      );
+  }
+
+  function natureIndex(kind, target, list) {
+    const details = node('details');
+    const summary = node('summary', '', '対象一覧を検索（' + target + '件）');
+    const status = node('p', 'nx-discovery-sub');
+    status.setAttribute('role', 'status');
+    details.append(summary, status);
+    const rivers = 'https://www.mlit.go.jp/river/basic_info/jigyo_keikaku/gaiyou/seibi/';
+    const mountains = kind === 'mountains';
+    const volcanoes = kind === 'volcanoes';
+    const file = volcanoes ? 'volcanoes-catalog' : kind + '-index';
+    const cards = mountains
+      ? { JM052: 'M001', JM063: 'M002' }
+      : volcanoes
+        ? { 'JMA-056': 'M001', 'JMA-091': 'V001' }
+        : { 'yodo_index.html': 'R001', 'shinanogawa_index.html': 'R002' };
+    let loading = false;
+    async function load() {
+      if (!details.open || loading) return;
+      loading = true;
+      status.textContent = '読込中…';
+      try {
+        const [response, photos] = await Promise.all([
+          fetch('./nexus-' + file + '.json?v=694'),
+          mountains || volcanoes
+            ? fetch('./nexus-nature-photos.json?v=694')
+                .then((res) => (res.ok ? res.json() : null))
+                .catch(() => null)
+            : {},
+        ]);
+        if (!response.ok) throw Error();
+        const data = await response.json();
+        const rows = volcanoes ? data.items : data;
+        if (!Array.isArray(rows) || rows.length !== target) throw Error();
+        if (!details.isConnected) return;
+        const search = node('input');
+        search.type = 'search';
+        search.placeholder =
+          mountains || volcanoes ? '名称・番号で検索' : '水系・支川・魚名・番号で検索';
+        search.setAttribute('aria-label', natureLabels[kind] + 'の検索');
+        const results = node('ul');
+        const preview = node('div');
+        const gsi = 'https://www.gsi.go.jp/KOKUJYOHO/MOUNTAIN/1003zan20260331.csv';
+        function clearPreview() {
+          const art = preview.querySelector('.nx-discovery-art');
+          if (art) {
+            photoObserver?.unobserve(art);
+            pendingPhotos.delete(art);
+          }
+          preview.replaceChildren();
+          reconcileDialogueSelection();
+        }
+        function showEntry(row, label) {
+          // Preserve the pilot IDs. Index entries use the fixed first edition numbers from 101.
+          const number = mountains ? Number(row.id.slice(2)) : row.number;
+          const id = (mountains ? 'M' : volcanoes ? 'V' : 'R') + (100 + number);
+          const source = mountains ? gsi : volcanoes ? row.references[0] : rivers + row.path;
+          const note = mountains
+            ? '百名山の選定候補。原著未照合。国土地理院の参考地点（連番' +
+              row.serial +
+              '）の北緯' +
+              row.lat +
+              '度、東経' +
+              row.lon +
+              '度。'
+            : volcanoes
+              ? '気象庁の活火山表。活火山の分類だけでは現在の噴火の有無や警戒レベルは分かりません。'
+              : '整備基本方針の流域図で、本川と支川の合流点や分水界を探しましょう。水位は地点ごとの基準面からの高さで、水深とは異なります。';
+          clearPreview();
+          const article = node('article', 'nx-discovery-card');
+          const photo = photos?.[row.name];
+          const facility =
+            row.facility && catalog.byType.T.find((item) => item.id === row.facility.id);
+          let imageKind = 'unknown';
+          let caption = photos ? '写真未収録。' : '写真台帳を取得できません。';
+          if (
+            photo &&
+            /^https:\/\/thumb\.wikimedia\.org\/wikipedia\/commons\/thumb\//.test(photo.image) &&
+            /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/.test(photo.photoSource) &&
+            /^CC BY(?:-SA)? [234]\.0$/.test(photo.license) &&
+            photo.author &&
+            photo.date
+          ) {
+            appendNaturePhoto(article, photo);
+            imageKind = 'photograph';
+            caption = 'Wikimedia Commons 縮小画像。' + photo.caption + '。';
+          } else if (facility) {
+            const art = node('div', 'nx-discovery-art');
+            article.append(art);
+            if (addPhoto(article, art, facility)) {
+              imageKind = 'photograph';
+              caption = facility.title + '（' + row.facility.date + '撮影）。水系内の施設です。';
+            }
+          }
+          article.append(
+            node('h3', '', row.name),
+            node('p', '', label),
+            node('p', '', note),
+            node('small', '', caption + '名称を選ぶとAIに質問できます。'),
+            externalLink(
+              mountains
+                ? '国土地理院の標高一覧（CSV）'
+                : volcanoes
+                  ? '気象庁の活火山表'
+                  : '河川整備基本方針',
+              source,
+            ),
+          );
+          if (volcanoes)
+            article.append(
+              externalLink(
+                '気象庁の写真集（撮影者は各写真を参照）',
+                'https://www.data.jma.go.jp/vois/data/filing/kazanbosai/volpictures.html#' +
+                  row.gallery,
+              ),
+              externalLink('火山活動の履歴', row.references[1]),
+              externalLink(
+                '現在の火山情報',
+                'https://www.data.jma.go.jp/vois/data/report/activity_info/index.html',
+              ),
+            );
+          if (!mountains && !volcanoes) {
+            appendRiverProfile(article, row);
+            article.append(externalLink('川の防災情報', 'https://www.river.go.jp/'));
+          }
+          preview.append(article);
+          addDialogueTarget(article, {
+            id: 'nature:' + id,
+            title: row.name,
+            category: natureLabels[kind],
+            description:
+              label +
+              '。' +
+              note +
+              caption +
+              (row.reference ? row.river + '。' + row.reference : ''),
+            source: row.profile ? riverProfileUrl(row.profile) : source,
+            imageKind,
+          });
+          article.querySelector('.nx-discovery-topic').focus();
+        }
+        const normalize = (value) => value.normalize('NFKC').toLowerCase();
+        function filter() {
+          const query = normalize(search.value.trim());
+          clearPreview();
+          results.replaceChildren();
+          for (const row of rows) {
+            const label = mountains
+              ? row.id +
+                ' ' +
+                row.name +
+                ' ｜ ' +
+                row.point +
+                ' ' +
+                row.height +
+                ' m（' +
+                row.prefecture +
+                '）'
+              : volcanoes
+                ? row.id + ' ' + row.name + ' ' + row.roman + '（' + row.region + '）'
+                : row.number + ' ' + row.name;
+            if (
+              !normalize(
+                [
+                  label,
+                  row.river,
+                  ...(row.fish || []),
+                  ...(row.related || []).map((item) => item.river),
+                ].join(' '),
+              ).includes(query)
+            )
+              continue;
+            const entry = node('li');
+            if (mountains) {
+              entry.append(
+                externalLink(label, 'https://maps.gsi.go.jp/#14/' + row.lat + '/' + row.lon + '/'),
+              );
+            } else if (volcanoes) {
+              entry.textContent = label;
+            } else {
+              if (!/^[a-z0-9_]+\.html$/.test(row.path)) throw Error();
+              entry.append(externalLink(label, rivers + row.path));
+            }
+            const card = cards[row.id || row.path];
+            if (row.facility || photos?.[row.name])
+              entry.append(node('small', '', ' ｜ 写真あり '));
+            if (row.profile && card) {
+              const profile = node('details');
+              profile.append(node('summary', '', '水系資料'));
+              appendRiverProfile(profile, row);
+              entry.append(profile);
+            }
+            if (card)
+              entry.append(
+                action('収録カードへ', () => {
+                  details.open = false;
+                  list
+                    .querySelector('[data-nature-id="' + card + '"] .nx-discovery-topic')
+                    ?.focus();
+                }),
+              );
+            else entry.append(action('詳細を見る', () => showEntry(row, label)));
+            results.append(entry);
+          }
+          status.textContent = results.childElementCount + '件該当';
+        }
+        filter();
+        search.addEventListener('input', filter);
+        details.append(
+          node(
+            'p',
+            '',
+            mountains
+              ? '選定候補（深田久弥の原著との照合は未完了）。右側は国土地理院の参考地点。山群の全体や著者の登頂点とは限りません。'
+              : volcanoes
+                ? '気象庁の火山名一覧。現在の活動状況や警戒レベルは示しません。'
+                : '国交省の一覧番号と水系名。水系は本川と支川などのまとまりです。各リンクから整備基本方針を確認できます。',
+          ),
+          externalLink(
+            mountains
+              ? '国土地理院 2026年3月31日版（CSV）'
+              : volcanoes
+                ? '気象庁 活火山表'
+                : '国交省 一級水系一覧',
+            mountains ? gsi : volcanoes ? data.sourceUrl : rivers + 'index.html',
+          ),
+          search,
+          preview,
+          results,
+        );
+        details.removeEventListener('toggle', load);
+      } catch {
+        loading = false;
+        status.textContent = '一覧を取得できません。開き直して再試行できます。';
+      }
+    }
+    details.addEventListener('toggle', load);
+    return details;
+  }
   function renderNature(list, kind) {
     const items = natureItems.filter((item) => natureMatches(item, kind));
     const target = { mountains: 100, rivers: 109, volcanoes: 111 }[kind];
@@ -3071,58 +3739,15 @@
       node(
         'p',
         'nx-discovery-sub',
-        '先行収録 ' + items.length + ' / ' + target + '件｜実写真・原典付き',
+        'ピックアップ ' + items.length + '件｜一覧から全' + target + '件の詳細・原典を検索',
       ),
+      natureIndex(kind, target, list),
     );
     for (const item of items) {
       const article = node('article', 'nx-discovery-card');
       article.dataset.natureId = item.id;
-      const art = node('div', 'nx-discovery-art');
-      let loading = false;
-      const show = action('実写真を表示', loadNaturePhoto);
-      function loadNaturePhoto() {
-        if (loading || !art.isConnected) return;
-        loading = true;
-        show.disabled = true;
-        show.textContent = '画像取得中';
-        const img = node('img', 'nx-discovery-photo');
-        img.alt = item.caption;
-        img.referrerPolicy = 'no-referrer';
-        img.decoding = 'async';
-        img.addEventListener(
-          'load',
-          () => {
-            if (art.isConnected) art.replaceChildren(img);
-          },
-          { once: true },
-        );
-        img.addEventListener(
-          'error',
-          () => {
-            loading = false;
-            if (!art.isConnected) return;
-            show.disabled = false;
-            show.textContent = '取得できませんでした・再試行';
-          },
-          { once: true },
-        );
-        img.src = item.image;
-      }
-      art.append(show);
-      observePhoto(art, loadNaturePhoto);
+      appendNaturePhoto(article, item);
       article.append(
-        art,
-        node('small', '', item.caption + '｜撮影 ' + item.date),
-        node('small', '', '撮影・提供: ' + item.author),
-        externalLink('写真原典', item.photoSource),
-        externalLink(
-          item.license === 'P-DATA-1.0'
-            ? '気象庁利用条件（公共データ利用規約）'
-            : 'CC BY-SA ' + item.license,
-          item.license === 'P-DATA-1.0'
-            ? 'https://www.jma.go.jp/jma/kishou/info/coment.html'
-            : 'https://creativecommons.org/licenses/by-sa/' + item.license + '/',
-        ),
         node('small', 'nx-discovery-category', natureLabels[kind]),
         node('h3', '', item.name),
         node('small', '', item.reading + '｜' + item.region),
@@ -3133,6 +3758,14 @@
         externalLink('公的資料・原典', item.source),
         node('small', '', '共通テーマ：' + (natureTopics[item.id] || []).join('・')),
       );
+      addDialogueTarget(article, {
+        id: 'nature:' + item.id,
+        title: item.name,
+        category: natureLabels[kind],
+        description: item.stats + '。' + item.summary + item.study,
+        source: item.source,
+        imageKind: 'photograph',
+      });
       if (item.id === 'M001') {
         const otherKind = kind === 'volcanoes' ? 'mountains' : 'volcanoes';
         article.append(
@@ -3253,6 +3886,7 @@
         list.append(node('p', '', '気になる施設を見つけたら、ここに保存できます。'));
     }
     content.append(list);
+    reconcileDialogueSelection();
     updateNotice();
   }
   function close() {
@@ -3264,6 +3898,10 @@
     summaryIds = [];
     const current = dialog;
     dialog = null;
+    closeDialogue?.();
+    selectedCard = null;
+    dialoguePanel = null;
+    dialogueHistory.clear();
     comparison = null;
     comparisonStatus = '';
     comparisonDay = '';
@@ -3283,7 +3921,7 @@
     if (catalog) return;
     if (!pending) {
       pending = (async () => {
-        const response = await fetch('./nexus-discovery-catalog.json?v=24', {
+        const response = await fetch('./nexus-discovery-catalog.json?v=25', {
           credentials: 'same-origin',
         });
         if (!response.ok) throw new Error('catalog unavailable');
@@ -3326,13 +3964,36 @@
 #nx-discovery .nx-discovery-head h1{font-size:clamp(20px,4vw,30px);margin:0;color:var(--txt, #fff)}
 #nx-discovery p{font-size:14px;line-height:1.7;color:var(--txt, #e0eeee);margin:8px 0}
 #nx-discovery nav{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0}
-#nx-discovery button{border:1px solid var(--line, #557e87);border-radius:8px;background:var(--field, #1d3944);color:var(--txt, #fff);padding:8px 10px;white-space:normal;cursor:pointer}
+#nx-discovery button{border:1px solid var(--line, #557e87);border-radius:8px;padding:8px 10px;white-space:normal;cursor:pointer;background:var(--field, #1d3944);color:var(--txt, #fff)}
 #nx-discovery button:hover{border-color:var(--accent, #9ed8bf)}
+#nx-discovery .nx-discovery-content{min-width:0}
+#nx-discovery .nx-discovery-ai{position:sticky;top:0;z-index:2;min-width:0;border:1px solid var(--line,#557e87);border-radius:12px;background:var(--bg,#10232c);color:inherit;overflow-wrap:anywhere}
+#nx-discovery .nx-discovery-ai>summary{cursor:pointer;padding:12px;line-height:1.4;font-weight:700}
+#nx-discovery .nx-discovery-ai-target{color:var(--mut,#c5dce0);margin-inline-start:8px;font-weight:400}
+#nx-discovery .nx-discovery-ai-body{padding:0 12px 12px;max-height:48vh;max-height:48dvh;overflow:auto;overscroll-behavior:contain}
+@media(min-width:900px){
+  #nx-discovery .nx-discovery-workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,32%);gap:16px;align-items:start}
+  #nx-discovery .nx-discovery-ai{grid-area:1/2}
+  #nx-discovery .nx-discovery-content{grid-area:1/1}
+  #nx-discovery .nx-discovery-ai-body{max-height:68vh;max-height:68dvh}
+}
+#nx-discovery .nx-discovery-ai-transcript p{white-space:pre-wrap}
+#nx-discovery .nx-discovery-ai-controls{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+#nx-discovery .nx-discovery-ai textarea{box-sizing:border-box;width:100%;resize:vertical;min-height:4rem;background:var(--field,#1d3944);color:inherit;font:inherit}
+#nx-discovery .nx-discovery-ai select{max-width:100%;background:var(--field,#1d3944);color:inherit;border:1px solid var(--line,#557e87);border-radius:8px;font:inherit}
+#nx-discovery .nx-discovery-ai-save{display:flex;align-items:center;gap:6px}
 #nx-discovery button[aria-pressed=true]{background:var(--active-bg, #286758);border-color:var(--active-border, #9ed8bf);color:var(--done-ink, #fff)}
-#nx-discovery button:focus-visible,#nx-discovery a:focus-visible{outline:2px solid var(--blue, #cde9ab);outline-offset:3px}
+#nx-discovery button:focus-visible,#nx-discovery a:focus-visible,#nx-discovery summary:focus-visible{outline:2px solid var(--blue, #cde9ab);outline-offset:3px}
 #nx-discovery .nx-discovery-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;align-items:start}
 #nx-discovery .nx-discovery-section h2{font-size:15px;color:var(--mut, #c4e5df);margin:6px 0 9px}
 #nx-discovery .nx-discovery-card{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line, #3c5a64);border-radius:14px;background:var(--panel, #1b3540);padding:12px;min-width:0;overflow-wrap:anywhere}
+#nx-discovery .nx-discovery-card[data-dialogue-item]{cursor:pointer}
+#nx-discovery .nx-discovery-card[data-dialogue-selected]{border-color:#c59945}
+#nx-discovery .nx-discovery-card button.nx-discovery-topic{padding:4px 0;min-height:32px;border:0;background:none;font:inherit;color:inherit;text-align:start;overflow-wrap:anywhere}
+#nx-discovery .nx-discovery-card button.nx-discovery-topic:hover{text-decoration:underline}
+@media(pointer:coarse){
+  #nx-discovery .nx-discovery-card button.nx-discovery-topic{min-height:44px}
+}
 #nx-discovery .nx-discovery-card h3{font-size:18px;color:var(--txt, #fff);margin:0}
 #nx-discovery .nx-discovery-card p{margin:0}
 #nx-discovery a{color:var(--blue, #b5efd9);text-decoration:underline}
@@ -3353,13 +4014,16 @@
     const dismiss = action('閉じる', () => dialog.close());
     header.append(heading, dismiss);
     nav = buildNavigation();
-    content = node('div');
+    content = node('div', 'nx-discovery-content');
+    dialoguePanel = buildDialoguePanel();
+    const workspace = node('div', 'nx-discovery-workspace');
+    workspace.append(dialoguePanel.dock, content);
     notice = node('p', 'nx-discovery-notice');
     dialog.append(
       header,
       node('p', '', '今日は何に出会えるかな。学習を完了しなくても、自由に楽しめます。'),
       nav,
-      content,
+      workspace,
       notice,
     );
     dialog.append(
@@ -3384,5 +4048,6 @@
   doc.defaultView.addEventListener('nexus-discovery-context', () => {
     if (dialog?.open && !scopeMatches()) dialog.close();
   });
+  doc.defaultView.NexusDiscovery = { analyzeExports };
   button.addEventListener('click', open);
 })(document);

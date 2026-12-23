@@ -19,8 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / "frontend" / "intelligence"
 JST = timezone(timedelta(hours=9))
 MAX_RESPONSE = 2_000_000
-MAX_NEWS = 500
-MAX_PER_PUBLISHER_DAY = 16
+DAILY_BYTES = 480_000
 KEYWORDS_PER_RUN = 9
 LAW_API = "https://laws.e-gov.go.jp/api/2/"
 USER_AGENT = "NEXUS-World-Intelligence/1.0 (https://github.com/SatoshiSuzuki3104/study-portal)"
@@ -202,18 +201,24 @@ def local_name(element):
     return element.tag.rsplit("}", 1)[-1]
 
 
+class FeedTreeBuilder(ET.TreeBuilder):
+    def doctype(self, name, pubid, system):
+        # Reject DTDs before entity expansion, but allow literal HTML in RSS CDATA.
+        raise ValueError("unsupported XML")
+
+
 def parse_feed(body, source, terms):
-    if re.search(rb"<!\s*(DOCTYPE|ENTITY)", body, re.I) or b"\x00" in body:
+    if b"\x00" in body:
         raise ValueError("unsupported XML")
     if re.search(rb"encoding\s*=\s*['\"](?:shift[-_]?jis|windows-31j|cp932)", body[:200], re.I):
         body = body.decode("cp932")
         body = re.sub(r'encoding\s*=\s*[\'"][^\'"]+[\'"]', 'encoding="utf-8"', body, count=1)
-    root = ET.fromstring(body)
+    root = ET.fromstring(body, parser=ET.XMLParser(target=FeedTreeBuilder()))
     container = root.find("channel") if local_name(root) == "rss" else root
     if container is None or local_name(root) not in {"rss", "feed", "RDF"}:
         raise ValueError("unsupported feed format")
     items = []
-    for entry in list(container)[:400]:
+    for entry in container:
         if local_name(entry) not in {"item", "entry"}:
             continue
         fields = {local_name(child): "".join(child.itertext()) for child in entry}
@@ -225,20 +230,38 @@ def parse_feed(body, source, terms):
             ),
             None,
         )
+        if source.get("preprint") and (
+            fields.get("announce_type") != "new"
+            or not re.fullmatch(r"https://arxiv\.org/abs/[0-9]{4}\.[0-9]{4,5}(?:v1)?", link or "")
+        ):
+            continue
         publication = fields.get("published") or fields.get("pubDate") or fields.get("date")
         item = news_item(
             source,
             fields.get("title", ""),
-            fields.get("summary") or fields.get("description", ""),
+            ""
+            if source.get("headlineOnly")
+            else fields.get("summary") or fields.get("description", ""),
             link,
             publication or fields.get("updated", ""),
             "published" if publication else "updated",
             terms,
         )
         if item:
+            if source.get("preprint"):
+                abstract = fields.get("description", "").partition("Abstract:")[2]
+                license_url = fields.get("rights", "").replace("http://", "https://", 1)
+                item["author"] = clean(fields.get("creator", ""), 160)
+                item["summary"] = ""
+                if license_url in {
+                    "https://creativecommons.org/licenses/by/4.0/",
+                    "https://creativecommons.org/publicdomain/zero/1.0/",
+                }:
+                    item["summary"] = clean(abstract, 700)
+                    item["license"] = license_url
             items.append(item)
     expected = sum(local_name(node) in {"item", "entry"} for node in container)
-    if expected and not items:
+    if expected and not items and not source.get("preprint"):
         raise ValueError("feed contains no valid dated source links")
     return items
 
@@ -285,7 +308,18 @@ def law_news(source, start, today, terms):
 
 
 def status_for(error):
-    return f"http_{error.code}" if isinstance(error, HTTPError) else type(error).__name__
+    if isinstance(error, HTTPError):
+        return f"http_{error.code}"
+    if isinstance(error, ValueError) and str(error) in {
+        "response exceeds byte budget",
+        "unsupported XML",
+        "unsupported feed format",
+        "feed contains no valid dated source links",
+        "unapproved source",
+        "invalid law list",
+    }:
+        return str(error)
+    return type(error).__name__
 
 
 def collect_source(source, previous, today, start, now, terms):
@@ -310,14 +344,34 @@ def collect_source(source, previous, today, start, now, terms):
                 "state": "partial" if partial else "ok",
                 "checkedAt": now,
                 "validators": validators,
+                **(
+                    {"bytes": len(body) if body else 0, "unchanged": body is None}
+                    if kind == "feed"
+                    else {}
+                ),
             },
             items,
         )
     except (OSError, ValueError, SyntaxError, KeyError, TypeError) as error:
         status = {"state": "failed", "checkedAt": now, "reason": status_for(error)}
-        if isinstance(error, HTTPError) and error.code in {429, 503}:
+        if before.get("validators"):
+            status["validators"] = before["validators"]
+        if isinstance(error, HTTPError) and error.code in {403, 429, 503}:
             retry = error.headers.get("Retry-After", "")
-            delay = min(172800, int(retry)) if retry.isdecimal() and len(retry) < 8 else 86400
+            delay = 86400
+            if retry.isdecimal():
+                delay = int(retry) if len(retry) <= 10 else 10**10
+            elif retry:
+                _, until = timestamp(retry)
+                if until:
+                    delay = max(
+                        0,
+                        (
+                            datetime.fromisoformat(until) - datetime.fromisoformat(now)
+                        ).total_seconds(),
+                    )
+            if error.code == 403:
+                delay = max(delay, 86400)
             status["retryAfter"] = (
                 datetime.fromisoformat(now) + timedelta(seconds=delay)
             ).isoformat()
@@ -331,23 +385,29 @@ def retain_news(rows, start, today, sources):
             unique[row["id"]] = row
     # A single story syndicated across feeds only appears once per publisher and date.
     seen = set()
-    publisher_counts = {}
     retained = []
-    for row in sorted(
-        unique.values(), key=lambda item: (item["day"], item["published"] or ""), reverse=True
-    ):
+
+    def chronological_key(item):
+        stamp = datetime.fromisoformat(item["published"]).timestamp() if item["published"] else 0
+        return item["day"], stamp
+
+    for row in sorted(unique.values(), key=chronological_key, reverse=True):
         publisher = (sources[row["source"]]["name"], row["day"])
         key = (*publisher, normalized(row["title"]))
-        count = publisher_counts.get(publisher, 0)
-        if key not in seen and count < MAX_PER_PUBLISHER_DAY:
+        if key not in seen:
             retained.append(row)
-            publisher_counts[publisher] = count + 1
             seen.add(key)
     return retained[:2500]
 
 
+def is_data_file(url):
+    return bool(
+        re.search(r"\.(?:xml|rss|atom|json|csv|zip|gz)$", re.split(r"[?#]", url, 1)[0], re.I)
+    )
+
+
 def recap(rows, start, end, coverage):
-    selection = [row for row in rows if start <= row["day"] <= end]
+    selection = [row for row in rows if start <= row["day"] <= end and not is_data_file(row["url"])]
     active_days = [day for day in coverage if start <= day <= end]
     return {
         "from": start,
@@ -355,7 +415,12 @@ def recap(rows, start, end, coverage):
         "count": len(selection),
         "days": len(active_days),
         "headlines": [
-            {"title": row["title"], "url": row["url"], "source": row["source"]}
+            {
+                "title": row["title"],
+                "url": row["url"],
+                "source": row["source"],
+                "summary": row.get("summary", ""),
+            }
             for row in selection[:3]
         ],
     }
@@ -536,6 +601,77 @@ def collect_observations(output, keywords, today, now):
         )
 
 
+def due_sources(sources, previous, now):
+    """Oldest checks first, one feed per host, respecting shared host cooldowns."""
+    hosts = {key: urlsplit(row["url"]).hostname for key, row in sources.items()}
+    busy = {
+        host for key, host in hosts.items() if previous.get(key, {}).get("retryAfter", "") > now
+    }
+    active = [key for key, row in sources.items() if row["kind"] != "pending"]
+    # Also throttle manual reruns across sibling feeds on the same host.
+    current = datetime.fromisoformat(now)
+    for key, host in hosts.items():
+        state = previous.get(key, {})
+        # Older snapshots recorded forbidden responses without a retry deadline.
+        hours = 24 if state.get("reason") == "http_403" else 1
+        if state.get("checkedAt", "") > (current - timedelta(hours=hours)).isoformat():
+            busy.add(host)
+    batch = []
+    for key in sorted(active, key=lambda k: previous.get(k, {}).get("checkedAt", "")):
+        if hosts[key] in busy:
+            continue
+        busy.add(hosts[key])
+        batch.append(sources[key])
+        if len(batch) >= max(1, len(active) // 2):
+            break
+    return batch
+
+
+def ranked_news(rows, sources, status, now):
+    """Penalize repeated publishers and fields within comparable freshness bands."""
+    publishers, fields = {}, {}
+    scored = []
+    current = datetime.fromisoformat(now)
+    for row in rows:
+        source = sources[row["source"]]
+        stamp = datetime.fromisoformat(row["published"]) if row["published"] else None
+        if stamp and stamp > current:
+            continue
+        age = (current - stamp).total_seconds() / 3600 if stamp else 24
+        state = status[row["source"]]
+        confirmed = state["state"] == "ok" and state.get("checkedAt") == now
+        score = -age + (2 if confirmed else 0)
+        if source["section"] == "government" and row.get("dateKind") == "published":
+            score += 1
+        if source["section"] == "government" and re.search("警報|避難|緊急|重大", row["title"]):
+            score += 6
+        scored.append((score, source["name"], source["field"], row))
+    ranked = []
+    for score, publisher, field, row in sorted(scored, key=lambda x: -x[0]):
+        penalty = 10 * publishers.get(publisher, 0) + 3 * fields.get(field, 0)
+        publishers[publisher] = publishers.get(publisher, 0) + 1
+        fields[field] = fields.get(field, 0) + 1
+        ranked.append((score - penalty, row))
+    return [row for _, row in sorted(ranked, key=lambda x: -x[0])]
+
+
+def daily_snapshot(payload, rows, recaps):
+    result = {**payload, "items": [], "recaps": recaps, "omitted": len(rows)}
+    remaining = (
+        DAILY_BYTES
+        - len(json.dumps(result, ensure_ascii=False, separators=(",", ":")).encode())
+        - 1
+    )
+    for row in rows:
+        size = len(json.dumps(row, ensure_ascii=False, separators=(",", ":")).encode()) + 1
+        if size > remaining:
+            continue
+        result["items"].append(row)
+        result["omitted"] -= 1
+        remaining -= size
+    return result
+
+
 def collect(output, *, observations=True, clock=None):
     checked = clock or datetime.now(JST)
     now, today = checked.isoformat(timespec="seconds"), checked.date()
@@ -544,38 +680,54 @@ def collect(output, *, observations=True, clock=None):
     sources = {row["id"]: row for row in read_json(CATALOG / "sources.json")}
     record = read_json(output / "archive.json", {})
     previous = record.get("status", {})
-    existing = [row for row in record.get("items", []) if row["source"] in sources]
+    existing = [
+        row
+        for row in [*record.get("items", []), *record.get("papers", [])]
+        if row["source"] in sources
+    ]
     terms = compile_terms(keywords)
     with ThreadPoolExecutor(max_workers=5) as pool:
         collected = list(
             pool.map(
                 lambda source: collect_source(source, previous, today, start, now, terms),
-                sources.values(),
+                due_sources(sources, previous, now),
             )
         )
-    status = {}
+    status = {key: previous.get(key, {"state": "waiting"}) for key in sources}
     for source_id, result, items in collected:
         status[source_id] = result
         if result["state"] in {"ok", "partial"} and items is not None:
             existing.extend(items)
-    retained = retain_news(existing, start.isoformat(), today.isoformat(), sources)
+    headlines = retain_news(
+        (row for row in existing if not sources[row["source"]].get("preprint")),
+        start.isoformat(),
+        today.isoformat(),
+        sources,
+    )
+    papers = retain_news(
+        (row for row in existing if sources[row["source"]].get("preprint")),
+        (today - timedelta(days=7)).isoformat(),
+        today.isoformat(),
+        sources,
+    )
     coverage = {
         day: count for day, count in record.get("coverage", {}).items() if day >= start.isoformat()
     }
-    coverage[today.isoformat()] = sum(result["state"] == "ok" for result in status.values())
+    coverage[today.isoformat()] = sum(
+        result["state"] == "ok" and result.get("checkedAt", "").startswith(today.isoformat())
+        for source_id, result in status.items()
+        if not sources[source_id].get("preprint")
+    )
     coverage = {day: count for day, count in coverage.items() if count}
     yesterday = today - timedelta(days=1)
     recaps = [
-        recap(retained, earliest.isoformat(), yesterday.isoformat(), coverage)
+        recap(headlines, earliest.isoformat(), yesterday.isoformat(), coverage)
         for earliest in (yesterday, today - timedelta(days=7), start)
     ]
     # Coverage reflects collectors that ran, while period counts reflect retained entries.
-    daily = [row for row in retained if row["day"] == today.isoformat()][:MAX_NEWS]
-    top = []
-    for field in ("社会", "経済", "国際", "科学", "防災", "文化", "スポーツ"):
-        item = next((row for row in daily if sources[row["source"]]["field"] == field), None)
-        if item:
-            top.append(item)
+    daily = ranked_news(
+        (row for row in headlines if row["day"] == today.isoformat()), sources, status, now
+    )
     payload = {
         "schema": 1,
         "day": today.isoformat(),
@@ -585,30 +737,114 @@ def collect(output, *, observations=True, clock=None):
             for key, value in status.items()
         },
     }
-    write_json(output / "archive.json", {"status": status, "coverage": coverage, "items": retained})
-    write_json(output / "daily.json", {**payload, "items": daily, "recaps": recaps})
     write_json(
-        output / "home.json",
-        {
-            "schema": 1,
-            "day": payload["day"],
-            "generatedAt": now,
-            "counts": {
-                state: sum(row["state"] == state for row in status.values())
-                for state in ("ok", "failed", "waiting", "partial")
-            },
-            "items": [
-                {**item, "publisher": sources[item["source"]]["name"]}
-                for item in (top or daily)[:4]
-            ],
-        },
+        output / "archive.json",
+        {"status": status, "coverage": coverage, "items": headlines, "papers": papers},
     )
+    write_json(output / "daily.json", daily_snapshot(payload, daily, recaps))
+    home_path = output / "home.json"
+    home = {
+        "schema": 1,
+        "day": payload["day"],
+        "generatedAt": now,
+        "counts": {
+            state: sum(row["state"] == state for row in status.values())
+            for state in ("ok", "failed", "waiting", "partial")
+        },
+        "items": home_digest_items(daily, headlines, sources, now),
+        "science": {
+            "news": home_digest_items(
+                [],
+                [row for row in headlines if sources[row["source"]]["field"] == "科学"],
+                sources,
+                now,
+                limit=3,
+            ),
+            "papers": home_digest_items(
+                [],
+                papers,
+                sources,
+                now,
+                limit=3,
+                window_hours=168,
+            ),
+        },
+    }
+    previous_summary = read_json(home_path, {}).get("aiSummary")
+    if previous_summary:
+        home["aiSummary"] = previous_summary
+    write_json(home_path, home)
     collect_law_history(output, now)
     if observations:
         collect_observations(output, keywords, today, now)
-    print(f"{today}: news={len(daily)} archive={len(retained)}")
+    feed_bytes = sum(result.get("bytes", 0) for _, result, _ in collected)
+    print(f"batch={len(collected)} successful_feed_body_bytes={feed_bytes}")
+    print(f"{today}: news={len(daily)} archive={len(headlines)} papers={len(papers)}")
     for source_id, source_status in status.items():
         print(source_id, source_status["state"], source_status.get("reason", ""))
+
+
+def home_digest_items(top, retained, sources, now, *, limit=10, window_hours=24):
+    """Build a bounded digest from source-validated items within the requested time window."""
+    current = datetime.fromisoformat(now)
+    if current.tzinfo is None:
+        raise ValueError("HOME digest clock must include a timezone")
+    cutoff = current - timedelta(hours=window_hours)
+    today = current.date().isoformat()
+    eligible = []
+    for item in retained:
+        source = sources.get(item.get("source"))
+        if not source or not item.get("id") or not item.get("url"):
+            continue
+        if is_data_file(item["url"]):
+            continue
+        published = item.get("published")
+        if item.get("dateKind") == "updated" and item.get("day") != today:
+            continue
+        if isinstance(published, str) and published:
+            try:
+                stamp = datetime.fromisoformat(published.replace("Z", "+00:00"))
+            except ValueError:
+                continue
+            if stamp.tzinfo is None or not cutoff <= stamp <= current:
+                continue
+        elif not published and item.get("day") == today:
+            stamp = current.replace(hour=0, minute=0, second=0, microsecond=0)
+        else:
+            continue
+        eligible.append((stamp.timestamp(), item))
+    eligible.sort(key=lambda entry: (entry[0], entry[1]["id"]), reverse=True)
+    # Keep editorial ranking within six-hour bands. Rotate publishers before
+    # repeating one, without discarding articles from the full archive.
+    priority = {row["id"]: i for i, row in enumerate(top)}
+
+    def freshness_band(stamp):
+        return int((current.timestamp() - stamp) // 21600)
+
+    eligible.sort(
+        key=lambda pair: (freshness_band(pair[0]), priority.get(pair[1]["id"], len(priority)))
+    )
+    counts = {}
+    candidates = []
+    ids, urls, titles = set(), set(), set()
+    for stamp, item in eligible:
+        title = " ".join(normalized(item.get("title", "")).split())
+        url = item["url"].split("#", 1)[0]
+        if item["id"] in ids or url in urls or (title and title in titles):
+            continue
+        ids.add(item["id"])
+        urls.add(url)
+        if title:
+            titles.add(title)
+        publisher = sources[item["source"]]["name"]
+        band = freshness_band(stamp)
+        key = (band, publisher)
+        count = counts.get(key, 0)
+        candidates.append((band, count, {**item, "publisher": publisher}))
+        counts[key] = count + 1
+    candidates.sort(key=lambda entry: entry[:2])
+    result = [row for _, _, row in candidates[: max(0, limit)]]
+    return result
 
 
 if __name__ == "__main__":

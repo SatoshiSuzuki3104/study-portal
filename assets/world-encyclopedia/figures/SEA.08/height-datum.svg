@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 570 236" role="img">
+<title>海面の標高にそろえる仮想計算</title>
+<rect width="570" height="236" fill="#f7fafc"/>
+<g fill="#183246" font-family="sans-serif" font-size="17">
+<text x="8" y="29">海面の標高にそろえる仮想計算（cm）</text>
+<line x1="284" x2="284" y1="58" y2="222" stroke="#183246"/>
+<text x="8" y="84">観測基準面の標高</text><rect x="182.48" y="70" width="101.52" height="18" fill="#276798"/><text x="496" y="84">-80</text>
+<text x="8" y="136">基準面からの海面高</text><rect x="284.00" y="122" width="184.00" height="18" fill="#276798"/><text x="496" y="136">145</text>
+<text x="8" y="188">海面の標高</text><rect x="284.00" y="174" width="82.48" height="18" fill="#276798"/><text x="496" y="188">65</text>
+</g>
+</svg>

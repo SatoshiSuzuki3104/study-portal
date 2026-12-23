@@ -1,0 +1,720 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "SW",
+  "items": {
+    "SW.04": {
+      "metric_id": "SW.04",
+      "title_ja": "最大フレア等級",
+      "title_en": "Maximum reported solar flare class",
+      "unit": "class",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-22",
+      "wikipedia": {
+        "summary": "太陽の活動領域に蓄えられた磁気エネルギーが急速に解放されると、さまざまな波長で一時的に放射が増す。太陽フレアの大きさを伝える方法の一つは、地球近傍の衛星で測る軟X線のピークを文字と数字の組で表すことである。文字は強さの桁を、数字はその桁での倍率を示す。最も高いピークを選ぶと、その日の代表的な強い現象が分かる。一方で、何件起きたか、どれほど続いたか、地上の通信にどのような影響があったかは別に調べる必要がある。",
+        "scope": "太陽フレアの基礎と指標の読み方",
+        "difference": "GOESの掲載イベントをピークの日本標準時で日別に分け、等級を強さに換算して比較する。連続波形の最大値とは別系列。",
+        "checked_at": "2026-12-22",
+        "ja": {
+          "title": "太陽フレア",
+          "url": "https://ja.wikipedia.org/wiki/%E5%A4%AA%E9%99%BD%E3%83%95%E3%83%AC%E3%82%A2"
+        },
+        "en": {
+          "title": "Solar flare",
+          "url": "https://en.wikipedia.org/wiki/Solar_flare"
+        },
+        "attribution": "日英Wikipediaを参考に独自記述。本文・画像の転載なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "最大フレア等級",
+        "lead": "最大フレア等級は、取得したイベントのうちピークが最も強いものの等級です。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 一番大きい数字を選べばよいか",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "掲示板にC9.0、M1.0、M2.0と並んだとする。数字だけ見れば9が一番大きい。しかし文字の違いは単位の目盛りを変える。すべてを同じ強さの単位に直せば、最も高いピークはM2.0だと判断できる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "GOES",
+                "SCALE",
+                "NX"
+              ]
+            },
+            {
+              "title": "B02 何を測った等級か",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "GOESのX線センサーには複数の波長帯がある。等級を読む際は1〜8オングストローム、すなわち0.1〜0.8 nmの帯域を確認する。地球近傍で受ける単位面積あたりの放射束を使うため、太陽が全方向、全波長に放出した総エネルギーとは異なる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "GOES",
+                "SCALE",
+                "NX"
+              ]
+            },
+            {
+              "title": "B03 棒の長さを読む",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "図の横軸をマイクロワット毎平方メートルにそろえると、C9.0とM1.0の差はわずか1である。一方、同じM級でもM1.0とM2.0では強さが2倍違う。文字の境界と物理的な差の大きさを分けて読もう。"
+                },
+                {
+                  "type": "figure",
+                  "id": "concept"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "GOES",
+                "SCALE",
+                "NX"
+              ]
+            },
+            {
+              "title": "B04 ピークだけに残らないもの",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "鋭い山が一つ立つ波形と、幅の広い山が続く波形では、最も高い点と曲線の下の面積の順位が変わり得る。総量を論じるなら背景放射の扱いと積分の始終端も定義する。等級にはその時間情報が入っていない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "GOES",
+                "SCALE",
+                "NX"
+              ]
+            },
+            {
+              "title": "B05 周囲の記録を結ぶ",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "SW.03は取得した時系列の最大、SW.04は掲載されたイベントの最大等級、SW.05は別の日次表から取る件数である。検出されたイベントの一覧に絞るかどうかと日付の決め方が違う。同じ日付だけで値が一致するとは限らない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "GOES",
+                "SCALE",
+                "NX"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 文字を係数に戻す",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "A、B、C、M、Xの基準は順に10の−8、−7、−6、−5、−4乗W/m²である。文字に続く倍率を掛けると、その公表等級に対応する値に戻せる。例えばB6.2なら0.62 μW/m²。元の測定値の全桁を復元する変換ではない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "F=q\\,10^e\\ \\mathrm{W\\,m^{-2}}",
+                  "note": "qは等級の倍率。指数eはAからXの順に−8から−4。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "GOES",
+                "SCALE",
+                "NX"
+              ]
+            },
+            {
+              "title": "T02 最大の選び方",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "各掲載行でピーク時刻をJSTに換算する。対象日の0時を含み翌日0時を含まない範囲に入る行だけを集め、換算した強さを比較する。最大に対応する元の文字列を残すと、丸め直しによる表示の違いを防げる。"
+                },
+                {
+                  "type": "math",
+                  "latex": "F_{\\max}=\\max_{i\\in I_d}F_i",
+                  "note": "Iは対象日にピークがある有効な掲載行の集合。空なら未定義。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "GOES",
+                "SCALE",
+                "NX"
+              ]
+            },
+            {
+              "title": "T03 時刻を三つに分ける",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "イベント表には開始、ピーク、終了の時刻がある。開始時刻で日を切ったカタログとピーク時刻で日を切ったカタログでは、同じフレアが別の日に載ることがある。照合には衛星番号、時刻の種類、時間帯を組にして使う。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "GOES",
+                "SCALE",
+                "NX"
+              ]
+            },
+            {
+              "title": "T04 表示の丸めと欠け",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "公表等級の倍率は有限桁で、近い二つのピークが同じ表記になることがある。ピーク時刻や衛星番号が違っても同じ強さの表示はあり得る。掲載が途切れた区間があれば、取得内の最大と一日全体の最大を分けて報告する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "GOES",
+                "SCALE",
+                "NX"
+              ]
+            },
+            {
+              "title": "T05 矩形波の思考実験",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "M3.0相当の強さが120秒、M1.0相当が720秒続く矩形波を仮定する。背景を無視した面積あたりのエネルギーは順に0.0036、0.0072 J/m²。ピークが3分の1でも後者の積算は2倍になる。実際の波形は一定ではない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "compare"
+                },
+                {
+                  "type": "math",
+                  "latex": "H=F\\Delta t",
+                  "note": "一定の放射照度Fに継続秒数を掛ける。Hの単位はJ/m²。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "GOES",
+                "SCALE",
+                "NX"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 表を読む順番",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "まず対象期間と取得時刻を見る。次にmax_timeとmax_classの両方があるかを調べ、日付を変換する。衛星番号は取得元を調べる手掛かりになる。更新される7日間の一覧なので、後から同じURLを開いても過去の行が残る保証はない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "GOES",
+                "SCALE",
+                "NX"
+              ]
+            },
+            {
+              "title": "E02 境界での検算",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "UTCの14時59分は同日23時59分JST、15時00分は翌日0時00分JSTとなる。前日の末尾と翌日の先頭を一件ずつ置いて確認すると、日付を先に切り落としたときの誤りを見つけやすい。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "GOES",
+                "SCALE",
+                "NX"
+              ]
+            },
+            {
+              "title": "E03 GOES 18の掲載例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "2026年12月22日取得のNOAA一覧で、12月16日JSTにピークを持つ行は01時40分B5.4、08時53分B6.2、19時44分B3.4、21時24分B3.6。すべて衛星18で、最大はB6.2。元のUTC表記では最大行は12月15日23時53分である。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "GOES",
+                "SCALE",
+                "NX"
+              ]
+            },
+            {
+              "title": "E04 一覧と連続値の照合",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "連続値を調べるなら同じ衛星と波長帯を選び、ピーク周辺の時間をそろえる。近接した複数の山がどうイベントに分けられたかを見ずに、波形の山の数をそのまま掲載件数と比較すると誤りやすい。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "GOES",
+                "SCALE",
+                "NX"
+              ]
+            },
+            {
+              "title": "E05 警報との距離",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "NOAAのR尺度は短波通信への影響を扱う。例えばM1はR1の基準に対応するが、一覧の一行は個々の受信地点での障害証明にはならない。通信経路の日照条件、利用周波数、同時刻の障害情報も照合する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "GOES",
+                "SCALE",
+                "NX"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 短波の利用者",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "昼側の電離圏下部で吸収が強まると、短波経路に影響し得る。通信の運用者は発生時の経路と現場の受信状況を残す。太陽フレア、地磁気の乱れ、地上機器の故障では確認する資料と時間尺度が違う。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "GOES",
+                "SCALE",
+                "NX"
+              ]
+            },
+            {
+              "title": "P02 引継ぎ時刻の例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "夜勤者が日本時間0時10分に強いイベントを見た場合、UTC欄では前日の15時10分になる。翌朝の引継ぎでは両方を明記し、開始時刻とピーク時刻も分ける。同じ事象が二日分の記録に重複するのを避けられる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "GOES",
+                "SCALE",
+                "NX"
+              ]
+            },
+            {
+              "title": "P03 自治体の非常通信",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "訓練記録に受信低下があれば、使用した無線の周波数帯、電源、アンテナ、他局の受信状況を順に点検する。短波への影響を別の方式にそのまま当てはめず、予備回線への切替は施設の手順に従う。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "GOES",
+                "SCALE",
+                "NX"
+              ]
+            },
+            {
+              "title": "P04 放射を扱う基礎",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "気象予報士の一般知識を補う演習として、波長をnm、強さをW/m²、時間積分をJ/m²に整理する。単位から、放射の強さと蓄積したエネルギーのどちらを比較しているかが分かる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "GOES",
+                "SCALE",
+                "NX"
+              ]
+            },
+            {
+              "title": "P05 等級と時刻の確認",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "次の独自問題ではまず等級を共通の単位へ直す。次に基準時刻を選び、日付が変わるかを確認する。掲載行がないときに何が分からないかも説明しよう。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "M9.0とX1.0はどちらが強い？",
+                  "answer": "X1.0。90と100 μW/m²を比較する。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "UTCで12月15日23時53分のピークは日本の何日か。",
+                  "answer": "12月16日。9時間加えて朝8時53分となる。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "掲載行が空ならA0と記録できるか。",
+                  "answer": "できない。比較するピークがないため最大は定まらない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "GOES",
+                "SCALE",
+                "NX"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "concept": {
+            "path": "figures/SW.04/concept.svg",
+            "alt": "C9.0 9 μW/m²、M1.0 10 μW/m²、M2.0 20 μW/m²",
+            "caption": "等級の数値部分と放射照度の順序は一致しない。",
+            "source": "自作。本文の仮想例を図示。"
+          },
+          "compare": {
+            "path": "figures/SW.04/compare.svg",
+            "alt": "短い M3.0 30 μW/m²、長い M1.0 10 μW/m²",
+            "caption": "棒はピーク値のみ。仮に2分と12分なら、長い方が時間積分で上回り得る。",
+            "source": "自作。本文の仮想例を図示。"
+          }
+        }
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "最大フレア等級は、取得したイベントのうちピークが最も強いものの等級です。",
+            "C9.0よりM1.0が上です。文字がCからMに変わると基準が10倍になります。",
+            "日付はピークの日本時間です。掲載がない日はゼロと断定できません。"
+          ],
+          "figures": [
+            "concept"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 一番大きい数字を選べばよいか"
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 棒の長さを読む"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "GOES",
+            "SCALE",
+            "NX"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "GOESの長波長側のX線帯は0.1〜0.8 nm。面積あたりに届く放射の強さを使って等級を比較します。",
+            "C9.0は9 μW/m²、M1.0は10 μW/m²、M2.0は20 μW/m²です。数字部分だけを並べると大小が逆転します。",
+            "UTCの15時は日本の翌日0時です。フレアが日付をまたぐ場合もピーク時刻で一度だけ日を決めます。",
+            "2026年12月16日JSTの取得例では4件の掲載ピークの最大はB6.2。これは観測期間全体の完全性を保証する値ではありません。"
+          ],
+          "figures": [
+            "concept",
+            "compare"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 何を測った等級か"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 最大の選び方"
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 矩形波の思考実験"
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 GOES 18の掲載例"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "GOES",
+            "SCALE",
+            "NX"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 一番大きい数字を選べばよいか",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 何を測った等級か",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 棒の長さを読む",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 文字を係数に戻す",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 最大の選び方",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 時刻を三つに分ける",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 表示の丸めと欠け",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 矩形波の思考実験",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 GOES 18の掲載例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 3,
+              "title": "E04 一覧と連続値の照合",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 引継ぎ時刻の例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 等級と時刻の確認",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "references": [
+        {
+          "id": "DATA",
+          "organization": "NOAA SWPC",
+          "title": "GOES X-ray flares",
+          "url": "https://services.swpc.noaa.gov/json/goes/primary/xray-flares-7-day.json",
+          "section": "max_time / max_class",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "GOES",
+          "organization": "NOAA SWPC",
+          "title": "GOES X-ray Flux",
+          "url": "https://www.spaceweather.gov/products/goes-x-ray-flux",
+          "section": "1–8 Angstrom / peak time",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "SCALE",
+          "organization": "NOAA SWPC",
+          "title": "NOAA Space Weather Scales",
+          "url": "https://www.spaceweather.gov/noaa-scales-explanation",
+          "section": "Radio Blackouts",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "NX",
+          "organization": "NEXUS",
+          "title": "集計処理",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/63fb0f655951ea70d1313298217c91745a6839dc/world_backend/extra507.py",
+          "section": "SW.04",
+          "checked_at": "2026-12-22"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "SW.03",
+          "relation": "時系列の最大放射照度"
+        },
+        {
+          "id": "SW.05",
+          "relation": "UTC日次のM級以上の件数"
+        },
+        {
+          "id": "SW.17",
+          "relation": "短波通信への影響尺度"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 2,
+          "theme": "一般知識の補助・太陽放射と大気"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": false,
+        "description": "GOESの掲載イベントをピークの日本標準時で日別に分け、等級を強さに換算して比較する。連続波形の最大値とは別系列。"
+      }
+    }
+  }
+}

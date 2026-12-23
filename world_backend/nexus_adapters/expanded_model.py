@@ -237,32 +237,43 @@ class ExpandedAdapter:
                 v = max(valid) if agg == "max" else sum(valid) / len(valid)
                 snap = self.ctx.iso(now) if kind == "FCST" else ""
                 # A partial day's mean/max is explicitly a partial aggregate, never a full-day observation.
-                out.append(
-                    self.ctx.record(
-                        source,
-                        m,
-                        d,
-                        kind,
-                        round(v, 5),
-                        unit,
-                        now,
-                        digest,
-                        url,
-                        loc,
-                        "モデル値・観測局実測ではない",
-                        snapshot=snap,
-                        coverage={"valid_hours": len(valid), "expected": 24},
-                        extra={
-                            "variable": k,
-                            "raw_unit": rawunit,
-                            "aggregation": agg,
-                            "resolution": "day_with_hourly_samples",
-                            "hourly_values": vals,
-                            "hourly_start_jst": d.isoformat() + "T00:00",
-                            "formula": agg + " of non-null hourly samples",
-                        },
+                summaries = [(m, v, agg, agg + " of non-null hourly samples")]
+                if (
+                    source == "om_hourly"
+                    and k == "visibility"
+                    and len(valid) == 24
+                    and all(self.ctx.number(sample, 0, 200000) for sample in valid)
+                ):
+                    # DWD ICON no longer supplies visibility. Reuse the existing
+                    # default-model forecast request, preserving its own source ID.
+                    summaries.append(("WX.57", min(valid), "min", "min of all 24 hourly samples"))
+                for metric, value, aggregation, formula in summaries:
+                    out.append(
+                        self.ctx.record(
+                            source,
+                            metric,
+                            d,
+                            kind,
+                            round(value, 5),
+                            unit,
+                            now,
+                            digest,
+                            url,
+                            loc,
+                            "モデル値・観測局実測ではない",
+                            snapshot=snap,
+                            coverage={"valid_hours": len(valid), "expected": 24},
+                            extra={
+                                "variable": k,
+                                "raw_unit": rawunit,
+                                "aggregation": aggregation,
+                                "resolution": "day_with_hourly_samples",
+                                "hourly_values": vals,
+                                "hourly_start_jst": d.isoformat() + "T00:00",
+                                "formula": formula,
+                            },
+                        )
                     )
-                )
         return out
 
     def parse_cities(self, data, digest, url, source, now, start, end):

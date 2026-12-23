@@ -1757,7 +1757,12 @@ function createEncyclopediaValidator() {
         (f) =>
           obj528(f) &&
           typeof f.path === 'string' &&
-          f.path.startsWith('figures/' + m.id + '/') &&
+          f.path.startsWith('figures/' + (f.shared_from ?? m.id) + '/') &&
+          (f.shared_from === undefined ||
+            (typeof f.shared_from === 'string' &&
+              f.shared_from !== m.id &&
+              ID528.test(f.shared_from) &&
+              e.related_metrics.some((r) => r?.id === f.shared_from))) &&
           /^figures\/[A-Z]+\.\d+\/[a-z0-9_-]+\.(svg|png|jpg|jpeg|webp)$/.test(f.path) &&
           str528(f.alt) &&
           str528(f.caption) &&
@@ -7407,6 +7412,7 @@ URB.04|~1~0^1I^1J^1K^1H^18<path d='M510 205q40-10 80 0t80 0t80 0t80 0' stroke='#
     }
     root.append(grid);
     if (activeLevel) root.querySelector('[data-level="' + activeLevel + '"]')?.focus();
+    else active?.dispatchEvent(new Event('nexus-after-redraw'));
   }
   function renderDepth(c) {
     const data = c.entry.learning_depth[c.depth];

@@ -1,0 +1,711 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "SW",
+  "items": {
+    "SW.28": {
+      "metric_id": "SW.28",
+      "title_ja": "惑星間磁場Bt 早朝最大",
+      "title_en": "Early morning peak interplanetary field strength",
+      "unit": "nT",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-22",
+      "wikipedia": {
+        "summary": "太陽風とともに移動する磁場は、圧縮された領域や磁気構造の通過により強さを変える。固定した時間帯で最も大きい磁場強度を記録すると、平均値に埋もれる短い増加を見つけやすい。一方、最大が一つ分かっても増加した期間や変化率は分からない。ピークが観測された時刻に磁場が北を向いていたか南を向いていたかも別に確認する必要がある。異なる間隔で集計された資料を比べる場合は同じ時間幅にそろえてから検討する。",
+        "scope": "太陽風の基礎と指標の読み方",
+        "difference": "日本時間0時から6時直前の主衛星のbtを使用。有効な1分値の最大を採用。360分中324分以上が必要。",
+        "checked_at": "2026-12-22",
+        "ja": {
+          "title": "太陽風",
+          "url": "https://ja.wikipedia.org/wiki/%E5%A4%AA%E9%99%BD%E9%A2%A8"
+        },
+        "en": {
+          "title": "Solar wind",
+          "url": "https://en.wikipedia.org/wiki/Solar_wind"
+        },
+        "attribution": "日英Wikipediaを参考に独自記述。本文・画像の転載なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "惑星間磁場Bt 早朝最大",
+        "lead": "早朝に最も強かった磁場の大きさを読みます。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 短い変化を残す",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "弱い値の間に一分だけ大きな強度が挟まると、平均では目立たないことがある。最大ならその高さを記録に残せる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "B02 対象と時刻",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "日本時間0時から6時直前の主衛星のbtを使用。有効な1分値の最大を採用。360分中324分以上が必要。一日の最大とは異なり、昼以降のピークは比較に加わらない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "B03 棒が違う訳",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "2、8、2の三点の合計は12で、平均は4。最大8と平均4は一つの区間から得られる異なる要約である。"
+                },
+                {
+                  "type": "figure",
+                  "id": "concept"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "B04 変化率の混同",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "最大が大きくても、そこまでゆっくり上がっていた可能性がある。直前との差や経過時間がなければ急な変動と判定できない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "B05 関連する量",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "全強度の最大を与える行でBzが正ならその時点の北向き成分は正である。最も強い南向きの時刻は別に探す。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 ピークと平均の比",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "最大を平均で割ると、平均に対してどれほど高いかが分かる。同じ高さが続けば1となり、短いピークがあれば大きくなり得る。"
+                },
+                {
+                  "type": "math",
+                  "latex": "C=B_{\\max}/\\bar B",
+                  "note": "同じ標本の正の平均で割る無次元比。公式な警戒区分ではない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "T02 集計の分母と範囲",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "入力のbt列を使う。全強度は負にならない。ゼロと欠測は別の扱いになる。 式のIは対象列が有効な分の集合、Nはその個数。結果はnTで表す。"
+                },
+                {
+                  "type": "math",
+                  "latex": "B_* = \\max_{i\\in I}B_i",
+                  "note": "btを用いた最大。欠測は集合に含めない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "T03 入力を特定する",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "配信行のactiveが真であることを確かめ、UTC前日15時以上21時未満を選ぶ。各軸の最大を別々に集めて長さを計算すると、どこにもない強度を作る場合がある。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "T04 有効率の点検",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "各時台に60個ずつの標本があった。全時刻があることだけで測器の校正精度は保証できない。 6時を過ぎても323分以下なら現行の集計は値を出さない。324分は採用条件の下限で、欠測の偏りがなくなる境界ではない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "T05 時間帯を分ける",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "0時台から5時台まで順に、各時台の最大は3.55、3.75、3.71、4.6、3.47、2.85（nT）。ピークを含んだ時台は3時台である。時台内の何分に出たかは元の行に戻って確認する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "compare"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 比の確認",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "4.60を全区間の平均約2.724で割ると約1.69。これは継続時間の倍率ではない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "E02 比較条件",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "観測間隔が異なる資料同士では、より短い時間幅の方に強いピークが残る場合がある。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "E03 速報で検算",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "2026年12月22日JST、NOAAのSOLAR1で有効360分。最大は日本時間3時41分。UTC前日18時41分で、Bz最小の3時30分より11分後である。 全区間の最大は4.6 nT。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "E04 標本間の限界",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "有効時刻が全て存在しても、分値よりも短い瞬間の最大を捉えたことにはならない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "E05 機器異常の検討",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "前後の値、時刻の重複、衛星交代、他成分を見比べてから原因を判断する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 データ点検",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "極値がある1分だけでなく、前後の有効時刻と機器状態を一緒に記録する。単独の大きな値を無条件に取り除かない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "P02 短いピーク",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "最大が一度だけなら、同じ最大が繰り返された日よりも集計間隔に依存しやすい。5分平均にし直したときの変化を調べよう。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "P03 自治体の設備調査",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "地上での磁場変化と上流の観測は時刻が異なる。保護装置の動作記録に上流ピークを直接の原因として書き込まない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "P04 最大の証明",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "すべての入力以上であることと、実際の標本として存在することの両方が必要になる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "P05 時刻と高さ",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "強度の最大と方向の変化を独立に答えよう。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "最大8、平均4の比は？",
+                  "answer": "2。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "平均0のとき同じ比は？",
+                  "answer": "0で割れないので未定義。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "3時41分JSTは何時UTCか。",
+                  "answer": "前日の18時41分。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "concept": {
+            "path": "figures/SW.28/concept.svg",
+            "alt": "最大 8 nT、平均 4 nT",
+            "caption": "入力が2、8、2 nTの例。平均にするとピークの高さが半分になる。",
+            "source": "自作。本文の仮想例を図示。"
+          },
+          "compare": {
+            "path": "figures/SW.28/compare.svg",
+            "alt": "日本時間の開始時刻順。0時台 3.55、1時台 3.75、2時台 3.71、3時台 4.6、4時台 3.47、5時台 2.85",
+            "caption": "主衛星の1分値から各時台の最大を計算。各時台60分。表示は小数第4位まで。",
+            "source": "NOAA SWPC RTSW（DATA）から自作。"
+          }
+        }
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "早朝に最も強かった磁場の大きさを読みます。",
+            "全強度のピークと最も南を向いた時刻は別です。",
+            "同じ値でも持続時間は異なる場合があります。"
+          ],
+          "figures": [
+            "concept"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 短い変化を残す"
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 棒が違う訳"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "TRACE",
+            "PHYS",
+            "NX"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "全強度btの1分値を使います。",
+            "最大を求める前に平均すると、短いピークが小さく見えます。",
+            "6時間の最大を取り出してから、同じ時刻のBzを参照します。",
+            "Bzが最小の行を選ぶ操作とは区別しましょう。"
+          ],
+          "figures": [
+            "concept",
+            "compare"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 対象と時刻"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 集計の分母と範囲"
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 時間帯を分ける"
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 速報で検算"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "TRACE",
+            "PHYS",
+            "NX"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 短い変化を残す",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 対象と時刻",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 棒が違う訳",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 ピークと平均の比",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 集計の分母と範囲",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 入力を特定する",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 有効率の点検",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 時間帯を分ける",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 速報で検算",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 3,
+              "title": "E04 標本間の限界",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 短いピーク",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 時刻と高さ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "references": [
+        {
+          "id": "DATA",
+          "organization": "NOAA SWPC",
+          "title": "Real Time Solar Wind",
+          "url": "https://services.swpc.noaa.gov/json/rtsw/rtsw_mag_1m.json",
+          "section": "SOLAR1 • 2026-12-22 00:00–06:00 JST • bt",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "TRACE",
+          "organization": "NOAA SWPC",
+          "title": "Real Time Solar Wind",
+          "url": "https://www.spaceweather.gov/products/solar-wind",
+          "section": "IMF GSM / Plasma",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "PHYS",
+          "organization": "NOAA SWPC",
+          "title": "Geomagnetic Storms",
+          "url": "https://www.spaceweather.gov/phenomena/geomagnetic-storms",
+          "section": "太陽風と地球磁気圏",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "NX",
+          "organization": "NEXUS",
+          "title": "早朝集計条件",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/71b69d7ca4e19e0f1f2523f4c3d16d69c494f019/world_backend/extra521.py",
+          "section": "solar_wind / SW.28",
+          "checked_at": "2026-12-22"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "SW.27",
+          "relation": "強度の代表値"
+        },
+        {
+          "id": "SW.30",
+          "relation": "最も南向きの成分"
+        },
+        {
+          "id": "SW.09",
+          "relation": "日別最新強度"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 2,
+          "theme": "一般知識の補助・太陽放射と大気"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": false,
+        "description": "日本時間0時から6時直前の主衛星のbtを使用。有効な1分値の最大を採用。360分中324分以上が必要。"
+      }
+    }
+  }
+}

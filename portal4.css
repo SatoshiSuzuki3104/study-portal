@@ -170,6 +170,14 @@ body.practice-mode main > :not(#practicePane):not(#global40) {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
   gap: 10px;
 }
+/* The unified observation ledger is one full-width panel, not a metric tile. */
+#world500Metrics.g40primarymetrics {
+  grid-template-columns: minmax(0, 1fr);
+}
+#world500Metrics > .world517-audit {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
 .g40metric {
   padding: 14px;
   border: 1px solid var(--line);
@@ -3100,6 +3108,12 @@ header.nexus-command-center {
     min-width: 0;
     overflow-wrap: anywhere;
   }
+  #practicePane .g40filters > label {
+    overflow: clip;
+  }
+  #practicePane .g40filters > label > :is(select, input):focus-visible {
+    outline-offset: -2px;
+  }
   #ojt408Stages,
   #workList {
     display: grid;
@@ -3354,6 +3368,38 @@ button.world500-ai-button:focus-visible {
 #worldIntelligenceSections {
   row-gap: 8px;
 }
+#worldIntelligenceContent .intelligence-filters {
+  display: grid;
+  gap: 6px;
+  margin-block: 12px;
+}
+#worldIntelligenceContent .intelligence-filter {
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+#worldIntelligenceContent .intelligence-filter summary {
+  cursor: pointer;
+  padding-block: 5px;
+  font-weight: 600;
+}
+#worldIntelligenceContent .intelligence-filter-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 2px 12px;
+  margin-block-start: 4px;
+}
+#worldIntelligenceContent .intelligence-filter label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  cursor: pointer;
+}
+#worldIntelligenceContent .intelligence-filter input {
+  flex: none;
+  margin: 0;
+}
 #worldIntelligenceContent article {
   padding-block: 12px;
   border-block-end: 1px solid var(--line);
@@ -3376,4 +3422,76 @@ button.world500-ai-button:focus-visible {
   stroke: currentColor;
   stroke-dasharray: 3 4;
   opacity: 0.5;
+}
+
+body.home-mode .layout {
+  grid-template-columns: minmax(0, 1fr);
+}
+body.home-mode aside,
+body.home-mode main > :not(#homePane),
+#homePane[hidden] {
+  display: none !important;
+}
+#homePane {
+  max-width: 1120px;
+  margin: auto;
+}
+#homeWeather .nx-startup-weather {
+  margin: 0 auto 16px;
+  padding: clamp(12px, 2vw, 24px);
+  width: 100%;
+}
+.home-columns {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 390px), 1fr));
+}
+#homeChanges {
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+.nexus-command-center #studyModes .nexus-module[data-module='home'] {
+  --module-accent: #18aa94;
+}
+
+/* HOME weather follows the selected Appearance palette. */
+:is(#storageStartup, #homeWeather) .nx-startup-weather {
+  border-color: var(--line);
+  color: var(--txt);
+  background: var(--card);
+}
+:is(#storageStartup, #homeWeather) .nx-startup-weather-days > [data-weather-day] {
+  background: var(--inset);
+}
+:is(#storageStartup, #homeWeather) .nx-startup-weather-source {
+  color: var(--mut);
+}
+:is(#storageStartup, #homeWeather) .nx-startup-weather-source a {
+  color: var(--accent);
+}
+
+/* Knowledge discovery uses the existing paper cards in both workspaces. */
+.paper-knowledge-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+.paper-knowledge-item {
+  min-width: 0;
+  white-space: normal;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.paper-knowledge-item .paper-title,
+.paper-knowledge-item .paper-meta {
+  display: block;
+}
+.paper-knowledge-item .paper-meta {
+  color: var(--mut);
+  font-size: 12px;
+  margin-top: 6px;
+}
+#paperKnowledgeDetail #paperReviewBox > .row[hidden] {
+  display: none;
 }

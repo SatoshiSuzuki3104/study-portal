@@ -1,0 +1,741 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "SW",
+  "items": {
+    "SW.16": {
+      "metric_id": "SW.16",
+      "title_ja": "放射線嵐S等級",
+      "title_en": "Estimated solar radiation storm level",
+      "unit": "S",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-22",
+      "wikipedia": {
+        "summary": "太陽活動に伴って高いエネルギーを得た陽子が地球付近に多く到来すると、人工衛星の機器や極域の通信に影響が現れることがある。米国の宇宙天気予報センターは、一定のエネルギー以上の陽子がどれほど到来したかをもとに放射線嵐を五段階に区分する。粒子の到来が強まった時刻は太陽からの光が強まった時刻とは限らない。また、段階は個々の乗客や地上の人が受けた放射線の量を直接表すものではない。",
+        "scope": "宇宙天気の基礎と指標の読み方",
+        "difference": "10 MeV以上の陽子フラックスの日本時間日内取得最大からS相当を計算する。S0は内部表記で公式な第六の段階ではない。",
+        "checked_at": "2026-12-22",
+        "ja": {
+          "title": "宇宙天気",
+          "url": "https://ja.wikipedia.org/wiki/%E5%AE%87%E5%AE%99%E5%A4%A9%E6%B0%97"
+        },
+        "en": {
+          "title": "Space weather",
+          "url": "https://en.wikipedia.org/wiki/Space_weather"
+        },
+        "attribution": "日英Wikipediaを参考に独自記述。本文・画像の転載なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "放射線嵐S等級",
+        "lead": "S等級は、高エネルギー陽子の到来の強さを区分したものです。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 何が強くなったのか",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "宇宙天気の情報にS2と書かれていても、個々の粒子のエネルギーがS1の2倍という意味ではない。対象となるエネルギー帯を決めて、その中に入る陽子の到来の強さを比べる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX",
+                "SCALE",
+                "SOL"
+              ]
+            },
+            {
+              "title": "B02 二つの10を分ける",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "一つ目の10は粒子を選ぶ10 MeV、二つ目はS1の下限10 pfuである。100 MeV以上の別の列で10 pfuに達したかを判定すると、使っている母集団が変わる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX",
+                "SCALE",
+                "SOL"
+              ]
+            },
+            {
+              "title": "B03 境界の読み方",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "図では99から100への増加だけが段階を変える。100から101も同じ1 pfuの増加だが区分は同じである。区分の段差を物理現象の不連続な変化と取り違えない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "concept"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX",
+                "SCALE",
+                "SOL"
+              ]
+            },
+            {
+              "title": "B04 光と粒子の到来",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "フレアのX線は電磁波として届く。陽子の移動には磁場のつながりや散乱も関わる。X線が最大になった分に陽子も最大になると決めて探索範囲を狭めるとピークを見落とし得る。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX",
+                "SCALE",
+                "SOL"
+              ]
+            },
+            {
+              "title": "B05 三つの尺度",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Sは高エネルギー陽子、Rは太陽X線による通信影響、Gは地磁気活動を扱う。同じ番号でも入力は異なる。Sが高いという情報をRの代用にはできない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX",
+                "SCALE",
+                "SOL"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 十倍ごとのしきい値",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "10を出発点に10倍を繰り返す。S3の下限はS1の100倍になる。この倍率は境界値同士の比較である。S3の日の実際の最大が任意のS1の日の100倍とは限らない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "F_j=10^j\\ \\mathrm{pfu}",
+                  "note": "jは1から5の整数。Fは各段階の下限。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX",
+                "SCALE",
+                "SOL"
+              ]
+            },
+            {
+              "title": "T02 境界を数える",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "日内最大に対し五つの下限を小さい順に並べ、達した下限の個数を数える。内部値0は有効な最大が10未満のときだけ得られる。有効な標本がなければ判定に進まない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "s=\\sum_{j=1}^{5}\\mathbf{1}(F_{\\max}\\ge F_j)",
+                  "note": "括弧内が真なら1、偽なら0。日内取得最大は同じ帯域のpfu。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX",
+                "SCALE",
+                "SOL"
+              ]
+            },
+            {
+              "title": "T03 衛星資料を選ぶ",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "GOESの積分陽子データには下限エネルギーごとの行がある。時刻、衛星番号、対象帯域、fluxを一組で読む。主衛星の交代が起こり得るため、衛星番号を期間全体で固定したと仮定しない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX",
+                "SCALE",
+                "SOL"
+              ]
+            },
+            {
+              "title": "T04 丸めの影響",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "9.96 pfuを小数第1位で表示すると10.0になる。元の値は10未満であり、表示値から区分を計算し直すと境界をまたぐ。判定には丸める前の入力を使う。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX",
+                "SCALE",
+                "SOL"
+              ]
+            },
+            {
+              "title": "T05 日最大を選ぶ練習",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "朝8、昼120、夜15 pfuなら三標本中の最大は120。10と100の二境界に達し、1000には達していない。したがってこの三標本での参考段階は2となる。"
+                },
+                {
+                  "type": "figure",
+                  "id": "compare"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX",
+                "SCALE",
+                "SOL"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 何日の現象か",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "原資料の時刻をUTCから日本時間へ変換した後で日付を選ぶ。UTCの15時は日本の翌日0時。開始から終了までをひとまとめにする公式イベント資料とは集計の単位が異なる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX",
+                "SCALE",
+                "SOL"
+              ]
+            },
+            {
+              "title": "E02 強さと長さ",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "最大120 pfuが一度だけの列と、同じ値が数時間続く列の参考段階は同じになる。継続を調べる目的なら元の時系列に戻り、欠測区間をまたいで継続したと推定しない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX",
+                "SCALE",
+                "SOL"
+              ]
+            },
+            {
+              "title": "E03 公開例の判定",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "2026年12月21日JSTに取得対象となるGOESの10 MeV以上の288時刻で、最大は衛星18の15時20分、約0.341418 pfu。10未満のため内部表記はS0。NOAAの発表履歴を調べて警報の有無を断定した結果ではない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX",
+                "SCALE",
+                "SOL"
+              ]
+            },
+            {
+              "title": "E04 欠測と速報",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "日初と日末の近くにデータがあっても途中の連続性は保証されない。実装の取得範囲の確認と観測機器の品質保証を分け、再取得で変わり得る速報には確認日を添える。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX",
+                "SCALE",
+                "SOL"
+              ]
+            },
+            {
+              "title": "E05 影響を説明する条件",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "放射線環境は高度、緯度、遮蔽、粒子のエネルギー分布で異なる。Sという段階だけでは特定の機器の故障率や人の実効線量を計算するための情報が足りない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX",
+                "SCALE",
+                "SOL"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 衛星の運用記録",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "ビット反転などの異常を調べるとき、イベントの時刻と機器の状態、訂正機能のログを残す。日別の段階が同じだけで原因を陽子と特定せず、地上試験の既知の異常とも比較する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX",
+                "SCALE",
+                "SOL"
+              ]
+            },
+            {
+              "title": "P02 極域の通信例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "極域を通る短波経路の不調が報告されたときは経路、周波数、時刻を確認する。太陽に照らされた側でのX線による短波障害と区別するため、関連する別の尺度も参照する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX",
+                "SCALE",
+                "SOL"
+              ]
+            },
+            {
+              "title": "P03 公共施設の情報掲示",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "科学館でS0を表示するなら、凡例に対象帯域、単位、内部表記の意味を添える。観測がない日の空欄と見分けられるようにし、公式の運用情報への参照先も示す。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX",
+                "SCALE",
+                "SOL"
+              ]
+            },
+            {
+              "title": "P04 段階と比の練習",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "一つの段階の内部にも広い幅がある。S2相当とだけ分かるときに言えるのは100以上1000未満という範囲である。正確な比が必要なら元のフラックスを読む。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX",
+                "SCALE",
+                "SOL"
+              ]
+            },
+            {
+              "title": "P05 境界の演習",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "独自問題では有効な観測があるか、下限エネルギーは正しいか、どの境界まで達したかの順で答えよう。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "ちょうど1000 pfuなら？",
+                  "answer": "S3相当。1000を含む。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "S4の下限はS2の何倍？",
+                  "answer": "1万を100で割って100倍。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "配信が全て欠測ならS0か。",
+                  "answer": "判定不能。S0には有効な入力が必要。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "DOC",
+                "NX",
+                "SCALE",
+                "SOL"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "concept": {
+            "path": "figures/SW.16/concept.svg",
+            "alt": "直前 99 pfu、境界 100 pfu、直後 101 pfu",
+            "caption": "99はS1、100と101はS2相当。横軸は粒子フラックス。",
+            "source": "自作。本文の仮想例を図示。"
+          },
+          "compare": {
+            "path": "figures/SW.16/compare.svg",
+            "alt": "朝 8 pfu、昼 120 pfu、夜 15 pfu",
+            "caption": "最大120からS2相当。最後の値15だけを使うとS1相当になる。",
+            "source": "自作。本文の仮想例を図示。"
+          }
+        }
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "S等級は、高エネルギー陽子の到来の強さを区分したものです。",
+            "10 MeV以上の陽子で10 pfuに達するとS1の水準です。",
+            "この画面の日別の参考値から警報の発表時刻や被ばく線量は分かりません。"
+          ],
+          "figures": [
+            "concept"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 何が強くなったのか"
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 境界の読み方"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "DOC",
+            "NX",
+            "SCALE",
+            "SOL"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "MeVは粒子一つのエネルギー、pfuは陽子の到来の強さを示します。",
+            "S1からS5の下限は10、100、1000、1万、10万pfu。境界値を含みます。",
+            "たとえば最大がちょうど100 pfuならS2相当です。",
+            "日付をまたいだ現象は二つの日別値に影響することがあります。日数をイベント数に読み替えないでください。"
+          ],
+          "figures": [
+            "concept",
+            "compare"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 二つの10を分ける"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 境界を数える"
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 日最大を選ぶ練習"
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 公開例の判定"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "DOC",
+            "NX",
+            "SCALE",
+            "SOL"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 何が強くなったのか",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 二つの10を分ける",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 境界の読み方",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 十倍ごとのしきい値",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 境界を数える",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 衛星資料を選ぶ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 丸めの影響",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 日最大を選ぶ練習",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 公開例の判定",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 3,
+              "title": "E04 欠測と速報",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 極域の通信例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 境界の演習",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "references": [
+        {
+          "id": "DATA",
+          "organization": "NOAA SWPC",
+          "title": "GOES primary — integral-protons",
+          "url": "https://services.swpc.noaa.gov/json/goes/primary/integral-protons-7-day.json",
+          "section": "2026年12月21日JST • flux / energy / satellite",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "DOC",
+          "organization": "NOAA SWPC",
+          "title": "GOES proton flux",
+          "url": "https://www.spaceweather.gov/products/goes-proton-flux",
+          "section": "測定帯域と運用上の注意",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "NX",
+          "organization": "NEXUS",
+          "title": "集計・閾値",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/0450711c5f66722518cf230348eb2d67e76f7a05/world_backend/extra507.py",
+          "section": "parse_goes / SW.16",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "SCALE",
+          "organization": "NOAA SWPC",
+          "title": "NOAA Space Weather Scales",
+          "url": "https://www.spaceweather.gov/noaa-scales-explanation",
+          "section": "Solar Radiation Storms",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "SOL",
+          "organization": "NOAA SWPC",
+          "title": "Solar Radiation Storm",
+          "url": "https://www.spaceweather.gov/phenomena/solar-radiation-storm",
+          "section": "陽子のエネルギーとpfu",
+          "checked_at": "2026-12-22"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "SW.18",
+          "relation": "判定に使う陽子フラックス"
+        },
+        {
+          "id": "SW.17",
+          "relation": "X線を使う別の尺度"
+        },
+        {
+          "id": "SW.15",
+          "relation": "地磁気活動の参考区分"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 2,
+          "theme": "一般知識の補助・太陽放射と大気"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": false,
+        "description": "10 MeV以上の陽子フラックスの日本時間日内取得最大からS相当を計算する。S0は内部表記で公式な第六の段階ではない。"
+      }
+    }
+  }
+}

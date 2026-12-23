@@ -1,0 +1,711 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "SW",
+  "items": {
+    "SW.13": {
+      "metric_id": "SW.13",
+      "title_ja": "日最大Kp",
+      "title_en": "Daily maximum estimated Kp",
+      "unit": "Kp",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-22",
+      "wikipedia": {
+        "summary": "地磁気の活動を日別に比べるには、一日のうちで最も高い段階に達した時間帯を取り出す方法がある。三時間ごとのKp指数を用いれば、一日を八つに分けて最大の段階を探せる。短い高まりを見逃しにくい反面、同じ大きさの乱れが一度だけ起きた日と何度も続いた日を、最大値だけで見分けることはできない。どの日付に含めるかは時間帯の取り方にもよる。集計済みの区間数とピークに達した時刻を残しておくと解釈しやすい。",
+        "scope": "磁気嵐の基礎と指標の読み方",
+        "difference": "日本時間の対象日に対応するNOAA推定Kpの完了区間から最大を取る。過去日は8区間が必要で当日は途中集計になり得る。",
+        "checked_at": "2026-12-22",
+        "ja": {
+          "title": "磁気嵐",
+          "url": "https://ja.wikipedia.org/wiki/%E7%A3%81%E6%B0%97%E5%B5%90"
+        },
+        "en": {
+          "title": "Geomagnetic storm",
+          "url": "https://en.wikipedia.org/wiki/Geomagnetic_storm"
+        },
+        "attribution": "日英Wikipediaを参考に独自記述。本文・画像の転載なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "日最大Kp",
+        "lead": "日最大Kpは、対象日に取得した完了区間の最も高いKpです。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 昨日の最大は何を残すか",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "朝に強い乱れがあって昼に静まった日を振り返る。夜の最新値だけでは朝の高まりは分からない。一日の最大ならその高さが残るが、時刻や回数は別に記録する必要がある。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "INDEX",
+                "G",
+                "NX0"
+              ]
+            },
+            {
+              "title": "B02 対象日の定義",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "日本標準時の0時を含み翌日の0時を含まない範囲に開始点を置く。最後の21時開始分は翌0時に終わる。日付は区間開始を基準とし、データを受け取った日を使わない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "INDEX",
+                "G",
+                "NX0"
+              ]
+            },
+            {
+              "title": "B03 棒の上端を追う",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "図で描いた3区間だけなら最大は5で、最後の3ではない。省略された0〜3時にそれより大きい値があれば結果は変わる。図に見える最大と一日全体の最大を区別しよう。"
+                },
+                {
+                  "type": "figure",
+                  "id": "concept"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "INDEX",
+                "G",
+                "NX0"
+              ]
+            },
+            {
+              "title": "B04 平均との違い",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "ある一つの区間だけが上がれば、最大は大きく変わっても他の7区間は変わらない。最大が同じでも日中ずっと静かだったかは判断できない。Kpの値を足し合わせてもエネルギー量にはならない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "INDEX",
+                "G",
+                "NX0"
+              ]
+            },
+            {
+              "title": "B05 別の指標につなぐ",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "同じ入力からSW.12は時刻順の末尾を、SW.13は値の最大を選ぶ。SW.15はさらに段階にまとめる。処理が進むたびに元の時刻や細かな数値を復元しにくくなる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "INDEX",
+                "G",
+                "NX0"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 最大と時刻の集合",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "日付に含まれる有効な区間を並べ、全値以上で、実際に列中にある値を探す。最大を与える区間は一つとは限らない。二つあれば両方の開始時刻を記す。"
+                },
+                {
+                  "type": "math",
+                  "latex": "M_d=\\max_{i\\in I_d}K_i",
+                  "note": "Iは採用した完了区間、Kは各区間の推定Kp。空のときは最大を置かない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "INDEX",
+                "G",
+                "NX0"
+              ]
+            },
+            {
+              "title": "T02 途中経過の更新",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "昨日までの確定作業とは別に、当日は新しい区間が入るたびに直前の最大と比較できる。元の値に訂正がない条件では途中最大は下がらない。ピーク値の訂正があればこの性質は保証されない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "M_{j+1}=\\max(M_j,K_{j+1})",
+                  "note": "最初の有効値で初期化し、過去の入力に訂正がない場合。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "INDEX",
+                "G",
+                "NX0"
+              ]
+            },
+            {
+              "title": "T03 観測から集計へ",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "地上観測所の水平成分の変動をもとに提供された推定指数が入力である。NEXUS側の最大操作は観測所を選び直す計算ではない。NOAA配信の同一系列を時刻方向に比較している。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "INDEX",
+                "G",
+                "NX0"
+              ]
+            },
+            {
+              "title": "T04 欠測に弱い理由",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "最大だった区間が一つだけ欠けると、残りが7個そろっても最大を過小評価し得る。空白が一つという数だけでは誤差の大きさは分からない。既知の最大を下限として扱えるのは既知の値に訂正がない場合だ。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "INDEX",
+                "G",
+                "NX0"
+              ]
+            },
+            {
+              "title": "T05 継続情報を補う",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "図の甲では5以上が1区間、乙では4区間。該当区間の時間幅を合計すると3時間と12時間になる。それぞれの3時間を通じて磁場が一定だったことを意味しない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "compare"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "INDEX",
+                "G",
+                "NX0"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 確認すべき項目",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "出典、基準時刻、取得できた区間の開始一覧を先に見る。過去日は8区間が基本である。日付が同じ行が8本あっても、重複があれば異なる8区間とはいえない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "INDEX",
+                "G",
+                "NX0"
+              ]
+            },
+            {
+              "title": "E02 UTC日とのずれ",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "UTCの15時から24時は、日本では翌日の最初の9時間になる。UTC日別の表と日本日別の表で最大が違う場合、最大を与えた区間がどちら側に属するかを突き合わせる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "INDEX",
+                "G",
+                "NX0"
+              ]
+            },
+            {
+              "title": "E03 8区間を並べる",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "2026年12月21日JSTのNOAA推定Kpは0時開始から順に1.00、1.33、3.00、2.33、2.33、1.00、2.33、1.33。最大3.00は日本時間6〜9時。UTCでは前日の21時開始である。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "INDEX",
+                "G",
+                "NX0"
+              ]
+            },
+            {
+              "title": "E04 離散化の影響",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "短い時間内の急な変動の時刻を3時間の指数から秒単位で読み取ることはできない。ピーク区間が分かったら、現地の磁力計のより細かい時系列を探す。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "INDEX",
+                "G",
+                "NX0"
+              ]
+            },
+            {
+              "title": "E05 比較の判断",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "正午までの4区間と昨日の全8区間を比べると、昨日には大きな値が入る機会がより多い。同じ経過時間でいったん比較し、全区間がそろってから再評価する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "INDEX",
+                "G",
+                "NX0"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 保守日の抽出",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "日最大を使うと多数の日誌から重点的に確認する日を選べる。抽出した日は保守記録と同じ時間系でピーク区間を照合し、実際の点検記録へ戻る。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "INDEX",
+                "G",
+                "NX0"
+              ]
+            },
+            {
+              "title": "P02 同率の事例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "午前と夕方に同じ最大があったのに先頭時刻だけ保存すれば、夕方の通信試験との時間関係を見落とす。該当区間すべてを列挙し、離れた区間を一本の連続時間としない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "INDEX",
+                "G",
+                "NX0"
+              ]
+            },
+            {
+              "title": "P03 庁舎の日報",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "当直の交代が午前9時なら、勤務日と暦日は一致しない。前夜からの業務日誌に暦日別最大を貼る場合は対象時間を記し、翌勤務者の記録を含むか確認する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "INDEX",
+                "G",
+                "NX0"
+              ]
+            },
+            {
+              "title": "P04 集計の検算",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "最大は各データ以上で、少なくとも一つのデータと等しい。この二条件を手計算の検算に使える。範囲や単位の確認だけでは、最新値との取り違えを見抜けない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "INDEX",
+                "G",
+                "NX0"
+              ]
+            },
+            {
+              "title": "P05 欠けた記録の演習",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "次の問いは最大の値、時刻、資料の完全性を独立に答える。値が計算できることと、資料が十分なことを分けて考える。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "2、5、5、3ならピークは何区間？",
+                  "answer": "2区間。最大値は5。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "途中最大4に3が加わると？",
+                  "answer": "4のまま。新しい3は最大を超えない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "過去日に7区間しかなければ？",
+                  "answer": "現行処理ではその日の更新を見送る。欠けた1区間の値を推測しない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "INDEX",
+                "G",
+                "NX0"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "concept": {
+            "path": "figures/SW.13/concept.svg",
+            "alt": "03〜06時 2 Kp、06〜09時 5 Kp、09〜12時 3 Kp",
+            "caption": "正午に確認した一部の区間。最後の棒より中央の棒が高い。",
+            "source": "自作。本文の仮想例を図示。"
+          },
+          "compare": {
+            "path": "figures/SW.13/compare.svg",
+            "alt": "甲の日 1 区間、乙の日 4 区間",
+            "caption": "Kpが5以上の区間を数えた仮想例。最大値と回数は別の統計。",
+            "source": "自作。本文の仮想例を図示。"
+          }
+        }
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "日最大Kpは、対象日に取得した完了区間の最も高いKpです。",
+            "最新値が低くても朝のピークは日最大に残ります。",
+            "今日の途中経過と過去の8区間分を区別しましょう。"
+          ],
+          "figures": [
+            "concept"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 昨日の最大は何を残すか"
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 棒の上端を追う"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "INDEX",
+            "G",
+            "NX0"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "日本の0時から翌0時までを3時間ずつに分けると8区間です。",
+            "同じ値が何度あっても最大は一つの値です。ピーク時刻の候補は複数あり得ます。",
+            "当日の最大は未完了区間を含まず、後から高い区間が加わると更新されます。",
+            "過去の行が不足する場合は、残った区間だけで完全な一日の最大を名乗れません。"
+          ],
+          "figures": [
+            "concept",
+            "compare"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 対象日の定義"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 途中経過の更新"
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 継続情報を補う"
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 8区間を並べる"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "INDEX",
+            "G",
+            "NX0"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 昨日の最大は何を残すか",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 対象日の定義",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 棒の上端を追う",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 最大と時刻の集合",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 途中経過の更新",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 観測から集計へ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 欠測に弱い理由",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 継続情報を補う",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 8区間を並べる",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 3,
+              "title": "E04 離散化の影響",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 同率の事例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 欠けた記録の演習",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "references": [
+        {
+          "id": "DATA",
+          "organization": "NOAA SWPC",
+          "title": "Planetary K Index",
+          "url": "https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json",
+          "section": "2026年12月21日JSTの完了区間",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "INDEX",
+          "organization": "NOAA SWPC",
+          "title": "Planetary K-index",
+          "url": "https://www.spaceweather.gov/products/planetary-k-index",
+          "section": "K-index / estimated planetary Kp",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "G",
+          "organization": "NOAA SWPC",
+          "title": "NOAA Space Weather Scales",
+          "url": "https://www.spaceweather.gov/noaa-scales-explanation",
+          "section": "Geomagnetic Storms",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "NX0",
+          "organization": "NEXUS",
+          "title": "集計処理 nexus_adapters/noaa_space_weather.py",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/426bd753287750202b2ecfbb1d8e03ed471decfb/world_backend/nexus_adapters/noaa_space_weather.py",
+          "section": "SW.13",
+          "checked_at": "2026-12-22"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "SW.12",
+          "relation": "最新完了区間の値"
+        },
+        {
+          "id": "SW.15",
+          "relation": "最大値を段階化するG相当"
+        },
+        {
+          "id": "SW.14",
+          "relation": "別の指数では最小を選ぶ"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 2,
+          "theme": "一般知識の補助・地球を取り巻く環境と時系列の読解"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": false,
+        "description": "日本時間の対象日に対応するNOAA推定Kpの完了区間から最大を取る。過去日は8区間が必要で当日は途中集計になり得る。"
+      }
+    }
+  }
+}

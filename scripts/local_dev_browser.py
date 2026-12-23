@@ -114,8 +114,50 @@ def policy_fixture(executable):
                 thread.join()
 
 
+def check_lost_response(desktop, phone, commit_url, read_remote):
+    """Commit once on loopback, then drop only its acknowledgement."""
+    from test_storage import add_milestone, sync_device
+
+    before = read_remote()
+    lost = []
+
+    def drop(route):
+        if route.request.method != "POST" or lost:
+            return route.fallback()
+        response = route.fetch(max_redirects=0)
+        assert response.ok and response.json()["ok"]
+        lost.append(response.json()["revision"])
+        route.abort("failed")
+
+    phone.context.route(commit_url, drop)
+    try:
+        add_milestone(phone, "lost-response")
+        expect(phone.locator("#syncBadge")).to_contain_text("同期エラー", timeout=20000)
+        after = read_remote()
+        assert lost == [before["revision"] + 1] == [after["revision"]]
+    finally:
+        phone.context.unroute(commit_url, drop)
+
+    # Let the app's backoff timer retry, without touching the sync button.
+    expect(phone.locator("#syncBadge")).to_have_text("同期済み", timeout=45000)
+    assert read_remote() == after
+    sync_device(desktop)
+    diary = after["payload"]["diaryStudy"]
+    assert diary["items"] == before["payload"]["diaryStudy"]["items"]
+    assert sorted(m["title"] for m in diary["milestones"].values()) == [
+        "desktop",
+        "lost-response",
+        "phone",
+    ]
+    assert desktop.evaluate("state.diaryStudy") == phone.evaluate("state.diaryStudy") == diary
+    return before, after
+
+
 def live_app(workdir, executable):
     from local_supabase_fixture import LocalApi, read_status
+
+    sys.path.insert(0, str(ROOT / "tests/browser"))
+    from test_storage import check_diary_sync
 
     if os.environ.get("NEXUS_DISPOSABLE_LOCAL_DB") != "1":
         raise RuntimeError("Explicit disposable DB opt-in required")
@@ -200,12 +242,7 @@ def live_app(workdir, executable):
                 expect(page.locator("#syncBadge")).to_have_text("同期済み", timeout=60000)
                 assert ("POST", "/auth/v1/token") in requests, "Browser login not observed"
                 assert ("POST", commit_path) in requests, "Browser save not observed"
-                question = page.evaluate("""() => {
-                    const selection = state.sel;
-                    const qualification = data.find(item => item.id === selection.id);
-                    return [selection.id, qualification.subjects[selection.sub].n,
-                        selection.year, selection.q].join('|');
-                }""")
+                question = page.evaluate("recordKey()")
                 page.context.close()
                 session = api.request(
                     "/auth/v1/token?grant_type=password",
@@ -225,6 +262,14 @@ def live_app(workdir, executable):
                     "time": datetime.now(timezone.utc).isoformat(),
                 }
                 payload["dailyActivity"][event_id] = event
+                answer_id = "synthetic-restore-answer"
+                answer_url = "https://chatgpt.com/c/synthetic-restore-answer"
+                view_id = "synthetic-restore-view"
+                view_event = {"kind": "manual", "time": event["time"]}
+                payload["answers"][question] = [
+                    {"id": answer_id, "title": "Synthetic restore answer", "url": answer_url}
+                ]
+                payload["answerViews"][question] = {answer_id: {answer_url: {view_id: view_event}}}
                 saved = api.request(
                     commit_path, anon, token=token, body={"p_expected": 1, "p_payload": payload}
                 )
@@ -261,25 +306,65 @@ def live_app(workdir, executable):
                 expect(badge).to_have_text("同期済み", timeout=60000)
                 expect(reset).to_be_enabled()
                 assert phone.evaluate("(id) => state.dailyActivity[id]", event_id) == event
+                expect(phone.locator("#answerList .view-count")).to_have_text("閲覧 1回")
+                assert phone.evaluate("() => state.answerViews") == payload["answerViews"]
                 account_key = (
                     f"techStudyPortal.v2.account.{quote(API_ORIGIN, safe='')}.{user['id']}"
                 )
                 backup = phone.evaluate("() => portalDB.exportAll()")
                 assert backup["completeness"] == "complete"
                 entry = next(entry for entry in backup["entries"] if entry["key"] == account_key)
-                assert json.loads(entry["raw"])["state"]["dailyActivity"][event_id] == event
+                restored = json.loads(entry["raw"])["state"]
+                assert restored["dailyActivity"][event_id] == event
+                assert restored["answerViews"] == payload["answerViews"]
                 assert all(path != commit_path for _, path in mobile_requests)
                 assert api.request(endpoint, anon, token=token) == expected
+
+                def read_remote():
+                    current = api.request(endpoint, anon, token=token)
+                    assert len(current) == 1 and current[0]["user_id"] == user["id"]
+                    return current[0]
+
+                desktop, desktop_requests, _, _ = open_device(1280, 900)
+                expect(desktop.locator("#syncBadge")).to_have_text("同期済み", timeout=60000)
+                for device, log in ((desktop, desktop_requests), (phone, mobile_requests)):
+                    assert ("POST", "/auth/v1/token") in log
+                    device.on("dialog", lambda dialog: dialog.accept())
+                before, during = check_diary_sync(
+                    desktop, phone, read_remote, account_key=account_key
+                )
+                resolved, final = check_lost_response(
+                    desktop, phone, API_ORIGIN + commit_path, read_remote
+                )
+                history = api.request(
+                    "/rest/v1/study_portal_history?select=user_id,revision,payload&order=revision.asc",
+                    anon,
+                    token=token,
+                )
+                assert [r["revision"] for r in history] == list(range(1, final["revision"]))
+                assert history[1:] == [expected[0], before, during, resolved]
+                for key in ("answers", "answerViews", "dailyActivity"):
+                    assert final["payload"][key] == payload[key]
+                desktop.reload(wait_until="domcontentloaded")
+                expect(desktop.locator("#syncBadge")).to_have_text("同期済み", timeout=30000)
+                assert desktop.evaluate("state.diaryStudy") == final["payload"]["diaryStudy"]
                 assert not external, "External browser network attempt escaped CSP"
                 print(
                     json.dumps(
                         {
                             "mode": "real-nexus-browser-local-db",
-                            "browser_api_requests": len(requests) + len(mobile_requests),
+                            "browser_api_requests": len(requests)
+                            + len(mobile_requests)
+                            + len(desktop_requests),
                             "external_requests": len(external),
                             "restored_activity": 1,
-                            "mobile_rpc_writes": 0,
-                            "unchanged_remote_revision": saved["revision"],
+                            "restored_answer_views": 1,
+                            "restore_mobile_rpc_writes": 0,
+                            "restore_revision": saved["revision"],
+                            "history_versions": len(history),
+                            "final_revision": final["revision"],
+                            "conflict_choices": ["local", "remote"],
+                            "lost_ack_recovered": True,
                             "result": "PASS",
                         }
                     )

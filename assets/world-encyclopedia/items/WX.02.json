@@ -7,127 +7,127 @@
       "title_ja": "最低気温",
       "unit": "℃",
       "content_status": "作成中",
-      "revision": 8,
+      "revision": 9,
       "updated_at": "2026-12-08",
       "related_questions": [],
       "typical_range": null,
       "figures": [
         {
-          "path": "figures/WX.02/frost.svg",
+          "path": "figures/WX.02/frost-r5.svg",
           "alt": "空気が正でも表面は負",
           "caption": "仮想温度。空気と表面の温度差、長波放射の方向を読む。霜には水分条件も必要。",
           "source": "自作科学模式図・グラフ／FROST"
         },
         {
-          "path": "figures/WX.02/day.svg",
+          "path": "figures/WX.02/day-r5.svg",
           "alt": "最低値は朝とは限らない",
-          "caption": "仮想日。終端直前の−1℃が最低。24時ちょうどは翌日に所属。",
+          "caption": "仮想日。横軸は経過時間に比例する。3時の1℃を下回り、23時50分に−1℃となる。24時ちょうどの値は図に含めていない。",
           "source": "自作科学模式図・グラフ／FAQ"
         },
         {
-          "path": "figures/WX.02/valley.svg",
+          "path": "figures/WX.02/valley-r5.svg",
           "alt": "谷底に冷気がたまる",
           "caption": "地形断面。斜面に沿う冷気流と谷底の冷気層を示す。縮尺不同。風が強い場合等は成立しない。",
           "source": "自作科学模式図・グラフ／INV・FROST"
         },
         {
-          "path": "figures/WX.02/inversion.svg",
+          "path": "figures/WX.02/inversion-r5.svg",
           "alt": "高度と気温：逆転層",
-          "caption": "仮想の高度別温度。夜間例では高さとともに気温が上昇。実測でない。",
+          "caption": "高さ0・2・5・10mを実際の比率で縦軸に配置。青線は上へ行くほど暖かい接地逆転。赤線は上へ行くほど冷たい比較例。両方とも説明用の仮想分布。",
           "source": "自作科学模式図・グラフ／INV"
         },
         {
-          "path": "figures/WX.02/cloud.svg",
+          "path": "figures/WX.02/cloud-r5.svg",
           "alt": "雲の有無と夜間冷却",
           "caption": "仮想曲線。同じ初期気温で放射条件のみを変えた概念。現実の雲の影響量ではない。",
           "source": "自作科学模式図・グラフ／INV"
         },
         {
-          "path": "figures/WX.02/duration.svg",
+          "path": "figures/WX.02/duration-r5.svg",
           "alt": "同じ最低値・異なる持続",
           "caption": "仮想曲線。最低値1℃は同じでも低温の継続時間が異なる。",
           "source": "自作科学模式図・グラフ／本文"
         },
         {
-          "path": "figures/WX.02/series.svg",
+          "path": "figures/WX.02/series-r5.svg",
           "alt": "気温系列の概念的関係",
           "caption": "同じ対象系列での統計上の関係。実際のPortal提供元の接続を保証しない。",
           "source": "自作科学模式図・グラフ／シリーズ台帳"
         },
         {
-          "path": "figures/WX.02/balance.svg",
+          "path": "figures/WX.02/balance-r5.svg",
           "alt": "夜の地表面熱収支",
           "caption": "夜間の仮想熱流方向。赤は上向き長波放射、青は下向き長波放射と顕熱供給、緑は地中熱供給。相変化の熱は本文で補足。縮尺不同。",
           "source": "自作科学模式図・グラフ／本文の熱収支式"
         },
         {
-          "path": "figures/WX.02/radiation.svg",
+          "path": "figures/WX.02/radiation-r5.svg",
           "alt": "四乗則：表面温度と放射",
           "caption": "灰色体ε=0.95の計算値。正味放射ではない。",
           "source": "自作科学模式図・グラフ／本文のステファン・ボルツマン式"
         },
         {
-          "path": "figures/WX.02/sensor.svg",
+          "path": "figures/WX.02/sensor-r5.svg",
           "alt": "遮熱と通風による測温",
           "caption": "観測装置の概念断面。機種固有の実物構造ではない。公式観測ページ参照。",
           "source": "自作科学模式図・グラフ／OBS"
         },
         {
-          "path": "figures/WX.02/rtd.svg",
+          "path": "figures/WX.02/rtd-r5.svg",
           "alt": "4線式抵抗測温",
           "caption": "励起電流線と電圧測定線を分ける概念。実装では計測器仕様による。",
           "source": "自作科学模式図・グラフ／本文の抵抗測定原理"
         },
         {
-          "path": "figures/WX.02/sample.svg",
+          "path": "figures/WX.02/sample-r5.svg",
           "alt": "正時標本が極値を逃す",
           "caption": "仮想例。赤点は0分と60分の正時標本のみ（5℃）。赤破線は標本間の補間で実気温ではない。中間の−1℃を見逃す。",
           "source": "自作科学模式図・グラフ／本文"
         },
         {
-          "path": "figures/WX.02/response.svg",
+          "path": "figures/WX.02/response-r5.svg",
           "alt": "測温器の一次応答",
-          "caption": "仮想ステップ応答、時定数60秒。",
+          "caption": "仮想計算。赤線は0秒以後の空気0℃、青線は5exp(−t/60)℃。時定数60秒の指数応答を連続曲線で描いた。空気の変化前は感温部も5℃。",
           "source": "自作科学模式図・グラフ／例03"
         },
         {
-          "path": "figures/WX.02/revision.svg",
+          "path": "figures/WX.02/revision-r5.svg",
           "alt": "同じ対象日の予報更新",
           "caption": "仮想の同一対象日に対する三つの予報版。実際の時系列変化ではない。",
           "source": "自作科学模式図・グラフ／RUN"
         },
         {
-          "path": "figures/WX.02/normal.svg",
+          "path": "figures/WX.02/normal-r5.svg",
           "alt": "平年差と絶対温度",
-          "caption": "仮想例。地点Aは+5Kでも氷点下。線は比較を助けるためのもの。",
+          "caption": "仮想の2地点を棒で比較。地点Aは−8℃から−3℃へ+5K、地点Bは10℃から2℃へ−8K。0℃基準を共通にして絶対温度と偏差の符号を読む。",
           "source": "自作科学模式図・グラフ／本文・NORM"
         },
         {
-          "path": "figures/WX.02/osaka.svg",
-          "alt": "大阪 2025年1月1〜10日",
-          "caption": "気象庁大阪地点47772の日最低気温。2026-12-08確認。欠測なし。横軸は1月の日。",
-          "source": "自作科学模式図・グラフ／DATA"
+          "path": "figures/WX.02/osaka-r5.svg",
+          "alt": "大阪の日最低気温。2025年1月1～10日のうち、0℃未満は10日の−0.4℃のみ。",
+          "caption": "横軸は1月の日付、縦軸は日最低気温。破線が0℃。10日のみ点が破線を下回る。各点は別々の暦日の極値で、夜間の連続測温ではない。",
+          "source": "気象庁「大阪（大阪府）2025年1月（日ごとの値）」より作図。"
         },
         {
-          "path": "figures/WX.02/consistency.svg",
+          "path": "figures/WX.02/consistency-r5.svg",
           "alt": "同一系列の極値の整合",
           "caption": "仮想の異常データ。2日目は最低が最高を超えるため系列結合等を点検。",
           "source": "自作科学模式図・グラフ／本文"
         },
         {
-          "path": "figures/WX.02/bridge.svg",
+          "path": "figures/WX.02/bridge-r5.svg",
           "alt": "橋面と地盤道路の違い",
           "caption": "熱交換経路の概念断面。橋面の温度が常に低いとは限らない。",
           "source": "自作科学模式図・グラフ／本文"
         },
         {
-          "path": "figures/WX.02/pipe.svg",
+          "path": "figures/WX.02/pipe-r5.svg",
           "alt": "屋外配管の保温断面",
           "caption": "保温材・管壁・水の概念断面。ヒータの実際の施工方法は仕様書による。",
           "source": "自作科学模式図・グラフ／本文"
         },
         {
-          "path": "figures/WX.02/panel.svg",
+          "path": "figures/WX.02/panel-r5.svg",
           "alt": "制御盤の結露監視",
           "caption": "盤内空気と冷たい面を別測温する概念。配線施工図ではない。",
           "source": "自作科学模式図・グラフ／本文"

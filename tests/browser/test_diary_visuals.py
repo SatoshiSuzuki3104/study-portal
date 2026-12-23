@@ -65,7 +65,8 @@ def main():
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
         page = browser.new_page(viewport={"width": 390, "height": 844})
-        page.set_content(markup)
+        page.route("**/*", lambda route: route.fulfill(body=markup, content_type="text/html"))
+        page.goto("https://diary.test/")
         page.evaluate(
             """(rows) => {
                 window.$ = (id) => document.getElementById(id);
@@ -81,6 +82,8 @@ def main():
                 window.sp40Conversation = () => false;
                 window.sp40Highlight = () => {};
                 window.persist = () => {};
+                window.storageOK = true;
+                window.portalDB = {flush: () => new Promise(resolve => {window.finishWrite = resolve;})};
                 window.copyGenreText = () => {};
             }""",
             rows,
@@ -119,6 +122,27 @@ def main():
         assert page.locator("#diary418Chart .diary418-chart-legend").count() == 0
         assert page.locator("#diary418Chart svg circle").count() == 4
         assert page.locator("#diary418List .diary418-kind-good").count() == 2
+        milestones = page.locator("#chronicleMilestones")
+        milestones.locator("summary").click()
+        milestones.get_by_label("出来事").fill("合成テスト")
+        milestones.get_by_role("button", name="重要な出来事を登録").click()
+        assert milestones.get_by_label("出来事").input_value() == "合成テスト"
+        assert milestones.locator("strong").count() == 0
+        page.evaluate("window.finishWrite()")
+        assert milestones.locator("strong").inner_text() == "合成テスト"
+        page.once("dialog", lambda dialog: dialog.accept())
+        milestones.get_by_role("button", name="削除").click()
+        assert milestones.locator("strong").count() == 1
+        page.evaluate("window.finishWrite()")
+        assert milestones.locator("strong").count() == 0
+        assert page.evaluate("Object.values(state.diaryStudy.milestones)[0].deleted")
+        page.evaluate("window.storageOK = false")
+        milestones.get_by_label("出来事").fill("再入力不要")
+        milestones.get_by_role("button", name="重要な出来事を登録").click()
+        assert milestones.get_by_label("出来事").input_value() == "再入力不要"
+        assert "保存を確認できません" in milestones.inner_text()
+        assert page.evaluate("Object.keys(state.diaryStudy.milestones).length") == 1
+        assert page.evaluate("state.diaryStudy.items") == rows
         browser.close()
 
 

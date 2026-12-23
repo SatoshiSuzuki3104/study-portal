@@ -18,6 +18,7 @@ const d = factory({
   groups: { WX: '気象', X: 'その他' },
   validate: (r) => r,
   numeric: (r) => Number.isFinite(r.payload.value_numeric),
+  metricDataKind: (r) => (r.payload.extra?.estimate ? 'ESTIMATE' : r.data_type),
   partialRecord: (r) => r.payload.partial === true,
 });
 const row = (id, v, date = '2026-01-01', extra = {}, other = {}) => ({
@@ -252,6 +253,52 @@ test('forecast snapshots are isolated', () => {
   const a = { ...row('WX.01', 1), data_type: 'FCST' },
     b = { ...a, payload: { ...a.payload, fetched_at: '2026-01-04T00:00:00Z' } };
   assert.notEqual(d.identity(a), d.identity(b));
+});
+
+test('daily forecast history keeps valid saved target days without stitching runs or altering input', () => {
+  const card = { period: 'day', metrics: [{ id: 'WX.01' }] };
+  const forecast = (day, value, fetchedAt, extra = {}, other = {}) => ({
+    ...row('WX.01', value, day, extra, { fetched_at: fetchedAt, ...other }),
+    data_type: 'FCST',
+  });
+  const input = [
+    forecast('2026-12-01', 0, '2026-12-01T01:00:00Z'),
+    forecast('2026-12-02', 2, '2026-12-01T01:00:00Z'),
+    forecast('2026-12-02', 3, '2026-12-02T01:00:00.000001Z'),
+    forecast('2026-12-02', 4, '2026-12-02T01:00:00.000002Z'),
+    forecast('2026-12-04', 7, '2026-12-04T01:00:00Z'),
+    forecast('2026-12-03', null, '2026-12-03T01:00:00Z'),
+    forecast('2026-12-03', 99, '2026-12-03T01:00:00'),
+    forecast('2026-12-04', 99, '2026-12-05T01:00:00Z', {}, { partial: true }),
+    forecast('2026-12-04', 6, '2026-12-04T01:00:00Z', { model: 'different' }),
+    { ...forecast('2026-12-04', 8, '2026-12-04T01:00:00Z'), location_id: 'l2' },
+    row('WX.01', 50, '2026-12-03'),
+  ];
+  const runs = d.collectSeries(input, card, 'FCST');
+  const before = runs.map((item) => [item.key, [...item.values]]);
+  const history = d.dailyForecastHistory(runs);
+  assert.equal(history.length, 3);
+  const main = history.find((item) => item.location === 'l' && !item.model);
+  assert.equal(main.kind, 'FCST');
+  assert.equal(main.snapshot, null);
+  assert.deepEqual(Array.from(main.values, (pair) => Array.from(pair)).sort(), [
+    ['2026-12-01', 0],
+    ['2026-12-02', 4],
+    ['2026-12-04', 7],
+  ]);
+  assert.equal(main.dateMap.get('2026-12-02').payload.fetched_at, '2026-12-02T01:00:00.000002Z');
+  assert.equal(main.dateMap.get('2026-12-01'), input[0]);
+  assert.equal(main.dateMap.has('2026-12-03'), false);
+  assert.deepEqual(
+    runs.map((item) => [item.key, [...item.values]]),
+    before,
+  );
+  const latest = d.latestForecastSeries(runs).find((item) => item.location === 'l' && !item.model);
+  assert.deepEqual(
+    Array.from(latest.values, (pair) => Array.from(pair)),
+    [['2026-12-04', 7]],
+  );
+  assert.equal(d.dailyForecastHistory(d.collectSeries(input, card, 'OBS')).length, 0);
 });
 
 test('stack rejects gaps and differing aggregation contexts', () => {
@@ -1162,4 +1209,30 @@ test('distribution guards numeric range and retains representable histogram edge
     large.bins.reduce((sum, bin) => sum + bin.n, 0),
     2,
   );
+});
+
+test('cross-domain matrix accepts sourced daily observations, including zero, and excludes period summaries', () => {
+  const card = d.makeCards()[0];
+  const [daily] = d.collectSeries([row('WX.01', 0)], card, 'OBS');
+  assert.equal(daily.values.get('2026-01-01'), 0);
+  assert.equal(d.crossDomainObservation(daily), true);
+  assert.equal(d.crossDomainObservation({ ...daily, unit: '°' }), false);
+  assert.equal(d.crossDomainObservation({ ...daily, location: '' }), false);
+  assert.equal(d.crossDomainObservation({ ...daily, source: '' }), false);
+  assert.equal(d.crossDomainObservation({ ...daily, kind: 'FCST' }), false);
+  assert.equal(d.crossDomainObservation({ ...daily, kind: 'ANALYSIS' }), false);
+  assert.equal(d.crossDomainObservation({ ...daily, rawValues: daily.values }), false);
+  const [estimated] = d.collectSeries(
+    [row('WX.01', 0, '2026-01-01', { estimate: true })],
+    card,
+    'OBS',
+  );
+  assert.equal(estimated.kind, 'OBS');
+  assert.equal(d.crossDomainObservation(estimated), false);
+  const [monthly] = d.collectSeries(
+    [row('WX.01', 0, '2026-01-01', { period_type: 'month' })],
+    card,
+    'OBS',
+  );
+  assert.equal(d.crossDomainObservation(monthly), false);
 });

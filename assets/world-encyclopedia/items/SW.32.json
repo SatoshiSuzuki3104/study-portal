@@ -1,0 +1,711 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "SW",
+  "items": {
+    "SW.32": {
+      "metric_id": "SW.32",
+      "title_ja": "南向き磁場Bz 早朝時間割合",
+      "title_en": "Early morning fraction of southward GSM Bz",
+      "unit": "%",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-22",
+      "wikipedia": {
+        "summary": "惑星間磁場が地球の磁気圏に対して南向きだった時間を調べる方法として、一定間隔で記録された南北成分の符号を数える方法がある。各標本が同じ長さの区間を代表するなら、負の標本の割合は南向きであった時間の割合の目安になる。大きな負の値もわずかな負の値も同じ一回として数えるため、強さを問うときには別の指標が必要である。また、合計の時間と途切れずに続いた時間は区別して記録する。",
+        "scope": "太陽風の基礎と指標の読み方",
+        "difference": "日本時間0時から6時直前の主衛星のbz_gsmを使用。有効な1分値の負値の割合を採用。360分中324分以上が必要。",
+        "checked_at": "2026-12-22",
+        "ja": {
+          "title": "太陽風",
+          "url": "https://ja.wikipedia.org/wiki/%E5%A4%AA%E9%99%BD%E9%A2%A8"
+        },
+        "en": {
+          "title": "Solar wind",
+          "url": "https://en.wikipedia.org/wiki/Solar_wind"
+        },
+        "attribution": "日英Wikipediaを参考に独自記述。本文・画像の転載なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "南向き磁場Bz 早朝時間割合",
+        "lead": "早朝の有効な1分値のうちBzが負だった割合です。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 何分間南向きだったか",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "ある6時間のうち半分が南向きなら、まとめて3時間だったのか交互に変わったのかは分からない。合計を求める問いと連続時間を求める問いを分けよう。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "B02 対象と時刻",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "日本時間0時から6時直前の主衛星のbz_gsmを使用。有効な1分値の負値の割合を採用。360分中324分以上が必要。実装の記録種別はOBSで、割合自体は計算値である。条件はBzが厳密に0未満である。0以下という条件に変えると分子が変わる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "B03 分母を間違える例",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "四つの記録のうち一つが欠測なら判断できるのは三つだけである。ゼロには向きがないが測定値としては有効なので分母から除かない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "concept"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "B04 大きさの情報",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "−0.1と−10 nTはどちらも一分の南向きである。磁場強度が100倍違っても、この集計への寄与は同じになる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "B05 関連する量",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "最小は極端な一分、平均は強弱を含む差、割合は条件を満たした時間に注目する。三つの指標は互いに置き換えられない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 分ごとの指示関数",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "各分に対して条件が真なら1、偽なら0を置く。この数列を足すと負の有効分数が得られる。欠測には値を置かない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "I_i=\\begin{cases}1&B_{z,i}<0\\\\0&B_{z,i}\\geq0\\end{cases}",
+                  "note": "有効な標本だけに対して定義する。指示値は無次元。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "T02 集計の分母と範囲",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "各標本の時間間隔が同じなので個数比を使う。不等間隔の標本を同じように数えると長い区間と短い区間の重みが同じになってしまう。 式のIは対象列が有効な分の集合、Nはその個数。結果は%で表す。"
+                },
+                {
+                  "type": "math",
+                  "latex": "p=100\\frac{\\sum_{i\\in I}\\mathbf1(B_{z,i}<0)}{N}",
+                  "note": "bz_gsmを用いた負値の割合。欠測は集合に含めない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "T03 入力を特定する",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "配信行のactiveが真であることを確かめ、UTC前日15時以上21時未満を選ぶ。bz_gsmの符号を丸める前に判定する。負の微小値が表示上0になることがある。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "T04 有効率の点検",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "各時台に60個ずつの標本があった。全時刻があることだけで測器の校正精度は保証できない。 6時を過ぎても323分以下なら現行の集計は値を出さない。324分は採用条件の下限で、欠測の偏りがなくなる境界ではない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "T05 時間帯を分ける",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "0時台から5時台まで順に、各時台の南向き割合は43.3333、10、95、100、61.6667、63.3333（%）。3時台は60分すべて負であった。1時台の10%は6分に相当する。百分率は丸める前の個数から求め直す。"
+                },
+                {
+                  "type": "figure",
+                  "id": "compare"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 数え上げの確認",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "時台ごとの負の分数は26、6、57、60、37、38。合計224である。重複した時刻がないことも確認する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "E02 比較条件",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "他日との比較には総有効数を添える。欠測が負の時間に偏っていれば有効分だけの割合は全体より小さくなる可能性がある。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "E03 速報で検算",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "2026年12月22日JST、NOAAのSOLAR1で有効360分。負の標本は224、残り136は正であった。224÷360を百分率に換算する。最長の連続した負の列は115標本で、224分連続ではない。 全区間の南向き割合は62.2222 %。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "E04 欠測があるときの幅",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮に有効330分で負165分なら有効分では50%。欠けた30分がすべて非負なら全体の約45.8%、すべて負なら約54.2%になる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "E05 判断の材料",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "割合が高くても南向きの大きさが小さい場合がある。強さや速度を見ないまま磁気嵐の段階へ変換することはできない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 観測日誌",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "割合を記録するときは負の分数と総有効分数を併記する。割合だけでは欠測による不確かさを比較できない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "P02 連続時間の調査",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "連続していたかを問う場合は時刻順に並べ、負から0以上への変化や欠測で区切る。負の行だけ先に抽出すると空白が消える。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "P03 防災展示",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "時計を色分けする際は北向き、南向き、欠測の三種類を分ける。欠測を北向きと同じ色で塗ると観測のない時間を誤認する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "P04 割合の復習",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "二つの区間で有効数が異なるとき、百分率だけの平均は一般に一致しない。分子と分母をそれぞれ足してから割る。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "P05 分母の練習",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "0と欠測がある場合に何を数えるかを確認しよう。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "−1、0、−2、+3の割合は？",
+                  "answer": "2÷4で50%。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "0を欠測に置き換えたら？",
+                  "answer": "有効3分のうち2分で約66.7%。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "負が半分なら3時間連続か。",
+                  "answer": "連続とは限らない。時刻順の記録が必要。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "concept": {
+            "path": "figures/SW.32/concept.svg",
+            "alt": "有効3で割る 33.33 %、全4で割る 25 %",
+            "caption": "下段は欠測を分母に入れた誤った例。採用するのは上段。",
+            "source": "自作。本文の仮想例を図示。"
+          },
+          "compare": {
+            "path": "figures/SW.32/compare.svg",
+            "alt": "日本時間の開始時刻順。0時台 43.3333、1時台 10、2時台 95、3時台 100、4時台 61.6667、5時台 63.3333",
+            "caption": "主衛星の1分値から各時台の南向き割合を計算。各時台60分。表示は小数第4位まで。",
+            "source": "NOAA SWPC RTSW（DATA）から自作。"
+          }
+        }
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "早朝の有効な1分値のうちBzが負だった割合です。",
+            "ちょうど0は有効ですが南向きには数えません。",
+            "同じ割合でも連続していた長さや磁場の強さは違います。"
+          ],
+          "figures": [
+            "concept"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 何分間南向きだったか"
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 分母を間違える例"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "TRACE",
+            "PHYS",
+            "NX"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "まず欠測を除いて有効数を確認します。",
+            "Bzが−2、0、+1、欠測なら負は1、有効は3です。",
+            "南向き割合は約33.3%。全4行を分母にすると25%になってしまいます。",
+            "1分刻みの標本に基づく計算であり、秒単位の連続した時間を直接測った値ではありません。"
+          ],
+          "figures": [
+            "concept",
+            "compare"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 対象と時刻"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 集計の分母と範囲"
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 時間帯を分ける"
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 速報で検算"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "TRACE",
+            "PHYS",
+            "NX"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 何分間南向きだったか",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 対象と時刻",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 分母を間違える例",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 分ごとの指示関数",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 集計の分母と範囲",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 入力を特定する",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 有効率の点検",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 時間帯を分ける",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 速報で検算",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 3,
+              "title": "E04 欠測があるときの幅",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 連続時間の調査",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 分母の練習",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "references": [
+        {
+          "id": "DATA",
+          "organization": "NOAA SWPC",
+          "title": "Real Time Solar Wind",
+          "url": "https://services.swpc.noaa.gov/json/rtsw/rtsw_mag_1m.json",
+          "section": "SOLAR1 • 2026-12-22 00:00–06:00 JST • bz_gsm",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "TRACE",
+          "organization": "NOAA SWPC",
+          "title": "Real Time Solar Wind",
+          "url": "https://www.spaceweather.gov/products/solar-wind",
+          "section": "IMF GSM / Plasma",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "PHYS",
+          "organization": "NOAA SWPC",
+          "title": "Geomagnetic Storms",
+          "url": "https://www.spaceweather.gov/phenomena/geomagnetic-storms",
+          "section": "太陽風と地球磁気圏",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "NX",
+          "organization": "NEXUS",
+          "title": "早朝集計条件",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/71b69d7ca4e19e0f1f2523f4c3d16d69c494f019/world_backend/extra521.py",
+          "section": "solar_wind / SW.32",
+          "checked_at": "2026-12-22"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "SW.29",
+          "relation": "符号付きの強さ"
+        },
+        {
+          "id": "SW.30",
+          "relation": "最も負になった値"
+        },
+        {
+          "id": "SW.10",
+          "relation": "GSM座標の向き"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 2,
+          "theme": "一般知識の補助・太陽放射と大気"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": false,
+        "description": "日本時間0時から6時直前の主衛星のbz_gsmを使用。有効な1分値の負値の割合を採用。360分中324分以上が必要。"
+      }
+    }
+  }
+}

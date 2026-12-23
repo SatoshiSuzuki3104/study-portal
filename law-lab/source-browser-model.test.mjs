@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { availableArticles, sourceCoverage } from './source-browser-model.mjs';
+import { availableArticles, revisionNotice, sourceCoverage } from './source-browser-model.mjs';
 
 const name = 'a'.repeat(64) + '.json';
 const main = {
@@ -50,4 +50,16 @@ test('duplicate main article rejected', () => {
 test('deleted article stays labeled', () => {
   const data = { ...manifest, entries: [{ ...main, deleted: true }] };
   assert.equal(availableArticles(data)[0].deleted, true);
+});
+
+test('revision notices follow the audited snapshot, not the law ID alone', () => {
+  for (const id of [
+    '340CO0000000206_20260401_507CO0000000384',
+    '407M50000400077_20260401_507M60000400068',
+  ]) {
+    assert.match(revisionNotice(id), /旧版.*12月2日施行版.*公式法令/);
+  }
+  assert.equal(revisionNotice('340CO0000000206_20261202_508CO0000000363'), '');
+  assert.equal(revisionNotice('407M50000400077_20261202_508M60000400086'), '');
+  assert.equal(revisionNotice(undefined), '');
 });

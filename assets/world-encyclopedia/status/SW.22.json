@@ -1,0 +1,8 @@
+{
+  "contract_version": 1,
+  "metric_id": "SW.22",
+  "title_ja": "太陽風速度 早朝最大",
+  "unit": "km/s",
+  "revision": 1,
+  "status": "作成中"
+}
