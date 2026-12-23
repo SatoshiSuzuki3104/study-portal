@@ -197,7 +197,9 @@
   function practice(line, kind, question, options, why) {
     const choices = options.map((label, index) => ({ label, index }));
     if (new Set(options).size !== options.length) return;
-    if (kind === '四択') {
+    if (kind === 'ひっかけ') {
+      if (choices[0].label !== '正しい') choices.reverse();
+    } else {
       for (let i = choices.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [choices[i], choices[j]] = [choices[j], choices[i]];
