@@ -9,8 +9,8 @@
       "title_en": "Population in the largest city (% of urban population)",
       "unit": "%",
       "content_status": "作成中",
-      "revision": 1,
-      "updated_at": "2026-12-09",
+      "revision": 2,
+      "updated_at": "2026-12-23",
       "wikipedia": {
         "summary": "都市圏は都市中心部と周辺地域の経済活動や人の往来を広域的に捉える概念である。行政区画の外にも住宅地や雇用の結び付きが広がるため、中心市だけの人口では都市圏全体の規模を表せない場合がある。都市圏の範囲は通勤、人口分布、地域間の関係など、採用される定義によって異なる。統計を比較する際には同一の範囲で集計されているかを確かめる必要がある。広域交通や公共施設の配置を考えるときにも、自治体の行政区域と実際のサービス範囲を分けて理解することが重要である。",
         "scope": "都市圏の上位概念",
@@ -630,10 +630,10 @@
         {
           "id": "JP",
           "organization": "総務省統計局",
-          "title": "平成28年経済センサス-活動調査 用語の解説",
-          "url": "https://www.stat.go.jp/data/e-census/2016/kekka/yougo.html",
-          "section": "都市圏の中心市・周辺市町村という国内統計区分。WDIとの同一性は未確認。",
-          "checked_at": "2026-12-09"
+          "title": "令和2年国勢調査 III 国勢調査の結果で用いる用語の解説",
+          "url": "https://www.stat.go.jp/data/kokusei/2020/kekka/pdf/ug_03.pdf",
+          "section": "46〜47頁 大都市圏・都市圏とその中心市・周辺市町村。国内の統計上の地域区分で、WDIとの同一性は未確認。",
+          "checked_at": "2026-12-23"
         },
         {
           "id": "CAT",
