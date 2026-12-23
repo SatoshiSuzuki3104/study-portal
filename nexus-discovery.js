@@ -977,7 +977,10 @@
                   401: 'クラウド同期にログインしてから送信してください。',
                   403: 'このアカウントにはAI対話の利用権限がありません。',
                   429: 'AI無料枠または利用上限に達しました。時間をおいて再試行してください。',
-                  503: 'AI対話は未設定か、サービスが一時的に利用できません。',
+                  503:
+                    error?.code === 'DISCOVERY_UNCONFIGURED'
+                      ? 'この端末の接続が未設定です。質問は送信されていません。図鑑を閉じ、クラウド同期の「設定・ログイン」で接続とログインを済ませてください。'
+                      : 'AI対話を現在利用できません。時間をおいて再試行してください。',
                 }[error?.status] || 'AIの回答を取得できませんでした。';
         retry.hidden = false;
       } finally {
@@ -3475,6 +3478,7 @@
     article.append(
       node('p', '', '国交省「日本の川」掲載河川：' + row.river + '。' + row.reference),
       externalLink('河川概要・流域図', riverProfileUrl(row.profile)),
+      externalLink('川の歴史', riverProfileUrl(row.profile, '01')),
       externalLink('自然環境', riverProfileUrl(row.profile, '04')),
       externalLink('主な災害（過去の記録）', riverProfileUrl(row.profile, '02')),
     );
@@ -3518,7 +3522,7 @@
         const [response, photos] = await Promise.all([
           fetch('./nexus-' + file + '.json?v=694'),
           mountains || volcanoes
-            ? fetch('./nexus-nature-photos.json?v=694')
+            ? fetch('./nexus-nature-photos.json?v=695')
                 .then((res) => (res.ok ? res.json() : null))
                 .catch(() => null)
             : {},

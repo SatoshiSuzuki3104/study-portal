@@ -9,8 +9,8 @@
       "title_en": "Japan: Cereal yield (kg per hectare), annual",
       "unit": "kg/ha",
       "content_status": "作成中",
-      "revision": 3,
-      "updated_at": "2026-12-10",
+      "revision": 4,
+      "updated_at": "2026-12-23",
       "wikipedia": {
         "summary": "作物の単収は、収穫された農産物の量を栽培または収穫面積との関係で表した指標である。品種の改良、気象、土壌、養分、水管理、病害虫対策、栽培技術が生産性に関係する。面積当たりの収穫量が増えても、投入する資源や費用が増える場合には経済的な生産性が改善したとは限らない。単収の比較には面積、重量、対象となる作物の定義が必要となる。国際統計の穀物単収を扱うときは、個々の作物の栽培条件だけでなく統計に含まれる穀物の構成も確認する。",
         "scope": "英語Crop yieldの本文一部を確認。日本語収量ページの取得に失敗したためja=null。説明は独自記述。",
@@ -307,7 +307,9 @@
                   "note": "独立同分布標本の近似。sと平均の単位はkg/ha、nは標本数。"
                 }
               ],
-              "refs": []
+              "refs": [
+                "GRAIN"
+              ]
             },
             {
               "title": "E05 相関と収量ギャップ",
@@ -338,7 +340,10 @@
                   "text": "施設園芸の知見は植物環境制御を学ぶ上で有用だが、穀物単収の全国系列に温室の野菜収量を混ぜてはならない。温湿度計、日射計、土壌水分計、流量計は作物環境を把握する手段であり、機器の出力と収量の実測を対応させる必要がある。センサーの故障や測定範囲外を正常値とみなすと、誤った灌漑や換気判断につながる。観測時刻、校正、通信欠測、手動運転の履歴を保存し、環境改善が実際の収量変化に結び付いたか別途比較する。"
                 }
               ],
-              "refs": []
+              "refs": [
+                "WDI",
+                "GRAIN"
+              ]
             },
             {
               "title": "P02 灌漑電力の生産原単位",
@@ -354,7 +359,10 @@
                   "note": "E：kWh、M：kg（正）、e：kWh/kg。設備境界を明記。"
                 }
               ],
-              "refs": []
+              "refs": [
+                "OHM",
+                "WDI"
+              ]
             },
             {
               "title": "P03 穀物乾燥の熱工学",
@@ -374,7 +382,10 @@
                   "id": "dryer"
                 }
               ],
-              "refs": []
+              "refs": [
+                "HEAT2",
+                "THERM"
+              ]
             },
             {
               "title": "P04 公共施設の設備評価",
@@ -385,7 +396,10 @@
                   "text": "自治体が農業関連施設の更新や環境測定に関与するときは、施設管理者と連携し、対象設備と目的を明確にする。乾燥設備では熱源、送風量、吸排気、温度計、水分計、過熱保護などを確認する。排気や粉じん対策は現場の設備仕様と安全基準に従う。設備改修の効果は単収だけではなく、処理能力、品質、消費電力、故障率、保守性を評価する。気象・農業工学・電気・エネルギー管理・熱工学を横断する題材である。資格マスタ未照合のため資格IDや過去問番号は登録しない。"
                 }
               ],
-              "refs": []
+              "refs": [
+                "GUIDE",
+                "METER"
+              ]
             },
             {
               "title": "P05 独自確認問題",
@@ -646,6 +660,54 @@
           "url": "https://www.maff.go.jp/j/wpaper/w_maff/r7/r7_h/trend/part1/chap0/c0_1_00.html",
           "section": "令和7年産主食用米の作付面積・収量・収穫量の公表値",
           "checked_at": "2026-12-10"
+        },
+        {
+          "id": "GRAIN",
+          "organization": "農林水産省",
+          "title": "作況調査の概要",
+          "url": "https://www.maff.go.jp/j/tokei/kouhyou/sakumotu/sakkyou_kome/gaiyou/",
+          "section": "作付面積・収穫量・標本調査",
+          "checked_at": "2026-12-23"
+        },
+        {
+          "id": "OHM",
+          "organization": "OpenStax",
+          "title": "9.5 Electrical Energy and Power - University Physics Volume 2",
+          "url": "https://openstax.org/books/university-physics-volume-2/pages/9-5-electrical-energy-and-power",
+          "section": "電力・電力量と抵抗損失",
+          "checked_at": "2026-12-23"
+        },
+        {
+          "id": "HEAT2",
+          "organization": "OpenStax",
+          "title": "1.4 Heat Transfer, Specific Heat, and Calorimetry - University Physics Volume 2",
+          "url": "https://openstax.org/books/university-physics-volume-2/pages/1-4-heat-transfer-specific-heat-and-calorimetry",
+          "section": "比熱と温度変化による熱量",
+          "checked_at": "2026-12-23"
+        },
+        {
+          "id": "THERM",
+          "organization": "OpenStax",
+          "title": "3.3 First Law of Thermodynamics - University Physics Volume 2",
+          "url": "https://openstax.org/books/university-physics-volume-2/pages/3-3-first-law-of-thermodynamics",
+          "section": "熱力学第一法則とエネルギー収支",
+          "checked_at": "2026-12-23"
+        },
+        {
+          "id": "GUIDE",
+          "organization": "農林水産省",
+          "title": "農業水利施設の機能保全の手引き一覧",
+          "url": "https://www.maff.go.jp/j/nousin/mizu/sutomane/kinouhozen.html",
+          "section": "令和8年4月ポンプ設備編・電気設備編・水管理制御編の掲載確認（PDF本文未照合）",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "METER",
+          "organization": "USGS",
+          "title": "How Streamflow is Measured",
+          "url": "https://www.usgs.gov/special-topics/water-science-school/science/how-streamflow-measured",
+          "section": "流量測定の原理。管路計器の設置仕様は対象外",
+          "checked_at": "2026-12-23"
         }
       ],
       "qualifications": [],

@@ -1,11 +1,9 @@
 {
   "schemaVersion": 1,
-  "artifactId": 16276866133,
-  "archiveSha256": "9cf5b22c2b1ea1bdc6a09e89e0d24f092e8fb946abfe124f69c76a3b54a11724",
   "verifiedLawCount": 5,
-  "verifiedArticleElements": 1337,
-  "verifiedProjectionEntries": 1591,
-  "mainArticleElements": 901,
+  "verifiedArticleElements": 1359,
+  "verifiedProjectionEntries": 1641,
+  "mainArticleElements": 921,
   "lawCounts": [
     {
       "lawId": "339AC0000000170",
@@ -15,15 +13,15 @@
     },
     {
       "lawId": "340CO0000000206",
-      "mainArticles": 47,
-      "articleElements": 61,
-      "projectionEntries": 61
+      "mainArticles": 48,
+      "articleElements": 62,
+      "projectionEntries": 62
     },
     {
       "lawId": "407M50000400077",
-      "mainArticles": 375,
-      "articleElements": 531,
-      "projectionEntries": 759
+      "mainArticles": 394,
+      "articleElements": 552,
+      "projectionEntries": 808
     },
     {
       "lawId": "409M50000400052",
@@ -483,7 +481,8 @@
         "44",
         "45",
         "46",
-        "47"
+        "47",
+        "48"
       ]
     },
     {
@@ -573,6 +572,16 @@
         "40",
         "40_2",
         "40_3",
+        "40_4",
+        "40_5",
+        "40_6",
+        "40_7",
+        "40_8",
+        "40_9",
+        "40_10",
+        "40_11",
+        "40_12",
+        "40_13",
         "41",
         "42",
         "43",
@@ -636,12 +645,21 @@
         "45_17",
         "45_18",
         "45_19",
+        "45_19_2",
         "45_20",
         "45_21",
         "45_21_2",
         "45_21_3",
         "45_21_4",
         "45_21_5",
+        "45_21_5_2",
+        "45_21_5_3",
+        "45_21_5_4",
+        "45_21_5_5",
+        "45_21_5_6",
+        "45_21_5_7",
+        "45_21_5_8",
+        "45_21_5_9",
         "45_21_6",
         "45_21_7",
         "45_21_8",
@@ -967,6 +985,10 @@
     }
   ],
   "editorialReview": "pending",
-  "publishedArticleCount": 901,
-  "publishedProjectionEntries": 1591
+  "publishedArticleCount": 921,
+  "publishedProjectionEntries": 1641,
+  "initialArchive": {
+    "artifactId": 16276866133,
+    "archiveSha256": "9cf5b22c2b1ea1bdc6a09e89e0d24f092e8fb946abfe124f69c76a3b54a11724"
+  }
 }

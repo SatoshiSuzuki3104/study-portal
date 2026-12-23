@@ -9,8 +9,8 @@
       "title_en": "Food imports (% of merchandise imports)",
       "unit": "%",
       "content_status": "作成中",
-      "revision": 1,
-      "updated_at": "2026-12-09",
+      "revision": 2,
+      "updated_at": "2026-12-23",
       "wikipedia": {
         "summary": "輸入は、国外から財やサービスを調達する活動である。食料に関わる輸入には、国内で十分に生産できない原料や、季節、価格、品質などの理由で国外から供給される商品が含まれる。食料品の輸入額を全商品の輸入額と比較すると、輸入構造に占める食料関連品の金額の比重を把握できる。ただし原油や機械の輸入額が増加すると、食料品の輸入額が変わらなくてもその割合は低下する場合がある。金額の構成比は国内消費に占める輸入食料の割合や食料自給率とは異なる。供給の安定性を評価するには輸入先、国内生産、在庫、物流や保存能力などを別に確認する必要がある。",
         "scope": "輸入の上位概念",
@@ -354,7 +354,10 @@
             {
               "title": "P02 具体的な実務事例",
               "depth": "標準",
-              "refs": [],
+              "refs": [
+                "OHM",
+                "BCP"
+              ],
               "blocks": [
                 {
                   "type": "text",
@@ -657,6 +660,22 @@
           "url": "https://www.engineer.or.jp/c_topics/011/011780.html",
           "section": "試験制度、個別過去問未確認",
           "checked_at": "2026-12-09"
+        },
+        {
+          "id": "OHM",
+          "organization": "OpenStax",
+          "title": "9.5 Electrical Energy and Power - University Physics Volume 2",
+          "url": "https://openstax.org/books/university-physics-volume-2/pages/9-5-electrical-energy-and-power",
+          "section": "電力・電力量と抵抗損失",
+          "checked_at": "2026-12-23"
+        },
+        {
+          "id": "BCP",
+          "organization": "国土交通省",
+          "title": "業務継続のための官庁施設の機能確保",
+          "url": "https://www.mlit.go.jp/gobuild/gobuild_tk2_000014.html",
+          "section": "指針の目的と改定日、施設チェックシート案内を本文確認",
+          "checked_at": "2026-12-10"
         }
       ],
       "qualifications": [

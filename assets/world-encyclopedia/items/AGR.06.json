@@ -9,8 +9,8 @@
       "title_en": "Japan: Fertilizer consumption (kilograms per hectare of arable land), annual",
       "unit": "kg/ha",
       "content_status": "作成中",
-      "revision": 3,
-      "updated_at": "2026-12-10",
+      "revision": 4,
+      "updated_at": "2026-12-23",
       "wikipedia": {
         "summary": "肥料は植物の栄養供給を目的として用いる資材であり、窒素、リン、カリウムなどの主要養分や微量元素を含むものがある。原料や製造方法、供給する成分、溶解性、肥効の持続期間などにより種類が異なる。植物の生育は養分の供給だけでなく、土壌、水、光、温度などにも依存する。肥料を過剰に使用すると資源の浪費や水質への負荷につながる場合があるため、作物の需要と土壌の状態を調べることが重要になる。国際統計の肥料消費は、一般的な肥料の概念より限定された集計範囲を持つ。",
         "scope": "日英Wikipediaの肥料記事の目次・ページ取得を確認。全文未照合、説明はWDI・FAO等を根拠とする独自記述。",
@@ -221,7 +221,11 @@
                   "note": "投入I>0、搬出比の一例。利用効率には別定義もある。"
                 }
               ],
-              "refs": []
+              "refs": [
+                "UMN",
+                "NITRO",
+                "EUT"
+              ]
             },
             {
               "title": "T04 富栄養化と溶存酸素",
@@ -737,6 +741,14 @@
           "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/d8410562f566c2ee65cf2fe991c69b355b6d1721/world_backend/extra515.py",
           "section": "年次取得契約・値域・期間終端",
           "checked_at": "2026-12-10"
+        },
+        {
+          "id": "NITRO",
+          "organization": "U.S. EPA",
+          "title": "Sources and Solutions: Agriculture",
+          "url": "https://www.epa.gov/nutrientpollution/sources-and-solutions-agriculture",
+          "section": "農地からの養分流出と管理",
+          "checked_at": "2026-12-23"
         }
       ],
       "qualifications": [
