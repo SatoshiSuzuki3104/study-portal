@@ -9,8 +9,8 @@
       "title_en": "Renewable energy consumption (% of total final energy consumption), Japan",
       "unit": "%",
       "content_status": "作成中",
-      "revision": 2,
-      "updated_at": "2026-12-10",
+      "revision": 3,
+      "updated_at": "2026-12-23",
       "wikipedia": {
         "summary": "再生可能エネルギーは、自然界で人の活動に関係する時間尺度の中で補充される資源を利用するエネルギーである。太陽光、風力、水力、地熱、バイオエネルギーなどが代表的であり、電気として使う方法と熱や燃料として使う方法がある。太陽光や風力の出力は気象条件によって変動するため、需要との時間的な一致も設備計画の論点となる。再生可能であることと、温室効果ガス排出が少ないこと、持続可能であることはそれぞれ異なる評価である。",
         "scope": "上位概念：再生可能エネルギー／Renewable energy",
@@ -123,7 +123,10 @@
             {
               "title": "T01 エネルギー保存と単位",
               "depth": "標準",
-              "refs": [],
+              "refs": [
+                "OHM",
+                "IEA"
+              ],
               "blocks": [
                 {
                   "type": "text",
@@ -337,7 +340,10 @@
             {
               "title": "P02 仮想の市立学校太陽光更新",
               "depth": "標準",
-              "refs": [],
+              "refs": [
+                "CF",
+                "OHM"
+              ],
               "blocks": [
                 {
                   "type": "text",
@@ -367,7 +373,10 @@
             {
               "title": "P03 浄水・下水・廃棄物処理施設",
               "depth": "発展",
-              "refs": [],
+              "refs": [
+                "WATER",
+                "PUMP2"
+              ],
               "blocks": [
                 {
                   "type": "text",
@@ -590,6 +599,38 @@
           "url": "https://www.enecho.meti.go.jp/statistics/total_energy/review.html",
           "section": "2024年度版の遡及改訂、自家用発電・蒸気の集計境界。公式ページ検索抜粋、全文直接取得未成功",
           "checked_at": "2026-12-10"
+        },
+        {
+          "id": "OHM",
+          "organization": "OpenStax",
+          "title": "9.5 Electrical Energy and Power - University Physics Volume 2",
+          "url": "https://openstax.org/books/university-physics-volume-2/pages/9-5-electrical-energy-and-power",
+          "section": "電力・電力量と抵抗損失",
+          "checked_at": "2026-12-23"
+        },
+        {
+          "id": "CF",
+          "organization": "U.S. EIA",
+          "title": "What is the difference between electric generation capacity and electricity generation?",
+          "url": "https://www.eia.gov/tools/faqs/faq.php?id=101&t=3",
+          "section": "出力と発電電力量の区別、設備利用率",
+          "checked_at": "2026-12-23"
+        },
+        {
+          "id": "WATER",
+          "organization": "U.S. EPA",
+          "title": "Energy Efficiency for Water Utilities",
+          "url": "https://www.epa.gov/sustainable-water-infrastructure/energy-efficiency-water-utilities",
+          "section": "上下水道のエネルギー管理",
+          "checked_at": "2026-12-23"
+        },
+        {
+          "id": "PUMP2",
+          "organization": "Hydraulic Institute",
+          "title": "Pump Curves",
+          "url": "https://datatool.pumps.org/pump-fundamentals/pump-curves.html",
+          "section": "流量・全揚程・ポンプ入力と効率。電動機を含む総合効率は演習の仮定",
+          "checked_at": "2026-12-23"
         }
       ],
       "qualifications": [

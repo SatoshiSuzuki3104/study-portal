@@ -9,8 +9,8 @@
       "title_en": "Japan: Agricultural irrigated land (% of total agricultural land), annual",
       "unit": "%",
       "content_status": "作成中",
-      "revision": 2,
-      "updated_at": "2026-12-10",
+      "revision": 3,
+      "updated_at": "2026-12-23",
       "wikipedia": {
         "summary": "灌漑は農地に必要な水を人為的に供給する営みであり、降雨の量や時期が作物の需要と合わない場合に重要となる。取水・貯留・導水・配水を組み合わせ、水路や管路、散水装置や点滴装置などを用いる。給水方式によって必要圧力、管理方法、水資源やエネルギーの投入が異なる。灌漑の便益を評価するときは作物生産と供給の安定性だけでなく、地下水や土壌への影響、施設の保全にも注意する。灌漑設備が存在することは、特定年にその設備が実際に利用されたことを保証しない。",
         "scope": "日英の灌漑記事のページ取得を確認。全文照合は未実施。独自説明は主にWDIとFAO資料を根拠とする。",
@@ -170,7 +170,10 @@
                   "id": "head"
                 }
               ],
-              "refs": []
+              "refs": [
+                "FLOWRATE",
+                "BERN"
+              ]
             },
             {
               "title": "T03 管路損失と管径の設計",
@@ -196,7 +199,11 @@
                   "note": "ν：動粘性係数m²/s、Re：無次元。"
                 }
               ],
-              "refs": []
+              "refs": [
+                "FLOWRATE",
+                "FRICTION",
+                "HI"
+              ]
             },
             {
               "title": "T04 ポンプ特性と運転点",
@@ -326,7 +333,10 @@
                   "note": "E：kWh、V：m³（正）、e：kWh/m³。測定範囲・期間一致。"
                 }
               ],
-              "refs": []
+              "refs": [
+                "METER",
+                "GUIDE"
+              ]
             },
             {
               "title": "E05 水利用効率と持続可能性",
@@ -368,7 +378,10 @@
                   "note": "P_e：W、t：h、E：kWh。一定入力の仮定。"
                 }
               ],
-              "refs": []
+              "refs": [
+                "HI",
+                "FAO"
+              ]
             },
             {
               "title": "P02 現況調査と設備台帳",
@@ -661,6 +674,38 @@
           "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/076197a3cc2b70db074028c6d5c04bc44884b850/world_backend/extra515.py",
           "section": "JPN・年次・DERIVED・値域・期間終端",
           "checked_at": "2026-12-10"
+        },
+        {
+          "id": "FLOWRATE",
+          "organization": "OpenStax",
+          "title": "14.5 Fluid Dynamics - University Physics Volume 1",
+          "url": "https://openstax.org/books/university-physics-volume-1/pages/14-5-fluid-dynamics",
+          "section": "体積流量と連続の式",
+          "checked_at": "2026-12-23"
+        },
+        {
+          "id": "BERN",
+          "organization": "OpenStax",
+          "title": "14.6 Bernoulli’s Equation - University Physics Volume 1",
+          "url": "https://openstax.org/books/university-physics-volume-1/pages/14-6-bernoullis-equation",
+          "section": "定常流の圧力・速度・位置水頭。摩擦損失は別項",
+          "checked_at": "2026-12-23"
+        },
+        {
+          "id": "FRICTION",
+          "organization": "Hydraulic Institute",
+          "title": "Pipe Frictional Losses",
+          "url": "https://datatool.pumps.org/fluid-flow-iii/general",
+          "section": "式3.A.1と3.A.2、直管の摩擦損失とダルシー摩擦係数",
+          "checked_at": "2026-12-23"
+        },
+        {
+          "id": "METER",
+          "organization": "USGS",
+          "title": "How Streamflow is Measured",
+          "url": "https://www.usgs.gov/special-topics/water-science-school/science/how-streamflow-measured",
+          "section": "流量測定の原理。管路計器の設置仕様は対象外",
+          "checked_at": "2026-12-23"
         }
       ],
       "qualifications": [

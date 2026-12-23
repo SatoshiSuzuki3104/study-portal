@@ -115,8 +115,8 @@
       "title_ja": "平均気温",
       "unit": "℃",
       "content_status": "作成中",
-      "revision": 5,
-      "updated_at": "2026-12-08",
+      "revision": 6,
+      "updated_at": "2026-12-23",
       "related_questions": [],
       "typical_range": null,
       "figures": [
@@ -383,6 +383,14 @@
           "url": "https://www.jma.go.jp/jma/kishou/info/coment.html",
           "section": "コンテンツの利用・出典記載・加工の明示",
           "checked_at": "2026-12-08"
+        },
+        {
+          "id": "MLIT",
+          "organization": "国土交通省",
+          "title": "官庁施設の環境保全性基準",
+          "url": "https://www.mlit.go.jp/gobuild/gobuild_tk7_000011.html",
+          "section": "基準の目的・改定案内。自治体の適用条件は別途確認",
+          "checked_at": "2026-12-10"
         }
       ],
       "wikipedia": {
@@ -435,7 +443,10 @@
                   "id": "same_mean"
                 }
               ],
-              "refs": []
+              "refs": [
+                "DAY",
+                "HOURLY"
+              ]
             },
             {
               "title": "B02 何を測っているのか｜どの24時間を平均するか",
@@ -564,7 +575,11 @@
                   "id": "family"
                 }
               ],
-              "refs": []
+              "refs": [
+                "DAY",
+                "JMA",
+                "NORMAL"
+              ]
             }
           ],
           "theory": [
@@ -998,7 +1013,11 @@
                   "id": "check"
                 }
               ],
-              "refs": []
+              "refs": [
+                "OBS",
+                "DAY",
+                "PORTAL"
+              ]
             }
           ],
           "practice": [
@@ -1107,7 +1126,10 @@
                   "text": "【最重要】日平均を安全限界・設計容量・性能保証条件の代わりにしない。"
                 }
               ],
-              "refs": []
+              "refs": [
+                "EIA",
+                "MLIT"
+              ]
             },
             {
               "title": "P04 国家資格と次の学び｜資格学習への橋",
@@ -1270,7 +1292,13 @@
                   "answer": "結論：確定できない。\n根拠：曜日や稼働時間などが交絡し得る。\n判断条件・別の調べ方：営業時間をそろえた比較や子メーターによる分析を行う。日射・湿度・利用人数の記録を追加し、結果が変わるかを調べる方法もある。\n誤解・注意：子メーターや運転記録で仮説を検証する。\n参照：E04"
                 }
               ],
-              "refs": []
+              "refs": [
+                "JMA",
+                "DAY",
+                "HOURLY",
+                "EIA",
+                "PORTAL"
+              ]
             }
           ]
         },

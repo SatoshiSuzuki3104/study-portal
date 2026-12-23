@@ -9,8 +9,8 @@
       "title_en": "Access to electricity (% of population), Japan",
       "unit": "%",
       "content_status": "作成中",
-      "revision": 2,
-      "updated_at": "2026-12-10",
+      "revision": 3,
+      "updated_at": "2026-12-23",
       "wikipedia": {
         "summary": "電化は、生活や産業に電気を導入し、それまで他のエネルギー源に依存していた活動を電気で行えるようにする過程を指す。発電設備から需要地へ電力を送るには送電・変電・配電の設備が用いられ、遠隔地では独立電源や地域電力網も選択肢となる。電化によって照明、通信、機械、冷蔵などの利用が可能になる一方、接続の有無だけでは容量、供給時間、停電への強さ、料金負担の状況は分からない。電力利用基盤と供給サービスの質を別々に考える必要がある。",
         "scope": "上位・関連概念：日本語版送電、英語版Electrification。両記事のページ取得を確認。",
@@ -71,7 +71,9 @@
             {
               "title": "B03 発電から需要家まで",
               "depth": "標準",
-              "refs": [],
+              "refs": [
+                "GRID"
+              ],
               "blocks": [
                 {
                   "type": "text",
@@ -119,7 +121,10 @@
             {
               "title": "T01 三相交流と供給容量",
               "depth": "標準",
-              "refs": [],
+              "refs": [
+                "AC",
+                "OHM"
+              ],
               "blocks": [
                 {
                   "type": "text",
@@ -135,7 +140,10 @@
             {
               "title": "T02 送配電損失と電圧",
               "depth": "標準",
-              "refs": [],
+              "refs": [
+                "OHM",
+                "GRID"
+              ],
               "blocks": [
                 {
                   "type": "text",
@@ -151,7 +159,10 @@
             {
               "title": "T03 開閉・保護・計測",
               "depth": "標準",
-              "refs": [],
+              "refs": [
+                "SPEC",
+                "GRID"
+              ],
               "blocks": [
                 {
                   "type": "text",
@@ -191,7 +202,9 @@
             {
               "title": "T05 仮想の停電記録から指標を計算",
               "depth": "標準",
-              "refs": [],
+              "refs": [
+                "OUT"
+              ],
               "blocks": [
                 {
                   "type": "text",
@@ -277,7 +290,10 @@
             {
               "title": "E05 供給力とアクセスの区別",
               "depth": "標準",
-              "refs": [],
+              "refs": [
+                "WDI",
+                "MTF"
+              ],
               "blocks": [
                 {
                   "type": "text",
@@ -307,7 +323,10 @@
             {
               "title": "P02 仮想庁舎の電源容量演習",
               "depth": "標準",
-              "refs": [],
+              "refs": [
+                "BCP",
+                "AC"
+              ],
               "blocks": [
                 {
                   "type": "text",
@@ -341,7 +360,10 @@
             {
               "title": "P03 浄水場・下水処理場・焼却施設",
               "depth": "標準",
-              "refs": [],
+              "refs": [
+                "WATER",
+                "BCP"
+              ],
               "blocks": [
                 {
                   "type": "text",
@@ -578,6 +600,46 @@
           "url": "https://www.mlit.go.jp/gobuild/gobuild_tk4_000017.html",
           "section": "標準仕様書の案内・版を本文確認。PDF本文は未照合",
           "checked_at": "2026-12-10"
+        },
+        {
+          "id": "GRID",
+          "organization": "U.S. EIA",
+          "title": "Delivery to consumers - U.S. Energy Information Administration (EIA)",
+          "url": "https://www.eia.gov/energyexplained/electricity/delivery-to-consumers.php",
+          "section": "送配電網と変圧器",
+          "checked_at": "2026-12-23"
+        },
+        {
+          "id": "AC",
+          "organization": "OpenStax",
+          "title": "15.4 Power in an AC Circuit - University Physics Volume 2",
+          "url": "https://openstax.org/books/university-physics-volume-2/pages/15-4-power-in-an-ac-circuit",
+          "section": "交流の有効電力と力率。平衡三相では各相の電力を合算",
+          "checked_at": "2026-12-23"
+        },
+        {
+          "id": "OHM",
+          "organization": "OpenStax",
+          "title": "9.5 Electrical Energy and Power - University Physics Volume 2",
+          "url": "https://openstax.org/books/university-physics-volume-2/pages/9-5-electrical-energy-and-power",
+          "section": "電力・電力量と抵抗損失",
+          "checked_at": "2026-12-23"
+        },
+        {
+          "id": "OUT",
+          "organization": "U.S. EIA",
+          "title": "Table 11.1 Reliability Metrics of U.S. Distribution System",
+          "url": "https://www.eia.gov/electricity/annual/html/epa_11_01.html",
+          "section": "Table 11.1 配電信頼度指標と集計条件",
+          "checked_at": "2026-12-23"
+        },
+        {
+          "id": "WATER",
+          "organization": "U.S. EPA",
+          "title": "Energy Efficiency for Water Utilities",
+          "url": "https://www.epa.gov/sustainable-water-infrastructure/energy-efficiency-water-utilities",
+          "section": "上下水道のエネルギー管理",
+          "checked_at": "2026-12-23"
         }
       ],
       "qualifications": [

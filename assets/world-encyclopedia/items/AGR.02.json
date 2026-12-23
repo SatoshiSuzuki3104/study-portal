@@ -9,8 +9,8 @@
       "title_en": "Japan: Agricultural land (% of land area), annual",
       "unit": "%",
       "content_status": "作成中",
-      "revision": 3,
-      "updated_at": "2026-12-10",
+      "revision": 4,
+      "updated_at": "2026-12-23",
       "wikipedia": {
         "summary": "農地は農業のために利用する土地であり、作物栽培や家畜の飼養と結び付いた土地利用の一つである。水田や畑に加えて、果樹園、採草地、放牧地などが農業生産の基盤になる。土地の利用実態を扱う統計の分類と、法令に基づく農地や区域の定義は必ずしも同じではない。農地面積を研究するときは、対象となる土地の範囲、休閑や転用の扱い、調査時点を確認しなければならない。生産量は面積だけでなく単収や栽培の頻度にも依存する。",
         "scope": "日英Wikipediaの農地概念に対応。英語導入・分類本文確認、日本語記事のページ取得は成功したが本文の全面照合は未実施。",
@@ -149,7 +149,10 @@
                   "id": "water"
                 }
               ],
-              "refs": []
+              "refs": [
+                "WAT",
+                "BAL"
+              ]
             },
             {
               "title": "T02 土壌水分と根の利用可能水",
@@ -165,7 +168,10 @@
                   "note": "TAW：mm、体積含水率：m³/m³、Z_r：m。均一土壌の近似。"
                 }
               ],
-              "refs": []
+              "refs": [
+                "MEASURE",
+                "IRR"
+              ]
             },
             {
               "title": "T03 物質収支と作物生産",
@@ -185,7 +191,10 @@
                   "id": "nitrogen"
                 }
               ],
-              "refs": []
+              "refs": [
+                "NITRO",
+                "UMN"
+              ]
             },
             {
               "title": "T04 生産量と土地利用効率",
@@ -206,7 +215,10 @@
                   "note": "正の分母を仮定した生産量の比。例0.9×1.2=1.08。"
                 }
               ],
-              "refs": []
+              "refs": [
+                "GRAIN",
+                "WDI"
+              ]
             },
             {
               "title": "T05 面積比と分類誤差",
@@ -331,7 +343,10 @@
                   "note": "V：m³、A：ha、d：mm、η_w：給水効率（0より大）。1 ha・1 mm=10 m³。"
                 }
               ],
-              "refs": []
+              "refs": [
+                "IRR",
+                "FLOWRATE"
+              ]
             },
             {
               "title": "P02 仮想ポンプ設備の選定",
@@ -356,7 +371,10 @@
                   "id": "pump"
                 }
               ],
-              "refs": []
+              "refs": [
+                "PUMP2",
+                "FLOWRATE"
+              ]
             },
             {
               "title": "P03 施設園芸・監視制御",
@@ -372,7 +390,10 @@
                   "note": "定常貫流熱の簡略式。U：W/(m² K)、A：外皮面積m²、ΔT：K。換気等は別項。"
                 }
               ],
-              "refs": []
+              "refs": [
+                "CONV",
+                "GUIDE"
+              ]
             },
             {
               "title": "P04 公共施設・資格横断",
@@ -383,7 +404,10 @@
                   "text": "自治体では農業基盤の保全に関わる電気設備が存在する場合、施設管理者や農業担当部局、水利関係者と連携して現況を調査する。図面には給水区域、配管経路、電源系統、制御盤、流量計を記録し、現地では運転時間、電流、吐出圧、漏水、異常停止の履歴を確認する。設備更新の概算では機器代だけでなく電気・配管工事、試運転、既設撤去などを分ける。測量、水理、電力、農業工学、環境工学が横断する題材である。資格IDは現行マスタ照合後に登録する。\n改修前後の効果検証では、取水量当たりの電力量を同一計量範囲で算出する。例えば仮想の既設設備が1250 m³の送水に100 kWhを使用し、更新設備が同じ条件で80 kWhを使用したなら、原単位は0.080から0.064 kWh/m³へ低下し、削減率は20%である。実際には揚程、送水時間、季節、測定誤差の差を確認し、機器更新による効果と運用条件の違いを分離する。"
                 }
               ],
-              "refs": []
+              "refs": [
+                "GUIDE",
+                "MAFF"
+              ]
             },
             {
               "title": "P05 独自確認問題",
@@ -619,6 +643,94 @@
           "title": "extra515.py",
           "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/0c138f2f02b99ebe18f9149a562f51877020b6c6/world_backend/extra515.py",
           "section": "現行WB_ROWS、parse_wb、年次期間",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "WAT",
+          "organization": "USGS",
+          "title": "Evapotranspiration and the Water Cycle",
+          "url": "https://www.usgs.gov/special-topics/water-science-school/science/evapotranspiration-and-water-cycle",
+          "section": "蒸発散の定義と水循環",
+          "checked_at": "2026-12-23"
+        },
+        {
+          "id": "BAL",
+          "organization": "USGS",
+          "title": "Water cycle",
+          "url": "https://www.usgs.gov/special-topics/water-science-school/science/water-cycle",
+          "section": "水の移動と貯留",
+          "checked_at": "2026-12-23"
+        },
+        {
+          "id": "MEASURE",
+          "organization": "University of Minnesota Extension",
+          "title": "Soil moisture sensors for irrigation scheduling",
+          "url": "https://extension.umn.edu/natural-resources/conservation/agricultural-soil-and-water/irrigation/soil-moisture-sensors-for-irrigation-scheduling",
+          "section": "体積含水率測定と散水",
+          "checked_at": "2026-12-09"
+        },
+        {
+          "id": "IRR",
+          "organization": "FAO",
+          "title": "Annex II – Irrigation scheduling",
+          "url": "https://www.fao.org/4/X5647E/x5647e0e.htm",
+          "section": "2.1 水分不足と収量応答",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "NITRO",
+          "organization": "U.S. EPA",
+          "title": "Sources and Solutions: Agriculture",
+          "url": "https://www.epa.gov/nutrientpollution/sources-and-solutions-agriculture",
+          "section": "農地からの養分流出と管理",
+          "checked_at": "2026-12-23"
+        },
+        {
+          "id": "UMN",
+          "organization": "University of Minnesota Extension",
+          "title": "Quick guide to fertilizing plants",
+          "url": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/quick-guide-to-fertilizing-plants",
+          "section": "養分吸収、N-P-K保証成分",
+          "checked_at": "2026-12-10"
+        },
+        {
+          "id": "GRAIN",
+          "organization": "農林水産省",
+          "title": "作況調査の概要",
+          "url": "https://www.maff.go.jp/j/tokei/kouhyou/sakumotu/sakkyou_kome/gaiyou/",
+          "section": "作付面積・収穫量・標本調査",
+          "checked_at": "2026-12-23"
+        },
+        {
+          "id": "FLOWRATE",
+          "organization": "OpenStax",
+          "title": "14.5 Fluid Dynamics - University Physics Volume 1",
+          "url": "https://openstax.org/books/university-physics-volume-1/pages/14-5-fluid-dynamics",
+          "section": "体積流量と連続の式",
+          "checked_at": "2026-12-23"
+        },
+        {
+          "id": "PUMP2",
+          "organization": "Hydraulic Institute",
+          "title": "Pump Curves",
+          "url": "https://datatool.pumps.org/pump-fundamentals/pump-curves.html",
+          "section": "流量・全揚程・ポンプ入力と効率。電動機を含む総合効率は演習の仮定",
+          "checked_at": "2026-12-23"
+        },
+        {
+          "id": "CONV",
+          "organization": "OpenStax",
+          "title": "1.6 Mechanisms of Heat Transfer - University Physics Volume 2",
+          "url": "https://openstax.org/books/university-physics-volume-2/pages/1-6-mechanisms-of-heat-transfer",
+          "section": "熱伝導・対流・放射",
+          "checked_at": "2026-12-23"
+        },
+        {
+          "id": "GUIDE",
+          "organization": "農林水産省",
+          "title": "農業水利施設の機能保全の手引き一覧",
+          "url": "https://www.maff.go.jp/j/nousin/mizu/sutomane/kinouhozen.html",
+          "section": "令和8年4月ポンプ設備編・電気設備編・水管理制御編の掲載確認（PDF本文未照合）",
           "checked_at": "2026-12-10"
         }
       ],
