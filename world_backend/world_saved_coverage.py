@@ -12,6 +12,8 @@ import time
 import urllib.parse
 import urllib.request
 
+import jepx_spot
+
 from nexus_catalog import load_catalog, validate_catalog
 from world_operations_audit import catalog_consistency
 from saved_series_routes import ADAPTER_ROUTES, WDI_SAVE_HOLDS
@@ -215,6 +217,15 @@ def missing_assessment(item, entry):
     if not item["supported"]:
         return "catalog_unrouted"
     routes = entry.get("routes", [])
+    # Mirror the collector's exact gate. A successful probe is not a database write.
+    if (
+        item["metric_id"] in jepx_spot.COLUMNS
+        and routes
+        and all(route["source_id"] == jepx_spot.SOURCE for route in routes)
+        and "WORLD_JEPX_ENABLED" in os.environ
+        and os.environ["WORLD_JEPX_ENABLED"] != "true"
+    ):
+        return "jepx_probe_only"
     if routes and all(
         (item["metric_id"], route["source_id"]) in WDI_SAVE_HOLDS for route in routes
     ):

@@ -4957,6 +4957,8 @@
     card.append(details);
   }
   function missingStatus(m) {
+    const notice = observationDashboard.storageNotice(m);
+    if (notice) return notice;
     if (periodicIds.has(m.id)) return periodEmptyStatus();
     if (!lastFresh || fromCache) return '選択日保存値なし・オンライン未確認';
     if (riverReferenceIds.has(m.id)) {
