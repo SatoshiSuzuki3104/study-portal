@@ -225,6 +225,35 @@ function crossScienceFoundation({ left, right, start, end, asOf, engines, confou
   };
 }
 
+function validArchivedNews(record, date, asOf) {
+  if (
+    record?.kind !== 'news' ||
+    record.archiveReference !== true ||
+    record.acquiredAt !== null ||
+    record.revisedAt !== null ||
+    typeof record.title !== 'string' ||
+    !record.title.trim() ||
+    record.title.length > 240 ||
+    typeof record.sourceName !== 'string' ||
+    !record.sourceName.trim() ||
+    !['published', 'updated', 'promulgated'].includes(record.sourceDateKind) ||
+    record.publishedAt !==
+      (record.sourceDateKind === 'published' ? record.sourceTimestamp : null) ||
+    (record.sourceTimestamp !== null &&
+      (!validTimestamp(record.sourceTimestamp) ||
+        Date.parse(record.sourceTimestamp) > Date.parse(asOf) ||
+        new Date(Date.parse(record.sourceTimestamp) + 9 * 3600000).toISOString().slice(0, 10) !==
+          date))
+  )
+    return false;
+  try {
+    const url = new URL(record.sourceUrl);
+    return url.protocol === 'https:' && !url.username && !url.password && !url.port;
+  } catch {
+    return false;
+  }
+}
+
 function timeMachineFoundation({ date, scope, currentScope, records, asOf }) {
   if (
     !validDay(date) ||
@@ -241,6 +270,7 @@ function timeMachineFoundation({ date, scope, currentScope, records, asOf }) {
   const seen = new Set();
   for (const record of records) {
     const dateOnly = record?.kind === 'learning' && record.timePrecision === 'date';
+    const archivedNews = validArchivedNews(record, date, asOf);
     const unknownPublication =
       record?.kind === 'observation' &&
       record.publicationUnknown === true &&
@@ -256,10 +286,11 @@ function timeMachineFoundation({ date, scope, currentScope, records, asOf }) {
       !Object.hasOwn(sections, record.kind) ||
       record.saved !== true ||
       record.deleted === true ||
+      (record.archiveReference === true && !archivedNews) ||
       (record.kind === 'learning' && record.confirmed !== true) ||
       typeof record.id !== 'string' ||
       !record.id ||
-      (dateOnly
+      (dateOnly || archivedNews
         ? record.acquiredAt !== null ||
           date > new Date(Date.parse(asOf) + 9 * 3600000).toISOString().slice(0, 10)
         : !validTimestamp(record.acquiredAt) || Date.parse(record.acquiredAt) > Date.parse(asOf))
@@ -269,6 +300,7 @@ function timeMachineFoundation({ date, scope, currentScope, records, asOf }) {
     if (
       (record.kind === 'observation' || record.kind === 'news') &&
       !unknownPublication &&
+      !archivedNews &&
       (!validTimestamp(record.publishedAt) ||
         Date.parse(record.publishedAt) > Date.parse(record.acquiredAt) ||
         (record.revisedAt != null &&
@@ -288,6 +320,16 @@ function timeMachineFoundation({ date, scope, currentScope, records, asOf }) {
       publishedAt: record.publishedAt ?? null,
       acquiredAt: record.acquiredAt,
       ...(dateOnly ? { timePrecision: 'date' } : {}),
+      ...(archivedNews
+        ? {
+            archiveReference: true,
+            title: record.title,
+            sourceName: record.sourceName,
+            sourceUrl: record.sourceUrl,
+            sourceDateKind: record.sourceDateKind,
+            sourceTimestamp: record.sourceTimestamp,
+          }
+        : {}),
       ...(unknownPublication
         ? {
             publicationUnknown: true,

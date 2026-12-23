@@ -125,6 +125,7 @@ function createTimelineReader({
     if (!active()) return stale;
     const sectionStates = {};
     let observationCoverage = null;
+    let newsCoverage = null;
     const records = [];
     for (const kind of kinds) {
       if (!active()) return stale;
@@ -151,6 +152,7 @@ function createTimelineReader({
         if (valid) {
           records.push(...part.records);
           if (kind === 'observation') observationCoverage = part.coverage ?? null;
+          if (kind === 'news') newsCoverage = part.coverage ?? null;
         }
       } catch {
         sectionStates[kind] = 'unavailable';
@@ -161,8 +163,10 @@ function createTimelineReader({
       complete:
         !qualificationOnly &&
         observationCoverage !== 'representative-cache' &&
+        !['retained-archive', 'cached-retained-archive'].includes(newsCoverage) &&
         kinds.every((kind) => sectionStates[kind] === 'complete'),
       observationCoverage,
+      newsCoverage,
       learningCoverage: qualificationOnly ? 'current-qualification-completions' : 'host-reader',
       sectionStates,
       records,

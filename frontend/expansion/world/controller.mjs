@@ -154,6 +154,11 @@ function createExpansionController({
               snapshot.observationCoverage === 'representative-cache'
                 ? 'representative-cache'
                 : null,
+            newsCoverage: ['retained-archive', 'cached-retained-archive'].includes(
+              snapshot.newsCoverage,
+            )
+              ? snapshot.newsCoverage
+              : null,
             learningCoverage:
               snapshot.learningCoverage === 'current-qualification-completions'
                 ? 'current-qualification-completions'

@@ -51,8 +51,49 @@ function renderResult(root, featureId, result) {
         root.append(element(root, 'p', '確認不可・未接続'));
         continue;
       }
-      root.append(element(root, 'p', items.length ? items.length + '件' : '未記録'));
+      if (key === 'news' && result.newsCoverage) {
+        root.append(
+          element(
+            root,
+            'p',
+            '直近30日・最大2500件の保存範囲のみ。個別取得時刻・改訂履歴・網羅性は未確認。',
+          ),
+        );
+        if (result.newsCoverage === 'cached-retained-archive')
+          root.append(element(root, 'p', '端末の保存キャッシュ（最新性未確認）'));
+      }
+      root.append(
+        element(
+          root,
+          'p',
+          items.length
+            ? items.length + '件'
+            : key === 'news' && result.newsCoverage
+              ? '保存範囲に該当なし'
+              : '未記録',
+        ),
+      );
       for (const item of items.slice(0, 100)) {
+        if (key === 'news' && item.archiveReference) {
+          const row = element(root, 'p');
+          const anchor = element(root, 'a', item.title);
+          anchor.href = item.sourceUrl;
+          anchor.target = '_blank';
+          anchor.rel = 'noopener noreferrer';
+          row.append(anchor, element(root, 'span', ' / ' + item.sourceName));
+          root.append(row);
+          const label = { published: '公開', updated: '更新', promulgated: '公布' }[
+            item.sourceDateKind
+          ];
+          root.append(
+            element(
+              root,
+              'p',
+              label + ': ' + (item.sourceTimestamp ?? item.date + ' JST（時刻未記録）'),
+            ),
+          );
+          continue;
+        }
         root.append(element(root, 'p', (item.metricId ?? item.id) + ' / 対象日: ' + item.date));
         if (item.publicationUnknown) {
           const status = item.observationStatus === 'OBS_PROVISIONAL' ? '観測速報' : '保存上の観測';

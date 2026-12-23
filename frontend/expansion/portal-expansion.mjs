@@ -169,6 +169,7 @@ export function installExpansion(host) {
     if (!world) {
       world = installPortalExpansion({
         ...adapters,
+        readNewsArchive: () => globalThis.nexusIntelligenceReadNewsArchive?.(),
         account: { owner: account.readableOwner, read: account.read },
         document,
         openAnalysis: () => navigate('worldStats', control),

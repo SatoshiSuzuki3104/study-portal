@@ -60,6 +60,36 @@ def check_browser(browser, width):
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.on("dialog", lambda dialog: dialog.accept())
     serve_portal(page, cloud=cloud)
+    archive_day = None
+    archive_reads = []
+
+    def archive(route):
+        assert archive_day is not None, "EX05 archive fetched before explicit action"
+        assert route.request.method == "GET"
+        assert "authorization" not in route.request.headers
+        archive_reads.append(route.request.url)
+        route.fulfill(
+            json={
+                "coverage": {archive_day: 1},
+                "items": [
+                    {
+                        "id": "a" * 24,
+                        "source": "meti",
+                        "title": "EX05 synthetic <article>",
+                        "url": "https://www.meti.go.jp/fixture.html",
+                        "day": archive_day,
+                        "published": None,
+                        "dateKind": "published",
+                    }
+                ],
+            },
+            headers={"Access-Control-Allow-Origin": "*"},
+        )
+
+    page.route(
+        "https://raw.githubusercontent.com/SatoshiSuzuki3104/study-portal/world-intelligence-data/archive.json",
+        archive,
+    )
     page.locator("#storageStartup").wait_for(state="hidden")
     page.locator("#modePractice").click()
     page.locator("#exp-ojt-open").click()
@@ -143,8 +173,22 @@ def check_browser(browser, width):
     page.locator("#modeDiary").click()
     page.locator("#exp-EX05-open").click()
     timeline = page.locator("#exp-beta-EX05")
+    page.wait_for_function(
+        "typeof globalThis.nexusIntelligenceReadNewsArchive === 'function' && "
+        "window.portalExpansionAccount?.readableOwner() === 'synthetic'"
+    )
+    assert not archive_reads
+    archive_day = page.locator("#world500Date").input_value()
     timeline.get_by_role("button", name="保存済みデータを確認").click()
     timeline.get_by_text("一部の記録のみ確認できました。").wait_for()
+    article = timeline.get_by_role("link", name="EX05 synthetic <article>")
+    article.wait_for()
+    assert article.get_attribute("href") == "https://www.meti.go.jp/fixture.html"
+    assert timeline.get_by_text("公開: " + archive_day + " JST（時刻未記録）").is_visible()
+    assert len(archive_reads) == 1
+    timeline.get_by_role("button", name="保存済みデータを確認").click()
+    article.wait_for()
+    assert len(archive_reads) == 1
 
     page.locator("#modeHome").click()
     assert page.locator("#homePane #exp-research").count() == 0
