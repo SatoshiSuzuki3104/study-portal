@@ -1,4 +1,4 @@
-import { topics } from './catalog.mjs?v=693';
+import { topics } from './catalog.mjs?v=693-coverage1';
 
 const categories = [
   '太陽系',
@@ -66,6 +66,8 @@ function renderMedia(topic) {
     );
     image.src = media.image;
     figure.append(image);
+  } else {
+    figure.append(element('p', '画像未収録（原典へのリンクのみ）'));
   }
   const caption = element('figcaption', `${media.label}｜${media.credit}`);
   figure.append(caption, link('画像原典', media.source));
