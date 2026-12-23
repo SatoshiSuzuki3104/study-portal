@@ -63,6 +63,9 @@ class RiverAuditTests(unittest.TestCase):
         changed = dict(delta, extra=dict(delta["extra"], previous_m=-3.62))
         self.assertEqual(pair_evidence_status(changed, rows, now), "INVALID")
         changed = dict(delta, raw_hash="b" * 64)
+        self.assertEqual(pair_evidence_status(changed, rows, now), "INVALID")
+        changed["extra"] = dict(delta["extra"])
+        del changed["extra"]["current_raw_hash"]  # Legacy pairs lack the redundant digest.
         self.assertEqual(pair_evidence_status(changed, rows, now), "EVIDENCE_CHANGED")
         conflicting = gauge(day, -3.60)
         self.assertEqual(
