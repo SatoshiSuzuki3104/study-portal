@@ -67,7 +67,7 @@ test('source evidence does not imply editorial verification', () => {
   assert.equal(evidence.results.length, 5);
   assert.equal(
     evidence.results.reduce((sum, result) => sum + result.articleCount, 0),
-    1337,
+    1359,
   );
   assert.ok(
     evidence.results.every((result) => result.status === 'provider-response-not-editor-reviewed'),

@@ -13,7 +13,7 @@ ARCHIVE_SHA = "9cf5b22c2b1ea1bdc6a09e89e0d24f092e8fb946abfe124f69c76a3b54a11724"
 def install(archive, root=ROOT):
     audit_path = root / "source-audit.json"
     audit = json.loads(audit_path.read_text(encoding="utf-8"))
-    if audit["archiveSha256"] != ARCHIVE_SHA:
+    if audit.get("archiveSha256") != ARCHIVE_SHA:
         raise ValueError("audit archive identity mismatch")
     projection = prepare(archive, ARCHIVE_SHA)
     expected = {row["lawId"]: row for row in audit["lawCounts"]}

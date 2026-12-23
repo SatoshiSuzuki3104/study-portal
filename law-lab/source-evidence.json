@@ -1,12 +1,7 @@
 {
   "schemaVersion": 1,
-  "kind": "ci-log-summary-not-original",
-  "runId": 48290602919,
-  "artifactId": 16276866133,
-  "artifactExpiresAt": "2026-12-16T11:22:02Z",
-  "head": "d89e1ae902af51d7e10026781e5a40b37dfe1572",
-  "recordedAt": "2026-12-09",
-  "articleElements": 1337,
+  "kind": "mixed-ci-archive-and-egov-api",
+  "articleElements": 1359,
   "includesSupplementary": true,
   "results": [
     {
@@ -22,19 +17,25 @@
       "lawId": "340CO0000000206",
       "title": "電気事業法施行令",
       "status": "provider-response-not-editor-reviewed",
-      "revisionId": "340CO0000000206_20260401_507CO0000000384",
-      "articleCount": 61,
-      "enforcementDate": "2026-04-01",
-      "rawSha256": "d20308e7b17cfff68a8884c641293eda081eb39240694b9a2084a410dfa8f0b8"
+      "revisionId": "340CO0000000206_20261202_508CO0000000363",
+      "articleCount": 62,
+      "enforcementDate": "2026-12-02",
+      "rawSha256": "54f99f04e5603bc8aa5f6fcf503bda58f0a4a971ead33b942496d89be2d4d6b7",
+      "fetchedAt": "2026-12-23T04:05:09.914058+00:00",
+      "source": "https://laws.e-gov.go.jp/api/2/law_data/340CO0000000206?response_format=json&law_full_text_format=json&json_format=full",
+      "treeSha256": "0b5161e1cfe8ae4d4880262672018ac7f50b7ab7fc53c26e5def311af4fc4b72"
     },
     {
       "lawId": "407M50000400077",
       "title": "電気事業法施行規則",
       "status": "provider-response-not-editor-reviewed",
-      "revisionId": "407M50000400077_20260401_507M60000400068",
-      "articleCount": 531,
-      "enforcementDate": "2026-04-01",
-      "rawSha256": "209371924e302a6303d2a026d768a5e3fcb0b630bd0bab4a19e21bcad39124d2"
+      "revisionId": "407M50000400077_20261202_508M60000400086",
+      "articleCount": 552,
+      "enforcementDate": "2026-12-02",
+      "rawSha256": "f2f27d9dd6811800fd7502af0da03951907ff765b56b234a45ec2fbd95144b85",
+      "fetchedAt": "2026-12-23T04:05:10.615609+00:00",
+      "source": "https://laws.e-gov.go.jp/api/2/law_data/407M50000400077?response_format=json&law_full_text_format=json&json_format=full",
+      "treeSha256": "cae402eb3774015dc32decef4a8f839c21effd20d5a3dfdda7b69b11eed23e1b"
     },
     {
       "lawId": "409M50000400052",
@@ -54,5 +55,12 @@
       "enforcementDate": "2025-11-20",
       "rawSha256": "12bb64112f95946ba0640163bb0f00e2fa94b084a420d9703c49ccffa48c4578"
     }
-  ]
+  ],
+  "initialArchive": {
+    "runId": 48290602919,
+    "artifactId": 16276866133,
+    "artifactExpiresAt": "2026-12-16T11:22:02Z",
+    "head": "d89e1ae902af51d7e10026781e5a40b37dfe1572",
+    "recordedAt": "2026-12-09"
+  }
 }
