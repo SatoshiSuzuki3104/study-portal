@@ -275,21 +275,23 @@ html:has(#storageStartup:not([hidden])){overflow:hidden}
 <p class="muted">データは端末内に保存し、ログイン時はクラウドにも同期します。旧版からの移行はバックアップJSONを復元（クラウド利用時は安全な統合）してください。外部サイトの閲覧には通信が必要です。外部サイトの問題ページは公開状況によりリンク切れ・変更があり得ます。</p><section class="card" id="sp32Cards"><h2>重要数値・公式の暗記カード</h2><div class="row"><select id="sp32CardFilter"><option value="all">すべての資格</option><option value="current">選択中の資格</option><option value="due">復習期日到来</option><option value="retired">非表示カード</option></select><button id="sp32CardShuffle" class="small">ランダム</button><span id="sp32CardCount" class="muted"></span></div>
 <details class="details" id="captureStudy">
   <summary>スクショから穴埋め・確認問題を作る</summary>
-  <iframe title="スクショ問題作成" sandbox="allow-scripts" style="width:100%;height:68vh;border:0" hidden></iframe>
+  <template><iframe title="スクショ問題作成" sandbox="allow-scripts" style="width:100%;height:68vh;border:0"></iframe></template>
   <p role="status" class="muted"></p>
 </details>
 <script>
 (() => {
   const panel = document.getElementById('captureStudy');
-  const frame = panel.querySelector('iframe');
+  const template = panel.querySelector('template');
+  let frame;
   panel.ontoggle = () => {
-    if (panel.open && frame.hidden) {
-      frame.hidden = false;
+    if (panel.open && !frame) {
+      frame = template.content.firstElementChild;
       frame.src = './capture-study.html';
+      template.replaceWith(frame);
     }
   };
   window.addEventListener('message', (event) => {
-    if (!panel.open || event.source !== frame.contentWindow || event.data?.type !== 'capture-card') return;
+    if (!frame || !panel.open || event.source !== frame.contentWindow || event.data?.type !== 'capture-card') return;
     const { q, a } = event.data;
     if (typeof q !== 'string' || typeof a !== 'string' || !q.trim() || !a.trim() || q.length > 160 || a.length > 240) return;
     const [question, answer, hint] = ['sp32CardQ', 'sp32CardA', 'sp32CardHint'].map(id => document.getElementById(id));

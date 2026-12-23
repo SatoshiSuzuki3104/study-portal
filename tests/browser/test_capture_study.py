@@ -24,6 +24,7 @@ def main():
         page.route("**/*", local_only)
         page.goto("https://local/技術資格 Study Portal Ver.2.6.html")
         page.get_by_text("技術学習", exact=True).first.click()
+        assert page.locator("#captureStudy iframe").count() == 0
         page.locator("#captureStudy summary").click()
         frame = page.frame_locator("#captureStudy iframe")
         source = frame.locator("#source")
