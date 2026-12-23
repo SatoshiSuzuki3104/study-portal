@@ -8,8 +8,8 @@
       "title_en": "Daily maximum temperature anomaly",
       "unit": "℃",
       "content_status": "作成中",
-      "revision": 3,
-      "updated_at": "2026-12-08",
+      "revision": 4,
+      "updated_at": "2026-12-23",
       "related_questions": [],
       "typical_range": null,
       "figures": [
@@ -1150,7 +1150,13 @@
             {
               "title": "P05 25問で知識を自分のものに",
               "depth": "実務",
-              "refs": [],
+              "refs": [
+                "JSTAT",
+                "ACT",
+                "NORM",
+                "WMO",
+                "WBGT"
+              ],
               "blocks": [
                 {
                   "type": "quiz",
