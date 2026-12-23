@@ -41,7 +41,10 @@ const start = '2026-01-01';
 const end = '2026-01-30';
 
 function actualDashboard() {
-  const code = fs.readFileSync('frontend/world/observation-dashboard.js', 'utf8');
+  const code =
+    fs.readFileSync('frontend/shared/utc-day.js', 'utf8') +
+    '\n' +
+    fs.readFileSync('frontend/world/observation-dashboard.js', 'utf8');
   const factory = vm.runInNewContext(code + '\ncreateObservationDashboard');
   return factory({ catalog: [], groups: {} });
 }

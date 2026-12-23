@@ -56,58 +56,6 @@ function makeFixture() {
   return { result, context, request };
 }
 
-async function verifyBridge(api, assert, makeRepository) {
-  const { result, context, request } = makeFixture();
-  let active = context;
-  let saved;
-  let writes = 0;
-  const repository = makeRepository
-    ? makeRepository({
-        scope: context.scope,
-        read: async () => saved ?? null,
-        compareAndSwap: async (scope, version, next) => {
-          if (scope !== active.scope || version !== (saved?.version ?? 0)) return false;
-          saved = next;
-          writes++;
-          return true;
-        },
-        activeScope: () => active.scope,
-      })
-    : {
-        save: async (note) => {
-          if (!saved) writes++;
-          saved = { ...note, revision: 1 };
-          return saved;
-        },
-      };
-  const input = { context, result, request, repository, getContext: () => active };
-  const note = api.researchNoteInput({ ...request, result, scope: context.scope });
-  assert.equal(note.references.length, 2);
-  assert.ok(note.result.includes('相関は因果を示さない'));
-  assert.equal((await api.saveResearchResult(input)).state, 'ready');
-  assert.equal((await api.saveResearchResult(input)).state, 'ready');
-  assert.equal(writes, 1);
-  assert.equal((await api.saveResearchResult({ ...input, repository: null })).state, 'unavailable');
-  active = { ...context, scope: 'other' };
-  assert.equal((await api.saveResearchResult(input)).state, 'unavailable');
-  active = context;
-  const failure = {
-    save: async () => {
-      throw Error('storage');
-    },
-  };
-  assert.equal((await api.saveResearchResult({ ...input, repository: failure })).state, 'error');
-  const badRefs = request.references.map((ref) => ({ ...ref, missingRate: 0.1 }));
-  assert.throws(() =>
-    api.researchNoteInput({ ...request, result, scope: 'owner', references: badRefs }),
-  );
-}
-
-test('EXP-beta research bridge with synthetic repository', async () => {
-  const api = await import('../../frontend/expansion/world/world-ui.mjs');
-  await verifyBridge(api, assert);
-});
-
 function syntheticRoot() {
   const document = {
     createElement(tag) {
@@ -145,7 +93,7 @@ async function verifyPanels(api, assert) {
       reads++;
       return result;
     },
-    saveNote: async () => {
+    openNote: async () => {
       saves++;
       return { state: 'ready' };
     },
@@ -161,7 +109,7 @@ async function verifyPanels(api, assert) {
   assert.equal(saves, 0);
   await save.events.click();
   assert.equal(saves, 1);
-  assert.equal(output.children.at(-1).textContent, '保存済み');
+  assert.equal(output.children.at(-1).textContent, '下書きを開きました');
   active.scope = 'other';
   await save.events.click();
   assert.equal(saves, 1);
@@ -185,98 +133,39 @@ async function verifyPanels(api, assert) {
   waiting.dispose();
 }
 
-test('EXP-beta optional DOM panels and explicit save', async () => {
+test('EXP-beta optional DOM panels and explicit note handoff', async () => {
   const api = await import('../../frontend/expansion/world/world-ui.mjs');
   await verifyPanels(api, assert);
 });
 
-async function verifyBinding(api, assert, makeRepository, makeStorage) {
-  const { result, context, request } = makeFixture();
-  for (const field of [
-    'metricId',
-    'sourceId',
-    'location',
-    'unit',
-    'timeBasis',
-    'aggregation',
-    'origin',
-  ]) {
-    const refs = request.references.map((ref, i) => (i ? ref : { ...ref, [field]: 'different' }));
-    assert.throws(() =>
-      api.researchNoteInput({ ...request, result, scope: context.scope, references: refs }),
+test('EX06 rejects impossible dates and transfers only comparable complete series', async () => {
+  const { validTimestamp } = await import('../../frontend/expansion/world/foundation.mjs');
+  const { analysisNote } = await import('../../frontend/expansion/research/analysis-note.mjs');
+  assert.ok(validTimestamp('2024-02-29T23:59:59.123456+09:00'));
+  for (const value of ['2025-02-29T00:00:00Z', '2024-02-29T24:00:00Z', '2026-04-31T08:00:00+09:00'])
+    assert.equal(validTimestamp(value), false);
+  const { result } = makeFixture();
+  result.missingRate = 0;
+  const note = JSON.parse(analysisNote(result));
+  assert.match(note.context, /欠測率0%/);
+  assert.match(note.findings[0], /因果関係を示しません/);
+  assert.ok(note.sources[1].limitations.includes(result.series[1].inputVersion));
+  for (const change of [
+    { n: 29 },
+    { missingRate: 0.1 },
+    { series: [null, null] },
+    { end: '2026-02-30' },
+  ])
+    assert.equal(analysisNote({ ...result, ...change }), null);
+  for (const change of [
+    { timeBasis: 'UTC' },
+    { location: 'other' },
+    { unit: 'A' },
+    { metricId: result.series[0].metricId },
+    { inputVersion: '' },
+  ])
+    assert.equal(
+      analysisNote({ ...result, series: [result.series[0], { ...result.series[1], ...change }] }),
+      null,
     );
-  }
-  assert.throws(() =>
-    api.researchNoteInput({
-      ...request,
-      result: { ...result, series: undefined },
-      scope: context.scope,
-    }),
-  );
-  if (!makeRepository || !makeStorage) return;
-  let owner = context.scope;
-  let state = { unrelated: { keep: true } };
-  let writes = 0;
-  const storage = makeStorage({
-    field: 'fixtureNotes',
-    activeScope: () => owner,
-    readState: async () => state,
-    compareAndSwapState: async (scope, before, after) => {
-      if (scope !== owner || JSON.stringify(before) !== JSON.stringify(state)) return false;
-      state = after;
-      writes++;
-      return true;
-    },
-  });
-  const repo = makeRepository({ scope: owner, activeScope: () => owner, ...storage });
-  const input = {
-    context,
-    result,
-    request,
-    repository: repo,
-    getContext: () => ({ ...context, scope: owner }),
-  };
-  assert.equal((await api.saveResearchResult(input)).state, 'ready');
-  assert.equal((await api.saveResearchResult(input)).state, 'ready');
-  assert.equal(writes, 1);
-  const restored = makeRepository({ scope: owner, activeScope: () => owner, ...storage });
-  const notes = await restored.list();
-  assert.equal(notes.length, 1);
-  assert.equal(notes[0].revision, 1);
-  assert.equal(notes[0].references[0].sourceId, result.series[0].sourceId);
-  assert.equal(notes[0].references[1].metricId, result.series[1].metricId);
-  assert.equal(state.unrelated.keep, true);
-  assert.equal(
-    (await api.saveResearchResult({ ...input, request: { ...request, operationId: 'other' } }))
-      .state,
-    'error',
-  );
-  assert.equal(writes, 1);
-  owner = 'other';
-  assert.equal((await api.saveResearchResult(input)).state, 'unavailable');
-  assert.equal(writes, 1);
-}
-
-test('EXP-beta rejects references that differ from the analyzed series', async () => {
-  const api = await import('../../frontend/expansion/world/world-ui.mjs');
-  await verifyBinding(api, assert);
-});
-
-test('EXP-beta note version must match analyzed input', async () => {
-  const api = await import('../../frontend/expansion/world/world-ui.mjs');
-  const { result, context, request } = makeFixture();
-  assert.equal(
-    api.researchNoteInput({ ...request, result, scope: context.scope }).references[0].inputVersion,
-    result.series[0].inputVersion,
-  );
-  for (const inputVersion of [null, '', 'sha256:' + 'f'.repeat(64), 'SHA256:' + '1'.repeat(64)]) {
-    assert.throws(() =>
-      api.researchNoteInput({
-        ...request,
-        result,
-        scope: context.scope,
-        references: [{ ...request.references[0], inputVersion }, request.references[1]],
-      }),
-    );
-  }
 });

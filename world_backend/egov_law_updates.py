@@ -4,12 +4,14 @@ import argparse
 import datetime as dt
 import hashlib
 import json
+import os
 import re
+import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from nexus_core import JST, UTC
+from nexus_core import JST, UTC, iso, sha
 from nexus_records import build_record
 
 SOURCE = "egov_law_updates"
@@ -33,12 +35,28 @@ FIELDS = (
 )
 
 
-def parse(raw, day, now):
+class NoDoctypeTreeBuilder(ET.TreeBuilder):
+    def doctype(self, name, pubid, system):
+        raise ValueError("DTD is not allowed")
+
+
+def parse(raw, day, now, *, not_found=False):
     if not dt.date(2020, 11, 24) <= day <= now.astimezone(JST).date():
         raise ValueError("unsupported update date")
     if not raw or len(raw) > MAX_BYTES or re.search(rb"<!DOCTYPE|<!ENTITY", raw, re.I):
         raise ValueError("unsafe or invalid response")
-    root = ET.fromstring(raw)
+    root = ET.fromstring(raw, parser=ET.XMLParser(target=NoDoctypeTreeBuilder()))
+    if not_found:
+        if (
+            root.tag == "DataRoot"
+            and root.findtext("Result/Code") == "1"
+            and root.findtext("Result/Message")
+            == "取得結果が０件でした。取得条件に誤りがないかご確認ください。"
+            and root.findtext("ApplData/Date") == day.strftime("%Y%m%d")
+            and root.find(".//LawNameListInfo") is None
+        ):
+            return []
+        raise ValueError("unconfirmed e-Gov no-data response")
     if root.tag != "DataRoot" or root.findtext("Result/Code") != "0":
         raise ValueError("provider did not confirm a successful response")
     data = root.find("ApplData")
@@ -107,17 +125,90 @@ def fetch(day):
         return response.read(MAX_BYTES + 1)
 
 
+def read_day(day, now):
+    try:
+        raw = fetch(day)
+    except urllib.error.HTTPError as error:
+        with error:
+            if error.code != 404 or error.geturl() != BASE + day.strftime("%Y%m%d"):
+                raise
+            return parse(error.read(MAX_BYTES + 1), day, now, not_found=True)
+    return parse(raw, day, now)
+
+
+def collect_days(days, now, mode):
+    days = tuple(days)
+    today = now.astimezone(JST).date()
+    if any(not dt.date(2020, 11, 24) <= day <= today for day in days):
+        raise ValueError("unsupported update date")
+    if mode == "collect":
+        if today in days:
+            raise ValueError("only completed update dates are accepted for collection")
+        if os.getenv("WORLD_EGOV_ENABLED") != "true":
+            raise ValueError("WORLD_EGOV_ENABLED=true required")
+        import collect
+        from nexus_readback import ingest_verified
+
+    rows = []
+    for day in days:
+        if mode == "collect":
+            try:
+                parsed = read_day(day, now)
+                verified = ingest_verified(parsed)[1] if parsed else 0
+            except Exception:
+                collect.db_request(
+                    "rpc/world500_log",
+                    {
+                        "p_run": {
+                            "run_id": sha([SOURCE, day.isoformat(), iso(now)]),
+                            "source_id": SOURCE,
+                            "start_at": iso(now),
+                            "end_at": iso(dt.datetime.now(UTC)),
+                            "status": "failed",
+                            "accepted": 0,
+                            "error": "provider/ingest/readback failed",
+                            "adapter_version": "egov-law-updates-1",
+                        }
+                    },
+                )
+                raise
+            collect.db_request(
+                "rpc/world500_log",
+                {
+                    "p_run": {
+                        "run_id": sha([SOURCE, day.isoformat(), iso(now)]),
+                        "source_id": SOURCE,
+                        "start_at": iso(now),
+                        "end_at": iso(dt.datetime.now(UTC)),
+                        "status": "success" if verified else "no_data",
+                        "accepted": verified,
+                        "error": None,
+                        "adapter_version": "egov-law-updates-1",
+                    }
+                },
+            )
+        else:
+            parsed = read_day(day, now)
+        rows.extend(parsed)
+    return rows
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--date", type=dt.date.fromisoformat, required=True)
+    parser.add_argument("--date", type=dt.date.fromisoformat)
+    parser.add_argument("--days", type=int, default=1)
+    parser.add_argument("--mode", choices=("probe", "collect"), default="probe")
     parser.add_argument("--evidence", type=Path, default=Path("egov_evidence.json"))
     args = parser.parse_args()
     now = dt.datetime.now(UTC)
-    if not dt.date(2020, 11, 24) <= args.date <= now.astimezone(JST).date():
-        parser.error("unsupported update date")
-    rows = parse(fetch(args.date), args.date, now)
-    args.evidence.write_text(json.dumps(rows, ensure_ascii=False, indent=2), encoding="utf-8")
-    print("e-Gov verified update date:", args.date, "records:", len(rows))
+    if not 1 <= args.days <= 14:
+        parser.error("days must be 1–14")
+    end = args.date or now.astimezone(JST).date() - dt.timedelta(days=1)
+    dates = [end - dt.timedelta(days=offset) for offset in range(args.days)]
+    rows = collect_days(dates, now, args.mode)
+    if args.mode == "probe":
+        args.evidence.write_text(json.dumps(rows, ensure_ascii=False, indent=2), encoding="utf-8")
+    print("e-Gov verified update date:", end, "records:", len(rows))
 
 
 if __name__ == "__main__":

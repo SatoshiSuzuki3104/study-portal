@@ -1,16 +1,20 @@
-"""Read-only audit of published 10-minute Osaka station extrema."""
+"""Verify and derive extrema from published 10-minute Osaka station observations."""
 
 import argparse
 import datetime as dt
+import hashlib
 import json
 import re
 
 import collect as c
-import jma_osaka_daily as daily
+import jma_osaka_common as daily
 import jma_osaka_hourly as hourly
+from jma_temperature_live import download
 
 ROOT = "https://www.data.jma.go.jp/stats/etrn/view/10min_s1.php"
 FIELDS = {"WX.56": (5, "humidity", 0, 100), "WX.59": (2, "pressure", 800, 1150)}
+VERSION = "jma-osaka-ten-minute-extrema-1"
+UNITS = {"WX.56": "%", "WX.59": "hPa"}
 
 
 def source_url(day):
@@ -65,9 +69,7 @@ def parse(raw, day):
     return result
 
 
-def compare(ten_minute_raw, hourly_raw, day):
-    finer = parse(ten_minute_raw, day)
-    coarse = hourly.parse_samples(hourly_raw, day)
+def compare_samples(finer, coarse, day):
     result = {}
     for metric, (_, field, _, _) in FIELDS.items():
         if field not in coarse:
@@ -98,6 +100,61 @@ def compare(ten_minute_raw, hourly_raw, day):
     return result
 
 
+def compare(ten_minute_raw, hourly_raw, day):
+    return compare_samples(parse(ten_minute_raw, day), hourly.parse_samples(hourly_raw, day), day)
+
+
+def verified_records(ten_minute_raw, hourly_raw, day, now):
+    """Create records only after independent overlap and full-day checks."""
+    if day >= now.astimezone(c.JST).date():
+        raise ValueError("only completed past JST days")
+    finer = parse(ten_minute_raw, day)
+    coarse = hourly.parse_samples(hourly_raw, day)
+    results = compare_samples(finer, coarse, day)
+    digest = hashlib.sha256(ten_minute_raw).hexdigest()
+    hourly_digest = hashlib.sha256(hourly_raw).hexdigest()
+    rows = []
+    for metric in FIELDS:
+        audit = results[metric]
+        values = finer[metric]
+        extra = {
+            "station_number": "47772",
+            "day_complete": True,
+            "jma_quality": 8,
+            "aggregation": "maximum of 144 published 10-minute samples",
+            "sample_interval_minutes": 10,
+            "sample_times_jst": list(range(10, 1441, 10)),
+            "source_column": FIELDS[metric][0],
+            "source_values": values,
+            "hourly_source_url": hourly.source_url(day),
+            "hourly_raw_hash": hourly_digest,
+            "hourly_max": audit["hourly_max"],
+            "matching_hourly_samples": 24,
+            "peak_times_jst": audit["peak_times_jst"],
+            "not_continuous_extreme_or_duration": True,
+            "time_basis": "JST 00:10–24:00",
+        }
+        row = c.record(
+            daily.SOURCE,
+            metric,
+            day,
+            "DERIVED",
+            audit["ten_minute_max"],
+            UNITS[metric],
+            now,
+            digest,
+            source_url(day),
+            daily.LOC,
+            "気象庁10分値144点の最大・正時24点照合済み（連続観測の極値ではない）",
+            coverage={"expected_samples": 144, "valid_samples": 144},
+            extra=extra,
+            raw=values,
+        )
+        row["adapter_version"] = VERSION
+        rows.append(row)
+    return rows
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", type=dt.date.fromisoformat)
@@ -106,8 +163,8 @@ def main():
     day = args.date or today - dt.timedelta(days=1)
     if day >= today:
         parser.error("only completed past JST days")
-    ten_minute_raw = daily.download(source_url(day))
-    hourly_raw = daily.download(hourly.source_url(day))
+    ten_minute_raw = download(source_url(day))
+    hourly_raw = download(hourly.source_url(day))
     result = compare(ten_minute_raw, hourly_raw, day)
     print(json.dumps({"date": str(day), "write": False, "metrics": result}, ensure_ascii=False))
 

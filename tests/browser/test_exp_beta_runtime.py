@@ -38,7 +38,9 @@ def fixture():
 
 def check_analysis(page):
     sources = {
-        "dashboard": (ROOT / "frontend/world/observation-dashboard.js").read_text(encoding="utf-8"),
+        "dashboard": (ROOT / "frontend/shared/utc-day.js").read_text(encoding="utf-8")
+        + "\n"
+        + (ROOT / "frontend/world/observation-dashboard.js").read_text(encoding="utf-8"),
         "repository": (ROOT / "frontend/world/observation-repository.js").read_text(
             encoding="utf-8"
         ),
@@ -81,8 +83,7 @@ def check_analysis(page):
           let reads = 0, saves = 0, opened = 0;
           const owner = 'techStudyPortal.v2.account.fixture.owner';
           const runtime = installPortalExpansion({
-            document, events:window, getDiscoveryContext:()=>({scope:owner, completed:0}),
-            getDatabase:()=>({ready:true,stats:()=>({pending:0})}), getDate:()=>date,
+            document, account: {owner: () => owner}, getDate:()=>date,
             now:()=>Date.parse('2026-02-01T00:00:00Z'), catalog:sources.catalog,
             analysis:{
               selectAnomaly:()=>({spec:a.spec,start}),
@@ -96,7 +97,7 @@ def check_analysis(page):
               dashboard,analyzeExports
             },
             openAnalysis:()=>{opened++},
-            saveNote:async()=>{saves++;return {state:'ready'}}
+            openNote:async()=>{saves++;return {state:'ready'}}
           });
           window.analysisFixture = {
             reads:()=>reads,saves:()=>saves,opened:()=>opened,
@@ -127,8 +128,8 @@ def check_analysis(page):
     assert page.evaluate("analysisFixture.summary('EX06').count") == 1
     assert page.evaluate("analysisFixture.reads()") == 3
     assert page.evaluate("analysisFixture.saves()") == 0
-    cross.get_by_role("button", name="研究ノートへ保存").click()
-    cross.get_by_text("保存済み", exact=True).wait_for()
+    cross.get_by_role("button", name="研究ノートの下書きを開く").click()
+    cross.get_by_text("下書きを開きました", exact=True).wait_for()
     assert page.evaluate("analysisFixture.saves()") == 1
     page.evaluate(
         """() => {
@@ -192,14 +193,13 @@ def check_browser(browser):
             read: key => { reads++; return key === owner ? {state} : null; }
           };
           const runtime = installPortalExpansion({
-            document, events: window, getDiscoveryContext: () => ({scope: owner, completed: 0}),
-            getDatabase: () => db, getDate: () => date,
+            document, account: {owner: () => pending ? null : owner, read: key => db.read(key)?.state}, getDate: () => date,
             now: () => Date.parse('2026-01-03T00:00:00Z'), catalog: {metrics: []}
           });
           window.fixture = {
             reads: () => reads,
             summary: () => runtime.summary('EX05'),
-            account: () => { owner = 'guest'; window.dispatchEvent(new Event('nexus-discovery-context')); },
+            account: () => { owner = 'guest'; runtime.refresh(); },
             restore: () => { owner = 'techStudyPortal.v2.account.fixture.owner'; runtime.refresh(); },
             date: () => { date = '2026-01-02'; runtime.refresh(); },
             pending: () => { pending = 1; },

@@ -161,7 +161,10 @@ test('EXP-beta complete explicit controller with existing cache and engines', as
   const api = await import('../../frontend/expansion/world/controller.mjs');
   const source = fs.readFileSync('frontend/world/observation-repository.js', 'utf8');
   const history = vm.runInNewContext(source + '\ncreateSharedObservationHistory')();
-  const dash = fs.readFileSync('frontend/world/observation-dashboard.js', 'utf8');
+  const dash =
+    fs.readFileSync('frontend/shared/utc-day.js', 'utf8') +
+    '\n' +
+    fs.readFileSync('frontend/world/observation-dashboard.js', 'utf8');
   const dashboard = vm.runInNewContext(dash + '\ncreateObservationDashboard')({
     catalog: [],
     groups: {},

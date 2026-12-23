@@ -1,0 +1,55 @@
+name: NRA independent evidence audit
+on:
+  pull_request:
+    paths:
+      - 'world_backend/nra_independent_evidence_audit.py'
+      - 'world_backend/nra_independent_evidence_regression.py'
+      - '.github/workflows/nra-independent-evidence-audit.yml'
+  workflow_dispatch:
+  workflow_run:
+    workflows: ['NRA AIR.15 official monitoring post']
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: nra-independent-evidence-${{ github.event_name }}-${{ github.event.workflow_run.id || github.run_id }}
+  cancel-in-progress: false
+jobs:
+  independent:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository && contains(fromJSON('["schedule","push","workflow_dispatch"]'), github.event.workflow_run.event))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_run' && 'refs/heads/main' || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install ruff==0.11.13 pymupdf==1.26.7
+      - run: ruff format --diff world_backend/nra_independent_evidence_audit.py world_backend/nra_independent_evidence_regression.py
+      - if: github.event_name != 'workflow_run'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils
+          python world_backend/nra_air_dose.py --mode probe --url https://radioactivity.nra.go.jp/cont/en/results/land/prefecture/air-dose-level-survey/192_20261126_20261202.pdf
+      - if: github.event_name == 'workflow_run'
+        uses: actions/download-artifact@v4
+        with:
+          name: nra-air-dose-evidence
+          path: nra_air_dose_evidence
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - run: python world_backend/nra_independent_evidence_audit.py nra_air_dose_evidence
+      - if: github.event_name != 'workflow_run'
+        run: python world_backend/nra_independent_evidence_regression.py nra_air_dose_evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nra-independent-audit
+          path: nra_independent_audit.json
+          if-no-files-found: warn
+          retention-days: 30

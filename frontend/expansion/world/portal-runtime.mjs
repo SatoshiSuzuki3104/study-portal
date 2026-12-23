@@ -2,19 +2,14 @@ import { validDay, validTimestamp } from './foundation.mjs';
 import { createExpansionController } from './controller.mjs';
 import { attachWorldExpansion, createTimelineReader } from './host-bridge.mjs';
 
-function createPortalAccess({ getDiscoveryContext, getDatabase, getDate, now = Date.now }) {
+function createPortalAccess({ account, getDate, now = Date.now }) {
   let active = null;
   let generation = 0;
   function scope() {
     try {
-      const db = getDatabase();
-      if (!db?.ready || db.fault || db.stats().pending !== 0) return null;
-      const c = getDiscoveryContext();
-      return typeof c?.scope === 'string' &&
-        c.scope.startsWith('techStudyPortal.v2.account.') &&
-        Number.isSafeInteger(c.completed) &&
-        c.completed >= 0
-        ? c.scope
+      const owner = account.owner();
+      return typeof owner === 'string' && owner && !['guest', 'public'].includes(owner)
+        ? owner
         : null;
     } catch {
       return null;
@@ -40,10 +35,10 @@ function createPortalAccess({ getDiscoveryContext, getDatabase, getDate, now = D
   function getState() {
     const c = getContext();
     if (!c) return null;
-    const record = getDatabase().read(c.scope, null);
+    const state = account.read(c.scope);
     const after = getContext();
     if (!after || after.generation !== c.generation || after.scope !== c.scope) return null;
-    return record?.state ?? null;
+    return state ?? null;
   }
   function clear() {
     generation++;
@@ -71,9 +66,7 @@ function createCurrentObservationReader(readCurrent) {
 
 function installPortalExpansion({
   document,
-  events,
-  getDiscoveryContext,
-  getDatabase,
+  account,
   getDate,
   now,
   catalog,
@@ -81,9 +74,9 @@ function installPortalExpansion({
   readers,
   analysis,
   openAnalysis,
-  saveNote,
+  openNote,
 }) {
-  const access = createPortalAccess({ getDiscoveryContext, getDatabase, getDate, now });
+  const access = createPortalAccess({ account, getDate, now });
   const readTimeline = createTimelineReader({
     getContext: access.getContext,
     getState: access.getState,
@@ -102,25 +95,22 @@ function installPortalExpansion({
     getContext: access.getContext,
     controller,
     openAnalysis,
-    saveNote,
+    openNote,
   });
   let disposed = false;
   function refresh() {
     if (disposed) return;
-    access.clear();
-    host.refresh();
     access.refresh();
+    host.refresh();
   }
   function dispose() {
     if (disposed) return;
     disposed = true;
     access.clear();
-    events?.removeEventListener('nexus-discovery-context', refresh);
     host.dispose();
   }
-  events?.addEventListener('nexus-discovery-context', refresh);
   refresh();
-  return { refresh, dispose, summary: controller.summary };
+  return { refresh, dispose, getContext: access.getContext, summary: controller.summary };
 }
 
 export { createPortalAccess, createCurrentObservationReader, installPortalExpansion };

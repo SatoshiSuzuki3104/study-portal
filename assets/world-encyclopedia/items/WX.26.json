@@ -1,0 +1,699 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "WX",
+  "items": {
+    "WX.26": {
+      "metric_id": "WX.26",
+      "title_ja": "直達日射",
+      "title_en": "Direct horizontal irradiance",
+      "unit": "W/m²",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-22",
+      "wikipedia": {
+        "summary": "太陽から届く放射には、太陽の方向から直接届く成分と、空気や雲などで方向を変えて届く成分がある。直達成分だけを取り出しても、光に正対した面と地面に平行な面とでは単位面積を通過するエネルギーが異なる。低い太陽の光が床の上に長く広がるのはこのためである。受ける面の向きを明記すれば、日射計の測定値とモデルが表す量の比較や、建物の庇がどの方向の光を遮るかという検討に役立つ。さらに、瞬間の強さと一定時間に届いた総量を区別する必要がある。",
+        "scope": "太陽放射の基礎と指標の読み方",
+        "difference": "WX.26のdirect_radiationは水平面の直達成分。法線面直達日射照度と区別し、集計区間と有効時数を照合する。",
+        "checked_at": "2026-12-22",
+        "ja": {
+          "title": "太陽放射",
+          "url": "https://ja.wikipedia.org/wiki/%E5%A4%AA%E9%99%BD%E6%94%BE%E5%B0%84"
+        },
+        "en": {
+          "title": "Solar irradiance",
+          "url": "https://en.wikipedia.org/wiki/Solar_irradiance"
+        },
+        "attribution": "日英Wikipediaを参考に独自記述。本文・画像の転載なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "直達日射",
+        "lead": "直達日射は、太陽の方向から地上へ直接届く放射です。WX.26は水平な面で受ける成分を扱います。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 窓際の光の形",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "細い光束を白紙に当て、紙を傾けてみよう。光が当たる範囲は長く伸び、同じエネルギーが広い範囲に分配される。晴れた朝の低い太陽と昼の高い太陽で水平面の受け方が違う理由を、まず大気の変化を無視して考える。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OM",
+                "NX"
+              ]
+            },
+            {
+              "title": "B02 直達をどの面で受けるか",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "気象庁の用語解説で直達日射照度は太陽光線に垂直な面での量である。Open-Meteoではこの面にdirect_normal_irradiance、水平面にはdirect_radiationという別の変数がある。単位はともにW/m²なので、変数名まで読む必要がある。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OM",
+                "NX"
+              ]
+            },
+            {
+              "title": "B03 高度を変えた比較",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "図では光に正対した面の値を800 W/m²にそろえた。高度30度で水平面が受ける直達成分は400、60度では約693、真上なら800 W/m²になる。実際の朝夕には大気を通る距離も変わるため、この図は一日の観測曲線ではない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "concept"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OM",
+                "NX"
+              ]
+            },
+            {
+              "title": "B04 影の中にも光がある",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "壁が太陽を隠すとその方向からの直達光は遮られる。影の中でも文字が読めるのは、空からの散乱光や周囲からの反射光も届くためだ。庇で直射を遮った面の明るさを直達日射の値だけで決めることはできない。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OM",
+                "NX"
+              ]
+            },
+            {
+              "title": "B05 三つの指標のつながり",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "水平面にそろえた直達成分と散乱成分を足すと全天日射照度になる。WX.27は散乱成分、WX.25は全天の積算エネルギーを扱う。日照時間は条件を満たした時間の長さであり、時間を積算した放射エネルギーとは異なる。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OM",
+                "NX"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 光束の断面積",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "水平な板の面積をAとし、光線に垂直な面へ投影する。板の法線と太陽のなす角が天頂角なら、投影面積はAに天頂角の余弦を掛けた値。太陽高度は天頂角の余角だから、その余弦は高度の正弦に等しい。"
+                },
+                {
+                  "type": "math",
+                  "latex": "A_\\perp=A\\cos z=A\\sin\\alpha",
+                  "note": "Aは水平面積、投影面積もm²。zは天頂角、αは太陽高度。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OM",
+                "NX"
+              ]
+            },
+            {
+              "title": "T02 水平面への換算",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "投影面積に法線面の照度を掛けると、板全体が直達光から受け取る放射束がWで得られる。水平な板の面積で割り戻すと面積が消え、水平面の強さが残る。太陽が地平線上にあり、周囲の建物による遮蔽がない場合の式である。"
+                },
+                {
+                  "type": "math",
+                  "latex": "B_h=\\frac{B_n A_\\perp}{A}=B_n\\sin\\alpha",
+                  "note": "Bₙは法線面、Bₕは水平面の直達成分。単位はともにW/m²。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OM",
+                "NX"
+              ]
+            },
+            {
+              "title": "T03 測器とモデルの違い",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "直達日射計は太陽を追尾し、限られた視野から入る放射を測る。観測記録とモデル格子を比較するときは測器の追尾ずれ、窓の汚れ、付近の影を点検し、地点と格子の広がりの違いも記す。モデルの値から現場の機器故障は判定できない。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OM",
+                "NX"
+              ]
+            },
+            {
+              "title": "T04 低高度の逆算",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "水平成分から法線面の値を逆算するとき、分母の正弦が小さいと誤差が拡大する。高度5度で水平成分が10 W/m²ずれると、角度が正確でも逆算値のずれは約115 W/m²になる。高度0度では割れず、夜間を逆算対象に含めない。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OM",
+                "NX"
+              ]
+            },
+            {
+              "title": "T05 全天への足し算",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "ある瞬間に法線面800 W/m²、太陽高度30度、水平面散乱100 W/m²とする。直達水平成分は400、全天は500 W/m²。800に直接100を足すと法線面と水平面を混ぜてしまう。平均値を使う場合は全成分を同一の時間区間にそろえる。"
+                },
+                {
+                  "type": "figure",
+                  "id": "compare"
+                },
+                {
+                  "type": "math",
+                  "latex": "G=B_h+D",
+                  "note": "Gは全天、Dは散乱。すべて同じ水平面のW/m²。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OM",
+                "NX"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 時刻ラベルを読む",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "モデルの直前1時間平均で12時と書かれた値は11時から12時までを表す。正午の瞬間値とは異なる。平均の法線面照度に正午の太陽高度の正弦を掛けても、雲や高度が変われば区間中の積の平均にはならない。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OM",
+                "NX"
+              ]
+            },
+            {
+              "title": "E02 日界の点検",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "expanded_model.pyは東京時間で取得した時別配列を24個ずつ扱う。先頭ラベルが0時なら直前1時間は前日23時から始まる。暦日の積算値と比べる前に、最初と最後の時間区間が双方で一致しているかを確認する。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OM",
+                "NX"
+              ]
+            },
+            {
+              "title": "E03 欠測のある記録を読む",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮想の連続3時間で各時間平均が0、欠測、400 W/m²なら、有効2時間の平均は200 W/m²。分かっている積算量は1.44 MJ/m²で、3時間の総量は確定しない。欠測を0に置き換えた平均約133 W/m²は別の仮定に基づく。"
+                },
+                {
+                  "type": "math",
+                  "latex": "H=10^{-6}\\sum_i B_{h,i}\\Delta t_i",
+                  "note": "有効区間の平均照度に秒数を掛けて加算し、J/m²をMJ/m²に換算。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OM",
+                "NX"
+              ]
+            },
+            {
+              "title": "E04 正午だけの欠測",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "夜間がそろっていても昼の最大付近が欠ければ、有効時間平均は一日全体より小さくなり得る。欠測率だけではこの偏りを把握できない。時刻を横軸にして有効区間を塗り、直達と散乱の両方がそろう範囲を選ぶ。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OM",
+                "NX"
+              ]
+            },
+            {
+              "title": "E05 比較の合否",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "全天と二成分の和に差があるときは、先に面、単位、時間窓、欠測の扱いを確認する。その上で丸めや別の観測機器、別のモデルの影響を検討する。一律の許容差を設けて測器異常を宣言する用途には使わない。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OM",
+                "NX"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 屋根の発電を見積もる前に",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "傾斜した太陽電池では太陽の向きとパネル法線のなす角が必要だ。水平成分をそのまま面積倍すると傾斜を無視してしまう。散乱光と地面反射、温度による効率変化、変換設備の損失も別に見積もる。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OM",
+                "NX"
+              ]
+            },
+            {
+              "title": "P02 庁舎の西窓",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "夕方は水平面への直達成分が小さくても、西向きの窓には光が正面近くから入ることがある。執務室の眩しさを調べるには、窓の向きと時刻別の太陽方位、隣棟の影を記録する。日平均だけでブラインドの運転時刻は定められない。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OM",
+                "NX"
+              ]
+            },
+            {
+              "title": "P03 学校の改修記録",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "屋上に新しい設備を置く前後で日射の変化を比べるなら、架台の高さ、周囲の障害物、センサー位置を写真と図面に残す。発電監視の交流出力と日射計の値は単位が異なる。比較する時間窓と停止時間を保守記録に併記する。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OM",
+                "NX"
+              ]
+            },
+            {
+              "title": "P04 気象予報士の学習",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "放射収支の問題では、まず水平線と光線を描き、与えられた角が高度か天頂角かを書き込む。太陽が真上なら水平面と法線面で値が等しくなることを使って、正弦と余弦の選択を検算できる。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OM",
+                "NX"
+              ]
+            },
+            {
+              "title": "P05 面と時間を言葉にする",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "答えに数字だけを書かず、どの面がどれだけの時間に受けた値かを添える。次の独自問題では光の方向、面積、時間を一つずつ固定して考える。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "高度30度、法線面600 W/m²のとき水平成分は？",
+                  "answer": "300 W/m²。正弦は0.5である。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "平均300 W/m²が2時間続いたときの積算は？",
+                  "answer": "300×7200を百万で割り、2.16 MJ/m²。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "夜間0と欠測を同じにできるか。",
+                  "answer": "できない。0は有効な値で、欠測はその区間の量が不明である。"
+                }
+              ],
+              "refs": [
+                "JMA",
+                "OM",
+                "NX"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "concept": {
+            "path": "figures/WX.26/concept.svg",
+            "alt": "高度 30° 400 W/m²、高度 60° 693 W/m²、高度 90° 800 W/m²",
+            "caption": "法線面800 W/m²を固定した幾何学的な比較。60度は整数に丸めた。",
+            "source": "自作。本文の仮想例を図示。"
+          },
+          "compare": {
+            "path": "figures/WX.26/compare.svg",
+            "alt": "直達 400 W/m²、散乱 100 W/m²、全天 500 W/m²",
+            "caption": "同時刻の仮想値。全天は上の2本の和で、第三の独立した入射成分ではない。",
+            "source": "自作。本文の仮想例を図示。"
+          }
+        }
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "直達日射は、太陽の方向から地上へ直接届く放射です。WX.26は水平な面で受ける成分を扱います。",
+            "同じ光束でも太陽が低いほど広い面積に分散します。高度30度では水平面の強さは光に正対した面の半分です。",
+            "W/m²は面積あたりの電力に相当します。日積算のMJ/m²と直接足せません。"
+          ],
+          "figures": [
+            "concept"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 窓際の光の形"
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 高度を変えた比較"
+            }
+          ],
+          "refs": [
+            "JMA",
+            "OM",
+            "NX"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "光に正対する面で測る値をDNIと呼びます。水平面に置き換えるには、太陽高度の正弦を掛けます。",
+            "高度30度でDNIが800 W/m²なら水平成分は400 W/m²。ここに同時刻の散乱日射100 W/m²を加えると全天日射照度は500 W/m²です。",
+            "Open-Meteoのdirect_radiationは直前1時間の水平面平均です。実装では時別値の有効分を平均するため、夜間のゼロと欠測の区別が重要です。",
+            "1時間平均400 W/m²なら届いたエネルギーは1.44 MJ/m²。傾いた屋根の発電量を求めるには、さらに屋根の向きや効率などが必要です。"
+          ],
+          "figures": [
+            "concept",
+            "compare"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 直達をどの面で受けるか"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 水平面への換算"
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 全天への足し算"
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 欠測のある記録を読む"
+            }
+          ],
+          "refs": [
+            "JMA",
+            "OM",
+            "NX"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 窓際の光の形",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 直達をどの面で受けるか",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 高度を変えた比較",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 光束の断面積",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 水平面への換算",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測器とモデルの違い",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 低高度の逆算",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 全天への足し算",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 欠測のある記録を読む",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 3,
+              "title": "E04 正午だけの欠測",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 庁舎の西窓",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 面と時間を言葉にする",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "references": [
+        {
+          "id": "JMA",
+          "organization": "気象庁",
+          "title": "日射・赤外放射 用語解説",
+          "url": "https://www.jma.go.jp/jma/kishou/know/env/radiation/term_rad.html",
+          "section": "直達日射・散乱日射",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "OM",
+          "organization": "Open-Meteo",
+          "title": "Weather Forecast API",
+          "url": "https://open-meteo.com/en/docs",
+          "section": "direct_radiation / direct_normal_irradiance",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "NX",
+          "organization": "NEXUS",
+          "title": "系列と単位の対応",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/18563681aedac9bcbd78d2b7b4254a3b4ccbc9b8/world_backend/nexus_adapters/expanded_model.py",
+          "section": "WX.26",
+          "checked_at": "2026-12-22"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "WX.25",
+          "relation": "水平面の全天日積算量"
+        },
+        {
+          "id": "WX.27",
+          "relation": "水平面の散乱成分"
+        },
+        {
+          "id": "WX.24",
+          "relation": "日照時間と放射の強さを区別"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 5,
+          "theme": "大気放射と観測"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": true,
+        "description": "WX.26のdirect_radiationは水平面の直達成分。法線面直達日射照度と区別し、集計区間と有効時数を照合する。"
+      }
+    }
+  }
+}

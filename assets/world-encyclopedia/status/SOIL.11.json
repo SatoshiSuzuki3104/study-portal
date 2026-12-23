@@ -1,0 +1,8 @@
+{
+  "contract_version": 1,
+  "metric_id": "SOIL.11",
+  "title_ja": "地表面最高温度",
+  "unit": "℃",
+  "revision": 2,
+  "status": "作成中"
+}

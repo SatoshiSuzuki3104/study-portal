@@ -170,7 +170,7 @@ function createTimelineReader({
   };
 }
 
-function attachWorldExpansion({ document, getContext, controller, openAnalysis, saveNote }) {
+function attachWorldExpansion({ document, getContext, controller, openAnalysis, openNote }) {
   const slots = [
     ['EX02', 'world500LogContent', true],
     ['EX06', 'world500StatsContent', false],
@@ -198,7 +198,7 @@ function attachWorldExpansion({ document, getContext, controller, openAnalysis, 
           getContext,
           load: controller.load,
           openAnalysis,
-          saveNote,
+          openNote,
         }),
       );
     }

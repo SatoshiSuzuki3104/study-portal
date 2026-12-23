@@ -1,119 +1,3 @@
-function researchNoteInput({ result, scope, id, theme, references, analysisVersion }) {
-  if (
-    result?.state !== 'ready' ||
-    result.interpretation !== 'association-not-causation' ||
-    !Number.isFinite(result.r) ||
-    Math.abs(result.r) > 1 ||
-    !Number.isInteger(result.n) ||
-    result.n < 10 ||
-    typeof scope !== 'string' ||
-    !scope ||
-    ['guest', 'public'].includes(scope) ||
-    typeof id !== 'string' ||
-    !id.trim() ||
-    typeof theme !== 'string' ||
-    !theme.trim() ||
-    typeof analysisVersion !== 'string' ||
-    !analysisVersion.trim() ||
-    !Array.isArray(references) ||
-    references.length !== 2 ||
-    !Array.isArray(result.series) ||
-    result.series.length !== 2
-  ) {
-    throw Error('invalid research result');
-  }
-  const refs = references.map((ref, index) => {
-    if (
-      !ref ||
-      ref.kind !== 'observation' ||
-      !['public', scope].includes(ref.scope) ||
-      typeof ref.id !== 'string' ||
-      !ref.id ||
-      !['metricId', 'sourceId', 'location', 'unit', 'timeBasis', 'aggregation', 'origin'].every(
-        (key) => typeof ref[key] === 'string' && ref[key].trim(),
-      ) ||
-      ref.start !== result.start ||
-      ref.end !== result.end ||
-      ref.dataType !== 'OBS' ||
-      ref.quality !== 'verified' ||
-      ref.missingRate !== 0 ||
-      !/^sha256:[a-f0-9]{64}$/.test(ref.inputVersion ?? '') ||
-      ref.inputVersion !== result.series[index]?.inputVersion ||
-      !result.series[index] ||
-      !['metricId', 'sourceId', 'location', 'unit', 'timeBasis', 'aggregation', 'origin'].every(
-        (key) => ref[key] === result.series[index][key],
-      )
-    ) {
-      throw Error('invalid observation reference');
-    }
-    return { ...ref };
-  });
-  if (
-    refs[0].metricId === refs[1].metricId ||
-    refs[0].location !== refs[1].location ||
-    refs[0].timeBasis !== refs[1].timeBasis ||
-    !Array.isArray(result.units) ||
-    refs.some((ref, i) => ref.unit !== result.units[i])
-  ) {
-    throw Error('incompatible references');
-  }
-  return {
-    id,
-    scope,
-    theme,
-    question: '観測系列間にどのような関連があるか',
-    hypothesis: '探索的研究候補。因果関係は未検証。',
-    conditions: result.start + ' ～ ' + result.end + ' / n=' + result.n,
-    result: 'Pearson r=' + result.r + '（相関は因果を示さない）',
-    uncertainty: result.uncertainty + ' / 交絡候補: ' + result.confounders.join('、'),
-    analysisVersion,
-    references: refs,
-  };
-}
-
-async function saveResearchResult({ context, getContext, result, request, repository }) {
-  const active = () => {
-    const now = getContext();
-    return (
-      now?.authorized === true &&
-      now.scope === context.scope &&
-      now.date === context.date &&
-      now.generation === context.generation
-    );
-  };
-  try {
-    if (
-      context?.authorized !== true ||
-      !active() ||
-      typeof repository?.save !== 'function' ||
-      typeof request?.operationId !== 'string' ||
-      !request.operationId ||
-      !Number.isSafeInteger(request.expectedRevision) ||
-      request.expectedRevision < 0
-    ) {
-      return { state: 'unavailable' };
-    }
-    const note = researchNoteInput({ ...request, result, scope: context.scope });
-    const saved = await repository.save(note, {
-      operationId: request.operationId,
-      expectedRevision: request.expectedRevision,
-      now: request.now,
-    });
-    if (!active()) return { state: 'stale' };
-    if (
-      saved?.id !== note.id ||
-      saved.scope !== context.scope ||
-      !Number.isSafeInteger(saved.revision) ||
-      saved.revision < 1
-    ) {
-      return { state: 'error' };
-    }
-    return { state: 'ready', id: saved.id, revision: saved.revision };
-  } catch {
-    return { state: 'error' };
-  }
-}
-
 function element(root, tag, value) {
   const node = root.ownerDocument.createElement(tag);
   if (value !== undefined) node.textContent = String(value);
@@ -191,7 +75,7 @@ function renderResult(root, featureId, result) {
   }
 }
 
-function mountWorldExpansion(root, featureId, { getContext, load, openAnalysis, saveNote }) {
+function mountWorldExpansion(root, featureId, { getContext, load, openAnalysis, openNote }) {
   const titles = {
     EX02: '注目すべき変化',
     EX06: '異分野横断研究',
@@ -267,31 +151,32 @@ function mountWorldExpansion(root, featureId, { getContext, load, openAnalysis, 
         if (
           featureId === 'EX06' &&
           result?.state === 'ready' &&
-          typeof saveNote === 'function' &&
+          typeof openNote === 'function' &&
           !result.series?.every((item) => /^sha256:[a-f0-9]{64}$/.test(item.inputVersion ?? ''))
         ) {
-          output.append(element(root, 'p', '入力データの版を確認できないため保存不可'));
+          output.append(element(root, 'p', '入力データの版を確認できないため引継ぎ不可'));
         }
         if (
           featureId === 'EX06' &&
           result?.state === 'ready' &&
-          typeof saveNote === 'function' &&
+          typeof openNote === 'function' &&
           result.series?.length === 2 &&
           result.series.every((item) => /^sha256:[a-f0-9]{64}$/.test(item.inputVersion ?? ''))
         ) {
-          const button = element(root, 'button', '研究ノートへ保存');
+          const button = element(root, 'button', '研究ノートの下書きを開く');
           button.type = 'button';
           const status = element(root, 'p');
           button.addEventListener('click', async () => {
             if (!current() || button.disabled) return;
             button.disabled = true;
             try {
-              const saved = await saveNote(before, result);
+              const saved = await openNote(before, result);
               if (current()) {
-                status.textContent = saved?.state === 'ready' ? '保存済み' : '保存できませんでした';
+                status.textContent =
+                  saved?.state === 'ready' ? '下書きを開きました' : '下書きを開けませんでした';
               }
             } catch {
-              if (current()) status.textContent = '保存できませんでした';
+              if (current()) status.textContent = '下書きを開けませんでした';
             } finally {
               if (current()) button.disabled = false;
             }
@@ -312,4 +197,4 @@ function mountWorldExpansion(root, featureId, { getContext, load, openAnalysis, 
   return { refresh, dispose };
 }
 
-export { researchNoteInput, saveResearchResult, mountWorldExpansion };
+export { mountWorldExpansion };

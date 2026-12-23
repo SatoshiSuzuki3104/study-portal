@@ -1,0 +1,720 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "SW",
+  "items": {
+    "SW.10": {
+      "metric_id": "SW.10",
+      "title_ja": "磁場Bz",
+      "title_en": "Interplanetary magnetic field Bz in GSM coordinates",
+      "unit": "nT",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-22",
+      "wikipedia": {
+        "summary": "太陽風が運ぶ磁場を地球の磁気圏との関係で考えるときは、強さだけでなく向きが重要になる。地球と太陽を結ぶ方向と地球の磁気双極子を基準にした座標系では、磁場が北側と南側のどちらへ傾いているかを一つの成分で示せる。南向きの状態が続くと、地球の昼側で磁気圏との間のエネルギーの受け渡しが進みやすくなる。符号が短時間だけ変わった場合と長く続いた場合を区別することが観測を読み解く鍵である。",
+        "scope": "太陽風の基礎と指標の読み方",
+        "difference": "SW.10は主衛星のbz_gsmのJST日別最新有効標本。符号を保持し、bz_gseとは区別する。",
+        "checked_at": "2026-12-22",
+        "ja": {
+          "title": "太陽風",
+          "url": "https://ja.wikipedia.org/wiki/%E5%A4%AA%E9%99%BD%E9%A2%A8"
+        },
+        "en": {
+          "title": "Solar wind",
+          "url": "https://en.wikipedia.org/wiki/Solar_wind"
+        },
+        "attribution": "日英Wikipediaを参考に独自記述。本文・画像の転載なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "磁場Bz",
+        "lead": "Bzは磁場の南北方向の成分です。GSM座標で負なら南向き、正なら北向きです。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 数直線のどちら側か",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "グラフが−2から−6へ下がった。数値としては小さくなったのに南向きの成分は強まっている。大小を比べる前に、符号そのものを読むのか南向きの大きさを読むのかを決めよう。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "B02 GSMの意味",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "地心太陽磁気圏座標ではX軸を地球から太陽へ向け、地球の磁気双極子軸がXZ平面に入るようにする。Z軸は北側を正に取る。地図上の真北への水平成分や、地上の鉛直成分とは異なる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "B03 負の値を長さで表す",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "負のBzを反転して棒の長さにすると、−6の棒は−2の3倍になる。+4は北向きなので図の長さはゼロ。図から元の北向きの強さまでは再現できない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "concept"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "B04 同じZという名前",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "NOAAの行にはGSEとGSMの値が並ぶ。GSEのZは黄道面に垂直な方向を基準とする。二つの座標のZ軸が常に重なるわけではないので、数値が近いことを代用の根拠にしない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "B05 地球との結び付き",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "南向きの惑星間磁場は地球昼側の磁場と反対向きになりやすい。磁気リコネクションを通じてエネルギーが伝わる条件を考える際には、向きと強さのほか速度や継続時間も見る。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 矢印の射影",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "座標の北向きに長さ1の矢印を置き、磁場ベクトルと内積を取る。北向きとの角度が直角より大きければ余弦が負になり、Bzも負になる。真横を向く場合には全強度があってもBzはゼロだ。"
+                },
+                {
+                  "type": "math",
+                  "latex": "B_z=\\mathbf B\\cdot\\hat{\\mathbf z}=B\\cos\\theta",
+                  "note": "θは磁場とGSM正Z軸の角度。Bは磁場全体の大きさ。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "T02 南向きの補助量",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Bzの符号を逆にした数とゼロのうち大きい方を取ると、南向きの部分だけが正になる。絶対値を取る方法では北向きまで足し込んでしまう。欠測はこの変換の対象外である。"
+                },
+                {
+                  "type": "math",
+                  "latex": "B_s=\\max(0,-B_z)",
+                  "note": "南向きの大きさを示す補助量。単位はnT。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "T03 観測値を選ぶ",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "衛星の磁力計による測定は座標変換を経て配信される。原資料で時刻、衛星、bz_gsmという列名を確認する。NEXUSの日別表示はこの列の最新有効値で、南向きだけを集計したものではない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "T04 方向変化と平均",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "1分ずつ−6と+6が続けば符号付き平均はゼロになる。各分の南向きの大きさは6と0で平均3 nT。先に平均を取ると、短い南向きの区間を消してしまう。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "T05 継続時間を加える",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "−4 nTが15分続けば南向き成分の時間積算は60 nT·分。同じ面積は−2 nTが30分続いても得られる。この一つの量からピークや持続時間の両方を決めることはできない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "compare"
+                },
+                {
+                  "type": "math",
+                  "latex": "I_s=\\sum_i B_{s,i}\\Delta t_i",
+                  "note": "各区間の代表値に継続分数を掛ける近似。欠測区間は別記。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 画面を読む手順",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "縦軸のゼロ線と単位、座標名を確認する。続いて、日付に対応する標本時刻を調べる。日付ごとに一点しかない図で隣の点を結んだ線は、その間に同じ向きが続いたという観測証拠ではない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "E02 時刻をそろえる",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "btとBzが同じ日付でも、各列で欠測の時刻が違えば最後の有効値もずれる。南北成分の比率を求めるときは同じ行を参照する。分母がゼロの場合には比を求めない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "E03 日をまたぐ二標本",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "NOAA SOLAR1の2026年12月21日14時59分UTCではbz_gsmが−0.43 nT、bz_gseは−0.48 nT。翌分のbz_gsmは+0.80 nT。日本時間では21日23時59分と22日0時00分に分かれる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "E04 符号反転の限界",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "この二点で向きの違いは確認できるが、反転した瞬間やその後何時間続いたかは分からない。分単位の平均値をつないで正確なゼロ通過秒を報告しない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "E05 警戒情報との違い",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Bzは上流での条件の一つである。地上の擾乱の評価には地磁気観測や関係機関の情報を使う。機器停止や避難を決める一律の数値基準をこの演習から作らない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 運用画面での配慮",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "色だけで南北を示すと印刷や配色変更で意味を失いやすい。ゼロ線と正負の符号を残し、GSMを凡例に付ける。南向きの補助量を別に描く場合は縦軸の名前を変える。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "P02 欠測を含む日誌",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "10分間のうち観測できた最初と最後の各3分が南向きでも、中央4分が不明なら連続10分とは報告できない。確認した6分と観測できなかった4分を分け、連続区間を別々に記す。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "P03 公共施設の時刻照合",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "基準局の測位精度が落ちたとき、機器の時刻系と衛星のUTCを合わせる。上流観測からの時間差、現地の障害物や受信状態もあるため、日付の一致だけで原因を特定しない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "P04 符号付き量の扱い",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "物理の演習では正方向を図に先に描く。負号を引き継ぐベクトル成分と、向きを捨てた長さを別の記号にする。nTとnT·分は単位が異なるので足せない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            },
+            {
+              "title": "P05 計算順序を確認する",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "二つの等時間区間について、符号のある平均と南向き部分の平均を別々に求めよう。元の値が分からない場合に何が計算できないかも考える。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "Bzが+3 nTのとき南向きの大きさは？",
+                  "answer": "0 nT。北向きだから。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "−8と+2が等時間なら符号付き平均は？",
+                  "answer": "−3 nT。南向き部分だけなら平均4 nT。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "GSEしかなければそのままGSMと書けるか。",
+                  "answer": "書けない。座標が異なるため変換に必要な情報が要る。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "concept": {
+            "path": "figures/SW.10/concept.svg",
+            "alt": "Bz = −6 6 nT、Bz = −2 2 nT、Bz = +4 0 nT",
+            "caption": "棒は南向き成分の大きさ。正のBzはこの補助量では0になる。",
+            "source": "自作。本文の仮想例を図示。"
+          },
+          "compare": {
+            "path": "figures/SW.10/compare.svg",
+            "alt": "5分 20 nT·分、15分 60 nT·分、30分 120 nT·分",
+            "caption": "強さを固定した例。面積は継続時間に比例し、公式警報の判定値ではない。",
+            "source": "自作。本文の仮想例を図示。"
+          }
+        }
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "Bzは磁場の南北方向の成分です。GSM座標で負なら南向き、正なら北向きです。",
+            "−6 nTは−2 nTより南向き成分が強い値です。",
+            "一度の負の値だけでは磁気嵐の発生や規模は分かりません。"
+          ],
+          "figures": [
+            "concept"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 数直線のどちら側か"
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 負の値を長さで表す"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "TRACE",
+            "PHYS",
+            "NX"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "磁場の強さが同じでも向きが変わるとBzは変化します。",
+            "南向き部分の大きさを調べるときは、負の値だけ符号を反転し、北向きなら0にします。",
+            "この変換は補助計算です。元のBzは必ず符号付きで残します。",
+            "長く南向きだったかを知るには、日別の最終値より細かい時系列が必要です。"
+          ],
+          "figures": [
+            "concept",
+            "compare"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 GSMの意味"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 南向きの補助量"
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 継続時間を加える"
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 日をまたぐ二標本"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "TRACE",
+            "PHYS",
+            "NX"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 数直線のどちら側か",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 GSMの意味",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 負の値を長さで表す",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 矢印の射影",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 南向きの補助量",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 観測値を選ぶ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 方向変化と平均",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 継続時間を加える",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                },
+                {
+                  "index": 2,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 日をまたぐ二標本",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 3,
+              "title": "E04 符号反転の限界",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 欠測を含む日誌",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 計算順序を確認する",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "references": [
+        {
+          "id": "DATA",
+          "organization": "NOAA SWPC",
+          "title": "Real Time Solar Wind",
+          "url": "https://services.swpc.noaa.gov/json/rtsw/rtsw_mag_1m.json",
+          "section": "SOLAR1 • 2026-12-21 14:59 UTC • bz_gsm",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "TRACE",
+          "organization": "NOAA SWPC",
+          "title": "Real Time Solar Wind",
+          "url": "https://www.spaceweather.gov/products/solar-wind",
+          "section": "IMF GSM / Plasma",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "PHYS",
+          "organization": "NOAA SWPC",
+          "title": "Geomagnetic Storms",
+          "url": "https://www.spaceweather.gov/phenomena/geomagnetic-storms",
+          "section": "太陽風と地球磁気圏",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "NX",
+          "organization": "NEXUS",
+          "title": "日別値の選択条件",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/795223e7e30da328dd623c1c2cb73292a45b93a5/world_backend/extra506.py",
+          "section": "solar_wind / SW.10",
+          "checked_at": "2026-12-22"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "SW.09",
+          "relation": "磁場全体の強さ"
+        },
+        {
+          "id": "SW.06",
+          "relation": "地球への伝播に関わる速度"
+        },
+        {
+          "id": "SW.13",
+          "relation": "地上の活動指数の日最大値"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 2,
+          "theme": "一般知識の補助・太陽放射と大気"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": false,
+        "description": "SW.10は主衛星のbz_gsmのJST日別最新有効標本。符号を保持し、bz_gseとは区別する。"
+      }
+    }
+  }
+}

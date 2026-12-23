@@ -1,8 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 
-function verifyAccess(api, assert, makeDiscovery) {
+function verifyAccess(api, assert) {
   const owner = 'techStudyPortal.v2.account.synthetic.owner';
   let date = '2026-01-01';
   let pending = 0;
@@ -21,12 +20,11 @@ function verifyAccess(api, assert, makeDiscovery) {
       return key === currentScope ? { state } : null;
     },
   };
-  const getDiscoveryContext = makeDiscovery
-    ? makeDiscovery(db, () => currentScope)
-    : () => ({ scope: currentScope, completed: pending ? null : 0 });
   const access = api.createPortalAccess({
-    getDiscoveryContext,
-    getDatabase: () => db,
+    account: {
+      owner: () => (!fault && !pending ? currentScope : null),
+      read: (scope) => db.read(scope)?.state,
+    },
     getDate: () => date,
     now: () => Date.parse('2026-01-03T00:00:00Z'),
   });
@@ -78,22 +76,7 @@ function verifyAccess(api, assert, makeDiscovery) {
 
 test('EXP-beta portal access and current observation coverage', async () => {
   const api = await import('../../frontend/expansion/world/portal-runtime.mjs');
-  const cloud = fs.readFileSync('cloud.js', 'utf8');
-  const start = cloud.indexOf('  window.portalDiscoveryContext = () => {');
-  const end = cloud.indexOf('\n  function redraw(', start);
-  assert.ok(start >= 0 && end > start);
-  // Test only: evaluate the existing private closure with synthetic dependencies.
-  const makeDiscovery = new Function(
-    'db',
-    'getScope',
-    `const window={portalDB:db};
-    const plain=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
-    const transition=false,blocked=false,pausedStorage=false;
-    let session=true; const account=()=>getScope();
-    return ()=>{const accountKey=getScope(); ${cloud.slice(start, end)};
-    return window.portalDiscoveryContext();};`,
-  );
-  verifyAccess(api, assert, makeDiscovery);
+  verifyAccess(api, assert);
 });
 
 function syntheticDocument() {
@@ -162,15 +145,9 @@ async function verifyRuntime(installPortalExpansion, assert) {
     stats: () => ({ pending }),
     read: (scope) => ({ state: scope === owner ? state : null }),
   };
-  const events = {
-    addEventListener: (name, fn) => listeners.set(name, fn),
-    removeEventListener: (name) => listeners.delete(name),
-  };
   const runtime = installPortalExpansion({
     document,
-    events,
-    getDiscoveryContext: () => ({ scope: owner, completed: 0 }),
-    getDatabase: () => db,
+    account: { owner: () => (pending ? null : owner), read: (scope) => db.read(scope)?.state },
     getDate: () => day,
     now: () => Date.parse('2026-01-03T00:00:00Z'),
     catalog: { metrics: [] },
@@ -193,7 +170,7 @@ async function verifyRuntime(installPortalExpansion, assert) {
   );
   assert.equal(runtime.summary('EX05').state, 'unavailable');
   owner = 'techStudyPortal.v2.account.synthetic.other';
-  listeners.get('nexus-discovery-context')();
+  runtime.refresh();
   assert.equal(output().children.length, 0);
   assert.equal(runtime.summary('EX05'), null);
   day = '2026-01-02';
@@ -211,7 +188,6 @@ async function verifyRuntime(installPortalExpansion, assert) {
   assert.equal(snapshotReads, 2);
   runtime.dispose();
   assert.equal(pane.children.length, 1);
-  assert.equal(listeners.size, 0);
   runtime.refresh();
   assert.equal(pane.children.length, 1);
 }
