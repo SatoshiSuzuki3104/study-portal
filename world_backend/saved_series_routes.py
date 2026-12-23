@@ -63,3 +63,12 @@ WDI_SAVE_HOLDS = frozenset(
     for metric, spec in routes.items()
     if spec.get("allowed") is False
 )
+
+WDI_SAVE_ROUTES = frozenset(
+    (metric, source)
+    for module in (extra515, extra516, extra518, extra519)
+    for source, routes in module.ROUTES.items()
+    if source.startswith("wb_")
+    for metric, spec in routes.items()
+    if spec.get("allowed") is True
+)
