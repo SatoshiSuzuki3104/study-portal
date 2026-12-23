@@ -40,5 +40,6 @@ function normalize(node) {
   return out;
 }
 const ast = (source) => normalize(parse(source, { ecmaVersion: 'latest', sourceType: 'script' }));
-assert.deepEqual(ast(readFileSync('paper.js', 'utf8')), ast(readFileSync(0, 'utf8')));
-console.log('paper.js: independent AST equivalence passed');
+const path = process.argv[2] ?? 'paper.js';
+assert.deepEqual(ast(readFileSync(path, 'utf8')), ast(readFileSync(0, 'utf8')));
+console.log(path + ': independent AST equivalence passed');

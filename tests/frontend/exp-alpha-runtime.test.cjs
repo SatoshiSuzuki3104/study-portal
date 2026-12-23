@@ -51,11 +51,11 @@ test('EXP-α runtime shares search, reference and recall projections on demand',
   assert.throws(() => runtime.recallSummary(), /runtime disposed/);
 });
 
-test('EXP-α runtime refuses missing storage and occupied UI roots', async () => {
+test('EXP-α runtime refuses retired note panel and occupied UI roots', async () => {
   const { createAlphaRuntime } = await import(path);
   const f = fixture();
   const runtime = createAlphaRuntime(f.host);
-  await assert.rejects(runtime.mount('note', { childNodes: [] }), /durable storage unavailable/);
+  await assert.rejects(runtime.mount('note', { childNodes: [] }), /unknown panel/);
   await assert.rejects(runtime.mount('knowledge', { childNodes: [{}] }), /dedicated empty root/);
   await assert.rejects(runtime.mount('unknown', { childNodes: [] }), /unknown panel/);
 });

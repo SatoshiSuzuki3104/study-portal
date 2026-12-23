@@ -2,6 +2,7 @@
 
 import argparse, csv, datetime as dt, hashlib, io, json, math, os, re, sys, urllib.request, urllib.parse, unicodedata
 from collections import defaultdict
+import time
 import collect as c
 from nexus_core import inclusive_date_window
 
@@ -64,8 +65,9 @@ def install():
     c.register_source_metadata(SOURCES)
 
 
-def fetch(s, params=None):
-    url = SOURCES[s][0] + ("?" + urllib.parse.urlencode(params) if params else "")
+def fetch(s, params=None, *, current_month=False):
+    base = MOF + "jgbcm.csv" if current_month and s == "mof_jgb10" else SOURCES[s][0]
+    url = base + ("?" + urllib.parse.urlencode(params) if params else "")
     with c.OPENER.open(
         urllib.request.Request(
             url, headers={"User-Agent": "StudyPortal-WorldLog/5.0.7 noncommercial", "Accept": "*/*"}
@@ -369,12 +371,36 @@ def run(s, now, days):
         if s in FRED_SERIES
         else None
     )
-    raw, digest, url = fetch(s, params)
     if s in FRED_SERIES:
+        raw, digest, url = fetch(s, params)
         return parse_fred(s, raw, digest, url, now, days)
     if s == "mof_jgb10":
-        return parse_jgb(raw, digest, url, now, days)
-    return parse_goes(s, raw, digest, url, now, days)
+        # MOF publishes current rates separately from the completed-month archive.
+        raw, digest, url = fetch(s, current_month=True)
+        recent = parse_jgb(raw, digest, url, now, days)
+        if start >= end.replace(day=1) and recent:
+            return recent
+        raw, digest, url = fetch(s)
+        archive = parse_jgb(raw, digest, url, now, days)
+        by_date = {row["local_date"]: row for row in archive}
+        for row in recent:
+            day = row["local_date"]
+            if day in by_date and by_date[day]["value_numeric"] != row["value_numeric"]:
+                raise ValueError("MOF conflicting yields for " + day)
+            by_date.setdefault(day, row)
+        return [by_date[day] for day in sorted(by_date)]
+    # A rolling NOAA JSON feed may be malformed during a transient publication failure.
+    # Retry only decoding failures; never repair bytes or suppress schema validation.
+    for attempt in range(3):
+        raw, digest, url = fetch(s, params)
+        try:
+            return parse_goes(s, raw, digest, url, now, days)
+        except json.JSONDecodeError:
+            if attempt == 2:
+                raise
+            delay = 2**attempt
+            print(f"{s}: invalid JSON; retry in {delay}s", file=sys.stderr)
+            time.sleep(delay)
 
 
 def main():
@@ -388,56 +414,14 @@ def main():
         p.error("days 1..30")
     if o.mode == "collect" and os.getenv("WORLD_507_ENABLED") != "true":
         p.error("WORLD_507_ENABLED must be true for writes")
-    now = dt.datetime.now(c.UTC)
-    s = o.source
-    accepted = 0
-    err = None
-    try:
-        rows = run(s, now, o.days)
-        if not rows:
-            raise ValueError("no valid data in window (no zero inserted)")
-        print(
-            s,
-            "validated records",
-            len(rows),
-            "metrics",
-            sorted({r["metric_id"] for r in rows}),
-            "missing metrics",
-            sorted(set(ROUTES[s]) - {r["metric_id"] for r in rows}),
-        )
-        for mid in sorted({r["metric_id"] for r in rows}):
-            r = max((r for r in rows if r["metric_id"] == mid), key=lambda r: r["local_date"])
-            print(
-                mid,
-                r["local_date"],
-                r["value_numeric"] if r["value_numeric"] is not None else r["value_text"],
-                r["canonical_unit"],
-            )
-        if o.mode == "collect":
-            for i in range(0, len(rows), 100):
-                c.db_request("rpc/world500_ingest", {"p_rows": rows[i : i + 100]})
-                accepted += len(rows[i : i + 100])
-    except Exception as e:
-        err = type(e).__name__ + ": " + str(e)[:180]
-        print(err, file=sys.stderr)
-    if o.mode == "collect":
-        c.db_request(
-            "rpc/world500_log",
-            {
-                "p_run": {
-                    "run_id": c.sha([s, c.iso(now), o.mode]),
-                    "source_id": s,
-                    "start_at": c.iso(now),
-                    "end_at": c.iso(dt.datetime.now(c.UTC)),
-                    "status": "failed" if err else "success",
-                    "accepted": accepted,
-                    "error": err,
-                    "adapter_version": VERSION,
-                }
-            },
-        )
-    if err:
-        sys.exit(1)
+    c.collect_recent(
+        o,
+        run,
+        ROUTES,
+        VERSION,
+        empty_error="no valid data in window (no zero inserted)",
+        error_limit=180,
+    )
 
 
 if __name__ == "__main__":

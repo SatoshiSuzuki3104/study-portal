@@ -1,4 +1,4 @@
-"""Isolated EXP-alpha browser acceptance with synthetic host and storage."""
+"""Isolated EXP-alpha browser acceptance with a synthetic host."""
 
 from pathlib import Path
 
@@ -12,15 +12,10 @@ HOST = """
 async () => {
   const { createAlphaRuntime } = await import('/alpha-runtime.mjs');
   let scope = 'synthetic-a';
-  const saved = new Map();
-  let sequence = 0;
   window.visits = [];
   const runtime = createAlphaRuntime({
     context: () => ({ scope }),
     today: () => '2026-12-09',
-    now: () => '2026-12-09T00:00:00Z',
-    newId: () => 'id-' + ++sequence,
-    confirm: () => true,
     study: {
       reviewRows: () => [{ k: 'q', due: '2026-12-09', weak: true }],
       learn: () => ({ topics: ['気温'] }),
@@ -33,14 +28,7 @@ async () => {
       due: () => true,
       navigate: id => visits.push(id),
     },
-    storage: {
-      read: async key => structuredClone(saved.get(key) ?? null),
-      compareAndSwap: async (key, version, snapshot) => {
-        if ((saved.get(key)?.version ?? 0) !== version) return false;
-        saved.set(key, structuredClone(snapshot));
-        return true;
-      },
-    },
+
   });
   window.runtime = runtime;
   window.switchAccount = () => {
@@ -49,7 +37,6 @@ async () => {
   };
   await runtime.mount('knowledge', document.querySelector('#knowledge'));
   await runtime.mount('recall', document.querySelector('#recall'));
-  await runtime.mount('note', document.querySelector('#note'));
 }
 """
 
@@ -68,7 +55,6 @@ def run(browser, width):
                 body=(
                     '<meta name="viewport" content="width=device-width,initial-scale=1">'
                     '<section id="knowledge"></section><section id="recall"></section>'
-                    '<section id="note"></section>'
                 ),
             )
             return
@@ -87,7 +73,6 @@ def run(browser, width):
         page.evaluate(HOST)
         knowledge = page.locator("#knowledge")
         recall = page.locator("#recall")
-        note = page.locator("#note")
         knowledge.get_by_role("searchbox").fill("気温")
         knowledge.get_by_role("button", name="検索", exact=True).click()
         assert knowledge.get_by_role("button", name="資格問題｜気温問題").count() == 1
@@ -96,23 +81,9 @@ def run(browser, width):
         assert knowledge.locator("svg line").count() == 1
         recall.get_by_role("button", name="資格問題｜気温問題").click()
         assert page.evaluate("visits") == ["q"]
-        note.get_by_role("button", name="新規研究").click()
-        note.get_by_label("研究テーマ").fill("気温の研究")
-        note.get_by_label("関連資料検索").fill("気温")
-        note.get_by_role("button", name="資料検索", exact=True).click()
-        note.get_by_role("button", name="追加：気温研究").click()
-        note.get_by_role("button", name="保存", exact=True).click()
-        note.get_by_text("保存しました。", exact=True).wait_for()
-        note.get_by_role("button", name="バックアップ出力").click()
-        assert "気温の研究" in note.get_by_label("バックアップ JSON").input_value()
         page.evaluate("switchAccount()")
         assert knowledge.locator("*").count() == 0
         assert recall.locator("*").count() == 0
-        assert note.locator("*").count() == 0
-        page.evaluate("runtime.mount('note', document.querySelector('#note'))")
-        page.evaluate("runtime.search('気温')")
-        note.get_by_role("button", name="検索実行").click()
-        note.get_by_text("研究ノートなし").wait_for()
         assert not errors, errors
         assert not external, external
     finally:

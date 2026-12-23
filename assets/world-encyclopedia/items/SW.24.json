@@ -1,0 +1,741 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "SW",
+  "items": {
+    "SW.24": {
+      "metric_id": "SW.24",
+      "title_ja": "太陽風陽子密度 早朝最大",
+      "title_en": "Early morning maximum proton density",
+      "unit": "個/cm³",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-22",
+      "wikipedia": {
+        "summary": "太陽風の中では、速度の違う流れが接する付近などで粒子が密集することがある。ある地点で観測した陽子数密度の最大は、そのような密な部分を探す目印になる。一方で、ある一分のピークが六時間を代表するとは限らない。衛星で見た時間変化を空間構造に読み替えるには流れの向きや速度も必要になる。ほかの粒子種が占める割合や、同じ時間帯の速度と磁場の変化を合わせて見ることで、比較の限界が分かる。",
+        "scope": "太陽風の基礎と指標の読み方",
+        "difference": "日本時間0時から6時直前の主衛星のproton_densityを使用。有効な1分値の最大を採用。360分中324分以上が必要。",
+        "checked_at": "2026-12-22",
+        "ja": {
+          "title": "太陽風",
+          "url": "https://ja.wikipedia.org/wiki/%E5%A4%AA%E9%99%BD%E9%A2%A8"
+        },
+        "en": {
+          "title": "Solar wind",
+          "url": "https://en.wikipedia.org/wiki/Solar_wind"
+        },
+        "attribution": "日英Wikipediaを参考に独自記述。本文・画像の転載なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "太陽風陽子密度 早朝最大",
+        "lead": "早朝の中で陽子が最も密だった有効な分を探します。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 最も密だったのはいつか",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "早朝の密度を高さで描き、最も高い点に時刻を付けよう。高さだけを転記すると速度の記録と突き合わせられない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "B02 対象と時刻",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "日本時間0時から6時直前の主衛星のproton_densityを使用。有効な1分値の最大を採用。360分中324分以上が必要。混み具合を表す数密度の最大で、通過粒子数の最大ではない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "B03 ピークの影響",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "中央だけ8で前後が2の例を考える。中央の行が抜ければ推定できる最大は2に落ちる。欠測の場所が重要になる。"
+                },
+                {
+                  "type": "figure",
+                  "id": "concept"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "B04 圧縮の判断",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "密度が上がっただけでは重い粒子の増加、空間構造、時間変化を切り分けられない。磁場や同時刻の速度に関する資料を探す。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "B05 関連する量",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "同日の最大速度を掛け合わせれば過大な圧力を見積もる可能性がある。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 基準からの増加",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "最大から平均を引いて平均で割ると、代表値より何割大きいかが分かる。平均が正であることを確認する。"
+                },
+                {
+                  "type": "math",
+                  "latex": "r=(n_{\\max}-\\bar n)/\\bar n",
+                  "note": "同じ有効集合で平均が正のとき。100倍すると百分率。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "T02 集計の分母と範囲",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "標本数を掛けても最大値は総粒子数にならない。最大を与えた時刻が複数でも値は一つである。 式のIは対象列が有効な分の集合、Nはその個数。結果は個/cm³で表す。"
+                },
+                {
+                  "type": "math",
+                  "latex": "n_* = \\max_{i\\in I}n_i",
+                  "note": "proton_densityを用いた最大。欠測は集合に含めない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "T03 入力を特定する",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "配信行のactiveが真であることを確かめ、UTC前日15時以上21時未満を選ぶ。主衛星の識別子と密度の単位を確認し、最大を与えた元の行を残す。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "T04 有効率の点検",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "3時31分と32分は入力が欠け、除外した。この2分を0で補っていない。 6時を過ぎても323分以下なら現行の集計は値を出さない。324分は採用条件の下限で、欠測の偏りがなくなる境界ではない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "T05 時間帯を分ける",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "0時台から5時台まで順に、各時台の最大は1.79、1.73、1.71、1.76、1.62、1.82（個/cm³）。各時台の最高密度からもう一度最大を選ぶ。最高の時台と平均密度が最大の時台は一般には一致しない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "compare"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 正の値の比較",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "最大1.82と平均約1.505の比は約1.21である。この比には継続時間の情報が入らない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "E02 比較条件",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "別の日に有効な標本が少なければ同じ条件の極値比較にならない。採用分数を併記する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "E03 速報で検算",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "2026年12月22日JST、NOAAのSOLAR1で有効358分。最大は5時48分JST。速度最大の0時1分とは5時間47分離れており、同時観測の組として扱えない。 全区間の最大は1.82 個/cm³。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "E04 欠測による制約",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "真のピークが欠測の時間帯にあった可能性は排除できない。残った陽子密度だけから上限を算出することはできない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "E05 次に見る資料",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "ピーク前後の分値と同じ時刻の磁場強度を並べる。観測機器のフラグがあれば併せて調べる。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 異常候補の抽出",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "密度が急に高くなった日は、前後の流速、磁場、温度の記録を同じ横軸で比較する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "P02 一時的な圧縮",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "密度だけが一分高い場合と磁場強度も同時に増す場合を区別する。共変動は原因を調べる糸口であり確定診断ではない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "P03 公開データ演習",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "科学館の講座ではピークの1分だけを隠した表を配り、最大と平均がどれだけ変わるかを比較する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "P04 比率の練習",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "増加率は差を基準値で割る。最大を基準にした減少率と同じ数値にはならない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            },
+            {
+              "title": "P05 極値と誤差",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "測定列の一部が欠けたときに、残りから分かる範囲を答えよう。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "平均4、最大8の増加率は？",
+                  "answer": "100%。差の4を平均4で割る。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "欠測が追加されると最大は必ず低下する？",
+                  "answer": "最大以外の欠測なら変わらない場合もある。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "ピークの時刻は時台平均から決まる？",
+                  "answer": "分単位の時刻は復元できない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "TRACE",
+                "PHYS",
+                "NX",
+                "MP"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "concept": {
+            "path": "figures/SW.24/concept.svg",
+            "alt": "前 2 個/cm³、ピーク 8 個/cm³、後 2 個/cm³",
+            "caption": "3分の平均は4個/cm³。最大8とは2倍の差。",
+            "source": "自作。本文の仮想例を図示。"
+          },
+          "compare": {
+            "path": "figures/SW.24/compare.svg",
+            "alt": "日本時間の開始時刻順。0時台 1.79、1時台 1.73、2時台 1.71、3時台 1.76、4時台 1.62、5時台 1.82",
+            "caption": "主衛星の1分値から各時台の最大を計算。3時台は58分、他は各60分。表示は小数第4位まで。",
+            "source": "NOAA SWPC RTSW（DATA）から自作。"
+          }
+        }
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "早朝の中で陽子が最も密だった有効な分を探します。",
+            "速さのピークと同時とは限りません。",
+            "短時間の値から密な領域の幅は決まりません。"
+          ],
+          "figures": [
+            "concept"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 最も密だったのはいつか"
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 ピークの影響"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "TRACE",
+            "PHYS",
+            "NX",
+            "MP"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "一定体積に含まれる陽子の数で比較します。",
+            "最大値を求めたら、その時刻の速度を探します。",
+            "別々の時刻の最大値を組み合わせると、実際にはなかった流れを想定することになります。",
+            "欠測時刻がある日は取得できた範囲の最大です。"
+          ],
+          "figures": [
+            "concept",
+            "compare"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 対象と時刻"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 集計の分母と範囲"
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 時間帯を分ける"
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 速報で検算"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "TRACE",
+            "PHYS",
+            "NX",
+            "MP"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 最も密だったのはいつか",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 対象と時刻",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 ピークの影響",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 基準からの増加",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 集計の分母と範囲",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 入力を特定する",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 有効率の点検",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 時間帯を分ける",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 速報で検算",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 3,
+              "title": "E04 欠測による制約",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 一時的な圧縮",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 極値と誤差",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "references": [
+        {
+          "id": "DATA",
+          "organization": "NOAA SWPC",
+          "title": "Real Time Solar Wind",
+          "url": "https://services.swpc.noaa.gov/json/rtsw/rtsw_wind_1m.json",
+          "section": "SOLAR1 • 2026-12-22 00:00–06:00 JST • proton_density",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "TRACE",
+          "organization": "NOAA SWPC",
+          "title": "Real Time Solar Wind",
+          "url": "https://www.spaceweather.gov/products/solar-wind",
+          "section": "IMF GSM / Plasma",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "PHYS",
+          "organization": "NOAA SWPC",
+          "title": "Solar Wind",
+          "url": "https://www.spaceweather.gov/phenomena/solar-wind",
+          "section": "太陽風と地球磁気圏",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "NX",
+          "organization": "NEXUS",
+          "title": "早朝集計条件",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/71b69d7ca4e19e0f1f2523f4c3d16d69c494f019/world_backend/extra521.py",
+          "section": "solar_wind / SW.24",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "MP",
+          "organization": "NIST",
+          "title": "CODATA proton mass",
+          "url": "https://physics.nist.gov/cgi-bin/cuu/Value?mp",
+          "section": "陽子質量",
+          "checked_at": "2026-12-22"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "SW.23",
+          "relation": "平均からの上振れ"
+        },
+        {
+          "id": "SW.22",
+          "relation": "速度ピークの時刻"
+        },
+        {
+          "id": "SW.26",
+          "relation": "同時刻の組を使用"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 2,
+          "theme": "一般知識の補助・太陽放射と大気"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": false,
+        "description": "日本時間0時から6時直前の主衛星のproton_densityを使用。有効な1分値の最大を採用。360分中324分以上が必要。"
+      }
+    }
+  }
+}

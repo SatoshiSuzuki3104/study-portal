@@ -1,0 +1,741 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "SW",
+  "items": {
+    "SW.15": {
+      "metric_id": "SW.15",
+      "title_ja": "磁気嵐G等級",
+      "title_en": "Estimated daily geomagnetic storm level",
+      "unit": "G",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-22",
+      "wikipedia": {
+        "summary": "磁気嵐の規模を伝えるため、米国の宇宙天気予報センターは地磁気活動の指標に応じてG1からG5までの尺度を示している。区分には電力系統や衛星運用などへの影響の例が添えられる。同じ区分でも場所や設備によって影響は変わる。過去の指数から計算した相当区分と、関係機関が発表した予報や警報は出所も時点も異なる。区分を使うときには元の指数と対象期間を一緒に示し、どの資料から求めたかを残すことが大切である。",
+        "scope": "磁気嵐の基礎と指標の読み方",
+        "difference": "NEXUSが完了区間の推定Kp最大から計算する参考段階。0はG1未満を表す内部値で、NOAAが発令する区分ではない。",
+        "checked_at": "2026-12-22",
+        "ja": {
+          "title": "磁気嵐",
+          "url": "https://ja.wikipedia.org/wiki/%E7%A3%81%E6%B0%97%E5%B5%90"
+        },
+        "en": {
+          "title": "Geomagnetic storm",
+          "url": "https://en.wikipedia.org/wiki/Geomagnetic_storm"
+        },
+        "attribution": "日英Wikipediaを参考に独自記述。本文・画像の転載なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "磁気嵐G等級",
+        "lead": "SW.15は推定Kpの日最大から求める磁気嵐の参考段階です。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 日誌のGは誰が付けたか",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "画面に段階が示されても、関係機関がその日に文書を発表した証拠にはならない。まず発表された情報を引用しているのか、手元の指数から相当区分を計算しているのかを確認する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "INDEX",
+                "G",
+                "NX0",
+                "NX1"
+              ]
+            },
+            {
+              "title": "B02 五つの区分",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "NOAAの磁気嵐尺度はG1からG5である。整数のKpなら5、6、7、8、9に順に対応する。数値が大きいほど高い区分だが、G4がG2の2倍の被害額を示すわけではない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "INDEX",
+                "G",
+                "NX0",
+                "NX1"
+              ]
+            },
+            {
+              "title": "B03 境界の直前",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "図の4.67と5.00は隣接する段階だが、境界の両側なので結果が違う。5.00と5.67は異なる指数でも同じG1相当になる。元のKpを残さないと細かな違いは分からない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "concept"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "INDEX",
+                "G",
+                "NX0",
+                "NX1"
+              ]
+            },
+            {
+              "title": "B04 内部値0の意味",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "値0は入力があり、日最大がG1の境界より下だったときに使われる。NOAAの公式な第六の区分ではない。対象となる区間が一つもなければ、境界未満だったかどうかも判断できない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "INDEX",
+                "G",
+                "NX0",
+                "NX1"
+              ]
+            },
+            {
+              "title": "B05 異なる宇宙天気尺度",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "磁気嵐のG、太陽放射線嵐のS、短波通信障害のRには異なる物理量が使われる。番号が同じでも現象は同じではない。X線ピークの等級をそのままGに読み替えない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "INDEX",
+                "G",
+                "NX0",
+                "NX1"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 集計を先に行う",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "対象日について終了済みの3時間区間を列挙し、その中から最大の推定Kpを取り出す。最後の区間が下がっていても、それ以前の最大は日付が変わるまで候補に残る。"
+                },
+                {
+                  "type": "math",
+                  "latex": "M=\\max_i K_i",
+                  "note": "対象日の有効な完了区間が一つ以上ある場合に限る。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "INDEX",
+                "G",
+                "NX0",
+                "NX1"
+              ]
+            },
+            {
+              "title": "T02 整数への対応",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "実装では最大値の床関数を取り、4を引いて0から5に収める。床関数は入力を超えない最大の整数を返す。範囲外のKpを正しい入力に直す仕組みではなく、有効な指数を前提にした対応式である。"
+                },
+                {
+                  "type": "math",
+                  "latex": "g=\\max(0,\\min(5,\\lfloor M\\rfloor-4))",
+                  "note": "gは内部の段階番号。0はG1未満、1〜5はG相当の番号。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "INDEX",
+                "G",
+                "NX0",
+                "NX1"
+              ]
+            },
+            {
+              "title": "T03 測定から参考値へ",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "地磁気観測所の水平成分をもとに推定された指数を使い、さらに日別最大と区分変換を行う。現行の記録欄はOBSでも、この段階自体は磁力計が測った量ではなく、計算した派生値である。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "INDEX",
+                "G",
+                "NX0",
+                "NX1"
+              ]
+            },
+            {
+              "title": "T04 境界と改訂",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "速報の最大が4.67から5.00に訂正された場合、参考段階も変わる。差が小さいから結果も同じとは限らない。訂正前後の値と取得時刻を一緒に保存して照合する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "INDEX",
+                "G",
+                "NX0",
+                "NX1"
+              ]
+            },
+            {
+              "title": "T05 最も高い段階",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Kp 8.67の整数部分は8なのでG4相当となる。NOAA表でも9マイナスはG4に含まれる。Kp 9.00に達するとG5相当。表示用に整数へ四捨五入してから判定しない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "compare"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "INDEX",
+                "G",
+                "NX0",
+                "NX1"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 表示の確認順",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "最初に基準の日付、完了区間数、最大の推定Kpを見る。次に区分の対応を手で再計算し、発表情報と区別する。まだ日中なら、後の区間により当日の区分が上がる可能性がある。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "INDEX",
+                "G",
+                "NX0",
+                "NX1"
+              ]
+            },
+            {
+              "title": "E02 日界の差",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "日本時間の1日とUTCの1日では、比較に使う最初と最後の3区間がずれる。異なる日界の最大が違っても計算誤りとは限らない。まずピークを含んだ区間の開始時刻を照合する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "INDEX",
+                "G",
+                "NX0",
+                "NX1"
+              ]
+            },
+            {
+              "title": "E03 静かな日の再計算",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "NOAAの2026年12月21日JSTの8区間で最高はKp 3.00。3から4を引いて下限0を適用すると内部値0となる。これはその入力でG1未満を意味する。公式発表の履歴を検索した結果ではない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "INDEX",
+                "G",
+                "NX0",
+                "NX1"
+              ]
+            },
+            {
+              "title": "E04 影響例の読み方",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "尺度表の影響欄は、その段階で起こり得る現象を理解するための例である。送電線の長さや地盤、利用する通信手段によって影響は異なる。一地点の損失を段階から数値予測することはできない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "INDEX",
+                "G",
+                "NX0",
+                "NX1"
+              ]
+            },
+            {
+              "title": "E05 発表を照合する",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "当時の対応を評価するには、将来の見通しとして出た情報と観測後の通知を時系列で並べる。翌日に計算した日最大が高かったという事実だけで、前日の特定時刻に予報があったとはいえない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "INDEX",
+                "G",
+                "NX0",
+                "NX1"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 運用部門への共有",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "共有文に参考値と明記し、根拠の推定Kp、対象区間、確認時刻を添える。上位機関の正式な情報を併記する場合は、発表機関と発表日時を別欄に置く。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "INDEX",
+                "G",
+                "NX0",
+                "NX1"
+              ]
+            },
+            {
+              "title": "P02 境界をまたいだ日",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "昼までにKp 5.33、夕方に6.00が観測された仮想日を考える。途中のG1相当からG2相当に上がる。夜に4へ下がっても、同じ日の最大から計算した値はG2相当のままである。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "INDEX",
+                "G",
+                "NX0",
+                "NX1"
+              ]
+            },
+            {
+              "title": "P03 公共施設の判断",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "水道施設の遠方監視に異常が出たら、電源、回線、端末の状況と運用規程を確認する。参考段階単独を設備の停止条件にせず、担当機関の情報と現場の保護動作を優先する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "INDEX",
+                "G",
+                "NX0",
+                "NX1"
+              ]
+            },
+            {
+              "title": "P04 段階尺度の演習",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "例えばG1とG3の二日を平均してG2相当の現象が発生したとは報告できない。期間を要約するなら各区分の日数、最高区分、資料のそろった日数を併記する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "INDEX",
+                "G",
+                "NX0",
+                "NX1"
+              ]
+            },
+            {
+              "title": "P05 変換を手で追う",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "以下の演習では最大の選択、整数部分の取得、下限の適用の順で計算する。入力が欠ける場合は値を作らない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "最大Kpが6.67なら？",
+                  "answer": "床関数で6、4を引きG2相当。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "8.67はG5相当か。",
+                  "answer": "G4相当。9マイナスを9に丸めない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "データがない日に0を入れるか。",
+                  "answer": "入れない。0は有効な指数から計算した境界未満の値。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "INDEX",
+                "G",
+                "NX0",
+                "NX1"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "concept": {
+            "path": "figures/SW.15/concept.svg",
+            "alt": "Kp 4.67 0 段階、Kp 5.00 1 段階、Kp 5.67 1 段階",
+            "caption": "0はG1未満を示す内部値。段階の差は被害量の差ではない。",
+            "source": "自作。本文の仮想例を図示。"
+          },
+          "compare": {
+            "path": "figures/SW.15/compare.svg",
+            "alt": "Kp 7.67 3 段階、Kp 8.67 4 段階、Kp 9.00 5 段階",
+            "caption": "1未満の端数を切り捨ててから対応を調べる。",
+            "source": "自作。本文の仮想例を図示。"
+          }
+        }
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "SW.15は推定Kpの日最大から求める磁気嵐の参考段階です。",
+            "Kp 5でG1相当、Kp 9でG5相当です。",
+            "表示された段階だけで、正式な警報の発表や地元での被害は確認できません。"
+          ],
+          "figures": [
+            "concept"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 日誌のGは誰が付けたか"
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 境界の直前"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "INDEX",
+            "G",
+            "NX0",
+            "NX1"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "当日の完了区間に限って最大Kpを選びます。",
+            "現行処理は整数部分を使うので、4.67はG1未満、5.00はG1相当です。",
+            "8.67はG4相当です。9へ四捨五入すると過大な区分になります。",
+            "正式な発表の有無を調べるときは機関の発表時刻、対象期間、文書の種類を確認します。"
+          ],
+          "figures": [
+            "concept",
+            "compare"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 五つの区分"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 整数への対応"
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 最も高い段階"
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 静かな日の再計算"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "INDEX",
+            "G",
+            "NX0",
+            "NX1"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 日誌のGは誰が付けたか",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 五つの区分",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 境界の直前",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 集計を先に行う",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 整数への対応",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 測定から参考値へ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 境界と改訂",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 最も高い段階",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 静かな日の再計算",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 3,
+              "title": "E04 影響例の読み方",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 境界をまたいだ日",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 変換を手で追う",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "references": [
+        {
+          "id": "DATA",
+          "organization": "NOAA SWPC",
+          "title": "Planetary K Index",
+          "url": "https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json",
+          "section": "2026年12月21日JSTの完了区間",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "INDEX",
+          "organization": "NOAA SWPC",
+          "title": "Planetary K-index",
+          "url": "https://www.spaceweather.gov/products/planetary-k-index",
+          "section": "K-index / estimated planetary Kp",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "G",
+          "organization": "NOAA SWPC",
+          "title": "NOAA Space Weather Scales",
+          "url": "https://www.spaceweather.gov/noaa-scales-explanation",
+          "section": "Geomagnetic Storms",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "NX0",
+          "organization": "NEXUS",
+          "title": "集計処理 extra506.py",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/426bd753287750202b2ecfbb1d8e03ed471decfb/world_backend/extra506.py",
+          "section": "SW.15",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "NX1",
+          "organization": "NEXUS",
+          "title": "集計処理 nexus_adapters/noaa_space_weather.py",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/426bd753287750202b2ecfbb1d8e03ed471decfb/world_backend/nexus_adapters/noaa_space_weather.py",
+          "section": "SW.15",
+          "checked_at": "2026-12-22"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "SW.13",
+          "relation": "変換前の最大指数"
+        },
+        {
+          "id": "SW.12",
+          "relation": "最後の区間と最大の違い"
+        },
+        {
+          "id": "SW.14",
+          "relation": "Dstから直接換算しない"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 2,
+          "theme": "一般知識の補助・地球を取り巻く環境と時系列の読解"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": false,
+        "description": "NEXUSが完了区間の推定Kp最大から計算する参考段階。0はG1未満を表す内部値で、NOAAが発令する区分ではない。"
+      }
+    }
+  }
+}

@@ -1,0 +1,741 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "SW",
+  "items": {
+    "SW.12": {
+      "metric_id": "SW.12",
+      "title_ja": "Kp指数",
+      "title_en": "Latest completed planetary Kp interval",
+      "unit": "Kp",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-22",
+      "wikipedia": {
+        "summary": "地球の磁場は時間とともに変わる。静かな日に繰り返される日変化を取り除いた後の地磁気の乱れを、観測所ごとに三時間単位で段階に分けるのがK指数である。異なる緯度の観測所を比較できるよう標準化し、複数地点の情報をまとめると、広域的な活動を表すKp指数が得られる。地球全体の活動を短い記号で比較するのに便利だが、特定の建物で測った磁場の値や、その場所で実際に起きた障害を直接表す量ではない。",
+        "scope": "磁気嵐の基礎と指標の読み方",
+        "difference": "NOAA推定Kpのうち日本時間の日付ごとに取得済みの最後の完了区間を選ぶ。確定版や日最大とは別に読む。",
+        "checked_at": "2026-12-22",
+        "ja": {
+          "title": "磁気嵐",
+          "url": "https://ja.wikipedia.org/wiki/%E7%A3%81%E6%B0%97%E5%B5%90"
+        },
+        "en": {
+          "title": "Geomagnetic storm",
+          "url": "https://en.wikipedia.org/wiki/Geomagnetic_storm"
+        },
+        "attribution": "日英Wikipediaを参考に独自記述。本文・画像の転載なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "Kp指数",
+        "lead": "Kpは各地の地磁気の乱れを3時間ごとにまとめた指数です。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 今という言葉の幅",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "10時の画面に表示された値を10時ちょうどの地磁気と考えてよいだろうか。Kpには3時間の幅がある。まず画面を開いた時刻と、値が表す区間の両端を分けて書き出そう。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "INDEX",
+                "G",
+                "NX0",
+                "NX1"
+              ]
+            },
+            {
+              "title": "B02 観測所から全球へ",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "局地的なK指数は地磁気の水平成分の乱れを段階化する。観測所ごとに同じ変動幅の意味が異なるため標準化が必要になる。複数の標準化した値を組み合わせた指標がKpである。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "INDEX",
+                "G",
+                "NX0",
+                "NX1"
+              ]
+            },
+            {
+              "title": "B03 終了時刻を確認する",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "図の棒は指数の高さではなく、各区間の中で経過した時間である。3時間に達した棒だけが候補になる。その中から開始時刻が最も新しい区間を選べば、途中の値を誤って使わずに済む。"
+                },
+                {
+                  "type": "figure",
+                  "id": "concept"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "INDEX",
+                "G",
+                "NX0",
+                "NX1"
+              ]
+            },
+            {
+              "title": "B04 小数の読み方",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "1.33と1.67は非常に精密な磁束密度の測定値ではない。段階の違いを数値化した表現である。Kpが2から4になっても、地面での変動がちょうど2倍になったとはいえない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "INDEX",
+                "G",
+                "NX0",
+                "NX1"
+              ]
+            },
+            {
+              "title": "B05 異なる時計",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Dstは時別値、太陽風には分値がある。Kpの3時間区間に一点だけ速度の標本を対応させると、残りの時間の変化が見えなくなる。調べたい現象に合う時間幅を先に選ぶ。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "INDEX",
+                "G",
+                "NX0",
+                "NX1"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 変動幅の発想",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "短い区間内に上向きと下向きの揺れがあれば平均で相殺され得る。変動幅なら両端の離れ具合を捉えられる。ただし一つの波形の幅だけから正式なKpは算出できない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "R=\\max_i x_i-\\min_i x_i",
+                  "note": "xは仮想の水平成分偏差。Rの単位はnTでKpではない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "INDEX",
+                "G",
+                "NX0",
+                "NX1"
+              ]
+            },
+            {
+              "title": "T02 区間を選ぶ式",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "開始から3時間後が評価時刻以前であれば完了とする。9時ちょうどなら6時開始の区間が時間上の候補になる。配信されていない行は候補に加えず、標本がなければ値は不明のままにする。"
+                },
+                {
+                  "type": "math",
+                  "latex": "t_* = \\max\\{t_i\\mid t_i+3\\,\\mathrm{h}\\leq T\\}",
+                  "note": "対象日の有効な開始時刻のうち評価時刻Tまでに終わった最後の区間。空集合は未定義。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "INDEX",
+                "G",
+                "NX0",
+                "NX1"
+              ]
+            },
+            {
+              "title": "T03 磁力計の役割",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "地上の磁力計は局所の水平成分を連続して測る。周辺の人工的な磁気変化や機器の基線も検討対象になる。NOAAの推定系列を表示する処理は、手元の方位磁針から指数を再計算していない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "INDEX",
+                "G",
+                "NX0",
+                "NX1"
+              ]
+            },
+            {
+              "title": "T04 速報から確定へ",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "3時間が終わったことと、参加局のデータがすべて確定したことは違う。推定系列は後から変わり得る。比較する際は取得日時を記し、後日の値で当時の判断材料を置き換えない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "INDEX",
+                "G",
+                "NX0",
+                "NX1"
+              ]
+            },
+            {
+              "title": "T05 例題の順序",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "0、3、6時開始のKpが順に4、2、1とする。10時にはすべて完了し、最新は6時開始の1。数値を大きい順に並べて先頭を取ると、求めている指標が日最大へ変わってしまう。"
+                },
+                {
+                  "type": "figure",
+                  "id": "compare"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "INDEX",
+                "G",
+                "NX0",
+                "NX1"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 UTCの日付を変える",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "UTCの15時は日本の翌日0時である。UTC前日の15時、18時、21時に始まる三つの区間も、日本の対象日の前半に入る。UTC文字列の日付部分だけで抽出しない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "INDEX",
+                "G",
+                "NX0",
+                "NX1"
+              ]
+            },
+            {
+              "title": "E02 欠けた区間",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "過去日の取得区間が8個に満たない場合、現行処理は古い日を部分的な結果で更新しない。進行中の当日は取得済みの完了区間に限る。途中の空白を指数0で埋める規則はない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "INDEX",
+                "G",
+                "NX0",
+                "NX1"
+              ]
+            },
+            {
+              "title": "E03 12月21日の最後の値",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "NOAA推定系列で2026年12月21日JSTの最後はUTC同日12時開始、日本時間21時から翌0時までの区間でKp 1.33。8区間中の最大は3.00で、最後の値とは一致しない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "INDEX",
+                "G",
+                "NX0",
+                "NX1"
+              ]
+            },
+            {
+              "title": "E04 個別地点の限界",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "全球的な活動が同じ水準でも、緯度や地方時によって観測所の記録には差がある。特定地域の磁場変動を知るにはその地域に近い観測所の時系列を確認する。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "INDEX",
+                "G",
+                "NX0",
+                "NX1"
+              ]
+            },
+            {
+              "title": "E05 監視の判断",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "遅延が疑われる場合は、取得時刻から本来完了した区間を求め、手元にある最後の区間と比べる。未取得の理由を調べる前に活動が低下したと説明しない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "INDEX",
+                "G",
+                "NX0",
+                "NX1"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 作業記録の表記",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "監視日誌にはKpの値だけでなく、推定値という注記、開始・終了時刻、時間帯を添える。日付をまたぐ区間は終了側の日付も書くと別の担当者が再現しやすい。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "INDEX",
+                "G",
+                "NX0",
+                "NX1"
+              ]
+            },
+            {
+              "title": "P02 朝礼の資料",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "午前8時の朝礼には6時開始区間はまだ終了していない。3時開始分を使えるか確認し、9時以降に更新する欄を用意する。更新されるまで古い数値を最新観測と呼ばない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "INDEX",
+                "G",
+                "NX0",
+                "NX1"
+              ]
+            },
+            {
+              "title": "P03 公共施設の時計",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "自治体の時刻同期機器のログと照合する場合、UTC表記の機器と日本時間の監視票を一度同じ時刻系に統一する。広域指数だけで個別の同期失敗の原因を判定しない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "INDEX",
+                "G",
+                "NX0",
+                "NX1"
+              ]
+            },
+            {
+              "title": "P04 区間演習",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "グラフの横軸に0時から3時間ごとの目盛りを入れ、区間の左端に数値を書く。現在時刻より右に区間末があるものを消してから、残りを読む練習をする。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "INDEX",
+                "G",
+                "NX0",
+                "NX1"
+              ]
+            },
+            {
+              "title": "P05 境界を答える",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "次の問題では全区間が終了直後に配信されると仮定する。実際には配信の有無も確認する必要がある。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "17時の最新完了区間は？",
+                  "answer": "日本時間12〜15時。15時開始分は18時に終わる。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "UTCの21時開始は日本で何時？",
+                  "answer": "翌日6時開始。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "Kp 6は3の2倍の磁束密度か。",
+                  "answer": "違う。段階化された指数を磁束密度の比として読めない。"
+                }
+              ],
+              "refs": [
+                "DATA",
+                "INDEX",
+                "G",
+                "NX0",
+                "NX1"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "concept": {
+            "path": "figures/SW.12/concept.svg",
+            "alt": "03時開始 3 時間、06時開始 3 時間、09時開始 1 時間",
+            "caption": "6時からの区間は終了、9時からの区間は進行中。",
+            "source": "自作。本文の仮想例を図示。"
+          },
+          "compare": {
+            "path": "figures/SW.12/compare.svg",
+            "alt": "00〜03時 4 Kp、03〜06時 2 Kp、06〜09時 1 Kp",
+            "caption": "午前10時、最新完了区間は1、観測された最大は4。",
+            "source": "自作。本文の仮想例を図示。"
+          }
+        }
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "Kpは各地の地磁気の乱れを3時間ごとにまとめた指数です。",
+            "SW.12では終了した区間のうち取得できた最新の値を読みます。",
+            "1日のうち最も高かった値はSW.13で確認します。"
+          ],
+          "figures": [
+            "concept"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 今という言葉の幅"
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 終了時刻を確認する"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "INDEX",
+            "G",
+            "NX0",
+            "NX1"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "観測所ごとに地磁気の水平成分の変動幅を調べ、静かな日の規則的な変化を考慮して段階化します。",
+            "Kpは0から9まで。小数の表記はおよそ3分の1刻みの段階を表すのに使われます。",
+            "日本時間10時には9時開始の区間はまだ途中です。配信がそろっていれば6〜9時が最新の完了区間です。",
+            "確定値への改訂や配信の遅れがあるため、発行元と取得時刻も記録します。"
+          ],
+          "figures": [
+            "concept",
+            "compare"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 観測所から全球へ"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 区間を選ぶ式"
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 例題の順序"
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 12月21日の最後の値"
+            }
+          ],
+          "refs": [
+            "DATA",
+            "INDEX",
+            "G",
+            "NX0",
+            "NX1"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 今という言葉の幅",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 観測所から全球へ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 終了時刻を確認する",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 変動幅の発想",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 区間を選ぶ式",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 磁力計の役割",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 速報から確定へ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 例題の順序",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 12月21日の最後の値",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 3,
+              "title": "E04 個別地点の限界",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 朝礼の資料",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 境界を答える",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                },
+                {
+                  "index": 2,
+                  "type": "quiz"
+                },
+                {
+                  "index": 3,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "references": [
+        {
+          "id": "DATA",
+          "organization": "NOAA SWPC",
+          "title": "Planetary K Index",
+          "url": "https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json",
+          "section": "2026年12月21日JSTの完了区間",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "INDEX",
+          "organization": "NOAA SWPC",
+          "title": "Planetary K-index",
+          "url": "https://www.spaceweather.gov/products/planetary-k-index",
+          "section": "K-index / estimated planetary Kp",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "G",
+          "organization": "NOAA SWPC",
+          "title": "NOAA Space Weather Scales",
+          "url": "https://www.spaceweather.gov/noaa-scales-explanation",
+          "section": "Geomagnetic Storms",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "NX0",
+          "organization": "NEXUS",
+          "title": "集計処理 extra506.py",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/426bd753287750202b2ecfbb1d8e03ed471decfb/world_backend/extra506.py",
+          "section": "SW.12",
+          "checked_at": "2026-12-22"
+        },
+        {
+          "id": "NX1",
+          "organization": "NEXUS",
+          "title": "集計処理 nexus_adapters/noaa_space_weather.py",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/426bd753287750202b2ecfbb1d8e03ed471decfb/world_backend/nexus_adapters/noaa_space_weather.py",
+          "section": "SW.12",
+          "checked_at": "2026-12-22"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "SW.13",
+          "relation": "同じ区間集合の最大値"
+        },
+        {
+          "id": "SW.14",
+          "relation": "低緯度の磁場変化をnTで表す別指数"
+        },
+        {
+          "id": "SW.15",
+          "relation": "推定日最大からG相当を求める"
+        }
+      ],
+      "qualifications": [
+        {
+          "id": "met",
+          "name": "気象予報士",
+          "stars": 2,
+          "theme": "一般知識の補助・地球を取り巻く環境と時系列の読解"
+        }
+      ],
+      "evaluation_rules": {
+        "scalar": false,
+        "description": "NOAA推定Kpのうち日本時間の日付ごとに取得済みの最後の完了区間を選ぶ。確定版や日最大とは別に読む。"
+      }
+    }
+  }
+}

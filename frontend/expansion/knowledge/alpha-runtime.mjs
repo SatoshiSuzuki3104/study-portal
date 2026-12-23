@@ -1,11 +1,9 @@
 import { createLearningBridge } from './learning-bridge.mjs';
 import { createAdditionalSources } from './additional-sources.mjs';
-import { createNoteRepository } from './note-repository.mjs';
 
 const PANELS = {
   knowledge: async () => (await import('./knowledge-ui.mjs')).mountKnowledgeMap,
   recall: async () => (await import('./knowledge-ui.mjs')).mountRecall,
-  note: async () => (await import('./research-note-ui.mjs')).mountResearchNote,
 };
 
 // One runtime per authenticated host. All private UI is discarded on scope change.
@@ -24,7 +22,9 @@ export function createAlphaRuntime(host) {
 
   function currentScope() {
     const scope = host.context()?.scope;
-    return typeof scope === 'string' && scope && scope !== 'public' ? scope : null;
+    return typeof scope === 'string' && scope && !['guest', 'public'].includes(scope)
+      ? scope
+      : null;
   }
 
   function getSession() {
@@ -43,7 +43,7 @@ export function createAlphaRuntime(host) {
         today: host.today,
         sources,
       });
-      session = { scope, bridge, repository: null };
+      session = { scope, bridge };
     }
     return session;
   }
@@ -72,19 +72,6 @@ export function createAlphaRuntime(host) {
     return { total: bridge.recall().total };
   }
 
-  function getRepository(active) {
-    if (!active.repository) {
-      if (!host.storage) throw new Error('durable storage unavailable');
-      active.repository = createNoteRepository({
-        scope: active.scope,
-        activeScope: currentScope,
-        read: host.storage.read,
-        compareAndSwap: host.storage.compareAndSwap,
-      });
-    }
-    return active.repository;
-  }
-
   async function mount(kind, root) {
     if (!Object.hasOwn(PANELS, kind)) throw new Error('unknown panel');
     const active = getSession();
@@ -94,20 +81,7 @@ export function createAlphaRuntime(host) {
     const factory = await PANELS[kind]();
     if (token !== generation || getSession() !== active) throw new Error('account changed');
     if (panels.has(kind) || root.childNodes.length) throw new Error('panel already mounted');
-    let panel;
-    if (kind === 'note') {
-      const repository = getRepository(active);
-      panel = factory(root, repository, {
-        scope: active.scope,
-        activeScope: currentScope,
-        newId: host.newId,
-        now: host.now,
-        confirm: host.confirm,
-        findReferences: referenceSearch,
-      });
-    } else {
-      panel = factory(root, active.bridge);
-    }
+    const panel = factory(root, active.bridge);
     panels.set(kind, panel);
     return panel;
   }
@@ -137,6 +111,11 @@ export function createAlphaRuntime(host) {
     search,
     referenceSearch,
     recallSummary,
+    related(kind, id) {
+      const { bridge } = getSession();
+      bridge.refresh();
+      return bridge.related(kind, id);
+    },
     onAccountChange,
     dispose,
   };

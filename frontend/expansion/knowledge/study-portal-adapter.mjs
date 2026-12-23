@@ -18,8 +18,6 @@ export function createStudyPortalAlpha(api) {
     'text417Label',
     'hasDraft',
     'confirm',
-    'newId',
-    'now',
   ];
   for (const name of required) {
     if (typeof api[name] !== 'function') throw new Error('missing host callback: ' + name);
@@ -30,9 +28,10 @@ export function createStudyPortalAlpha(api) {
   }
 
   function navigate(mode, id) {
-    if (!context()) return false;
+    const owner = context()?.scope;
+    if (!owner) return false;
     if (api.hasDraft() && !api.confirm('未保存の入力があります。切り替えますか？')) return false;
-    if (!context()) return false;
+    if (context()?.scope !== owner) return false;
     api.sp40Move({ mode, id });
     return true;
   }
@@ -73,10 +72,6 @@ export function createStudyPortalAlpha(api) {
       navigate: (id) => navigate('paper', id),
     },
     sources,
-    storage: api.storage,
-    newId: api.newId,
-    now: api.now,
-    confirm: api.confirm,
   });
 
   // A status event is not an authoritative transition-start hook.

@@ -11,8 +11,10 @@ ROOT = Path(__file__).resolve().parents[2]
 HTML = ROOT / "技術資格 Study Portal Ver.2.6.html"
 FIXTURE_URL = "https://mock.nexus.test/study-portal/catalog-benchmark.html"
 MEASURE = """rounds => {
-    const roots = ['world500Catalog', 'world500Metrics', 'world500Sources', 'world500DiaryContent'];
-    const nodes = roots.map(id => document.getElementById(id));
+    const roots = ['observationResults', 'world500Metrics', 'world500Sources', 'world500DiaryContent'];
+    const results = document.getElementById('world500Catalog') ||
+        document.querySelector('[data-audit-groups]');
+    const nodes = [results, ...roots.slice(1).map(id => document.getElementById(id))];
     if (nodes.some(node => !node)) throw Error('benchmark root missing');
     const search = document.getElementById('world500Search');
     const observers = nodes.map(node => {
@@ -31,7 +33,8 @@ MEASURE = """rounds => {
                 search.dispatchEvent(new Event('input', {bubbles: true}));
                 const elapsedMs = performance.now() - before;
                 const changes = Object.fromEntries(observers.map((observer, i) => {
-                    const records = observer.takeRecords();
+                    const records = observer.takeRecords().filter(record =>
+                        i !== 1 || !results.contains(record.target));
                     return [roots[i], {
                         records: records.length,
                         added: records.reduce((sum, r) => sum + r.addedNodes.length, 0),
@@ -89,6 +92,41 @@ def benchmark(browser, markup, width, rounds):
         page.wait_for_function(
             "document.getElementById('world500Status').textContent.includes('接続設定')"
         )
+        count_dom = """() => {
+            const root = document.getElementById('world500Metrics');
+            const catalog = document.getElementById('world500Catalog');
+            return {
+                elements: root.querySelectorAll('*').length + (catalog?.querySelectorAll('*').length || 0),
+                metricHeadings: root.querySelectorAll('[data-icon-metric]').length +
+                    (catalog?.querySelectorAll('[data-icon-metric]').length || 0)
+            };
+        }"""
+        initial = page.evaluate(count_dom)
+        page.evaluate("""() => {
+            document.querySelector('details.world517-audit').open = true;
+            document.querySelector('.world517-controls button').click();
+            for (const group of document.querySelectorAll('#world500Catalog details[data-category]')) {
+                group.open = true;
+            }
+        }""")
+        page.wait_for_function("""() =>
+            document.querySelectorAll('.world517-audit article[data-metric-id]').length === WORLD500_CATALOG.length
+            && [...document.querySelectorAll('#world500Catalog details[data-category]')]
+                .every(group => group.querySelector('[data-icon-metric], [data-marine-audit-link]'))
+        """)
+        snapshots = {"initial": initial, "expanded": page.evaluate(count_dom)}
+        page.evaluate("""() => {
+            document.querySelector('.world517-controls button:nth-child(2)').click();
+            const catalog = document.getElementById('world500Catalog');
+            if (catalog) {
+                for (const group of catalog.querySelectorAll('details[data-category]')) {
+                    group.open = group.dataset.category === 'WX';
+                }
+            } else document.querySelector('[data-audit-group="WX"]').open = true;
+        }""")
+        page.wait_for_function("""() => !!document.querySelector(
+            '#world500Catalog [data-icon-metric="WX.01"], [data-audit-group="WX"] [data-icon-metric="WX.01"]'
+        )""")
         samples = page.evaluate(MEASURE, rounds)
         assert len(samples) == rounds * 3
         assert not errors, errors
@@ -107,6 +145,7 @@ def benchmark(browser, markup, width, rounds):
             "maxMs": elapsed[-1],
             "mutationTotals": totals,
             "samples": samples,
+            "domSnapshots": snapshots,
         }
     finally:
         page.close()

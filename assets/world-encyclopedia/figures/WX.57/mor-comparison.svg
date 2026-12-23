@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 265" role="img" aria-label="消散係数別の仮想的な気象光学距離">
+  <rect width="620" height="265" rx="12" fill="#f5f9fc"/>
+  <g font-family="sans-serif" fill="#17324a">
+    <text x="30" y="37" font-size="23" font-weight="bold">気象光学距離と消散係数</text>
+    <text x="30" y="64" font-size="16">均質大気・透過率5%の仮想計算</text>
+    <text x="30" y="105" font-size="16">0.4 km⁻¹</text>
+    <text x="30" y="149" font-size="16">0.8 km⁻¹</text>
+    <text x="30" y="193" font-size="16">1.6 km⁻¹</text>
+    <rect x="135" y="84" width="360" height="28" rx="3" fill="#246186"/>
+    <rect x="135" y="128" width="180" height="28" rx="3" fill="#246186"/>
+    <rect x="135" y="172" width="90" height="28" rx="3" fill="#246186"/>
+    <text x="505" y="105" font-size="16">7.489 km</text>
+    <text x="325" y="149" font-size="16">3.745 km</text>
+    <text x="235" y="193" font-size="16">1.872 km</text>
+    <text x="30" y="238" font-size="15">距離 = −ln(0.05) ÷ 消散係数</text>
+  </g>
+</svg>

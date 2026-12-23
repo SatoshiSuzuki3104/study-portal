@@ -34,6 +34,48 @@ class AstroTest(unittest.TestCase):
         self.assertTrue(35000 < d["AST.07"]["value_numeric"] < 36500)
         self.assertTrue(0 <= d["AST.15"]["value_numeric"] <= 31)
 
+    def test_seasonal_and_leap_day_invariants(self):
+        import astro_regions_probe as regional
+
+        days = (
+            dt.date(2024, 2, 28),
+            dt.date(2024, 2, 29),
+            dt.date(2024, 3, 1),
+            dt.date(2026, 3, 20),
+            dt.date(2026, 6, 21),
+            dt.date(2026, 9, 23),
+            dt.date(2026, 12, 22),
+            dt.date(2026, 12, 31),
+            dt.date(2027, 1, 1),
+        )
+        now = dt.datetime(2026, 12, 8, tzinfo=m.c.UTC)
+        for region in ("hokkaido", "tokyo", "okinawa"):
+            durations = {}
+            for day in days:
+                with self.subTest(region=region, day=day):
+                    rows = regional.calculate_region(region, day, now, a)
+                    data = {r["metric_id"]: r for r in rows}
+                    self.assertEqual(len(data), 29)
+                    self.assertTrue(all(r["local_date"] == day.isoformat() for r in rows))
+                    self.assertEqual(len({r["record_id"] for r in rows}), 29)
+                    for key in ("AST.01", "AST.02", "AST.03"):
+                        event = dt.datetime.fromisoformat(data[key]["extra"]["event_utc"])
+                        self.assertEqual(event.astimezone(m.c.JST).date(), day)
+                    rise = dt.datetime.fromisoformat(data["AST.01"]["extra"]["event_utc"])
+                    setting = dt.datetime.fromisoformat(data["AST.02"]["extra"]["event_utc"])
+                    duration = data["AST.07"]["value_numeric"]
+                    self.assertAlmostEqual(duration, (setting - rise).total_seconds(), delta=1)
+                    self.assertTrue(0 < duration < 86400)
+                    self.assertTrue(0 <= data["AST.16"]["value_numeric"] <= 100)
+                    durations[day] = duration
+            self.assertGreater(durations[days[4]], durations[days[3]])
+            self.assertGreater(durations[days[3]], durations[days[6]])
+            self.assertGreater(durations[days[4]], durations[days[5]])
+            self.assertGreater(durations[days[5]], durations[days[6]])
+            self.assertLess(abs(durations[days[1]] - durations[days[0]]), 600)
+            self.assertLess(abs(durations[days[2]] - durations[days[1]]), 600)
+            self.assertLess(abs(durations[days[8]] - durations[days[7]]), 600)
+
     def test_kinki_regional_probe(self):
         import astro_regions_probe as regional
 

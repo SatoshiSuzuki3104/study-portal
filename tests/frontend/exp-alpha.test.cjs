@@ -20,28 +20,6 @@ test('EX01 cross-kind, account separation, incremental update and evidence', asy
   index.clear();
   assert.equal(index.size(), 0);
 });
-test('EX03 note revision, idempotency, scope and explicit AI provenance fields', async () => {
-  const { applyNoteSave, prepareNote } = await import(root + 'research-note.mjs');
-  const note = {
-    id: 'n',
-    scope,
-    theme: '試験',
-    personalThought: '本人',
-    aiThought: 'AI',
-    references: [{ kind: 'graph', id: 'g', scope, missingRate: 0, analysisVersion: 'v1' }],
-  };
-  const meta = { scope, expectedRevision: 0, operationId: 'op', now: '2026-12-09T00:00:00Z' };
-  const saved = applyNoteSave(null, note, meta);
-  assert.equal(saved.revision, 1);
-  assert.equal(saved.references[0].missingRate, 0);
-  assert.equal(saved.references[0].analysisVersion, 'v1');
-  assert.equal(saved.personalThought, '本人');
-  assert.equal(saved.aiThought, 'AI');
-  assert.equal(applyNoteSave(saved, note, meta), saved);
-  assert.throws(() => applyNoteSave(saved, { ...note, theme: '変更' }, meta));
-  assert.throws(() => applyNoteSave(saved, note, { ...meta, operationId: 'next' }));
-  assert.throws(() => prepareNote({ ...note, scope: 'other' }, scope));
-});
 test('EX08 dedup, incorrect priority, missing date and no automatic completion', async () => {
   const { selectRecall } = await import(root + 'recall.mjs');
   const options = { today: '2026-12-09', scope };
