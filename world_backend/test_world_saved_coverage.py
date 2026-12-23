@@ -62,6 +62,7 @@ class TestSavedCoverage(unittest.TestCase):
             ("AIR.03", "osaka_air_all_obs", "OBS"),
             ("AIR.15", "nra_air_dose_obs", "OBS"),
             ("SEA.26", "pacioos_ww3_kii", "FCST"),
+            ("AST.29", "om_forecast", "FCST"),
         ]:
             self.assertEqual(assess(mid, source, kind)["route_evidence"], "adapter")
             self.assertEqual(assess(mid, source, "CALC")["state"], "unlisted_kind")
@@ -84,6 +85,75 @@ class TestSavedCoverage(unittest.TestCase):
             )["state"],
             "unlisted_kind",
         )
+
+    def test_egov_update_list_is_event_dependent_not_daily_publication(self):
+        entry = {
+            "routes": [{"source_id": "egov_law_updates", "data_kind": "OBS"}],
+            "resolution": "掲載日別",
+        }
+        record = dict(row("SOC.15", "2026-12-01", "OBS"), source_id="egov_law_updates")
+        item = {"metric_id": "SOC.15", "latest_record": record}
+        self.assertEqual(saved.saved_freshness(item, entry, CUTOFF)["state"], "event_dependent")
+        self.assertEqual(
+            saved.saved_freshness({**item, "metric_id": "SOC.16"}, entry, CUTOFF)["state"],
+            "policy_unknown",
+        )
+        self.assertEqual(
+            saved.saved_freshness(
+                {**item, "latest_record": {**record, "data_type": "DERIVED"}}, entry, CUTOFF
+            )["state"],
+            "unlisted_kind",
+        )
+        self.assertEqual(cadence({**metric("SOC.15"), "period_type": None}, entry), "event_based")
+
+    def test_kansai_date_presence_is_not_interval_freshness(self):
+        entry = {"routes": [{"source_id": "kansai_mix", "data_kind": "DERIVED"}]}
+
+        def state(mid, age):
+            record = dict(row(mid, str(CUTOFF - dt.timedelta(days=age))), source_id="kansai_mix")
+            return saved.saved_freshness(
+                {"metric_id": mid, "latest_record": record}, entry, CUTOFF
+            )["state"]
+
+        self.assertEqual(
+            [state("PWR.02", age) for age in (0, 1, 2)],
+            ["intraday_date_present", "previous_day_pending", "age_review"],
+        )
+        self.assertEqual(
+            [state("PWR.03", age) for age in (0, 1, 2, 3)],
+            [
+                "incomplete_day_review",
+                "completed_day_date_present",
+                "publication_window",
+                "age_review",
+            ],
+        )
+        self.assertEqual(state("FIN.11", 0), "policy_unknown")
+
+    def test_noaa_april_growth_release_window(self):
+        for source, metric_id in (("gml_co2_growth515", "GHG.05"), ("gml_ch4_growth515", "GHG.06")):
+            record = dict(row(metric_id, "2024-12-31"), source_id=source)
+            entry = {"routes": [{"source_id": source, "data_kind": "DERIVED"}]}
+            item = {"metric_id": metric_id, "latest_record": record}
+            self.assertEqual(
+                saved.saved_freshness(item, entry, dt.date(2026, 4, 30))["state"],
+                "annual_publication_window",
+            )
+            self.assertEqual(
+                saved.saved_freshness(item, entry, dt.date(2026, 5, 1))["state"],
+                "annual_age_review",
+            )
+            item["latest_record"]["local_date"] = "2025-12-31"
+            self.assertEqual(
+                saved.saved_freshness(item, entry, dt.date(2026, 5, 1))["state"],
+                "annual_reference_covered",
+            )
+            self.assertEqual(
+                saved.saved_freshness({**item, "metric_id": "GHG.07"}, entry, dt.date(2026, 5, 1))[
+                    "state"
+                ],
+                "policy_unknown",
+            )
 
     def test_market_date_weekend_target_holidays_and_release_window(self):
         def assess(source, kind, day, cutoff):

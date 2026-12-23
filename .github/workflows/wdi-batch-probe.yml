@@ -1,0 +1,57 @@
+name: WDI grouped request contract
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'world_backend/nexus_adapters/world_bank.py'
+      - 'world_backend/test_world_bank_collection.py'
+      - '.github/workflows/wdi-batch-probe.yml'
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Isolated grouped request regression
+        run: |
+          for test in test_world_bank_collection.py test_extra516.py test_extra518.py test_extra519.py; do
+            python3 -m unittest discover -s world_backend -p "$test" -v || exit 1
+          done
+      - name: Verify one read-only official grouped WDI response
+        env:
+          PYTHONPATH: world_backend
+        run: |
+          python3 - <<'PY'
+          import datetime as dt
+          import json
+          import extra516 as adapter
+          from nexus_adapters.world_bank import annual_request_url, split_annual_batch
+
+          adapter.install()
+          source = "wb_water516"
+          now = dt.datetime.now(dt.timezone.utc)
+          group = list(adapter.ROUTES[source].items())[:4]
+          assert all(route["allowed"] for _, route in group)
+          variables = [route["variable"] for _, route in group]
+          url = annual_request_url(adapter.WB, ";".join(variables), now)
+          raw, digest = adapter.fetch(url)
+          # Public provider metadata only; no raw rows, secrets, or response bodies.
+          payload = json.loads(raw)
+          header = payload[0] if isinstance(payload, list) and payload else payload
+          print("response shape", type(payload).__name__, len(payload) if isinstance(payload, list) else "not-list", type(header).__name__)
+          if isinstance(header, dict):
+              print("pagination/source", {key: header.get(key) for key in ("page", "pages", "per_page", "total", "sourceid")})
+              if isinstance(header.get("message"), list):
+                  print("provider message IDs", [m.get("id") for m in header["message"] if isinstance(m, dict)])
+          parts = split_annual_batch(raw, variables)
+          for metric, route in group:
+              records, warnings = adapter.parse(
+                  source, metric, parts[route["variable"]], digest, url, now, 5
+              )
+              if not records or warnings:
+                  raise ValueError("Official WDI response has no valid period or invalid values")
+              print(metric, len(records), "valid annual periods", records[-1]["local_date"])
+          print("WDI grouped official response verified; no production access")
+          PY

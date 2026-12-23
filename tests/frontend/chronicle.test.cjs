@@ -520,3 +520,39 @@ test('question coverage distinguishes unknown days from recorded zero', () => {
   assert.equal(summary([{}]).label, '未記録');
   assert.equal(summary([{}, { questions: [] }]).label, '0件（1日分）');
 });
+
+test('milestones distinguish rejected writes, pending flush and a changed account', async () => {
+  const old = { a: { title: 'original' } };
+  const state = { diaryStudy: { milestones: old } };
+  let finish;
+  const env = vm.createContext({
+    state,
+    text417Map: (value) => value ?? {},
+    persist() {},
+    storageOK: false,
+    window: {
+      portalDB: {
+        flush: () =>
+          new Promise((resolve) => {
+            finish = resolve;
+          }),
+      },
+    },
+    $: context.$,
+    Option: context.Option,
+  });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '../../diary418.js'), 'utf8'), env);
+  const write = env.diary418WriteMilestone;
+  await assert.rejects(write('a', { deleted: true }), /保存要求/);
+  assert.equal(state.diaryStudy.milestones, old);
+  env.storageOK = true;
+  const saving = write('b', { title: 'next' });
+  finish();
+  await saving;
+  assert.equal(state.diaryStudy.milestones.b.title, 'next');
+  const deleting = write('a', { deleted: true });
+  state.diaryStudy = { milestones: {} };
+  finish();
+  await assert.rejects(deleting, /保存先/);
+  assert.deepEqual(state.diaryStudy.milestones, {});
+});

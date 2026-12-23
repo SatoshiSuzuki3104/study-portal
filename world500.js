@@ -4823,8 +4823,8 @@ function createObservationDashboard({
       const rounded = Number(value.toPrecision(12));
       return (Number.isFinite(rounded) ? rounded : value).toExponential();
     }
-    const decimals = Math.max(0, Math.min(12, Math.ceil(-Math.log10(Math.abs(step))) + 1));
-    return value.toLocaleString('ja-JP', { maximumFractionDigits: decimals });
+    const rounded = Number(value.toPrecision(12));
+    return rounded.toLocaleString('ja-JP', { maximumFractionDigits: 12 });
   }
   function rangeFraction(value, lo, hi) {
     if (hi === lo) return 0.5;
@@ -5035,8 +5035,8 @@ function createObservationDashboard({
   function fmtNumber(n) {
     if (!Number.isFinite(n)) return '数値の表現範囲外';
     return Math.abs(n) >= 100000 || (Math.abs(n) > 0 && Math.abs(n) < 0.001)
-      ? n.toExponential(2)
-      : Number(n.toPrecision(5)).toLocaleString('ja-JP');
+      ? n.toExponential(4)
+      : Number(n.toPrecision(5)).toLocaleString('ja-JP', { maximumSignificantDigits: 5 });
   }
   function formatSeriesValue(value, unit) {
     if (!Number.isFinite(value)) return '欠測・未取得';
