@@ -9,7 +9,7 @@
       "title_en": "Daily minimum air temperature anomaly",
       "unit": "℃",
       "content_status": "作成中",
-      "revision": 4,
+      "revision": 5,
       "updated_at": "2026-12-23",
       "wikipedia": {
         "summary": "気温は空気の熱的な状態を表し、日最低気温は指定した一日の中で最も低い気温を表す。気温の測定では、放射や周囲の物体からの熱の影響を抑え、測定環境を管理する。日最低値は日々の天候や地形、風、地表との熱交換で変動する。一方、気候の平年値は長期間の統計に基づく基準で、季節や地点による気候の違いを整理できる。最低気温の平年差はこの二つを結びつけ、ある日の冷え込みが通常の季節的背景とどう異なるかを示す。ただし差の正負は絶対温度や安全性とは別で、基準期間と集計方法を確認することが重要である。",
@@ -883,7 +883,7 @@
           },
           "sign": {
             "path": "figures/WX.06/r2-sign.svg",
-            "alt": "基準からの符号付き距離",
+            "alt": "基準20℃に対して17℃ならマイナス3℃、23℃ならプラス3℃の偏差。",
             "caption": "仮定：基準20℃、対象17℃と23℃。中央が偏差0、左は−3℃、右は+3℃。",
             "source": "自作SVG／本文B02の定義"
           },
@@ -931,7 +931,7 @@
           },
           "leap": {
             "path": "figures/WX.06/r2-leap.svg",
-            "alt": "2月29日の標本年",
+            "alt": "1991〜2020年の2月29日は1992年から2020年まで4年ごとの8回。",
             "caption": "1991〜2020の30年中、厳密な同月同日法で2月29日がある年は8年。補間は別規則。",
             "source": "自作SVG／暦計算・本文T02"
           },
@@ -961,31 +961,31 @@
           },
           "range": {
             "path": "figures/WX.06/r2-range.svg",
-            "alt": "最高・最低偏差と日較差",
+            "alt": "最高・最低が基準の33℃・23℃から34℃・26℃へ上がると、日較差は10℃から8℃に縮む。",
             "caption": "仮定例04：基準33/23℃、対象34/26℃。日較差10→8℃。",
             "source": "自作SVG／本文T05例04"
           },
           "dayboundary": {
             "path": "figures/WX.06/r2-dayboundary.svg",
-            "alt": "UTCとJSTの日界",
+            "alt": "日本時間の0時から翌0時までと、同日9時から翌9時までのUTC暦日は15時間重なる。",
             "caption": "JSTの日界はUTCの前日15時。対象日のUTC日界はJST9時。時間帯の違いで極値が変わり得る。",
             "source": "自作SVG／OM timezone・本文E01"
           },
           "distribution": {
             "path": "figures/WX.06/r2-distribution.svg",
-            "alt": "同じ+2℃、異なる珍しさ",
+            "alt": "同じ偏差プラス2℃でも、標準偏差1℃なら標準化得点は2、4℃なら0.5。",
             "caption": "仮想正規分布の例。横軸は偏差℃、縦軸は確率密度に比例。実測分布ではない。",
             "source": "自作SVG／本文E02"
           },
           "osaka": {
             "path": "figures/WX.06/r2-osaka.svg",
-            "alt": "大阪 2024年8月1〜8日",
+            "alt": "大阪、2024年8月1〜8日の日最低気温は順に27.0、28.5、28.5、29.0、28.7、25.6、26.3、25.3℃。同日の平年値は26.1、26.2、26.2、26.2、26.2、26.2、26.2、26.2℃。",
             "caption": "実測日最低と気象庁公表の1991〜2020年平年値。地点47772。PortalのERA5系列ではない。",
-            "source": "自作SVG／気象庁 JDATA・JNMDATA（2026-12-08確認）"
+            "source": "自作SVG／気象庁 JDATA・JNMDATA（2026-12-23再照合）"
           },
           "osaka-delta": {
             "path": "figures/WX.06/r2-osaka-delta.svg",
-            "alt": "同じ8日の最低気温平年差",
+            "alt": "大阪、2024年8月1〜8日の日最低気温から各日の平年値を引いた差は順に+0.9、+2.3、+2.3、+2.8、+2.5、-0.6、+0.1、-0.9℃。",
             "caption": "実データの差。6・8日が負偏差でも8日全て日最低25℃以上。横軸は8月の日。",
             "source": "自作SVG／気象庁 JDATA・JNMDATAから独自計算"
           },
@@ -1084,7 +1084,7 @@
           "title": "大阪 2024年8月 日ごとの値",
           "url": "https://www.data.jma.go.jp/stats/etrn/view/daily_s1.php?prec_no=62&block_no=47772&year=2024&month=8&day=&view=",
           "section": "1〜8日・最低気温列",
-          "checked_at": "2026-12-08"
+          "checked_at": "2026-12-23"
         },
         {
           "id": "JNMDATA",
@@ -1092,15 +1092,15 @@
           "title": "大阪 8月 平年値（日ごとの値）",
           "url": "https://www.data.jma.go.jp/stats/etrn/view/nml_sfc_d.php?prec_no=62&block_no=47772&year=&month=8&day=&view=",
           "section": "1〜8日・最低気温列・統計期間1991〜2020",
-          "checked_at": "2026-12-08"
+          "checked_at": "2026-12-23"
         },
         {
           "id": "PORTAL510",
           "organization": "Study Portal / NEXUS",
-          "title": "extra510.py（公開 main：ERA5 気候統計アダプター）",
-          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/main/world_backend/extra510.py",
+          "title": "extra510.py（固定版 38e7efe：ERA5 気候統計アダプター）",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/38e7efe94c4b04587042d5632dc0ce93b3c3ea93/world_backend/extra510.py",
           "section": "daily、climate_rows、climate：日界、欠測、基準日、格子、丸め、取得遅延",
-          "checked_at": "2026-12-08"
+          "checked_at": "2026-12-23"
         }
       ],
       "qualifications": [
