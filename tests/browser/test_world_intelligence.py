@@ -133,6 +133,7 @@ def check(browser, width, device):
                     "id": "journal-paper",
                     "source": "crossref-earth-journals",
                     "publisher": "Atmospheric Chemistry and Physics",
+                    "journal": "Atmospheric Chemistry and Physics",
                     "title": "Lidar measurements of aerosols",
                     "summary": "Using lidar measurements, we find a 20% reduction in aerosol concentration.",
                     "url": "https://doi.org/10.5194/acp-26-1-2026",
@@ -252,9 +253,19 @@ def check(browser, width, device):
         expect(discovery.locator(".paper-discovery-visual")).to_have_attribute(
             "data-visual", "space"
         )
-        expect(discovery).to_contain_text("天文学の基礎知識")
-        expect(discovery).to_contain_text("抄録に基づくAI要約")
-        expect(discovery).to_contain_text("根拠（抄録抜粋）")
+        # Legacy snapshot lacks a concrete headline and technical term. The discovery
+        # card deliberately shows the original paper, not a generic invented conclusion.
+        expect(discovery.locator(".paper-discovery-story h3")).to_have_text("合成プレプリント")
+        expect(discovery.locator(".paper-discovery-visual strong")).to_have_text("天文学")
+        expect(discovery).to_contain_text("具体的な日本語要約は未取得")
+        expect(discovery).not_to_contain_text("天文学の基礎知識")
+        expect(discovery.locator(".paper-discovery-summary")).to_have_count(0)
+        original_excerpt = discovery.locator(".paper-discovery-story summary")
+        original_excerpt.click()
+        expect(
+            discovery.get_by_text("The telescope recorded 20 exposures.", exact=True)
+        ).to_be_visible()
+        original_excerpt.click()
         expect(discovery).to_contain_text("原論文の図ではありません")
         expect(discovery).to_contain_text("収集")
         assert discovery.evaluate("node => node.scrollWidth <= node.clientWidth")
@@ -610,7 +621,7 @@ def check(browser, width, device):
         discovery = page.locator("#dailyPaperDiscovery")
         expect(discovery).to_contain_text("研究分野")
         feature_url = discovery.locator(".paper-discovery-title").get_attribute("href")
-        discovery.locator("summary").first.click()
+        discovery.locator(".paper-discovery-more summary").click()
         expect(discovery.locator("li")).to_have_count(10)
         expect(discovery.locator(".paper-discovery-title")).to_have_attribute("href", feature_url)
         expect(discovery.locator(".paper-discovery-position")).to_contain_text("/ 10 件")
@@ -778,6 +789,13 @@ def check(browser, width, device):
         expect(discovery.locator(".paper-discovery-visual strong")).to_have_text(
             "lidar measurements"
         )
+        expect(discovery.locator(".paper-discovery-summary")).to_contain_text(
+            "大気中の微粒子の濃度が20%低下したと著者が報告した。"
+        )
+        expect(discovery.locator(".paper-discovery-summary")).to_contain_text(
+            "Using lidar measurements, we find a 20% reduction in aerosol concentration."
+        )
+        expect(discovery).to_contain_text("Atmospheric Chemistry and Physics")
         expect(discovery).to_contain_text("品質・査読の保証ではありません")
         expect(discovery.locator(".paper-discovery-title")).to_have_attribute(
             "href", "https://doi.org/10.5194/acp-26-1-2026"
@@ -785,6 +803,24 @@ def check(browser, width, device):
         if not discovery.locator(".paper-discovery-more").evaluate("el => el.open"):
             discovery.locator(".paper-discovery-more summary").click()
         expect(discovery.locator(".paper-discovery-list li")).to_have_count(2)
+        journal_item = discovery.locator(".paper-discovery-list li").filter(
+            has_text="ライダー観測でエアロゾル濃度の20%低下を報告"
+        )
+        expect(journal_item).to_have_count(1)
+        journal_item.get_by_role("button", name="学びを登録").click()
+        code = editor.get_by_label("ChatGPTの登録コード")
+        journal_packet = {
+            "doi": "10.5194/acp-26-2-2026",
+            "keywords": ["LiDAR", "エアロゾル"],
+            "fact": "合成論文の観測結果を確認した。",
+            "surprise": "テスト用の記録",
+        }
+        code.fill(marker + json.dumps(journal_packet, ensure_ascii=False))
+        expect(editor).to_contain_text("一致しません")
+        journal_packet["doi"] = "10.5194/acp-26-1-2026"
+        code.fill(marker + json.dumps(journal_packet, ensure_ascii=False))
+        expect(editor.get_by_label("豆知識")).to_have_value(journal_packet["fact"])
+        expect(editor).to_contain_text("コードを反映しました")
         print(f"PASS {width}px, public JSON response bytes {traffic}")
     finally:
         context.close()
