@@ -387,6 +387,20 @@ Study Portalの正式な最新装飾規則を共通利用（資格側に回帰�
     home.append(actions);
   }
 
+  function scienceSummary(snapshot, row) {
+    const summary = snapshot?.aiSummary?.entries?.[row.id];
+    return typeof summary?.text === 'string' &&
+      summary.text.trim() &&
+      summary.text.length <= 140 &&
+      typeof summary.evidence === 'string' &&
+      summary.evidence.length >= 12 &&
+      typeof row.summary === 'string' &&
+      row.summary.includes(summary.evidence) &&
+      Number.isFinite(Date.parse(summary.generatedAt))
+      ? summary
+      : null;
+  }
+
   function renderScience(snapshot) {
     if (!snapshot.science) return;
     const groups = [
@@ -431,15 +445,8 @@ Study Portalの正式な最新装飾規則を共通利用（資格側に回帰�
             'muted',
           ),
         );
-        const summary = snapshot.aiSummary?.entries?.[row.id];
-        if (
-          typeof summary?.text === 'string' &&
-          summary.text.length <= 140 &&
-          typeof summary.evidence === 'string' &&
-          summary.evidence.length >= 12 &&
-          row.summary?.includes(summary.evidence) &&
-          Number.isFinite(Date.parse(summary.generatedAt))
-        ) {
+        const summary = scienceSummary(snapshot, row);
+        if (summary) {
           item.append(
             el('p', `AI要約 · ${summary.text}`),
             el(
@@ -463,13 +470,17 @@ Study Portalの正式な最新装飾規則を共通利用（資格側に回帰�
     }
   }
 
+  function paperIdentity(row) {
+    return paperMetadata(row).arxiv_id?.replace(/v\d+$/, '');
+  }
+
   function dailyPapers(rows, today) {
     const seen = new Set();
     const groups = new Map();
     const midnight = Date.parse(today);
     for (const row of rows) {
       if (!isNews(row) || !row.title.trim()) continue;
-      const id = paperMetadata(row).arxiv_id?.replace(/v\d+$/, '');
+      const id = paperIdentity(row);
       const age = (midnight - Date.parse(row.day)) / 86400000;
       if (!id || seen.has(id) || !(age >= 0 && age < 7)) continue;
       seen.add(id);
@@ -499,134 +510,382 @@ ${sources}`);
     openUrl('https://chatgpt.com/');
   }
 
-  function renderPaperDiscovery(snapshot) {
+  // A title match only supplies a reading guide, never a claim about the paper's findings.
+  const paperTopics = [
+    [
+      /neutron stars?|white dwarfs?/i,
+      '中性子星・白色矮星',
+      '星の重さを、どうやって測る？',
+      '連星の軌道運動から、直接は量れない天体の質量を推定できる。',
+      'compact',
+    ],
+    [
+      /black holes?/i,
+      'ブラックホール',
+      '見えない天体を、どう見つける？',
+      '周囲の物質や星の運動、放射などを観測して、ブラックホールの性質を調べる。',
+      'space',
+    ],
+    [
+      /optical comput|photonics?|photonic|optical neural/i,
+      '光コンピューティング',
+      '光で計算するとは、どういうこと？',
+      '光の振幅や位相に情報を載せ、干渉や伝播を利用して計算する研究分野がある。',
+      'optics',
+    ],
+    [
+      /seismolog|earthquake|seismic/i,
+      '地震学',
+      '地震波から、地下をどこまで読み解ける？',
+      '地震波の到達時間や波形には、震源と地下の構造に関する情報が含まれる。',
+      'seismic',
+    ],
+    [
+      /galax(y|ies)/i,
+      '銀河',
+      '銀河の光から、どんな歴史が分かる？',
+      '星の光の色やスペクトルから、銀河を構成する星やガスの性質を調べられる。',
+      'space',
+    ],
+    [
+      /exoplanet/i,
+      '系外惑星',
+      '遠い惑星の姿を、どうやって知る？',
+      '恒星の明るさの変化や運動から、惑星の存在や物理的性質を推定できる。',
+      'space',
+    ],
+    [
+      /gravitational wave/i,
+      '重力波',
+      '宇宙のゆがみを、どう観測する？',
+      '重力波は時空の変動で、レーザー干渉計などによって微小な距離変化を測定する。',
+      'space',
+    ],
+    [
+      /climate/i,
+      '気候科学',
+      '天気の積み重ねは、なぜ気候を変える？',
+      '気候を理解するには、大気・海洋・地表の間のエネルギーや物質の循環が重要になる。',
+      'earth',
+    ],
+    [
+      /clouds?\b/i,
+      '雲の物理',
+      '雲はどう生まれ、どう消える？',
+      '空気中の水蒸気が凝結して水滴や氷晶になる過程は、雲や降水の形成に関わる。',
+      'earth',
+    ],
+    [
+      /atmospher/i,
+      '大気科学',
+      '大気の流れは、何によって決まる？',
+      '気圧差、重力、地球の自転などが大気の運動に関わる。',
+      'earth',
+    ],
+    [
+      /ocean/i,
+      '海洋科学',
+      '海の中で何が循環している？',
+      '海流による熱や物質の輸送は、海洋環境や気候に影響する。',
+      'earth',
+    ],
+    [
+      /solar/i,
+      '太陽物理',
+      '太陽では、なぜ激しい現象が起きる？',
+      '太陽のプラズマと磁場は相互作用し、フレアなどの現象に関わる。',
+      'space',
+    ],
+    [
+      /quantum/i,
+      '量子物理',
+      'ミクロな世界では、なぜ直感と違う？',
+      '量子状態には波としての性質があり、干渉や測定の結果を確率で記述する。',
+      'optics',
+    ],
+    [
+      /plasma/i,
+      'プラズマ物理',
+      '電気を帯びた粒子はどう動く？',
+      'プラズマには自由に動く荷電粒子があり、電場や磁場と相互作用する。',
+      'physics',
+    ],
+  ];
+  const paperFields = {
+    'arxiv-astronomy': [
+      '天文学',
+      '宇宙の謎を読む',
+      '天体から届く光やその他の信号を解析し、宇宙の構造や進化を探る。',
+      'space',
+    ],
+    'arxiv-physics': [
+      '物理学',
+      '自然の仕組みを読み解く',
+      '物理学では観測・実験・数理モデルを組み合わせ、自然現象を説明する。',
+      'physics',
+    ],
+    'arxiv-earth': [
+      '地球科学',
+      '地球の動きを読み解く',
+      '地球の観測とモデルを組み合わせ、大気や地表などの現象を調べる。',
+      'earth',
+    ],
+  };
+
+  function paperGuide(row) {
+    const match = paperTopics.find(([pattern]) => pattern.test(row.title));
+    return (
+      match?.slice(1) ||
+      (Object.hasOwn(paperFields, row.source) ? paperFields[row.source] : null) || [
+        '科学研究',
+        '新しい研究を読み解く',
+        '研究の問い、方法、結果、限界を分けて読むと、何が分かったのかを整理しやすい。',
+        'physics',
+      ]
+    );
+  }
+
+  function paperIllustration(row) {
+    const [topic, , , visual] = paperGuide(row);
+    const figure = el('figure', '', 'paper-discovery-visual');
+    figure.dataset.visual = visual;
+    const caption = el('figcaption');
+    caption.append(
+      el('small', '今日のキーワード'),
+      el('strong', topic),
+      el('span', '分野のイメージ（生成イラスト・原論文の図ではありません）'),
+    );
+    figure.append(caption);
+    return figure;
+  }
+
+  function renderPaperDiscovery(result) {
     const box = el('section', '', 'card');
     box.id = 'dailyPaperDiscovery';
+    const header = el('div', '', 'paper-discovery-header');
     const heading = el('h2', '論文探求');
-    const featured = el('div');
-    const more = el('details');
+    const freshness = el('p', '', 'muted paper-discovery-freshness');
+    header.append(heading, freshness);
+    const featured = el('div', '', 'paper-discovery-featured');
+    featured.setAttribute('aria-live', 'polite');
+    const controls = el('div', '', 'paper-discovery-controls');
+    const read = button('この論文をChatGPTで読む', () => explainPapers([rows[index]]));
+    read.classList.add('primary');
+    const position = el('span', '', 'paper-discovery-position');
+    const next = button('別の候補', () => {
+      index = (index + 1) % rows.length;
+      draw();
+    });
+    controls.append(read, position, next);
+    const more = el('details', '', 'paper-discovery-more');
     const toggle = el('summary', '今日の論文を開く（最大10件）');
     const body = el('div');
     more.append(toggle, body);
     box.append(
-      heading,
+      header,
       featured,
+      controls,
       more,
       el(
         'small',
-        '解説はChatGPTで作成します。開いた画面にコピーした依頼文を貼り付けて送信してください。',
-        'muted',
+        'ChatGPTを開いたら、コピー済みの依頼文を貼り付けてください。',
+        'muted paper-discovery-help',
       ),
     );
     home.parentElement.before(box);
-    const topics = [
-      [/neutron stars?/i, '中性子星'],
-      [/black holes?/i, 'ブラックホール'],
-      [/galax(y|ies)/i, '銀河'],
-      [/exoplanet/i, '系外惑星'],
-      [/gravitational wave/i, '重力波'],
-      [/climate/i, '気候'],
-      [/clouds?\b/i, '雲'],
-      [/atmospher/i, '大気'],
-      [/ocean/i, '海洋'],
-      [/earthquake/i, '地震'],
-      [/solar/i, '太陽'],
-      [/quantum/i, '量子'],
-      [/plasma/i, 'プラズマ'],
-    ];
-    const topic = (row) =>
-      topics.find(([pattern]) => pattern.test(row.title))?.[1] ||
-      { 'arxiv-astronomy': '天文学', 'arxiv-physics': '物理学', 'arxiv-earth': '地球科学' }[
-        row.source
-      ] ||
-      '科学研究';
     let day;
     let ticket = 0;
-    function refresh() {
+    let snapshot = result.value;
+    let rows = [];
+    let index = 0;
+
+    function refresh(keep = false) {
       day = jstCalendar.format(new Date());
       ticket++;
       more.open = false;
       body.replaceChildren();
-      heading.textContent = '論文探求 · ' + day + ' 選定（JST）';
+      delete body.dataset.loaded;
+      heading.textContent = '論文探求';
+      const collectedAt = Date.parse(snapshot?.generatedAt);
+      freshness.textContent = [
+        day + ' 選定（JST）',
+        Number.isFinite(collectedAt)
+          ? '収集 ' + dateFormat.format(collectedAt) + ' JST'
+          : '収集日時未確認',
+        result.cached ? '端末保存分' : result.state === 'ok' ? '' : '取得未確認',
+        snapshot && snapshot.day !== day ? '前日以前の収集分' : '',
+      ]
+        .filter(Boolean)
+        .join(' · ');
       const initial = snapshot?.science?.papers;
-      showFeature(dailyPapers(Array.isArray(initial) ? initial : [], day));
+      showFeature(dailyPapers(Array.isArray(initial) ? initial : [], day), keep);
     }
-    function showFeature(rows) {
-      featured.replaceChildren();
-      if (!rows.length) return;
-      let index = Math.floor(Math.random() * rows.length);
-      const draw = () => {
-        const row = rows[index];
-        featured.replaceChildren(
-          el('h3', '今日のキーワード ｜ ' + topic(row)),
-          link(row.title, row.url),
-          el('p', row.day + ' 公開 · arXiv · 査読未確認', 'muted'),
-          button('この論文をChatGPTで読む', () => explainPapers([row])),
-        );
-        if (rows.length > 1)
-          featured.append(
-            button('別の候補', () => {
-              index = (index + 1) % rows.length;
-              draw();
-            }),
-          );
-      };
+
+    function showFeature(picks, keep = false) {
+      const previous = keep && rows[index] && paperIdentity(rows[index]);
+      rows = picks;
+      const selected = previous ? rows.findIndex((row) => paperIdentity(row) === previous) : -1;
+      index =
+        selected >= 0
+          ? selected
+          : rows.length
+            ? Math.floor(Date.parse(day) / 86400000) % rows.length
+            : 0;
       draw();
     }
+
+    function draw() {
+      featured.replaceChildren();
+      controls.hidden = !rows.length;
+      if (!rows.length) {
+        featured.append(
+          el('p', '直近7日間の論文をまだ確認できていません。下の一覧から取得を試せます。', 'muted'),
+        );
+        return;
+      }
+      const row = rows[index];
+      const [topic, question, fact] = paperGuide(row);
+      const story = el('div', '', 'paper-discovery-story');
+      const age = (Date.parse(day) - Date.parse(row.day)) / 86400000;
+      story.append(
+        el(
+          'p',
+          (age === 0 ? '本日公開' : age === 1 ? '昨日公開' : age + '日前に公開') +
+            ' · arXiv · 査読未確認',
+          'paper-discovery-meta',
+        ),
+        el('h3', question),
+      );
+      const knowledge = el('div', '', 'paper-discovery-knowledge');
+      knowledge.append(el('strong', topic + 'の基礎知識'), el('p', fact));
+      story.append(knowledge);
+      const official = link(row.title, paperMetadata(row).paper_url, ['arxiv.org']);
+      official.className = 'paper-discovery-title';
+      official.lang = 'en';
+      story.append(
+        el('small', '研究論文の原題', 'muted'),
+        official,
+        el('small', [row.day + ' 公開', row.author].filter(Boolean).join(' · '), 'muted'),
+      );
+      const summary = scienceSummary(snapshot, row);
+      if (summary) {
+        const excerpt = el('div', '', 'paper-discovery-summary');
+        excerpt.append(
+          el('strong', '抄録に基づくAI要約'),
+          el('p', summary.text),
+          el('small', '根拠（抄録抜粋）: ' + summary.evidence, 'muted'),
+          el(
+            'small',
+            '要約作成 ' + dateFormat.format(new Date(summary.generatedAt)) + ' JST',
+            'muted',
+          ),
+        );
+        if (row.license)
+          excerpt.append(link('抄録のライセンス', row.license, ['creativecommons.org']));
+        story.append(excerpt);
+      } else {
+        story.append(
+          el('small', '研究結果は原典で確認。上の基礎知識は論文の結論ではありません。', 'muted'),
+        );
+      }
+      featured.append(paperIllustration(row), story);
+      position.textContent = index + 1 + ' / ' + rows.length + ' 件';
+      next.hidden = rows.length < 2;
+    }
+
     more.addEventListener('toggle', async () => {
       if (!more.open || body.dataset.loaded === day) return;
       const current = ++ticket;
       body.replaceChildren(el('p', '直近7日分から選定中…'));
-      const result = await readNewsArchive().catch(() => null);
+      const archiveResult = await readNewsArchive().catch(() => null);
       if (current !== ticket) return;
-      const archive = result?.archive.papers;
+      const archive = archiveResult?.archive.papers;
       const fallback = snapshot?.science?.papers;
-      const rows = dailyPapers(
+      const picks = dailyPapers(
         [...(Array.isArray(archive) ? archive : []), ...(Array.isArray(fallback) ? fallback : [])],
         day,
       );
       body.replaceChildren();
-      if (!Array.isArray(archive) || result.cached)
+      if (!Array.isArray(archive) || archiveResult.cached)
         status(body, '保存済みの資料を表示中。閉じて開くと再取得します。');
-      else if (rows.length) body.dataset.loaded = day;
-      if (!rows.length)
+      else if (picks.length) body.dataset.loaded = day;
+      if (!picks.length)
         return status(body, '直近7日分の論文を確認できませんでした。閉じて再度開いてください。');
-      showFeature(rows);
-      const list = el('ol');
-      for (const row of rows) {
+      // Expanding the archive must not unexpectedly change the currently featured paper.
+      const active = rows[index];
+      if (active && !picks.some((row) => paperIdentity(row) === paperIdentity(active))) {
+        if (picks.length === 10) picks.pop();
+        picks.push(active);
+      }
+      showFeature(picks, true);
+      const list = el('ol', '', 'paper-discovery-list');
+      for (const row of picks) {
         const item = el('li');
+        const [topic, question] = paperGuide(row);
         item.append(
-          el('strong', topic(row) + ' · ' + row.day + ' 公開'),
-          el('br'),
-          link(row.title, row.url),
+          el('small', topic + ' · ' + row.day + ' 公開', 'muted'),
+          el('strong', question),
+          link(row.title, row.url, ['arxiv.org']),
         );
         appendPreview(item, row, '抄録抜粋');
         item.append(button('1件を解説', () => explainPapers([row])));
         list.append(item);
       }
       body.append(
-        button(rows.length + '件まとめてChatGPTで読む', () => explainPapers(rows)),
+        button(picks.length + '件まとめてChatGPTで読む', () => explainPapers(picks)),
         list,
       );
     });
     refresh();
-    const update = () => {
-      if (!document.hidden && day !== jstCalendar.format(new Date())) refresh();
+    const jstTime = new Intl.DateTimeFormat('sv-SE', {
+      timeZone: 'Asia/Tokyo',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    });
+    // A long-lived HOME tab checks the same public snapshot after each scheduled collection window.
+    // There is no new provider call or background collection from the browser.
+    const edition = () => {
+      const now = new Date();
+      const time = jstTime.format(now);
+      const slot = ['06:30', '12:30', '18:30'].filter((threshold) => time >= threshold).length;
+      return jstCalendar.format(now) + ':' + slot;
+    };
+    let lastEdition = edition();
+    let updating = false;
+    const update = async () => {
+      const currentEdition = edition();
+      if (document.hidden || updating || currentEdition === lastEdition) return;
+      lastEdition = currentEdition;
+      updating = true;
+      const sameDay = day === jstCalendar.format(new Date());
+      if (!sameDay) refresh();
+      try {
+        result = await loadHomeSnapshot();
+        snapshot = result.value;
+        refresh(sameDay);
+      } finally {
+        updating = false;
+      }
     };
     document.addEventListener('visibilitychange', update);
     setInterval(update, 60000);
   }
 
-  async function renderHome() {
-    const result = await publicData(
+  function loadHomeSnapshot() {
+    return publicData(
       'home.json',
       48000,
       (value) => isSnapshot(value) && value.items.length <= 10 && value.counts,
     );
+  }
+
+  async function renderHome() {
+    const result = await loadHomeSnapshot();
     const today = jstCalendar.format(new Date());
     home.parentElement.dataset.sky = ['dawn', 'blue', 'dusk'][Number(today.slice(-2)) % 3];
     home.replaceChildren();
-    renderPaperDiscovery(result.value);
+    renderPaperDiscovery(result);
     status(home, snapshotNotice(result));
     const summary = result.value?.aiSummary;
     if (
