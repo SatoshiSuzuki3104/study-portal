@@ -1368,20 +1368,29 @@ function paperResearchLibraryCheck(map, note) {
 function paperResearchLibraryScope() {
   return window.portalDiscoveryContext?.()?.scope || null;
 }
-async function paperResearchLibraryPersist(scope, mutate) {
+function paperResearchLibraryPersist(scope, mutate) {
+  return paperPersistNotes(scope, 'researchNotes', mutate);
+}
+async function paperPersistNotes(scope, collection, mutate) {
+  if (!['researchNotes', 'discoveryNotes'].includes(collection)) throw Error('保存先が不正です。');
   if (!scope || paperResearchLibraryScope() !== scope) throw Error('保存先を確認できません。');
   const block = window.sp414RegistrationBlock?.();
   if (block !== '') throw Error(block || '保存状態を確認できません。');
   const data = paperData();
-  const previous = data.researchNotes;
+  const previous = data[collection];
+  if (
+    previous !== undefined &&
+    (!previous || typeof previous !== 'object' || Array.isArray(previous))
+  )
+    throw Error('保存済みの記録を読み取れません。');
   const next = { ...previous };
   mutate(next);
-  data.researchNotes = next;
+  data[collection] = next;
   // The existing account-aware persistence and cloud conflict handling own all writes.
   persist();
   if (!storageOK) {
-    data.researchNotes = previous;
-    throw Error('保存要求に失敗しました。JSON書出を利用してください。');
+    data[collection] = previous;
+    throw Error('端末に保存できませんでした。保存状態を確認してください。');
   }
   const checkScope = () => {
     if (paperResearchLibraryScope() !== scope)
@@ -1394,9 +1403,9 @@ async function paperResearchLibraryPersist(scope, mutate) {
   await db.verify(key);
   checkScope();
   const record = db.read(key, null);
-  const saved = (scope === 'guest' ? record : record?.state)?.paperStudy?.researchNotes;
+  const saved = (scope === 'guest' ? record : record?.state)?.paperStudy?.[collection];
   if (!saved || JSON.stringify(saved) !== JSON.stringify(next))
-    throw Error('研究ノートの保存内容を確認できません。再表示して確認してください。');
+    throw Error('記録の保存内容を確認できません。再表示して確認してください。');
 }
 function paperResearchRefreshLibrary() {
   const box = $('paperResearchNotes');

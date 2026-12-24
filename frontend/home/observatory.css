@@ -982,22 +982,22 @@ body.home-mode .nexus-command-center #studyModes .nexus-module[aria-pressed='tru
 }
 
 .paper-discovery-controls .primary {
-  margin-inline-end: auto;
   font-weight: 700;
 }
 
 .paper-discovery-position {
+  margin-inline-start: auto;
   font-size: 12px;
   color: var(--mut);
   font-variant-numeric: tabular-nums;
 }
 
-.paper-discovery-more {
+:is(.paper-discovery-more, .paper-journal) {
   margin-top: 14px;
   border-top: 1px solid var(--line);
 }
 
-.paper-discovery-more > summary {
+:is(.paper-discovery-more, .paper-journal) > summary {
   display: list-item;
   cursor: pointer;
   font-weight: 600;
@@ -1024,8 +1024,63 @@ body.home-mode .nexus-command-center #studyModes .nexus-module[aria-pressed='tru
   overflow-wrap: anywhere;
 }
 
-.paper-discovery-list > li > button {
-  justify-self: start;
+#paperDiscoveryEditor {
+  width: min(560px, 94vw);
+  margin: auto;
+  max-height: 92dvh;
+  color: var(--txt);
+  overflow-wrap: anywhere;
+}
+
+#paperDiscoveryEditor::backdrop {
+  background: rgb(4 12 26 / 55%);
+}
+
+#paperDiscoveryEditor form,
+#paperDiscoveryEditor label,
+.paper-journal-results {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+#paperDiscoveryEditor label {
+  gap: 4px;
+}
+
+#paperDiscoveryEditor textarea {
+  min-height: 0;
+  line-height: 1.4;
+}
+
+#paperDiscoveryEditor :is(input, textarea),
+.paper-journal > input {
+  width: 100%;
+  min-width: 0;
+  font-size: 16px;
+}
+
+.paper-journal-results {
+  margin-block: 10px;
+  overflow-wrap: anywhere;
+}
+
+.paper-journal-results h3,
+#paperDiscoveryEditor h2 {
+  margin: 0;
+}
+
+.paper-journal-results p {
+  white-space: pre-wrap;
+  margin-bottom: 6px;
+}
+
+.paper-journal-results a {
+  min-width: 0;
+}
+
+.paper-journal-results button {
+  margin-inline-start: auto;
 }
 
 .paper-discovery-help {
