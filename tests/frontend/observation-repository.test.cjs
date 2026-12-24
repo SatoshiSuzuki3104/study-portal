@@ -166,3 +166,39 @@ test('transient reads retry once, permanent and long Retry-After errors do not',
     assert.equal(count, expected);
   }
 });
+
+test('concurrent scans share pages and ceiling probe only until settlement', async () => {
+  const calls = [];
+  const c = { root: 'https://fixture.invalid', key: 'public' };
+  const r = repo(null, async (url) => {
+    const q = new URL(url).searchParams;
+    const offset = Number(q.get('offset'));
+    calls.push([offset, Number(q.get('limit'))]);
+    const rows = Array.from({ length: Math.min(500, 501 - offset) }, () => ({ data: [1] }));
+    return { ok: true, json: async () => rows };
+  });
+  const scan = () => r.allRows('rows', { order: 'id' }, c, 501);
+  const results = await Promise.all(Array.from({ length: 8 }, scan));
+  assert.deepEqual(calls, [
+    [0, 500],
+    [500, 1],
+    [501, 1],
+  ]);
+  results[0][500].data[0] = 2;
+  assert.equal(results[1][500].data[0], 1);
+  await scan();
+  assert.equal(calls.length, 6);
+});
+
+test('page errors are shared without retries or negative caching', async () => {
+  let calls = 0;
+  const r = repo(null, async () => {
+    calls++;
+    return { ok: false, status: 503 };
+  });
+  const scan = () => r.allRows('rows', {}, { root: 'https://fixture.invalid', key: 'public' });
+  await Promise.all([assert.rejects(scan(), /503/), assert.rejects(scan(), /503/)]);
+  assert.equal(calls, 1);
+  await assert.rejects(scan(), /503/);
+  assert.equal(calls, 2);
+});

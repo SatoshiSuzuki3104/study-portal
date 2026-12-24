@@ -4112,6 +4112,8 @@
         },
         c,
         5000,
+        // The history cache owns sharing so refresh can bypass an older in-flight page.
+        { share: false },
       )
         .then(filterRows)
         .then((rows) => {
