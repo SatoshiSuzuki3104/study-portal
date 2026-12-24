@@ -1869,6 +1869,11 @@ def check_forecast_history_mode(browser):
         card = page.locator(".world500-chart-card")
         expect(card.locator("h4")).to_contain_text("保存予報履歴（実測ではない）")
         expect(card.locator("svg.world500-main-plot [data-point-marker]")).to_have_count(3)
+        plot = card.locator("svg.world500-main-plot")
+        expect(plot.locator(".nexus-chart-area")).to_have_count(1)
+        trend = plot.locator('path[stroke-width="1.7"][stroke-dasharray]')
+        expect(trend).to_have_count(1)
+        assert trend.get_attribute("d").count("L") == 1  # Leap day is missing.
         reads = page.evaluate("window.forecastReads")
         card.get_by_role("button", name="詳細・設定を開く", exact=False).click()
         picker = page.get_by_label("予報スナップショット")

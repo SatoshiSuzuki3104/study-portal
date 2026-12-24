@@ -1248,3 +1248,16 @@ test('storage notices separate conditional JEPX collection from WDI rights holds
   assert.equal(notices.get('FIN.01'), '');
   assert.equal([...notices.values()].filter(Boolean).length, 21);
 });
+
+test('surface weather scalar cards share the temperature line style', () => {
+  for (const [id, unit] of [
+    ['WX.01', '℃'],
+    ['WX.19', 'mm'],
+    ['WX.38', 'mm'],
+    ['WX.40', 'h'],
+    ['WX.44', '℃・日'],
+  ]) {
+    const [card] = d.makeCards([{ id, name: id, category: 'WX', unit, supported: true }]);
+    assert.equal(card.style, 'line', id);
+  }
+});
