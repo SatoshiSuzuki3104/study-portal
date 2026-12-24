@@ -982,22 +982,22 @@ body.home-mode .nexus-command-center #studyModes .nexus-module[aria-pressed='tru
 }
 
 .paper-discovery-controls .primary {
-  margin-inline-end: auto;
   font-weight: 700;
 }
 
 .paper-discovery-position {
+  margin-inline-start: auto;
   font-size: 12px;
   color: var(--mut);
   font-variant-numeric: tabular-nums;
 }
 
-.paper-discovery-more {
+:is(.paper-discovery-more, .paper-journal) {
   margin-top: 14px;
   border-top: 1px solid var(--line);
 }
 
-.paper-discovery-more > summary {
+:is(.paper-discovery-more, .paper-journal) > summary {
   display: list-item;
   cursor: pointer;
   font-weight: 600;
@@ -1024,8 +1024,108 @@ body.home-mode .nexus-command-center #studyModes .nexus-module[aria-pressed='tru
   overflow-wrap: anywhere;
 }
 
-.paper-discovery-list > li > button {
-  justify-self: start;
+#paperDiscoveryEditor {
+  width: min(560px, 94vw);
+  margin: auto;
+  max-height: 92dvh;
+  color: var(--txt);
+  overflow-wrap: anywhere;
+}
+
+#paperDiscoveryEditor::backdrop {
+  background: rgb(4 12 26 / 55%);
+}
+
+#paperDiscoveryEditor form,
+#paperDiscoveryEditor label,
+.paper-journal-results {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+#paperDiscoveryEditor label {
+  gap: 4px;
+}
+
+#paperDiscoveryEditor textarea {
+  min-height: 0;
+  line-height: 1.4;
+}
+
+#paperDiscoveryEditor :is(input, textarea),
+.paper-journal > input {
+  width: 100%;
+  min-width: 0;
+  font-size: 16px;
+}
+
+.paper-keywords {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.paper-keywords > :nth-child(4n + 1),
+.paper-term-0 {
+  --term-ink: #a01b2c;
+  --term-bg: #ffe7e9;
+}
+.paper-keywords > :nth-child(4n + 2),
+.paper-term-1 {
+  --term-ink: #164ca3;
+  --term-bg: #e4efff;
+}
+.paper-keywords > :nth-child(4n + 3),
+.paper-term-2 {
+  --term-ink: #09643e;
+  --term-bg: #dbf8e8;
+}
+.paper-keywords > :nth-child(4n + 4),
+.paper-term-3 {
+  --term-ink: #6b269c;
+  --term-bg: #f4e7ff;
+}
+.paper-keywords > *,
+.paper-journal-results mark {
+  color: var(--term-ink);
+  background: var(--term-bg);
+  font-weight: 700;
+  border-radius: 4px;
+}
+.paper-keywords > * {
+  padding: 5px 10px;
+  border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-radius: 20px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  min-width: 0;
+}
+.paper-keywords > button:hover {
+  text-decoration: underline;
+}
+
+.paper-journal-results {
+  margin-block: 10px;
+  overflow-wrap: anywhere;
+}
+
+#paperDiscoveryEditor h2 {
+  margin: 0;
+}
+
+.paper-journal-results p {
+  white-space: pre-wrap;
+  margin-bottom: 6px;
+}
+
+.paper-journal-results a {
+  min-width: 0;
+}
+
+.paper-journal-results .row button {
+  margin-inline-start: auto;
 }
 
 .paper-discovery-help {

@@ -421,6 +421,10 @@ def check(browser, width, device):
             expect(page.locator("#modeHome")).to_have_attribute("aria-pressed", "true")
             assert page.evaluate("sessionStorage.getItem('sp40.mode')") == "home"
             expect(home).to_be_visible()
+            # Intersection starts the fetch. The paper card is then inserted above the
+            # digest and can move it by more than a mobile viewport before the assertion.
+            home.scroll_into_view_if_needed()
+            expect(discovery).to_be_visible()
             home.scroll_into_view_if_needed()
             expect(home).to_be_in_viewport()
 
@@ -598,6 +602,61 @@ def check(browser, width, device):
         assert page.evaluate("window.destination") == "https://chatgpt.com/"
         discovery.get_by_text("1件を解説").first.click()
         assert page.evaluate("window.copied").count("https://arxiv.org/abs/") == 1
+        prompt = page.evaluate("window.copied")
+        marker = "STUDY_PORTAL_DISCOVERY_META "
+        assert all(term in prompt for term in ("学びの登録コード", marker, "🔴", "🔵", "🟢", "🟣"))
+        assert "STUDY_PORTAL_META " not in prompt
+        assert page.evaluate("sp47HasCode(window.copied)") is False
+        before = page.evaluate("JSON.stringify([state.records, state.answers, state.v15])")
+        # Personal notes must survive rotation independently of the public archive.
+        first = discovery.locator(".paper-discovery-list li").first
+        url = first.locator("a").first.get_attribute("href")
+        first.get_by_text("学びを登録").click()
+        editor = page.locator("#paperDiscoveryEditor")
+        assert editor.evaluate("node => node.scrollWidth <= node.clientWidth")
+        packet = {
+            "arxivId": "9999.00001",
+            "keywords": ["合成キーワード", "測定", "測定値", "A+B"],
+            "fact": "測定値とA+Bの豆知識",
+            "surprise": "意外な点<img src=x>",
+        }
+        code = editor.get_by_label("ChatGPTの登録コード")
+        code.fill('STUDY_PORTAL_META {"scope":"met|学科一般|65","rows":[{"q":2}]}')
+        expect(editor).to_contain_text("資格の登録コードです")
+        editor.get_by_text("履歴に登録").click()
+        expect(editor).to_be_visible()
+        code.fill(marker + json.dumps(packet))
+        expect(editor).to_contain_text("一致しません")
+        packet["arxivId"] = url.rsplit("/", 1)[1]
+        payload = marker + json.dumps(packet, ensure_ascii=False)
+        assert not page.evaluate("raw => sp47HasCode(raw)", payload)
+        code.fill("```text\n" + payload + "\n```")
+        expect(editor.get_by_label("キーワード")).to_have_value("、".join(packet["keywords"]))
+        expect(editor.locator(".paper-keywords span")).to_have_count(4)
+        editor.get_by_label("会話URL").fill("https://chatgpt.com/c/synthetic")
+        editor.get_by_text("履歴に登録").click()
+        history = discovery.locator(".paper-journal-results")
+        expect(history).to_contain_text(packet["surprise"])
+        expect(history.locator("img")).to_have_count(0)
+        chips = history.locator(".paper-keywords button")
+        expect(chips).to_have_text(packet["keywords"])
+        colors = chips.evaluate_all("nodes => nodes.map(n => getComputedStyle(n).color)")
+        assert len(set(colors)) == 4
+        marks = history.locator("mark")
+        expect(marks).to_have_text(["測定値", "A+B"])
+        assert (
+            marks.evaluate_all("nodes => nodes.map(n => getComputedStyle(n).color)") == colors[2:]
+        )
+        expect(history.locator("a").first).to_have_attribute("href", url)
+        expect(history.get_by_text("ChatGPTの解説")).to_have_attribute(
+            "href", "https://chatgpt.com/c/synthetic"
+        )
+        history.get_by_role("button", name="編集").click()
+        editor.get_by_label("驚いたこと").fill("編集後の意外な発見")
+        editor.get_by_text("変更を保存").click()
+        expect(history).to_contain_text("編集後の意外な発見")
+        expect(history.locator("article")).to_have_count(1)
+        assert discovery.evaluate("node => node.scrollWidth <= node.clientWidth")
         # A tab kept open across a scheduled JST collection slot obtains new paper metadata.
         paper_count = 3
         page.clock.set_fixed_time(datetime(2026, 12, 13, 9, 31, tzinfo=timezone.utc))
@@ -617,6 +676,38 @@ def check(browser, width, device):
         reload_digest()
         expect(home.get_by_text("取得失敗。端末の保存分", exact=False)).to_be_visible()
         expect(discovery.locator(".paper-discovery-freshness")).to_contain_text("端末保存分")
+        discovery.get_by_text("論文探求の履歴", exact=True).click()
+        search = discovery.get_by_label("論文探求の履歴を検索")
+        chips.last.click()
+        expect(search).to_have_value("A+B")
+        expect(chips).to_have_text(packet["keywords"])
+        search.fill("一致しない文字列")
+        expect(history.locator("article")).to_have_count(0)
+        for term in ("発見", "豆知識", "合成キーワード"):
+            search.fill(term)
+            expect(history.locator("article")).to_have_count(1)
+        history.get_by_role("button", name="編集").click()
+        page.once("dialog", lambda dialog: dialog.accept())
+        editor.get_by_text("削除", exact=True).click()
+        expect(history).to_contain_text("まだ記録がありません")
+        discovery.get_by_role("button", name="学びを登録").click()
+        expect(editor.get_by_label("キーワード")).to_have_value(
+            discovery.locator(".paper-discovery-visual strong").inner_text()
+        )
+        assert editor.get_by_label("豆知識").input_value()
+        editor.get_by_label("驚いたこと").fill("手入力で保存")
+        page.evaluate(
+            "window.oldGuard = window.sp414RegistrationBlock; window.sp414RegistrationBlock = () => '同期競合中'"
+        )
+        editor.get_by_text("履歴に登録").click()
+        expect(editor).to_contain_text("同期競合中")
+        expect(history.locator("article")).to_have_count(0)
+        page.evaluate("window.sp414RegistrationBlock = window.oldGuard")
+        editor.get_by_text("履歴に登録").click()
+        expect(history).to_contain_text("手入力で保存")
+        assert before == page.evaluate("JSON.stringify([state.records, state.answers, state.v15])")
+        page.evaluate("window.dispatchEvent(new Event('nexus-exp-state-replacing'))")
+        expect(history.locator("article")).to_have_count(0)
         expect(home.get_by_text("経済産業省 · 太陽光発電の配信テスト")).to_be_visible()
         page.locator("#modeQual").click()
         page.locator("#modeHome").click()

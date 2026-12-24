@@ -528,6 +528,7 @@
     return (
       !!$('packet40')?.value.trim() ||
       !!$('conversation40')?.value.trim() ||
+      !!$('paperDiscoveryEditor')?.open ||
       !!$('paperPacket')?.value.trim() ||
       !!$('paperUrl')?.value.trim() ||
       draft.size > 0 ||
@@ -824,15 +825,17 @@
       for (const x of [...l, ...r]) if (x?.k && !m.has(x.k)) m.set(x.k, x);
       return clone([...m.values()].slice(0, 15));
     }
-    const checkpoint =
-      path.length === 3 && path[0] === 'practiceStudy' && path[1] === 'expCheckpoints';
+    const atomicRecord =
+      path.length === 3 &&
+      ((path[0] === 'practiceStudy' && path[1] === 'expCheckpoints') ||
+        (path[0] === 'paperStudy' && path[1] === 'discoveryNotes'));
     // A field-level merge could hide the chosen edit behind the other device's deletion.
     const diaryDeletion =
       path.length === 3 &&
       path[0] === 'diaryStudy' &&
       path[1] === 'items' &&
       Boolean(l?.deleted) !== Boolean(r?.deleted);
-    if (!checkpoint && !diaryDeletion && plain(l) && plain(r) && (plain(b) || b === undefined)) {
+    if (!atomicRecord && !diaryDeletion && plain(l) && plain(r) && (plain(b) || b === undefined)) {
       let out = {};
       for (const k of new Set([...Object.keys(b || {}), ...Object.keys(l), ...Object.keys(r)])) {
         let v = merge(b?.[k], l[k], r[k], [...path, k], items, choices);
