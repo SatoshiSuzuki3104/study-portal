@@ -316,7 +316,7 @@ def main():
             if source == GAUGE and "RIV.02" not in metrics:
                 print("RIV.02 no exact pair with a shared datum; no substitute saved")
         except Exception as exc:
-            err = type(exc).__name__ + ": " + str(exc)[:250]
+            err = c.public_error_code(exc)
             print(source, err, file=sys.stderr)
             failed = True
         if args.mode == "collect":
@@ -340,4 +340,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    c.run_public_cli(main)

@@ -446,7 +446,7 @@ def run(s, now, periods):
                 raw, digest = fetch(url)
                 rows.extend(parse_wb(s, m, raw, digest, url, now, periods))
             except Exception as e:
-                warnings.append(m + " " + type(e).__name__ + " " + str(e)[:180])
+                warnings.append(f"{m} {c.public_error_code(e)}")
     else:
         raw, digest = fetch(base)
         rows = (
@@ -504,7 +504,7 @@ def main():
         for w in warnings:
             print("::warning::" + w)
     except Exception as e:
-        error = type(e).__name__ + ": " + str(e)[:400]
+        error = c.public_error_code(e)
         print(error, file=sys.stderr)
     if o.mode == "collect":
         c.log_extension(
@@ -514,11 +514,11 @@ def main():
             VERSION,
             "failed" if error else "partial" if warnings else "success",
             accepted,
-            error or ("; ".join(warnings)[:500] if warnings else None),
+            error or ("PARTIAL_COVERAGE" if warnings else None),
         )
     if error:
         sys.exit(1)
 
 
 if __name__ == "__main__":
-    main()
+    c.run_public_cli(main)

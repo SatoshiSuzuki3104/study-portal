@@ -4,6 +4,7 @@ import datetime as dt
 import hashlib
 import json
 import math
+import urllib.error
 
 UTC = dt.timezone.utc
 JST = dt.timezone(dt.timedelta(hours=9))
@@ -40,3 +41,20 @@ def number(value, lower, upper):
         and math.isfinite(value)
         and lower <= value <= upper
     )
+
+
+def public_error_code(error):
+    """Classify an exception without using its message, URL, or response body."""
+    if isinstance(error, urllib.error.HTTPError):
+        status = error.code
+        if type(status) is int and 100 <= status <= 599:
+            return f"HTTP_{status}"
+    if isinstance(error, urllib.error.URLError):
+        return "TIMEOUT" if isinstance(error.reason, TimeoutError) else "NETWORK_ERROR"
+    if isinstance(error, TimeoutError):
+        return "TIMEOUT"
+    if isinstance(error, OSError):
+        return "NETWORK_ERROR"
+    if isinstance(error, ValueError):
+        return "INVALID_DATA"
+    return "COLLECTION_ERROR"

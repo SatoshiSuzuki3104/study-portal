@@ -470,7 +470,7 @@ def main():
                     len(rs),
                 )
             except Exception as e:
-                errors.append(day.isoformat() + " " + code + ": " + str(e))
+                errors.append(f"{day} {code}: {c.public_error_code(e)}")
                 print("::warning::" + errors[-1])
             time.sleep(0.35)
     # Probe is read-only and must validate all categories. Subsequent collect preserves only validated item/day batches; never silently counts failure as success.
@@ -493,7 +493,7 @@ def main():
             verified_rows.extend(batch)
         except Exception as exc:
             db_error = True
-            errors.append(f"DB batch {i}: {type(exc).__name__}")
+            errors.append(f"DB batch {i}: {c.public_error_code(exc)}")
     summary = {
         "source_id": SOURCE,
         "candidate_rows": len(rows),
@@ -505,6 +505,7 @@ def main():
     (folder / "quality_summary.json").write_text(
         json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8"
     )
+    status = "failed" if db_error or not rows else "partial" if errors else "success"
     c.db_request(
         "rpc/world500_log",
         {
@@ -513,9 +514,11 @@ def main():
                 "source_id": SOURCE,
                 "start_at": c.iso(start),
                 "end_at": c.iso(dt.datetime.now(c.UTC)),
-                "status": "failed" if db_error or not rows else "partial" if errors else "success",
+                "status": status,
                 "accepted": len(verified_rows),
-                "error": "; ".join(errors)[:500] or None,
+                "error": ("PARTIAL_COVERAGE" if status == "partial" else "COLLECTION_ERROR")
+                if errors
+                else None,
                 "adapter_version": VERSION,
             }
         },
@@ -526,4 +529,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    c.run_public_cli(main)

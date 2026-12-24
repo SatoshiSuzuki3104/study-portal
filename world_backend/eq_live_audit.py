@@ -93,8 +93,7 @@ def collect(source, now, write):
         else:
             print("Read-only live probe; no DB writes")
     except Exception as exc:
-        # Only the exception type is logged publicly, never credentials or response bodies.
-        error = type(exc).__name__
+        error = c.public_error_code(exc)
         raise
     finally:
         if write:
@@ -124,4 +123,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    c.run_public_cli(main)
