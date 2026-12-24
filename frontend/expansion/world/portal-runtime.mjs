@@ -1,6 +1,7 @@
 import { validDay, validTimestamp } from './foundation.mjs';
 import { createExpansionController } from './controller.mjs';
 import { attachWorldExpansion, createTimelineReader } from './host-bridge.mjs';
+import { readNewsReferences } from './timeline-sources.mjs';
 
 function createPortalAccess({ account, getDate, now = Date.now }) {
   let active = null;
@@ -72,6 +73,7 @@ function installPortalExpansion({
   catalog,
   readCurrent,
   readers,
+  readNewsArchive,
   analysis,
   openAnalysis,
   openNote,
@@ -81,7 +83,12 @@ function installPortalExpansion({
     getContext: access.getContext,
     getState: access.getState,
     catalog,
-    readers,
+    readers: {
+      ...readers,
+      ...(typeof readNewsArchive === 'function' && typeof readers?.news !== 'function'
+        ? { news: async (query) => readNewsReferences(await readNewsArchive(), query) }
+        : {}),
+    },
     readObservationSnapshot: createCurrentObservationReader(readCurrent),
   });
   const controller = createExpansionController({

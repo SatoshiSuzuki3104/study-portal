@@ -37,6 +37,9 @@
   let catalogPromise;
   let snapshotDb;
   let dailyPromise;
+  let archivePromise;
+  let archiveResult;
+  let archiveLoadedAt = 0;
   let renderTicket = 0;
   let keywordId = '';
   const qualifications = new Map(
@@ -222,6 +225,41 @@
       (value) => isSnapshot(value) && value.status && Array.isArray(value.recaps),
     );
     return dailyPromise;
+  }
+
+  // EX05 calls this only after its authenticated, explicit read action.
+  // Reuse the bounded public-data cache and canonical publisher catalog.
+  function readNewsArchive() {
+    // A single bounded public download serves repeated day selections for five minutes.
+    if (archiveResult && Date.now() - archiveLoadedAt < 300000)
+      return Promise.resolve(archiveResult);
+    archivePromise ??= Promise.all([
+      publicData(
+        'archive.json',
+        4000000,
+        (value) =>
+          Array.isArray(value?.items) &&
+          value.items.length <= 2500 &&
+          value.coverage &&
+          typeof value.coverage === 'object' &&
+          !Array.isArray(value.coverage),
+      ),
+      catalog(),
+    ])
+      .then(([result, [sources]]) =>
+        result.value ? { archive: result.value, sources, cached: result.cached === true } : null,
+      )
+      .then((result) => {
+        if (result && !result.cached) {
+          archiveResult = result;
+          archiveLoadedAt = Date.now();
+        }
+        return result;
+      })
+      .finally(() => {
+        archivePromise = null;
+      });
+    return archivePromise;
   }
 
   function panel(title) {
@@ -1057,6 +1095,7 @@ Study Portalの正式な最新装飾規則を共通利用（資格側に回帰�
   });
   forElement('worldIntelligenceOpen').onclick = () => forElement('modeIntelligence').click();
   window.nexusIntelligenceEnter = enter;
+  window.nexusIntelligenceReadNewsArchive = readNewsArchive;
   if (!pane.hidden) enter();
 
   if ('IntersectionObserver' in window) {
