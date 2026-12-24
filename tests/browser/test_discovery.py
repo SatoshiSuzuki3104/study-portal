@@ -775,7 +775,13 @@ def run_nature_pilot(browser, width):
                 assert author in preview.inner_text()
                 assert date in preview.inner_text()
                 assert preview.get_by_text("CC BY-SA 3.0", exact=True).count() == 1
+            search.fill("")
+            only = index.get_by_role("checkbox", name="写真ありのみ")
+            only.check()
+            assert 0 < index.locator("ul > li").count() < 100
             search.fill("羅臼岳")
+            assert index.locator("ul > li").count() == 1
+            only.uncheck()
             index.get_by_text("詳細を見る", exact=True).click()
             assert "663highland" in preview.inner_text()
             assert "2014-08-28" in preview.inner_text()
@@ -1312,7 +1318,7 @@ def verify_cosmos(browser, width):
     assets = {
         "cosmos/index.html": "text/html",
         "cosmos/atlas.css?v=693": "text/css",
-        "cosmos/atlas.mjs?v=718": "text/javascript",
+        "cosmos/atlas.mjs?v=731": "text/javascript",
         "cosmos/catalog.mjs?v=718": "text/javascript",
         "assets/cosmos/apollo17-blue-marble.webp": "image/webp",
         "assets/exoplanets/gallery/eso1821a.webp": "image/webp",
@@ -1343,6 +1349,8 @@ def verify_cosmos(browser, width):
     quiz.get_by_role("button", name="0.1倍", exact=True).click()
     assert quiz.get_by_text("面積比が0.01", exact=False).is_visible()
     page.keyboard.press("Escape")
+    page.locator("#query").fill("重力流域　ＣＯＳ-０８-００１")
+    assert page.locator("#topics article").count() == 1
     page.locator("#query").fill("ＬＡＮＩＡＫＥＡ")
     assert page.locator("#topics article").count() == 1
     page.get_by_role("button", name="ラニアケア超銀河団の詳細を見る").click()
