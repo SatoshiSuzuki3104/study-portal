@@ -160,8 +160,8 @@ class Test508(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "header mismatch"):
                 e.daily_demand(raw, "digest", e.demand_url(self.d), self.now, 1, self.d)
         self.assertIn("5.0.8e", log.getvalue())
-        self.assertIn("需要(MW)", log.getvalue())
-        self.assertIn("candidate headers", log.getvalue())
+        self.assertNotIn("需要(MW)", log.getvalue())
+        self.assertIn("INVALID_DATA", log.getvalue())
 
     def test_html_response_diagnostic_no_save(self):
         log = io.StringIO()
@@ -170,8 +170,8 @@ class Test508(unittest.TestCase):
                 e.daily_demand(
                     b"<html>maintenance</html>", "digest", e.demand_url(self.d), self.now, 1, self.d
                 )
-        self.assertIn("maintenance", log.getvalue())
-        self.assertIn("response prefix", log.getvalue())
+        self.assertNotIn("maintenance", log.getvalue())
+        self.assertIn("INVALID_DATA", log.getvalue())
 
     def test_current_provider_two_tables(self):
         # Header transcribed from production diagnostics; sample numerical rows synthetic.

@@ -374,7 +374,7 @@ def main():
         if missing:
             raise ValueError("some requested metrics absent: " + ",".join(sorted(missing)))
     except Exception as ex:
-        err = type(ex).__name__ + ": " + str(ex)[:500]
+        err = c.public_error_code(ex)
         print(err, file=sys.stderr)
     if o.mode == "collect":
         c.log_extension(s, now, o.mode, VERSION, "failed" if err else "success", accepted, err)
@@ -383,4 +383,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    c.run_public_cli(main)

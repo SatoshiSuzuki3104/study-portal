@@ -326,7 +326,7 @@ def main():
                 )
             except Exception as e:
                 fail = True
-                err = type(e).__name__ + ": " + str(e)[:1600]
+                err = c.public_error_code(e)
                 print(metric, day, err, file=sys.stderr)
             if args.mode == "collect":
                 c.db_request(
@@ -349,4 +349,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    c.run_public_cli(main)

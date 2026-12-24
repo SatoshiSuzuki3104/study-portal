@@ -246,7 +246,7 @@ def main():
                     r["canonical_unit"],
                 )
     except Exception as e:
-        err = type(e).__name__ + ": " + str(e)[:180]
+        err = c.public_error_code(e)
         print(err, file=sys.stderr)
     if o.mode == "collect" and os.environ.get("WORLD_ASTRO_ENABLED") == "true":
         c.db_request(
@@ -269,4 +269,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    c.run_public_cli(main)

@@ -14,7 +14,7 @@ import sys
 from urllib.parse import parse_qs, urlencode, urlsplit
 from urllib.request import Request
 
-from nexus_core import number
+from nexus_core import number, public_error_code
 
 BATCH_SIZE = 4
 
@@ -255,7 +255,7 @@ def run_annual(routes, s, now, periods, request_url, fetch, parse, *, batch_base
             if not rs:
                 warnings.append(m + " no valid annual values")
         except Exception as e:
-            warnings.append(m + " " + type(e).__name__ + " " + str(e)[:180])
+            warnings.append(f"{m} {public_error_code(e)}")
     return rows, warnings
 
 
@@ -326,7 +326,7 @@ def annual_cli(ctx, routes, run, saveable, version, enabled_variable):
         for warning in warnings:
             print("::warning::" + warning)
     except Exception as exc:
-        error = type(exc).__name__ + ": " + str(exc)[:500]
+        error = public_error_code(exc)
         print(error, file=sys.stderr)
     if mode == "collect":
         ctx.log_extension(
@@ -336,7 +336,7 @@ def annual_cli(ctx, routes, run, saveable, version, enabled_variable):
             version,
             "failed" if error else "partial" if warnings else "success",
             accepted,
-            error or ("; ".join(warnings)[:500] if warnings else None),
+            error or ("PARTIAL_COVERAGE" if warnings else None),
         )
     if error:
         sys.exit(1)
