@@ -2650,12 +2650,12 @@ function createObservationDashboard({
     ['河川流量・ダム放流量', 'line', null, 'RIV.03 RIV.10'],
     ['風速', 'line', [0, 40], 'WX.15 WX.16 WX.17 WX.62'],
     ['卓越風向（日別の出現頻度）', 'rose', [0, 100], 'WX.18'],
-    ['降水量・最大時間雨量', 'bar', [0, 100], 'WX.19 WX.20 WX.49 WX.50 WX.51 WX.52'],
+    ['降水量・最大時間雨量', 'line', [0, 100], 'WX.19 WX.20 WX.49 WX.50 WX.51 WX.52'],
     ['雲量', 'line', [0, 100], 'WX.29 WX.30 WX.31 WX.32'],
     ['日射強度', 'line', [0, 1200], 'WX.26 WX.27'],
     ['日射積算', 'bar', [0, 12], 'SOL.01 SOL.02 SOL.03'],
     ['日射最大強度', 'line', [0, 1200], 'SOL.05 SOL.06'],
-    ['蒸発散量', 'bar', [0, 15], 'WX.38 WX.39'],
+    ['蒸発散量', 'line', [0, 15], 'WX.38 WX.39'],
     ['水蒸気圧不足量', 'line', [0, 8], 'WX.36 WX.37'],
     ['視程', 'line', [0, 30000], 'WX.33 WX.57'],
     ['高層気温', 'line', [-80, 40], 'UP.01 UP.02 UP.03 UP.04 UP.05'],
@@ -2698,8 +2698,8 @@ function createObservationDashboard({
     ['居住者・非居住者意匠出願', 'line', null, 'SCI.05 SCI.06'],
     ['天然資源レント対GDP比', 'line', null, 'RES.01 RES.02 RES.03 RES.04 RES.05 RES.06'],
     ['商品輸出・輸入総額', 'line', null, 'TRD.01 TRD.02'],
-    ['気象現象の継続時間', 'bar', [0, 24], 'WX.40 WX.43 WX.47 WX.60 WX.61'],
-    ['暖房・冷房度日', 'bar', [0, 40], 'WX.44 WX.45'],
+    ['気象現象の継続時間', 'line', [0, 24], 'WX.40 WX.43 WX.47 WX.60 WX.61'],
+    ['暖房・冷房度日', 'line', [0, 40], 'WX.44 WX.45'],
     ['温位・相当温位', 'line', [230, 370], 'UP.06 UP.07 UP.34 UP.35 UP.43'],
     ['鉛直風シア', 'line', [0, 50], 'UP.31 UP.33'],
     ['気温減率', 'line', [-5, 15], 'UP.32 UP.44 UP.45'],
@@ -7650,8 +7650,14 @@ function createObservationDashboard({
           });
       });
     }
-    const bands = style === 'line' && card.period === 'day' ? rangeBands(series) : [];
-    if (globalThis.nexusChartLayers && style === 'line' && card.style !== 'stack') {
+    const bands =
+      !card.forecastHistory && style === 'line' && card.period === 'day' ? rangeBands(series) : [];
+    if (
+      !card.forecastHistory &&
+      globalThis.nexusChartLayers &&
+      style === 'line' &&
+      card.style !== 'stack'
+    ) {
       const comparableDatum = sameWaterBasis(series);
       const hasGap = globalThis.nexusChartLayers(
         put,
@@ -7841,6 +7847,7 @@ function createObservationDashboard({
           fill: 'none',
           stroke: c,
           'stroke-width': 1.7,
+          ...(card.forecastHistory ? { 'stroke-dasharray': '6 3' } : {}),
           'stroke-linejoin': 'round',
         });
     });
@@ -8915,7 +8922,9 @@ function createObservationDashboard({
               chart.append(
                 el(
                   'small',
-                  '各対象日・同じ系列の最新保存予報を表示。予報時刻を確認できない行は除外し、異なる予報回は接続しません。実測ではなく、欠測は補いません。日別の時刻はグラフ直下とCSVで確認できます。',
+                  card.category === 'WX' && card.style === 'line'
+                    ? '破線と面は各対象日の最新保存予報の推移です。異なる予報回を含み、実測値ではありません。予報時刻が不明な行を除き、欠測日はつなぎません。日別の時刻はグラフ直下とCSVで確認できます。'
+                    : '各対象日・同じ系列の最新保存予報を表示。予報時刻を確認できない行は除外し、異なる予報回は接続しません。実測ではなく、欠測は補いません。日別の時刻はグラフ直下とCSVで確認できます。',
                   'muted',
                 ),
               );
@@ -9053,7 +9062,10 @@ function createObservationDashboard({
                 axis: unit === card.unit ? card.axis : null,
                 latestForecast: cardKind === 'FCST' && snapshotChoice === latestMode,
                 forecastHistory,
-                style: forecastHistory && card.style === 'line' ? 'points' : card.style,
+                style:
+                  forecastHistory && card.category !== 'WX' && card.style === 'line'
+                    ? 'points'
+                    : card.style,
               },
               start,
               end,
