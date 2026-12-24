@@ -68,6 +68,131 @@ class IntelligenceTest(unittest.TestCase):
         self.assertEqual(allowed["author"], "Fixture author")
         self.assertEqual(restricted["summary"], "")
 
+    def test_paper_selection_prioritizes_result_evidence_and_excludes_medicine(self):
+        today = date(2026, 12, 14)
+        sources = {
+            "arxiv": {**self.source, "preprint": True},
+            "journal": {**self.source, "paperJournal": True},
+        }
+        evidence = "Using observations and measurements, we find a 20% reduction compared to the baseline. We report uncertainty."
+        base = {
+            "id": "a",
+            "source": "arxiv",
+            "day": today.isoformat(),
+            "title": "Solar wind turbulence",
+            "summary": evidence,
+            "url": "https://arxiv.org/abs/2612.10001",
+            "license": "https://creativecommons.org/licenses/by/4.0/",
+        }
+        rows = [
+            {
+                **base,
+                "id": "b",
+                "title": "Clinical diagnosis of a disease",
+                "url": "https://arxiv.org/abs/2612.10002",
+            },
+            {
+                **base,
+                "id": "c",
+                "title": "No abstract",
+                "summary": "",
+                "url": "https://arxiv.org/abs/2612.10003",
+            },
+            {
+                **base,
+                "id": "d",
+                "title": "Speculative proposal",
+                "summary": "We propose a future framework and present the motivation for potential research.",
+                "url": "https://arxiv.org/abs/2612.10004",
+            },
+            {
+                **base,
+                "id": "e",
+                "title": "Future",
+                "day": "2026-12-15",
+                "url": "https://arxiv.org/abs/2612.10005",
+            },
+            {
+                **base,
+                "id": "f",
+                "title": "Unlicensed",
+                "license": None,
+                "url": "https://arxiv.org/abs/2612.10006",
+            },
+            {
+                **base,
+                "id": "g",
+                "title": "Control theory",
+                "summary": "Using an analytical proof, we establish a theorem for nonlinear control systems.",
+                "url": "https://arxiv.org/abs/2612.10007",
+            },
+            base,
+            {
+                **base,
+                "id": "h",
+                "source": "journal",
+                "url": "https://doi.org/10.5194/acp-26-1-2026",
+                "journal": "Fixture journal",
+            },
+        ]
+        picks = intelligence.paper_selection(rows, sources, today)
+        self.assertEqual(len(picks), 2)
+        self.assertEqual(picks[0]["title"], base["title"])
+        self.assertIn("comparison", picks[0]["selectionSignals"])
+        self.assertEqual(picks[1]["id"], "g")
+        self.assertEqual(intelligence.paper_selection(rows, sources, today), picks)
+
+    def test_crossref_whitelist_date_license_and_doi(self):
+        today = date(2026, 12, 14)
+        source = {
+            "id": "crossref",
+            "url": "https://api.crossref.org/works",
+            "hosts": ["api.crossref.org", "doi.org"],
+            "name": "Crossref",
+            "paperJournal": True,
+            "paperTopic": "地球科学",
+            "issns": ["1680-7324"],
+        }
+        row = {
+            "DOI": "10.5194/acp-26-1-2026",
+            "ISSN": ["1680-7324"],
+            "type": "journal-article",
+            "published-online": {"date-parts": [[2026, 12, 13]]},
+            "title": ["Boundary layer flux"],
+            "author": [{"given": "Fixture", "family": "Author"}],
+            "container-title": ["Atmospheric Chemistry and Physics"],
+            "license": [
+                {
+                    "URL": "http://creativecommons.org/licenses/by/4.0/",
+                    "content-version": "vor",
+                    "delay-in-days": 0,
+                }
+            ],
+            "abstract": "<jats:p>Using observations, we find a 20% reduction of the flux.</jats:p>",
+        }
+        bad = [
+            {**row, "ISSN": ["0000-0000"]},
+            {**row, "DOI": "10.9999/not-allowed"},
+            {**row, "license": []},
+            {**row, "title": ["Clinical disease study"]},
+            {**row, "published-online": {"date-parts": [[2026, 12]]}},
+            {**row, "update-to": [{"type": "retraction"}]},
+        ]
+        with patch.object(
+            intelligence,
+            "get_json",
+            return_value={"message": {"items": [row, *bad], "total-results": 8}},
+        ) as request:
+            items, partial = intelligence.crossref_papers(source, today, self.terms)
+        self.assertTrue(partial)
+        self.assertEqual(len(items), 1)
+        self.assertEqual(items[0]["url"], "https://doi.org/10.5194/acp-26-1-2026")
+        self.assertEqual(items[0]["author"], "Fixture Author")
+        self.assertEqual(items[0]["published"], None)
+        self.assertEqual(items[0]["day"], "2026-12-13")
+        self.assertIn("20%", items[0]["summary"])
+        self.assertIn("issn%3A1680-7324", request.call_args.args[0])
+
     def test_html_doctype_in_feed_content(self):
         rss = b"""<rss><channel><item><title>Science news</title>
             <description><![CDATA[<p><!DOCTYPE html><b>Orbit</b></p>]]></description>
@@ -446,6 +571,45 @@ class ScheduledHomeSummaryTest(unittest.TestCase):
         )
         self.assertEqual(self.run_slot(day=15), "summary saved")
         self.assertEqual(intelligence.read_json(self.output / digest.ATTEMPTS)["hours"], [6])
+
+    def test_curated_papers_share_one_batch_and_reject_generic_or_unfounded_summaries(self):
+        excerpt = "Using photonic interference, we demonstrate a 20% reduction in optical power."
+        rows = [
+            {
+                "id": f"paper-{i}",
+                "title": f"Photonic interference {i}",
+                "publisher": "arXiv",
+                "summary": excerpt,
+            }
+            for i in range(10)
+        ]
+        self.snapshot["science"] = {"news": [], "papers": rows[:3], "discovery": rows}
+        batch, _ = digest.batch(self.snapshot)
+        ids = [row["id"] for row in json.loads(batch) if row["kind"] == "papers"]
+        self.assertEqual(len(ids), 10)
+        self.assertEqual(len(set(ids)), 10)
+        answer = "光の干渉（photonic interference）を使い、光パワーが20%減少したと報告した。"
+        valid = {
+            "id": "paper-0",
+            "headline": "光の干渉で光パワーを20%低減",
+            "term": "photonic interference",
+            "text": answer,
+            "evidence": excerpt,
+        }
+        self.provider.return_value = {
+            "text": "合成テスト",
+            "entries": [
+                valid,
+                {**valid, "id": "paper-1", "headline": "宇宙の謎を読む"},
+                {**valid, "id": "paper-2", "term": "not in this paper"},
+                {**valid, "id": "paper-3", "evidence": "Not present in this abstract."},
+                {**valid, "id": "paper-4", "headline": ""},
+            ],
+        }
+        self.assertEqual(self.run_slot(), "summary saved")
+        self.assertEqual(self.provider.call_count, 1)
+        self.assertEqual(list(self.snapshot["aiSummary"]["entries"]), ["paper-0"])
+        self.assertEqual(self.snapshot["aiSummary"]["entries"]["paper-0"]["term"], valid["term"])
 
     def test_science_summaries_require_an_exact_excerpt_from_the_cited_source(self):
         excerpt = "The telescope recorded 20 exposures."
