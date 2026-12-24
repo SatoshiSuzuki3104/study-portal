@@ -2982,10 +2982,16 @@ def check_observation_insight_scopes(browser):
                 throw Error('unexpected fixture request: ' + url);
             }
             window.insightRequests.push(JSON.parse(init.body));
-            if (window.insightRateLimited) return {status:429};
+            if (window.insightStatus) return {status:window.insightStatus};
+            if (window.switchOnResponse) {
+                const key = 'techStudyPortal.v2.session';
+                const current = JSON.parse(localStorage.getItem(key));
+                localStorage.setItem(key, JSON.stringify({...current, user:{id:'other'}}));
+            }
             return {ok:true, json:async()=>({
-                sections:[{kind:'fact',text:'合成データ',evidenceIds:['S1'],emphasis:[]}],
-                provider:'fixture', model:'fixture', promptVersion:'fixture'
+                sections:[{kind:'fact',text:'合成データ',evidenceIds:['S1'],
+                    emphasis:[{phrase:'合成',kind:'important'}]}],
+                provider:'Fixture AI', model:'fixture-model', promptVersion:'fixture-version'
             })};
         };
         const el = (tag, value, css) => {
@@ -3015,6 +3021,31 @@ def check_observation_insight_scopes(browser):
     assert page.evaluate("window.insightRequests.length") == 0
     page.get_by_text("AI観測アシスタント", exact=True).click()
     world = page.locator('[data-insight-scope="world"]')
+    session_key = "techStudyPortal.v2.session"
+    session = page.evaluate("key => localStorage.getItem(key)", session_key)
+    for invalid in (
+        None,
+        {"expires": 0},
+        {"expires": None},
+        {"expires": "invalid"},
+        {"access": " "},
+        {"user": {}},
+        {"project": 42},
+        {"project": "https://other.nexus.test"},
+    ):
+        page.evaluate(
+            """([key, raw, patch]) => {
+                if (!patch) return localStorage.removeItem(key);
+                const value = {...JSON.parse(raw), ...patch};
+                if (patch.expires === null) delete value.expires;
+                localStorage.setItem(key, JSON.stringify(value));
+            }""",
+            [session_key, session, invalid],
+        )
+        world.get_by_role("button").click()
+        assert "クラウド同期にログイン" in world.inner_text()
+        assert page.evaluate("window.insightRequests.length") == 0
+    page.evaluate("([key, value]) => localStorage.setItem(key, value)", [session_key, session])
     world.get_by_role("button").click()
     world.get_by_text("合成データ", exact=False).wait_for()
     level = page.get_by_label("AI考察の範囲")
@@ -3038,6 +3069,10 @@ def check_observation_insight_scopes(browser):
     metric.get_by_text("合成データ", exact=False).wait_for()
     requests = page.evaluate("window.insightRequests")
     assert len(requests) == 3
+    assert "Fixture AI" in metric.inner_text()
+    assert "fixture-model" in metric.inner_text()
+    assert metric.locator(".world500-comment-important").count() == 1
+    assert any(series["role"] == "primary" for series in requests[2]["series"])
     assert {s["name"] for s in requests[0]["series"]} == {"WX.01", "AIR.01", "SEA.01"}
     assert [s["name"] for s in requests[1]["series"]] == ["WX.01"]
     assert [p for series in requests[2]["series"] for p in series["points"]] == [["2024-03-01", 1]]
@@ -3054,13 +3089,24 @@ def check_observation_insight_scopes(browser):
     category.get_by_text("有効な保存済み数値系列がありません。", exact=True).wait_for()
     assert page.evaluate("window.insightRequests.length") == 3
     selected_field.select_option("AIR")
-    page.evaluate("window.insightRateLimited = true")
+    for status, message in (
+        (429, "AI無料枠または利用上限"),
+        (403, "本人限定"),
+        (401, "クラウド同期にログイン"),
+    ):
+        page.evaluate("status => window.insightStatus = status", status)
+        category.get_by_role("button").click()
+        category.get_by_text(message, exact=False).wait_for()
+    assert page.evaluate("window.insightRequests.length") == 6
+    page.evaluate("window.insightStatus = 0; window.switchOnResponse = true")
     category.get_by_role("button").click()
-    category.get_by_text("AI無料枠または利用上限", exact=False).wait_for()
-    page.evaluate("localStorage.removeItem('techStudyPortal.v2.session')")
+    expect(category.get_by_role("button")).to_be_enabled()
+    assert "クラウド同期にログイン" in category.inner_text()
+    assert "合成データ" not in category.inner_text()
+    page.evaluate("key => localStorage.removeItem(key)", session_key)
     category.get_by_role("button").click()
     category.get_by_text("クラウド同期にログイン", exact=False).wait_for()
-    assert page.evaluate("window.insightRequests.length") == 4
+    assert page.evaluate("window.insightRequests.length") == 7
     page.close()
 
 

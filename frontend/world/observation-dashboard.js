@@ -4268,6 +4268,25 @@ function createObservationDashboard({
   let insightBusy = false;
   let insightController = null;
   const insightCache = new Map();
+  function insightSession(root) {
+    try {
+      const session = JSON.parse(localStorage.getItem('techStudyPortal.v2.session'));
+      if (
+        typeof session?.access === 'string' &&
+        session.access.trim() &&
+        typeof session.user?.id === 'string' &&
+        session.user.id.trim() &&
+        typeof session.project === 'string' &&
+        session.project.replace(/\/$/, '') === root &&
+        Number.isFinite(session.expires) &&
+        session.expires > Date.now()
+      )
+        return session;
+    } catch {
+      // Unavailable or malformed storage is equivalent to being signed out.
+    }
+    return null;
+  }
   function installInsightStyle() {
     if ($('world500InsightStyle')) return;
     const style = el('style');
@@ -4326,20 +4345,19 @@ function createObservationDashboard({
         return;
       }
       const connection = cfg();
-      let session;
-      try {
-        session = JSON.parse(localStorage.getItem('techStudyPortal.v2.session') || 'null');
-      } catch {
-        session = null;
-      }
-      if (
-        !connection ||
-        !session?.access ||
-        session.project?.replace(/\/$/, '') !== connection.root ||
-        session.expires <= Date.now()
-      ) {
-        result.textContent = 'クラウド同期にログインしてからAI考察を押してください。';
+      const loginMessage = 'クラウド同期にログインしてからAI考察を押してください。';
+      const session = connection && insightSession(connection.root);
+      if (!session) {
+        result.textContent = loginMessage;
         return;
+      }
+      // Both the related-series lookup and the Edge request can outlive a login.
+      function stillCurrent() {
+        if (!box.isConnected || requestGeneration !== generation) return false;
+        const current = cfg()?.root === connection.root && insightSession(connection.root);
+        if (current?.user?.id === session.user.id && current.access === session.access) return true;
+        result.textContent = loginMessage;
+        return false;
       }
       const prepared = prepare?.();
       const primary = prepared?.series || series;
@@ -4385,7 +4403,7 @@ function createObservationDashboard({
         insightBusy = false;
         button.disabled = false;
       }
-      if (!box.isConnected || requestGeneration !== generation) return;
+      if (!stillCurrent()) return;
       const related = ['index', 'convert', 'clock', 'event'].includes(card.style)
         ? []
         : selectInsightRelated(primary, candidates, card, firstDate, lastDate);
@@ -4410,7 +4428,7 @@ function createObservationDashboard({
         })),
       };
       const key = JSON.stringify(payload);
-      const cacheKey = JSON.stringify([connection.root, session.user?.id, key]);
+      const cacheKey = JSON.stringify([connection.root, session.user.id, key]);
       if (new TextEncoder().encode(key).length > 32768) {
         result.textContent = '分析データ量が多いため、期間または系列を絞ってください。';
         return;
@@ -4534,9 +4552,13 @@ function createObservationDashboard({
           signal: controller.signal,
           redirect: 'error',
         });
+        if (!stillCurrent()) return;
+        if (response.status === 401 || response.status === 403) {
+          result.textContent = response.status === 401 ? loginMessage : 'AI考察は本人限定です。';
+          return;
+        }
         if (response.status === 429) {
-          if (requestGeneration === generation && box.isConnected)
-            result.textContent = 'AI無料枠または利用上限に達しました。';
+          result.textContent = 'AI無料枠または利用上限に達しました。';
           return;
         }
         if (!response.ok) throw new Error('AI接続エラー: ' + response.status);
@@ -4569,13 +4591,13 @@ function createObservationDashboard({
         ) {
           throw new Error('AI出力形式エラー');
         }
-        if (requestGeneration !== generation || !box.isConnected) return;
+        if (!stillCurrent()) return;
         data.receivedAt = Date.now();
         insightCache.set(cacheKey, data);
         if (insightCache.size > 20) insightCache.delete(insightCache.keys().next().value);
         show(data);
       } catch (error) {
-        if (requestGeneration === generation && box.isConnected && !controller.signal.aborted)
+        if (!controller.signal.aborted && stillCurrent())
           result.textContent =
             'クラウドAIを取得できません。ログイン・無料枠・サーバー設定を確認してください。';
       } finally {
