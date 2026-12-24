@@ -1031,6 +1031,7 @@ document.querySelector("main").inert=true;document.querySelector("aside").inert=
   document.head.append(style);
   const installed = new WeakSet();
   const activeByRoot = new WeakMap();
+  const galleryOffsets = new WeakMap();
   function addToggle(panel) {
     if (installed.has(panel)) return;
     installed.add(panel);
@@ -1058,6 +1059,17 @@ document.querySelector("main").inert=true;document.querySelector("aside").inert=
       else activeByRoot.delete(root);
       apply(active);
     });
+    // A late introduction can push the gallery below the viewport without changing scrollTop.
+    toggle.addEventListener('nexus-before-redraw', () => {
+      galleryOffsets.delete(root);
+      if (document.activeElement !== toggle && !activeByRoot.has(root)) return;
+      const dialog = root.closest('dialog[open]');
+      if (!dialog) return;
+      const bounds = dialog.getBoundingClientRect();
+      const top = toggle.getBoundingClientRect().top;
+      if (top < bounds.bottom && panel.getBoundingClientRect().bottom > bounds.top)
+        galleryOffsets.set(root, { dialog, top, key: panel.dataset.background });
+    });
     // The focused, detached control receives this notification after a redraw.
     toggle.addEventListener('nexus-after-redraw', () => queueMicrotask(() => {
       const dialog = root.closest('dialog[open]');
@@ -1069,6 +1081,10 @@ document.querySelector("main").inert=true;document.querySelector("aside").inert=
     panel.before(toggle);
     // renderDepthSelector replaces the panel when async data or study depth changes.
     apply(activeByRoot.get(root) === panel.dataset.background);
+    const saved = galleryOffsets.get(root);
+    galleryOffsets.delete(root);
+    if (saved && saved.dialog.open && saved.key === panel.dataset.background)
+      saved.dialog.scrollTop += toggle.getBoundingClientRect().top - saved.top;
   }
   function connect(dialog) {
     const scan = () => dialog.querySelectorAll(selector).forEach(addToggle);
