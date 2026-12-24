@@ -206,6 +206,28 @@ class TestSavedCoverage(unittest.TestCase):
             self.assertEqual(indexed[mid]["saved_freshness"]["availability_reason"], expected)
         self.assertEqual(sum(report["missing_reason_counts"].values()), 700)
 
+    def test_jepx_probe_is_not_storage_or_a_provider_outage(self):
+        entry = {"routes": [{"source_id": "jepx_spot_daily"}]}
+        item = {"metric_id": "PWR.19", "status": "no_record_as_of", "supported": True}
+        unknown = "collection_or_publication_unverified"
+        with patch.dict(saved.os.environ, {}, clear=True):
+            self.assertEqual(saved.missing_assessment(item, entry), unknown)
+            for flag in ("", "false", "TRUE", "true"):
+                saved.os.environ["WORLD_JEPX_ENABLED"] = flag
+                expected = unknown if flag == "true" else "jepx_probe_only"
+                for mid in ("PWR.19", "PWR.20"):
+                    self.assertEqual(
+                        saved.missing_assessment(dict(item, metric_id=mid), entry), expected
+                    )
+                self.assertEqual(
+                    saved.missing_assessment(dict(item, status="query_error"), entry),
+                    "query_unverified",
+                )
+                self.assertEqual(
+                    saved.missing_assessment(dict(item, metric_id="PWR.18"), entry), unknown
+                )
+                self.assertEqual(saved.missing_assessment(item, {"routes": []}), unknown)
+
     def test_old_annual_record_is_present_not_stale(self):
         result = inspect_metric(metric(), CUTOFF, lambda *_: [row()])
         self.assertEqual(result["status"], "record_present")
@@ -346,3 +368,36 @@ class TestSavedCoverage(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ReviewPolicyTest(unittest.TestCase):
+    def test_review_boundary(self):
+        for source, limit in saved.SOURCE_LIMIT.items():
+            entry = {"routes": [{"source_id": source, "data_kind": "OBS"}]}
+            for age, expected in [(limit, "within_age_limit"), (limit + 1, "age_review")]:
+                item = {
+                    "latest_record": {
+                        "source_id": source,
+                        "data_type": "OBS",
+                        "local_date": str(CUTOFF - dt.timedelta(days=age)),
+                    }
+                }
+                self.assertEqual(saved.saved_freshness(item, entry, CUTOFF)["state"], expected)
+
+    def test_year_end_only(self):
+        for metric, source in saved.WDI_SAVE_ROUTES:
+            entry = {"routes": [{"source_id": source, "data_kind": "DERIVED"}]}
+            for day, expected in [
+                ("2024-12-31", "annual_reference_covered"),
+                ("2023-12-31", "annual_age_review"),
+                ("2025-01-01", "annual_age_review"),
+            ]:
+                item = {
+                    "metric_id": metric,
+                    "latest_record": {
+                        "source_id": source,
+                        "data_type": "DERIVED",
+                        "local_date": day,
+                    },
+                }
+                self.assertEqual(saved.saved_freshness(item, entry, CUTOFF)["state"], expected)

@@ -90,14 +90,18 @@ function createObservationRepository() {
     }
   }
   async function req(table, params, c, signal) {
-    if (!c) throw Error('既存Supabaseの接続設定が必要です');
     if (signal) return readOnce(table, params, c, signal);
+    return sharedRead(table, params, c, readWithRetry);
+  }
+  // Pages keep their single-attempt policy, separate from retryable reads.
+  async function sharedRead(table, params, c, read) {
+    if (!c) throw Error('既存Supabaseの接続設定が必要です');
     const query = new URLSearchParams(params);
     query.sort();
-    const key = JSON.stringify([c.root, c.key, table, query.toString()]);
+    const key = JSON.stringify([read === readOnce, c.root, c.key, table, query.toString()]);
     let request = pending.get(key);
     if (!request) {
-      request = readWithRetry(table, query, c);
+      request = read(table, query, c);
       pending.set(key, request);
       const clear = () => {
         if (pending.get(key) === request) pending.delete(key);
@@ -106,18 +110,22 @@ function createObservationRepository() {
     }
     return JSON.parse(JSON.stringify(await request));
   }
-  async function allRows(table, params, c, max = 30000) {
+  async function allRows(table, params, c, max = 30000, { share = true } = {}) {
     if (!Number.isSafeInteger(max) || max < 1) throw Error('表示上限の設定不正');
+    const page = (limit, offset) => {
+      const query = { ...params, limit, offset };
+      return share ? sharedRead(table, query, c, readOnce) : readOnce(table, query, c);
+    };
     const out = [];
     while (out.length < max) {
       const limit = Math.min(500, max - out.length);
-      const rows = await readOnce(table, { ...params, limit, offset: out.length }, c);
+      const rows = await page(limit, out.length);
       if (rows.length > limit) throw Error('ページ応答件数不正');
       out.push(...rows);
       if (rows.length < limit) return out;
     }
     // Distinguish exactly max rows from truncation (including multiples of 500).
-    const extra = await readOnce(table, { ...params, limit: 1, offset: max }, c);
+    const extra = await page(1, max);
     if (extra.length) throw Error('表示上限を超えました。期間を短くしてください。');
     return out;
   }

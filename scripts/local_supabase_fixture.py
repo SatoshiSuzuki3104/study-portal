@@ -263,6 +263,49 @@ def smoke_account(config):
         "Ten-revision retention failed",
     )
     require(api.request(history, anon, token=second_token) == [], "Cross-account history leaked")
+    append_rpc = "/rest/v1/rpc/study_portal_append"
+    second_version = api.request(state + "?select=revision,updated_at", anon, token=second_token)[0]
+    leaves = {"diaryStudy": {"items": {"2000-01-01": {"summary": "fixture"}}}}
+    patch = {
+        "p_expected": second_version["revision"],
+        "p_updated_at": second_version["updated_at"],
+        "p_additions": leaves,
+    }
+    api.request(append_rpc, anon, body=patch, expected=(401, 403, 404))
+    first_version = api.request(state + "?select=revision,updated_at", anon, token=first_token)[0]
+    wrong_owner = api.request(
+        append_rpc,
+        anon,
+        token=second_token,
+        body=patch
+        | {"p_expected": first_version["revision"], "p_updated_at": first_version["updated_at"]},
+    )
+    require(wrong_owner.get("conflict") is True, "Cross-account revision was accepted")
+    added = api.request(append_rpc, anon, token=second_token, body=patch)
+    require(added.get("ok") is True and added.get("revision") == 2, "Append failed")
+    require(
+        api.request(append_rpc, anon, token=second_token, body=patch).get("conflict") is True,
+        "Stale append succeeded",
+    )
+    current = {
+        "p_expected": 2,
+        "p_updated_at": added["updated_at"],
+        "p_additions": {
+            "answers": {"synthetic-new": ["fixture"]},
+            "diaryStudy": {"items": {"2000-01-01": {"summary": "overwrite"}}},
+        },
+    }
+    api.request(append_rpc, anon, token=second_token, body=current, expected=(400,))
+    require(
+        api.request(query, anon, token=second_token)
+        == [{"user_id": second_id, "revision": 2, "payload": payload(100) | leaves}],
+        "Rejected append changed data or did not preserve old entries",
+    )
+    require(
+        api.request(history, anon, token=second_token)
+        == [{"user_id": second_id, "revision": 1, "payload": payload(100)}],
+        "Append did not preserve the previous revision",
+    )
     print(
         json.dumps(
             {

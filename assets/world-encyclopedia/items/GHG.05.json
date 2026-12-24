@@ -9,8 +9,8 @@
       "title_en": "Global annual atmospheric CO2 growth rate",
       "unit": "ppm/年",
       "content_status": "作成中",
-      "revision": 2,
-      "updated_at": "2026-12-09",
+      "revision": 3,
+      "updated_at": "2026-12-23",
       "wikipedia": {
         "summary": "二酸化炭素は炭素原子一個と酸素原子二個からなる化合物である。大気中では微量成分として存在し、赤外線の吸収と放射に関わる温室効果ガスでもある。大気中の濃度は人間活動による排出、陸域の光合成と呼吸、海洋との交換などに伴って変化する。気象観測では乾燥空気の物質量に対する二酸化炭素の物質量の比をppmで示すことが多い。濃度そのものと一定期間の増加幅、排出量は別の物理量である。観測網から推定した全球平均と都市や室内の局所測定値も区別する。",
         "scope": "二酸化炭素・大気濃度・炭素循環",
@@ -703,10 +703,10 @@
         {
           "id": "CONV",
           "organization": "IPCC",
-          "title": "AR4 WG1 7.3.1.3",
-          "url": "https://archive.ipcc.ch/publications_and_data/ar4/wg1/en/ch7s7-3-1-3.html",
-          "section": "2.12GtC/ppm換算の検索抜粋確認",
-          "checked_at": "2026-12-09"
+          "title": "AR4 WG I Chapter 7 — Couplings Between Changes in the Climate System and Biogeochemistry",
+          "url": "https://www.ipcc.ch/site/assets/uploads/2018/02/ar4-wg1-chapter7-1.pdf",
+          "section": "表7.1 注b。大気中CO₂濃度の年増加1 ppmに対して約2.12 GtCの大気中炭素増加。排出量全体とは区別する。",
+          "checked_at": "2026-12-23"
         }
       ],
       "qualifications": [

@@ -9,7 +9,7 @@
       "title_en": "Japan: Cereal yield (kg per hectare), annual",
       "unit": "kg/ha",
       "content_status": "作成中",
-      "revision": 4,
+      "revision": 5,
       "updated_at": "2026-12-23",
       "wikipedia": {
         "summary": "作物の単収は、収穫された農産物の量を栽培または収穫面積との関係で表した指標である。品種の改良、気象、土壌、養分、水管理、病害虫対策、栽培技術が生産性に関係する。面積当たりの収穫量が増えても、投入する資源や費用が増える場合には経済的な生産性が改善したとは限らない。単収の比較には面積、重量、対象となる作物の定義が必要となる。国際統計の穀物単収を扱うときは、個々の作物の栽培条件だけでなく統計に含まれる穀物の構成も確認する。",
@@ -398,7 +398,8 @@
               ],
               "refs": [
                 "GUIDE",
-                "METER"
+                "METER",
+                "VOLFLOW"
               ]
             },
             {
@@ -706,7 +707,15 @@
           "organization": "USGS",
           "title": "How Streamflow is Measured",
           "url": "https://www.usgs.gov/special-topics/water-science-school/science/how-streamflow-measured",
-          "section": "流量測定の原理。管路計器の設置仕様は対象外",
+          "section": "流量測定の原理。管路計器の設置仕様は対象外（2026-12-23 再取得時HTTP 403、本文の再照合は未了）",
+          "checked_at": "2026-12-23"
+        },
+        {
+          "id": "VOLFLOW",
+          "organization": "OpenStax / BCcampus",
+          "title": "College Physics",
+          "url": "https://pressbooks.bccampus.ca/collegephysics/chapter/flow-rate-and-its-relation-to-velocity/",
+          "section": "12.1 体積流量と断面平均流速。計器精度の規格は対象外",
           "checked_at": "2026-12-23"
         }
       ],

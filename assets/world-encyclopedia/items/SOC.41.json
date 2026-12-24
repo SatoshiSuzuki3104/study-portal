@@ -9,8 +9,8 @@
       "title_en": "Nurses and midwives (per 1,000 people)",
       "unit": "人/千人",
       "content_status": "作成中",
-      "revision": 1,
-      "updated_at": "2026-12-09",
+      "revision": 2,
+      "updated_at": "2026-12-23",
       "wikipedia": {
         "summary": "看護は人々の健康を維持し、病気や障害のある人の生活を支える専門的な活動である。助産は妊娠・出産とその前後の母子への支援を中心とする。これらの専門職が働く場所は病院に限らず、地域、在宅、保健施設などにも広がる。国によって資格制度と専門職の分類が異なるため、同じ職名の人数だけを比べても業務内容や供給能力が一致するとは限らない。医療人材の配置を理解するには人口当たりの人数と、勤務時間、地域分布、職種別の技能を区別する必要がある。",
         "scope": "指標に関連する専門領域の上位概念",
@@ -588,11 +588,11 @@
         },
         {
           "id": "WHO",
-          "organization": "WHO",
-          "title": "Nurses and midwives (per 1,000 people) metadata",
-          "url": "https://www.who.int/data/gho/indicator-metadata-registry/imr-details/health-workers-density-%28per-10-000-population%29--by-occupation",
-          "section": "WHO統計の定義、対象と単位",
-          "checked_at": "2026-12-09"
+          "organization": "WHO / United Nations",
+          "title": "SDG 3.c.1 Health worker density and distribution",
+          "url": "https://unstats.un.org/sdgs/metadata/files/Metadata-03-0C-01.pdf",
+          "section": "SH_MED_DEN 看護・助産人材は人口1万人当たり。千人当たりへの換算は10で割る。対象職種・年・人口範囲も照合する。",
+          "checked_at": "2026-12-23"
         },
         {
           "id": "JP",

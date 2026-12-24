@@ -160,6 +160,8 @@ def pair_evidence_status(payload, observations, now):
     datum = extra.get("datum")
     if not isinstance(datum, str) or not datum.strip():
         return "INVALID"
+    if extra.get("current_raw_hash", payload["raw_hash"]) != payload["raw_hash"]:
+        return "INVALID"
     expected = (
         (extra["observed_at"], extra["current_m"], payload["raw_hash"]),
         (extra["previous_at"], extra["previous_m"], extra["previous_raw_hash"]),

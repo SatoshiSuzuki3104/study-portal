@@ -64,6 +64,7 @@ jobs:
         env:
           WORLD_SUPABASE_URL: ${{ vars.WORLD_SUPABASE_URL }}
           WORLD_SUPABASE_SECRET: ${{ secrets.WORLD_SUPABASE_SECRET }}
+          WORLD_JEPX_ENABLED: ${{ vars.WORLD_JEPX_ENABLED }}
         run: python3 world_backend/world_saved_coverage.py
       - name: Preserve saved coverage evidence
         if: ${{ !cancelled() && hashFiles('world-saved-coverage.json') != '' }}

@@ -488,6 +488,57 @@ def check_real_indicator_gallery(browser):
     page.close()
 
 
+def check_gallery_reading_position(browser):
+    """Late article text above the card must not push the active gallery out of view."""
+    page = browser.new_page(viewport={"width": 844, "height": 390}, has_touch=True)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.route("**/*", lambda route: route.abort())
+    page.route(
+        "https://fixture.test/",
+        lambda route: route.fulfill(content_type="text/html", body="<main></main>"),
+    )
+    page.goto("https://fixture.test/")
+    page.add_style_tag(path=ROOT / "portal4.css")
+    page.add_script_tag(path=ROOT / "world-encyclopedia.js")
+    html = HTML.read_text(encoding="utf-8")
+    page.add_script_tag(
+        content=html.split('<script id="nexus-background-gallery">', 1)[1].split("</script>", 1)[0]
+    )
+    metrics = json.loads((ROOT / "world500_catalog.json").read_text(encoding="utf-8"))["metrics"]
+    metric = next(m for m in metrics if m["id"] == "WX.19")
+    entry = json.loads(
+        (ROOT / "assets/world-encyclopedia/items/WX.19.json").read_text(encoding="utf-8")
+    )
+    page.evaluate(
+        """metric => {
+        window.fetch = url => String(url).includes('/items/WX.19.json')
+            ? new Promise(resolve => { window.finishEntry = data => resolve(Response.json(data)); })
+            : Promise.resolve(new Response(null, {status:404}));
+        WorldEncyclopedia.open({metric:()=>metric, records:()=>[], groups:{WX:'気象'},
+            study:()=>({}), missing:()=>"", qualifications:()=>[]}, metric.id, '2026-12-10');
+    }""",
+        metric,
+    )
+    page.wait_for_function("typeof finishEntry === 'function'")
+    toggle = page.locator(".nexus-background-toggle")
+    toggle.evaluate("button => button.scrollIntoView({block:'center'})")
+    toggle.press("Space")
+    expect(toggle).to_have_attribute("aria-pressed", "true")
+    panel = page.locator(".official-hero")
+    before = panel.bounding_box()
+    page.evaluate("entry => finishEntry(entry)", entry)
+    page.locator(".world528-wiki-intro").wait_for()
+    expect(toggle).to_be_focused()
+    expect(toggle).to_have_attribute("aria-pressed", "true")
+    assert abs(panel.bounding_box()["y"] - before["y"]) <= 1
+    page.keyboard.press("Space")
+    expect(toggle).to_have_attribute("aria-pressed", "false")
+    assert abs(panel.bounding_box()["y"] - before["y"]) <= 1
+    assert not errors, errors
+    page.close()
+
+
 def check_module_scroll(browser, width=390, touch=False):
     page = browser.new_page(viewport={"width": width, "height": 600}, has_touch=touch)
     page.set_content("""
@@ -2931,10 +2982,16 @@ def check_observation_insight_scopes(browser):
                 throw Error('unexpected fixture request: ' + url);
             }
             window.insightRequests.push(JSON.parse(init.body));
-            if (window.insightRateLimited) return {status:429};
+            if (window.insightStatus) return {status:window.insightStatus};
+            if (window.switchOnResponse) {
+                const key = 'techStudyPortal.v2.session';
+                const current = JSON.parse(localStorage.getItem(key));
+                localStorage.setItem(key, JSON.stringify({...current, user:{id:'other'}}));
+            }
             return {ok:true, json:async()=>({
-                sections:[{kind:'fact',text:'合成データ',evidenceIds:['S1'],emphasis:[]}],
-                provider:'fixture', model:'fixture', promptVersion:'fixture'
+                sections:[{kind:'fact',text:'合成データ',evidenceIds:['S1'],
+                    emphasis:[{phrase:'合成',kind:'important'}]}],
+                provider:'Fixture AI', model:'fixture-model', promptVersion:'fixture-version'
             })};
         };
         const el = (tag, value, css) => {
@@ -2964,6 +3021,31 @@ def check_observation_insight_scopes(browser):
     assert page.evaluate("window.insightRequests.length") == 0
     page.get_by_text("AI観測アシスタント", exact=True).click()
     world = page.locator('[data-insight-scope="world"]')
+    session_key = "techStudyPortal.v2.session"
+    session = page.evaluate("key => localStorage.getItem(key)", session_key)
+    for invalid in (
+        None,
+        {"expires": 0},
+        {"expires": None},
+        {"expires": "invalid"},
+        {"access": " "},
+        {"user": {}},
+        {"project": 42},
+        {"project": "https://other.nexus.test"},
+    ):
+        page.evaluate(
+            """([key, raw, patch]) => {
+                if (!patch) return localStorage.removeItem(key);
+                const value = {...JSON.parse(raw), ...patch};
+                if (patch.expires === null) delete value.expires;
+                localStorage.setItem(key, JSON.stringify(value));
+            }""",
+            [session_key, session, invalid],
+        )
+        world.get_by_role("button").click()
+        assert "クラウド同期にログイン" in world.inner_text()
+        assert page.evaluate("window.insightRequests.length") == 0
+    page.evaluate("([key, value]) => localStorage.setItem(key, value)", [session_key, session])
     world.get_by_role("button").click()
     world.get_by_text("合成データ", exact=False).wait_for()
     level = page.get_by_label("AI考察の範囲")
@@ -2987,6 +3069,10 @@ def check_observation_insight_scopes(browser):
     metric.get_by_text("合成データ", exact=False).wait_for()
     requests = page.evaluate("window.insightRequests")
     assert len(requests) == 3
+    assert "Fixture AI" in metric.inner_text()
+    assert "fixture-model" in metric.inner_text()
+    assert metric.locator(".world500-comment-important").count() == 1
+    assert any(series["role"] == "primary" for series in requests[2]["series"])
     assert {s["name"] for s in requests[0]["series"]} == {"WX.01", "AIR.01", "SEA.01"}
     assert [s["name"] for s in requests[1]["series"]] == ["WX.01"]
     assert [p for series in requests[2]["series"] for p in series["points"]] == [["2024-03-01", 1]]
@@ -3003,13 +3089,24 @@ def check_observation_insight_scopes(browser):
     category.get_by_text("有効な保存済み数値系列がありません。", exact=True).wait_for()
     assert page.evaluate("window.insightRequests.length") == 3
     selected_field.select_option("AIR")
-    page.evaluate("window.insightRateLimited = true")
+    for status, message in (
+        (429, "AI無料枠または利用上限"),
+        (403, "本人限定"),
+        (401, "クラウド同期にログイン"),
+    ):
+        page.evaluate("status => window.insightStatus = status", status)
+        category.get_by_role("button").click()
+        category.get_by_text(message, exact=False).wait_for()
+    assert page.evaluate("window.insightRequests.length") == 6
+    page.evaluate("window.insightStatus = 0; window.switchOnResponse = true")
     category.get_by_role("button").click()
-    category.get_by_text("AI無料枠または利用上限", exact=False).wait_for()
-    page.evaluate("localStorage.removeItem('techStudyPortal.v2.session')")
+    expect(category.get_by_role("button")).to_be_enabled()
+    assert "クラウド同期にログイン" in category.inner_text()
+    assert "合成データ" not in category.inner_text()
+    page.evaluate("key => localStorage.removeItem(key)", session_key)
     category.get_by_role("button").click()
     category.get_by_text("クラウド同期にログイン", exact=False).wait_for()
-    assert page.evaluate("window.insightRequests.length") == 4
+    assert page.evaluate("window.insightRequests.length") == 7
     page.close()
 
 
@@ -3216,6 +3313,7 @@ def main():
         check_encyclopedia_click_affordance(browser)
         check_indicator_backgrounds(browser)
         check_real_indicator_gallery(browser)
+        check_gallery_reading_position(browser)
         check_encyclopedia_cache_update(browser)
         check_metric_kind_selection(browser)
         check_observation_row_detail(browser)

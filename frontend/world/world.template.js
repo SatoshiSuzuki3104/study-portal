@@ -4112,6 +4112,8 @@
         },
         c,
         5000,
+        // The history cache owns sharing so refresh can bypass an older in-flight page.
+        { share: false },
       )
         .then(filterRows)
         .then((rows) => {
@@ -4957,6 +4959,8 @@
     card.append(details);
   }
   function missingStatus(m) {
+    const notice = observationDashboard.storageNotice(m);
+    if (notice) return notice;
     if (periodicIds.has(m.id)) return periodEmptyStatus();
     if (!lastFresh || fromCache) return '選択日保存値なし・オンライン未確認';
     if (riverReferenceIds.has(m.id)) {

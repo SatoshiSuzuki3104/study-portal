@@ -59,7 +59,7 @@ def setup_page(browser, width, successful_photo_urls, automatic=True, *, context
         elif url == "https://fixture.test/nexus-discovery-catalog.json?v=25":
             route.fulfill(content_type="application/json", body=CATALOG)
         elif url.split("/")[-1] in {
-            "nexus-nature-photos.json?v=694",
+            "nexus-nature-photos.json?v=718",
             "nexus-mountains-index.json?v=694",
             "nexus-rivers-index.json?v=694",
             "nexus-volcanoes-catalog.json?v=694",
@@ -724,15 +724,33 @@ def run_nature_pilot(browser, width):
         assert index.get_by_text("収録カードへ").count() == 2
         index.get_by_text("詳細を見る", exact=True).first.click()
         preview = index.locator("article")
-        assert "写真未収録" in preview.inner_text()
+        if ids[-1] == "M002":
+            assert "夢の散歩" in preview.inner_text()
+            assert "2006-06-24" in preview.inner_text()
+            assert preview.get_by_text("CC BY-SA 3.0", exact=True).count() == 1
+        else:
+            assert "写真未収録" in preview.inner_text()
         assert preview.get_attribute("data-dialogue-item") == "nature:" + ids[-1][0] + "101"
         search.fill(term)
         assert preview.count() == 0
         assert index.locator("li").count() == hits
+        if ids[-1] == "M002":
+            for mountain, terms in (
+                ("北岳", "CC0 1.0"),
+                ("開聞岳", "著作者によるパブリックドメイン宣言"),
+            ):
+                search.fill(mountain)
+                index.get_by_text("詳細を見る", exact=True).click()
+                assert preview.get_by_role("link", name=terms, exact=True).is_visible()
         if ids[-1] == "R002":
             search.fill("木曽川水系")
             index.get_by_text("詳細を見る", exact=True).click()
             assert "木曽川 229 km" in preview.inner_text()
+            assert (
+                preview.get_by_text("川の歴史", exact=True)
+                .get_attribute("href")
+                .endswith("/0509_kiso_01.html")
+            )
             assert "イタセンパラ" in preview.inner_text()
             assert "長良川河口堰" in preview.inner_text()
             assert (
@@ -1158,7 +1176,8 @@ def verify_science_dialogue(browser, width):
     assert page.evaluate("aiFixture.calls.length") == 0
     question.fill("幻日はなぜ見えますか？")
     send.click()
-    expect(status).to_contain_text("未設定")
+    expect(status).to_contain_text("接続が未設定")
+    expect(status).to_contain_text("質問は送信されていません")
     assert page.evaluate("aiFixture.calls.length") == 0
     page.evaluate("configureFixtureAi()")
     denied_status = page.evaluate(
@@ -1232,6 +1251,9 @@ def verify_science_dialogue(browser, width):
     page.evaluate("aiFixture.status = 429")
     send.click()
     expect(status).to_contain_text("利用上限")
+    page.evaluate("aiFixture.status = 503")
+    panel.get_by_role("button", name="再試行").click()
+    expect(status).to_contain_text("現在利用できません")
     page.evaluate("aiFixture.status = 502")
     panel.get_by_role("button", name="再試行").click()
     expect(status).to_contain_text("取得できません")
@@ -1290,8 +1312,8 @@ def verify_cosmos(browser, width):
     assets = {
         "cosmos/index.html": "text/html",
         "cosmos/atlas.css?v=693": "text/css",
-        "cosmos/atlas.mjs?v=694": "text/javascript",
-        "cosmos/catalog.mjs?v=694": "text/javascript",
+        "cosmos/atlas.mjs?v=718": "text/javascript",
+        "cosmos/catalog.mjs?v=718": "text/javascript",
         "assets/cosmos/apollo17-blue-marble.webp": "image/webp",
         "assets/exoplanets/gallery/eso1821a.webp": "image/webp",
     }
@@ -1306,7 +1328,11 @@ def verify_cosmos(browser, width):
 
     page.route("**/*", serve_cosmos)
     page.goto("https://fixture.test/cosmos/index.html")
-    page.locator("#count").get_by_text("30件", exact=True).wait_for()
+    page.locator("#count").get_by_text("37件", exact=True).wait_for()
+    page.get_by_role("button", name="水星の詳細を見る", exact=True).click()
+    page.get_by_role("button", name="約2周", exact=True).click()
+    assert page.get_by_text(re.compile(r"^正解。\s*176")).is_visible()
+    page.keyboard.press("Escape")
     assert page.locator("#category option").count() == 11
     page.get_by_role("button", name="月の詳細を見る", exact=True).click()
     page.get_by_role("button", name="約2.56秒", exact=True).click()

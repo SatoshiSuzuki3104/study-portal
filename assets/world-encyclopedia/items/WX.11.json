@@ -9,8 +9,8 @@
       "title_en": "Actual water vapor pressure",
       "unit": "hPa",
       "content_status": "作成中",
-      "revision": 2,
-      "updated_at": "2026-12-08",
+      "revision": 3,
+      "updated_at": "2026-12-23",
       "wikipedia": {
         "summary": "蒸気圧とは、物質の気相が及ぼす圧力を考えるための概念である。化学で平衡蒸気圧という場合は液相または固相と気相が平衡しているときの圧力を指すことが多い。気象学では空気中に実際に存在する水蒸気の分圧を水蒸気圧と呼び、所定温度で液水または氷と平衡になる飽和水蒸気圧とは区別する。実際の分圧を飽和圧で割ると相対湿度が得られる。露点は同じ水蒸気圧に対応する飽和温度である。これらの関係を使えば、湿度の変化が空気の水分量の変化によるのか、それとも温度の変化によるのかを考える手掛かりになる。さらに気体の状態方程式を介して水蒸気密度に、現地気圧を用いて混合比に変換できる。水蒸気圧は地上気象だけでなく、空調、結露、乾燥、物質移動にも関係する。",
         "scope": "上位概念：日本語版 蒸気圧／英語版 Vapor pressure。気象学の実際の分圧に対象を限定。",
@@ -1119,9 +1119,9 @@
           "id": "PRESS",
           "organization": "Vaisala",
           "title": "Beyond the dew-point value: How to ensure high-quality dry compressed air in your process",
-          "url": "https://www.vaisala.com/en/expert-article/beyond-dew-point-value-how-ensure-high-quality-dry-compressed-air-in-your-process",
+          "url": "https://www.vaisala.com/en/expert-article/beyond-dew-point-value-how-ensure-high-quality-dry-compressed-air-your-process",
           "section": "How to measure dew point correctly / Where to measure dew point。測定圧力とサンプリング位置。メーカー技術資料であり個別設備規格ではない。",
-          "checked_at": "2026-12-08"
+          "checked_at": "2026-12-23"
         },
         {
           "id": "HUM",

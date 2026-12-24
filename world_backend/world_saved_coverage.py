@@ -12,9 +12,11 @@ import time
 import urllib.parse
 import urllib.request
 
+import jepx_spot
+
 from nexus_catalog import load_catalog, validate_catalog
 from world_operations_audit import catalog_consistency
-from saved_series_routes import ADAPTER_ROUTES, WDI_SAVE_HOLDS
+from saved_series_routes import ADAPTER_ROUTES, WDI_SAVE_HOLDS, WDI_SAVE_ROUTES
 from sea_quality_audit import POLICY as MARINE_POLICY
 from space_weather_audit import UTC_DAILY
 
@@ -215,11 +217,56 @@ def missing_assessment(item, entry):
     if not item["supported"]:
         return "catalog_unrouted"
     routes = entry.get("routes", [])
+    # Mirror the collector's exact gate. A successful probe is not a database write.
+    if (
+        item["metric_id"] in jepx_spot.COLUMNS
+        and routes
+        and all(route["source_id"] == jepx_spot.SOURCE for route in routes)
+        and "WORLD_JEPX_ENABLED" in os.environ
+        and os.environ["WORLD_JEPX_ENABLED"] != "true"
+    ):
+        return "jepx_probe_only"
     if routes and all(
         (item["metric_id"], route["source_id"]) in WDI_SAVE_HOLDS for route in routes
     ):
         return "license_hold"
     return "collection_or_publication_unverified"
+
+
+# Operational review thresholds, never provider deadlines or proof of publication.
+REVIEW_DAYS = {
+    1: {
+        "mlit_hirakata_gauge_probe",
+        "jwa_river_probe",
+        "jma_keihoku_rain_probe",
+        "jma_volcano_level509",
+        "gmo_btc510",
+        "gmo_eth510",
+        "usgs",
+        "usgs_japan_box",
+    },
+    7: {
+        "iers_lod510",
+        "cpc_ao521",
+        "cpc_aao521",
+        "cpc_nao521",
+        "cpc_pna521",
+        "mof_jgb10",
+        "fred_us10y",
+    },
+    14: {"fred_brent", "fred_gas", "fred_wti"},
+    31: {"noaa_igra_derived"},
+    62: {"jwa_hiyoshi_rain_probe"},
+    180: {
+        "mlit_katsura_quality_probe",
+        "mlit_yodo_sample_probe",
+        "gml_co2_monthly515",
+        "gml_ch4_monthly515",
+        "gml_n2o_monthly515",
+        "gml_sf6_monthly515",
+    },
+}
+SOURCE_LIMIT = {source: days for days, sources in REVIEW_DAYS.items() for source in sources}
 
 
 def saved_freshness(item, entry, cutoff):
@@ -297,6 +344,25 @@ def saved_freshness(item, entry, cutoff):
         apply_age_limit(result, 2)
         if metric in UTC_DAILY and age == 3:
             result["state"] = "utc_boundary_review"
+    elif source in {"jma_quake509", "jma_volcano509", "osaka_press511", "suita_news511"}:
+        result["state"] = "event_dependent"
+    elif source in SOURCE_LIMIT:
+        apply_age_limit(result, SOURCE_LIMIT[source])
+    elif kind == "DERIVED" and (
+        (metric, source) in WDI_SAVE_ROUTES
+        or (metric, source) in {("GHG.07", "gml_n2o_growth515"), ("GHG.08", "gml_sf6_growth515")}
+    ):
+        # Allow a full publication year after the observation year before review.
+        observed = dt.date.fromisoformat(row["local_date"])
+        result["expected_through"] = dt.date(cutoff.year - 2, 12, 31).isoformat()
+        result["state"] = (
+            "annual_age_review"
+            if observed.month != 12
+            or observed.day != 31
+            or observed.year < cutoff.year - 2
+            or observed.year >= cutoff.year
+            else "annual_reference_covered"
+        )
     return result
 
 

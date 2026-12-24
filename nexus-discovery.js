@@ -977,7 +977,10 @@
                   401: 'クラウド同期にログインしてから送信してください。',
                   403: 'このアカウントにはAI対話の利用権限がありません。',
                   429: 'AI無料枠または利用上限に達しました。時間をおいて再試行してください。',
-                  503: 'AI対話は未設定か、サービスが一時的に利用できません。',
+                  503:
+                    error?.code === 'DISCOVERY_UNCONFIGURED'
+                      ? 'この端末の接続が未設定です。質問は送信されていません。図鑑を閉じ、クラウド同期の「設定・ログイン」で接続とログインを済ませてください。'
+                      : 'AI対話を現在利用できません。時間をおいて再試行してください。',
                 }[error?.status] || 'AIの回答を取得できませんでした。';
         retry.hidden = false;
       } finally {
@@ -3410,7 +3413,12 @@
   }
   function appendNaturePhoto(article, item) {
     const jma = item.license === 'P-DATA-1.0';
-    const license = item.license.startsWith('CC ') ? item.license : 'CC BY-SA ' + item.license;
+    const license = /^[234]\.0$/.test(item.license) ? 'CC BY-SA ' + item.license : item.license;
+    const terms = {
+      'CC0 1.0': 'https://creativecommons.org/publicdomain/zero/1.0/',
+      'PD-self': item.photoSource,
+      'P-DATA-1.0': 'https://www.jma.go.jp/jma/kishou/info/coment.html',
+    };
     const art = node('div', 'nx-discovery-art');
     let loading = false;
     const show = action('実写真を表示', loadNaturePhoto);
@@ -3450,12 +3458,15 @@
       node('small', '', '撮影・提供: ' + item.author),
       externalLink('写真原典', item.photoSource),
       externalLink(
-        jma ? '気象庁利用条件（公共データ利用規約）' : license,
         jma
-          ? 'https://www.jma.go.jp/jma/kishou/info/coment.html'
-          : 'https://creativecommons.org/licenses/' +
-              license.slice(3).toLowerCase().replace(' ', '/') +
-              '/',
+          ? '気象庁利用条件（公共データ利用規約）'
+          : license === 'PD-self'
+            ? '著作者によるパブリックドメイン宣言'
+            : license,
+        terms[license] ||
+          'https://creativecommons.org/licenses/' +
+            license.slice(3).toLowerCase().replace(' ', '/') +
+            '/',
       ),
     );
   }
@@ -3475,6 +3486,7 @@
     article.append(
       node('p', '', '国交省「日本の川」掲載河川：' + row.river + '。' + row.reference),
       externalLink('河川概要・流域図', riverProfileUrl(row.profile)),
+      externalLink('川の歴史', riverProfileUrl(row.profile, '01')),
       externalLink('自然環境', riverProfileUrl(row.profile, '04')),
       externalLink('主な災害（過去の記録）', riverProfileUrl(row.profile, '02')),
     );
@@ -3518,7 +3530,7 @@
         const [response, photos] = await Promise.all([
           fetch('./nexus-' + file + '.json?v=694'),
           mountains || volcanoes
-            ? fetch('./nexus-nature-photos.json?v=694')
+            ? fetch('./nexus-nature-photos.json?v=718')
                 .then((res) => (res.ok ? res.json() : null))
                 .catch(() => null)
             : {},
@@ -3572,7 +3584,7 @@
             photo &&
             /^https:\/\/thumb\.wikimedia\.org\/wikipedia\/commons\/thumb\//.test(photo.image) &&
             /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/.test(photo.photoSource) &&
-            /^CC BY(?:-SA)? [234]\.0$/.test(photo.license) &&
+            /^(?:CC BY(?:-SA)? [234]\.0|CC0 1\.0|PD-self)$/.test(photo.license) &&
             photo.author &&
             photo.date
           ) {

@@ -1,0 +1,836 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "FIN",
+  "items": {
+    "FIN.32": {
+      "metric_id": "FIN.32",
+      "title_ja": "日本 財・サービス輸出の対GDP比（年次）",
+      "title_en": "Japan: Exports of goods and services (% of GDP)",
+      "unit": "%",
+      "content_status": "作成中",
+      "revision": 1,
+      "updated_at": "2026-12-23",
+      "wikipedia": {
+        "summary": "貿易には、国境を越えて商品を売買する取引に加え、旅行や輸送などのサービスの取引もある。同じ取引を売り手と買い手が属する経済のどちらから見るかで、輸出と輸入の呼び方が変わる。日本に居住する事業者が非居住者に提供する宿泊サービスは、日本国内で消費されてもサービス輸出になる。物が国境を越えたかだけで分類すると観光の受取を落とす。国の大きさが異なると金額の比較だけでは取引の相対的な規模が分かりにくい。そこで国内総生産を共通の物差しとして使う。",
+        "scope": "日英の貿易一般の解説。統計上の定義はWDIを参照。",
+        "difference": "日本 財・サービス輸出の対GDP比（年次）は日本の年次比率で、個別取引の金額ではない。",
+        "checked_at": "2026-12-23",
+        "ja": {
+          "title": "貿易",
+          "url": "https://ja.wikipedia.org/wiki/%E5%9B%BD%E9%9A%9B%E8%B2%BF%E6%98%93"
+        },
+        "en": {
+          "title": "International trade",
+          "url": "https://en.wikipedia.org/wiki/International_trade"
+        },
+        "attribution": "日英Wikipediaの貿易概説を参考に独自記述。図はWDIから作成。"
+      },
+      "article": {
+        "version": 1,
+        "title": "日本 財・サービス輸出の対GDP比（年次）",
+        "lead": "海外の旅行者が日本の宿に支払う宿泊料は、なぜ日本の輸出に入るのか。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 取引を追う",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "海外の旅行者が日本の宿に支払う宿泊料は、なぜ日本の輸出に入るのか。日本に居住する事業者が非居住者に提供する宿泊サービスは、日本国内で消費されてもサービス輸出になる。物が国境を越えたかだけで分類すると観光の受取を落とす。"
+                }
+              ],
+              "refs": [
+                "EXP",
+                "EXPDEF"
+              ]
+            },
+            {
+              "title": "B02 分子を決める",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "居住者から非居住者への財の経済的所有権の移転と、居住者が非居住者に提供したサービスが対象。財では物流の経路と経済的所有者の変化を区別する。サービスでは提供者と利用者がどの経済に居住するかを調べる。"
+                }
+              ],
+              "refs": [
+                "EXP",
+                "EXPDEF",
+                "IMP",
+                "IMPDEF",
+                "RSB",
+                "RSBDEF"
+              ]
+            },
+            {
+              "title": "B03 三つの年を比較",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "2022 20.65%、2023 21.06%、2024 21.98%。棒はゼロから右に伸びる。長さは金額ではなく、その年のGDPに対する割合を示す。"
+                },
+                {
+                  "type": "figure",
+                  "id": "trend"
+                }
+              ],
+              "refs": [
+                "EXP",
+                "EXPDEF"
+              ]
+            },
+            {
+              "title": "B04 読み違い",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "輸出品に輸入部品が含まれる場合、販売額全体を国内で生まれた付加価値とみなせない。部品を輸入し組み立てて再輸出する取引では、同じ部品の価値が輸出額にも現れる。"
+                }
+              ],
+              "refs": [
+                "EXP",
+                "EXPDEF",
+                "IMP",
+                "IMPDEF",
+                "RSB",
+                "RSBDEF"
+              ]
+            },
+            {
+              "title": "B05 収支の見取り図",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "2024年は輸出21.98%、輸入22.87%。同一年のGDPを共通の物差しにすると、輸入が輸出を約0.89ポイント上回る。二つの比率の和は取引規模を考える手掛かりであり、収支とは区別する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "pair"
+                }
+              ],
+              "refs": [
+                "EXP",
+                "EXPDEF",
+                "IMP",
+                "IMPDEF",
+                "RSB",
+                "RSBDEF"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 百分率の式",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "分子と分母で通貨単位が消える。比を100倍すればGDPを100と置いた場合の相対的な大きさが分かる。年額と四半期額を混ぜると期間の違いが残る。"
+                },
+                {
+                  "type": "math",
+                  "latex": "r=100X/Y",
+                  "note": "Xは輸出額、Mは輸入額、Yは正のGDP。同年・同じ通貨単位の名目額を使い、rは百分率で表す。"
+                }
+              ],
+              "refs": [
+                "EXP",
+                "EXPDEF",
+                "IMP",
+                "IMPDEF",
+                "RSB",
+                "RSBDEF"
+              ]
+            },
+            {
+              "title": "T02 変化幅",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "2024年の値から2022年の値を引くと+1.33ポイント。計算には丸め前の値を使った。端点間の差なので、年当たりの変化でも伸び率でもない。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "差を2で割ると何を表すか。",
+                  "answer": "二つの年次区間における平均変化幅。各年が同じ幅で変化したとはいえない。"
+                }
+              ],
+              "refs": [
+                "EXP",
+                "EXPDEF"
+              ]
+            },
+            {
+              "title": "T03 共通分母",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "同じ正のGDPを分母とする二つの分数は分子を直接引ける。輸出と輸入の対象国や年次が異なると、この計算は一国の収支を表さない。"
+                },
+                {
+                  "type": "math",
+                  "latex": "100(X-M)/Y=100X/Y-100M/Y",
+                  "note": "Xは輸出額、Mは輸入額、Yは正のGDP。同年・同じ通貨単位の名目額を使い、rは百分率で表す。"
+                }
+              ],
+              "refs": [
+                "EXP",
+                "EXPDEF",
+                "IMP",
+                "IMPDEF",
+                "RSB",
+                "RSBDEF"
+              ]
+            },
+            {
+              "title": "T04 分母だけが動く場合",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮に分子を固定してGDPが10%増えると比率は元の値を1.1で割った値になる。正の比率は低下する。比率の低下から取引額の減少を逆算するには、両年のGDPが必要になる。"
+                }
+              ],
+              "refs": [
+                "EXP",
+                "EXPDEF",
+                "IMP",
+                "IMPDEF",
+                "RSB",
+                "RSBDEF"
+              ]
+            },
+            {
+              "title": "T05 誤差と丸め",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "2023年の表示値で引くと21.06−22.54＝−1.48。各値を小数第3位を四捨五入して表示する際のずれは最大0.005ポイントずつで、差では最大0.01ポイントになる。公表値との照合は丸める前に行う。"
+                }
+              ],
+              "refs": [
+                "EXP",
+                "EXPDEF",
+                "IMP",
+                "IMPDEF",
+                "RSB",
+                "RSBDEF"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 系列を特定",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "世界銀行WDIの日本（JPN）、年次、NE.EXP.GNFS.ZSを使う。取得した版では2025年の値は空欄だった。ゼロの棒を加えたり、2024年の値を翌年へ繰り越したりしない。"
+                }
+              ],
+              "refs": [
+                "EXP",
+                "EXPDEF"
+              ]
+            },
+            {
+              "title": "E02 境界の意味",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "輸出額がGDPと等しければ100%。輸出は総取引額でGDPは付加価値に基づくため、100%を機械的な上限にはできない。この教材では政策上の合格線を設定しない。"
+                }
+              ],
+              "refs": [
+                "EXP",
+                "EXPDEF",
+                "IMP",
+                "IMPDEF",
+                "RSB",
+                "RSBDEF"
+              ]
+            },
+            {
+              "title": "E03 価格と数量",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "同じ数量でも価格が上がれば取引額は増える。GDP側の価格変化も比率に効く。数量の伸びを調べたいときは、価格変動を調整した系列を別に取り出し、基準年と対象範囲を確認する。"
+                }
+              ],
+              "refs": [
+                "EXP",
+                "EXPDEF",
+                "IMP",
+                "IMPDEF",
+                "RSB",
+                "RSBDEF"
+              ]
+            },
+            {
+              "title": "E04 改訂を追跡",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "取得日と対象年を別々に保存する。過去のGDPが改訂されれば取引額が同じでも比率は変わる。旧版と新版が異なるときは先に同じ版の輸出・輸入・純輸出をそろえ、残差を比較する。"
+                }
+              ],
+              "refs": [
+                "EXP",
+                "EXPDEF",
+                "IMP",
+                "IMPDEF",
+                "RSB",
+                "RSBDEF"
+              ]
+            },
+            {
+              "title": "E05 分類の確認",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "日本に居住する事業者が非居住者に提供する宿泊サービスは、日本国内で消費されてもサービス輸出になる。物が国境を越えたかだけで分類すると観光の受取を落とす。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "海外製の部品60を加工して100で輸出した。輸出額はいくらか。",
+                  "answer": "100。単純化して他の中間投入がなければ国内で加えた価値は40だが、輸出額から部品代を引かない。"
+                }
+              ],
+              "refs": [
+                "EXP",
+                "EXPDEF",
+                "IMP",
+                "IMPDEF",
+                "RSB",
+                "RSBDEF"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 現場の判断",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "地域の観光施策を評価するなら、宿泊統計で非居住者の延べ泊数と単価を分ける。全国の輸出比率には自動車や業務サービスも入るため、地元の誘客効果を直接測れない。"
+                }
+              ],
+              "refs": [
+                "EXP",
+                "EXPDEF"
+              ]
+            },
+            {
+              "title": "P02 集計表の設計",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "行に対象年、列に輸出比率、輸入比率、公表純輸出比率、自分で求めた差、その残差を置く。元データと計算列を区別し、欠測を含む行の計算は止める。"
+                }
+              ],
+              "refs": [
+                "EXP",
+                "EXPDEF",
+                "IMP",
+                "IMPDEF",
+                "RSB",
+                "RSBDEF"
+              ]
+            },
+            {
+              "title": "P03 年次の検算",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "2022年の輸出20.6479%から輸入24.2128%を引くと−3.5649%。公表純輸出比率と小数第4位で一致する。差の符号が逆なら、引く順序と列名を確認する。"
+                }
+              ],
+              "refs": [
+                "EXP",
+                "EXPDEF",
+                "IMP",
+                "IMPDEF",
+                "RSB",
+                "RSBDEF"
+              ]
+            },
+            {
+              "title": "P04 説明に必要な資料",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "輸出品に輸入部品が含まれる場合、販売額全体を国内で生まれた付加価値とみなせない。部品を輸入し組み立てて再輸出する取引では、同じ部品の価値が輸出額にも現れる。現場への影響を説明するときは対象の契約や品目が集計にどう含まれるかを先に示し、分からない部分は仮定として明記する。"
+                }
+              ],
+              "refs": [
+                "EXP",
+                "EXPDEF",
+                "IMP",
+                "IMPDEF",
+                "RSB",
+                "RSBDEF"
+              ]
+            },
+            {
+              "title": "P05 報告のまとめ",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "日本の輸出対GDP比は2024年に21.98%。2023年と比べて+0.92ポイント変化した。出典は世界銀行WDI。年次比率だけから月ごとの転換点や個別事業の因果効果は判定できない。"
+                }
+              ],
+              "refs": [
+                "EXP",
+                "EXPDEF",
+                "IMP",
+                "IMPDEF",
+                "RSB",
+                "RSBDEF"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "trend": {
+            "path": "figures/FIN.32/trend.svg",
+            "alt": "2022 20.65%、2023 21.06%、2024 21.98%",
+            "caption": "日本の輸出対GDP比。各年のGDPを分母とする。",
+            "source": "World Bank WDI（CC BY 4.0）日本の年次値から作図。小数第2位まで表示。"
+          },
+          "pair": {
+            "path": "figures/FIN.32/pair.svg",
+            "alt": "輸出 21.98%、輸入 22.87%",
+            "caption": "日本の2024年。輸出比率から輸入比率を引くと純輸出比率になる。",
+            "source": "World Bank WDI（CC BY 4.0）日本の年次値から作図。小数第2位まで表示。"
+          }
+        }
+      },
+      "learning_depth": {
+        "version": 1,
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 取引を追う",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 分子を決める",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 三つの年を比較",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 3,
+              "title": "B04 読み違い",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 4,
+              "title": "B05 収支の見取り図",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 百分率の式",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 変化幅",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "T03 共通分母",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 3,
+              "title": "T04 分母だけが動く場合",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 4,
+              "title": "T05 誤差と丸め",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 0,
+              "title": "E01 系列を特定",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 1,
+              "title": "E02 境界の意味",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "E03 価格と数量",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 3,
+              "title": "E04 改訂を追跡",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 4,
+              "title": "E05 分類の確認",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 0,
+              "title": "P01 現場の判断",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 集計表の設計",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 2,
+              "title": "P03 年次の検算",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 3,
+              "title": "P04 説明に必要な資料",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 報告のまとめ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            }
+          ]
+        },
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "海外の旅行者が日本の宿に支払う宿泊料は、なぜ日本の輸出に入るのか。日本に居住する事業者が非居住者に提供する宿泊サービスは、日本国内で消費されてもサービス輸出になる。物が国境を越えたかだけで分類すると観光の受取を落とす。",
+            "2022 20.65%、2023 21.06%、2024 21.98%。棒はゼロから右に伸びる。長さは金額ではなく、その年のGDPに対する割合を示す。",
+            "日本の輸出対GDP比は2024年に21.98%。2023年と比べて+0.92ポイント変化した。出典は世界銀行WDI。年次比率だけから月ごとの転換点や個別事業の因果効果は判定できない。"
+          ],
+          "figures": [
+            "trend"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 取引を追う"
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "B03 三つの年を比較"
+            },
+            {
+              "tab": "practice",
+              "index": 4,
+              "title": "P05 報告のまとめ"
+            }
+          ],
+          "refs": [
+            "EXP",
+            "EXPDEF",
+            "IMP",
+            "IMPDEF",
+            "RSB",
+            "RSBDEF"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "居住者から非居住者への財の経済的所有権の移転と、居住者が非居住者に提供したサービスが対象。財では物流の経路と経済的所有者の変化を区別する。サービスでは提供者と利用者がどの経済に居住するかを調べる。",
+            "輸出品に輸入部品が含まれる場合、販売額全体を国内で生まれた付加価値とみなせない。部品を輸入し組み立てて再輸出する取引では、同じ部品の価値が輸出額にも現れる。",
+            "2024年は輸出21.98%、輸入22.87%。同一年のGDPを共通の物差しにすると、輸入が輸出を約0.89ポイント上回る。二つの比率の和は取引規模を考える手掛かりであり、収支とは区別する。",
+            "2024年の値から2022年の値を引くと+1.33ポイント。計算には丸め前の値を使った。端点間の差なので、年当たりの変化でも伸び率でもない。",
+            "世界銀行WDIの日本（JPN）、年次、NE.EXP.GNFS.ZSを使う。取得した版では2025年の値は空欄だった。ゼロの棒を加えたり、2024年の値を翌年へ繰り越したりしない。",
+            "地域の観光施策を評価するなら、宿泊統計で非居住者の延べ泊数と単価を分ける。全国の輸出比率には自動車や業務サービスも入るため、地元の誘客効果を直接測れない。"
+          ],
+          "figures": [
+            "trend",
+            "pair"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 分子を決める"
+            },
+            {
+              "tab": "basic",
+              "index": 3,
+              "title": "B04 読み違い"
+            },
+            {
+              "tab": "basic",
+              "index": 4,
+              "title": "B05 収支の見取り図"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 変化幅"
+            },
+            {
+              "tab": "evaluation",
+              "index": 0,
+              "title": "E01 系列を特定"
+            },
+            {
+              "tab": "practice",
+              "index": 0,
+              "title": "P01 現場の判断"
+            }
+          ],
+          "refs": [
+            "EXP",
+            "EXPDEF",
+            "IMP",
+            "IMPDEF",
+            "RSB",
+            "RSBDEF"
+          ]
+        }
+      },
+      "references": [
+        {
+          "id": "EXP",
+          "organization": "World Bank, World Development Indicators",
+          "title": "Exports of goods and services (% of GDP)",
+          "url": "https://api.worldbank.org/v2/country/JPN/indicator/NE.EXP.GNFS.ZS?format=json",
+          "section": "日本 2022–2024年、CC BY 4.0。図は丸め・再構成。",
+          "checked_at": "2026-12-23"
+        },
+        {
+          "id": "EXPDEF",
+          "organization": "World Bank",
+          "title": "NE.EXP.GNFS.ZS",
+          "url": "https://api.worldbank.org/v2/indicator/NE.EXP.GNFS.ZS?format=json",
+          "section": "sourceNote 指標の定義",
+          "checked_at": "2026-12-23"
+        },
+        {
+          "id": "IMP",
+          "organization": "World Bank, World Development Indicators",
+          "title": "Imports of goods and services (% of GDP)",
+          "url": "https://api.worldbank.org/v2/country/JPN/indicator/NE.IMP.GNFS.ZS?format=json",
+          "section": "日本 2022–2024年、CC BY 4.0。図は丸め・再構成。",
+          "checked_at": "2026-12-23"
+        },
+        {
+          "id": "IMPDEF",
+          "organization": "World Bank",
+          "title": "NE.IMP.GNFS.ZS",
+          "url": "https://api.worldbank.org/v2/indicator/NE.IMP.GNFS.ZS?format=json",
+          "section": "sourceNote 指標の定義",
+          "checked_at": "2026-12-23"
+        },
+        {
+          "id": "RSB",
+          "organization": "World Bank, World Development Indicators",
+          "title": "External balance on goods and services (% of GDP)",
+          "url": "https://api.worldbank.org/v2/country/JPN/indicator/NE.RSB.GNFS.ZS?format=json",
+          "section": "日本 2022–2024年、CC BY 4.0。図は丸め・再構成。",
+          "checked_at": "2026-12-23"
+        },
+        {
+          "id": "RSBDEF",
+          "organization": "World Bank",
+          "title": "NE.RSB.GNFS.ZS",
+          "url": "https://api.worldbank.org/v2/indicator/NE.RSB.GNFS.ZS?format=json",
+          "section": "sourceNote 指標の定義",
+          "checked_at": "2026-12-23"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "FIN.33",
+          "relation": "同年の輸出・輸入と差額を照合する。"
+        },
+        {
+          "id": "FIN.49",
+          "relation": "同年の輸出・輸入と差額を照合する。"
+        }
+      ],
+      "qualifications": [],
+      "evaluation_rules": {
+        "scalar": false,
+        "description": "日本の年次GDP比。単位は%。欠測は除外し、同一改訂版で比較する。"
+      }
+    }
+  }
+}
