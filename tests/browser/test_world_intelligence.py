@@ -123,6 +123,19 @@ def check(browser, width, device):
                     },
                 },
             }
+        elif key == "archive.json":
+            body = {
+                "items": [],
+                "coverage": {},
+                "papers": [
+                    {
+                        **NEWS,
+                        "title": f"Black holes {i}",
+                        "url": f"https://arxiv.org/abs/2612.{20000 + i}",
+                    }
+                    for i in range(12)
+                ],
+            }
         elif key == "daily.json":
             daily_stamp = STAMP.replace(DAY, daily_day)
             lead = {
@@ -529,6 +542,21 @@ def check(browser, width, device):
             == state_before
         )
         expect(home.get_by_text(SAVED_SUMMARY, exact=True)).to_be_visible()
+        discovery = page.locator("#dailyPaperDiscovery")
+        expect(discovery).to_contain_text("今日のキーワード")
+        discovery.locator("summary").first.click()
+        expect(discovery.locator("li")).to_have_count(10)
+        page.evaluate("""() => {
+            window.open = url => window.destination = url;
+            document.execCommand = () => { window.copied = document.activeElement.value; return true };
+        }""")
+        discovery.get_by_text("10件まとめてChatGPTで読む").click()
+        prompt = page.evaluate("window.copied")
+        assert len(set(re.findall(r"https://arxiv.org/abs/[0-9.]+", prompt))) == 10
+        assert "一行" in prompt and "全変数" in prompt and "単位" in prompt
+        assert page.evaluate("window.destination") == "https://chatgpt.com/"
+        discovery.get_by_text("1件を解説").first.click()
+        assert page.evaluate("window.copied").count("https://arxiv.org/abs/") == 1
         page.clock.set_fixed_time(datetime(2026, 12, 14, 6, tzinfo=timezone.utc))
         offline = True
         reload_digest()
