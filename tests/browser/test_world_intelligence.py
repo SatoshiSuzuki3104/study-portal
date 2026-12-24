@@ -51,6 +51,7 @@ def check(browser, width, device):
     traffic = {}
     external = []
     paper_count = 1
+    curated_mode = False
     offline = False
     daily_day = DAY
 
@@ -126,6 +127,27 @@ def check(browser, width, device):
                     },
                 },
             }
+            if curated_mode:
+                journal = {
+                    **paper,
+                    "id": "journal-paper",
+                    "source": "crossref-earth-journals",
+                    "publisher": "Atmospheric Chemistry and Physics",
+                    "journal": "Atmospheric Chemistry and Physics",
+                    "title": "Lidar measurements of aerosols",
+                    "summary": "Using lidar measurements, we find a 20% reduction in aerosol concentration.",
+                    "url": "https://doi.org/10.5194/acp-26-1-2026",
+                    "license": "https://creativecommons.org/licenses/by/4.0/",
+                    "selectionSignals": ["method", "result", "quantitative"],
+                }
+                body["science"]["discovery"] = [journal, paper]
+                body["aiSummary"]["entries"]["journal-paper"] = {
+                    "headline": "ライダー観測でエアロゾル濃度の20%低下を報告",
+                    "term": "lidar measurements",
+                    "text": "ライダーによる観測を用いて、大気中の微粒子の濃度が20%低下したと著者が報告した。",
+                    "evidence": journal["summary"],
+                    "generatedAt": STAMP,
+                }
         elif key == "archive.json":
             body = {
                 "items": [],
@@ -231,9 +253,19 @@ def check(browser, width, device):
         expect(discovery.locator(".paper-discovery-visual")).to_have_attribute(
             "data-visual", "space"
         )
-        expect(discovery).to_contain_text("天文学の基礎知識")
-        expect(discovery).to_contain_text("抄録に基づくAI要約")
-        expect(discovery).to_contain_text("根拠（抄録抜粋）")
+        # Legacy snapshot lacks a concrete headline and technical term. The discovery
+        # card deliberately shows the original paper, not a generic invented conclusion.
+        expect(discovery.locator(".paper-discovery-story h3")).to_have_text("合成プレプリント")
+        expect(discovery.locator(".paper-discovery-visual strong")).to_have_text("天文学")
+        expect(discovery).to_contain_text("具体的な日本語要約は未取得")
+        expect(discovery).not_to_contain_text("天文学の基礎知識")
+        expect(discovery.locator(".paper-discovery-summary")).to_have_count(0)
+        original_excerpt = discovery.locator(".paper-discovery-story summary")
+        original_excerpt.click()
+        expect(
+            discovery.get_by_text("The telescope recorded 20 exposures.", exact=True)
+        ).to_be_visible()
+        original_excerpt.click()
         expect(discovery).to_contain_text("原論文の図ではありません")
         expect(discovery).to_contain_text("収集")
         assert discovery.evaluate("node => node.scrollWidth <= node.clientWidth")
@@ -460,8 +492,11 @@ def check(browser, width, device):
         if topic_image.get_attribute("data-visual") != "optics":
             next_paper.click()
         expect(topic_image).to_have_attribute("data-visual", "optics")
-        expect(discovery).to_contain_text("光で計算するとは、どういうこと？")
-        expect(discovery).to_contain_text("上の基礎知識は論文の結論ではありません")
+        expect(discovery.locator(".paper-discovery-story h3")).to_contain_text(
+            "Optical computing Study"
+        )
+        expect(discovery).to_contain_text("具体的な日本語要約は未取得")
+        expect(discovery).not_to_contain_text("自然の仕組みを読み解く")
         expect(discovery.locator(".paper-discovery-summary")).to_have_count(0)
         assert discovery.locator("img").count() == 0
         page.evaluate("""() => {
@@ -584,9 +619,9 @@ def check(browser, width, device):
         )
         expect(home.get_by_text(SAVED_SUMMARY, exact=True)).to_be_visible()
         discovery = page.locator("#dailyPaperDiscovery")
-        expect(discovery).to_contain_text("今日のキーワード")
+        expect(discovery).to_contain_text("研究分野")
         feature_url = discovery.locator(".paper-discovery-title").get_attribute("href")
-        discovery.locator("summary").first.click()
+        discovery.locator(".paper-discovery-more summary").click()
         expect(discovery.locator("li")).to_have_count(10)
         expect(discovery.locator(".paper-discovery-title")).to_have_attribute("href", feature_url)
         expect(discovery.locator(".paper-discovery-position")).to_contain_text("/ 10 件")
@@ -694,7 +729,8 @@ def check(browser, width, device):
         expect(editor.get_by_label("キーワード")).to_have_value(
             discovery.locator(".paper-discovery-visual strong").inner_text()
         )
-        assert editor.get_by_label("豆知識").input_value()
+        expect(editor.get_by_label("豆知識")).to_have_value("")
+        editor.get_by_label("豆知識").fill("原典を確認して記入したテスト用知識")
         editor.get_by_label("驚いたこと").fill("手入力で保存")
         page.evaluate(
             "window.oldGuard = window.sp414RegistrationBlock; window.sp414RegistrationBlock = () => '同期競合中'"
@@ -734,6 +770,57 @@ def check(browser, width, device):
         assert not any(
             "generativelanguage" in (host or "") or "ai-insight" in url for host, url in external
         ), external
+        offline = False
+        curated_mode = True
+        page.locator("#modeHome").click()
+        reload_digest()
+        expect(discovery.locator(".paper-discovery-position")).to_contain_text("/ 2 件")
+        for _ in range(2):
+            if (
+                discovery.locator(".paper-discovery-title")
+                .get_attribute("href")
+                .startswith("https://doi.org/")
+            ):
+                break
+            discovery.get_by_role("button", name="別の候補").click()
+        expect(discovery.locator(".paper-discovery-story h3")).to_have_text(
+            "ライダー観測でエアロゾル濃度の20%低下を報告"
+        )
+        expect(discovery.locator(".paper-discovery-visual strong")).to_have_text(
+            "lidar measurements"
+        )
+        expect(discovery.locator(".paper-discovery-summary")).to_contain_text(
+            "大気中の微粒子の濃度が20%低下したと著者が報告した。"
+        )
+        expect(discovery.locator(".paper-discovery-summary")).to_contain_text(
+            "Using lidar measurements, we find a 20% reduction in aerosol concentration."
+        )
+        expect(discovery).to_contain_text("Atmospheric Chemistry and Physics")
+        expect(discovery).to_contain_text("品質・査読の保証ではありません")
+        expect(discovery.locator(".paper-discovery-title")).to_have_attribute(
+            "href", "https://doi.org/10.5194/acp-26-1-2026"
+        )
+        if not discovery.locator(".paper-discovery-more").evaluate("el => el.open"):
+            discovery.locator(".paper-discovery-more summary").click()
+        expect(discovery.locator(".paper-discovery-list li")).to_have_count(2)
+        journal_item = discovery.locator(".paper-discovery-list li").filter(
+            has_text="ライダー観測でエアロゾル濃度の20%低下を報告"
+        )
+        expect(journal_item).to_have_count(1)
+        journal_item.get_by_role("button", name="学びを登録").click()
+        code = editor.get_by_label("ChatGPTの登録コード")
+        journal_packet = {
+            "doi": "10.5194/acp-26-2-2026",
+            "keywords": ["LiDAR", "エアロゾル"],
+            "fact": "合成論文の観測結果を確認した。",
+            "surprise": "テスト用の記録",
+        }
+        code.fill(marker + json.dumps(journal_packet, ensure_ascii=False))
+        expect(editor).to_contain_text("一致しません")
+        journal_packet["doi"] = "10.5194/acp-26-1-2026"
+        code.fill(marker + json.dumps(journal_packet, ensure_ascii=False))
+        expect(editor.get_by_label("豆知識")).to_have_value(journal_packet["fact"])
+        expect(editor).to_contain_text("コードを反映しました")
         print(f"PASS {width}px, public JSON response bytes {traffic}")
     finally:
         context.close()

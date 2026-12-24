@@ -29,6 +29,118 @@ EXCLUDED = re.compile(
 )
 
 
+PAPER_LICENSES = {
+    "https://creativecommons.org/licenses/by/4.0/",
+    "https://creativecommons.org/publicdomain/zero/1.0/",
+}
+# Suppress medical/clinical topics even when they appear in engineering feeds.
+MEDICAL_PAPER = re.compile(
+    r"\b(?:patient[s]?|clinical|diagnos(?:is|tic|e)|therap(?:y|ies|eutic)|medical|"
+    r"biomedical|oncology|cancer|tumou?r|disease|hospital|radiolog\w*|drug discovery)\b",
+    re.I,
+)
+PAPER_SIGNALS = (
+    (
+        "result",
+        r"\b(?:we (?:find|found|show|prove|demonstrate|establish|observe|derive)|results? (?:show|indicate|suggest)|outperform|achiev\w+|reduc\w+|increase\w+|theorem)\b",
+        4,
+    ),
+    (
+        "method",
+        r"\b(?:experiments?|observations?|measurements?|simulat\w+|datasets?|proof|theorems?|analytical|benchmark|controlled|using)\b",
+        3,
+    ),
+    (
+        "comparison",
+        r"\b(?:baseline|compared (?:with|to)|comparison|versus|outperform|validation|validated)\b",
+        2,
+    ),
+    (
+        "uncertainty",
+        r"\b(?:uncertaint\w+|confidence interval|error bars|limitations?|sensitivity|robustness)\b",
+        2,
+    ),
+    (
+        "reproducibility",
+        r"\b(?:open.source|publicly available|source code|reproducib\w+|data availability)\b",
+        1,
+    ),
+    (
+        "quantitative",
+        r"\d(?:\.\d+)?\s*(?:%|±|km|MHz|GHz|kWh|ms|samples|observations|experiments)\b|\d\s*%",
+        1,
+    ),
+)
+
+
+def paper_source(source):
+    return source.get("preprint") or source.get("paperJournal")
+
+
+def paper_excerpt(abstract):
+    # Keep one contiguous portion, preferring the result-bearing end of a long abstract.
+    text = clean(abstract, 8000)
+    if len(text) <= 700:
+        return text
+    start = max(0, len(text) - 700)
+    boundary = text.find(" ", start)
+    tail = text[boundary + 1 :] if boundary >= start else text[start:]
+    return tail if re.search(PAPER_SIGNALS[0][1], tail, re.I) else text[:700]
+
+
+def paper_selection(rows, sources, today, limit=10):
+    """Transparent abstract-evidence triage, never a peer-review or quality verdict."""
+    ranked = []
+    for row in rows:
+        source = sources.get(row.get("source"), {})
+        title, abstract = row.get("title", ""), row.get("summary", "")
+        if not paper_source(source) or not isinstance(abstract, str) or len(abstract) < 40:
+            continue
+        if MEDICAL_PAPER.search(title + " " + abstract) or row.get("license") not in PAPER_LICENSES:
+            continue
+        age = (today - date.fromisoformat(row["day"])).days
+        if not 0 <= age < 7 or is_data_file(row["url"]):
+            continue
+        identity = re.sub(r"v\d+$", "", row["url"]) if source.get("preprint") else row["url"]
+        signals = [name for name, pattern, _ in PAPER_SIGNALS if re.search(pattern, abstract, re.I)]
+        # Do not fill the daily list with speculative titles or abstracts with no reported result.
+        if "result" not in signals or "method" not in signals:
+            continue
+        priority = sum(weight for name, _, weight in PAPER_SIGNALS if name in signals)
+        tie = hashlib.sha256(f"{today}:{identity}".encode()).hexdigest()
+        ranked.append(
+            (
+                priority,
+                -age,
+                tie,
+                {
+                    **row,
+                    "publisher": row.get("journal") or source["name"],
+                    "selectionSignals": signals,
+                },
+                identity,
+            )
+        )
+    ranked.sort(key=lambda entry: entry[:3], reverse=True)
+    picks, deferred, counts = [], [], {}
+    ids, titles = set(), set()
+    for _, _, _, row, identity in ranked:
+        title = normalized(row["title"])
+        if identity in ids or title in titles:
+            continue
+        ids.add(identity)
+        titles.add(title)
+        key = row["source"]
+        if counts.get(key, 0) >= 2:
+            deferred.append(row)
+            continue
+        counts[key] = counts.get(key, 0) + 1
+        picks.append(row)
+        if len(picks) == limit:
+            return picks
+    return (picks + deferred)[:limit]
+
+
 def read_json(path, fallback=None):
     try:
         return json.loads(path.read_text(encoding="utf-8"))
@@ -253,12 +365,12 @@ def parse_feed(body, source, terms):
                 license_url = fields.get("rights", "").replace("http://", "https://", 1)
                 item["author"] = clean(fields.get("creator", ""), 160)
                 item["summary"] = ""
-                if license_url in {
-                    "https://creativecommons.org/licenses/by/4.0/",
-                    "https://creativecommons.org/publicdomain/zero/1.0/",
-                }:
-                    item["summary"] = clean(abstract, 700)
+                item["category"] = source.get("paperTopic") or fields.get("category", "")[:100]
+                if license_url in PAPER_LICENSES:
+                    item["summary"] = paper_excerpt(abstract)
                     item["license"] = license_url
+                if MEDICAL_PAPER.search(item["title"] + " " + clean(abstract, 8000)):
+                    continue
             items.append(item)
     expected = sum(local_name(node) in {"item", "entry"} for node in container)
     if expected and not items and not source.get("preprint"):
@@ -307,6 +419,89 @@ def law_news(source, start, today, terms):
     return items, result["total_count"] > len(result["laws"])
 
 
+def crossref_papers(source, today, terms):
+    """Bounded, non-medical, journal whitelist; Crossref metadata dates are not timestamps."""
+    start = today - timedelta(days=6)
+    filters = [
+        "type:journal-article",
+        f"from-pub-date:{start}",
+        f"until-pub-date:{today}",
+        "has-abstract:1",
+    ]
+    filters.extend("issn:" + value for value in source["issns"])
+    query = urlencode(
+        {
+            "filter": ",".join(filters),
+            "rows": 100,
+            "sort": "published",
+            "order": "desc",
+            "select": "DOI,title,author,published,published-online,license,abstract,container-title,type,ISSN,update-to",
+        }
+    )
+    response = get_json(source["url"] + "?" + query)["message"]
+    items = []
+    for row in response["items"]:
+        doi = str(row.get("DOI", "")).lower()
+        if (
+            row.get("type") != "journal-article"
+            or not re.fullmatch(r"10\.5194/[a-z0-9.-]+", doi)
+            or not set(row.get("ISSN", [])) & set(source["issns"])
+            or row.get("update-to")
+        ):
+            continue
+        title = (row.get("title") or [""])[0]
+        abstract = row.get("abstract", "")
+        if not isinstance(abstract, str) or MEDICAL_PAPER.search(
+            title + " " + clean(abstract, 8000)
+        ):
+            continue
+        if re.match(r"(?:corrigendum|erratum|retraction|editorial|comment on)\b", title, re.I):
+            continue
+        license_url = next(
+            (
+                entry.get("URL", "").replace("http://", "https://", 1)
+                for entry in row.get("license", [])
+                if entry.get("content-version") == "vor"
+                and entry.get("URL", "").replace("http://", "https://", 1) in PAPER_LICENSES
+                and entry.get("delay-in-days", 1) == 0
+            ),
+            None,
+        )
+        if not license_url:
+            continue
+        parts = (row.get("published-online") or row.get("published") or {}).get("date-parts", [[]])[
+            0
+        ]
+        if len(parts) != 3:
+            continue
+        try:
+            published = date(*parts)
+        except (TypeError, ValueError):
+            continue
+        if not start <= published <= today:
+            continue
+        item = news_item(
+            source, title, "", "https://doi.org/" + doi, published.isoformat(), "published", terms
+        )
+        if not item:
+            continue
+        item.update(
+            summary=paper_excerpt(abstract),
+            license=license_url,
+            category=source["paperTopic"],
+            journal=clean((row.get("container-title") or [source["name"]])[0], 100),
+            author=clean(
+                ", ".join(
+                    " ".join(filter(None, [author.get("given"), author.get("family")]))
+                    for author in row.get("author", [])
+                ),
+                160,
+            ),
+        )
+        items.append(item)
+    return items, response["total-results"] > len(response["items"])
+
+
 def status_for(error):
     if isinstance(error, HTTPError):
         return f"http_{error.code}"
@@ -333,6 +528,9 @@ def collect_source(source, previous, today, start, now, terms):
     try:
         if kind == "law":
             items, partial = law_news(source, start, today, terms)
+            validators = {}
+        elif kind == "crossref":
+            items, partial = crossref_papers(source, today, terms)
             validators = {}
         else:
             body, validators = download(source["url"], source["hosts"], before.get("validators"))
@@ -699,13 +897,13 @@ def collect(output, *, observations=True, clock=None):
         if result["state"] in {"ok", "partial"} and items is not None:
             existing.extend(items)
     headlines = retain_news(
-        (row for row in existing if not sources[row["source"]].get("preprint")),
+        (row for row in existing if not paper_source(sources[row["source"]])),
         start.isoformat(),
         today.isoformat(),
         sources,
     )
     papers = retain_news(
-        (row for row in existing if sources[row["source"]].get("preprint")),
+        (row for row in existing if paper_source(sources[row["source"]])),
         (today - timedelta(days=7)).isoformat(),
         today.isoformat(),
         sources,
@@ -716,7 +914,7 @@ def collect(output, *, observations=True, clock=None):
     coverage[today.isoformat()] = sum(
         result["state"] == "ok" and result.get("checkedAt", "").startswith(today.isoformat())
         for source_id, result in status.items()
-        if not sources[source_id].get("preprint")
+        if not paper_source(sources[source_id])
     )
     coverage = {day: count for day, count in coverage.items() if count}
     yesterday = today - timedelta(days=1)
@@ -762,12 +960,13 @@ def collect(output, *, observations=True, clock=None):
             ),
             "papers": home_digest_items(
                 [],
-                papers,
+                [row for row in papers if sources[row["source"]].get("preprint")],
                 sources,
                 now,
                 limit=3,
                 window_hours=168,
             ),
+            "discovery": paper_selection(papers, sources, today),
         },
     }
     previous_summary = read_json(home_path, {}).get("aiSummary")
