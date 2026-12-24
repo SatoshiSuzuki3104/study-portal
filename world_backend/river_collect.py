@@ -157,7 +157,10 @@ def prepare_gauge(rows, stored, now):
         if date in datums and (datum is None or datum != datums[date]):
             raise ValueError("cannot combine hourly observations with different or unknown datums")
         datums[date] = datum
-        samples.update(gauge_samples(row))
+        # Preserve the first evidence for unchanged samples across rolling downloads.
+        for stamp, sample in gauge_samples(row).items():
+            if stamp not in samples or samples[stamp]["value"] != sample["value"]:
+                samples[stamp] = sample
     out = []
     for row in rows:
         day = dt.date.fromisoformat(row["local_date"])
@@ -222,6 +225,8 @@ def prepare_gauge(rows, stored, now):
                         "previous_at": iso(previous),
                         "current_m": a["value"],
                         "previous_m": b["value"],
+                        # The ingest RPC ignores top-level digest-only changes.
+                        "current_raw_hash": a["raw_hash"],
                         "previous_raw_hash": b["raw_hash"],
                         "datum": datum,
                     },
@@ -255,6 +260,8 @@ def save_and_verify(rows):
                 raise ValueError(
                     "saved payload does not match validated source: " + row["metric_id"]
                 )
+            if row["metric_id"] == "RIV.02" and value.get("raw_hash") != row["raw_hash"]:
+                raise ValueError("saved pair digest mismatch")
             if not HASH.fullmatch(value.get("raw_hash", "")):
                 raise ValueError("saved source digest missing")
     return len(rows)

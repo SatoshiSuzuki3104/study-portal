@@ -368,3 +368,36 @@ class TestSavedCoverage(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ReviewPolicyTest(unittest.TestCase):
+    def test_review_boundary(self):
+        for source, limit in saved.SOURCE_LIMIT.items():
+            entry = {"routes": [{"source_id": source, "data_kind": "OBS"}]}
+            for age, expected in [(limit, "within_age_limit"), (limit + 1, "age_review")]:
+                item = {
+                    "latest_record": {
+                        "source_id": source,
+                        "data_type": "OBS",
+                        "local_date": str(CUTOFF - dt.timedelta(days=age)),
+                    }
+                }
+                self.assertEqual(saved.saved_freshness(item, entry, CUTOFF)["state"], expected)
+
+    def test_year_end_only(self):
+        for metric, source in saved.WDI_SAVE_ROUTES:
+            entry = {"routes": [{"source_id": source, "data_kind": "DERIVED"}]}
+            for day, expected in [
+                ("2024-12-31", "annual_reference_covered"),
+                ("2023-12-31", "annual_age_review"),
+                ("2025-01-01", "annual_age_review"),
+            ]:
+                item = {
+                    "metric_id": metric,
+                    "latest_record": {
+                        "source_id": source,
+                        "data_type": "DERIVED",
+                        "local_date": day,
+                    },
+                }
+                self.assertEqual(saved.saved_freshness(item, entry, CUTOFF)["state"], expected)

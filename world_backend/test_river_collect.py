@@ -55,6 +55,18 @@ class RiverTests(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         river.gauge_samples(row)
 
+    def test_rolling_hash(self):
+        day = dt.date(2026, 12, 8)
+        now = dt.datetime.combine(day, dt.time(12), JST)
+        previous = gauge(day - dt.timedelta(days=1), -3.63)
+        for value, digest in [(-3.61, "a"), (-3.60, "b")]:
+            current = gauge(day, value)
+            current["extra"]["hourly_samples"][0]["raw_hash"] = "b" * 64
+            rows = river.prepare_gauge([current], [previous, gauge(day, -3.61)], now)
+            delta = next(r for r in rows if r["metric_id"] == "RIV.02")
+            self.assertEqual(delta["raw_hash"], digest * 64)
+            self.assertEqual(delta["extra"]["current_raw_hash"], digest * 64)
+
     def test_pair(self):
         day = dt.date(2026, 12, 8)
         now = dt.datetime.combine(day, dt.time(12), JST)
