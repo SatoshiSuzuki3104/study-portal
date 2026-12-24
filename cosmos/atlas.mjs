@@ -128,10 +128,16 @@ function openTopic(topic) {
 }
 
 function renderTopics() {
-  const term = query.value.normalize('NFKC').trim().toLocaleLowerCase();
+  const terms = query.value.normalize('NFKC').trim().toLowerCase().split(/\s+/);
   const filtered = topics.filter((topic) => {
-    const search = `${topic.ja} ${topic.en}`.normalize('NFKC').toLocaleLowerCase();
-    return (filter.value === 'all' || Number(filter.value) === topic.cat) && search.includes(term);
+    const search = [topic.ja, topic.en, topic.kind, categories[topic.cat], topic.id]
+      .join(' ')
+      .normalize('NFKC')
+      .toLowerCase();
+    return (
+      (filter.value === 'all' || Number(filter.value) === topic.cat) &&
+      terms.every((term) => search.includes(term))
+    );
   });
   get('count').textContent = filtered.length
     ? `${filtered.length}件`

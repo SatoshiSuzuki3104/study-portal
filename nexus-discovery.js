@@ -3557,6 +3557,21 @@
           preview.replaceChildren();
           reconcileDialogueSelection();
         }
+        const photoOnly = node('input');
+        photoOnly.type = 'checkbox';
+        const photoLabel = node('label');
+        photoLabel.append(photoOnly, ' 写真ありのみ');
+        const hasPhoto = (row) => {
+          const photo = photos?.[row.name];
+          return Boolean(
+            photo &&
+            /^https:\/\/thumb\.wikimedia\.org\/wikipedia\/commons\/thumb\//.test(photo.image) &&
+            /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/.test(photo.photoSource) &&
+            /^(?:CC BY(?:-SA)? [234]\.0|CC0 1\.0|PD-self)$/.test(photo.license) &&
+            photo.author &&
+            photo.date,
+          );
+        };
         function showEntry(row, label) {
           // Preserve the pilot IDs. Index entries use the fixed first edition numbers from 101.
           const number = mountains ? Number(row.id.slice(2)) : row.number;
@@ -3580,14 +3595,7 @@
             row.facility && catalog.byType.T.find((item) => item.id === row.facility.id);
           let imageKind = 'unknown';
           let caption = photos ? '写真未収録。' : '写真台帳を取得できません。';
-          if (
-            photo &&
-            /^https:\/\/thumb\.wikimedia\.org\/wikipedia\/commons\/thumb\//.test(photo.image) &&
-            /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/.test(photo.photoSource) &&
-            /^(?:CC BY(?:-SA)? [234]\.0|CC0 1\.0|PD-self)$/.test(photo.license) &&
-            photo.author &&
-            photo.date
-          ) {
+          if (hasPhoto(row)) {
             appendNaturePhoto(article, photo);
             imageKind = 'photograph';
             caption = 'Wikimedia Commons 縮小画像。' + photo.caption + '。';
@@ -3652,6 +3660,7 @@
           clearPreview();
           results.replaceChildren();
           for (const row of rows) {
+            if (photoOnly.checked && !hasPhoto(row)) continue;
             const label = mountains
               ? row.id +
                 ' ' +
@@ -3689,8 +3698,7 @@
               entry.append(externalLink(label, rivers + row.path));
             }
             const card = cards[row.id || row.path];
-            if (row.facility || photos?.[row.name])
-              entry.append(node('small', '', ' ｜ 写真あり '));
+            if (row.facility || hasPhoto(row)) entry.append(node('small', '', ' ｜ 写真あり '));
             if (row.profile && card) {
               const profile = node('details');
               profile.append(node('summary', '', '水系資料'));
@@ -3713,6 +3721,7 @@
         }
         filter();
         search.addEventListener('input', filter);
+        photoOnly.addEventListener('change', filter);
         details.append(
           node(
             'p',
@@ -3732,6 +3741,7 @@
             mountains ? gsi : volcanoes ? data.sourceUrl : rivers + 'index.html',
           ),
           search,
+          ...((mountains || volcanoes) && photos ? [photoLabel] : []),
           preview,
           results,
         );
