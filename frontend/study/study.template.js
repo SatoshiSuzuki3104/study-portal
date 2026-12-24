@@ -419,12 +419,16 @@ function sp40QualCommit(p, source) {
       if (oldRec.genre && (oldRec.genre.label !== r.genre || oldRec.genre.topic !== r.topic))
         conflicts.push('問' + r.q + '：既存分類を保持');
     }
-    if (conflicts.length && !confirm(conflicts.join('\n') + '\n既存分類を保持して登録しますか？'))
+    if (
+      source !== 'extension140' &&
+      conflicts.length &&
+      !confirm(conflicts.join('\n') + '\n既存分類を保持して登録しますか？')
+    )
       throw Error('登録を中止しました');
     for (let r of plan.rows) {
       let k = recordKey(r.n),
         oldRec = state.records[k] || {};
-      if (!oldRec.genre) {
+      if (!oldRec.genre && (source !== 'extension140' || !Object.hasOwn(state.records, k))) {
         state.records[k] = {
           ...oldRec,
           genre: {
@@ -439,34 +443,37 @@ function sp40QualCommit(p, source) {
       }
       if (plan.url && !answerEntries(k).some((e) => sp47Conversation(e.url) === plan.url)) {
         let arr = answerEntries(k);
-        state.answers[k] = [
-          ...arr,
-          {
-            id: sp40Id(),
-            title:
-              (source === 'answerUrl' && $('answerTitle').value.trim()) ||
-              '解説 ' + (arr.length + 1),
-            url: plan.url,
-            created: now,
-            updated: now,
-            sel: { ...plan.sel, q: r.n },
-            target: `${qual().n}｜${sub().n}｜${yearText()}｜問${r.q}`,
-            ...(source === 'answerUrl' &&
-            $('answerKeepPrompt').checked &&
-            old.id === plan.sel.id &&
-            old.sub === plan.sel.sub &&
-            old.year === plan.sel.year &&
-            old.q === r.n
-              ? { prompt: $('prompt').value }
-              : {}),
-          },
-        ];
+        const entry = {
+          id: sp40Id(),
+          title:
+            (source === 'answerUrl' && $('answerTitle').value.trim()) || '解説 ' + (arr.length + 1),
+          url: plan.url,
+          created: now,
+          updated: now,
+          sel: { ...plan.sel, q: r.n },
+          target: `${qual().n}｜${sub().n}｜${yearText()}｜問${r.q}`,
+          ...(source === 'answerUrl' &&
+          $('answerKeepPrompt').checked &&
+          old.id === plan.sel.id &&
+          old.sub === plan.sel.sub &&
+          old.year === plan.sel.year &&
+          old.q === r.n
+            ? { prompt: $('prompt').value }
+            : {}),
+        };
+        state.answers[k] = [...arr, entry];
+        if (source === 'extension140') {
+          const events = activityStore();
+          const id = activityEventId('register', k, entry.id);
+          if (!Object.hasOwn(events, id)) events[id] = { kind: 'register', key: k, time: now };
+        }
         added++;
       }
-      cards += sp32Ingest(k, r, plan.url, now);
+      if (source !== 'extension140' || !Object.hasOwn(sp32Read('meta'), k))
+        cards += sp32Ingest(k, r, plan.url, now);
       targets.push({ mode: 'qual', id: k, label: activityDateLabel(k) });
     }
-    captureDailyActivity();
+    if (source !== 'extension140') captureDailyActivity();
     return {
       targets,
       message: `URL追加 ${added}件・分類 ${classified}問・暗記カード ${cards}枚${!plan.url ? '（分類のみ）' : ''}`,
@@ -676,6 +683,73 @@ function sp40Highlight(node) {
   node.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   setTimeout(() => node.classList.remove('g40highlight'), 2200);
 }
+// Run against a detached state. Validation and commit routines are shared with manual registration.
+function sp140Plan(draft, packets, batch) {
+  const live = state;
+  state = draft;
+  const outcomes = [];
+  let firstTarget;
+  try {
+    for (const raw of packets) {
+      let applying = false;
+      try {
+        const p = sp40Packet(raw);
+        if (!p.url || !['qual', 'diary', 'text'].includes(p.kind))
+          throw Error('登録できる分類と会話URLを確認してください。');
+        let result;
+        let skipped = 0;
+        if (p.kind === 'qual') {
+          const plan = sp40QualPlan(p);
+          const rows = p.meta.rows.filter((_, i) => {
+            const id = p.meta.scope + '|' + plan.rows[i].n;
+            const registered = Object.hasOwn(state.answers, id);
+            if (registered) skipped++;
+            return !registered;
+          });
+          if (rows.length) {
+            applying = true;
+            result = sp40QualCommit({ ...p, meta: { ...p.meta, rows } }, 'extension140');
+          }
+        } else if (p.kind === 'diary') {
+          const plan = diary418Plan(p);
+          if (Object.hasOwn(state.diaryStudy.items, plan.date)) skipped++;
+          else {
+            applying = true;
+            result = diary418Commit(p);
+          }
+        } else {
+          const { id, old, req, raw: request } = text417Plan(p);
+          if (old?.deleted || req?.resultId || Object.keys(old?.links || {}).length) skipped++;
+          else if (old) {
+            if (batch) {
+              // Completing an existing textbook request is an individual registration.
+              outcomes.push({ kind: 'outside' });
+              continue;
+            }
+            applying = true;
+            old.links ||= {};
+            old.links[sp40Id()] = { url: p.url, created: new Date().toISOString() };
+            if (req) req.resultId = id;
+            result = { targets: [{ mode: 'text', id }] };
+          } else {
+            applying = true;
+            result = text417Commit(p);
+            if (req) state.textStudy.requests[request.requestId] = { ...req, resultId: id };
+          }
+        }
+        firstTarget ||= result?.targets[0];
+        outcomes.push({ kind: 'checked', added: result?.targets.length || 0, skipped });
+      } catch (error) {
+        if (applying) throw error;
+        outcomes.push({ kind: 'gate' });
+      }
+    }
+    return { outcomes, firstTarget };
+  } finally {
+    state = live;
+  }
+}
+
 async function sp40Register(raw, source) {
   if (busy40) return;
   busy40 = true;

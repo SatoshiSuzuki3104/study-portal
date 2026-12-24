@@ -135,6 +135,9 @@ jobs:
       - name: Real IndexedDB migration and conflict regression
         if: ${{ !cancelled() && steps.chromium_setup.outcome == 'success' }}
         run: python tests/browser/test_storage.py
+      - name: Chromium MV3 registration and five-day sync (isolated fixtures)
+        if: ${{ !cancelled() && steps.chromium_setup.outcome == 'success' }}
+        run: python tests/browser/test_nexus_chrome.py
       - name: EXP authentication, save, restore and mobile regression
         if: ${{ !cancelled() && steps.chromium_setup.outcome == 'success' && hashFiles('tests/browser/test_exp_integration.py') != '' }}
         run: |
