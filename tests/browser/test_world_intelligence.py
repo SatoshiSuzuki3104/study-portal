@@ -421,6 +421,10 @@ def check(browser, width, device):
             expect(page.locator("#modeHome")).to_have_attribute("aria-pressed", "true")
             assert page.evaluate("sessionStorage.getItem('sp40.mode')") == "home"
             expect(home).to_be_visible()
+            # Intersection starts the fetch. The paper card is then inserted above the
+            # digest and can move it by more than a mobile viewport before the assertion.
+            home.scroll_into_view_if_needed()
+            expect(discovery).to_be_visible()
             home.scroll_into_view_if_needed()
             expect(home).to_be_in_viewport()
 
