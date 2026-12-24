@@ -83,6 +83,7 @@ def check(browser, width, device):
             paper = {
                 **NEWS,
                 "id": "paper",
+                "source": "arxiv-astronomy",
                 "title": "合成プレプリント",
                 "summary": "The telescope recorded 20 exposures.",
                 "url": "https://arxiv.org/abs/2612.10001",
@@ -100,7 +101,9 @@ def check(browser, width, device):
                         {
                             **paper,
                             "id": f"extra-{i}",
-                            "title": f"Study <img> & {i}",
+                            "title": f"Optical computing Study <img> & {i}"
+                            if i == 1
+                            else f"Study <img> & {i}",
                             "author": f"Author {i}",
                             "category": "astro-ph",
                             "summary": "abstract " * 20,
@@ -224,6 +227,23 @@ def check(browser, width, device):
         expect(home.get_by_text(SAVED_SUMMARY, exact=True)).to_be_visible()
         expect(home.get_by_text("要約の作成日時", exact=False)).to_contain_text("2026/12/12")
         assert home.locator("img").count() == 0
+        discovery = page.locator("#dailyPaperDiscovery")
+        expect(discovery.locator(".paper-discovery-visual")).to_have_attribute(
+            "data-visual", "space"
+        )
+        expect(discovery).to_contain_text("天文学の基礎知識")
+        expect(discovery).to_contain_text("抄録に基づくAI要約")
+        expect(discovery).to_contain_text("根拠（抄録抜粋）")
+        expect(discovery).to_contain_text("原論文の図ではありません")
+        expect(discovery).to_contain_text("収集")
+        assert discovery.evaluate("node => node.scrollWidth <= node.clientWidth")
+        assert discovery.locator(".paper-discovery-visual").evaluate(
+            """async node => {
+                const url = getComputedStyle(node, '::before').backgroundImage.slice(5, -2);
+                const image = new Image(); image.src = url; await image.decode();
+                return image.naturalWidth === 1536 && image.naturalHeight === 1024;
+            }"""
+        )
         expect(home.get_by_role("link", name="合成プレプリント")).to_have_attribute(
             "href", "https://arxiv.org/abs/2612.10001"
         )
@@ -425,10 +445,27 @@ def check(browser, width, device):
             cards.last.click(position={"x": 10, "y": 10})
             expect(cards.last.get_by_role("radio")).to_be_checked()
             assert home.evaluate("node => node.scrollWidth <= node.clientWidth")
+        # The feature excludes the invalid arXiv URL and rotates valid topics only.
+        expect(discovery.locator(".paper-discovery-position")).to_contain_text("/ 2 件")
+        topic_image = discovery.locator(".paper-discovery-visual")
+        first_visual = topic_image.get_attribute("data-visual")
+        next_paper = discovery.get_by_role("button", name="別の候補")
+        next_paper.click()
+        expect(next_paper).to_be_focused()
+        assert topic_image.get_attribute("data-visual") != first_visual
+        if topic_image.get_attribute("data-visual") != "optics":
+            next_paper.click()
+        expect(topic_image).to_have_attribute("data-visual", "optics")
+        expect(discovery).to_contain_text("光で計算するとは、どういうこと？")
+        expect(discovery).to_contain_text("上の基礎知識は論文の結論ではありません")
+        expect(discovery.locator(".paper-discovery-summary")).to_have_count(0)
+        assert discovery.locator("img").count() == 0
         page.evaluate("""() => {
             window.open = url => window.destination = url;
             document.execCommand = () => { window.copied = document.activeElement.value; return true };
         }""")
+        discovery.get_by_role("button", name="この論文をChatGPTで読む").click()
+        assert "2612.10002v2" in page.evaluate("window.copied")
         radios = cards.get_by_role("radio")
         radios.first.press("Space")
         cards.nth(1).locator("summary").click()
@@ -544,8 +581,12 @@ def check(browser, width, device):
         expect(home.get_by_text(SAVED_SUMMARY, exact=True)).to_be_visible()
         discovery = page.locator("#dailyPaperDiscovery")
         expect(discovery).to_contain_text("今日のキーワード")
+        feature_url = discovery.locator(".paper-discovery-title").get_attribute("href")
         discovery.locator("summary").first.click()
         expect(discovery.locator("li")).to_have_count(10)
+        expect(discovery.locator(".paper-discovery-title")).to_have_attribute("href", feature_url)
+        expect(discovery.locator(".paper-discovery-position")).to_contain_text("/ 10 件")
+        assert discovery.evaluate("node => node.scrollWidth <= node.clientWidth")
         page.evaluate("""() => {
             window.open = url => window.destination = url;
             document.execCommand = () => { window.copied = document.activeElement.value; return true };
@@ -557,6 +598,16 @@ def check(browser, width, device):
         assert page.evaluate("window.destination") == "https://chatgpt.com/"
         discovery.get_by_text("1件を解説").first.click()
         assert page.evaluate("window.copied").count("https://arxiv.org/abs/") == 1
+        # A tab kept open across a scheduled JST collection slot obtains new paper metadata.
+        paper_count = 3
+        page.clock.set_fixed_time(datetime(2026, 12, 13, 9, 31, tzinfo=timezone.utc))
+        with page.expect_event(
+            "requestfinished", predicate=lambda req: req.url == ORIGIN + "home.json"
+        ):
+            page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+        expect(discovery.locator(".paper-discovery-position")).to_contain_text("/ 2 件")
+        expect(discovery.locator(".paper-discovery-title")).to_have_attribute("href", feature_url)
+        expect(discovery.locator(".paper-discovery-more")).not_to_have_attribute("open", "")
         page.clock.set_fixed_time(datetime(2026, 12, 14, 6, tzinfo=timezone.utc))
         offline = True
         reload_digest()
@@ -565,6 +616,7 @@ def check(browser, width, device):
         page.clock.set_fixed_time(datetime(2026, 12, 13, 6, tzinfo=timezone.utc))
         reload_digest()
         expect(home.get_by_text("取得失敗。端末の保存分", exact=False)).to_be_visible()
+        expect(discovery.locator(".paper-discovery-freshness")).to_contain_text("端末保存分")
         expect(home.get_by_text("経済産業省 · 太陽光発電の配信テスト")).to_be_visible()
         page.locator("#modeQual").click()
         page.locator("#modeHome").click()

@@ -385,7 +385,11 @@ def main():
             assert page.evaluate(
                 "(async paths => (await Promise.all(paths.map(path => fetch('./' + path))))"
                 ".every(response => response.ok))",
-                [*HOME_ASSETS, "assets/startup/observatory.webp"],
+                [
+                    *HOME_ASSETS,
+                    "assets/startup/observatory.webp",
+                    "assets/paper-discovery-atlas.webp",
+                ],
             )
             study_content = page.evaluate(
                 """async path => {
