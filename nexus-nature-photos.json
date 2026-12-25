@@ -486,5 +486,41 @@
     "author": "Oga",
     "date": "2005",
     "license": "CC BY-SA 3.0"
+  },
+  "十勝岳": {
+    "caption": "十勝岳望岳台から望む十勝岳（北西側から撮影）",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Tokachidake.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/Tokachidake.jpg/330px-Tokachidake.jpg",
+    "author": "Birdman at Japanese Wikipedia",
+    "date": "2006-07-03",
+    "license": "CC BY-SA 3.0",
+    "verifiedOn": "2026-12-26"
+  },
+  "乗鞍岳": {
+    "caption": "肩の小屋付近から望む乗鞍岳（剣ヶ峰・蚕玉岳・朝日岳）",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Mount_Norikura_02.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Mount_Norikura_02.jpg/330px-Mount_Norikura_02.jpg",
+    "author": "Alpsdake",
+    "date": "2013-08-27",
+    "license": "CC BY-SA 3.0",
+    "verifiedOn": "2026-12-26"
+  },
+  "白山": {
+    "caption": "大倉尾根から望む白山（大汝峰・剣ヶ峰）",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Hakusan_from_Ookuraone_2000-8-6.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/Hakusan_from_Ookuraone_2000-8-6.jpg/330px-Hakusan_from_Ookuraone_2000-8-6.jpg",
+    "author": "Alpsdake",
+    "date": "2000-08-06",
+    "license": "PD-self",
+    "verifiedOn": "2026-12-26"
+  },
+  "男体山": {
+    "caption": "半月山展望台から望む男体山と中禅寺湖",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Mount_nantai_and_lake_chuzenji.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Mount_nantai_and_lake_chuzenji.jpg/330px-Mount_nantai_and_lake_chuzenji.jpg",
+    "author": "Uraomote yamaneko",
+    "date": "2008-06-14",
+    "license": "CC BY-SA 3.0",
+    "verifiedOn": "2026-12-26"
   }
 }
