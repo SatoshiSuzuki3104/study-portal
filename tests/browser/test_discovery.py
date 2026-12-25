@@ -1318,8 +1318,8 @@ def verify_cosmos(browser, width):
     assets = {
         "cosmos/index.html": "text/html",
         "cosmos/atlas.css?v=693": "text/css",
-        "cosmos/atlas.mjs?v=731": "text/javascript",
-        "cosmos/catalog.mjs?v=718": "text/javascript",
+        "cosmos/atlas.mjs?v=final04-1": "text/javascript",
+        "cosmos/catalog.mjs?v=final04-1": "text/javascript",
         "assets/cosmos/apollo17-blue-marble.webp": "image/webp",
         "assets/exoplanets/gallery/eso1821a.webp": "image/webp",
     }
@@ -1335,7 +1335,35 @@ def verify_cosmos(browser, width):
     page.route("**/*", serve_cosmos)
     page.goto("https://fixture.test/cosmos/index.html")
     page.locator("#count").get_by_text("37件", exact=True).wait_for()
+    assert page.locator("#primary option").count() == 17
+    primary = page.locator("#primary")
+    secondary = page.locator("#secondary")
+    primary.select_option("COS-10-003")
+    secondary.select_option("COS-01-013")
+    assert "約920億光年" in page.locator("#scale-result").inner_text()
+    for marker in ("#marker", "#comparison"):
+        assert 0 <= page.locator(marker).evaluate("(node) => parseFloat(node.style.left)") <= 100
+    primary.select_option("COS-08-001")
+    secondary.select_option("COS-06-001")
+    # All existing cards retain their IDs, an explanation, evidence class and source.
+    cards = page.locator("#topics article")
+    ids = cards.evaluate_all("(items) => items.map(item => item.dataset.topicId)")
+    assert len(set(ids)) == 37
+    for topic_id in ids:
+        page.locator(f'[data-topic-id="{topic_id}"] button').click()
+        detail = page.locator("#topic-detail")
+        assert detail.get_by_text("科学的根拠：", exact=False).is_visible()
+        refs = detail.locator("ul a")
+        assert refs.count() > 0
+        assert all(
+            url.startswith("https://")
+            for url in refs.evaluate_all("(items) => items.map(a => a.href)")
+        )
+        page.keyboard.press("Escape")
     page.get_by_role("button", name="水星の詳細を見る", exact=True).click()
+    assert page.get_by_text("赤道直径 約4,879 km", exact=True).is_visible()
+    assert page.get_by_text("質量 約0.330 × 10²⁴ kg", exact=False).is_visible()
+    assert page.locator('a[href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/"]').is_visible()
     page.get_by_role("button", name="約2周", exact=True).click()
     assert page.get_by_text(re.compile(r"^正解。\s*176")).is_visible()
     page.keyboard.press("Escape")
@@ -1346,6 +1374,9 @@ def verify_cosmos(browser, width):
     page.keyboard.press("Escape")
     page.get_by_role("button", name="太陽系外惑星の詳細を見る", exact=True).click()
     quiz = page.get_by_role("dialog")
+    assert "nx-discovery-open" in quiz.get_by_role(
+        "link", name="NEXUS に戻り", exact=False
+    ).get_attribute("href")
     quiz.get_by_role("button", name="0.1倍", exact=True).click()
     assert quiz.get_by_text("面積比が0.01", exact=False).is_visible()
     page.keyboard.press("Escape")
@@ -1414,7 +1445,11 @@ if __name__ == "__main__":
                 verify_science_dialogue(browser, width)
             page, launch, panel, _requests = setup_page(browser, 768, set())
             launch.click()
+            cosmos_link = panel.get_by_role("link", name="COSMOS 宇宙科学図鑑", exact=True)
+            expect(cosmos_link).to_have_attribute("href", "./cosmos/index.html")
+            expect(cosmos_link).to_have_attribute("target", "_blank")
             panel.get_by_role("button", name="太陽系外惑星図鑑", exact=True).click()
+            assert cosmos_link.get_attribute("aria-pressed") is None
             panel.get_by_text("既存収録惑星6,476天体｜該当6,476天体", exact=False).wait_for()
             verify_planet_gallery(page, panel)
             page.close()

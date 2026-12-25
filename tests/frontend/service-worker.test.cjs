@@ -144,6 +144,28 @@ test('install caches all declared app files and preserves compatibility entrypoi
   assert.ok(w.config.ASSETS.includes('./' + portalScript));
   assert.equal(await (await w.fetchEvent(scope + 'portal4.js?v=6.0-activity-days')).text(), 'app');
 });
+test('COSMOS index and existing assets remain available offline from both public paths', async () => {
+  const w = worker();
+  await w.lifecycle('install');
+  const cache = w.store(w.config.CACHE);
+  const urls = [
+    'cosmos/index.html',
+    'cosmos/atlas.css?v=693',
+    'cosmos/atlas.mjs?v=final04-1',
+    'cosmos/catalog.mjs?v=final04-1',
+    'assets/cosmos/apollo17-blue-marble.webp',
+    'assets/exoplanets/gallery/eso1821a.webp',
+  ];
+  for (const asset of urls) {
+    assert.ok(w.config.ASSETS.includes('./' + asset));
+    await cache.put(scope + asset, new Response(asset));
+    assert.equal(await (await w.fetchEvent(scope + asset)).text(), asset);
+  }
+  assert.equal(
+    await (await w.fetchEvent(scope + 'cosmos/', 'navigate')).text(),
+    'cosmos/index.html',
+  );
+});
 test('character art preserves offline access without precaching the HOME portrait', async () => {
   const entry = scope + 'frontend/home/character-art.js?v=2';
   const atlas = scope + 'assets/startup/observers.webp';

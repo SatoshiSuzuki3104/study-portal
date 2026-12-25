@@ -1,7 +1,12 @@
+const KM_PER_LIGHT_YEAR = 9_460_730_472_580.8;
+const PLANET_FACTS = 'https://nssdc.gsfc.nasa.gov/planetary/factsheet/';
+const PLANET_FACTS_NOTES = 'https://nssdc.gsfc.nasa.gov/planetary/factsheet/planetfact_notes.html';
+
 export const topics = [
   {
     id: 'COS-08-001',
     cat: 7,
+    evidence: '観測データから再構成した重力流域・モデル依存',
     ja: 'ラニアケア超銀河団',
     en: 'Laniakea Supercluster',
     kind: '重力流域',
@@ -60,6 +65,7 @@ export const topics = [
   {
     id: 'COS-09-001',
     cat: 8,
+    evidence: '銀河の運動から推定する質量集中',
     ja: 'グレート・アトラクター',
     lessons: [
       [
@@ -86,6 +92,7 @@ export const topics = [
   {
     id: 'COS-06-001',
     cat: 5,
+    evidence: '観測・測定に基づく解説',
     ja: '天の川銀河',
     lessons: [
       ['観測と考察', '直径を約10万光年としたとき、光が円盤を端から端まで横切る時間を考えます。'],
@@ -116,6 +123,7 @@ export const topics = [
   {
     id: 'COS-07-001',
     cat: 6,
+    evidence: '観測・測定に基づく解説',
     ja: '局所銀河群',
     lessons: [
       [
@@ -144,6 +152,7 @@ export const topics = [
   {
     id: 'COS-07-002',
     cat: 6,
+    evidence: '観測・測定に基づく解説',
     ja: 'おとめ座銀河団',
     lessons: [
       [
@@ -170,6 +179,7 @@ export const topics = [
   {
     id: 'COS-09-002',
     cat: 8,
+    evidence: '赤方偏移観測・宇宙モデルによる規模推定',
     ja: 'スローン・グレートウォール',
     lessons: [
       [
@@ -195,6 +205,7 @@ export const topics = [
   {
     id: 'COS-09-003',
     cat: 8,
+    evidence: '観測と構造形成理論',
     ja: '宇宙の網目構造',
     lessons: [['観測と考察', '銀河の多い筋をたどり、筋が集まる場所とその間の低密度域を探します。']],
     questions: [
@@ -216,6 +227,7 @@ export const topics = [
   {
     id: 'COS-09-004',
     cat: 8,
+    evidence: '銀河分布の観測・密度の推定',
     ja: '宇宙ボイド',
     lessons: [['観測と考察', '同じ体積の領域で、同じ明るさの基準を使って銀河数を比べます。']],
     questions: [
@@ -237,6 +249,7 @@ export const topics = [
   {
     id: 'COS-01-001',
     cat: 0,
+    evidence: '観測・測定に基づく解説',
     ja: '地球',
     lessons: [
       ['観測と考察', '地軸の傾きによって、季節ごとに太陽の南中高度と昼の長さが変わります。'],
@@ -252,7 +265,8 @@ export const topics = [
     en: 'Earth',
     kind: '惑星',
     body: '太陽系の第3惑星。赤道直径と平均直径は異なる。',
-    refs: ['https://science.nasa.gov/earth/facts/'],
+    extra: '質量 約5.97 × 10²⁴ kg／太陽を基準とする軌道長半径 約149.6 × 10⁶ km（NASA表の丸め値）',
+    refs: ['https://science.nasa.gov/earth/facts/', PLANET_FACTS, PLANET_FACTS_NOTES],
     scale: 1.3483102638817994e-9,
     measure: '赤道直径 約12,756 km',
     media: {
@@ -266,6 +280,7 @@ export const topics = [
   {
     id: 'COS-01-002',
     cat: 0,
+    evidence: '観測された軌道長半径に基づく代表寸法の計算',
     ja: '太陽系（海王星軌道まで）',
     lessons: [
       [
@@ -293,11 +308,15 @@ export const topics = [
   {
     id: 'COS-01-003',
     cat: 0,
+    evidence: '観測・測定に基づく解説',
     ja: '月',
     en: 'Moon',
     kind: '地球の自然衛星',
     body: '地球からの平均距離は約38万4400 km。楕円軌道を進むので距離は変化する。',
-    refs: ['https://science.nasa.gov/moon/facts/'],
+    scale: 3475 / KM_PER_LIGHT_YEAR,
+    measure: '赤道直径 約3,475 km',
+    extra: '質量 約0.073 × 10²⁴ kg（NASA表の丸め値）',
+    refs: ['https://science.nasa.gov/moon/facts/', PLANET_FACTS, PLANET_FACTS_NOTES],
     lessons: [
       [
         '光で測る距離',
@@ -316,11 +335,15 @@ export const topics = [
   {
     id: 'COS-01-004',
     cat: 0,
+    evidence: '観測・測定に基づく解説',
     ja: '火星',
     en: 'Mars',
     kind: '岩石惑星',
     body: '火星の1年は地球の約687日。火星の太陽日をソルと呼ぶ。',
-    refs: ['https://science.nasa.gov/mars/facts/'],
+    scale: 6792 / KM_PER_LIGHT_YEAR,
+    measure: '赤道直径 約6,792 km',
+    extra: '質量 約0.642 × 10²⁴ kg／太陽を基準とする軌道長半径 約228.0 × 10⁶ km（NASA表の丸め値）',
+    refs: ['https://science.nasa.gov/mars/facts/', PLANET_FACTS, PLANET_FACTS_NOTES],
     lessons: [
       [
         '時間の単位',
@@ -339,11 +362,15 @@ export const topics = [
   {
     id: 'COS-01-005',
     cat: 0,
+    evidence: '観測・測定に基づく解説',
     ja: '木星',
     en: 'Jupiter',
     kind: '巨大ガス惑星',
     body: '木星は約10時間で自転する。雲の明暗の帯には強い東西の流れがある。',
-    refs: ['https://science.nasa.gov/jupiter/facts/'],
+    scale: 142984 / KM_PER_LIGHT_YEAR,
+    measure: '赤道直径 約142,984 km',
+    extra: '質量 約1898 × 10²⁴ kg／太陽を基準とする軌道長半径 約778.5 × 10⁶ km（NASA表の丸め値）',
+    refs: ['https://science.nasa.gov/jupiter/facts/', PLANET_FACTS, PLANET_FACTS_NOTES],
     lessons: [
       [
         '観測計画',
@@ -362,11 +389,15 @@ export const topics = [
   {
     id: 'COS-01-006',
     cat: 0,
+    evidence: '観測・測定に基づく解説',
     ja: '土星',
     en: 'Saturn',
     kind: '巨大ガス惑星',
     body: '環は氷や岩石の粒が集まった構造で、場所によって公転速度が異なる。',
-    refs: ['https://science.nasa.gov/saturn/facts/'],
+    scale: 120536 / KM_PER_LIGHT_YEAR,
+    measure: '赤道直径 約120,536 km',
+    extra: '質量 約568 × 10²⁴ kg／太陽を基準とする軌道長半径 約1432.0 × 10⁶ km（NASA表の丸め値）',
+    refs: ['https://science.nasa.gov/saturn/facts/', PLANET_FACTS, PLANET_FACTS_NOTES],
     lessons: [
       [
         '環の運動',
@@ -385,11 +416,15 @@ export const topics = [
   {
     id: 'COS-01-007',
     cat: 0,
+    evidence: '観測・測定に基づく解説',
     ja: '水星',
     en: 'Mercury',
     kind: '岩石惑星',
     body: '太陽に最も近い惑星。公転周期は約88地球日、自転周期は約59地球日。',
-    refs: ['https://science.nasa.gov/mercury/facts/'],
+    scale: 4879 / KM_PER_LIGHT_YEAR,
+    measure: '赤道直径 約4,879 km',
+    extra: '質量 約0.330 × 10²⁴ kg／太陽を基準とする軌道長半径 約57.9 × 10⁶ km（NASA表の丸め値）',
+    refs: ['https://science.nasa.gov/mercury/facts/', PLANET_FACTS, PLANET_FACTS_NOTES],
     lessons: [
       [
         '太陽日と自転周期',
@@ -408,11 +443,15 @@ export const topics = [
   {
     id: 'COS-01-008',
     cat: 0,
+    evidence: '観測・測定に基づく解説',
     ja: '金星',
     en: 'Venus',
     kind: '岩石惑星',
     body: '地球とは逆向きにゆっくり自転する。自転周期は約243地球日、公転周期は約225地球日。',
-    refs: ['https://science.nasa.gov/venus/facts/'],
+    scale: 12104 / KM_PER_LIGHT_YEAR,
+    measure: '赤道直径 約12,104 km',
+    extra: '質量 約4.87 × 10²⁴ kg／太陽を基準とする軌道長半径 約108.2 × 10⁶ km（NASA表の丸め値）',
+    refs: ['https://science.nasa.gov/venus/facts/', PLANET_FACTS, PLANET_FACTS_NOTES],
     lessons: [
       [
         '回転の向き',
@@ -431,11 +470,15 @@ export const topics = [
   {
     id: 'COS-01-009',
     cat: 0,
+    evidence: '観測・測定に基づく解説',
     ja: '天王星',
     en: 'Uranus',
     kind: '巨大氷惑星',
     body: '自転軸の傾きは公転面の垂線に対して約98度。公転周期は約84地球年。',
-    refs: ['https://science.nasa.gov/uranus/facts/'],
+    scale: 51118 / KM_PER_LIGHT_YEAR,
+    measure: '赤道直径 約51,118 km',
+    extra: '質量 約86.8 × 10²⁴ kg／太陽を基準とする軌道長半径 約2867.0 × 10⁶ km（NASA表の丸め値）',
+    refs: ['https://science.nasa.gov/uranus/facts/', PLANET_FACTS, PLANET_FACTS_NOTES],
     lessons: [
       [
         '極の昼と夜',
@@ -454,11 +497,15 @@ export const topics = [
   {
     id: 'COS-01-010',
     cat: 0,
+    evidence: '観測・測定に基づく解説',
     ja: '海王星',
     en: 'Neptune',
     kind: '巨大氷惑星',
     body: '太陽系の8惑星で最も外側を公転する。自転周期は約16時間、公転周期は約165地球年。',
-    refs: ['https://science.nasa.gov/neptune/facts/'],
+    scale: 49528 / KM_PER_LIGHT_YEAR,
+    measure: '赤道直径 約49,528 km',
+    extra: '質量 約102 × 10²⁴ kg／太陽を基準とする軌道長半径 約4515.0 × 10⁶ km（NASA表の丸め値）',
+    refs: ['https://science.nasa.gov/neptune/facts/', PLANET_FACTS, PLANET_FACTS_NOTES],
     lessons: [
       [
         '周期から運動を比べる',
@@ -477,6 +524,7 @@ export const topics = [
   {
     id: 'COS-01-011',
     cat: 0,
+    evidence: '観測・測定に基づく解説',
     ja: '小惑星',
     en: 'Asteroids',
     kind: '小天体',
@@ -500,6 +548,7 @@ export const topics = [
   {
     id: 'COS-01-012',
     cat: 0,
+    evidence: '観測・測定に基づく解説',
     ja: '彗星',
     en: 'Comets',
     kind: '小天体',
@@ -523,11 +572,16 @@ export const topics = [
   {
     id: 'COS-01-013',
     cat: 0,
+    evidence: '観測・測定に基づく解説',
     ja: '冥王星',
     en: 'Pluto',
     kind: '準惑星',
     body: '太陽を約248地球年で一周する。軌道は楕円形で、地球の公転面に対して傾いている。',
-    refs: ['https://science.nasa.gov/dwarf-planets/pluto/facts/'],
+    scale: 2376 / KM_PER_LIGHT_YEAR,
+    measure: '赤道直径 約2,376 km',
+    extra:
+      '質量 約0.0130 × 10²⁴ kg／太陽を基準とする軌道長半径 約5906.4 × 10⁶ km（NASA表の丸め値）',
+    refs: ['https://science.nasa.gov/dwarf-planets/pluto/facts/', PLANET_FACTS, PLANET_FACTS_NOTES],
     lessons: [
       [
         '衛星カロンの見え方',
@@ -546,6 +600,7 @@ export const topics = [
   {
     id: 'COS-02-001',
     cat: 1,
+    evidence: '観測・測定に基づく解説',
     ja: '太陽系外惑星',
     lessons: [
       [
@@ -577,6 +632,7 @@ export const topics = [
   {
     id: 'COS-03-001',
     cat: 2,
+    evidence: '観測・測定と恒星物理理論',
     ja: '太陽',
     lessons: [
       [
@@ -595,13 +651,18 @@ export const topics = [
     en: 'Sun',
     kind: '恒星',
     body: '太陽系の中心にある恒星。',
-    refs: ['https://science.nasa.gov/sun/facts/'],
+    refs: [
+      'https://science.nasa.gov/sun/facts/',
+      'https://nssdc.gsfc.nasa.gov/planetary/factsheet/ves.html',
+    ],
     scale: 1.4798011676344615e-7,
-    measure: '直径 約140万 km',
+    measure: '平均直径 約140万 km',
+    extra: '質量 約1.989 × 10³⁰ kg（NASA表の丸め値）',
   },
   {
     id: 'COS-03-002',
     cat: 2,
+    evidence: '観測と恒星進化理論',
     ja: '白色矮星',
     lessons: [
       ['観測と考察', '太陽に近い質量の星が進化して外層を失った後、高温の中心部が残ります。'],
@@ -622,6 +683,7 @@ export const topics = [
   {
     id: 'COS-04-001',
     cat: 3,
+    evidence: '観測と恒星進化理論',
     ja: '中性子星',
     lessons: [
       [
@@ -645,6 +707,7 @@ export const topics = [
   {
     id: 'COS-04-002',
     cat: 3,
+    evidence: '観測された周期信号と中性子星モデル',
     ja: 'パルサー',
     lessons: [['観測と考察', '自転する中性子星の放射ビームが視線を横切ると信号が届きます。']],
     questions: [
@@ -663,6 +726,7 @@ export const topics = [
   {
     id: 'COS-05-001',
     cat: 4,
+    evidence: '観測と恒星進化理論',
     ja: '惑星状星雲',
     lessons: [['観測と考察', '星が放出したガスが高温の中心星からの紫外線で電離し、光を放ちます。']],
     questions: [
@@ -686,6 +750,7 @@ export const topics = [
   {
     id: 'COS-07-003',
     cat: 6,
+    evidence: '観測・測定に基づく解説',
     ja: 'かみのけ座銀河団',
     lessons: [
       ['観測と考察', '銀河団内の銀河の視線速度を測り、平均からどの程度ばらつくかを調べます。'],
@@ -707,6 +772,7 @@ export const topics = [
   {
     id: 'COS-08-002',
     cat: 7,
+    evidence: '銀河分布の観測・重力流域のモデル推定',
     ja: 'シャプレー超銀河団',
     lessons: [
       [
@@ -730,6 +796,7 @@ export const topics = [
   {
     id: 'COS-10-001',
     cat: 9,
+    evidence: '観測された放射と初期宇宙の理論',
     ja: '宇宙マイクロ波背景放射',
     lessons: [
       [
@@ -755,6 +822,7 @@ export const topics = [
   {
     id: 'COS-10-002',
     cat: 9,
+    evidence: '重力効果の観測から推定・粒子の正体は未解明',
     ja: '暗黒物質',
     lessons: [
       [
@@ -778,6 +846,7 @@ export const topics = [
   {
     id: 'COS-08-003',
     cat: 7,
+    evidence: '銀河分布に基づく分類・境界は定義依存',
     ja: 'おとめ座超銀河団',
     lessons: [
       ['観測と考察', '銀河の密集を描いた地図と、銀河の固有速度を矢印で示した地図を比べます。'],
@@ -798,6 +867,7 @@ export const topics = [
   {
     id: 'COS-10-003',
     cat: 9,
+    evidence: '宇宙膨張の観測に基づくモデル推定',
     ja: '観測可能な宇宙',
     lessons: [
       [
@@ -818,11 +888,17 @@ export const topics = [
     body: '宇宙の歴史の中で信号が私たちに届き得た範囲。光が進む間にも宇宙が膨張するため、現在の距離は光速と経過時間の積とは異なる。',
     extra:
       '粒子地平線は因果的な限界。宇宙背景放射が最後に散乱した面はその内側にあり、宇宙全体の端ではない。',
-    refs: ['https://arxiv.org/abs/astro-ph/0310571', 'https://arxiv.org/abs/astro-ph/0310808'],
+    scale: 92e9,
+    measure: '現在の粒子地平線の推定直径 約920億光年（宇宙モデル依存）',
+    refs: [
+      'https://www.nasa.gov/science-research/astrophysics/how-big-is-space-we-asked-a-nasa-expert-episode-61/',
+      'https://arxiv.org/abs/astro-ph/0310808',
+    ],
   },
   {
     id: 'COS-04-003',
     cat: 3,
+    evidence: '観測証拠と一般相対性理論',
     ja: 'ブラックホール',
     en: 'Black Hole',
     kind: 'コンパクト天体',
@@ -858,6 +934,7 @@ export const topics = [
   {
     id: 'COS-06-002',
     cat: 5,
+    evidence: '観測・測定に基づく解説',
     ja: '銀河の形態',
     en: 'Galaxy Morphology',
     kind: '分類',
@@ -881,6 +958,7 @@ export const topics = [
   {
     id: 'COS-10-004',
     cat: 9,
+    evidence: '一般相対性理論の予測と直接検出',
     ja: '重力波',
     en: 'Gravitational Waves',
     kind: '時空の波動',
@@ -909,6 +987,7 @@ export const topics = [
   {
     id: 'COS-10-005',
     cat: 9,
+    evidence: '加速膨張の観測を説明するモデル成分・正体は未解明',
     ja: '暗黒エネルギー',
     en: 'Dark Energy',
     kind: '宇宙論のモデル成分',

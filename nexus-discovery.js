@@ -3855,6 +3855,7 @@
       control.value = id;
       navigation.append(control);
     }
+    navigation.append(externalLink('COSMOS 宇宙科学図鑑', './cosmos/index.html'));
     return navigation;
   }
   function render() {
@@ -3863,7 +3864,7 @@
     clearViewObserver();
     recordSummary = null;
     summaryIds = [];
-    for (const control of nav.children) {
+    for (const control of nav.querySelectorAll('button')) {
       const active = String(tab === control.value);
       if (control.dataset.active === active) continue;
       control.dataset.active = active;
@@ -3987,6 +3988,7 @@
 #nx-discovery p{font-size:14px;line-height:1.7;color:var(--txt, #e0eeee);margin:8px 0}
 #nx-discovery nav{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0}
 #nx-discovery button{border:1px solid var(--line, #557e87);border-radius:8px;padding:8px 10px;white-space:normal;cursor:pointer;background:var(--field, #1d3944);color:var(--txt, #fff)}
+#nx-discovery nav a{border:1px solid var(--line,#557e87);border-radius:8px;padding:8px 10px}
 #nx-discovery button:hover{border-color:var(--accent, #9ed8bf)}
 #nx-discovery .nx-discovery-content{min-width:0}
 #nx-discovery .nx-discovery-ai{position:sticky;top:0;z-index:2;min-width:0;border:1px solid var(--line,#557e87);border-radius:12px;background:var(--bg,#10232c);color:inherit;overflow-wrap:anywhere}

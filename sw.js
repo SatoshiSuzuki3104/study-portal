@@ -1,5 +1,5 @@
 const CACHE =
-  'study-portal-v6.0-shared-ui-final-3-statistics-6-range-integrity-7-regression-8-clock-axis-5-startup-gallery-14-scenes105-observers-home-labo1-watercolor-logo-20261209-discovery-39-eso-gallery-planets-size-lazy-memory1-lazy-world6-axis10-etag1-restore512-backup521-restore521-mobile-layout-discovery40-audit-v91-css-air-intervals-discovery-history-utc-chart-datum-gaps-photos228-card-backup521-review-first95-study-protection-discovery-preservation-audit-collapse-finite-event-ledger-chart-details-attempt-backup-egress485-analytics-layers-observation-cards-backdrop566-observation-quality-intelligence-home-storage-startup-weather1-news-fields-nature517-home-weather-research-legacy-snapshot-origin2-direct511-dialogue545-exp615-discovery-dialogue-panel-discovery-owner-ai-origin3-home-conversation-navigation-scroll-scheduled-digest-observation-list-science-evidence-home-central1-area-all1-previous-edition-home-portraits1-welcome1-home-todo1-news-filters1-news-previews1-knowledge-discovery1-home-redesign1-gallery-focus1-chart-preview1-atlas693-coverage1-forecast-history1-precision529-wx-area1-atlas2-atlas3-atlas4-public-run-errors-exp-news-archive1-photo-filter1-paper-discovery1-paper-keywords1-paper-quality1';
+  'study-portal-v6.0-shared-ui-final-3-statistics-6-range-integrity-7-regression-8-clock-axis-5-startup-gallery-14-scenes105-observers-home-labo1-watercolor-logo-20261209-discovery-39-eso-gallery-planets-size-lazy-memory1-lazy-world6-axis10-etag1-restore512-backup521-restore521-mobile-layout-discovery40-audit-v91-css-air-intervals-discovery-history-utc-chart-datum-gaps-photos228-card-backup521-review-first95-study-protection-discovery-preservation-audit-collapse-finite-event-ledger-chart-details-attempt-backup-egress485-analytics-layers-observation-cards-backdrop566-observation-quality-intelligence-home-storage-startup-weather1-news-fields-nature517-home-weather-research-legacy-snapshot-origin2-direct511-dialogue545-exp615-discovery-dialogue-panel-discovery-owner-ai-origin3-home-conversation-navigation-scroll-scheduled-digest-observation-list-science-evidence-home-central1-area-all1-previous-edition-home-portraits1-welcome1-home-todo1-news-filters1-news-previews1-knowledge-discovery1-home-redesign1-gallery-focus1-chart-preview1-atlas693-coverage1-forecast-history1-precision529-wx-area1-atlas2-atlas3-atlas4-public-run-errors-exp-news-archive1-photo-filter1-paper-discovery1-paper-keywords1-paper-quality1-cosmos-final04';
 const ICON_CACHE = 'nexus-world-icons-v1';
 const ENTRY = './%E6%8A%80%E8%A1%93%E8%B3%87%E6%A0%BC%20Study%20Portal%20Ver.2.6.html';
 const ASSETS = [
@@ -18,10 +18,16 @@ const ASSETS = [
   './frontend/home/observatory.js?v=8',
   './nexus-startup-weather.js?v=2',
   './nexus-dialog-backdrop.js?v=1',
-  './nexus-discovery.js?v=51-nature517-direct511-dialogue-panel-atlas5',
+  './nexus-discovery.js?v=51-nature517-direct511-dialogue-panel-atlas5-cosmos-final04',
   './frontend/intelligence/intelligence.js?v=13-paper-quality',
   './frontend/intelligence/sources.json?v=3-paper-quality',
   './frontend/intelligence/keywords.json?v=1',
+  './cosmos/index.html',
+  './cosmos/atlas.css?v=693',
+  './cosmos/atlas.mjs?v=final04-1',
+  './cosmos/catalog.mjs?v=final04-1',
+  './assets/cosmos/apollo17-blue-marble.webp',
+  './assets/exoplanets/gallery/eso1821a.webp',
   './nexus-discovery-lab.mjs?v=1',
   './nexus-discovery-catalog.json?v=25',
   './paper.js?v=6.0-paper-notes1',
@@ -207,7 +213,10 @@ self.addEventListener('fetch', (event) => {
     !u.pathname.startsWith(APP_ROOT.pathname)
   )
     return;
-  const appAsset = APP_ASSETS.get(u.pathname);
+  const cosmosIndex = new URL('./cosmos/index.html', APP_ROOT);
+  const appAsset = APP_ASSETS.get(
+    u.pathname === new URL('./cosmos/', APP_ROOT).pathname ? cosmosIndex.pathname : u.pathname,
+  );
   const isLegacyEntry =
     event.request.mode === 'navigate' &&
     (u.pathname === APP_ROOT.pathname || u.pathname === LEGACY_ENTRY_PATH);
