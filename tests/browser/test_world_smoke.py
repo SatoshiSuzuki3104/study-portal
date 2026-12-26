@@ -16,6 +16,54 @@ ROOT = Path(__file__).resolve().parents[2]
 HTML = ROOT / "技術資格 Study Portal Ver.2.6.html"
 
 
+def check_home_review(browser, document):
+    """Exercise the actual HOME controls with two synthetic cards and no storage."""
+    page = browser.new_page(viewport={"width": 390, "height": 844})
+    page.route("**/*", lambda route: route.abort())
+    page.set_content('<main id="homePane">' + str(document.select_one("#homeReview")) + "</main>")
+    html = HTML.read_text(encoding="utf-8")
+    code = html[html.index("function homeReviewQueue") : html.index("function sp32RenderCards")]
+    page.add_script_tag(
+        content="""
+        const $ = id => document.getElementById(id);
+        const el = (tag, text) => Object.assign(document.createElement(tag), {textContent: text});
+        function answerAction(label, onclick) {
+          return Object.assign(el('button', label), {onclick});
+        }
+        const db = {cards: {x: {key:'x', q:'Q1', a:'A1'}, y: {key:'y', q:'Q2', a:'A2'}}, cardReviews:{}};
+        const sp32Read = name => db[name];
+        const sp32Write = (name, key, value) => db[name][key] = value;
+        const sp32Id = () => String(Object.keys(db.cardReviews).length);
+        const todayJST = () => '2026-12-26';
+        const activityDateLabel = key => key;
+        function sp32CardSchedule(id) {
+          const last = Object.values(db.cardReviews).filter(e => e.key === id).pop();
+          return {last, due: last ? '2026-12-27' : todayJST()};
+        }
+        function persist() {}
+        function sp32RenderCards() { refreshHomeReview(); }
+        """
+        + code
+        + "refreshHomeReview();"
+    )
+
+    def button(name):
+        return page.get_by_role("button", name=name, exact=True)
+
+    expect(button("覚えた")).to_be_disabled()
+    button("答えを表示").click()
+    expect(page.get_by_text("A1", exact=True)).to_be_visible()
+    button("覚えていない").click()
+    expect(page.get_by_text("Q2", exact=True)).to_be_visible()
+    button("今日の再挑戦 1").click()
+    expect(button("覚えた")).to_be_disabled()
+    button("答えを表示").click()
+    button("覚えた").click()
+    expect(button("今日の再挑戦 0")).to_be_visible()
+    expect(page.locator("#homeReview")).to_contain_text("今日の復習 1枚")
+    page.close()
+
+
 def check_command_center(browser, document):
     header = document.select_one("header.nexus-command-center")
     assert header is not None
@@ -3167,6 +3215,7 @@ def main():
         check_forecast_detail(browser)
         check_observation_cache_migration(browser)
         check_command_center(browser, document)
+        check_home_review(browser, document)
         for width in (390, 768, 1200):
             check_module_scroll(browser, width, touch=width < 1200)
         check_shared_ui(browser, document)
