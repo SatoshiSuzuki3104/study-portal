@@ -1140,7 +1140,7 @@ def verify_science_dialogue(browser, width):
                     }, {once: true});
                 });
             }
-            if (aiFixture.status !== 200) return new Response('{}', {status: aiFixture.status});
+            if (aiFixture.status !== 200) return Response.json({error: aiFixture.error}, {status: aiFixture.status});
             return Response.json({profile: 'discovery_dialogue', itemId: body.item.id, answer: {
                 general: aiFixture.html ? '<img src=x onerror=window.aiInjected=true>' : '合成応答',
                 inference: '合成の推論',
@@ -1238,7 +1238,7 @@ def verify_science_dialogue(browser, width):
     assert first["body"]["turns"] == []
     assert followup["body"]["depth"] == "detailed"
     assert followup["body"]["turns"] == [
-        {"question": "幻日はなぜ見えますか？", "answer": "合成応答\n合成の推論"}
+        {"question": "幻日はなぜ見えますか？", "answer": "一般知識：合成応答\n推論：合成の推論"}
     ]
     assert page.evaluate("Object.keys(localStorage).every(k => !k.includes('.dialogue.'))")
     panel.get_by_role("checkbox", name="この端末に対話履歴を保存").check()
@@ -1274,6 +1274,14 @@ def verify_science_dialogue(browser, width):
     page.evaluate("aiFixture.status = 429")
     send.click()
     expect(status).to_contain_text("利用上限")
+    expect(panel.get_by_text("無料枠の残回数", exact=False)).to_be_visible()
+    for code, label in [
+        ("application_quota_exhausted", "アプリの利用上限"),
+        ("free_quota_exhausted", "Geminiの無料枠"),
+    ]:
+        page.evaluate("code => aiFixture.error = code", code)
+        panel.get_by_role("button", name="再試行").click()
+        expect(status).to_contain_text(label)
     page.evaluate("aiFixture.status = 503")
     panel.get_by_role("button", name="再試行").click()
     expect(status).to_contain_text("現在利用できません")

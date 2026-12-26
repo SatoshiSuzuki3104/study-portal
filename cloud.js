@@ -710,6 +710,7 @@
           .slice(0, 250),
       );
       e.status = res.status;
+      if (path === '/functions/v1/nexus-ai-insight' && res.status === 429) e.code = obj?.error;
       throw e;
     }
     return obj;

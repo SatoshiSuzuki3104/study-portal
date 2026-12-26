@@ -102,7 +102,7 @@ class IntelligenceTest(unittest.TestCase):
                 **base,
                 "id": "d",
                 "title": "Speculative proposal",
-                "summary": "We propose a future framework and present the motivation for potential research.",
+                "summary": "We propose using simulations to reduce uncertainty in future observations.",
                 "url": "https://arxiv.org/abs/2612.10004",
             },
             {
@@ -358,6 +358,7 @@ class IntelligenceTest(unittest.TestCase):
                     ("a", "One", "1", "11"),
                     ("a", "Two", "2", "11"),
                     ("b", "ＯＮＥ", "3", "11"),
+                    ("b", "One。", "5", "11"),
                     ("b", "Copy", "2#part", "11"),
                     ("b", "Three", "4", "11"),
                 ]
@@ -365,6 +366,22 @@ class IntelligenceTest(unittest.TestCase):
         ]
         result = intelligence.home_digest_items(rows, rows, sources, now)
         self.assertEqual([r["title"] for r in result], ["One", "Three", "Two", "Old"])
+
+    def test_science_headlines_require_evidence_from_mixed_feeds(self):
+        source = {"field": "科学", "section": "government"}
+        for title in (
+            "高校卒業予定者の就職内定状況調査",
+            "非常勤職員の採用",
+            "研究成果発表会の参加募集",
+            "審議会の日程",
+        ):
+            self.assertFalse(intelligence.science_news({"title": title}, source))
+        self.assertTrue(intelligence.science_news({"title": "地球観測結果の公開"}, source))
+        professional = {**source, "section": "professional"}
+        self.assertFalse(intelligence.science_news({"title": "Job openings"}, professional))
+        self.assertTrue(
+            intelligence.science_news({"title": "Solar wind observations"}, professional)
+        )
 
     def test_home_digest_fills_to_ten_without_duplicates(self):
         daily = [
@@ -599,6 +616,11 @@ class ScheduledHomeSummaryTest(unittest.TestCase):
         self.provider.return_value = {
             "text": "合成テスト",
             "entries": [
+                {**valid, "text": answer.replace("減少", "増加")},
+                {**valid, "text": answer.replace("20%", "− 20%")},
+                {**valid, "text": answer + " x/y"},
+                {**valid, "text": excerpt},
+                {**valid, "text": answer.replace("photonic interference", "別の語")},
                 valid,
                 {**valid, "id": "paper-1", "headline": "宇宙の謎を読む"},
                 {**valid, "id": "paper-2", "term": "not in this paper"},
