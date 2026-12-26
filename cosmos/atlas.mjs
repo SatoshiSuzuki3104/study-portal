@@ -1,4 +1,4 @@
-import { topics } from './catalog.mjs?v=final04-1';
+import { topics } from './catalog.mjs?v=final04-2';
 
 const categories = [
   '太陽系',
