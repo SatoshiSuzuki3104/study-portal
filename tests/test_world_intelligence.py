@@ -604,6 +604,11 @@ class ScheduledHomeSummaryTest(unittest.TestCase):
                 {**valid, "id": "paper-2", "term": "not in this paper"},
                 {**valid, "id": "paper-3", "evidence": "Not present in this abstract."},
                 {**valid, "id": "paper-4", "headline": ""},
+                {**valid, "id": "paper-5", "headline": "光パワーを９９％低減した実験"},
+                {**valid, "id": "paper-6", "text": answer.replace("20%", "120%")},
+                {**valid, "id": "paper-7", "text": answer + "式は E=mc²。"},
+                {**valid, "id": "paper-8", "text": answer.replace("20%", "−20%")},
+                {**valid, "id": "paper-9", "text": answer + r"式は $a\times b$。"},
             ],
         }
         self.assertEqual(self.run_slot(), "summary saved")
