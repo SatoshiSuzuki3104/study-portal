@@ -27,3 +27,25 @@ test('HOME orders due cards and counts each active card once', () => {
   assert.equal(run('all').reviewed, 1);
   assert.equal(run('all').active.length, 3);
 });
+
+test('qualification metadata keeps 30 cards, including legacy and unknown difficulty', () => {
+  const html = fs.readFileSync('技術資格 Study Portal Ver.2.6.html', 'utf8');
+  const clean = vm.runInNewContext(
+    html.match(/function sp32Text[^\n]+/)[0] +
+      '\n' +
+      html.slice(html.indexOf('const difficultyColors'), html.indexOf('function renderCardFace')) +
+      html.match(/function sp32CleanMeta[^\n]+/)[0] +
+      '\nsp32CleanMeta',
+  );
+  const cards = Array.from({ length: 31 }, (_, i) => ({
+    q: 'Q' + i,
+    a: 'A',
+    difficulty: ['基礎', '応用', '難問', 'invalid'][i],
+  }));
+  const result = clean({ cards }).cards;
+  assert.equal(result.length, 30);
+  assert.deepEqual(
+    Array.from(result.slice(0, 5), (c) => c.difficulty),
+    ['基礎', '応用', '難問', '未分類', '未分類'],
+  );
+});
