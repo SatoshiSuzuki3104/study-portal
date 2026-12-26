@@ -1,5 +1,9 @@
 import datetime as dt
 import unittest
+import json
+from unittest.mock import MagicMock, patch
+from urllib.parse import parse_qs, urlsplit
+import air_quality_audit as air
 from copy import deepcopy
 
 from air_quality_audit import METRICS, ROUTES, audit, inspect, markdown_summary, summarize_runs
@@ -30,6 +34,37 @@ def row(metric="AIR.01", source="osaka_air_all_obs", kind="OBS"):
 
 
 class AuditTests(unittest.TestCase):
+    @patch.dict(
+        "os.environ",
+        {"WORLD_SUPABASE_URL": "https://fixture.supabase.co", "WORLD_SUPABASE_SECRET": "synthetic"},
+    )
+    @patch.object(air.c.OPENER, "open")
+    def test_date_cursor(self, opener):
+        start = dt.date(2026, 12, 7)
+        end = start + dt.timedelta(days=1)
+
+        def response(rows):
+            result = MagicMock()
+            result.__enter__.return_value = result
+            result.status = 200
+            result.read.return_value = json.dumps(rows).encode()
+            return result
+
+        first = [dict(record_id=f"{i:064x}", local_date=str(start)) for i in range(1, 251)]
+        last = [dict(record_id="0" * 64, local_date=str(end))]
+        opener.side_effect = [response(first), response(last)]
+        self.assertEqual(list(air.fetch_rows(start, end)), first + last)
+        query = parse_qs(urlsplit(opener.call_args.args[0].full_url).query)
+        self.assertEqual(query["order"], ["local_date.asc,record_id.asc"])
+        self.assertEqual(
+            query["or"],
+            [f"(local_date.gt.{start},and(local_date.eq.{start},record_id.gt.{250:064x}))"],
+        )
+        for bad in [first[-1], dict(last[0], local_date="2026-12-09")]:
+            opener.side_effect = [response(first), response([bad])]
+            with self.assertRaisesRegex(ValueError, "pagination"):
+                list(air.fetch_rows(start, end))
+
     def test_all_32_metrics_covered(self):
         self.assertEqual({m for m, _ in ROUTES}, set(METRICS))
         self.assertEqual(audit([], dt.date(2026, 12, 8))["metrics_with_valid_data"], 0)
