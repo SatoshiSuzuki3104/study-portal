@@ -3457,6 +3457,7 @@
       node('small', '', item.caption + '｜撮影 ' + item.date),
       node('small', '', '撮影・提供: ' + item.author),
       externalLink('写真原典', item.photoSource),
+      ...(jma ? [externalLink('画像を拡大', item.image)] : []),
       externalLink(
         jma
           ? '気象庁利用条件（公共データ利用規約）'
@@ -3529,7 +3530,7 @@
       try {
         const [response, photos] = await Promise.all([
           fetch('./nexus-' + file + '.json?v=' + (kind === 'rivers' ? 'final03' : '694')),
-          fetch('./nexus-nature-photos.json?v=final03-photos2')
+          fetch('./nexus-nature-photos.json?v=final03-photos3')
             .then((res) => (res.ok ? res.json() : null))
             .catch(() => null),
         ]);
@@ -3565,13 +3566,23 @@
         const photoFor = (row) => photos?.[row.path || row.name];
         const hasPhoto = (row) => {
           const photo = photoFor(row);
+          if (!photo?.author || !photo.date) return false;
+          if (photo.license === 'P-DATA-1.0') {
+            const match =
+              /^https:\/\/www\.data\.jma\.go\.jp\/vois\/data\/[a-z]+\/(\d{3})_[\w-]+\/\1_picture1\.jpg$/.exec(
+                photo.image,
+              );
+            return Boolean(
+              match &&
+              photo.author === '気象庁' &&
+              (!volcanoes || match[1] === row.gallery) &&
+              photo.photoSource === photo.image.replace('_picture1.jpg', '_index.html'),
+            );
+          }
           return Boolean(
-            photo &&
             /^https:\/\/thumb\.wikimedia\.org\/wikipedia\/commons\/thumb\//.test(photo.image) &&
             /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/.test(photo.photoSource) &&
-            /^(?:CC BY(?:-SA)? [234]\.0|CC0 1\.0|PD-self)$/.test(photo.license) &&
-            photo.author &&
-            photo.date,
+            /^(?:CC BY(?:-SA)? [234]\.0|CC0 1\.0|PD-self)$/.test(photo.license),
           );
         };
         const cardFor = (row) => cards[row.id || row.path];
@@ -3603,7 +3614,9 @@
             appendNaturePhoto(article, photo);
             imageKind = 'photograph';
             caption =
-              'Wikimedia Commons 縮小画像。「写真原典」で拡大できます。' + photo.caption + '。';
+              photo.license === 'P-DATA-1.0'
+                ? '気象庁ホームページより。撮影時の記録で、現在の火山活動を示すものではありません。'
+                : 'Wikimedia Commons 縮小画像。「写真原典」で拡大できます。' + photo.caption + '。';
           } else if (facility) {
             const art = node('div', 'nx-discovery-art');
             article.append(art);
