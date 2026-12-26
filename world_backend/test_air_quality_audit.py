@@ -52,14 +52,19 @@ class AuditTests(unittest.TestCase):
 
         first = [dict(record_id=f"{i:064x}", local_date=str(start)) for i in range(1, 251)]
         last = [dict(record_id="0" * 64, local_date=str(end))]
-        opener.side_effect = [response(first), response(last)]
+        opener.side_effect = [response(first), response([]), response(last)]
         self.assertEqual(list(air.fetch_rows(start, end)), first + last)
-        query = parse_qs(urlsplit(opener.call_args.args[0].full_url).query)
-        self.assertEqual(query["order"], ["local_date.asc,record_id.asc"])
+        queries = [
+            parse_qs(urlsplit(call.args[0].full_url).query) for call in opener.call_args_list
+        ]
         self.assertEqual(
-            query["or"],
-            [f"(local_date.gt.{start},and(local_date.eq.{start},record_id.gt.{250:064x}))"],
+            [q["local_date"][0] for q in queries], [f"eq.{start}", f"eq.{start}", f"eq.{end}"]
         )
+        self.assertTrue(all(q["order"] == ["record_id.asc"] for q in queries))
+        self.assertEqual(queries[1]["record_id"], [f"gt.{250:064x}"])
+        self.assertNotIn("record_id", queries[2])
+        opener.side_effect = [response([]), response(last)]
+        self.assertEqual(list(air.fetch_rows(start, end)), last)
         for bad in [first[-1], dict(last[0], local_date="2026-12-09")]:
             opener.side_effect = [response(first), response([bad])]
             with self.assertRaisesRegex(ValueError, "pagination"):
