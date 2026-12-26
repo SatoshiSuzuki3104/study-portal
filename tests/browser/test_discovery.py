@@ -59,7 +59,7 @@ def setup_page(browser, width, successful_photo_urls, automatic=True, *, context
         elif url == "https://fixture.test/nexus-discovery-catalog.json?v=25":
             route.fulfill(content_type="application/json", body=CATALOG)
         elif url.split("/")[-1] in {
-            "nexus-nature-photos.json?v=final03-photos2",
+            "nexus-nature-photos.json?v=final03-photos3",
             "nexus-mountains-index.json?v=694",
             "nexus-rivers-index.json?v=final03",
             "nexus-volcanoes-catalog.json?v=694",
@@ -699,7 +699,8 @@ def run_nature_pilot(browser, width):
         "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/"
         "Mount_Fuji_from_Lake_Kawaguchi_s2.jpg/330px-Mount_Fuji_from_Lake_Kawaguchi_s2.jpg"
     )
-    page, launch, panel, requests = setup_page(browser, width, {fuji_url})
+    zao = "https://www.data.jma.go.jp/vois/data/sendai/212_Zaozan/212_"
+    page, launch, panel, requests = setup_page(browser, width, {fuji_url, zao + "picture1.jpg"})
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     launch.click()
@@ -722,7 +723,7 @@ def run_nature_pilot(browser, width):
         }[ids[-1]]
         assert index.locator("li").count() == count
         assert index.get_by_text("収録カードへ").count() == 2
-        photo_count = {"M002": 69, "R002": 4, "V001": 31}[ids[-1]]
+        photo_count = {"M002": 74, "R002": 4, "V001": 69}[ids[-1]]
         assert index.get_by_text(f"対象写真登録 {photo_count} / {count}", exact=False).is_visible()
         index.get_by_text("詳細を見る", exact=True).first.click()
         preview = index.locator("article")
@@ -811,6 +812,24 @@ def run_nature_pilot(browser, width):
             only.check()
             assert index.locator("ul > li").count() == photo_count
             assert index.get_by_text("収録カードへ").count() == 2
+            search.fill("蔵王山")
+            index.get_by_text("詳細を見る", exact=True).click()
+            assert "2011-11-27" in preview.inner_text()
+            assert "気象庁ホームページより" in preview.inner_text()
+            assert "Wikimedia Commons" not in preview.inner_text()
+            assert (
+                preview.get_by_text("写真原典", exact=True).get_attribute("href")
+                == zao + "index.html"
+            )
+            assert (
+                preview.get_by_text("画像を拡大", exact=True).get_attribute("href")
+                == zao + "picture1.jpg"
+            )
+            assert preview.get_by_text("気象庁利用条件", exact=False).get_attribute("href") == (
+                "https://www.jma.go.jp/jma/kishou/info/coment.html"
+            )
+            preview.scroll_into_view_if_needed()
+            preview.locator("img").wait_for(state="visible")
             search.fill("羅臼岳")
             assert index.locator("ul > li").count() == 1
             only.uncheck()

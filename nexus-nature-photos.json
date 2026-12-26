@@ -585,5 +585,374 @@
     "date": "2019-08-14",
     "license": "CC BY 3.0",
     "verifiedOn": "2026-12-26"
+  },
+  "摩周": {
+    "caption": "摩周全景 西側の摩周第三展望台から",
+    "photoSource": "https://www.data.jma.go.jp/vois/data/sapporo/103_Mashu/103_index.html",
+    "image": "https://www.data.jma.go.jp/vois/data/sapporo/103_Mashu/103_picture1.jpg",
+    "author": "気象庁",
+    "date": "2012-10-16",
+    "license": "P-DATA-1.0",
+    "verifiedOn": "2026-12-26"
+  },
+  "雌阿寒岳": {
+    "caption": "雌阿寒岳山体全景 南東側上空から",
+    "photoSource": "https://www.data.jma.go.jp/vois/data/sapporo/105_Meakan/105_index.html",
+    "image": "https://www.data.jma.go.jp/vois/data/sapporo/105_Meakan/105_picture1.jpg",
+    "author": "気象庁",
+    "date": "2022-09-02",
+    "license": "P-DATA-1.0",
+    "verifiedOn": "2026-12-26"
+  },
+  "丸山": {
+    "caption": "丸山全景 北西側上空から",
+    "photoSource": "https://www.data.jma.go.jp/vois/data/sapporo/106_Maruyama/106_index.html",
+    "image": "https://www.data.jma.go.jp/vois/data/sapporo/106_Maruyama/106_picture1.jpg",
+    "author": "気象庁",
+    "date": "2007-07-02",
+    "license": "P-DATA-1.0",
+    "verifiedOn": "2026-12-26"
+  },
+  "樽前山": {
+    "caption": "樽前山全景 後方は風不死岳 南東側上空から",
+    "photoSource": "https://www.data.jma.go.jp/vois/data/sapporo/109_Tarumae/109_index.html",
+    "image": "https://www.data.jma.go.jp/vois/data/sapporo/109_Tarumae/109_picture1.jpg",
+    "author": "気象庁",
+    "date": "2008-06-18",
+    "license": "P-DATA-1.0",
+    "verifiedOn": "2026-12-26"
+  },
+  "恵庭岳": {
+    "caption": "恵庭岳全景 北西側上空から",
+    "photoSource": "https://www.data.jma.go.jp/vois/data/sapporo/110_Eniwa/110_index.html",
+    "image": "https://www.data.jma.go.jp/vois/data/sapporo/110_Eniwa/110_picture1.jpg",
+    "author": "気象庁",
+    "date": "2011-07-19",
+    "license": "P-DATA-1.0",
+    "verifiedOn": "2026-12-26"
+  },
+  "倶多楽": {
+    "caption": "倶多楽 手前から地獄谷・大湯沼・日和山 南側上空から",
+    "photoSource": "https://www.data.jma.go.jp/vois/data/sapporo/111_Kuttara/111_index.html",
+    "image": "https://www.data.jma.go.jp/vois/data/sapporo/111_Kuttara/111_picture1.jpg",
+    "author": "気象庁",
+    "date": "2011-07-19",
+    "license": "P-DATA-1.0",
+    "verifiedOn": "2026-12-26"
+  },
+  "有珠山": {
+    "caption": "有珠山全景 南側上空から",
+    "photoSource": "https://www.data.jma.go.jp/vois/data/sapporo/112_Usu/112_index.html",
+    "image": "https://www.data.jma.go.jp/vois/data/sapporo/112_Usu/112_picture1.jpg",
+    "author": "気象庁",
+    "date": "2012-03-16",
+    "license": "P-DATA-1.0",
+    "verifiedOn": "2026-12-26"
+  },
+  "恵山": {
+    "caption": "恵山全景 東側上空から",
+    "photoSource": "https://www.data.jma.go.jp/vois/data/sapporo/114_Esan/114_index.html",
+    "image": "https://www.data.jma.go.jp/vois/data/sapporo/114_Esan/114_picture1.jpg",
+    "author": "気象庁",
+    "date": "2009-03-13",
+    "license": "P-DATA-1.0",
+    "verifiedOn": "2026-12-26"
+  },
+  "渡島大島": {
+    "caption": "渡島大島全景 南西側上空から",
+    "photoSource": "https://www.data.jma.go.jp/vois/data/sapporo/115_Osimaosima/115_index.html",
+    "image": "https://www.data.jma.go.jp/vois/data/sapporo/115_Osimaosima/115_picture1.jpg",
+    "author": "気象庁",
+    "date": "2004-04-10",
+    "license": "P-DATA-1.0",
+    "verifiedOn": "2026-12-26"
+  },
+  "利尻山": {
+    "caption": "利尻山全景 南南東側のオタドマリ沼から",
+    "photoSource": "https://www.data.jma.go.jp/vois/data/sapporo/116_Rishiri/116_index.html",
+    "image": "https://www.data.jma.go.jp/vois/data/sapporo/116_Rishiri/116_picture1.jpg",
+    "author": "気象庁",
+    "date": "2011-10-19",
+    "license": "P-DATA-1.0",
+    "verifiedOn": "2026-12-26"
+  },
+  "羊蹄山": {
+    "caption": "羊蹄山全景 北西側から",
+    "photoSource": "https://www.data.jma.go.jp/vois/data/sapporo/117_Yotei/117_index.html",
+    "image": "https://www.data.jma.go.jp/vois/data/sapporo/117_Yotei/117_picture1.jpg",
+    "author": "気象庁",
+    "date": "2022-09-27",
+    "license": "P-DATA-1.0",
+    "verifiedOn": "2026-12-26"
+  },
+  "恐山": {
+    "caption": "恐山・宇曽利山湖 南西側上空から",
+    "photoSource": "https://www.data.jma.go.jp/vois/data/sendai/201_Osorezan/201_index.html",
+    "image": "https://www.data.jma.go.jp/vois/data/sendai/201_Osorezan/201_picture1.jpg",
+    "author": "気象庁",
+    "date": "2004-11-08",
+    "license": "P-DATA-1.0",
+    "verifiedOn": "2026-12-26"
+  },
+  "十和田": {
+    "caption": "十和田全景 北東側上空から",
+    "photoSource": "https://www.data.jma.go.jp/vois/data/sendai/204_Towada/204_index.html",
+    "image": "https://www.data.jma.go.jp/vois/data/sendai/204_Towada/204_picture1.jpg",
+    "author": "気象庁",
+    "date": "2008-03-23",
+    "license": "P-DATA-1.0",
+    "verifiedOn": "2026-12-26"
+  },
+  "秋田焼山": {
+    "caption": "秋田焼山・湯沼及び空沼周辺 南東側上空から（中央は空沼、左手奥は湯沼）",
+    "photoSource": "https://www.data.jma.go.jp/vois/data/sendai/205_Akita-Yakeyama/205_index.html",
+    "image": "https://www.data.jma.go.jp/vois/data/sendai/205_Akita-Yakeyama/205_picture1.jpg",
+    "author": "気象庁",
+    "date": "2006-11-01",
+    "license": "P-DATA-1.0",
+    "verifiedOn": "2026-12-26"
+  },
+  "秋田駒ヶ岳": {
+    "caption": "秋田駒ヶ岳全景 南東側上空から",
+    "photoSource": "https://www.data.jma.go.jp/vois/data/sendai/208_Akita-Komagatake/208_index.html",
+    "image": "https://www.data.jma.go.jp/vois/data/sendai/208_Akita-Komagatake/208_picture1.jpg",
+    "author": "気象庁",
+    "date": "2010-04-09",
+    "license": "P-DATA-1.0",
+    "verifiedOn": "2026-12-26"
+  },
+  "蔵王山": {
+    "caption": "蔵王山全景 蔵王町内から",
+    "photoSource": "https://www.data.jma.go.jp/vois/data/sendai/212_Zaozan/212_index.html",
+    "image": "https://www.data.jma.go.jp/vois/data/sendai/212_Zaozan/212_picture1.jpg",
+    "author": "気象庁",
+    "date": "2011-11-27",
+    "license": "P-DATA-1.0",
+    "verifiedOn": "2026-12-26"
+  },
+  "吾妻山": {
+    "caption": "吾妻山全景 福島市内から",
+    "photoSource": "https://www.data.jma.go.jp/vois/data/sendai/213_Azumayama/213_index.html",
+    "image": "https://www.data.jma.go.jp/vois/data/sendai/213_Azumayama/213_picture1.jpg",
+    "author": "気象庁",
+    "date": "2011-04-05",
+    "license": "P-DATA-1.0",
+    "verifiedOn": "2026-12-26"
+  },
+  "榛名山": {
+    "caption": "榛名山全景 前橋市内から",
+    "photoSource": "https://www.data.jma.go.jp/vois/data/tokyo/304_Harunasan/304_index.html",
+    "image": "https://www.data.jma.go.jp/vois/data/tokyo/304_Harunasan/304_picture1.jpg",
+    "author": "気象庁",
+    "date": "2003-12-04",
+    "license": "P-DATA-1.0",
+    "verifiedOn": "2026-12-26"
+  },
+  "新潟焼山": {
+    "caption": "新潟焼山全景 北側から",
+    "photoSource": "https://www.data.jma.go.jp/vois/data/tokyo/307_Niigata-Yakeyama/307_index.html",
+    "image": "https://www.data.jma.go.jp/vois/data/tokyo/307_Niigata-Yakeyama/307_picture1.jpg",
+    "author": "気象庁",
+    "date": "2003-09-29",
+    "license": "P-DATA-1.0",
+    "verifiedOn": "2026-12-26"
+  },
+  "弥陀ヶ原": {
+    "caption": "弥陀ヶ原上部の室堂平 室堂乗越付近から",
+    "photoSource": "https://www.data.jma.go.jp/vois/data/tokyo/309_Midagahara/309_index.html",
+    "image": "https://www.data.jma.go.jp/vois/data/tokyo/309_Midagahara/309_picture1.jpg",
+    "author": "気象庁",
+    "date": "2018-10-15",
+    "license": "P-DATA-1.0",
+    "verifiedOn": "2026-12-26"
+  },
+  "神津島": {
+    "caption": "神津島全景 南南東上空より",
+    "photoSource": "https://www.data.jma.go.jp/vois/data/tokyo/319_Kozushima/319_index.html",
+    "image": "https://www.data.jma.go.jp/vois/data/tokyo/319_Kozushima/319_picture1.jpg",
+    "author": "気象庁",
+    "date": "2002-10-30",
+    "license": "P-DATA-1.0",
+    "verifiedOn": "2026-12-26"
+  },
+  "三宅島": {
+    "caption": "三宅島全景 南西側上空から",
+    "photoSource": "https://www.data.jma.go.jp/vois/data/tokyo/320_Miyakejima/320_index.html",
+    "image": "https://www.data.jma.go.jp/vois/data/tokyo/320_Miyakejima/320_picture1.jpg",
+    "author": "気象庁",
+    "date": "2019-09-12",
+    "license": "P-DATA-1.0",
+    "verifiedOn": "2026-12-26"
+  },
+  "硫黄島": {
+    "caption": "硫黄島全景 南西側上空から",
+    "photoSource": "https://www.data.jma.go.jp/vois/data/tokyo/329_Ioto/329_index.html",
+    "image": "https://www.data.jma.go.jp/vois/data/tokyo/329_Ioto/329_picture1.jpg",
+    "author": "気象庁",
+    "date": "2008-07-29",
+    "license": "P-DATA-1.0",
+    "verifiedOn": "2026-12-26"
+  },
+  "高原山": {
+    "caption": "高原山全景 南東側から",
+    "photoSource": "https://www.data.jma.go.jp/vois/data/tokyo/333_Takaharayama/333_index.html",
+    "image": "https://www.data.jma.go.jp/vois/data/tokyo/333_Takaharayama/333_picture1.jpg",
+    "author": "気象庁",
+    "date": "2011-12-15",
+    "license": "P-DATA-1.0",
+    "verifiedOn": "2026-12-26"
+  },
+  "アカンダナ山": {
+    "caption": "アカンダナ山全景 西側から",
+    "photoSource": "https://www.data.jma.go.jp/vois/data/tokyo/335_Akandanayama/335_index.html",
+    "image": "https://www.data.jma.go.jp/vois/data/tokyo/335_Akandanayama/335_picture1.jpg",
+    "author": "気象庁",
+    "date": "2003-10-19",
+    "license": "P-DATA-1.0",
+    "verifiedOn": "2026-12-26"
+  },
+  "利島": {
+    "caption": "利島全景 北西側上空から",
+    "photoSource": "https://www.data.jma.go.jp/vois/data/tokyo/336_Toshima/336_index.html",
+    "image": "https://www.data.jma.go.jp/vois/data/tokyo/336_Toshima/336_picture1.jpg",
+    "author": "気象庁",
+    "date": "2002-10-30",
+    "license": "P-DATA-1.0",
+    "verifiedOn": "2026-12-26"
+  },
+  "御蔵島": {
+    "caption": "御蔵島全景 北側海上から",
+    "photoSource": "https://www.data.jma.go.jp/vois/data/tokyo/337_Mikurajima/337_index.html",
+    "image": "https://www.data.jma.go.jp/vois/data/tokyo/337_Mikurajima/337_picture1.jpg",
+    "author": "気象庁",
+    "date": "2011-07-13",
+    "license": "P-DATA-1.0",
+    "verifiedOn": "2026-12-26"
+  },
+  "薩摩硫黄島": {
+    "caption": "薩摩硫黄島 奥の噴気の激しい山が硫黄岳,手前の緑の山が稲村岳",
+    "photoSource": "https://www.data.jma.go.jp/vois/data/fukuoka/508_Satsuma-Iojima/508_index.html",
+    "image": "https://www.data.jma.go.jp/vois/data/fukuoka/508_Satsuma-Iojima/508_picture1.jpg",
+    "author": "気象庁",
+    "date": "2009-08-25",
+    "license": "P-DATA-1.0",
+    "verifiedOn": "2026-12-26"
+  },
+  "口永良部島": {
+    "caption": "口永良部島全景 東側から",
+    "photoSource": "https://www.data.jma.go.jp/vois/data/fukuoka/509_Kuchierabujima/509_index.html",
+    "image": "https://www.data.jma.go.jp/vois/data/fukuoka/509_Kuchierabujima/509_picture1.jpg",
+    "author": "気象庁",
+    "date": "1996-07-23",
+    "license": "P-DATA-1.0",
+    "verifiedOn": "2026-12-26"
+  },
+  "中之島": {
+    "caption": "中之島全景 北西上空から",
+    "photoSource": "https://www.data.jma.go.jp/vois/data/fukuoka/510_Nakanoshima/510_index.html",
+    "image": "https://www.data.jma.go.jp/vois/data/fukuoka/510_Nakanoshima/510_picture1.jpg",
+    "author": "気象庁",
+    "date": "2005-03-02",
+    "license": "P-DATA-1.0",
+    "verifiedOn": "2026-12-26"
+  },
+  "諏訪之瀬島": {
+    "caption": "諏訪之瀬島全景 東側より",
+    "photoSource": "https://www.data.jma.go.jp/vois/data/fukuoka/511_Suwanosejima/511_index.html",
+    "image": "https://www.data.jma.go.jp/vois/data/fukuoka/511_Suwanosejima/511_picture1.jpg",
+    "author": "気象庁",
+    "date": "2009-09-17",
+    "license": "P-DATA-1.0",
+    "verifiedOn": "2026-12-26"
+  },
+  "阿武火山群": {
+    "caption": "阿武火山群・鍋山",
+    "photoSource": "https://www.data.jma.go.jp/vois/data/fukuoka/512_Abu/512_index.html",
+    "image": "https://www.data.jma.go.jp/vois/data/fukuoka/512_Abu/512_picture1.jpg",
+    "author": "気象庁",
+    "date": "2008-01-28",
+    "license": "P-DATA-1.0",
+    "verifiedOn": "2026-12-26"
+  },
+  "鶴見岳・伽藍岳": {
+    "caption": "鶴見岳・伽藍岳 由布岳より（右端が鶴見岳、左奥が伽藍岳）",
+    "photoSource": "https://www.data.jma.go.jp/vois/data/fukuoka/513_Tsurumidake_Garandake/513_index.html",
+    "image": "https://www.data.jma.go.jp/vois/data/fukuoka/513_Tsurumidake_Garandake/513_picture1.jpg",
+    "author": "気象庁",
+    "date": "2013-02-03",
+    "license": "P-DATA-1.0",
+    "verifiedOn": "2026-12-26"
+  },
+  "由布岳": {
+    "caption": "由布岳",
+    "photoSource": "https://www.data.jma.go.jp/vois/data/fukuoka/514_Yufudake/514_index.html",
+    "image": "https://www.data.jma.go.jp/vois/data/fukuoka/514_Yufudake/514_picture1.jpg",
+    "author": "気象庁",
+    "date": "2009-05-08",
+    "license": "P-DATA-1.0",
+    "verifiedOn": "2026-12-26"
+  },
+  "福江火山群": {
+    "caption": "福江火山群・鬼岳遠景",
+    "photoSource": "https://www.data.jma.go.jp/vois/data/fukuoka/515_Fukue/515_index.html",
+    "image": "https://www.data.jma.go.jp/vois/data/fukuoka/515_Fukue/515_picture1.jpg",
+    "author": "気象庁",
+    "date": "2004-09-17",
+    "license": "P-DATA-1.0",
+    "verifiedOn": "2026-12-26"
+  },
+  "米丸・住吉池": {
+    "caption": "米丸・住吉池",
+    "photoSource": "https://www.data.jma.go.jp/vois/data/fukuoka/516_Yonemaru_Sumiyoshiike/516_index.html",
+    "image": "https://www.data.jma.go.jp/vois/data/fukuoka/516_Yonemaru_Sumiyoshiike/516_picture1.jpg",
+    "author": "気象庁",
+    "date": "2011-08-30",
+    "license": "P-DATA-1.0",
+    "verifiedOn": "2026-12-26"
+  },
+  "池田・山川": {
+    "caption": "池田・山川 東側より",
+    "photoSource": "https://www.data.jma.go.jp/vois/data/fukuoka/518_Ikeda_Yamagawa/518_index.html",
+    "image": "https://www.data.jma.go.jp/vois/data/fukuoka/518_Ikeda_Yamagawa/518_picture1.jpg",
+    "author": "気象庁",
+    "date": "2007-12-06",
+    "license": "P-DATA-1.0",
+    "verifiedOn": "2026-12-26"
+  },
+  "口之島": {
+    "caption": "口之島全景 南東上空から",
+    "photoSource": "https://www.data.jma.go.jp/vois/data/fukuoka/519_Kuchinoshima/519_index.html",
+    "image": "https://www.data.jma.go.jp/vois/data/fukuoka/519_Kuchinoshima/519_picture1.jpg",
+    "author": "気象庁",
+    "date": "2007-12-06",
+    "license": "P-DATA-1.0",
+    "verifiedOn": "2026-12-26"
+  },
+  "雨飾山": {
+    "caption": "新潟焼山から東北東側の山容を望む雨飾山",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Mount_Amakazari.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Mount_Amakazari.jpg/330px-Mount_Amakazari.jpg",
+    "author": "Oyama no taisho",
+    "date": "2005-09-29",
+    "license": "PD-self",
+    "verifiedOn": "2026-12-26"
+  },
+  "火打山": {
+    "caption": "新潟県の火打山と天狗の庭の湿地",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Hiuchitama_1999-9-4.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Hiuchitama_1999-9-4.jpg/330px-Hiuchitama_1999-9-4.jpg",
+    "author": "Alpsdake",
+    "date": "1999-09-04",
+    "license": "PD-self",
+    "verifiedOn": "2026-12-26"
+  },
+  "蓼科山": {
+    "caption": "県道17号から南南西側の山容を望む蓼科山",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Tateshinayama-fuyu.JPG",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Tateshinayama-fuyu.JPG/330px-Tateshinayama-fuyu.JPG",
+    "author": "tamachi1011",
+    "date": "2008-12-07",
+    "license": "CC BY-SA 3.0",
+    "verifiedOn": "2026-12-26"
   }
 }
