@@ -5,7 +5,9 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
+import unicodedata
 from urllib.error import HTTPError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
@@ -28,6 +30,7 @@ SYSTEM_PROMPT = (
     "papersのheadlineは具体的な研究対象・手法・発見を一行（8〜90字）で表す。"
     "『宇宙の謎を読む』『自然の仕組み』等の汎用的な問い・宣伝文は禁止。termは原文中の固有の専門語をそのまま転記する。"
     "textは専門語を残しつつ初心者にも伝わる日本語で、著者が何をどう調べ、何を報告したかを具体的に説明する。"
+    "論文の数値は引用と同じ表記のみ使用し、数式は短い要約に書かず原典に委ねる。"
     "結果の数値・単位・比較相手が抜粋にあれば正確に残し、その意味を説明する。理論は証明・予測と実験結果を区別する。"
     "何も分からない論文は無理に紹介せず、結論を直接支える原文引用が得られない項目を省く。"
     "研究が報告した結果と解釈を区別し、因果、効果量、研究方法、査読状況を補わないでください。"
@@ -114,12 +117,24 @@ def science_sources(snapshot):
     return {row["id"]: row for rows in snapshot.get("science", {}).values() for row in rows}
 
 
+def supported_paper_claim(entry):
+    """Reject unsupported quantities and formula notation in short paper summaries."""
+    claim = f"{entry.get('headline', '')} {entry['text']}"
+    claim = unicodedata.normalize("NFKC", claim).replace("−", "-")
+    evidence = unicodedata.normalize("NFKC", entry["evidence"]).replace("−", "-")
+    if re.search(r"[=≈≠≤≥∑∫√^$\\]", claim):
+        return False
+    quantity = r"[+-]?\d+(?:[.,]\d+)*(?:[eE][+-]?\d+)?%?"
+    return set(re.findall(quantity, claim)) <= set(re.findall(quantity, evidence))
+
+
 def validate_summary(response, snapshot):
     text = " ".join(response["text"].split())
     if len(text) > MAX_OUTPUT_CHARS or not isinstance(response["entries"], list):
         raise ValueError("invalid summary")
     entries = {}
     sources = science_sources(snapshot)
+    papers = {row["id"] for row in snapshot.get("science", {}).get("papers", [])}
     discovery = {row["id"] for row in snapshot.get("science", {}).get("discovery", [])}
     for entry in response["entries"][:16]:
         source = sources.get(entry["id"])
@@ -132,6 +147,8 @@ def validate_summary(response, snapshot):
             and evidence in source.get("summary", "")
             and 1 <= len(abstract) <= 140
         ):
+            if entry["id"] in papers | discovery and not supported_paper_claim(entry):
+                continue
             detail = {"text": abstract, "evidence": evidence}
             headline = entry.get("headline", "")
             term = entry.get("term", "")
@@ -263,10 +280,17 @@ def summarize(output, env, *, clock, reserve, generate):
     previous = snapshot.get("aiSummary") or {}
     generated_at = clock().isoformat(timespec="seconds")
     sources = science_sources(snapshot)
+    papers = {
+        row["id"]
+        for kind in ("papers", "discovery")
+        for row in snapshot.get("science", {}).get(kind, [])
+    }
     saved_entries = {
         key: entry
         for key, entry in previous.get("entries", {}).items()
-        if key in sources and entry["evidence"] in sources[key]["summary"]
+        if key in sources
+        and entry["evidence"] in sources[key]["summary"]
+        and (key not in papers or supported_paper_claim(entry))
     }
     saved_entries.update(
         {key: {**entry, "generatedAt": generated_at} for key, entry in entries.items()}

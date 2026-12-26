@@ -10,6 +10,7 @@ from unittest.mock import patch
 
 from air_evidence_matrix import main, matrix, verify_osaka
 from nexus_core import JST
+from air_combined_audit import combined_audit
 
 
 def fixture(metric="AIR.32", partial=False):
@@ -63,6 +64,39 @@ def fixture(metric="AIR.32", partial=False):
 
 
 class EvidenceTests(unittest.TestCase):
+    def test_shared_window_and_offline_consumer(self):
+        row = fixture()
+        day = dt.date.fromisoformat(row["local_date"])
+        older = dict(row, local_date=(day - dt.timedelta(days=1)).isoformat())
+        report = combined_audit(iter([older, row]), day + dt.timedelta(days=6), "abc")
+        evidence = report["seven_day_evidence"]
+        self.assertEqual(evidence["metrics"], matrix([row])["metrics"])
+        self.assertNotIn("hourly_raw_values", json.dumps(evidence))
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            patch(
+                "air_evidence_matrix.fetch_rows", side_effect=AssertionError("unexpected DB read")
+            ),
+        ):
+            source = Path(directory) / "quality.json"
+            output = Path(directory) / "audit.json"
+            today = dt.datetime.now(JST).date()
+            evidence.update(start=str(today - dt.timedelta(days=6)), end=str(today))
+            source.write_text(json.dumps(report), encoding="utf-8")
+            args = [
+                "audit",
+                "--quality-report",
+                str(source),
+                "--output",
+                str(output),
+                "--source-commit",
+            ]
+            with patch("sys.argv", args + ["abc"]), redirect_stdout(io.StringIO()):
+                main()
+            self.assertEqual(json.loads(output.read_text()), evidence)
+            with patch("sys.argv", args + ["wrong"]), self.assertRaises(ValueError):
+                main()
+
     def test_full_traffic_sum(self):
         self.assertEqual(verify_osaka(fixture()), "complete")
 

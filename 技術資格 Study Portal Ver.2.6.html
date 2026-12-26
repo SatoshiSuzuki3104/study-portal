@@ -265,6 +265,7 @@ html:has(#storageStartup:not([hidden])){overflow:hidden}
 <div class="home-columns">
 <div class="home-station"><div id="homeWeather"></div>
 <button class="small" id="homeStudy" type="button">資格学習を始める</button>
+<section class="card" id="homeReview" aria-labelledby="homeReviewTitle"><h2 id="homeReviewTitle">資格の一問一答</h2></section>
 <section class="card" aria-labelledby="homeTodoTitle"><h2 id="homeTodoTitle">TODOリスト</h2><div id="homeTodo" aria-live="polite"></div></section></div>
 <section class="card" id="homeWorldChanges" aria-labelledby="homeWorldChangesTitle"><div class="answer-head"><h2 id="homeWorldChangesTitle">世界の変化</h2><button class="small" id="homeObservation" type="button">世界観測を開く</button></div>
 <div id="homeChanges" aria-live="polite">世界観測で比較データを読み込むと、変動の大きい指標がここに表示されます。</div>
@@ -990,9 +991,132 @@ function sp32CardRows(){return sp412CardContext().rows}
 function sp412ResetCards(){sp32CardIndex=0;sp32CardCurrent=null;sp32CardShown=false;sp32RenderCards()}
 function sp412RenderFilters(ctx){let {today,days,base,filter,dates,keys,rows}=ctx;let input=$('sp412CustomDate');input.max=today;if(!input.value)input.value=today;$('sp412CustomWrap').hidden=filter!=='custom';let root=$('sp412DayButtons');root.replaceChildren();for(let n of sp412Days){let d=sp32Shift(today,-n),ks=days.get(d)?.opened||new Map(),count=base.reduce((a,[id,c])=>a+Number(ks.has(c.key)),0);if(!count)continue;let b=el('button',(n===0?'今日':n+'日前')+' '+count+'枚','small'+(filter===String(n)?' primary':''));b.type='button';b.setAttribute('aria-pressed',String(filter===String(n)));b.title=d+'｜閲覧 '+ks.size+'問';b.onclick=()=>{$('sp412ViewFilter').value=String(n);sp412ResetCards()};root.append(b)}if(!root.children.length)root.append(el('span','データなし','muted'));let label=dates===null?'全閲覧日':dates.length?dates.join(' / '):'日付未選択';let covered=new Set(rows.map(([id,c])=>c.key));let scoped=keys===null?[]:[...keys].filter(k=>$('sp32CardFilter').value!=='current'||keyMeta(k).id===qual().id);let anyCards=new Set(Object.values(sp32Read('cards')).filter(c=>c?.q&&c?.a&&typeof c.key==='string').map(c=>c.key));let missing=scoped.filter(k=>!anyCards.has(k));$('sp412ViewSummary').textContent=label+'｜'+(keys===null?'':'閲覧 '+scoped.length+'問｜')+'対象 '+covered.size+'問・'+rows.length+'枚'+(keys===null?'':'｜カード未登録 '+missing.length+'問');let detail=$('sp412NoCards');detail.hidden=!missing.length;$('sp412NoCardsTitle').textContent='カード未登録の閲覧問題（'+missing.length+'問）';let list=$('sp412NoCardsList');list.replaceChildren();for(let k of missing.slice(0,30))list.append(answerAction(activityDateLabel(k),()=>activityNavigate(k)));if(missing.length>30)list.append(el('p','先頭30問を表示。日付や資格を絞り込んでください。','muted'))}
 $('sp412ViewFilter').onchange=sp412ResetCards;$('sp412CustomDate').onchange=sp412ResetCards;$('sp412SkipToday').onchange=sp412ResetCards;
-function sp32RenderCards(){let ctx=sp412CardContext(),rows=ctx.rows;sp412RenderFilters(ctx);if(sp32CardCurrent){let i=rows.findIndex(([id])=>id===sp32CardCurrent);if(i>=0)sp32CardIndex=i}sp32CardIndex=Math.max(0,Math.min(rows.length-1,sp32CardIndex));let pair=rows[sp32CardIndex],face=$('sp32CardFace');if(pair?.[0]!==sp32CardCurrent)sp32CardShown=false;sp32CardCurrent=pair?.[0]||null;face.replaceChildren();$('sp32CardCount').textContent=rows.length?`${sp32CardIndex+1} / ${rows.length}`:'0枚';for(let id of ['sp32CardPrev','sp32CardNext','sp32CardReveal','sp32CardShuffle','sp32CardRight','sp32CardWrong'])$(id).disabled=!pair||(['sp32CardRight','sp32CardWrong'].includes(id)&&!sp32CardShown);$('sp32CardRetire').disabled=!pair;$('sp32CardRetire').textContent=pair?.[1]?.retired?'復元する':'非表示にする';if(pair?.[1]?.retired){$('sp32CardRight').disabled=true;$('sp32CardWrong').disabled=true}$('sp32CardReveal').textContent=sp32CardShown?'答えを隠す':'答えを表示';if(!pair){face.append(el('p','条件に一致するカードはありません。閲覧日・資格・復習条件を変更するか、元の問題にカードを追加してください。','muted'));return}let [id,c]=pair;face.append(el('div',activityDateLabel(c.key),'muted'),el('h3',c.q));if(sp32CardShown){face.append(el('strong',c.a),el('p',c.hint||'','sp32Notice'));}face.append(el('p',(c.source||'出典未確認')+'｜次回 '+sp32CardSchedule(id,c).due,'muted'),answerAction('元の問題へ',()=>activityNavigate(c.key)))}
+function homeReviewQueue(cards, today, mode, schedule) {
+  const active = [];
+  let reviewed = 0;
+  let due = 0;
+  let retry = 0;
+  for (const [id, card] of Object.entries(cards)) {
+    if (!card?.q || !card.a || typeof card.key !== 'string' || card.retired) continue;
+    const { last, due: date } = schedule(id, card);
+    const seen = last?.date === today;
+    const missed = seen && !last.correct;
+    if (seen) reviewed++;
+    if (missed) retry++;
+    if (date <= today) due++;
+    if (mode === 'retry' ? missed : mode === 'all' || date <= today) {
+      active.push({ id, card, date });
+    }
+  }
+  active.sort((a, b) => a.date.localeCompare(b.date));
+  return { active, reviewed, due, retry };
+}
+
+function recordCardReview(key, correct) {
+  sp32Write('cardReviews', sp32Id(), { key, correct, date: todayJST(), time: new Date().toISOString() });
+  persist();
+}
+
+function renderCardFace(face, id, c, shown, open) {
+  face.append(el('div', activityDateLabel(c.key), 'muted'), el('h3', c.q));
+  if (shown) face.append(el('strong', c.a), el('p', c.hint || '', 'sp32Notice'));
+  face.append(el('p', (c.source || '出典未確認') + '｜次回 ' + sp32CardSchedule(id, c).due, 'muted'),
+    answerAction('元の問題へ', open));
+}
+
+function setupHomeReview() {
+  const pane = $('homePane');
+  const root = $('homeReview');
+  if (!root || !pane) return;
+  const modes = el('div', '', 'row');
+  const progress = el('p', '', 'muted');
+  const face = el('div', '', 'sp32Face');
+  face.setAttribute('aria-live', 'polite');
+  const actions = el('div', '', 'row');
+  root.append(progress, modes, face, actions);
+  let mode = 'due';
+  let current;
+  let shown = false;
+  let index = 0;
+  function reset(nextMode) {
+    mode = nextMode;
+    index = 0;
+    current = null;
+    renderReview();
+  }
+  function renderReview() {
+    if (pane.hidden) return;
+    const { active, reviewed, due, retry } = homeReviewQueue(sp32Read('cards'), todayJST(), mode, sp32CardSchedule);
+    const goal = Math.min(5, reviewed + due);
+    progress.textContent = '今日の復習 ' + reviewed + '枚' +
+      (goal ? (reviewed >= goal ? '　✓ 目標達成' : '　あと' + (goal - reviewed) + '枚で目標達成') : '');
+    modes.replaceChildren();
+    for (const [value, label] of [['due', '期限到来 ' + due], ['retry', '今日の再挑戦 ' + retry], ['all', '全カード']]) {
+      const button = answerAction(label, () => reset(value), mode === value ? 'small primary' : 'small');
+      button.setAttribute('aria-pressed', String(mode === value));
+      modes.append(button);
+    }
+    face.replaceChildren();
+    actions.replaceChildren();
+    const found = active.findIndex(row => row.id === current?.id);
+    index = found >= 0 ? found : index % (active.length || 1);
+    const row = active[index];
+    if (!row || row.id !== current?.id || row.card.a !== current.card.a || row.card.q !== current.card.q) shown = false;
+    current = row;
+    if (!row) {
+      face.textContent = mode === 'all' ? '資格学習で問題に暗記カードを追加すると、ここで復習できます。'
+        : mode === 'retry' ? '今日「覚えていない」を選んだカードがここに並びます。'
+        : retry ? '期限分は完了。今日の再挑戦で苦手な問題をもう一度。' : '期限が来たカードはありません。全カードから先取りできます。';
+      return;
+    }
+    const { id, card } = row;
+    face.append(el('small', (index + 1) + ' / ' + active.length));
+    renderCardFace(face, id, card, shown, () => {
+      if (window.portalHasDraft?.() && !confirm('未保存の入力があります。問題を切り替えますか？')) return;
+      $('modeQual').click();
+      gotoKey(card.key);
+    });
+    function move(step) {
+      index = (index + step + active.length) % active.length;
+      current = null;
+      renderReview();
+    }
+    function rate(correct) {
+      const latest = sp32Read('cards')[id];
+      if (!shown || !latest || latest.retired || latest.q !== card.q || latest.a !== card.a) return reset(mode);
+      shown = false;
+      recordCardReview(id, correct);
+      if (mode === 'all' || (mode === 'retry' && !correct)) current = active[(index + 1) % active.length];
+      else current = null;
+      sp32RenderCards();
+    }
+    const wrong = answerAction('覚えていない', () => rate(false));
+    const right = answerAction('覚えた', () => rate(true), 'small primary');
+    wrong.disabled = right.disabled = !shown;
+    actions.append(answerAction('前へ', () => move(-1)),
+      answerAction(shown ? '答えを隠す' : '答えを表示', () => {
+        shown = !shown;
+        renderReview();
+      }, shown ? 'small' : 'small primary'),
+      answerAction('次へ', () => move(1)), wrong, right,
+      answerAction('非表示にする', () => {
+        const latest = sp32Read('cards')[id];
+        if (!latest || !confirm('このカードを非表示にしますか？ 資格学習で復元できます。')) return;
+        sp32Write('cards', id, { ...latest, retired: true });
+        persist();
+        sp32RenderCards();
+      }));
+  }
+  new MutationObserver(() => reset('due')).observe(pane, { attributes: true, attributeFilter: ['hidden'] });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) renderReview();
+  });
+  return renderReview;
+}
+const refreshHomeReview = setupHomeReview();
+function sp32RenderCards(){refreshHomeReview?.();let ctx=sp412CardContext(),rows=ctx.rows;sp412RenderFilters(ctx);if(sp32CardCurrent){let i=rows.findIndex(([id])=>id===sp32CardCurrent);if(i>=0)sp32CardIndex=i}sp32CardIndex=Math.max(0,Math.min(rows.length-1,sp32CardIndex));let pair=rows[sp32CardIndex],face=$('sp32CardFace');if(pair?.[0]!==sp32CardCurrent)sp32CardShown=false;sp32CardCurrent=pair?.[0]||null;face.replaceChildren();$('sp32CardCount').textContent=rows.length?`${sp32CardIndex+1} / ${rows.length}`:'0枚';for(let id of ['sp32CardPrev','sp32CardNext','sp32CardReveal','sp32CardShuffle','sp32CardRight','sp32CardWrong'])$(id).disabled=!pair||(['sp32CardRight','sp32CardWrong'].includes(id)&&!sp32CardShown);$('sp32CardRetire').disabled=!pair;$('sp32CardRetire').textContent=pair?.[1]?.retired?'復元する':'非表示にする';if(pair?.[1]?.retired){$('sp32CardRight').disabled=true;$('sp32CardWrong').disabled=true}$('sp32CardReveal').textContent=sp32CardShown?'答えを隠す':'答えを表示';if(!pair){face.append(el('p','条件に一致するカードはありません。閲覧日・資格・復習条件を変更するか、元の問題にカードを追加してください。','muted'));return}let [id,c]=pair;renderCardFace(face,id,c,sp32CardShown,()=>activityNavigate(c.key))}
 function sp32MoveCard(n){let rows=sp32CardRows();if(!rows.length)return;sp32CardIndex=(sp32CardIndex+n+rows.length)%rows.length;sp32CardCurrent=null;sp32CardShown=false;sp32RenderCards()}
-$('sp32CardRetire').onclick=()=>{let id=sp32CardCurrent,c=sp32Read('cards')[id];if(!c)return;if(!confirm(c.retired?'このカードを復元しますか？':'このカードを非表示にしますか？（後で復元できます）'))return;sp32Write('cards',id,{...c,retired:!c.retired});persist();sp32CardCurrent=null;sp32CardShown=false;sp32RenderCards()};$('sp32CardPrev').onclick=()=>sp32MoveCard(-1);$('sp32CardNext').onclick=()=>sp32MoveCard(1);$('sp32CardReveal').onclick=()=>{sp32CardShown=!sp32CardShown;sp32RenderCards()};$('sp32CardShuffle').onclick=()=>{let rows=sp32CardRows(),choices=rows.map((r,i)=>i).filter(i=>rows[i][0]!==sp32CardCurrent);if(!rows.length)return;sp32CardIndex=choices.length?choices[Math.floor(Math.random()*choices.length)]:0;sp32CardCurrent=null;sp32CardShown=false;sp32RenderCards()};$('sp32CardFilter').onchange=()=>{sp32CardIndex=0;sp32CardCurrent=null;sp32RenderCards()};function sp32RateCard(correct){if(!sp32CardCurrent||!sp32CardShown)return;let previous=sp32CardCurrent,oldIndex=sp32CardIndex;sp32Write('cardReviews',sp32Id(),{key:previous,correct,date:todayJST(),time:new Date().toISOString()});persist();let rows=sp32CardRows(),i=rows.findIndex(([id])=>id===previous);sp32CardIndex=rows.length?(i>=0?(i+1)%rows.length:oldIndex%rows.length):0;sp32CardCurrent=null;sp32CardShown=false;sp32RenderCards();toast('暗記カードの復習を記録しました')}$('sp32CardRight').onclick=()=>sp32RateCard(true);$('sp32CardWrong').onclick=()=>sp32RateCard(false);$('sp32CardSave').onclick=()=>{let q=sp32Text($('sp32CardQ').value,160),a=sp32Text($('sp32CardA').value,240),hint=sp32Text($('sp32CardHint').value,240),k=recordKey();if(!q||!a)return toast('問いと答えを入力してください');let id=sp32CardKey(k,q,a);if(Object.hasOwn(sp32Read('cards'),id))return toast('同じカードが登録済みです');sp32Write('cards',id,{q,a,hint,key:k,source:'本人入力',created:new Date().toISOString()});for(let x of ['sp32CardQ','sp32CardA','sp32CardHint'])$(x).value='';persist();sp32CardCurrent=id;sp32CardShown=false;sp32RenderCards();toast('暗記カードを保存しました')};
+$('sp32CardRetire').onclick=()=>{let id=sp32CardCurrent,c=sp32Read('cards')[id];if(!c)return;if(!confirm(c.retired?'このカードを復元しますか？':'このカードを非表示にしますか？（後で復元できます）'))return;sp32Write('cards',id,{...c,retired:!c.retired});persist();sp32CardCurrent=null;sp32CardShown=false;sp32RenderCards()};$('sp32CardPrev').onclick=()=>sp32MoveCard(-1);$('sp32CardNext').onclick=()=>sp32MoveCard(1);$('sp32CardReveal').onclick=()=>{sp32CardShown=!sp32CardShown;sp32RenderCards()};$('sp32CardShuffle').onclick=()=>{let rows=sp32CardRows(),choices=rows.map((r,i)=>i).filter(i=>rows[i][0]!==sp32CardCurrent);if(!rows.length)return;sp32CardIndex=choices.length?choices[Math.floor(Math.random()*choices.length)]:0;sp32CardCurrent=null;sp32CardShown=false;sp32RenderCards()};$('sp32CardFilter').onchange=()=>{sp32CardIndex=0;sp32CardCurrent=null;sp32RenderCards()};function sp32RateCard(correct){if(!sp32CardCurrent||!sp32CardShown)return;let previous=sp32CardCurrent,oldIndex=sp32CardIndex;recordCardReview(previous,correct);let rows=sp32CardRows(),i=rows.findIndex(([id])=>id===previous);sp32CardIndex=rows.length?(i>=0?(i+1)%rows.length:oldIndex%rows.length):0;sp32CardCurrent=null;sp32CardShown=false;sp32RenderCards();toast('暗記カードの復習を記録しました')}$('sp32CardRight').onclick=()=>sp32RateCard(true);$('sp32CardWrong').onclick=()=>sp32RateCard(false);$('sp32CardSave').onclick=()=>{let q=sp32Text($('sp32CardQ').value,160),a=sp32Text($('sp32CardA').value,240),hint=sp32Text($('sp32CardHint').value,240),k=recordKey();if(!q||!a)return toast('問いと答えを入力してください');let id=sp32CardKey(k,q,a);if(Object.hasOwn(sp32Read('cards'),id))return toast('同じカードが登録済みです');sp32Write('cards',id,{q,a,hint,key:k,source:'本人入力',created:new Date().toISOString()});for(let x of ['sp32CardQ','sp32CardA','sp32CardHint'])$(x).value='';persist();sp32CardCurrent=id;sp32CardShown=false;sp32RenderCards();toast('暗記カードを保存しました')};
 // Plans: count unique questions within chosen date range; never infer exam dates.
 $('sp32PlanQual').replaceChildren(...data.filter(a=>!['gasC','patent'].includes(a.id)).map(a=>new Option(a.n,a.id)));
 function sp32PlanLoad(){let p=sp32Read('plans')[$('sp32PlanQual').value];if(p?.deleted)p=null;$('sp32ExamDate').value=p?.exam||'';$('sp32StartDate').value=p?.start||todayJST();$('sp32Goal').value=p?.goal||'';$('sp32GoalType').value=p?.type||'register'}
@@ -1015,7 +1139,7 @@ const sp32OriginalRender=render;render=function(){if(window.portalRemoteRender){
 const answerStartBookmarkCode='javascript:('+answerStartBookmark.toString().replace(/\r?\n/g,' ')+')();void 0';
 $('answerStartBookmark').href=answerStartBookmarkCode;$('answerStartCopy').onclick=()=>copyGenreText(answerStartBookmarkCode);
 document.querySelector("main").inert=true;document.querySelector("aside").inert=true;document.querySelector("header").inert=true;document.querySelector("#cloudPanel").inert=true;
-</script><script>setTimeout(()=>{if(!document.getElementById('storageStartup').hidden)document.getElementById('startupHelp').hidden=false},12000);document.getElementById('startupRetry').onclick=()=>{if(confirm('準備中の処理を中断して再読み込みしますか？ 保存データの削除はしません。'))location.reload()};</script><script src="nexus-dialog-backdrop.js?v=1" defer></script><script src="chart-layers.js?v=3" defer></script><script src="storage.js?v=6.0" defer></script><script src="paper.js?v=6.0-paper-notes1" defer></script><script src="nexus-discovery.js?v=51-nature517-direct511-dialogue-panel-atlas5-cosmos-final04" defer></script><script src="practice-data.js?v=6.0" defer></script><script src="text417.js?v=6.0" defer></script><script src="diary418.js?v=6.0" defer></script><script src="world-loader.js?v=29-chart-preview-forecast-history1-precision529-wx-area1" defer></script><script src="portal4.js?v=6.0-shared-ui-intelligence-home-lab-navigation-scroll-science-todo1" defer></script><script src="frontend/intelligence/intelligence.js?v=13-paper-quality" defer></script><script src="memory-loader.js?v=1" defer></script><script src="cloud.js?v=6.0-compact-status-discovery-1-restore512-card-backup521-study-protection-attempt-backup-egress485-origin3-dialogue545-owner-release-config1-paper-notes1" defer></script><script src="direct414.js?v=6.0" defer></script><script id="nexus-background-gallery">
+</script><script>setTimeout(()=>{if(!document.getElementById('storageStartup').hidden)document.getElementById('startupHelp').hidden=false},12000);document.getElementById('startupRetry').onclick=()=>{if(confirm('準備中の処理を中断して再読み込みしますか？ 保存データの削除はしません。'))location.reload()};</script><script src="nexus-dialog-backdrop.js?v=1" defer></script><script src="chart-layers.js?v=3" defer></script><script src="storage.js?v=6.0" defer></script><script src="paper.js?v=6.0-paper-notes1" defer></script><script src="nexus-discovery.js?v=53-nature517-direct511-dialogue-panel-atlas5-final03-cosmos-final04" defer></script><script src="practice-data.js?v=6.0" defer></script><script src="text417.js?v=6.0" defer></script><script src="diary418.js?v=6.0" defer></script><script src="world-loader.js?v=29-chart-preview-forecast-history1-precision529-wx-area1" defer></script><script src="portal4.js?v=6.0-shared-ui-intelligence-home-lab-navigation-scroll-science-todo1" defer></script><script src="frontend/intelligence/intelligence.js?v=13-paper-quality" defer></script><script src="memory-loader.js?v=1" defer></script><script src="cloud.js?v=6.0-compact-status-discovery-1-restore512-card-backup521-study-protection-attempt-backup-egress485-origin3-dialogue545-owner-release-config1-paper-notes1" defer></script><script src="direct414.js?v=6.0" defer></script><script id="nexus-background-gallery">
 (() => {
   'use strict';
   const selector = '.official-hero[data-background]';

@@ -3528,9 +3528,9 @@
       status.textContent = '読込中…';
       try {
         const [response, photos] = await Promise.all([
-          fetch('./nexus-' + file + '.json?v=694'),
+          fetch('./nexus-' + file + '.json?v=' + (kind === 'rivers' ? 'final03' : '694')),
           mountains || volcanoes
-            ? fetch('./nexus-nature-photos.json?v=718')
+            ? fetch('./nexus-nature-photos.json?v=final03')
                 .then((res) => (res.ok ? res.json() : null))
                 .catch(() => null)
             : {},
@@ -3543,7 +3543,7 @@
         const search = node('input');
         search.type = 'search';
         search.placeholder =
-          mountains || volcanoes ? '名称・番号で検索' : '水系・支川・魚名・番号で検索';
+          mountains || volcanoes ? '名称・番号で検索' : '水系・地域・支川・魚名・番号で検索';
         search.setAttribute('aria-label', natureLabels[kind] + 'の検索');
         const results = node('ul');
         const preview = node('div');
@@ -3560,7 +3560,10 @@
         const photoOnly = node('input');
         photoOnly.type = 'checkbox';
         const photoLabel = node('label');
-        photoLabel.append(photoOnly, ' 写真ありのみ');
+        photoLabel.append(
+          photoOnly,
+          mountains || volcanoes ? ' 写真ありのみ' : ' 本川写真ありのみ',
+        );
         const hasPhoto = (row) => {
           const photo = photos?.[row.name];
           return Boolean(
@@ -3572,6 +3575,8 @@
             photo.date,
           );
         };
+        const cardFor = (row) => cards[row.id || row.path];
+        const hasDirectPhoto = (row) => Boolean(cardFor(row) || hasPhoto(row));
         function showEntry(row, label) {
           // Preserve the pilot IDs. Index entries use the fixed first edition numbers from 101.
           const number = mountains ? Number(row.id.slice(2)) : row.number;
@@ -3660,7 +3665,7 @@
           clearPreview();
           results.replaceChildren();
           for (const row of rows) {
-            if (photoOnly.checked && !hasPhoto(row)) continue;
+            if (photoOnly.checked && !hasDirectPhoto(row)) continue;
             const label = mountains
               ? row.id +
                 ' ' +
@@ -3674,7 +3679,7 @@
                 '）'
               : volcanoes
                 ? row.id + ' ' + row.name + ' ' + row.roman + '（' + row.region + '）'
-                : row.number + ' ' + row.name;
+                : row.number + ' ' + row.name + (row.region ? '（' + row.region + '）' : '');
             if (
               !normalize(
                 [
@@ -3697,8 +3702,9 @@
               if (!/^[a-z0-9_]+\.html$/.test(row.path)) throw Error();
               entry.append(externalLink(label, rivers + row.path));
             }
-            const card = cards[row.id || row.path];
-            if (row.facility || hasPhoto(row)) entry.append(node('small', '', ' ｜ 写真あり '));
+            const card = cardFor(row);
+            if (hasDirectPhoto(row)) entry.append(node('small', '', ' ｜ 写真あり '));
+            else if (row.facility) entry.append(node('small', '', ' ｜ 関連施設の写真あり '));
             if (row.profile && card) {
               const profile = node('details');
               profile.append(node('summary', '', '水系資料'));
@@ -3741,7 +3747,17 @@
             mountains ? gsi : volcanoes ? data.sourceUrl : rivers + 'index.html',
           ),
           search,
-          ...((mountains || volcanoes) && photos ? [photoLabel] : []),
+          node(
+            'p',
+            'nx-discovery-sub',
+            '対象写真登録 ' +
+              rows.filter(hasDirectPhoto).length +
+              ' / ' +
+              target +
+              '（画像の取得成功とは別）' +
+              (!photos ? '｜追加写真台帳の取得失敗' : ''),
+          ),
+          photoLabel,
           preview,
           results,
         );
