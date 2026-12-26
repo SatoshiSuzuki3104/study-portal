@@ -89,10 +89,10 @@ const fixtures = [
   },
 ];
 
-test('Ver.7.0.9 prompt preserves live selection, source policy and registration contract', () => {
+test('Ver.7.0.10 prompt preserves live selection, source policy and registration contract', () => {
   for (const fixture of fixtures) {
     const prompt = generate(fixture);
-    assert.match(prompt, /Ver\.7\.0\.9/);
+    assert.match(prompt, /Ver\.7\.0\.10/);
     assert.doesNotMatch(prompt, /実ファイルへのリンクを回答に付ける|HTMLファイルを実際に作成/);
     assert.ok(
       prompt.includes(
@@ -160,7 +160,7 @@ test('old output instructions do not escape through saved settings', () => {
 });
 
 test('a customized common prompt of the old default length is preserved', () => {
-  for (const length of [24877, 30019, 34483, 35006, 35064, 38622, 38886]) {
+  for (const length of [24877, 30019, 34483, 35006, 35064, 38622, 38886, 16087]) {
     const common = '独自設定'.padEnd(length, '文');
     assert.equal(
       vm.runInNewContext(definitions + '\nstudyCommon()', { state: { common } }),
@@ -180,6 +180,17 @@ test('all seven modes require structured lessons and galleries with the visual o
         /HTML教材|HTMLプレビュー|<style|<script|sp-lesson|sp-gallery|回答末尾で、元問題|未達理由を明示|専用描画/,
       );
       for (const rule of [
+        '正しい／誤り＋決め手となる理由',
+        '変わる桁・不等号・境界',
+        '誤答に誘う取り違えと見抜く手掛かり',
+        '条件が変わったらどうなるか',
+        '一度に一条件だけ変え',
+        '全体構成図・断面図・内部構造図・動作の時系列図',
+        '正誤対比図',
+        '方式の比較図、現象図、施工写真、不具合事例',
+        '原則4〜6点ずつ',
+        '関連設備→原理→法令・実務',
+        '短い思い出し問題を3問',
         '回答先はチャット本文のみ',
         'HTMLの生成・出力を禁止する',
         '最終照合・品質確認は内部だけで行い、品質上の注記も含めて回答には一切出さない',
@@ -198,10 +209,10 @@ test('all seven modes require structured lessons and galleries with the visual o
         '模式図や生成画像を実物写真の枚数に含めない',
         instruction,
         '該当する正文の解説直近に積極掲載する',
-        '1問あたり異なる内容の確認済み参考画像を原則25枚以上、標準25〜35枚（上限なし）',
+        '1問あたり異なる内容の確認済み参考画像を原則40枚以上、標準40〜50枚（上限なし）',
         '主要テーマごとにも10枚以上を目安',
-        '実物写真を原則10枚以上、目標12〜18枚',
-        '自作の専門図解は、図が有用な問題で1問あたり原則10点以上、目標12〜16点とする',
+        '実物写真を原則12枚以上、目標16〜20枚',
+        '自作の専門図解は、図が有用な問題で1問あたり原則20点以上、目標24〜30点とする',
         '自作図・生成画像・公式図版・模式図・グラフは実物写真に数えない',
         '実際の論点に対応する解説の直近に分散する',
         '原典リンクだけ、空白枠は別画像として計上しない',
@@ -240,6 +251,7 @@ for (const [version, file, length] of [
   ['7.0.6 (expanded)', process.env.STUDY_V706_EXPANDED_COMMON, 35006],
   ['7.0.6 (candidate)', process.env.STUDY_V706_CANDIDATE_COMMON, 35064],
   ['7.0.6 (original)', process.env.STUDY_V706_COMMON, 34483],
+  ['7.0.9', process.env.STUDY_V709_COMMON, 16087],
   ['7.0.8', process.env.STUDY_V708_COMMON, 38886],
   ['7.0.7', process.env.STUDY_V707_COMMON, 38622],
 ]) {
