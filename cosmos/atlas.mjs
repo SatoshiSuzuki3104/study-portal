@@ -1,4 +1,4 @@
-import { topics } from './catalog.mjs?v=718';
+import { topics } from './catalog.mjs?v=final04-1';
 
 const categories = [
   '太陽系',
@@ -41,12 +41,12 @@ function link(label, url) {
 function renderScale() {
   const a = sizeById.get(primary.value);
   const b = sizeById.get(secondary.value);
-  const position = (value) => `${((Math.log10(value) + 9) / 19) * 100}%`;
+  const position = (value) => `${((Math.log10(value) + 10) / 21) * 100}%`;
   get('marker').style.left = position(a.scale);
   get('comparison').style.left = position(b.scale);
   const ratio = (a.scale / b.scale).toLocaleString('ja-JP', { maximumSignificantDigits: 3 });
   get('scale-result').textContent =
-    `${a.ja}（${a.measure}）÷ ${b.ja}（${b.measure}）＝ 約${ratio}倍。代表寸法の比。`;
+    `${a.ja}（${a.measure}）÷ ${b.ja}（${b.measure}）＝ 約${ratio}倍。代表寸法の比（距離・面積・質量の比ではありません）。`;
 }
 
 function renderMedia(topic) {
@@ -98,6 +98,7 @@ function openTopic(topic) {
     heading,
     element('p', `${topic.en}｜${topic.kind}`),
     element('p', topic.body),
+    element('p', '科学的根拠：' + topic.evidence),
   );
   if (topic.measure) detail.append(element('p', topic.measure));
   if (topic.extra) detail.append(element('p', topic.extra));
@@ -105,7 +106,7 @@ function openTopic(topic) {
   if (topic.portal) {
     detail.append(
       link(
-        'NEXUS の発見から太陽系外惑星図鑑を開く',
+        'NEXUS に戻り「日々の発見」→「太陽系外惑星図鑑」を選択',
         '../技術資格 Study Portal Ver.2.6.html#nx-discovery-open',
       ),
     );
@@ -118,9 +119,9 @@ function openTopic(topic) {
     detail.append(element('h3', '確認問題'), ...topic.questions.map(renderQuestion));
   }
   const references = element('ul', '');
-  for (const url of topic.refs) {
+  for (const [index, url] of topic.refs.entries()) {
     const item = element('li', '');
-    item.append(link(new URL(url).hostname, url));
+    item.append(link(`原典 ${index + 1}｜${new URL(url).hostname}`, url));
     references.append(item);
   }
   detail.append(element('h3', '出典'), references);
@@ -153,6 +154,7 @@ function renderTopics() {
         element('small', categories[topic.cat]),
         element('h3', topic.ja),
         element('p', topic.body),
+        element('p', '科学的根拠：' + topic.evidence),
         button,
       );
       return card;

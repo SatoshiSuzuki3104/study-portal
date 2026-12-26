@@ -192,7 +192,18 @@ def check_asset_payload_traffic(browser, validators=False):
                     self.send_header("Content-Length", "0")
                     self.end_headers()
                     return
-                mime = "application/octet-stream"
+                mime = (
+                    {
+                        ".html": "text/html",
+                        ".css": "text/css",
+                        ".mjs": "text/javascript",
+                        ".webp": "image/webp",
+                    }.get(Path(path).suffix, "application/octet-stream")
+                    if path.startswith(PREFIX + "cosmos/") or "/assets/cosmos/" in path
+                    else "image/webp"
+                    if path.endswith("/eso1821a.webp")
+                    else "application/octet-stream"
+                )
             else:
                 self.send_error(404)
                 return
@@ -314,6 +325,22 @@ def check_asset_payload_traffic(browser, validators=False):
                 expected[asset][0] for asset in targets
             )
         print("PWA_PAYLOAD_AUDIT " + json.dumps(report, ensure_ascii=False, sort_keys=True))
+        if not validators:
+            # Use the actual COSMOS HTML, modules and photographs under the installed worker.
+            for cosmos_path in ("cosmos/index.html", "cosmos/"):
+                response = page.goto(base + cosmos_path)
+                assert response.ok
+                page.locator("#count").get_by_text("37件", exact=True).wait_for()
+                assert page.locator("#primary option").count() == 17
+                page.get_by_role("button", name="地球の詳細を見る", exact=True).click()
+                photo = page.get_by_role("dialog").locator("img")
+                assert (
+                    photo.evaluate(
+                        "async image => { await image.decode(); return image.naturalWidth }"
+                    )
+                    > 0
+                )
+                page.keyboard.press("Escape")
     finally:
         page.close()
         server.shutdown()
