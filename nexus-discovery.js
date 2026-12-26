@@ -1992,12 +1992,17 @@
       photo.source === reviewed[0] &&
       photo.url === reviewed[1] &&
       photo.license === reviewed[2];
-    const sourcePattern = /^https:\/\/(esawebb|esahubble)\.org\/images\/([a-z0-9-]+)\/$/;
+    const sourcePattern =
+      /^https:\/\/(esawebb|esahubble)\.org\/images\/([a-z0-9-]+|pillarsofcreation_composite)\/$/;
     const match = typeof photo.source === 'string' && photo.source.match(sourcePattern);
     const nasaSource = /^https:\/\/science\.nasa\.gov\/earth\/earth-observatory\/[a-z0-9-]+\/$/;
     const nasaRoot = 'https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/';
     const nasaPath = /^(iotd|imagerecords)\/[a-zA-Z0-9_/-]+\.jpg\?fit=clip&h=150&w=150$/;
     reviewedNasaSources ??= {
+      P10: 'https://science.nasa.gov/earth/earth-observatory/hunting-milky-seas-by-satellite-149017/',
+      P27: 'https://science.nasa.gov/earth/earth-observatory/cold-water-upwelling-in-the-gulf-of-tehuantepec-5147/',
+      P28: 'https://science.nasa.gov/earth/earth-observatory/internal-waves-in-the-indian-ocean-44567/',
+      P90: 'https://science.nasa.gov/earth/earth-observatory/its-valley-fog-season-144150/',
       P06: 'https://science.nasa.gov/earth/earth-observatory/noctilucent-clouds-8366/',
       P07: 'https://science.nasa.gov/earth/earth-observatory/purple-haze-aurora/',
       P11: 'https://science.nasa.gov/earth/earth-observatory/a-sea-of-spinning-clouds/',
@@ -3981,7 +3986,7 @@
     if (catalog) return;
     if (!pending) {
       pending = (async () => {
-        const response = await fetch('./nexus-discovery-catalog.json?v=25', {
+        const response = await fetch('./nexus-discovery-catalog.json?v=26', {
           credentials: 'same-origin',
         });
         if (!response.ok) throw new Error('catalog unavailable');
