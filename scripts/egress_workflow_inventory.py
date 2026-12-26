@@ -8,7 +8,8 @@ from tempfile import TemporaryDirectory
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-EVENT = re.compile(r"^  (push|pull_request|schedule|workflow_dispatch):", re.M)
+EVENT = re.compile(r"^  (push|pull_request|schedule|workflow_dispatch|workflow_run):", re.M)
+CRON = re.compile(r"""^    - cron:[ \t]*['"]?([0-9*/, \-]+)['"]?[ \t]*(?:#.*)?$""", re.M)
 MARKERS = {
     "supabase_config": re.compile(r"\b(?:vars|secrets)\.[A-Z0-9_]*SUPABASE[A-Z0-9_]*\b"),
     "cloud_host": re.compile(r"\.supabase\.co\b", re.I),
@@ -36,6 +37,7 @@ def inspect_workflow(name, source):
         "push_review": review and "push" in events,
         "pr_review": review and "pull_request" in events,
         "schedule_review": review and "schedule" in events,
+        "workflow_run_review": review and "workflow_run" in events,
         "manual_review": review and "workflow_dispatch" in events,
     }
 
@@ -44,19 +46,32 @@ def inventory(directory):
     paths = sorted((*directory.glob("*.yml"), *directory.glob("*.yaml")))
     if not paths:
         raise ValueError(f"No workflow YAML files found: {directory}")
-    rows = [inspect_workflow(path.name, path.read_text(encoding="utf-8")) for path in paths]
+    rows = []
+    schedules = {}
+    for path in paths:
+        source = path.read_text(encoding="utf-8")
+        row = inspect_workflow(path.name, source)
+        rows.append(row)
+        if "schedule" in row["declared_events"]:
+            for expression in CRON.findall(source):
+                cron = " ".join(expression.split())
+                schedules.setdefault(cron, []).append(path.name)
     keys = (
         "explicit_supabase_marker",
         "review_required",
         "push_review",
         "pr_review",
         "schedule_review",
+        "workflow_run_review",
         "manual_review",
     )
     return {
         "scope": "Static markers only; job conditions and indirect calls require review.",
         "workflow_count": len(rows),
         "counts": {key: sum(row[key] for row in rows) for key in keys},
+        "repeated_cron_expressions": {
+            cron: names for cron, names in sorted(schedules.items()) if len(names) > 1
+        },
         "workflows": rows,
     }
 
@@ -101,6 +116,24 @@ class InventoryTests(unittest.TestCase):
         self.assertEqual(report["counts"]["manual_review"], 1)
         self.assertEqual(report["counts"]["schedule_review"], 1)
         self.assertNotIn("WORLD_SUPABASE_URL", json.dumps(report))
+
+    def test_chained_run_and_matching_schedules(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory)
+            (path / "audit.yml").write_text(
+                "on:\n  workflow_run:\n  schedule:\n    - cron: '15  9 * * *' # UTC\n"
+                "env:\n  URL: ${{ vars.SUPABASE_URL }}\n",
+                encoding="utf-8",
+            )
+            (path / "other.yaml").write_text(
+                'on:\n  schedule:\n    - cron: "15 9 * * *"\n    - cron: "16 9 * * *"\n',
+                encoding="utf-8",
+            )
+            report = inventory(path)
+        self.assertEqual(report["counts"]["workflow_run_review"], 1)
+        self.assertEqual(
+            report["repeated_cron_expressions"], {"15 9 * * *": ["audit.yml", "other.yaml"]}
+        )
 
     def test_cloud_host_not_localhost(self):
         self.assertTrue(
