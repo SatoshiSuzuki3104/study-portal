@@ -11,6 +11,7 @@ import math
 import os
 from pathlib import Path
 import re
+import tempfile
 import urllib.parse
 import urllib.request
 
@@ -384,6 +385,27 @@ def fetch_rows(start, end):
     raise ValueError("audit page limit reached; use shorter date window")
 
 
+def combined_audit(rows, today, commit):
+    """Reuse the last seven days without exporting source rows to Actions."""
+    from air_evidence_matrix import matrix
+
+    start = today - dt.timedelta(days=6)
+    with tempfile.TemporaryFile(mode="w+", encoding="utf-8") as saved:
+
+        def stream():
+            for row in rows:
+                if start <= dt.date.fromisoformat(row["local_date"]) <= today:
+                    saved.write(json.dumps(row) + "\n")
+                yield row
+
+        summary = audit(stream(), today)
+        saved.seek(0)
+        evidence = matrix(json.loads(line) for line in saved)
+    evidence.update(start=start.isoformat(), end=today.isoformat(), source_commit=commit)
+    summary["seven_day_evidence"] = evidence
+    return summary
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--days", type=int, default=7)
@@ -393,7 +415,11 @@ def main():
         p.error("days must be 1–31")
     today = dt.datetime.now(UTC).astimezone(JST).date()
     start = today - dt.timedelta(days=args.days - 1)
-    summary = audit(fetch_rows(start, today), today)
+    rows = fetch_rows(start, today)
+    if args.days >= 7:
+        summary = combined_audit(rows, today, os.getenv("GITHUB_SHA"))
+    else:
+        summary = audit(rows, today)
     summary["collection_runs"] = summarize_runs(fetch_runs(start))
     for alert in summary["alerts"]:
         print(f"::warning::{alert['metric']}: {alert['code']}")
