@@ -522,5 +522,68 @@
     "date": "2008-06-14",
     "license": "CC BY-SA 3.0",
     "verifiedOn": "2026-12-26"
+  },
+  "トムラウシ山": {
+    "caption": "北海道・化雲平から見るトムラウシ山",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Mount_Tomuraushi_from_Kaundaira.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Mount_Tomuraushi_from_Kaundaira.jpg/330px-Mount_Tomuraushi_from_Kaundaira.jpg",
+    "author": "Yasu",
+    "date": "2015-07-25",
+    "license": "CC BY-SA 3.0",
+    "verifiedOn": "2026-12-26"
+  },
+  "幌尻岳": {
+    "caption": "戸蔦別岳山頂から望む幌尻岳と七つ沼カール",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Mt.Poroshiridake_from_Mt.Tottabetsudake.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/Mt.Poroshiridake_from_Mt.Tottabetsudake.jpg/330px-Mt.Poroshiridake_from_Mt.Tottabetsudake.jpg",
+    "author": "hikimikyou",
+    "date": "2006-09-25",
+    "license": "PD-self",
+    "verifiedOn": "2026-12-26"
+  },
+  "知床硫黄山": {
+    "caption": "北海道斜里町の知床硫黄山とカムイワッカの滝",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:140828_Kamuiwakka_Falls_and_Mount_Io_Shiretoko_Hokkaido_Japan02sbs13.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/140828_Kamuiwakka_Falls_and_Mount_Io_Shiretoko_Hokkaido_Japan02sbs13.jpg/330px-140828_Kamuiwakka_Falls_and_Mount_Io_Shiretoko_Hokkaido_Japan02sbs13.jpg",
+    "author": "663highland",
+    "date": "2014-08-28",
+    "license": "CC BY-SA 3.0",
+    "verifiedOn": "2026-12-26"
+  },
+  "天頂山": {
+    "caption": "北海道斜里町の知床五湖から見る天頂山（奥左）と知西別岳（奥右）",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:140829_Ichiko_of_Shiretoko_Goko_Lakes_Hokkaido_Japan05s3.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/140829_Ichiko_of_Shiretoko_Goko_Lakes_Hokkaido_Japan05s3.jpg/330px-140829_Ichiko_of_Shiretoko_Goko_Lakes_Hokkaido_Japan05s3.jpg",
+    "author": "663highland",
+    "date": "2014-08-29",
+    "license": "CC BY-SA 3.0",
+    "verifiedOn": "2026-12-26"
+  },
+  "アトサヌプリ": {
+    "caption": "北海道弟子屈町・摩周第3展望台から見るアトサヌプリ",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Atosa-nupuri_from_mashu.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Atosa-nupuri_from_mashu.jpg/330px-Atosa-nupuri_from_mashu.jpg",
+    "author": "Chatama",
+    "date": "2010-04-23",
+    "license": "PD-self",
+    "verifiedOn": "2026-12-26"
+  },
+  "teshio_index.html": {
+    "caption": "岩尾内湖上流の天塩川",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Teshio_River2.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Teshio_River2.jpg/330px-Teshio_River2.jpg",
+    "author": "河川一等兵",
+    "date": "2011-05-01",
+    "license": "CC BY-SA 4.0",
+    "verifiedOn": "2026-12-26"
+  },
+  "yubetsu_index.html": {
+    "caption": "北海道遠軽町・いわね大橋から見る湧別川",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Yubetsu-River.Iwane-Ohashi.JPG",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Yubetsu-River.Iwane-Ohashi.JPG/330px-Yubetsu-River.Iwane-Ohashi.JPG",
+    "author": "RJD",
+    "date": "2019-08-14",
+    "license": "CC BY 3.0",
+    "verifiedOn": "2026-12-26"
   }
 }
