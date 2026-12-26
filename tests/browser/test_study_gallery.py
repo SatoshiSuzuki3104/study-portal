@@ -33,8 +33,12 @@ def verify_layout(browser, width):
       return true;
     }""")
     page.goto(ORIGIN, wait_until="domcontentloaded")
-    page.wait_for_function("document.querySelector('#prompt')?.value.length > 1000", timeout=15000)
-    for _ in range(2):
+    for attempt in range(2):
+        if attempt:
+            page.reload(wait_until="domcontentloaded")
+        page.wait_for_function(
+            "document.querySelector('#prompt')?.value.length > 1000", timeout=15000
+        )
         page.evaluate("document.querySelector('#copy').click()")
         prompt = page.evaluate("window.copied")
         assert prompt == page.locator("#prompt").input_value()
@@ -56,7 +60,6 @@ def verify_layout(browser, width):
             "回答末尾で、元問題",
         ]:
             assert obsolete not in prompt, obsolete
-        page.reload(wait_until="domcontentloaded")
     page.close()
 
 
