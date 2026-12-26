@@ -16,7 +16,14 @@ import jepx_spot
 
 from nexus_catalog import load_catalog, validate_catalog
 from world_operations_audit import catalog_consistency
-from saved_series_routes import ADAPTER_ROUTES, WDI_SAVE_HOLDS, WDI_SAVE_ROUTES
+from saved_series_routes import (
+    ADAPTER_METRIC_IDS,
+    ADAPTER_ROUTES,
+    OSAKA_AIR_SOURCE,
+    WDI_SAVE_HOLDS,
+    WDI_SAVE_ROUTES,
+    runtime_air_metrics,
+)
 from sea_quality_audit import POLICY as MARINE_POLICY
 from space_weather_audit import UTC_DAILY
 
@@ -211,10 +218,15 @@ def assess_market_date(result, source, day, cutoff):
     return result
 
 
+def effective_support(item):
+    # Keep the historical ledger's support flag, but account for deployed adapters.
+    return item["supported"] or item.get("metric_id") in ADAPTER_METRIC_IDS
+
+
 def missing_assessment(item, entry):
     if item["status"] != "no_record_as_of":
         return "query_unverified"
-    if not item["supported"]:
+    if not effective_support(item):
         return "catalog_unrouted"
     routes = entry.get("routes", [])
     # Mirror the collector's exact gate. A successful probe is not a database write.
@@ -275,7 +287,7 @@ def saved_freshness(item, entry, cutoff):
     if row is None:
         return {
             "state": item["status"]
-            if item["supported"] or item["status"] == "query_error"
+            if effective_support(item) or item["status"] == "query_error"
             else "unrouted",
             "availability_reason": missing_assessment(item, entry),
         }
@@ -418,6 +430,7 @@ def inspect_metric(item, cutoff, fetch):
         "category": item["category"],
         "period_type": item.get("period_type"),
         "supported": item["supported"],
+        "effective_supported": item["supported"] or mid in ADAPTER_METRIC_IDS,
         "latest_record": None,
         "publication_deadline_status": "not_verified",
     }
@@ -455,6 +468,15 @@ def coverage(catalog, cutoff, fetch=fetch_latest, ledger=None, *, clock=time.mon
     if consistency["issues"]:
         raise ValueError("catalog and operation ledger mismatch")
     entries = {item["metric_id"]: item for item in ledger}
+    supplemental = runtime_air_metrics(index)
+    for mid, item in supplemental.items():
+        entries[mid] = {
+            "unit": item["unit"],
+            "resolution": "日次・時別サンプル",
+            "publication_rule": "提供元別・未実証",
+            "routes": [{"source_id": OSAKA_AIR_SOURCE, "data_kind": "OBS"}],
+        }
+    audit_index = {**index, **supplemental}
     started = clock()
 
     def bounded_fetch(metric_id, date):
@@ -464,23 +486,50 @@ def coverage(catalog, cutoff, fetch=fetch_latest, ledger=None, *, clock=time.mon
 
     with ThreadPoolExecutor(max_workers=4) as pool:
         metrics = list(
-            pool.map(lambda item: inspect_metric(item, cutoff, bounded_fetch), index.values())
+            pool.map(lambda item: inspect_metric(item, cutoff, bounded_fetch), audit_index.values())
         )
-    categories = {}
     for item in metrics:
         mid = item["metric_id"]
         item["period_assessment"] = assess_period(
-            index[mid], entries[mid], item["latest_record"], cutoff
+            audit_index[mid], entries[mid], item["latest_record"], cutoff
         )
         item["saved_freshness"] = saved_freshness(item, entries[mid], cutoff)
         if item["status"] == "query_error":
             item["period_assessment"]["period_relation"] = "query_error"
+        if mid in supplemental:
+            item.update(
+                catalog_scope="runtime_adapter",
+                name=supplemental[mid]["name"],
+                unit=supplemental[mid]["unit"],
+                source_document=supplemental[mid]["source_document"],
+                parameter_code=supplemental[mid]["parameter_code"],
+            )
+    master_metrics = [item for item in metrics if item["metric_id"] in index]
+    runtime_metrics = [item for item in metrics if item["metric_id"] in supplemental]
+    return {
+        "as_of_date": cutoff.isoformat(),
+        "scope": "record metadata on or before cutoff; not numeric validity, freshness or completeness",
+        "display_metric_count": len(metrics),
+        "display_status_counts": dict(Counter(item["status"] for item in metrics)),
+        **summarize_metrics(master_metrics),
+        "runtime_supplement": {
+            **summarize_metrics(runtime_metrics),
+            "adapter_supported_master_ids": sorted(
+                item["metric_id"]
+                for item in master_metrics
+                if not item["supported"] and item["effective_supported"]
+            ),
+        },
+    }
+
+
+def summarize_metrics(metrics):
+    categories = {}
+    for item in metrics:
         counts = categories.setdefault(item["category"], Counter())
         counts[item["status"]] += 1
         counts["total"] += 1
     return {
-        "as_of_date": cutoff.isoformat(),
-        "scope": "record metadata on or before cutoff; not numeric validity, freshness or completeness",
         "metric_count": len(metrics),
         "request_start_budget_seconds": AUDIT_BUDGET_SECONDS,
         "budget_exhausted_count": sum(
@@ -511,13 +560,16 @@ def main():
     report = coverage(load_catalog(), dt.datetime.now(JST).date())
     Path(args.output).write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print("metric count:", report["metric_count"])
+    print("display metric count:", report["display_metric_count"])
+    print("display statuses:", json.dumps(report["display_status_counts"], ensure_ascii=False))
+    print("runtime-only statuses:", report["runtime_supplement"]["status_counts"])
     print("budget exhausted:", report["budget_exhausted_count"])
     print(json.dumps(report["status_counts"], ensure_ascii=False))
     print("Saved series:", report["freshness_counts"])
     print("Missing reasons:", report["missing_reason_counts"])
     overdue = [
         item["metric_id"]
-        for item in report["metrics"]
+        for item in report["metrics"] + report["runtime_supplement"]["metrics"]
         if item["saved_freshness"]["state"] == "overdue"
     ]
     if overdue:
@@ -527,7 +579,7 @@ def main():
         )
     review = [
         item["metric_id"]
-        for item in report["metrics"]
+        for item in report["metrics"] + report["runtime_supplement"]["metrics"]
         if item["saved_freshness"]["state"]
         in {
             "age_review",
@@ -545,7 +597,7 @@ def main():
     print("period relation:", json.dumps(report["period_relation_counts"], ensure_ascii=False))
     for category, counts in report["categories"].items():
         print(category, json.dumps(counts, ensure_ascii=False))
-    if report["status_counts"].get("query_error"):
+    if report["display_status_counts"].get("query_error"):
         raise SystemExit(1)
 
 

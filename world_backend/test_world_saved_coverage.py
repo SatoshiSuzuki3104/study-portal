@@ -2,6 +2,8 @@
 
 import datetime as dt
 import json
+from pathlib import Path
+import re
 import unittest
 from unittest.mock import MagicMock, patch
 import urllib.parse
@@ -351,6 +353,65 @@ class TestSavedCoverage(unittest.TestCase):
                     opener.return_value.__enter__.return_value = response
                     with self.assertRaises(ValueError):
                         saved.fetch_latest("TRD.01", CUTOFF)
+
+    def test_runtime_air_metrics_are_audited_without_changing_master_totals(self):
+        catalog = load_catalog()
+        canonical_ids = {item["id"] for item in catalog["metrics"]}
+        template = (
+            Path(__file__).resolve().parents[1] / "frontend/world/world.template.js"
+        ).read_text(encoding="utf-8")
+        # Match the runtime-only append block, not all metric references in the template.
+        overlay = template.split("for (const m of WORLD500_CATALOG)", 1)[0]
+        display_extra = set(re.findall(r"id: '([A-Z]+\.\d+)'", overlay)) - canonical_ids
+        self.assertEqual(display_extra, {"AIR.30", "AIR.31", "AIR.32"})
+        called = []
+
+        def fetch(metric_id, cutoff):
+            called.append(metric_id)
+            if metric_id == "AIR.31":
+                return [
+                    dict(
+                        row(metric_id, cutoff.isoformat(), "OBS"),
+                        source_id="osaka_air_all_obs",
+                    )
+                ]
+            return []
+
+        report = coverage(catalog, CUTOFF, fetch)
+        supplemental = report["runtime_supplement"]
+        self.assertEqual(set(called), canonical_ids | display_extra)
+        self.assertEqual(len(called), 703)
+        self.assertEqual(report["metric_count"], 700)
+        self.assertEqual(report["display_metric_count"], 703)
+        self.assertEqual(
+            report["display_status_counts"],
+            {
+                "no_record_as_of": 702,
+                "record_present": 1,
+            },
+        )
+        self.assertEqual(supplemental["metric_count"], 3)
+        self.assertEqual({item["metric_id"] for item in supplemental["metrics"]}, display_extra)
+        items = {item["metric_id"]: item for item in supplemental["metrics"]}
+        self.assertEqual(items["AIR.31"]["unit"], "ppmC")
+        self.assertEqual(items["AIR.32"]["unit"], "台")
+        self.assertEqual(items["AIR.31"]["latest_record"]["data_type"], "OBS")
+        self.assertEqual(items["AIR.31"]["saved_freshness"]["state"], "within_age_limit")
+        self.assertEqual(items["AIR.30"]["status"], "no_record_as_of")
+        self.assertEqual(
+            set(report["runtime_supplement"]["adapter_supported_master_ids"]),
+            {"AIR.03", "AIR.05", "AIR.06", "AIR.10", "AIR.11", "AIR.15"},
+        )
+        self.assertEqual(report["missing_reason_counts"]["catalog_unrouted"], 38)
+
+    def test_runtime_air_metrics_share_budget_and_report_query_failure(self):
+        with patch.object(saved, "AUDIT_BUDGET_SECONDS", 0):
+            fetch = MagicMock()
+            report = coverage(load_catalog(), CUTOFF, fetch, clock=lambda: 0)
+        fetch.assert_not_called()
+        self.assertEqual(report["display_status_counts"], {"query_error": 703})
+        self.assertEqual(report["runtime_supplement"]["budget_exhausted_count"], 3)
+        self.assertEqual(report["runtime_supplement"]["status_counts"], {"query_error": 3})
 
     def test_canonical_catalog_all_metrics_are_inspected(self):
         catalog = load_catalog()

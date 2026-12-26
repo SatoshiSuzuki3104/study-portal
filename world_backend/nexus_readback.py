@@ -1,5 +1,6 @@
 """Strict readback of public observation payloads after ingestion."""
 
+import datetime as dt
 import json
 import os
 import re
@@ -51,10 +52,25 @@ def verify_saved_rows(expected, saved):
         payload = actual.get("payload")
         if not isinstance(payload, dict):
             raise ValueError("readback payload absent")
-        # An identical existing record retains the previous fetch timestamp.
-        # Every other field, including original source URL and hash, must agree.
-        if {k: v for k, v in payload.items() if k != "fetched_at"} != {
-            k: v for k, v in row.items() if k != "fetched_at"
+        ignored = {"fetched_at"}
+        # setup.sql intentionally retains the original hash for an unchanged
+        # semantic record. A shared provider document can change elsewhere
+        # without changing this station's values or coverage.
+        if payload.get("raw_hash") != row.get("raw_hash"):
+            hashes = (payload.get("raw_hash"), row.get("raw_hash"))
+            stamps = (payload.get("fetched_at"), row.get("fetched_at"))
+            if not all(isinstance(h, str) and re.fullmatch(r"[a-f0-9]{64}", h) for h in hashes):
+                raise ValueError("readback raw hash mismatch")
+            if not all(isinstance(stamp, str) for stamp in stamps):
+                raise ValueError("readback fetch timestamp mismatch")
+            previous, current = (dt.datetime.fromisoformat(stamp) for stamp in stamps)
+            if previous.tzinfo is None or current.tzinfo is None or previous >= current:
+                raise ValueError("readback fetch timestamp mismatch")
+            # Keep the saved provenance intact. The source URL and every
+            # scientific field still have to match exactly.
+            ignored.add("raw_hash")
+        if {k: v for k, v in payload.items() if k not in ignored} != {
+            k: v for k, v in row.items() if k not in ignored
         }:
             raise ValueError("readback payload mismatch")
     return len(expected)
