@@ -1087,6 +1087,13 @@ ${discoveryInstructions(rows)}`);
         );
         appendPreview(story, row, '原文の抄録抜粋');
       }
+      story.append(
+        el(
+          'p',
+          '研究の限界は抄録抜粋だけでは判断できません。対象・条件・誤差は原典で確認してください。',
+          'muted',
+        ),
+      );
       if (row.license) story.append(link('抄録のライセンス', row.license, ['creativecommons.org']));
       const labels = {
         result: '結果・証明',

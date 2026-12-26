@@ -943,7 +943,10 @@
             ...draft,
             turns: turns.map((turn) => ({
               question: turn.question,
-              answer: [turn.answer.general, turn.answer.inference]
+              answer: [
+                '一般知識：' + turn.answer.general,
+                turn.answer.inference && '推論：' + turn.answer.inference,
+              ]
                 .filter(Boolean)
                 .join('\n')
                 .slice(0, 800),
@@ -976,7 +979,12 @@
               : {
                   401: 'クラウド同期にログインしてから送信してください。',
                   403: 'このアカウントにはAI対話の利用権限がありません。',
-                  429: 'AI無料枠または利用上限に達しました。時間をおいて再試行してください。',
+                  429:
+                    error?.code === 'application_quota_exhausted'
+                      ? 'アプリの利用上限に達しました。'
+                      : error?.code === 'free_quota_exhausted'
+                        ? 'Geminiの無料枠の利用上限に達しました。時間をおいて再試行してください。'
+                        : 'AI無料枠または利用上限に達しました。時間をおいて再試行してください。',
                   503:
                     error?.code === 'DISCOVERY_UNCONFIGURED'
                       ? 'この端末の接続が未設定です。質問は送信されていません。図鑑を閉じ、クラウド同期の「設定・ログイン」で接続とログインを済ませてください。'
@@ -1039,7 +1047,7 @@
       node(
         'p',
         'nx-discovery-sub',
-        '原典・画像はAI未確認。カードの概要、質問、直近3往復をGeminiに送信します。',
+        '原典・画像はAI未確認。カードの概要、質問、直近3往復をGeminiに送信します。無料枠の残回数は確認できません。再試行も利用枠を消費する場合があります。',
       ),
       form,
       status,

@@ -30,7 +30,7 @@ SYSTEM_PROMPT = (
     "papersのheadlineは具体的な研究対象・手法・発見を一行（8〜90字）で表す。"
     "『宇宙の謎を読む』『自然の仕組み』等の汎用的な問い・宣伝文は禁止。termは原文中の固有の専門語をそのまま転記する。"
     "textは専門語を残しつつ初心者にも伝わる日本語で、著者が何をどう調べ、何を報告したかを具体的に説明する。"
-    "論文の数値は引用と同じ表記のみ使用し、数式は短い要約に書かず原典に委ねる。"
+    "論文要約のtextにはtermを原綴で含め、引用が示す結果だけを述べる。相関から因果を断定しない。論文の数値は引用と同じ表記のみ使用し、数式は短い要約に書かず原典に委ねる。"
     "結果の数値・単位・比較相手が抜粋にあれば正確に残し、その意味を説明する。理論は証明・予測と実験結果を区別する。"
     "何も分からない論文は無理に紹介せず、結論を直接支える原文引用が得られない項目を省く。"
     "研究が報告した結果と解釈を区別し、因果、効果量、研究方法、査読状況を補わないでください。"
@@ -122,7 +122,15 @@ def supported_paper_claim(entry):
     claim = f"{entry.get('headline', '')} {entry['text']}"
     claim = unicodedata.normalize("NFKC", claim).replace("−", "-")
     evidence = unicodedata.normalize("NFKC", entry["evidence"]).replace("−", "-")
-    if re.search(r"[=≈≠≤≥∑∫√^$\\]", claim):
+    if re.search(r"[=<>≈≠≤≥∑∫√×÷±^$\\]", claim):
+        return False
+    if re.search(r"[+-]\s+\d|\d\s*[/×÷]\s*\d|[a-zA-Z]\s*[+*/-]\s*[a-zA-Z]\b", claim):
+        return False
+    increase = re.search(r"\b(?:increas|rise|rising|rose|higher)\w*\b", evidence, re.I)
+    decrease = re.search(r"\b(?:reduc|decreas|declin|lower)\w*\b", evidence, re.I)
+    if decrease and not increase and re.search(r"増加|上昇|増大", claim):
+        return False
+    if increase and not decrease and re.search(r"減少|低下|低減", claim):
         return False
     quantity = r"[+-]?\d+(?:[.,]\d+)*(?:[eE][+-]?\d+)?%?"
     return set(re.findall(quantity, claim)) <= set(re.findall(quantity, evidence))
@@ -188,6 +196,14 @@ def validate_summary(response, snapshot):
                 and term.strip().casefold()
                 in (source.get("title", "") + " " + source.get("summary", "")).casefold()
                 and len(abstract) >= 25
+                and (
+                    entry["id"] not in discovery
+                    or (
+                        term.strip().casefold() in abstract.casefold()
+                        and re.search(r"[ぁ-ん]", abstract)
+                        and re.search(r"[ぁ-んァ-ン一-龥]", headline)
+                    )
+                )
             )
             if specific:
                 detail.update(headline=" ".join(headline.split()), term=term.strip())
