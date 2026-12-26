@@ -345,17 +345,19 @@ def fetch_rows(start, end):
     headers = {"apikey": key, "Accept": "application/json"}
     if not key.startswith("sb_secret_"):
         headers["Authorization"] = "Bearer " + key
-    cursor = ""
+    # Follow the day index and use the unique ID to break ties within a day.
+    cursor = None
     for _ in range(200):
         params = {
             "select": "record_id,metric_id,source_id,location_id,local_date,data_type,payload",
             "metric_id": "like.AIR.*",
-            "and": f"(local_date.gte.{start},local_date.lte.{end})",
-            "order": "record_id.asc",
+            "and": f"(local_date.gte.{cursor[0] if cursor else start},local_date.lte.{end})",
+            "order": "local_date.asc,record_id.asc",
             "limit": 250,
         }
         if cursor:
-            params["record_id"] = "gt." + cursor
+            day, last_id = cursor
+            params["or"] = f"(local_date.gt.{day},and(local_date.eq.{day},record_id.gt.{last_id}))"
         req = urllib.request.Request(
             root + "/rest/v1/world500_records?" + urllib.parse.urlencode(params), headers=headers
         )
@@ -368,9 +370,14 @@ def fetch_rows(start, end):
             raise ValueError("invalid audit page")
         for row in page:
             ident = row.get("record_id", "")
-            if not re.fullmatch(r"[a-f0-9]{64}", ident) or ident <= cursor:
+            day = dt.date.fromisoformat(row.get("local_date", ""))
+            if (
+                not start <= day <= end
+                or not re.fullmatch(r"[a-f0-9]{64}", ident)
+                or (cursor and (day, ident) <= cursor)
+            ):
                 raise ValueError("invalid pagination order")
-            cursor = ident
+            cursor = (day, ident)
             yield row
         if len(page) < 250:
             return
