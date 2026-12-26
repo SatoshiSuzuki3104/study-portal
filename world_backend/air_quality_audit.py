@@ -345,19 +345,20 @@ def fetch_rows(start, end):
     headers = {"apikey": key, "Accept": "application/json"}
     if not key.startswith("sb_secret_"):
         headers["Authorization"] = "Bearer " + key
-    # Follow the day index and use the unique ID to break ties within a day.
-    cursor = None
-    for _ in range(200):
+    # Limit each scan to one indexed date, preserving the global row ceiling.
+    total = 0
+    day = start
+    cursor = ""
+    for _ in range(200 + (end - start).days):
         params = {
             "select": "record_id,metric_id,source_id,location_id,local_date,data_type,payload",
             "metric_id": "like.AIR.*",
-            "and": f"(local_date.gte.{cursor[0] if cursor else start},local_date.lte.{end})",
-            "order": "local_date.asc,record_id.asc",
+            "local_date": f"eq.{day}",
+            "order": "record_id.asc",
             "limit": 250,
         }
         if cursor:
-            day, last_id = cursor
-            params["or"] = f"(local_date.gt.{day},and(local_date.eq.{day},record_id.gt.{last_id}))"
+            params["record_id"] = "gt." + cursor
         req = urllib.request.Request(
             root + "/rest/v1/world500_records?" + urllib.parse.urlencode(params), headers=headers
         )
@@ -368,19 +369,24 @@ def fetch_rows(start, end):
         page = json.loads(raw)
         if not isinstance(page, list) or len(page) > 250:
             raise ValueError("invalid audit page")
+        total += len(page)
+        if total >= 50000:
+            break
         for row in page:
             ident = row.get("record_id", "")
-            day = dt.date.fromisoformat(row.get("local_date", ""))
             if (
-                not start <= day <= end
+                row.get("local_date") != day.isoformat()
                 or not re.fullmatch(r"[a-f0-9]{64}", ident)
-                or (cursor and (day, ident) <= cursor)
+                or ident <= cursor
             ):
                 raise ValueError("invalid pagination order")
-            cursor = (day, ident)
+            cursor = ident
             yield row
         if len(page) < 250:
-            return
+            if day == end:
+                return
+            day += dt.timedelta(days=1)
+            cursor = ""
     raise ValueError("audit page limit reached; use shorter date window")
 
 
