@@ -1335,11 +1335,20 @@ def verify_cosmos(browser, width):
     assets = {
         "cosmos/index.html": "text/html",
         "cosmos/atlas.css?v=693": "text/css",
-        "cosmos/atlas.mjs?v=final04-1": "text/javascript",
-        "cosmos/catalog.mjs?v=final04-1": "text/javascript",
+        "cosmos/atlas.mjs?v=final04-2": "text/javascript",
+        "cosmos/catalog.mjs?v=final04-2": "text/javascript",
         "assets/cosmos/apollo17-blue-marble.webp": "image/webp",
         "assets/exoplanets/gallery/eso1821a.webp": "image/webp",
     }
+
+    new_images = {
+        "COS-01-002": "assets/cosmos/pia22921.jpg",
+        "COS-01-008": "assets/cosmos/pia23791.jpg",
+        "COS-01-009": "assets/cosmos/pia18182.jpg",
+        "COS-01-010": "assets/cosmos/pia01492.jpg",
+        "COS-03-002": "assets/cosmos/lspm-j0207.jpg",
+    }
+    assets.update({path: "image/jpeg" for path in new_images.values()})
 
     def serve_cosmos(route):
         prefix = "https://fixture.test/"
@@ -1366,10 +1375,25 @@ def verify_cosmos(browser, width):
     cards = page.locator("#topics article")
     ids = cards.evaluate_all("(items) => items.map(item => item.dataset.topicId)")
     assert len(set(ids)) == 37
+    assert new_images.keys() <= set(ids)
     for topic_id in ids:
         page.locator(f'[data-topic-id="{topic_id}"] button').click()
         detail = page.locator("#topic-detail")
         assert detail.get_by_text("科学的根拠：", exact=False).is_visible()
+        if topic_id in new_images:
+            photo = detail.locator("figure img")
+            assert (
+                photo.evaluate("async img => { await img.decode(); return img.naturalWidth }")
+                == 640
+            )
+            assert photo.get_attribute("src") == "../" + new_images[topic_id]
+            assert "NASA" in detail.locator("figcaption").inner_text()
+            for name in ("画像原典", "利用条件"):
+                assert (
+                    detail.get_by_role("link", name=name, exact=True)
+                    .get_attribute("href")
+                    .startswith("https://")
+                )
         refs = detail.locator("ul a")
         assert refs.count() > 0
         assert all(
