@@ -9,8 +9,8 @@
       "title_en": "Electricity production from nuclear sources (% of total), Japan",
       "unit": "%",
       "content_status": "作成中",
-      "revision": 3,
-      "updated_at": "2026-12-23",
+      "revision": 4,
+      "updated_at": "2026-12-26",
       "wikipedia": {
         "summary": "原子力発電は、原子核の変化に伴うエネルギーを熱として利用し、電気を得る技術である。一般的な軽水炉では水や蒸気を介してタービンと発電機を動かす。沸騰水型と加圧水型では蒸気の生成経路が異なる。発電設備の評価には発電量、設備利用率、熱効率などの異なる指標があり、安全確保、放射性廃棄物の管理、廃止措置、燃料供給なども考慮する必要がある。原子力の電源構成比を知ることは、これらの個別評価が完了したことを意味しない。",
         "scope": "日英Wikipediaの原子力発電一般。ページ取得確認。",
@@ -233,12 +233,13 @@
               "depth": "標準",
               "refs": [
                 "WDI",
-                "JP"
+                "JP",
+                "API"
               ],
               "blocks": [
                 {
                   "type": "text",
-                  "text": "WDIメタデータで参照期間が示されていても、そのすべての年について日本の値が取得できるとは限らない。国の年次値、システム取得日時、統計更新日時は区別する。対象年が欠測の場合はゼロとみなさない。日別表示の画面に同一年次の数値が繰り返し現れても日々独立した観測ではない。日本ページは取得できたがAPIは直接取得できず、Portalの値の真正性や保存成功は確認していない。"
+                  "text": "WDIメタデータで参照期間が示されていても、そのすべての年について日本の値が取得できるとは限らない。国の年次値、システム取得日時、統計更新日時は区別する。対象年が欠測の場合はゼロとみなさない。日別表示の画面に同一年次の数値が繰り返し現れても日々独立した観測ではない。世界銀行APIの日本の原子力割合は2024年約9.2435％、2025年約9.9822％で、差は約0.739ポイント。国内2024年度の9.4％とは対象期間の表記が異なる。差の原因は集計境界や改訂履歴を調べるまで特定できない。Portalの保存値は未検証である。"
                 }
               ]
             },
@@ -434,7 +435,7 @@
                 {
                   "type": "quiz",
                   "question": "2024年度国内公表割合は。",
-                  "answer": "9.4％。WDI値は未照合。"
+                  "answer": "9.4％。国内年度の935÷9911×100を小数第1位に丸める。WDIの2024年値は約9.24％。"
                 },
                 {
                   "type": "quiz",
@@ -458,8 +459,8 @@
                 },
                 {
                   "type": "quiz",
-                  "question": "発電量増加率は。",
-                  "answer": "丸め済み数値で約11.18％。"
+                  "question": "国内2023年度から2024年度の原子力発電量の増加率は。",
+                  "answer": "前年を分母にして（935−841）÷841×100≒11.18％。構成比の差9.4−8.5＝0.9ポイントとは単位も分母も違う。"
                 },
                 {
                   "type": "quiz",
@@ -597,15 +598,15 @@
           "organization": "世界銀行",
           "title": "Electricity production from nuclear sources (% of total), metadata",
           "url": "https://databank.worldbank.org/metadataglossary/world-development-indicators/series/EG.ELC.NUCL.ZS",
-          "section": "本文57–69行、定義・IEA・年次・発電量加重平均",
-          "checked_at": "2026-12-10"
+          "section": "Long definition, Periodicity, Aggregation method",
+          "checked_at": "2026-12-26"
         },
         {
           "id": "JP",
           "organization": "世界銀行",
           "title": "Electricity production from nuclear sources (% of total) - Japan",
           "url": "https://data.worldbank.org/indicator/EG.ELC.NUCL.ZS?locations=JP",
-          "section": "日本ページ本文冒頭取得、検索抜粋でCC BY 4.0表示。API値未取得",
+          "section": "日本ページ本文冒頭取得、検索抜粋でCC BY 4.0表示",
           "checked_at": "2026-12-10"
         },
         {
@@ -727,6 +728,14 @@
           "url": "https://www.epa.gov/sustainable-water-infrastructure/energy-efficiency-water-utilities",
           "section": "上下水道のエネルギー管理",
           "checked_at": "2026-12-23"
+        },
+        {
+          "id": "API",
+          "organization": "世界銀行（原資料 IEA）",
+          "title": "World Development Indicators — Japan, NUCL",
+          "url": "https://api.worldbank.org/v2/country/JPN/indicator/EG.ELC.NUCL.ZS?format=json&per_page=100",
+          "section": "JPN 2024・2025年 value、2026-12-16更新版。CC BY 4.0、丸め・差分は教材側。",
+          "checked_at": "2026-12-26"
         }
       ],
       "qualifications": [
