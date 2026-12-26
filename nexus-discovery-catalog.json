@@ -548,7 +548,14 @@
     "category": "海洋生物",
     "body": "生物自身の化学反応で光が生じます。深海ではコミュニケーションや捕食などに関係します。",
     "url": "https://oceanexplorer.noaa.gov/ocean-fact/bioluminescence/",
-    "credit": "NOAA"
+    "credit": "NOAA",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/imagerecords/149000/149017/indonesia_vir_2019216.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/earth/earth-observatory/hunting-milky-seas-by-satellite-149017/",
+      "credit": "NASA Earth Observatory images by Joshua Stevens, using VIIRS day-night band data from the Suomi National Polar-orbiting Partnership, MODIS data from NASA's Ocean Color Web, and data courtesy of Miller, S. D., et al. (2021).",
+      "license": "NASA Earth Science reuse policy"
+    },
+    "summary": "2019年8月4日、Suomi NPP衛星のVIIRSがジャワ島南方の海に広がる淡い光を観測しました。海面が乳白色に光る「ミルキーシー」の例です。発光した生物の種類は画像だけでは特定できません。"
   },
   {
     "id": "P11",
@@ -661,7 +668,14 @@
     "category": "天文",
     "body": "赤外線の波長によってガスや塵の見え方が異なります。星形成の環境を知る手段です。",
     "url": "https://science.nasa.gov/asset/webb/pillars-of-creation-nircam-and-miri-composite-image/",
-    "credit": "NASA"
+    "credit": "NASA",
+    "photo": {
+      "url": "https://cdn.esawebb.org/archives/images/screen/pillarsofcreation_composite.jpg",
+      "source": "https://esawebb.org/images/pillarsofcreation_composite/",
+      "credit": "NASA, ESA, CSA, STScI, J. DePasquale (STScI), A. Pagan (STScI), A. M. Koekemoer (STScI)",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約6,500光年先のわし星雲にある「創造の柱」です。ウェッブ宇宙望遠鏡の近赤外線カメラと中間赤外線装置の観測を合成し、星の分布と塵の構造を色分けして示しています。"
   },
   {
     "id": "P19",
@@ -1041,7 +1055,14 @@
     "category": "海洋",
     "body": "海面付近の水の移動に伴い、深層の冷たい水が上がる現象です。海水温の分布や栄養塩供給に関係します。",
     "url": "https://oceanservice.noaa.gov/education/tutorial_currents/03coastal4.html",
-    "credit": "NOAA"
+    "credit": "NOAA",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/imagerecords/5000/5147/tehuantepec_tmo_2005004.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/earth/earth-observatory/cold-water-upwelling-in-the-gulf-of-tehuantepec-5147/",
+      "credit": "NASA Earth Observatory. Images courtesy Norman Kuring, MODIS Ocean Color Team",
+      "license": "NASA Earth Science reuse policy"
+    },
+    "summary": "2005年1月4日、Aqua衛星のMODISがメキシコのテワンテペク湾を観測しました。上は海面水温、下はクロロフィル濃度です。強風で表層の海水が移動すると、下から冷たく栄養塩の多い水が湧き上がります。"
   },
   {
     "id": "P28",
@@ -1049,7 +1070,14 @@
     "category": "海洋",
     "body": "海水内部の密度成層を境に波が伝わる現象です。海面の波とは異なる海洋内部の運動を調べる入口です。",
     "url": "https://oceanservice.noaa.gov/ocean/five-ocean-terms.html",
-    "credit": "NOAA"
+    "credit": "NOAA",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/imagerecords/44000/44567/internal_ali_2007065.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/earth/earth-observatory/internal-waves-in-the-indian-ocean-44567/",
+      "credit": "NASA Earth Observatory image created by Jesse Allen and Robert Simmon, using EO-1 ALI data provided courtesy of the NASA EO-1 team.",
+      "license": "NASA Earth Science reuse policy"
+    },
+    "summary": "2007年3月6日、衛星EO-1がアンダマン諸島付近を撮影しました。海中の密度の異なる層の境界を進む内部波が海面の細かな波を変え、太陽光の反射に明暗の帯が現れています。"
   },
   {
     "id": "P29",
@@ -3890,7 +3918,14 @@
     "category": "気象",
     "body": "夜間の放射冷却で地表付近の空気が露点まで冷えて生じる霧。",
     "url": "https://forecast.weather.gov/glossary.php?word=fog",
-    "credit": "米国国立気象局"
+    "credit": "米国国立気象局",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/imagerecords/144000/144150/blueridge_vir_2018297.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/earth/earth-observatory/its-valley-fog-season-144150/",
+      "credit": "NASA Earth Observatory images by Joshua Stevens, using MODIS data from NASA EOSDIS/LANCE and GIBS/Worldview and VIIRS day-night band data from the Suomi National Polar-orbiting Partnership.",
+      "license": "NASA Earth Science reuse policy"
+    },
+    "summary": "2018年10月24日未明、Suomi NPP衛星のVIIRSが米国ウェストバージニア州の谷霧を観測しました。夜間に地表が熱を放出し、冷えた空気が谷に集まって露点に達すると霧が生じます。"
   },
   {
     "id": "P91",
