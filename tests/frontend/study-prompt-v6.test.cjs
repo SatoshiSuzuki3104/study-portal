@@ -90,10 +90,11 @@ const fixtures = [
   },
 ];
 
-test('Ver.7.0.7 prompt preserves live selection, source policy and registration contract', () => {
+test('Ver.7.0.8 prompt preserves live selection, source policy and registration contract', () => {
   for (const fixture of fixtures) {
     const prompt = generate(fixture);
-    assert.match(prompt, /Ver\.7\.0\.7/);
+    assert.match(prompt, /Ver\.7\.0\.8/);
+    assert.doesNotMatch(prompt, /実ファイルへのリンクを回答に付ける|HTMLファイルを実際に作成/);
     assert.ok(
       prompt.includes(
         `資格=${fixture.name}\n／科目=${fixture.subject}\n／年度・回次=${fixture.year}\n／scope=${fixture.scope}`,
@@ -213,11 +214,11 @@ test('dedicated rendering is constructed and checked for each explanation before
   }
 });
 
-test('HTML preview or a real file carries all styled lessons when chat cannot render them', () => {
+test('Embedded HTML preview carries all styled lessons when chat cannot render them', () => {
   const prompt = generate(fixtures[0]);
   for (const rule of [
-    'HTMLプレビューまたは利用者が開けるHTMLファイルを実際に作成できるか確認する',
-    '利用者が開ける実ファイルへのリンクを回答に付ける',
+    '同じ回答内に埋め込めるHTMLプレビュー',
+    '別添HTML、ダウンロードリンク、別画面への誘導は出力しない',
     'HTML教材には照合済みの全解説を収録する',
     '独立した section.sp-lesson',
     '前回の回答を描画し直す依頼では、照合済みの同じ問題と解説を使って',
@@ -238,7 +239,7 @@ test('HTML preview or a real file carries all styled lessons when chat cannot re
 });
 
 test('a customized common prompt of the old default length is preserved', () => {
-  for (const length of [24877, 30019, 34483, 35006, 35064]) {
+  for (const length of [24877, 30019, 34483, 35006, 35064, 38622]) {
     const common = '独自設定'.padEnd(length, '文');
     assert.equal(
       vm.runInNewContext(definitions + '\nstudyCommon()', { state: { common } }),
@@ -265,9 +266,10 @@ test('all seven modes require structured lessons and galleries with the visual o
         '模式図や生成画像を実物写真の枚数に含めない',
         instruction,
         '該当する正文の解説直近に積極掲載する',
-        '1問あたり異なる内容の確認済み参考画像を原則15枚以上、標準15〜20枚（上限なし）',
-        '主要テーマごとにも7〜8枚以上を目安',
-        '実物写真を原則10枚以上、目標10〜15枚',
+        '1問あたり異なる内容の確認済み参考画像を原則25枚以上、標準25〜35枚（上限なし）',
+        '主要テーマごとにも10枚以上を目安',
+        '実物写真を原則10枚以上、目標12〜18枚',
+        '自作の専門図解は、図が有用な問題で1問あたり原則10点以上、目標12〜16点とする',
         '自作図・生成画像・公式図版・模式図・グラフは実物写真に数えない',
         '実際の論点に対応する解説の直近に分散する',
         '原典リンクだけ、空白枠は別画像として計上しない',
@@ -278,7 +280,7 @@ test('all seven modes require structured lessons and galleries with the visual o
         'クリック／タップで拡大、左右スワイプ／矢印で切替',
         '現在位置と総件数、画像ごとの出典とキャプション',
         'ネイティブ画像ギャラリーを優先',
-        '第3.10.1-B節のHTMLプレビュー／ファイル',
+        '第3.10.1-B節の回答内の埋め込みHTMLプレビュー',
         '<dialog class="sp-lightbox"',
         '</script>',
         '表示未検証だけを理由に正常な画像を省略したり一律リンク化したりしない',
@@ -311,6 +313,7 @@ for (const [version, file, length] of [
   ['7.0.6 (expanded)', process.env.STUDY_V706_EXPANDED_COMMON, 35006],
   ['7.0.6 (candidate)', process.env.STUDY_V706_CANDIDATE_COMMON, 35064],
   ['7.0.6 (original)', process.env.STUDY_V706_COMMON, 34483],
+  ['7.0.7', process.env.STUDY_V707_COMMON, 38622],
 ]) {
   if (!file) continue;
   test(`the shipped Ver.${version} default migrates but a one-character edit survives`, () => {
