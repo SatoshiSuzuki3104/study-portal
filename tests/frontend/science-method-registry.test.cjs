@@ -154,6 +154,7 @@ function realPeriodicFixture() {
     'frontend/shared/utc-day.js',
     'frontend/science/daily-analysis-contract.js',
     'frontend/science/analysis-engine.js',
+    'frontend/science/pearson-samples.js',
     'frontend/science/periodic-analysis.js',
   ]
     .map((path) => fs.readFileSync(path, 'utf8'))

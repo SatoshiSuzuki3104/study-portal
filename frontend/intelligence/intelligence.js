@@ -408,6 +408,13 @@ Study Portalの正式な最新装飾規則を共通利用（資格側に回帰�
 
   function renderScience(snapshot) {
     if (!snapshot.science) return;
+    const now = Date.now();
+    const today = jstCalendar.format(now);
+    function recentNews(row) {
+      if (!row.published) return row.day === today;
+      const age = now - Date.parse(row.published);
+      return age >= 0 && age <= 86400000;
+    }
     const groups = [
       ['news', '科学ニュース（直近24時間）', '発表元の公開抜粋'],
       ['papers', '最新論文（arXivプレプリント・直近7日）', 'プレプリントの抄録抜粋'],
@@ -416,10 +423,17 @@ Study Portalの正式な最新装飾規則を共通利用（資格側に回帰�
       home.append(el('h3', title));
       const group = snapshot.science[kind];
       const rows = Array.isArray(group)
-        ? group.filter((row) => isNews(row) && !isDataFile(row.url))
+        ? group.filter(
+            (row) => isNews(row) && !isDataFile(row.url) && (kind !== 'news' || recentNews(row)),
+          )
         : [];
       if (!rows.length) {
-        status(home, '表示できる資料がありません。');
+        status(
+          home,
+          kind === 'news'
+            ? '取得済みの記事に直近24時間の科学ニュースはありません。'
+            : '表示できる資料がありません。',
+        );
         continue;
       }
       const list = el('ul', '', 'digest-cards');
@@ -1087,6 +1101,13 @@ ${discoveryInstructions(rows)}`);
         );
         appendPreview(story, row, '原文の抄録抜粋');
       }
+      story.append(
+        el(
+          'p',
+          '研究の限界は抄録抜粋だけでは判断できません。対象・条件・誤差は原典で確認してください。',
+          'muted',
+        ),
+      );
       if (row.license) story.append(link('抄録のライセンス', row.license, ['creativecommons.org']));
       const labels = {
         result: '結果・証明',

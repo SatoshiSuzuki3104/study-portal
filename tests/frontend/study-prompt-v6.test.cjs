@@ -9,7 +9,6 @@ const html = fs.readFileSync(
   'utf8',
 );
 const definitions = [
-  html.match(/^const studyGalleryExample=`[\s\S]*?^<\\\/script>`;/m)[0],
   ...html.match(
     /^(?:const (?:legacyBaseCommon|baseCommon|MODES)=|function (?:gen|studyCommon|studySourceRule|sp40CleanPrompt|modeInstruction)\().*$/gm,
   ),
@@ -90,10 +89,11 @@ const fixtures = [
   },
 ];
 
-test('Ver.7.0.7 prompt preserves live selection, source policy and registration contract', () => {
+test('Ver.7.0.10 prompt preserves live selection, source policy and registration contract', () => {
   for (const fixture of fixtures) {
     const prompt = generate(fixture);
-    assert.match(prompt, /Ver\.7\.0\.7/);
+    assert.match(prompt, /Ver\.7\.0\.10/);
+    assert.doesNotMatch(prompt, /実ファイルへのリンクを回答に付ける|HTMLファイルを実際に作成/);
     assert.ok(
       prompt.includes(
         `資格=${fixture.name}\n／科目=${fixture.subject}\n／年度・回次=${fixture.year}\n／scope=${fixture.scope}`,
@@ -110,43 +110,13 @@ test('Ver.7.0.7 prompt preserves live selection, source policy and registration 
     assert.ok(prompt.includes('芋づる式展開'));
     assert.ok(prompt.includes('同一資格の類似過去問'));
     assert.ok(prompt.includes('異なる資格の類似過去問'));
-    assert.ok(prompt.includes('通常本文の108%'));
-    assert.ok(prompt.includes('110%'));
-    assert.ok(prompt.includes('マーカー不透明度24%'));
-    assert.ok(prompt.includes('背景不透明度：専門用語の青バッジのみ75%'));
-    assert.ok(prompt.includes('第3.10節'));
-    assert.ok(prompt.includes('第3.12節'));
-    assert.ok(prompt.includes('3.10.1-A 専用描画領域の分割・強制使用規則'));
-    assert.ok(prompt.includes('各選択肢・小問・詳細解説の単位ごとに独立したR領域を構築する'));
-    assert.ok(prompt.includes('途中から通常表示へ戻してはならない'));
-    assert.ok(prompt.includes('margin-inline-end:0.3em'));
-    assert.ok(prompt.includes('蛍光マーカーと最重要語句の左右余白0は変更しない'));
-    assert.ok(prompt.includes('rgba(30, 64, 175, 0.75)'));
-    assert.ok(prompt.includes('白#FFFFFFの文字は不透明度100%'));
-    assert.ok(prompt.includes('要素全体へのopacity指定は禁止'));
-    assert.ok(prompt.includes('青の蛍光マーカーは従来の24%'));
-    assert.ok(prompt.includes('❌ 誤り：'));
-    assert.ok(prompt.includes('⭕ 訂正：'));
-    assert.ok(prompt.includes('正しい訂正箇所だけを深い緑で部分強調する'));
-    assert.ok(prompt.includes('初出定義率100%'));
-    assert.ok(prompt.includes('マーカーが最終文字レイアウトの各行の左右端に一致する'));
-    assert.ok(prompt.includes('0.5 CSS px'));
     assert.ok(!prompt.includes('Portal動的差し込み領域'));
     assert.ok(prompt.includes('科目別設定は内容の重点のみを追加できる'));
-    assert.ok(prompt.includes('最重要語句だけ108%'));
-    assert.ok(prompt.includes('フォント読込み後と画面幅変更後に再計測する'));
-    assert.ok(prompt.includes('赤＝注意、青＝理解、紫＝発展、緑＝正解'));
-    assert.ok(prompt.includes('単に重要・頻出・暗記対象という理由で赤にしない'));
-    assert.ok(prompt.includes('マーカー同士を連結しない'));
-    assert.ok(prompt.includes('誤りを生じさせている文字・語句・数値だけを深い赤'));
     assert.ok(!prompt.includes('最重要・必須暗記・注意・訂正'));
     assert.ok(!prompt.includes('背景不透明度：12.5%'));
     assert.ok(prompt.includes('選択学習モード：\n基本解説・選択肢・計算・正答照合'));
     assert.ok(prompt.includes('追加設定：\n科目固有の重点：対象論点'));
     assert.ok(prompt.includes('【写真・図解重視】'));
-    for (const color of ['#B91C1C', '#1E40AF', '#6B21A8', '#166534']) {
-      assert.ok(prompt.includes(color));
-    }
     assert.ok(!prompt.includes('SCOPE_VALUE'));
     assert.ok(!/\{\{[^}]+\}\}/.test(prompt));
     const packet = JSON.parse(prompt.match(/STUDY_PORTAL_META (\{[^\n]+\})/)[1]);
@@ -161,7 +131,7 @@ test('saved subject settings remain subordinate to the common contract', () => {
   const prompt = generate(fixtures[1], '利用者の科目別設定');
   assert.ok(prompt.includes('利用者の科目別設定'));
   assert.ok(prompt.includes('共通仕様・照合ゲートに従属'));
-  assert.ok(prompt.includes('通常本文の108%'));
+  assert.ok(prompt.includes('回答先はチャット本文のみ'));
 });
 
 test('the dynamic gate omits unset reference and mode fields', () => {
@@ -178,67 +148,19 @@ test('custom common settings are kept after the template update', () => {
   assert.ok(prompt.includes('共通仕様・照合ゲートに従属'));
 });
 
-test('rendering limitations never block verified learning or registration', () => {
-  for (const fixture of fixtures) {
-    const prompt = generate(fixture);
-    assert.doesNotMatch(prompt, /描画ゲート|装飾仕様未達・教材出力停止|両ゲート/);
-    for (const rule of [
-      '装飾の検証可否にかかわらず教材を開始する',
-      '専用描画機能が使用可能な項目は必ずRで描画し、実表示未検証だけを理由に通常表示に変更しない',
-      'どの描画経路でも、機能制約または修復不能な描画エラーにより実教材を渡せない場合だけ、該当項目をUとして可読な通常本文で補完する',
-      '事前照合ゲートが停止した場合は、登録コードそのものを出力しない',
-      '装飾の未達・未検証だけを理由に登録コードを抑止しない',
-      '事前照合の不一致は第0.4節で停止',
-      'マーカーは用語バッジの前後で区切り',
-      '再出時も青色背景は必須',
-      '未確認を100%達成と記録しない',
-    ])
-      assert.ok(prompt.includes(rule), rule);
+test('old output instructions do not escape through saved settings', () => {
+  const old =
+    '熱収支を重点解説\nHTML教材を別添する\n最終照合・品質確認を表示\n品質上の注記を付ける';
+  for (const prompt of [generate(fixtures[0], old), generate({ ...fixtures[0], common: old })]) {
+    assert.match(prompt, /熱収支を重点解説/);
+    assert.doesNotMatch(prompt, /HTML教材|品質確認を表示|注記を付ける/);
+    assert.match(prompt, /事前照合ゲートが停止した場合は、登録コードそのものを出力しない/);
+    assert.match(prompt, /登録行の後に追加説明を書かない/);
   }
-});
-
-test('dedicated rendering is constructed and checked for each explanation before publication', () => {
-  for (const fixture of fixtures) {
-    const prompt = generate(fixture);
-    for (const rule of [
-      '通常の枠・カード・文字色指定を専用描画領域として扱ったことを検知した場合は、その項目を出力する前にRで再構築する',
-      'A. 構築検査（専用機能が利用できる場合は全項目必須）',
-      'マーカー要素数が0なら不合格。専門用語があるのに青背景要素数が0なら不合格。',
-      '独立領域の数を対象解説単位数と照合する',
-      'B. 実表示検証（実際の出力先を観測できる場合）',
-      'Aの合格をBの合格と称したりしない',
-      '実表示を観測できないだけならAを省略せずRで教材を続ける',
-    ])
-      assert.ok(prompt.includes(rule), rule);
-  }
-});
-
-test('HTML preview or a real file carries all styled lessons when chat cannot render them', () => {
-  const prompt = generate(fixtures[0]);
-  for (const rule of [
-    'HTMLプレビューまたは利用者が開けるHTMLファイルを実際に作成できるか確認する',
-    '利用者が開ける実ファイルへのリンクを回答に付ける',
-    'HTML教材には照合済みの全解説を収録する',
-    '独立した section.sp-lesson',
-    '前回の回答を描画し直す依頼では、照合済みの同じ問題と解説を使って',
-    'チャットの最後に第8章の形式で1回だけ出力する',
-  ])
-    assert.ok(prompt.includes(rule), rule);
-
-  const [html, css] = [...prompt.matchAll(/```(?:html|css)\n([\s\S]+?)\n```/g)].map(
-    ([, content]) => content,
-  );
-  assert.equal((html.match(/<section class="sp-lesson">/g) ?? []).length, 2);
-  for (const color of ['red', 'blue', 'purple', 'green']) {
-    assert.ok(html.includes(`class="sp-mark sp-${color}"`));
-    assert.ok(css.includes(`.sp-${color} { --sp-ink:rgba(`));
-  }
-  assert.match(css, /background-size:100% calc\(var\(--sp-base\) \* \.40\)/);
-  assert.match(css, /box-decoration-break:clone/);
 });
 
 test('a customized common prompt of the old default length is preserved', () => {
-  for (const length of [24877, 30019, 34483, 35006, 35064]) {
+  for (const length of [24877, 30019, 34483, 35006, 35064, 38622, 38886, 16087]) {
     const common = '独自設定'.padEnd(length, '文');
     assert.equal(
       vm.runInNewContext(definitions + '\nstudyCommon()', { state: { common } }),
@@ -253,7 +175,29 @@ test('all seven modes require structured lessons and galleries with the visual o
   for (const [mode, , instruction] of modes) {
     for (const fixture of fixtures) {
       const prompt = generate({ ...fixture, modes: [mode], visual: false });
+      assert.doesNotMatch(
+        prompt,
+        /HTML教材|HTMLプレビュー|<style|<script|sp-lesson|sp-gallery|回答末尾で、元問題|未達理由を明示|専用描画/,
+      );
       for (const rule of [
+        '正しい／誤り＋決め手となる理由',
+        '変わる桁・不等号・境界',
+        '誤答に誘う取り違えと見抜く手掛かり',
+        '条件が変わったらどうなるか',
+        '一度に一条件だけ変え',
+        '全体構成図・断面図・内部構造図・動作の時系列図',
+        '正誤対比図',
+        '方式の比較図、現象図、施工写真、不具合事例',
+        '原則4〜6点ずつ',
+        '関連設備→原理→法令・実務',
+        '短い思い出し問題を3問',
+        '回答先はチャット本文のみ',
+        'HTMLの生成・出力を禁止する',
+        '最終照合・品質確認は内部だけで行い、品質上の注記も含めて回答には一切出さない',
+        '全解説・全選択肢・資格横断過去問・画像・図解・用語集をこの返信に直接掲載する',
+        '画像を直接示せない場合は、矢印・記号・改行',
+        '正誤・根拠・適用条件',
+        '添付ファイル、別画面、Canvas、プレビュー、ダウンロード',
         '一つの段落は一つの論点を扱う',
         '定義は必要十分な長さ',
         '比較表。共通点・相違点・使い分け',
@@ -265,22 +209,18 @@ test('all seven modes require structured lessons and galleries with the visual o
         '模式図や生成画像を実物写真の枚数に含めない',
         instruction,
         '該当する正文の解説直近に積極掲載する',
-        '1問あたり異なる内容の確認済み参考画像を原則15枚以上、標準15〜20枚（上限なし）',
-        '主要テーマごとにも7〜8枚以上を目安',
-        '実物写真を原則10枚以上、目標10〜15枚',
+        '1問あたり異なる内容の確認済み参考画像を原則40枚以上、標準40〜50枚（上限なし）',
+        '主要テーマごとにも10枚以上を目安',
+        '実物写真を原則12枚以上、目標16〜20枚',
+        '自作の専門図解は、図が有用な問題で1問あたり原則20点以上、目標24〜30点とする',
         '自作図・生成画像・公式図版・模式図・グラフは実物写真に数えない',
         '実際の論点に対応する解説の直近に分散する',
         '原典リンクだけ、空白枠は別画像として計上しない',
         '枚数不足なら異なる検索語・公式資料・メーカー資料等を追加調査して補う',
-        '実物写真数・その他画像数・合計・未達理由を明示する',
-        '画像が学習上有用でない論点には枚数を課さない',
-        '問題ごとに実物写真・その他参考画像の重複除外後の枚数と目標を照合し',
-        'クリック／タップで拡大、左右スワイプ／矢印で切替',
-        '現在位置と総件数、画像ごとの出典とキャプション',
+        '枚数と不足理由は内部に留める',
         'ネイティブ画像ギャラリーを優先',
-        '第3.10.1-B節のHTMLプレビュー／ファイル',
-        '<dialog class="sp-lightbox"',
-        '</script>',
+        '画像ごとに出典とキャプションを添える',
+        '問題ごとに実物写真・その他参考画像の重複除外後の枚数と目標を照合し',
         '表示未検証だけを理由に正常な画像を省略したり一律リンク化したりしない',
         '空白画像枠・破損画像・プレースホルダー・ダミー画像の出力は禁止',
         '信頼できる別出典を原則1回再試行',
@@ -311,6 +251,9 @@ for (const [version, file, length] of [
   ['7.0.6 (expanded)', process.env.STUDY_V706_EXPANDED_COMMON, 35006],
   ['7.0.6 (candidate)', process.env.STUDY_V706_CANDIDATE_COMMON, 35064],
   ['7.0.6 (original)', process.env.STUDY_V706_COMMON, 34483],
+  ['7.0.9', process.env.STUDY_V709_COMMON, 16087],
+  ['7.0.8', process.env.STUDY_V708_COMMON, 38886],
+  ['7.0.7', process.env.STUDY_V707_COMMON, 38622],
 ]) {
   if (!file) continue;
   test(`the shipped Ver.${version} default migrates but a one-character edit survives`, () => {

@@ -20,10 +20,7 @@ function createSciencePeriodicAnalysis() {
     const n = rows.length;
     if (n < 16 || n > 8192) return { status: 'unsupported_length', n };
     if ((n & (n - 1)) !== 0) return { status: 'power_of_two_required', n };
-    const scale = rows.reduce((m, p) => Math.max(m, Math.abs(p.value)), 0) || 1;
-    const real = rows.map((p) => p.value / scale);
-    const mean = real.reduce((s, v) => s + v, 0) / n;
-    for (let i = 0; i < n; i++) real[i] -= mean;
+    const real = centerScaledSamples(rows.map((p) => p.value));
     const energy = real.reduce((s, v) => s + v * v, 0);
     if (!(energy > 0)) return { status: 'constant_series', n };
     const imag = new Array(n).fill(0);
