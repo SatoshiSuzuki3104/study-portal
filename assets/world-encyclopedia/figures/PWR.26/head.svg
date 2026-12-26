@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 260">
+<rect width="600" height="260" fill="#10283e"/>
+<text x="24" y="44" font-size="28" fill="#74e8de">水から電気へ｜T05の仮定例</text>
+<text x="24" y="104" font-size="28" fill="#ffffff">総落差 12 m − 損失 2 m ＝ 10 m</text>
+<text x="24" y="164" font-size="28" fill="#ffffff">流量 2 m³/s　→　水動力 196 kW</text>
+<text x="24" y="224" font-size="28" fill="#ffdc83">総合効率 80％　→　端子 156.8 kW</text>
+</svg>
