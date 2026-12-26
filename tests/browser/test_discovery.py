@@ -59,7 +59,7 @@ def setup_page(browser, width, successful_photo_urls, automatic=True, *, context
         elif url == "https://fixture.test/nexus-discovery-catalog.json?v=25":
             route.fulfill(content_type="application/json", body=CATALOG)
         elif url.split("/")[-1] in {
-            "nexus-nature-photos.json?v=final03",
+            "nexus-nature-photos.json?v=final03-photos2",
             "nexus-mountains-index.json?v=694",
             "nexus-rivers-index.json?v=final03",
             "nexus-volcanoes-catalog.json?v=694",
@@ -722,7 +722,7 @@ def run_nature_pilot(browser, width):
         }[ids[-1]]
         assert index.locator("li").count() == count
         assert index.get_by_text("収録カードへ").count() == 2
-        photo_count = {"M002": 67, "R002": 2, "V001": 28}[ids[-1]]
+        photo_count = {"M002": 69, "R002": 2, "V001": 31}[ids[-1]]
         assert index.get_by_text(f"対象写真登録 {photo_count} / {count}", exact=False).is_visible()
         index.get_by_text("詳細を見る", exact=True).first.click()
         preview = index.locator("article")
@@ -730,6 +730,13 @@ def run_nature_pilot(browser, width):
             assert "夢の散歩" in preview.inner_text()
             assert "2006-06-24" in preview.inner_text()
             assert preview.get_by_text("CC BY-SA 3.0", exact=True).count() == 1
+        elif ids[-1] == "V001":
+            assert "663highland" in preview.inner_text()
+            assert "2014-08-28" in preview.inner_text()
+            assert "「写真原典」で拡大" in preview.inner_text()
+            link = preview.get_by_role("link", name="写真原典", exact=True)
+            assert "Kamuiwakka_Falls_and_Mount_Io" in link.get_attribute("href")
+            assert link.get_attribute("target") == "_blank"
         else:
             assert "写真未収録" in preview.inner_text()
         assert preview.get_attribute("data-dialogue-item") == "nature:" + ids[-1][0] + "101"
@@ -747,7 +754,7 @@ def run_nature_pilot(browser, width):
         if ids[-1] == "R002":
             assert "荒川水系（関東）" in index.inner_text()
             assert "荒川水系（北陸）" in index.inner_text()
-            search.fill("北陸")
+            search.fill("北陸　荒川")
             assert index.locator("li").count() == 1
             search.fill("")
             only = index.get_by_role("checkbox", name="本川写真ありのみ")

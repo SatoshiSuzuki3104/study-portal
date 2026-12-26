@@ -3530,7 +3530,7 @@
         const [response, photos] = await Promise.all([
           fetch('./nexus-' + file + '.json?v=' + (kind === 'rivers' ? 'final03' : '694')),
           mountains || volcanoes
-            ? fetch('./nexus-nature-photos.json?v=final03')
+            ? fetch('./nexus-nature-photos.json?v=final03-photos2')
                 .then((res) => (res.ok ? res.json() : null))
                 .catch(() => null)
             : {},
@@ -3603,7 +3603,8 @@
           if (hasPhoto(row)) {
             appendNaturePhoto(article, photo);
             imageKind = 'photograph';
-            caption = 'Wikimedia Commons 縮小画像。' + photo.caption + '。';
+            caption =
+              'Wikimedia Commons 縮小画像。「写真原典」で拡大できます。' + photo.caption + '。';
           } else if (facility) {
             const art = node('div', 'nx-discovery-art');
             article.append(art);
@@ -3661,7 +3662,7 @@
         }
         const normalize = (value) => value.normalize('NFKC').toLowerCase();
         function filter() {
-          const query = normalize(search.value.trim());
+          const terms = normalize(search.value.trim()).split(/\s+/);
           clearPreview();
           results.replaceChildren();
           for (const row of rows) {
@@ -3680,17 +3681,15 @@
               : volcanoes
                 ? row.id + ' ' + row.name + ' ' + row.roman + '（' + row.region + '）'
                 : row.number + ' ' + row.name + (row.region ? '（' + row.region + '）' : '');
-            if (
-              !normalize(
-                [
-                  label,
-                  row.river,
-                  ...(row.fish || []),
-                  ...(row.related || []).map((item) => item.river),
-                ].join(' '),
-              ).includes(query)
-            )
-              continue;
+            const searchable = normalize(
+              [
+                label,
+                row.river,
+                ...(row.fish || []),
+                ...(row.related || []).map((item) => item.river),
+              ].join(' '),
+            );
+            if (!terms.every((term) => searchable.includes(term))) continue;
             const entry = node('li');
             if (mountains) {
               entry.append(
@@ -3704,7 +3703,9 @@
             }
             const card = cardFor(row);
             if (hasDirectPhoto(row)) entry.append(node('small', '', ' ｜ 写真あり '));
-            else if (row.facility) entry.append(node('small', '', ' ｜ 関連施設の写真あり '));
+            else if (row.facility)
+              entry.append(node('small', '', ' ｜ 本川写真未収録・関連施設の写真あり '));
+            else entry.append(node('small', '', photos ? ' ｜ 写真未収録 ' : ' ｜ 写真登録不明 '));
             if (row.profile && card) {
               const profile = node('details');
               profile.append(node('summary', '', '水系資料'));
