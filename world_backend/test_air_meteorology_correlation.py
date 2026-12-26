@@ -2,6 +2,10 @@ import copy
 import datetime as dt
 import json
 import unittest
+import io
+from unittest.mock import patch
+from urllib.parse import parse_qs, urlsplit
+import air_meteorology_correlation as correlation
 
 from air_meteorology_correlation import average_ranks, correlation_diagnostics, describe, summarize
 from nexus_core import JST
@@ -40,6 +44,34 @@ def row(metric, day, value, station="a", hours=24):
 
 
 class CorrelationTest(unittest.TestCase):
+    @patch.dict(
+        "os.environ",
+        {"WORLD_SUPABASE_URL": "https://fixture.supabase.co", "WORLD_SUPABASE_SECRET": "synthetic"},
+    )
+    @patch.object(correlation.c.OPENER, "open")
+    def test_daily_pages(self, opener):
+        class Response(io.BytesIO):
+            status = 200
+
+        start = dt.date(2026, 12, 1)
+        end = start + dt.timedelta(days=2)
+        first = [dict(local_date=str(start), record_id=f"{i:064x}") for i in range(1, 251)]
+        last = [dict(local_date=str(end), record_id="0" * 64)]
+        opener.side_effect = [Response(json.dumps(rows).encode()) for rows in (first, [], [], last)]
+        self.assertEqual(list(correlation.fetch_rows(start, end)), first + last)
+        queries = [
+            parse_qs(urlsplit(call.args[0].full_url).query) for call in opener.call_args_list
+        ]
+        self.assertEqual(
+            [q["local_date"][0] for q in queries],
+            ["eq.2026-12-01", "eq.2026-12-01", "eq.2026-12-02", "eq.2026-12-03"],
+        )
+        self.assertEqual(queries[1]["record_id"], [f"gt.{250:064x}"])
+        self.assertNotIn("record_id", queries[2])
+        opener.side_effect = [Response(json.dumps(last).encode())]
+        with self.assertRaisesRegex(ValueError, "date"):
+            list(correlation.fetch_rows(start, end))
+
     def test_exact_station_day_matching(self):
         rows = []
         for i in range(10):
