@@ -2,7 +2,10 @@ const test = require('node:test'),
   assert = require('node:assert/strict'),
   fs = require('node:fs'),
   vm = require('node:vm');
-const code = fs.readFileSync('frontend/science/structure-analysis.js', 'utf8');
+const code =
+  fs.readFileSync('frontend/science/pearson-samples.js', 'utf8') +
+  '\n' +
+  fs.readFileSync('frontend/science/structure-analysis.js', 'utf8');
 const analysis = vm.runInNewContext(code + '\ncreateScienceStructureAnalysis()');
 
 test('PCA recovers rank-one structure after unit scaling', () => {
