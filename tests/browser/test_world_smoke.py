@@ -30,7 +30,7 @@ def check_home_review(browser, document):
         function answerAction(label, onclick) {
           return Object.assign(el('button', label), {onclick});
         }
-        const db = {cards: {x: {key:'x', q:'Q1', a:'A1'}, y: {key:'y', q:'Q2', a:'A2'}}, cardReviews:{}};
+        const db = {cards: {x: {key:'x', difficulty:'難問', q:'Q1', a:'A1'}, y: {key:'y', q:'Q2', a:'A2'}}, cardReviews:{}};
         const sp32Read = name => db[name];
         const sp32Write = (name, key, value) => db[name][key] = value;
         const sp32Id = () => String(Object.keys(db.cardReviews).length);
@@ -50,6 +50,11 @@ def check_home_review(browser, document):
     def button(name):
         return page.get_by_role("button", name=name, exact=True)
 
+    hard = page.get_by_role("checkbox", name="難問")
+    hard.uncheck()
+    expect(page.get_by_text("Q2", exact=True)).to_be_visible()
+    hard.check()
+    expect(page.get_by_text("Q1", exact=True)).to_be_visible()
     expect(button("覚えた")).to_be_disabled()
     button("答えを表示").click()
     expect(page.get_by_text("A1", exact=True)).to_be_visible()
