@@ -2,6 +2,8 @@ const KM_PER_LIGHT_YEAR = 9_460_730_472_580.8;
 const PLANET_FACTS = 'https://nssdc.gsfc.nasa.gov/planetary/factsheet/';
 const PLANET_FACTS_NOTES = 'https://nssdc.gsfc.nasa.gov/planetary/factsheet/planetfact_notes.html';
 
+const NASA_MEDIA = 'https://www.nasa.gov/nasa-brand-center/images-and-media/';
+
 export const topics = [
   {
     id: 'COS-08-001',
@@ -273,7 +275,7 @@ export const topics = [
       label: '実写真｜アポロ17号から撮影した地球（1972年12月7日）',
       credit: 'Apollo 17 crew / NASA',
       source: 'https://science.nasa.gov/svs/the-blue-marble-from-apollo-17-101/',
-      terms: 'https://www.nasa.gov/nasa-brand-center/images-and-media/',
+      terms: NASA_MEDIA,
       image: '../assets/cosmos/apollo17-blue-marble.webp',
     },
   },
@@ -282,6 +284,15 @@ export const topics = [
     cat: 0,
     evidence: '観測された軌道長半径に基づく代表寸法の計算',
     ja: '太陽系（海王星軌道まで）',
+    media: {
+      label:
+        '模式図｜太陽からの距離を対数目盛で示した図。海王星軌道の外にもオールトの雲が広がると考えられる。',
+      credit: 'NASA/JPL-Caltech',
+      source:
+        'https://science.nasa.gov/resource/oort-cloud-and-scale-of-the-solar-system-infographic/',
+      terms: NASA_MEDIA,
+      image: '../assets/cosmos/pia22921.jpg',
+    },
     lessons: [
       [
         '観測と考察',
@@ -445,6 +456,13 @@ export const topics = [
     cat: 0,
     evidence: '観測・測定に基づく解説',
     ja: '金星',
+    media: {
+      label: '観測画像｜マリナー10号が1974年に捉えた金星の雲。地表は雲の下に隠れている。',
+      credit: 'NASA/JPL-Caltech',
+      source: 'https://science.nasa.gov/venus/facts/',
+      terms: NASA_MEDIA,
+      image: '../assets/cosmos/pia23791.jpg',
+    },
     en: 'Venus',
     kind: '岩石惑星',
     body: '地球とは逆向きにゆっくり自転する。自転周期は約243地球日、公転周期は約225地球日。',
@@ -472,6 +490,13 @@ export const topics = [
     cat: 0,
     evidence: '観測・測定に基づく解説',
     ja: '天王星',
+    media: {
+      label: '観測画像｜ボイジャー2号が1986年に撮影した淡い青緑色の天王星。',
+      credit: 'NASA/JPL-Caltech',
+      source: 'https://science.nasa.gov/uranus/facts/',
+      terms: NASA_MEDIA,
+      image: '../assets/cosmos/pia18182.jpg',
+    },
     en: 'Uranus',
     kind: '巨大氷惑星',
     body: '自転軸の傾きは公転面の垂線に対して約98度。公転周期は約84地球年。',
@@ -499,6 +524,14 @@ export const topics = [
     cat: 0,
     evidence: '観測・測定に基づく解説',
     ja: '海王星',
+    media: {
+      label:
+        '観測画像の合成｜ボイジャー2号が1989年に撮影した海王星。青色の濃さは画像処理に依存する。',
+      credit: 'NASA/JPL-Caltech',
+      source: 'https://science.nasa.gov/neptune/facts/',
+      terms: NASA_MEDIA,
+      image: '../assets/cosmos/pia01492.jpg',
+    },
     en: 'Neptune',
     kind: '巨大氷惑星',
     body: '太陽系の8惑星で最も外側を公転する。自転周期は約16時間、公転周期は約165地球年。',
@@ -664,6 +697,13 @@ export const topics = [
     cat: 2,
     evidence: '観測と恒星進化理論',
     ja: '白色矮星',
+    media: {
+      label: '想像図｜白色矮星 LSPM J0207+3331 の周囲の塵の環と、重力で崩れる小惑星。',
+      credit: 'NASA’s Goddard Space Flight Center/Scott Wiessinger',
+      source: 'https://science.nasa.gov/universe/stars/types/',
+      terms: NASA_MEDIA,
+      image: '../assets/cosmos/lspm-j0207.jpg',
+    },
     lessons: [
       ['観測と考察', '太陽に近い質量の星が進化して外層を失った後、高温の中心部が残ります。'],
     ],
