@@ -96,7 +96,16 @@ def check(browser, width, device):
                 "items": items,
                 "counts": {"ok": 10},
                 "science": {
-                    "news": [{**NEWS, "title": "合成科学記事", "summary": "公開抜粋" * 40}],
+                    "news": [
+                        {**NEWS, "title": "期限外", "published": "2026-12-12T14:59:59+09:00"},
+                        {**NEWS, "title": "未来", "published": "2026-12-13T15:00:01+09:00"},
+                        {
+                            **NEWS,
+                            "title": "合成科学記事",
+                            "summary": "公開抜粋" * 40,
+                            "published": "2026-12-12T15:00:00+09:00",
+                        },
+                    ],
                     "papers": [paper]
                     + [
                         {
@@ -282,6 +291,8 @@ def check(browser, width, device):
         expect(home.get_by_text("根拠（プレプリントの抄録抜粋）", exact=False)).to_be_visible()
         expect(home.get_by_text("生成日時", exact=False)).to_contain_text("2026/12/13")
         expect(home.get_by_text("査読状況は未確認")).to_be_visible()
+        expect(home.get_by_role("link", name="合成科学記事")).to_be_visible()
+        expect(home.get_by_role("link", name=re.compile("^(期限外|未来)$"))).to_have_count(0)
         assert home.locator("li").count() == 11
         expect(home.get_by_text("ダイジェスト配信テスト 10")).to_have_count(0)
         expect(
