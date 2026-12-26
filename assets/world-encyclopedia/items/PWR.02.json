@@ -8,7 +8,7 @@
       "title_ja": "関西最大需要",
       "title_en": "Kansai daily maximum demand over available intervals",
       "unit": "MW",
-      "revision": 1,
+      "revision": 2,
       "content_status": "作成中",
       "updated_at": "2026-12-26",
       "wikipedia": {
@@ -350,12 +350,13 @@
               "depth": "標準",
               "refs": [
                 "KTD-F",
-                "KTD-D"
+                "KTD-D",
+                "CODE"
               ],
               "blocks": [
                 {
                   "type": "text",
-                  "text": "予想最大電力は気象や過去の需要、曜日などから推定した値で、発表時点により更新される。予報精度を評価する場合は対象日、発表時刻、予測対象が需要のピークなのか使用率ピークなのかを記録し、対応する同一区間粒度の完全日の実績最大と比較する。"
+                  "text": "予想最大電力は気象や過去の需要、曜日などから推定した値で、発表時点により更新される。予報精度を評価する場合は対象日、発表時刻、予測対象が需要のピークなのか使用率ピークなのかを記録し、対応する同一区間粒度の完全日の実績最大と比較する。 予測の取得枠と原典発表時刻は同一でない。現行コードのFCST snapshotは取得時刻に基づき、原典の発表日・発表時刻の解析によって先行時間を確定する処理ではない。PWR.04で原典の対象日・発表時点を照合できない場合は、同一条件の予報精度評価を保留する。"
                 },
                 {
                   "type": "text",
@@ -633,7 +634,7 @@
           "title": "使用電力状況データの説明",
           "organization": "関西電力送配電",
           "url": "https://www.kansai-td.co.jp/denkiyoho/explanation-popup.html",
-          "section": "当日実績・予想値・供給力の各平均と単位",
+          "section": "当日実績・予想値・供給力の各平均と単位、対象日と予測情報更新日時を分ける列",
           "checked_at": "2026-12-26"
         },
         {
@@ -672,8 +673,8 @@
           "id": "CODE",
           "title": "NEXUS extra508.py",
           "organization": "NEXUS study-portal",
-          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/bd6a40d57734c4b1eb49c7e38ff7a575b08720b8/world_backend/extra508.py",
-          "section": "ROUTES・demand_points・parse_demand・parse_mix",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/c687723993240e948bc363c1a0afd24592b0a56b/world_backend/extra508.py",
+          "section": "ROUTES・demand_points・parse_demand・parse_mix、FCST snapshotとparse_demandの予測行採用条件",
           "checked_at": "2026-12-26"
         }
       ],
