@@ -54,3 +54,7 @@
 - [国土地理院CSV](https://www.gsi.go.jp/KOKUJYOHO/MOUNTAIN/1003zan20260331.csv) をCP932で読み、serialと連番を結合。100地点の標高・緯度・経度が数値一致。原著の選定・登頂点は別途確認が必要。
 - [気象庁](https://www.data.jma.go.jp/vois/data/filing/bulletin/catalog/appendix/v_active.html) の番号・和名111組が一致。複数地点の続行は除外。火山台帳にない標高や活動度は判定対象外。
 - [国交省](https://www.mlit.go.jp/river/toukei_chousa/kasen/jiten/nihon_kawa/) の各 profile/profile_00.html と reference を照合。105水系は幹川流路延長・流域面積の表記を正規化し数値一致。久慈川124 km・約1490 km²、那珂川150 km・約3270 km²も一致。木曽三川は229/166/121 km（合計516 km）・合計9100 km²。淀川は75.1 km、単独ページの807 km²を水系全体へ転記しない。
+
+### 本川追加後の最終集計
+
+天塩川（岩尾内湖上流、河川一等兵、CC BY-SA 4.0）・湧別川（遠軽町いわね大橋、RJD、CC BY 3.0）もCommons原典の説明・撮影日・作者・利用条件と縮小JPEGを確認。水系名の重複を避けて国交省の各pathを台帳キーとした。本川4/109、計332/620、残288。渚滑川候補は滝の説明だけでは本川の特定に不足し保留。

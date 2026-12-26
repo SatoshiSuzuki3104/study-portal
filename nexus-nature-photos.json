@@ -567,5 +567,23 @@
     "date": "2010-04-23",
     "license": "PD-self",
     "verifiedOn": "2026-12-26"
+  },
+  "teshio_index.html": {
+    "caption": "岩尾内湖上流の天塩川",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Teshio_River2.jpg",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Teshio_River2.jpg/330px-Teshio_River2.jpg",
+    "author": "河川一等兵",
+    "date": "2011-05-01",
+    "license": "CC BY-SA 4.0",
+    "verifiedOn": "2026-12-26"
+  },
+  "yubetsu_index.html": {
+    "caption": "北海道遠軽町・いわね大橋から見る湧別川",
+    "photoSource": "https://commons.wikimedia.org/wiki/File:Yubetsu-River.Iwane-Ohashi.JPG",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Yubetsu-River.Iwane-Ohashi.JPG/330px-Yubetsu-River.Iwane-Ohashi.JPG",
+    "author": "RJD",
+    "date": "2019-08-14",
+    "license": "CC BY 3.0",
+    "verifiedOn": "2026-12-26"
   }
 }

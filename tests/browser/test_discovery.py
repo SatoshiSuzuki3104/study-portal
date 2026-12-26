@@ -722,7 +722,7 @@ def run_nature_pilot(browser, width):
         }[ids[-1]]
         assert index.locator("li").count() == count
         assert index.get_by_text("収録カードへ").count() == 2
-        photo_count = {"M002": 69, "R002": 2, "V001": 31}[ids[-1]]
+        photo_count = {"M002": 69, "R002": 4, "V001": 31}[ids[-1]]
         assert index.get_by_text(f"対象写真登録 {photo_count} / {count}", exact=False).is_visible()
         index.get_by_text("詳細を見る", exact=True).first.click()
         preview = index.locator("article")
@@ -738,7 +738,8 @@ def run_nature_pilot(browser, width):
             assert "Kamuiwakka_Falls_and_Mount_Io" in link.get_attribute("href")
             assert link.get_attribute("target") == "_blank"
         else:
-            assert "写真未収録" in preview.inner_text()
+            assert "河川一等兵" in preview.inner_text()
+            assert "2011-05-01" in preview.inner_text()
         assert preview.get_attribute("data-dialogue-item") == "nature:" + ids[-1][0] + "101"
         search.fill(term)
         assert preview.count() == 0
@@ -759,9 +760,16 @@ def run_nature_pilot(browser, width):
             search.fill("")
             only = index.get_by_role("checkbox", name="本川写真ありのみ")
             only.check()
-            assert index.locator("ul > li").count() == 2
+            assert index.locator("ul > li").count() == photo_count
             assert index.get_by_text("収録カードへ").count() == 2
+            search.fill("湧別川")
+            index.get_by_text("詳細を見る", exact=True).click()
+            assert "RJD" in preview.inner_text()
+            assert preview.get_by_text("CC BY 3.0", exact=True).is_visible()
             only.uncheck()
+            search.fill("渚滑川")
+            index.get_by_text("詳細を見る", exact=True).click()
+            assert "写真未収録" in preview.inner_text()
             search.fill("木曽川水系")
             assert index.get_by_text("関連施設の写真あり").is_visible()
             index.get_by_text("詳細を見る", exact=True).click()

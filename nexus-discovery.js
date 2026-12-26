@@ -3529,11 +3529,9 @@
       try {
         const [response, photos] = await Promise.all([
           fetch('./nexus-' + file + '.json?v=' + (kind === 'rivers' ? 'final03' : '694')),
-          mountains || volcanoes
-            ? fetch('./nexus-nature-photos.json?v=final03-photos2')
-                .then((res) => (res.ok ? res.json() : null))
-                .catch(() => null)
-            : {},
+          fetch('./nexus-nature-photos.json?v=final03-photos2')
+            .then((res) => (res.ok ? res.json() : null))
+            .catch(() => null),
         ]);
         if (!response.ok) throw Error();
         const data = await response.json();
@@ -3564,8 +3562,9 @@
           photoOnly,
           mountains || volcanoes ? ' 写真ありのみ' : ' 本川写真ありのみ',
         );
+        const photoFor = (row) => photos?.[row.path || row.name];
         const hasPhoto = (row) => {
-          const photo = photos?.[row.name];
+          const photo = photoFor(row);
           return Boolean(
             photo &&
             /^https:\/\/thumb\.wikimedia\.org\/wikipedia\/commons\/thumb\//.test(photo.image) &&
@@ -3595,7 +3594,7 @@
               : '整備基本方針の流域図で、本川と支川の合流点や分水界を探しましょう。水位は地点ごとの基準面からの高さで、水深とは異なります。';
           clearPreview();
           const article = node('article', 'nx-discovery-card');
-          const photo = photos?.[row.name];
+          const photo = photoFor(row);
           const facility =
             row.facility && catalog.byType.T.find((item) => item.id === row.facility.id);
           let imageKind = 'unknown';
@@ -3704,7 +3703,15 @@
             const card = cardFor(row);
             if (hasDirectPhoto(row)) entry.append(node('small', '', ' ｜ 写真あり '));
             else if (row.facility)
-              entry.append(node('small', '', ' ｜ 本川写真未収録・関連施設の写真あり '));
+              entry.append(
+                node(
+                  'small',
+                  '',
+                  photos
+                    ? ' ｜ 本川写真未収録・関連施設の写真あり '
+                    : ' ｜ 本川写真登録不明・関連施設の写真あり ',
+                ),
+              );
             else entry.append(node('small', '', photos ? ' ｜ 写真未収録 ' : ' ｜ 写真登録不明 '));
             if (row.profile && card) {
               const profile = node('details');
