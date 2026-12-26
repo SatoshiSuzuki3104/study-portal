@@ -59,9 +59,9 @@ def setup_page(browser, width, successful_photo_urls, automatic=True, *, context
         elif url == "https://fixture.test/nexus-discovery-catalog.json?v=25":
             route.fulfill(content_type="application/json", body=CATALOG)
         elif url.split("/")[-1] in {
-            "nexus-nature-photos.json?v=718",
+            "nexus-nature-photos.json?v=final03",
             "nexus-mountains-index.json?v=694",
-            "nexus-rivers-index.json?v=694",
+            "nexus-rivers-index.json?v=final03",
             "nexus-volcanoes-catalog.json?v=694",
         }:
             route.fulfill(
@@ -722,6 +722,8 @@ def run_nature_pilot(browser, width):
         }[ids[-1]]
         assert index.locator("li").count() == count
         assert index.get_by_text("収録カードへ").count() == 2
+        photo_count = {"M002": 67, "R002": 2, "V001": 28}[ids[-1]]
+        assert index.get_by_text(f"対象写真登録 {photo_count} / {count}", exact=False).is_visible()
         index.get_by_text("詳細を見る", exact=True).first.click()
         preview = index.locator("article")
         if ids[-1] == "M002":
@@ -743,7 +745,18 @@ def run_nature_pilot(browser, width):
                 index.get_by_text("詳細を見る", exact=True).click()
                 assert preview.get_by_role("link", name=terms, exact=True).is_visible()
         if ids[-1] == "R002":
+            assert "荒川水系（関東）" in index.inner_text()
+            assert "荒川水系（北陸）" in index.inner_text()
+            search.fill("北陸")
+            assert index.locator("li").count() == 1
+            search.fill("")
+            only = index.get_by_role("checkbox", name="本川写真ありのみ")
+            only.check()
+            assert index.locator("ul > li").count() == 2
+            assert index.get_by_text("収録カードへ").count() == 2
+            only.uncheck()
             search.fill("木曽川水系")
+            assert index.get_by_text("関連施設の写真あり").is_visible()
             index.get_by_text("詳細を見る", exact=True).click()
             assert "木曽川 229 km" in preview.inner_text()
             assert (
@@ -769,6 +782,9 @@ def run_nature_pilot(browser, width):
             for name, author, date in (
                 ("御嶽山", "Ans", "2006-02-18"),
                 ("大雪山", "Noriyoshi Emura", "2015-09-16"),
+                ("十勝岳", "Birdman", "2006-07-03"),
+                ("乗鞍岳", "Alpsdake", "2013-08-27"),
+                ("男体山", "Uraomote yamaneko", "2008-06-14"),
             ):
                 search.fill(name)
                 index.get_by_text("詳細を見る", exact=True).click()
@@ -778,7 +794,8 @@ def run_nature_pilot(browser, width):
             search.fill("")
             only = index.get_by_role("checkbox", name="写真ありのみ")
             only.check()
-            assert 0 < index.locator("ul > li").count() < 100
+            assert index.locator("ul > li").count() == photo_count
+            assert index.get_by_text("収録カードへ").count() == 2
             search.fill("羅臼岳")
             assert index.locator("ul > li").count() == 1
             only.uncheck()
@@ -1402,6 +1419,7 @@ if __name__ == "__main__":
                 print(engine)
                 run(browser, width)
                 run_nature_pilot(browser, width)
+            run_nature_pilot(browser, 768)
             for width in (390, 768, 1200):
                 verify_backdrop_gestures(browser, width)
             verify_equipment_milestone(browser)
