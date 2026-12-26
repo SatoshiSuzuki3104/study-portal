@@ -1,10 +1,15 @@
 /* Operate on aligned, finite samples; callers decide eligibility and minimum coverage. */
 function centerScaledSamples(values) {
-  const scale = values.reduce((max, value) => Math.max(max, Math.abs(value)), 0);
-  if (!scale) return values;
-  const scaled = values.map((value) => value / scale);
-  const mean = scaled.reduce((sum, value) => sum + value, 0) / scaled.length;
-  return scaled.map((value) => value - mean);
+  const scale = values.reduce((max, value) => Math.max(max, Math.abs(value)), 0) || 1;
+  const origin = values[0];
+  // Subtract the common offset before scaling: rounding near 1 can otherwise
+  // erase the mean or distort the variance of representably distinct readings.
+  const shifted = values.map((value) => {
+    const delta = value - origin;
+    return Number.isFinite(delta) ? delta / scale : value / scale - origin / scale;
+  });
+  const mean = shifted.reduce((sum, value) => sum + value, 0) / values.length;
+  return shifted.map((value) => value - mean);
 }
 
 function sampleDot(a, b) {

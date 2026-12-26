@@ -45,3 +45,15 @@ test('a series explained entirely by the control has no partial correlation', ()
   assert.equal(result.reason, 'near_collinear_control');
   assert.equal(result.partial, null);
 });
+
+test('partial correlation preserves representable variation after removing a common offset', () => {
+  const samples = Array.from({ length: 32 }, (_, i) => ({
+    x: i < 12 ? 1 : 1 + Number.EPSILON,
+    y: i < 12 ? 0 : 1,
+    z: i % 2,
+  }));
+  const result = partial(samples, 4);
+  assert.equal(result.reason, null);
+  assert.ok(Math.abs(result.r - 1) < 1e-12);
+  assert.ok(Math.abs(result.partial - 1) < 1e-12);
+});

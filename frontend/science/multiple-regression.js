@@ -18,10 +18,7 @@ function scienceMultipleRegression(rows, predictorCount, minPairs = 10) {
   if (n < minPairs) return { ...info, status: 'insufficient_samples' };
   const dot = (a, b) => a.reduce((sum, v, i) => sum + v * b[i], 0);
   function standardize(values) {
-    const scale = values.reduce((m, v) => Math.max(m, Math.abs(v)), 0) || 1;
-    const a = values.map((v) => v / scale);
-    const mean = a.reduce((sum, v) => sum + v, 0) / n;
-    const centered = a.map((v) => v - mean);
+    const centered = centerScaledSamples(values);
     const sd = Math.sqrt(dot(centered, centered) / n);
     return sd > 0 ? centered.map((v) => v / sd) : null;
   }

@@ -7,17 +7,6 @@ function createScienceStructureAnalysis() {
     return true;
   }
 
-  function scaledCentered(values) {
-    const scale = values.reduce((m, value) => Math.max(m, Math.abs(value)), 0) || 1;
-    const origin = values[0];
-    const shifted = values.map((value) => {
-      const delta = value - origin;
-      return Number.isFinite(delta) ? delta / scale : value / scale - origin / scale;
-    });
-    const mean = shifted.reduce((sum, value) => sum + value, 0) / values.length;
-    return shifted.map((value) => value - mean);
-  }
-
   function pca(rows, dimensions) {
     if (!Number.isInteger(dimensions) || dimensions < 2 || dimensions > 12) {
       throw new RangeError('invalid dimensions');
@@ -30,7 +19,7 @@ function createScienceStructureAnalysis() {
     if (n < Math.max(10, dimensions + 1)) return { ...info, status: 'insufficient_samples' };
     const dot = (a, b) => a.reduce((sum, v, i) => sum + v * b[i], 0);
     const columns = Array.from({ length: dimensions }, (_, j) => {
-      const centered = scaledCentered(valid.map((row) => row[j]));
+      const centered = centerScaledSamples(valid.map((row) => row[j]));
       const norm = Math.sqrt(dot(centered, centered));
       return norm > 0 ? centered.map((v) => v / norm) : null;
     });
@@ -89,7 +78,7 @@ function createScienceStructureAnalysis() {
     const n = values.length;
     if (n < 2 * minSegment) return { status: 'insufficient_samples', n };
     if (!finiteDense(values)) return { status: 'missing_values', n };
-    const centered = scaledCentered(values);
+    const centered = centerScaledSamples(values);
     const total = centered.reduce((s, a) => s + a * a, 0);
     if (!(total > 0)) return { status: 'constant_series', n };
     let prefix = 0;
