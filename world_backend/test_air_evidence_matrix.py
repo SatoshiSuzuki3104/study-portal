@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 from air_evidence_matrix import main, matrix, verify_osaka
 from nexus_core import JST
-from air_quality_audit import combined_audit
+from air_combined_audit import combined_audit
 
 
 def fixture(metric="AIR.32", partial=False):
