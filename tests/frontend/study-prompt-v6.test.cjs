@@ -148,6 +148,35 @@ test('custom common settings are kept after the template update', () => {
   assert.ok(prompt.includes('共通仕様・照合ゲートに従属'));
 });
 
+test('the pre-card-update Ver.7.0.10 default migrates in every mode without changing user settings', () => {
+  const current = vm.runInNewContext(definitions + '\nbaseCommon');
+  const archived = current
+    .replace(
+      /重要数値・公式・定義・成立条件・混同事項の自力復習用カード。大問ごとに[^\n]+/,
+      '重要数値・公式・定義・成立条件・混同事項の自力復習用カード。最大5件。',
+    )
+    .replace('{"difficulty":"基礎","q":"問い"', '{"q":"問い"');
+  const shipped = process.env.STUDY_V7010_COMMON;
+  if (shipped) assert.equal(archived, fs.readFileSync(shipped, 'utf8'));
+  assert.equal(archived.length, 16784);
+  const custom = '改' + archived.slice(1);
+  assert.equal(
+    vm.runInNewContext(definitions + '\nstudyCommon()', { state: { common: custom } }),
+    custom,
+  );
+  const modes = vm.runInNewContext(definitions + '\nMODES');
+  for (const [mode] of modes) {
+    for (const fixture of fixtures) {
+      const options = { ...fixture, modes: [mode] };
+      const prompt = generate({ ...options, common: archived }, '科目別の利用者設定');
+      assert.equal(prompt, generate(options, '科目別の利用者設定'));
+      assert.match(prompt, /大問ごとに15問を目安に最大30問/);
+      assert.doesNotMatch(prompt, /自力復習用カード。最大5件。/);
+      assert.match(prompt, /科目別の利用者設定/);
+    }
+  }
+});
+
 test('old output instructions do not escape through saved settings', () => {
   const old =
     '熱収支を重点解説\nHTML教材を別添する\n最終照合・品質確認を表示\n品質上の注記を付ける';
