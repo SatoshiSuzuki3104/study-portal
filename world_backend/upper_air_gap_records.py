@@ -257,8 +257,8 @@ def save_rows(rows, source, write=c.db_request, read=db_get, env=None):
     return verify_saved(rows, read)
 
 
-def audit(now, days, read=db_get):
-    """Count validated saved records in a bounded window, not daily completeness."""
+def audit(now, days, read=db_get, *, strict=False):
+    """Check window coverage only. Strict CLI audits exit 1 on gaps or rejected rows."""
     from nexus_catalog import load_catalog
 
     units = {m["id"]: m["unit"] for m in load_catalog()["metrics"] if m["id"] in METRICS}
@@ -306,6 +306,9 @@ def audit(now, days, read=db_get):
     missing = sorted(metric for metric, series in saved.items() if not series)
     print("DB coverage", len(METRICS) - len(missing), "/", len(METRICS), "window", start, end)
     print("DB missing", missing, "rejected records", rejected, flush=True)
+    if strict and (missing or rejected):
+        # Coverage cannot identify provider delays or prove a failed write.
+        raise SystemExit(1)
     return missing
 
 
@@ -320,7 +323,7 @@ def main():
         parser.error("days must be 1–366")
     now = dt.datetime.now(c.UTC)
     if args.source == "audit":
-        audit(now, args.days)
+        audit(now, args.days, read=db_get, strict=True)
         return
     source = MODEL if args.source == "vertical" else IGRA
     if args.mode == "collect" and not allowed(source, os.environ):
