@@ -932,6 +932,50 @@ def check_review_navigation(desktop, phone):
         expect(home.get_by_text("Second", exact=True)).to_be_visible()
 
 
+def check_review_resume(desktop, phone):
+    def click(page, label):
+        page.locator("#homeReview").get_by_role("button", name=label, exact=True).click()
+
+    def current(page):
+        return page.locator("#homeReview .sp32Face h3").inner_text()
+
+    desktop.evaluate("""() => {
+        for (let i = 0; i < 5; i++) {
+            sp32Write('cards', 'resume' + i, {
+                key:'den|理論|2024|1', difficulty:'基礎', q:'Resume ' + i, a:'Answer'
+            });
+        }
+        persist();
+        sp32RenderCards();
+    }""")
+    order = []
+    for _ in range(5):
+        order.append(current(desktop))
+        click(desktop, "次へ")
+    assert len(set(order)) == 5 and current(desktop) == order[0]
+    click(desktop, "次へ")
+    sync_device(desktop)
+    sync_device(phone)
+    assert current(phone) == order[1]
+    for expected in order[2:]:
+        click(phone, "次へ")
+        assert current(phone) == expected
+    click(phone, "前へ")
+    sync_device(phone)
+    sync_device(desktop)
+    assert current(desktop) == order[3]
+    click(desktop, "答えを表示")
+    click(desktop, "覚えた")
+    assert current(desktop) == order[4]
+    sync_device(desktop)
+    sync_device(phone)
+    assert current(phone) == order[4]
+    click(phone, "非表示にする")
+    sync_device(phone)
+    sync_device(desktop)
+    assert current(phone) == current(desktop) == order[0]
+
+
 def check_cloud_restore(browser):
     checks = []
     remote = {
@@ -1112,6 +1156,7 @@ def check_cloud_restore(browser):
             check_filter_sync(desktop, phone)
             check_review_navigation(desktop, phone)
             check_concurrent_filter_sync(desktop, phone, lambda: deepcopy(remote))
+            check_review_resume(desktop, phone)
             check_diary_sync(desktop, phone, lambda: deepcopy(remote))
         finally:
             phone_context.close()
