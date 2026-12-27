@@ -54,3 +54,29 @@ test('exam counts and existing energy offset', () => {
   );
   assert.equal(context.questionLabel(1, { id: 'energy', sub: 3 }), 11);
 });
+
+test('published year and session counts respect manual corrections', () => {
+  for (const [id, i, y, n] of [
+    ['pe', 0, '2011', 25],
+    ['pe', 0, '2012', 25],
+    ['met', 2, '65', 7],
+    ['met', 3, '65', 3],
+    ['met', 2, '62', 5],
+    ['bmee', 3, '2019', 10],
+    ['bmee', 4, '2017', 4],
+    ['bmee', 6, '2026', 5],
+    ['act', 0, '2023', 5],
+    ['act', 4, '2025', 17],
+    ['telechief', 1, '2025-2', 9],
+    ['buildingCheck', 0, '2023', 17],
+  ]) {
+    const a = { id, subjects: Array.from({ length: i + 1 }, () => ({ n: '試験', count: 0 })) };
+    assert.equal(context.scopeQuestionCount(a, i, y), n);
+  }
+  assert.equal(context.questionLabel(6, { id: 'pe', sub: 0, year: '2012' }), '2-1');
+  assert.equal(context.questionLabel(6, { id: 'pe', sub: 0, year: '2013' }), '1-6');
+  const a = { id: 'act', subjects: [{ n: '数学' }] };
+  context.state.actuaryCounts = { 'act|数学|2023': 11 };
+  assert.equal(context.scopeQuestionCount(a, 0, '2023'), 11);
+  assert.equal(context.scopeQuestionCount(a, 0, '1999'), 0);
+});
