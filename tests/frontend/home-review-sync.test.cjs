@@ -1,0 +1,54 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const test = require('node:test');
+const vm = require('node:vm');
+
+const cloud = fs.readFileSync('cloud.js', 'utf8');
+const entry = fs.readFileSync('技術資格 Study Portal Ver.2.6.html', 'utf8');
+const difficulty = entry.match(/^const difficultyColors = .*;$/m)[0];
+const merge = vm.runInNewContext(
+  [
+    difficulty,
+    cloud.slice(cloud.indexOf('  const clone'), cloud.indexOf('  function clean(')),
+    cloud.slice(cloud.indexOf('  function merge('), cloud.indexOf('  function showConflict(')),
+    'merge',
+  ].join('\n'),
+  { epoch: () => '' },
+);
+const all = ['基礎', '応用', '難問', '未分類'];
+const select = (levels = all, excluded = []) => ({ levels, excluded });
+
+test('first-time review preferences merge with both independent learning edits', () => {
+  const base = { records: { existing: { status: 'review' } } };
+  const local = {
+    records: { ...base.records, local: { status: 'done' } },
+    homeReviewFilters: select(all.slice(1)),
+  };
+  const remote = {
+    records: { ...base.records, remote: { status: 'done' } },
+    homeReviewFilters: select(all, ['sekoP']),
+  };
+  const conflicts = [];
+  const result = merge(base, local, remote, [], conflicts);
+  assert.deepEqual(conflicts, []);
+  assert.deepEqual(JSON.parse(JSON.stringify(result)), {
+    records: { ...local.records, remote: { status: 'done' } },
+    homeReviewFilters: select(all.slice(1), ['sekoP']),
+  });
+});
+
+test('empty selections survive and real learning conflicts still require a choice', () => {
+  const base = { records: { existing: { status: 'review' } }, homeReviewFilters: select() };
+  const local = { records: { existing: { status: 'done' } }, homeReviewFilters: select([]) };
+  const remote = {
+    records: { existing: { status: 'new' } },
+    homeReviewFilters: select(all.slice(1), ['sekoP']),
+  };
+  const conflicts = [];
+  const result = merge(base, local, remote, [], conflicts);
+  assert.deepEqual(JSON.parse(JSON.stringify(result.homeReviewFilters)), select([], ['sekoP']));
+  assert.deepEqual(
+    conflicts.map((item) => item.id),
+    ['["records","existing","status"]'],
+  );
+});
