@@ -56,7 +56,7 @@ def setup_page(browser, width, successful_photo_urls, automatic=True, *, context
                 content_type="text/html",
                 body='<button id="nx-discovery-open">日々の発見</button>',
             )
-        elif url == "https://fixture.test/nexus-discovery-catalog.json?v=25":
+        elif url == "https://fixture.test/nexus-discovery-catalog.json?v=26":
             route.fulfill(content_type="application/json", body=CATALOG)
         elif url.split("/")[-1] in {
             "nexus-nature-photos.json?v=final03-photos3",
@@ -675,6 +675,15 @@ def run(browser, width):
                     credit = card.locator(".nx-discovery-photo-credit")
                     assert credit.is_visible()
                     assert item["photo"]["credit"] in credit.inner_text()
+                    if item["id"] in {"P10", "P18", "P27", "P28", "P90"}:
+                        source = credit.get_by_role("link", name="画像原典・クレジット")
+                        assert source.get_attribute("href") == item["photo"]["source"]
+                        terms = credit.get_by_role("link", name=item["photo"]["license"])
+                        assert terms.get_attribute("href") == (
+                            "https://creativecommons.org/licenses/by/4.0/"
+                            if item["id"] == "P18"
+                            else "https://science.nasa.gov/earth/faq/"
+                        )
                     if item["id"] == "P35":
                         license_link = credit.get_by_role("link", name="CC BY 2.0", exact=True)
                         assert (
@@ -687,6 +696,12 @@ def run(browser, width):
                         state="visible"
                     )
                     assert card.locator(".nx-discovery-art svg").count() == 1
+                    if item["id"] == "P18":
+                        origin = card.get_by_role("link", name="写真の原典（ESA/Webb）")
+                        expect(origin).to_be_visible()
+                        expect(origin).to_have_attribute("href", item["photo"]["source"])
+                        nasa = card.get_by_role("link", name="公式資料・画像を見る")
+                        expect(nasa).to_have_attribute("href", item["url"])
                 assert unquote(item["photo"]["url"]) in {unquote(url) for url in requests}
             panel.get_by_role("button", name="閉じる").click()
             panel.wait_for(state="detached")
