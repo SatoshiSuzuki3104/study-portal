@@ -21,6 +21,18 @@ class StationRowAbsentError(ValueError):
     """A verified hourly table has station data but no row for the requested station."""
 
 
+def hourly_values(cells):
+    values = []
+    for value in cells:
+        if value in ("", "****", "-", "—", "－"):
+            values.append(None)
+        elif re.fullmatch(r"[+-]?\d+", value) and -100 <= int(value) <= 10000:
+            values.append(int(value))
+        else:
+            raise ValueError("unknown SO2 cell " + value)
+    return values
+
+
 def parse_station(raw, day, station):
     # Same date/unit/time validation as the deployed 252 parser; allow only registered names/types.
     soup = BeautifulSoup(raw, "html.parser")
@@ -59,11 +71,20 @@ def parse_station(raw, day, station):
             continue
         for tr in table.find_all("tr"):
             cells = [norm(x.get_text()) for x in tr.find_all(["td", "th"], recursive=False)]
-            # The station type precedes 24 hourly cells and the daily summary.
-            if len(cells) in (27, 28) and cells[-26] in ("自", "自排", "般", "一般"):
-                has_station_rows = True
             hit = [i for i, x in enumerate(cells) if x in names]
             if not hit:
+                # Missing target rows can be diagnosed only against a usable station row.
+                if (
+                    not has_station_rows
+                    and len(cells) in (27, 28)
+                    and all(cells[:-26])
+                    and cells[-26] in ("自", "自排", "般", "一般")
+                ):
+                    try:
+                        other_values = hourly_values(cells[-25:-1])
+                    except ValueError:
+                        continue
+                    has_station_rows = any(v is not None and v >= 0 for v in other_values)
                 continue
             if len(hit) != 1:
                 raise ValueError("ambiguous station row")
@@ -75,15 +96,7 @@ def parse_station(raw, day, station):
                 or (i == 1 and cells[0] != norm(station["owner"]))
             ):
                 raise ValueError("station identity/columns mismatch")
-            vals = []
-            for v in cells[i + 2 : i + 26]:
-                if v in ("", "****", "-", "—", "－"):
-                    vals.append(None)
-                elif re.fullmatch(r"[+-]?\d+", v) and -100 <= int(v) <= 10000:
-                    vals.append(int(v))
-                else:
-                    raise ValueError("unknown SO2 cell " + v)
-            matches.append(vals)
+            matches.append(hourly_values(cells[i + 2 : i + 26]))
     if not matches:
         if has_station_rows:
             raise StationRowAbsentError("station row absent")

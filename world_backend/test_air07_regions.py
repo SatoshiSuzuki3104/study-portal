@@ -19,7 +19,7 @@ def fixture(name=None, owner="大阪市", typ="般", unit="SO2(ppb)", date="2026
         + "<th>日平均</th></tr><tr><td>"
         + owner
         + "</td><td>"
-        + (name or S["name"])
+        + (S["name"] if name is None else name)
         + "</td><td>"
         + typ
         + "</td>"
@@ -87,6 +87,10 @@ class Test(unittest.TestCase):
             raw.replace(row, b""),
             raw.replace(b"</table>", row + b"</table>"),
             fixture(vals=["x"] * 24),
+            fixture(name="別局", vals=["x"] * 24),
+            fixture(name="", owner="", vals=["x"] * 24),
+            fixture(name="", owner=""),
+            fixture(name="別局", vals=["****"] * 24),
         ):
             with self.assertRaises(ValueError) as error:
                 a.parse_station(invalid, D, S)
