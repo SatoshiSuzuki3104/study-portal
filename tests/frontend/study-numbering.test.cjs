@@ -141,3 +141,52 @@ test('yearly explanations sort by stored integer across digits, sections and gro
     );
   }
 });
+
+test('engineer prompts and parser agree for written, multiple choice and regular sections', () => {
+  const ctx = vm.createContext({
+    state: { prompts: {}, opts: {} },
+    data: [],
+    isPreviousStudyDefault: () => true,
+    studyCommon: () => '',
+    fireLocal: () => false,
+    localMaterial: () => null,
+    officialLink: () => ['https://example.org/'],
+    link: () => ['https://example.org/'],
+    modeInstruction: () => '',
+    studySourceRule: () => '',
+    legacyBaseCommon: '',
+  });
+  vm.runInContext(
+    [
+      html.slice(html.indexOf('function fixedQuestionRange'), html.indexOf('function qual()')),
+      html.match(/^function bookletNote\([\s\S]*?^}/m)[0],
+      html.match(/^function preflightRule\([\s\S]*?^}/m)[0],
+      ...html.match(
+        /^(?:const baseCommon=|function (?:gen|qual|years|parseGenrePacket|genreScope)\().*$/gm,
+      ),
+    ].join('\n'),
+    ctx,
+  );
+  for (const [n, count, q, label] of [
+    ['総合技術監理部門・必須Ⅰ（記述）', 1, 1, 'Ⅰ-2'],
+    ['総合技術監理部門・必須Ⅰ（択一）', 40, 40, 'Ⅰ-1-40'],
+    ['機械部門・必須Ⅰ', 2, 2, 'Ⅰ-2'],
+    ['機械部門・機械設計・Ⅱ-1', 4, 3, 'Ⅱ-1-3'],
+    ['機械部門・機械設計・Ⅱ-2', 2, 2, 'Ⅱ-2-2'],
+    ['機械部門・機械設計・Ⅲ', 2, 2, 'Ⅲ-2'],
+  ]) {
+    ctx.data = [{ id: 'pe2', n: '技術士・第二次', subjects: [{ n, count, focus: '' }] }];
+    ctx.state.sel = { id: 'pe2', year: '2024', sub: 0, q };
+    const prompt = ctx.gen();
+    assert.ok(prompt.includes('選択問=' + label));
+    const json = prompt.match(/^STUDY_PORTAL_META (\{.*\})$/m)[1];
+    const [row] = ctx.parseGenrePacket(json).rows;
+    assert.equal(row.n, q);
+    assert.equal(row.q, label);
+    if (count === 1) {
+      assert.ok(prompt.includes('Ⅰ-2 → q=1'));
+      assert.doesNotMatch(prompt, /q=2/);
+      assert.throws(() => ctx.parseGenrePacket(json.replace('"q":1', '"q":2')));
+    }
+  }
+});
