@@ -49,3 +49,18 @@ test('qualification metadata keeps 30 cards, including legacy and unknown diffic
     ['基礎', '応用', '難問', '未分類', '未分類'],
   );
 });
+
+test('cached portal without shuffle helper keeps paper cards in original order', () => {
+  const paper = fs.readFileSync('paper.js', 'utf8');
+  const start = paper.indexOf('const paperCardRank');
+  const end = paper.indexOf('function paperCardCandidates', start);
+  assert.ok(start >= 0 && end > start);
+  const rows = [{ cid: 'second' }, { cid: 'first' }];
+  const read = vm.runInNewContext(paper.slice(start, end) + 'paperCardRows', {
+    paperCardCandidates: () => rows,
+  });
+  assert.deepEqual(
+    read().map((row) => row.cid),
+    ['second', 'first'],
+  );
+});

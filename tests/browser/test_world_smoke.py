@@ -35,6 +35,7 @@ def check_home_review(browser, document):
         const sp32Write = (name, key, value) => db[name][key] = value;
         const sp32Id = () => String(Object.keys(db.cardReviews).length);
         const todayJST = () => '2026-12-26';
+        const keyMeta = id => ({id, qualification: '資格' + id});
         const activityDateLabel = key => key;
         function sp32CardSchedule(id) {
           const last = Object.values(db.cardReviews).filter(e => e.key === id).pop();
@@ -53,10 +54,23 @@ def check_home_review(browser, document):
     hard = page.get_by_role("checkbox", name="難問")
     hard.uncheck()
     expect(page.get_by_text("Q2", exact=True)).to_be_visible()
+    page.locator("#homeReview summary").click()
+    qualification = page.get_by_role("checkbox", name="資格y")
+    qualification.uncheck()
+    expect(button("期限到来 0")).to_be_visible()
     hard.check()
+    expect(button("期限到来 1")).to_be_visible()
+    qualification.check()
+    if page.get_by_text("Q2", exact=True).is_visible():
+        button("次へ").click()
+    button("次へ").click()
+    expect(page.get_by_text("Q2", exact=True)).to_be_visible()
+    button("前へ").click()
     expect(page.get_by_text("Q1", exact=True)).to_be_visible()
     expect(button("覚えた")).to_be_disabled()
+    position = button("覚えた").bounding_box()
     button("答えを表示").click()
+    assert button("覚えた").bounding_box() == position
     expect(page.get_by_text("A1", exact=True)).to_be_visible()
     button("覚えていない").click()
     expect(page.get_by_text("Q2", exact=True)).to_be_visible()
