@@ -897,6 +897,35 @@ def check_filter_sync(desktop, phone):
     expect(desktop.locator("#homeReview")).to_contain_text("Question")
 
 
+def check_concurrent_review_modes(desktop, phone, read_remote):
+    for page in (desktop, phone):
+        page.context.set_offline(True)
+    for page, label, key, updated in (
+        (desktop, "期限到来", "den|理論|2024|8", 1001),
+        (phone, "今日の再挑戦", "den|理論|2024|9", 1002),
+    ):
+        page.locator("#homeReview").get_by_role("button", name=label).click()
+        page.evaluate(
+            "([key, updated]) => { state.homeReviewProgress.updated = updated; "
+            "state.records[key] = {status: 'done'}; persist(); }",
+            [key, updated],
+        )
+    expected = phone.evaluate("state.homeReviewProgress")
+    for page in (desktop, phone):
+        page.context.set_offline(False)
+        sync_device(page)
+    sync_device(desktop)
+    for page in (desktop, phone):
+        expect(page.locator("#syncConflict")).to_be_hidden()
+        assert page.evaluate("state.homeReviewMode") == "retry"
+        assert page.evaluate("state.homeReviewProgress") == expected
+    payload = read_remote()["payload"]
+    assert payload["homeReviewMode"] == "retry"
+    assert payload["homeReviewProgress"] == expected
+    for key in ("den|理論|2024|8", "den|理論|2024|9"):
+        assert payload["records"][key]["status"] == "done"
+
+
 def check_review_navigation(desktop, phone):
     def button(page, name):
         return page.locator("#homeReview").get_by_role("button", name=name, exact=True)
@@ -1157,6 +1186,7 @@ def check_cloud_restore(browser):
             check_review_navigation(desktop, phone)
             check_concurrent_filter_sync(desktop, phone, lambda: deepcopy(remote))
             check_review_resume(desktop, phone)
+            check_concurrent_review_modes(desktop, phone, lambda: deepcopy(remote))
             check_diary_sync(desktop, phone, lambda: deepcopy(remote))
         finally:
             phone_context.close()
