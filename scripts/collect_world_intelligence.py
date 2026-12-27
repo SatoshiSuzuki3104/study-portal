@@ -984,16 +984,31 @@ def collect(output, *, observations=True, clock=None):
 
 
 def science_news(item, source):
-    """Mixed government feeds need affirmative research evidence in the headline."""
+    """Select HOME science news without reclassifying the general archive."""
     title = normalized(item.get("title", ""))
-    if source.get("field") != "科学" or not title:
+    mixed_nhk = source.get("id") == "nhk-science"
+    if not title or (source.get("field") != "科学" and not mixed_nhk):
         return False
     if re.search(
         r"就職|内定状況|非常勤|職員募集|採用情報|採用試験|採用募集|入札|公募|募集要項|人事異動|開催案内|参加募集|"
+        r"(?:報告会|発表会|説明会|講演会|シンポジウム|セミナー|フォーラム)[^。！？]{0,24}(?:開催|参加申込)|"
         r"\b(?:vacancies|job openings?|hiring|call for proposals|register now)\b",
         title,
     ):
         return False
+    if mixed_nhk:
+        # This NHK feed also carries historical and cultural articles.
+        subject = f"{title} {normalized(item.get('summary', ''))}"
+        return bool(
+            re.search(
+                r"探査機|宇宙望遠鏡|観測衛星|観測データ|火星|月面|地震波|気候観測|実験データ|ゲノム",
+                subject,
+            )
+            and re.search(
+                r"観測成果|観測結果|研究成果|実験結果|画像(?:を)?公開|データ(?:を)?公開|撮影(?:に成功|した)|検出|発見|解明",
+                title,
+            )
+        )
     return source.get("section") != "government" or bool(
         re.search(r"研究成果|観測結果|実験結果|新発見|解明|検出|打ち上げ|打上げ|探査成功", title)
     )
