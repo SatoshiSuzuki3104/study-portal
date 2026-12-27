@@ -897,6 +897,41 @@ def check_filter_sync(desktop, phone):
     expect(desktop.locator("#homeReview")).to_contain_text("Question")
 
 
+def check_review_navigation(desktop, phone):
+    def button(page, name):
+        return page.locator("#homeReview").get_by_role("button", name=name, exact=True)
+
+    desktop.evaluate("""() => {
+        sp32Write('cards', 'other', {key:'den|理論|2024|7', difficulty:'難問', q:'Other', a:'Second'});
+        sp32RenderCards();
+    }""")
+    for source, destination, label in (
+        (desktop, phone, "全カード"),
+        (phone, desktop, "今日の再挑戦 0"),
+        (desktop, phone, "期限到来 2"),
+        (phone, desktop, "全カード"),
+    ):
+        button(source, label).click()
+        sync_device(source)
+        sync_device(destination)
+        expect(button(destination, label)).to_have_attribute("aria-pressed", "true")
+
+    for page in (phone, desktop):
+        home = page.locator("#homeReview")
+        if home.locator("h3").last.inner_text() != "Other":
+            button(page, "次へ").click()
+        expect(home.get_by_text("Other", exact=True)).to_be_visible()
+        button(page, "答えを表示").click()
+        button(page, "元の問題へ").click()
+        expect(page.locator("#questions .current")).to_have_attribute("aria-current", "true")
+        expect(page.locator("#questions .current")).to_be_in_viewport()
+        assert page.evaluate("recordKey()") == "den|理論|2024|7"
+        page.locator("#modeHome").click()
+        expect(button(page, "全カード")).to_have_attribute("aria-pressed", "true")
+        expect(home.get_by_text("Other", exact=True)).to_be_visible()
+        expect(home.get_by_text("Second", exact=True)).to_be_visible()
+
+
 def check_cloud_restore(browser):
     checks = []
     remote = {
@@ -1075,6 +1110,7 @@ def check_cloud_restore(browser):
             archive.get_by_text("閉じる", exact=True).tap()
             archive.wait_for(state="detached")
             check_filter_sync(desktop, phone)
+            check_review_navigation(desktop, phone)
             check_concurrent_filter_sync(desktop, phone, lambda: deepcopy(remote))
             check_diary_sync(desktop, phone, lambda: deepcopy(remote))
         finally:

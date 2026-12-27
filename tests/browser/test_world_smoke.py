@@ -92,6 +92,9 @@ def check_home_review(browser, document):
     button("覚えた").click()
     expect(button("今日の再挑戦 0")).to_be_visible()
     expect(page.locator("#homeReview")).to_contain_text("今日の復習 1枚")
+    page.reload()
+    page.add_script_tag(content=script)
+    expect(button("今日の再挑戦 0")).to_have_attribute("aria-pressed", "true")
     page.close()
 
 
