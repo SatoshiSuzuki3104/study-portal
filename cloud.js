@@ -827,6 +827,21 @@
       Number.isFinite(state.homeReviewProgress?.updated) ? state.homeReviewProgress.updated : 0;
     return updated(local) > updated(remote) ? local : remote;
   }
+  function reviewDeck(state) {
+    const mode = ['all', 'retry'].includes(state.homeReviewMode) ? state.homeReviewMode : 'due';
+    const filters = state.homeReviewFilters;
+    const defaultLevels =
+      typeof difficultyColors === 'undefined' ? [] : Object.keys(difficultyColors);
+    const levels =
+      Array.isArray(filters?.levels) &&
+      filters.levels.every((level) => defaultLevels.includes(level))
+        ? defaultLevels.filter((level) => filters.levels.includes(level))
+        : defaultLevels;
+    const excluded = Array.isArray(filters?.excluded)
+      ? [...new Set(filters.excluded.filter((id) => typeof id === 'string'))].sort()
+      : [];
+    return [mode, levels, excluded];
+  }
   function merge(b, l, r, path = [], items = [], choices = {}) {
     if (!path.length && plain(b) && plain(l) && plain(r)) {
       const e = [epoch(b), epoch(l), epoch(r)].sort().at(-1);
@@ -883,13 +898,39 @@
       Boolean(l?.deleted) !== Boolean(r?.deleted);
     if (!atomicRecord && !diaryDeletion && plain(l) && plain(r) && (plain(b) || b === undefined)) {
       let out = {};
-      const navigation = !path.length && reviewNavigationWinner(b, l, r);
+      const root = !path.length;
+      const navigation = root && reviewNavigationWinner(b, l, r);
       for (const k of new Set([...Object.keys(b || {}), ...Object.keys(l), ...Object.keys(r)])) {
+        if (root && k === 'homeReviewProgress') continue;
         const v =
-          navigation && (k === 'homeReviewMode' || k === 'homeReviewProgress')
+          navigation && k === 'homeReviewMode'
             ? clone(navigation[k])
             : merge(b?.[k], l[k], r[k], [...path, k], items, choices);
         if (v !== undefined) out[k] = v;
+      }
+      if (root) {
+        const deck = reviewDeck(out);
+        const localMatches = eq(reviewDeck(l), deck);
+        const remoteMatches = eq(reviewDeck(r), deck);
+        // A combined filter selection may create a deck neither device has seen.
+        const progress =
+          localMatches && remoteMatches
+            ? merge(
+                b?.homeReviewProgress,
+                l.homeReviewProgress,
+                r.homeReviewProgress,
+                ['homeReviewProgress'],
+                items,
+                choices,
+              )
+            : clone(
+                localMatches
+                  ? l.homeReviewProgress
+                  : remoteMatches
+                    ? r.homeReviewProgress
+                    : undefined,
+              );
+        if (progress !== undefined) out.homeReviewProgress = progress;
       }
       return out;
     }

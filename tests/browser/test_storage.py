@@ -927,6 +927,46 @@ def check_concurrent_review_modes(desktop, phone, read_remote):
         assert payload["records"][key]["status"] == "done"
 
 
+def check_concurrent_review_filters(desktop, phone, read_remote):
+    desktop.evaluate("""() => {
+        state.homeReviewFilters = {levels: ['難問'], excluded: []};
+        state.homeReviewProgress = {seed: 5, position: 1, revealed: null, updated: 3000};
+        persist();
+    }""")
+    sync_device(desktop)
+    sync_device(phone)
+    for page in (desktop, phone):
+        page.context.set_offline(True)
+    desktop.evaluate("""() => {
+        state.homeReviewFilters.levels = ['基礎', '難問'];
+        state.homeReviewProgress = {seed: 6, position: 0, revealed: null, updated: 3001};
+        state.records['den|理論|2024|10'] = {status: 'done'};
+        persist();
+    }""")
+    phone.evaluate("""() => {
+        state.homeReviewProgress = {seed: 5, position: 54321, revealed: null, updated: 3002};
+        state.records['den|理論|2024|11'] = {status: 'done'};
+        persist();
+    }""")
+    for page in (desktop, phone):
+        page.context.set_offline(False)
+        sync_device(page)
+    sync_device(desktop)
+    payload = read_remote()["payload"]
+    assert payload["homeReviewFilters"]["levels"] == ["基礎", "難問"]
+    assert payload["homeReviewProgress"] == {
+        "seed": 6,
+        "position": 0,
+        "revealed": None,
+        "updated": 3001,
+    }
+    for page in (desktop, phone):
+        expect(page.locator("#syncConflict")).to_be_hidden()
+        assert page.evaluate("state.homeReviewProgress") == payload["homeReviewProgress"]
+    for key in ("den|理論|2024|10", "den|理論|2024|11"):
+        assert payload["records"][key]["status"] == "done"
+
+
 def check_review_navigation(desktop, phone):
     def button(page, name):
         return page.locator("#homeReview").get_by_role("button", name=name, exact=True)
@@ -1202,6 +1242,7 @@ def check_cloud_restore(browser):
             check_concurrent_filter_sync(desktop, phone, lambda: deepcopy(remote))
             check_review_resume(desktop, phone)
             check_concurrent_review_modes(desktop, phone, lambda: deepcopy(remote))
+            check_concurrent_review_filters(desktop, phone, lambda: deepcopy(remote))
             check_diary_sync(desktop, phone, lambda: deepcopy(remote))
         finally:
             phone_context.close()
