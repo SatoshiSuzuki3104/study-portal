@@ -93,8 +93,13 @@ def run_extension(playwright):
             "legacyField": {"retain": ["元データ"]},
         },
     }
+    exams = qualification(1, 2, 3)
+    exams["rows"][0]["cards"] = [
+        {"q": f"質問{i}", "a": "答え", "difficulty": ["基礎", "応用", "難問"][i % 3]}
+        for i in range(15)
+    ]
     fixtures = {
-        "exams": turn(qualification(1, 2, 3), timestamp=TODAY - timedelta(days=4), long=True),
+        "exams": turn(exams, timestamp=TODAY - timedelta(days=4), long=True),
         "duplicate": turn(qualification(1)),
         "diaries": turn(diary(old_day, "別の日記")) + turn(diary(diary_day, "新規日記")),
         "before": turn(qualification(4), timestamp=TODAY - timedelta(days=4, seconds=1)),
@@ -214,7 +219,7 @@ def run_extension(playwright):
                 if browser.service_workers
                 else browser.wait_for_event("serviceworker")
             )
-            assert worker.evaluate("chrome.runtime.getManifest().version") == "1.4.0"
+            assert worker.evaluate("chrome.runtime.getManifest().version") == "1.6.0"
             assert worker.evaluate("recentPeriod(new Date('2026-01-01T14:59:59Z'))") == {
                 "start": "2025-12-28",
                 "end": "2026-01-01",
@@ -266,6 +271,9 @@ def run_extension(playwright):
             print(f"5-day fixture requests and JSON bytes: {requests}")
             assert visits.count("exams") == 1
             delta = sent_additions[0]
+            cards = delta["v15"]["sp32"]["cards"]
+            assert len(cards) == 15
+            assert sum(c["difficulty"] == "難問" for c in cards.values()) == 5
             assert "legacyField" not in delta
             assert set(delta["answers"]) == {QUAL + "|1", QUAL + "|3"}
             assert set(delta["diaryStudy"]["items"]) == {diary_day}

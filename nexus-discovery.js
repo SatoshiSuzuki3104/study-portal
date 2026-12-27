@@ -943,7 +943,10 @@
             ...draft,
             turns: turns.map((turn) => ({
               question: turn.question,
-              answer: [turn.answer.general, turn.answer.inference]
+              answer: [
+                '一般知識：' + turn.answer.general,
+                turn.answer.inference && '推論：' + turn.answer.inference,
+              ]
                 .filter(Boolean)
                 .join('\n')
                 .slice(0, 800),
@@ -976,7 +979,12 @@
               : {
                   401: 'クラウド同期にログインしてから送信してください。',
                   403: 'このアカウントにはAI対話の利用権限がありません。',
-                  429: 'AI無料枠または利用上限に達しました。時間をおいて再試行してください。',
+                  429:
+                    error?.code === 'application_quota_exhausted'
+                      ? 'アプリの利用上限に達しました。'
+                      : error?.code === 'free_quota_exhausted'
+                        ? 'Geminiの無料枠の利用上限に達しました。時間をおいて再試行してください。'
+                        : 'AI無料枠または利用上限に達しました。時間をおいて再試行してください。',
                   503:
                     error?.code === 'DISCOVERY_UNCONFIGURED'
                       ? 'この端末の接続が未設定です。質問は送信されていません。図鑑を閉じ、クラウド同期の「設定・ログイン」で接続とログインを済ませてください。'
@@ -1039,7 +1047,7 @@
       node(
         'p',
         'nx-discovery-sub',
-        '原典・画像はAI未確認。カードの概要、質問、直近3往復をGeminiに送信します。',
+        '原典・画像はAI未確認。カードの概要、質問、直近3往復をGeminiに送信します。無料枠の残回数は確認できません。再試行も利用枠を消費する場合があります。',
       ),
       form,
       status,
@@ -1390,6 +1398,12 @@
     // Allow only verified image providers and individually reviewed supplementary photos.
     if (!photo || typeof photo.credit !== 'string' || !photo.credit) return;
     reviewedPhotos ??= {
+      P18: [
+        'https://esawebb.org/images/pillarsofcreation_composite/',
+        'https://assets.science.nasa.gov/dynamicimage/assets/science/missions/webb/outreach/migrated/2022/STScI-01GK2KMYS6HADS6ND8NRHG53RP.png?fit=clip&h=300&w=320',
+        'CC BY 4.0',
+        'ESA/Webb',
+      ],
       P09: [
         'https://commons.wikimedia.org/wiki/File:Perseid_Meteor_Shower_(201508130003HQ).jpg',
         'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Perseid_Meteor_Shower_%28201508130003HQ%29.jpg/960px-Perseid_Meteor_Shower_%28201508130003HQ%29.jpg',
@@ -1992,8 +2006,7 @@
       photo.source === reviewed[0] &&
       photo.url === reviewed[1] &&
       photo.license === reviewed[2];
-    const sourcePattern =
-      /^https:\/\/(esawebb|esahubble)\.org\/images\/([a-z0-9-]+|pillarsofcreation_composite)\/$/;
+    const sourcePattern = /^https:\/\/(esawebb|esahubble)\.org\/images\/([a-z0-9-]+)\/$/;
     const match = typeof photo.source === 'string' && photo.source.match(sourcePattern);
     const nasaSource = /^https:\/\/science\.nasa\.gov\/earth\/earth-observatory\/[a-z0-9-]+\/$/;
     const nasaRoot = 'https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/';
@@ -2076,7 +2089,7 @@
       photo.license === 'CC NC SA (version unspecified)';
     if (!nasa && !esa && !planet && !eso && !usgs && !hubble && !junoNC && !supplemental) return;
     let provider = 'NASA Photojournal';
-    if (supplemental) provider = item.id === 'P01' ? 'USFWS' : 'Wikimedia Commons';
+    if (supplemental) provider = reviewed[3] ?? (item.id === 'P01' ? 'USFWS' : 'Wikimedia Commons');
     else if (nasa) provider = 'NASA Earth Observatory';
     else if (esa) provider = match[1] === 'esawebb' ? 'ESA/Webb' : 'ESA/Hubble';
     else if (eso) provider = 'ESO';

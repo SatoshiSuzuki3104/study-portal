@@ -2,11 +2,61 @@
 
 import ast
 import copy
+from datetime import date, timedelta
 from pathlib import Path
 import unittest
 
+from jihs_weekly_preview import preview
+from jihs_weekly_probe import source_url
+from test_jihs_weekly_probe import synthetic_table, validate
 from nexus_catalog import load_catalog, validate_catalog
 from nexus_data_quality import audit_row, audit_rows, load_rules
+
+
+class WeeklyPreviewTests(unittest.TestCase):
+    def evidence(self, week=48, missing=False):
+        table = synthetic_table()
+        if missing:
+            next(row for row in table if row[0] == "大阪府")[4] = "-"
+        report = validate(table)
+        start = date.fromisocalendar(2026, week, 1)
+        report.update(
+            requested_year=2026,
+            requested_week=week,
+            source_url=source_url(2026, week),
+            period_start=start.isoformat(),
+            period_end=(start + timedelta(days=6)).isoformat(),
+            document_created_date=(start + timedelta(days=9)).isoformat(),
+            fetched_at="2026-12-26T00:00:00Z",
+        )
+        return report
+
+    def test_weekly_identity_and_gaps(self):
+        a = self.evidence()
+        points = preview([self.evidence(51), a, self.evidence(49), a])["points"]
+        self.assertEqual(len(points), 36)
+        self.assertEqual(sum(p["connect_previous"] for p in points), 12)
+        self.assertEqual(points[0]["valid_from"], "2026-11-22T15:00:00Z")
+        self.assertEqual(points[0]["valid_to"], "2026-11-29T15:00:00Z")
+        self.assertEqual({p["unit"] for p in points}, {"件", "件/定点"})
+
+    def test_missing_rate_preserves_count_and_breaks_line(self):
+        points = preview([self.evidence(), self.evidence(49, True), self.evidence(50)])["points"]
+        series = [p for p in points if p["series"][:2] == ["SOC.01", "osaka"]]
+        self.assertEqual([p["published"] for p in series], [1, 1, 1, "0.10", None, "0.10"])
+        self.assertEqual(series[4]["missing_token"], "-")
+        self.assertFalse(series[5]["connect_previous"])
+
+    def test_inconsistent_or_revised_evidence_rejected(self):
+        for change in (
+            {"requested_week": 49},
+            {"sha256": "0" * 64},
+            {"fetched_at": "2026-12-15T12:00:00"},
+            {"data_status": "final"},
+            {"report_count_unit": "件/定点"},
+        ):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                preview([self.evidence(), self.evidence() | change])
 
 
 class QualityTests(unittest.TestCase):

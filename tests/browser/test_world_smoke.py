@@ -17,42 +17,90 @@ HTML = ROOT / "技術資格 Study Portal Ver.2.6.html"
 
 
 def check_home_review(browser, document):
-    """Exercise the actual HOME controls with two synthetic cards and no storage."""
+    """Exercise the actual HOME controls with two synthetic cards and isolated storage."""
     page = browser.new_page(viewport={"width": 390, "height": 844})
     page.route("**/*", lambda route: route.abort())
-    page.set_content('<main id="homePane">' + str(document.select_one("#homeReview")) + "</main>")
+    markup = '<main id="homePane">' + str(document.select_one("#homeReview")) + "</main>"
+    url = "https://home.test/"
+    page.route(url, lambda route: route.fulfill(content_type="text/html", body=markup))
+    page.goto(url)
     html = HTML.read_text(encoding="utf-8")
     code = html[html.index("function homeReviewQueue") : html.index("function sp32RenderCards")]
-    page.add_script_tag(
-        content="""
+    script = (
+        """
         const $ = id => document.getElementById(id);
         const el = (tag, text) => Object.assign(document.createElement(tag), {textContent: text});
         function answerAction(label, onclick) {
           return Object.assign(el('button', label), {onclick});
         }
-        const db = {cards: {x: {key:'x', q:'Q1', a:'A1'}, y: {key:'y', q:'Q2', a:'A2'}}, cardReviews:{}};
+        const db = {cards: {x: {key:'x', difficulty:'難問', q:'Q1', a:'A1'}, y: {key:'y', q:'Q2', a:'A2'}}, cardReviews:{}};
         const sp32Read = name => db[name];
         const sp32Write = (name, key, value) => db[name][key] = value;
         const sp32Id = () => String(Object.keys(db.cardReviews).length);
         const todayJST = () => '2026-12-26';
+        const keyMeta = id => ({id, qualification: '資格' + id});
         const activityDateLabel = key => key;
         function sp32CardSchedule(id) {
           const last = Object.values(db.cardReviews).filter(e => e.key === id).pop();
           return {last, due: last ? '2026-12-27' : todayJST()};
         }
-        function persist() {}
+        const state = JSON.parse(localStorage.getItem('fixture') || '{}');
+        function persist() { localStorage.setItem('fixture', JSON.stringify(state)); }
         function sp32RenderCards() { refreshHomeReview(); }
         """
         + code
         + "refreshHomeReview();"
     )
 
+    page.add_script_tag(content=script)
+
     def button(name):
         return page.get_by_role("button", name=name, exact=True)
 
+    hard = page.get_by_role("checkbox", name="難問")
+    hard.uncheck()
+    expect(page.get_by_text("Q2", exact=True)).to_be_visible()
+    page.locator("#homeReview summary").click()
+    qualification = page.get_by_role("checkbox", name="資格y")
+    qualification.uncheck()
+    expect(button("期限到来 0")).to_be_visible()
+    page.reload()
+    page.add_script_tag(content=script)
+    page.locator("#homeReview summary").click()
+    expect(hard).not_to_be_checked()
+    expect(qualification).not_to_be_checked()
+    expect(button("期限到来 0")).to_be_visible()
+    hard.check()
+    expect(button("期限到来 1")).to_be_visible()
+    qualification.check()
+    if page.get_by_text("Q2", exact=True).is_visible():
+        button("次へ").click()
+    button("次へ").click()
+    expect(page.get_by_text("Q2", exact=True)).to_be_visible()
+    page.reload()
+    page.add_script_tag(content=script)
+    expect(page.get_by_text("Q2", exact=True)).to_be_visible()
+    button("前へ").click()
+    expect(page.get_by_text("Q1", exact=True)).to_be_visible()
+    expect(button("覚えた")).to_be_disabled()
+    position = button("覚えた").bounding_box()
+    button("答えを表示").click()
+    assert button("覚えた").bounding_box() == position
+    expect(page.get_by_text("A1", exact=True)).to_be_visible()
+    page.reload()
+    page.add_script_tag(content=script)
+    expect(page.get_by_text("A1", exact=True)).to_be_visible()
+    expect(button("覚えた")).to_be_enabled()
+    button("答えを隠す").click()
+    page.reload()
+    page.add_script_tag(content=script)
+    expect(page.get_by_text("A1", exact=True)).to_have_count(0)
     expect(button("覚えた")).to_be_disabled()
     button("答えを表示").click()
-    expect(page.get_by_text("A1", exact=True)).to_be_visible()
+    page.evaluate("db.cards.x.a = 'edited'; refreshHomeReview()")
+    expect(page.get_by_text("edited", exact=True)).to_have_count(0)
+    expect(button("覚えた")).to_be_disabled()
+    button("答えを表示").click()
     button("覚えていない").click()
     expect(page.get_by_text("Q2", exact=True)).to_be_visible()
     button("今日の再挑戦 1").click()
@@ -61,6 +109,9 @@ def check_home_review(browser, document):
     button("覚えた").click()
     expect(button("今日の再挑戦 0")).to_be_visible()
     expect(page.locator("#homeReview")).to_contain_text("今日の復習 1枚")
+    page.reload()
+    page.add_script_tag(content=script)
+    expect(button("今日の再挑戦 0")).to_have_attribute("aria-pressed", "true")
     page.close()
 
 

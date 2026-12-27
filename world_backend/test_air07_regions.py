@@ -19,7 +19,7 @@ def fixture(name=None, owner="大阪市", typ="般", unit="SO2(ppb)", date="2026
         + "<th>日平均</th></tr><tr><td>"
         + owner
         + "</td><td>"
-        + (name or S["name"])
+        + (S["name"] if name is None else name)
         + "</td><td>"
         + typ
         + "</td>"
@@ -72,6 +72,29 @@ class Test(unittest.TestCase):
                 a.parse_station(raw, D, S)
         with self.assertRaises(ValueError):
             a.observation(D, [2] * 24, N, "h", "u", S)
+
+    def test_missing_station_row_is_distinct_from_all_hours_missing(self):
+        with self.assertRaises(a.StationRowAbsentError):
+            a.parse_station(fixture(name="別局"), D, S)
+        values = a.parse_station(fixture(vals=["-1"] + ["****"] * 23), D, S)
+        self.assertIsNone(a.observation(D, values, N, "h", "u", S))
+
+    def test_unverified_and_ambiguous_rows_remain_invalid(self):
+        raw = fixture()
+        row = raw[raw.index(b"<tr><td>") : -len(b"</table>")]
+        for invalid in (
+            raw.replace("<th>1時</th>".encode(), b"<th>---</th>"),
+            raw.replace(row, b""),
+            raw.replace(b"</table>", row + b"</table>"),
+            fixture(vals=["x"] * 24),
+            fixture(name="別局", vals=["x"] * 24),
+            fixture(name="", owner="", vals=["x"] * 24),
+            fixture(name="", owner=""),
+            fixture(name="別局", vals=["****"] * 24),
+        ):
+            with self.assertRaises(ValueError) as error:
+                a.parse_station(invalid, D, S)
+            self.assertNotIsInstance(error.exception, a.StationRowAbsentError)
 
     def test_forecast(self):
         point = a.CAT["forecast_points"][1]

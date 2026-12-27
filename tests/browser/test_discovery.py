@@ -696,6 +696,12 @@ def run(browser, width):
                         state="visible"
                     )
                     assert card.locator(".nx-discovery-art svg").count() == 1
+                    if item["id"] == "P18":
+                        origin = card.get_by_role("link", name="写真の原典（ESA/Webb）")
+                        expect(origin).to_be_visible()
+                        expect(origin).to_have_attribute("href", item["photo"]["source"])
+                        nasa = card.get_by_role("link", name="公式資料・画像を見る")
+                        expect(nasa).to_have_attribute("href", item["url"])
                 assert unquote(item["photo"]["url"]) in {unquote(url) for url in requests}
             panel.get_by_role("button", name="閉じる").click()
             panel.wait_for(state="detached")
@@ -1183,7 +1189,7 @@ def verify_science_dialogue(browser, width):
                     }, {once: true});
                 });
             }
-            if (aiFixture.status !== 200) return new Response('{}', {status: aiFixture.status});
+            if (aiFixture.status !== 200) return Response.json({error: aiFixture.error}, {status: aiFixture.status});
             return Response.json({profile: 'discovery_dialogue', itemId: body.item.id, answer: {
                 general: aiFixture.html ? '<img src=x onerror=window.aiInjected=true>' : '合成応答',
                 inference: '合成の推論',
@@ -1281,7 +1287,7 @@ def verify_science_dialogue(browser, width):
     assert first["body"]["turns"] == []
     assert followup["body"]["depth"] == "detailed"
     assert followup["body"]["turns"] == [
-        {"question": "幻日はなぜ見えますか？", "answer": "合成応答\n合成の推論"}
+        {"question": "幻日はなぜ見えますか？", "answer": "一般知識：合成応答\n推論：合成の推論"}
     ]
     assert page.evaluate("Object.keys(localStorage).every(k => !k.includes('.dialogue.'))")
     panel.get_by_role("checkbox", name="この端末に対話履歴を保存").check()
@@ -1317,6 +1323,14 @@ def verify_science_dialogue(browser, width):
     page.evaluate("aiFixture.status = 429")
     send.click()
     expect(status).to_contain_text("利用上限")
+    expect(panel.get_by_text("無料枠の残回数", exact=False)).to_be_visible()
+    for code, label in [
+        ("application_quota_exhausted", "アプリの利用上限"),
+        ("free_quota_exhausted", "Geminiの無料枠"),
+    ]:
+        page.evaluate("code => aiFixture.error = code", code)
+        panel.get_by_role("button", name="再試行").click()
+        expect(status).to_contain_text(label)
     page.evaluate("aiFixture.status = 503")
     panel.get_by_role("button", name="再試行").click()
     expect(status).to_contain_text("現在利用できません")
@@ -1378,11 +1392,20 @@ def verify_cosmos(browser, width):
     assets = {
         "cosmos/index.html": "text/html",
         "cosmos/atlas.css?v=693": "text/css",
-        "cosmos/atlas.mjs?v=final04-1": "text/javascript",
-        "cosmos/catalog.mjs?v=final04-1": "text/javascript",
+        "cosmos/atlas.mjs?v=final04-2": "text/javascript",
+        "cosmos/catalog.mjs?v=final04-2": "text/javascript",
         "assets/cosmos/apollo17-blue-marble.webp": "image/webp",
         "assets/exoplanets/gallery/eso1821a.webp": "image/webp",
     }
+
+    new_images = {
+        "COS-01-002": "assets/cosmos/pia22921.jpg",
+        "COS-01-008": "assets/cosmos/pia23791.jpg",
+        "COS-01-009": "assets/cosmos/pia18182.jpg",
+        "COS-01-010": "assets/cosmos/pia01492.jpg",
+        "COS-03-002": "assets/cosmos/lspm-j0207.jpg",
+    }
+    assets.update({path: "image/jpeg" for path in new_images.values()})
 
     def serve_cosmos(route):
         prefix = "https://fixture.test/"
@@ -1409,10 +1432,25 @@ def verify_cosmos(browser, width):
     cards = page.locator("#topics article")
     ids = cards.evaluate_all("(items) => items.map(item => item.dataset.topicId)")
     assert len(set(ids)) == 37
+    assert new_images.keys() <= set(ids)
     for topic_id in ids:
         page.locator(f'[data-topic-id="{topic_id}"] button').click()
         detail = page.locator("#topic-detail")
         assert detail.get_by_text("科学的根拠：", exact=False).is_visible()
+        if topic_id in new_images:
+            photo = detail.locator("figure img")
+            assert (
+                photo.evaluate("async img => { await img.decode(); return img.naturalWidth }")
+                == 640
+            )
+            assert photo.get_attribute("src") == "../" + new_images[topic_id]
+            assert "NASA" in detail.locator("figcaption").inner_text()
+            for name in ("画像原典", "利用条件"):
+                assert (
+                    detail.get_by_role("link", name=name, exact=True)
+                    .get_attribute("href")
+                    .startswith("https://")
+                )
         refs = detail.locator("ul a")
         assert refs.count() > 0
         assert all(

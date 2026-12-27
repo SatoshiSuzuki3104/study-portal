@@ -737,6 +737,7 @@ def check_origin(page):
 
 
 def sync_device(page):
+    expect(page.locator("#syncNow")).to_be_enabled(timeout=30000)
     with page.expect_response(lambda r: "/rest/v1/study_portal_state?" in r.url):
         page.evaluate("document.querySelector('#syncNow').click()")
     expect(page.locator("#syncBadge")).to_have_text("同期済み", timeout=30000)
@@ -838,6 +839,185 @@ def check_diary_sync(desktop, phone, read_remote, *, account_key=None):
     return before, during
 
 
+def check_concurrent_filter_sync(desktop, phone, read_remote):
+    for page in (desktop, phone):
+        page.context.set_offline(True)
+    for page, level, key in (
+        (desktop, "難問", "den|理論|2024|3"),
+        (phone, "基礎", "den|理論|2024|4"),
+    ):
+        box = page.get_by_role("checkbox", name=level, exact=True)
+        box.set_checked(level == "基礎")
+        page.evaluate("key => { state.records[key] = {status: 'done'}; persist(); }", key)
+    for page in (desktop, phone):
+        page.context.set_offline(False)
+        sync_device(page)
+    sync_device(desktop)
+    for page in (desktop, phone):
+        expect(page.locator("#syncConflict")).to_be_hidden()
+        assert page.evaluate("state.homeReviewFilters.levels") == ["基礎"]
+    payload = read_remote()["payload"]
+    assert payload["homeReviewFilters"]["levels"] == ["基礎"]
+    for key in ("den|理論|2024|3", "den|理論|2024|4"):
+        assert payload["records"][key]["status"] == "done"
+
+
+def check_filter_sync(desktop, phone):
+    key = "techStudyPortal.homeReviewFilters.v1"
+    for page, levels in [(desktop, ["難問"]), (phone, ["基礎"])]:
+        page.evaluate(
+            "([key, levels]) => localStorage.setItem(key, JSON.stringify({levels, excluded: []}))",
+            [key, levels],
+        )
+        sync_device(page)
+        assert page.evaluate("state.homeReviewFilters.levels") == ["難問"]
+        assert page.evaluate("key => localStorage.getItem(key)", key) is None
+
+    desktop.evaluate("""() => {
+        sp32Write('cards', 'sample', {key:'den|理論|2024|1', difficulty:'難問', q:'Question', a:'Answer'});
+        sp32RenderCards();
+    }""")
+    desktop.locator("#homeReview summary").click()
+    desktop.locator("#homeReview details input").first.uncheck()
+    with desktop.expect_response(lambda r: r.url.endswith("/rpc/study_portal_commit")):
+        desktop.get_by_role("checkbox", name="難問", exact=True).uncheck()
+    expect(desktop.locator("#syncBadge")).to_have_text("同期済み")
+    sync_device(phone)
+    phone.locator("#homeReview summary").click()
+    qualification = phone.locator("#homeReview details input").first
+    hard = phone.get_by_role("checkbox", name="難問", exact=True)
+    expect(qualification).not_to_be_checked()
+    expect(hard).not_to_be_checked()
+    expect(phone.locator("#homeReview")).to_contain_text("難易度を選んでください")
+    qualification.check()
+    hard.check()
+    sync_device(phone)
+    sync_device(desktop)
+    expect(desktop.locator("#homeReview details input").first).to_be_checked()
+    expect(desktop.get_by_role("checkbox", name="難問", exact=True)).to_be_checked()
+    expect(desktop.locator("#homeReview")).to_contain_text("Question")
+
+
+def check_concurrent_review_modes(desktop, phone, read_remote):
+    for page in (desktop, phone):
+        page.context.set_offline(True)
+    for page, label, key, updated in (
+        (desktop, "期限到来", "den|理論|2024|8", 1001),
+        (phone, "今日の再挑戦", "den|理論|2024|9", 1002),
+    ):
+        page.locator("#homeReview").get_by_role("button", name=label).click()
+        page.evaluate(
+            "([key, updated]) => { state.homeReviewProgress.updated = updated; "
+            "state.records[key] = {status: 'done'}; persist(); }",
+            [key, updated],
+        )
+    expected = phone.evaluate("state.homeReviewProgress")
+    for page in (desktop, phone):
+        page.context.set_offline(False)
+        sync_device(page)
+    sync_device(desktop)
+    for page in (desktop, phone):
+        expect(page.locator("#syncConflict")).to_be_hidden()
+        assert page.evaluate("state.homeReviewMode") == "retry"
+        assert page.evaluate("state.homeReviewProgress") == expected
+    payload = read_remote()["payload"]
+    assert payload["homeReviewMode"] == "retry"
+    assert payload["homeReviewProgress"] == expected
+    for key in ("den|理論|2024|8", "den|理論|2024|9"):
+        assert payload["records"][key]["status"] == "done"
+
+
+def check_review_navigation(desktop, phone):
+    def button(page, name):
+        return page.locator("#homeReview").get_by_role("button", name=name, exact=True)
+
+    desktop.evaluate("""() => {
+        sp32Write('cards', 'other', {key:'den|理論|2024|7', difficulty:'難問', q:'Other', a:'Second'});
+        sp32RenderCards();
+    }""")
+    for source, destination, label in (
+        (desktop, phone, "全カード"),
+        (phone, desktop, "今日の再挑戦 0"),
+        (desktop, phone, "期限到来 2"),
+        (phone, desktop, "全カード"),
+    ):
+        button(source, label).click()
+        sync_device(source)
+        sync_device(destination)
+        expect(button(destination, label)).to_have_attribute("aria-pressed", "true")
+
+    for page in (phone, desktop):
+        home = page.locator("#homeReview")
+        if home.locator("h3").last.inner_text() != "Other":
+            button(page, "次へ").click()
+        expect(home.get_by_text("Other", exact=True)).to_be_visible()
+        button(page, "答えを表示").click()
+        button(page, "元の問題へ").click()
+        expect(page.locator("#questions .current")).to_have_attribute("aria-current", "true")
+        expect(page.locator("#questions .current")).to_be_in_viewport()
+        assert page.evaluate("recordKey()") == "den|理論|2024|7"
+        page.locator("#modeHome").click()
+        expect(button(page, "全カード")).to_have_attribute("aria-pressed", "true")
+        expect(home.get_by_text("Other", exact=True)).to_be_visible()
+        expect(home.get_by_text("Second", exact=True)).to_be_visible()
+
+
+def check_review_resume(desktop, phone):
+    def click(page, label):
+        page.locator("#homeReview").get_by_role("button", name=label, exact=True).click()
+
+    def current(page):
+        return page.locator("#homeReview .sp32Face h3").inner_text()
+
+    desktop.evaluate("""() => {
+        for (let i = 0; i < 5; i++) {
+            sp32Write('cards', 'resume' + i, {
+                key:'den|理論|2024|1', difficulty:'基礎', q:'Resume ' + i, a:'Answer'
+            });
+        }
+        persist();
+        sp32RenderCards();
+    }""")
+    order = []
+    for _ in range(5):
+        order.append(current(desktop))
+        click(desktop, "次へ")
+    assert len(set(order)) == 5 and current(desktop) == order[0]
+    click(desktop, "次へ")
+    sync_device(desktop)
+    sync_device(phone)
+    assert current(phone) == order[1]
+    for expected in order[2:]:
+        click(phone, "次へ")
+        assert current(phone) == expected
+    click(phone, "前へ")
+    sync_device(phone)
+    sync_device(desktop)
+    assert current(desktop) == order[3]
+    click(desktop, "答えを表示")
+    sync_device(desktop)
+    sync_device(phone)
+    expect(phone.locator("#homeReview .sp32Face strong")).to_have_text("Answer")
+    click(phone, "答えを隠す")
+    sync_device(phone)
+    sync_device(desktop)
+    expect(desktop.locator("#homeReview .sp32Face strong")).to_have_count(0)
+    click(phone, "答えを表示")
+    sync_device(phone)
+    sync_device(desktop)
+    expect(desktop.locator("#homeReview .sp32Face strong")).to_have_text("Answer")
+    click(desktop, "覚えた")
+    assert current(desktop) == order[4]
+    sync_device(desktop)
+    sync_device(phone)
+    assert current(phone) == order[4]
+    expect(phone.locator("#homeReview .sp32Face strong")).to_have_count(0)
+    click(phone, "非表示にする")
+    sync_device(phone)
+    sync_device(desktop)
+    assert current(phone) == current(desktop) == order[0]
+
+
 def check_cloud_restore(browser):
     checks = []
     remote = {
@@ -851,7 +1031,7 @@ def check_cloud_restore(browser):
     }
     commits = []
     reads = []
-    poll_bodies = []
+    response_sizes = {}
     unavailable = True
 
     def cloud(route):
@@ -879,7 +1059,7 @@ def check_cloud_restore(browser):
                 route.fulfill(status=503, json={"message": "synthetic outage"}, headers=headers)
             else:
                 body = json.dumps([{column: remote[column] for column in columns}]).encode()
-                poll_bodies.append(len(body))
+                response_sizes[tuple(columns)] = len(body)
                 route.fulfill(body=body, content_type="application/json", headers=headers)
         elif path == "/rest/v1/rpc/study_portal_commit":
             body = route.request.post_data_json
@@ -946,7 +1126,8 @@ def check_cloud_restore(browser):
         desktop.wait_for_function("portalDiscoveryContext()?.completed === 1")
         check_origin(desktop)
         assert len(checks) == 4
-        full_body = poll_bodies[-1]
+        # Background polls may have completed during check_origin.
+        full_body = response_sizes["revision", "payload", "updated_at"]
 
         def poll():
             start = len(reads)
@@ -960,8 +1141,9 @@ def check_cloud_restore(browser):
             return reads[start:]
 
         assert poll() == [["revision", "updated_at"]]
-        assert poll_bodies[-1] < full_body
-        print(f"SYNC_POLL_BODY_BYTES full={full_body} unchanged={poll_bodies[-1]}")
+        unchanged = response_sizes["revision", "updated_at"]
+        assert unchanged < full_body
+        print(f"SYNC_POLL_BODY_BYTES full={full_body} unchanged={unchanged}")
         assert saved_records(desktop, ACCOUNT) == remote["payload"]["records"]
         # A replaced or restored row can have the same revision and a different timestamp.
         remote["updated_at"] = "2026-12-11T01:00:00Z"
@@ -1015,6 +1197,11 @@ def check_cloud_restore(browser):
             assert archive.evaluate("node => node.scrollWidth <= node.clientWidth")
             archive.get_by_text("閉じる", exact=True).tap()
             archive.wait_for(state="detached")
+            check_filter_sync(desktop, phone)
+            check_review_navigation(desktop, phone)
+            check_concurrent_filter_sync(desktop, phone, lambda: deepcopy(remote))
+            check_review_resume(desktop, phone)
+            check_concurrent_review_modes(desktop, phone, lambda: deepcopy(remote))
             check_diary_sync(desktop, phone, lambda: deepcopy(remote))
         finally:
             phone_context.close()

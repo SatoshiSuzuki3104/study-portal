@@ -70,3 +70,4 @@
 - P10 ジャワ島沖の発光海、P27 テワンテペク湾の海面水温・クロロフィル、P28 アンダマン諸島付近の内部波、P90 米国の夜間の谷霧は各 photo.source の観測説明・日付・制作クレジットと [NASA Earth再利用条件](https://science.nasa.gov/earth/faq/) を照合。原典に個別の著作権制限表示がないものを採用。
 - P18 わし星雲の「創造の柱」は近・中間赤外線の合成観測画像。2022-11-30は公開日。ESA/Webb原典の全クレジットと [CC BY 4.0](https://esawebb.org/copyright/) を確認。いずれも原典の観測可視化で、肉眼の色を再現するとは限らない。5 JPEGを取得・目視確認。
 - 現象76→81、計380/620、未収録240（技術48・現象19・山26・火山42・水系105）。先行2PRの反映が前提。
+- #760 再検証時にP18のESA/Webb JPEGと原典ページがHTTP 403を返したため、[NASAの同一合成画像](https://science.nasa.gov/asset/webb/pillars-of-creation-nircam-and-miri-composite-image/) の掲載PNG（STScI-01GK2KMYS6HADS6ND8NRHG53RP、320×300）に配信先を変更。ESA/Webbの帰属・原典とCC BY 4.0を保持。NASAのPNGと残り4点のJPEGはHTTP 200、全画像デコード成功。

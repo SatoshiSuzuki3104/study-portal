@@ -198,6 +198,7 @@ def check_asset_payload_traffic(browser, validators=False):
                         ".css": "text/css",
                         ".mjs": "text/javascript",
                         ".webp": "image/webp",
+                        ".jpg": "image/jpeg",
                     }.get(Path(path).suffix, "application/octet-stream")
                     if path.startswith(PREFIX + "cosmos/") or "/assets/cosmos/" in path
                     else "image/webp"
@@ -339,6 +340,14 @@ def check_asset_payload_traffic(browser, validators=False):
                         "async image => { await image.decode(); return image.naturalWidth }"
                     )
                     > 0
+                )
+                page.keyboard.press("Escape")
+                page.get_by_role("button", name="金星の詳細を見る", exact=True).click()
+                assert (
+                    photo.evaluate(
+                        "async image => { await image.decode(); return image.naturalWidth }"
+                    )
+                    == 640
                 )
                 page.keyboard.press("Escape")
     finally:

@@ -2,7 +2,10 @@ const test = require('node:test'),
   assert = require('node:assert/strict'),
   fs = require('node:fs'),
   vm = require('node:vm');
-const code = fs.readFileSync('frontend/science/multiple-regression.js', 'utf8');
+const code =
+  fs.readFileSync('frontend/science/pearson-samples.js', 'utf8') +
+  '\n' +
+  fs.readFileSync('frontend/science/multiple-regression.js', 'utf8');
 const regression = vm.runInNewContext(code + '\nscienceMultipleRegression');
 const rows = [];
 for (const a of [-1, 1]) {
@@ -58,4 +61,16 @@ test('correlated predictors recover exact conditional coefficients', () => {
   const expected = (-3 * Math.sqrt(2)) / Math.sqrt(10);
   assert.ok(Math.abs(fit.standardizedCoefficients[1] - expected) < 1e-12);
   assert.ok(Math.abs(fit.r2 - 1) < 1e-12);
+});
+
+test('a representable one-ULP change retains perfect linear fit after centering', () => {
+  const data = Array.from({ length: 32 }, (_, i) => ({
+    x: [i < 12 ? 1 : 1 + Number.EPSILON],
+    y: i < 12 ? 0 : 1,
+  }));
+  const fit = regression(data, 1, 4);
+  assert.equal(fit.status, 'descriptive_only');
+  assert.ok(Math.abs(fit.standardizedCoefficients[0] - 1) < 1e-12);
+  assert.ok(Math.abs(fit.r2 - 1) < 1e-12);
+  assert.ok(fit.rmseStandardized < 1e-12);
 });
