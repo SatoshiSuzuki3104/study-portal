@@ -1377,8 +1377,8 @@ def verify_cosmos(browser, width):
     assets = {
         "cosmos/index.html": "text/html",
         "cosmos/atlas.css?v=693": "text/css",
-        "cosmos/atlas.mjs?v=final04-2": "text/javascript",
-        "cosmos/catalog.mjs?v=final04-2": "text/javascript",
+        "cosmos/atlas.mjs?v=final04-3": "text/javascript",
+        "cosmos/catalog.mjs?v=final04-3": "text/javascript",
         "assets/cosmos/apollo17-blue-marble.webp": "image/webp",
         "assets/exoplanets/gallery/eso1821a.webp": "image/webp",
     }
@@ -1422,6 +1422,13 @@ def verify_cosmos(browser, width):
         page.locator(f'[data-topic-id="{topic_id}"] button').click()
         detail = page.locator("#topic-detail")
         assert detail.get_by_text("科学的根拠：", exact=False).is_visible()
+        figure = detail.locator("figure")
+        source = figure.get_by_role("link", name="画像原典", exact=True)
+        assert source.is_visible() and source.get_attribute("href").startswith("https://")
+        label, credit = figure.locator("figcaption").inner_text().rsplit("｜", 1)
+        assert label.strip() and credit.strip()
+        if not figure.locator("img").count():
+            assert figure.get_by_text("画像未収録（原典へのリンクのみ）", exact=True).is_visible()
         if topic_id in new_images:
             photo = detail.locator("figure img")
             assert (

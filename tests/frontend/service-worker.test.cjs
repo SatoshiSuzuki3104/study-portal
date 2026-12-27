@@ -151,8 +151,8 @@ test('COSMOS index and existing assets remain available offline from both public
   const urls = [
     'cosmos/index.html',
     'cosmos/atlas.css?v=693',
-    'cosmos/atlas.mjs?v=final04-2',
-    'cosmos/catalog.mjs?v=final04-2',
+    'cosmos/atlas.mjs?v=final04-3',
+    'cosmos/catalog.mjs?v=final04-3',
     'assets/cosmos/apollo17-blue-marble.webp',
     'assets/cosmos/pia22921.jpg',
     'assets/cosmos/pia23791.jpg',
