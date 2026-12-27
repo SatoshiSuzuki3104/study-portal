@@ -535,6 +535,7 @@
       (active !== navigationControl &&
         ['INPUT', 'TEXTAREA', 'SELECT'].includes(active?.tagName) &&
         active.closest('main') &&
+        !active.matches('#homeReview input[type="checkbox"]') &&
         ![
           'filter',
           'answerSearch',
@@ -918,6 +919,14 @@
     persistMeta({ base: clone(remote), revision, syncedAt }, s);
     if (!eq(snapshot(state), next)) redraw(s);
     else state = s;
+    // Retire the unscoped preference only once a cloud copy is confirmed.
+    if (remote.homeReviewFilters && typeof legacyFilterKey === 'string') {
+      try {
+        localStorage.removeItem(legacyFilterKey);
+      } catch {
+        // Storage may be blocked.
+      }
+    }
   }
   // Project only additions onto the exact remote payload. Older records may carry
   // fields that the current Portal normalizes away when displaying them.
@@ -1158,6 +1167,11 @@
         if (items.length) {
           showConflict({ kind: 'sync', items, base, local, remote, rev, updated: row?.updated_at });
           return;
+        }
+        // Only seed a legacy device preference after checking the account for an existing one.
+        if (!merged.homeReviewFilters && !base.homeReviewFilters) {
+          const legacy = window.legacyHomeReviewFilters?.();
+          if (legacy) merged.homeReviewFilters = legacy;
         }
         if (row && eq(merged, remote)) {
           if (dirty()) {

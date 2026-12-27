@@ -1077,6 +1077,18 @@ function renderCardFace(face, id, c, shown, open) {
     answerAction('元の問題へ', open));
 }
 
+const legacyFilterKey = 'techStudyPortal.homeReviewFilters.v1';
+function legacyHomeReviewFilters() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(legacyFilterKey));
+    if (Array.isArray(saved?.levels) && Array.isArray(saved.excluded) &&
+        saved.levels.every(level => typeof level === 'string' && Object.hasOwn(difficultyColors, level)) &&
+        saved.excluded.every(id => typeof id === 'string')) {
+      return { levels: saved.levels, excluded: saved.excluded };
+    }
+  } catch { /* Storage may be blocked or malformed. */ }
+  return null;
+}
 function setupHomeReview() {
   const pane = $('homePane');
   const root = $('homeReview');
@@ -1089,30 +1101,44 @@ function setupHomeReview() {
   const filters = el('div', '', 'row');
   filters.setAttribute('role', 'group');
   filters.setAttribute('aria-label', '難易度（複数選択可）');
-  const filterKey = 'techStudyPortal.homeReviewFilters.v1';
-  const levels = new Set(Object.keys(difficultyColors));
+  const levels = new Set();
   const excluded = new Set();
-  try {
-    const saved = JSON.parse(localStorage.getItem(filterKey) || '{}');
-    if (Array.isArray(saved?.levels) && saved.levels.every(level =>
-      typeof level === 'string' && Object.hasOwn(difficultyColors, level))) {
-      for (const level of levels) if (!saved.levels.includes(level)) levels.delete(level);
+  const levelBoxes = new Map();
+  let previousFilters;
+  function restoreFilters() {
+    const saved = state.homeReviewFilters ?? legacyHomeReviewFilters();
+    const signature = JSON.stringify(saved);
+    if (signature === previousFilters) return;
+    previousFilters = signature;
+    levels.clear();
+    excluded.clear();
+    const valid = Array.isArray(saved?.levels) && saved.levels.every(level =>
+      typeof level === 'string' && Object.hasOwn(difficultyColors, level));
+    for (const [level, box] of levelBoxes) {
+      box.checked = !valid || saved.levels.includes(level);
+      if (box.checked) levels.add(level);
     }
     if (Array.isArray(saved?.excluded)) {
       for (const id of saved.excluded) if (typeof id === 'string') excluded.add(id);
     }
-  } catch { /* Keep defaults if storage is blocked or invalid. */ }
+    previousOptions = undefined;
+    index = 0;
+    current = null;
+  }
   function applyFilters() {
-    try {
-      localStorage.setItem(filterKey, JSON.stringify({ levels: [...levels], excluded: [...excluded] }));
-    } catch { /* Filters still work for this session. */ }
+    state.homeReviewFilters = {
+      levels: Object.keys(difficultyColors).filter(level => levels.has(level)),
+      excluded: [...excluded].sort(),
+    };
+    previousFilters = JSON.stringify(state.homeReviewFilters);
+    persist();
     reset(mode);
   }
   for (const [level, color] of Object.entries(difficultyColors)) {
     const label = el('label', level);
     const box = el('input');
     box.type = 'checkbox';
-    box.checked = levels.has(level);
+    levelBoxes.set(level, box);
     box.style.cssText = 'width:16px;height:16px;margin:0 5px 0 0;accent-color:' + color;
     label.style.cssText = 'display:inline-flex;align-items:center;padding:6px;border-radius:6px;background:white;color:' + color;
     box.onchange = () => {
@@ -1170,6 +1196,7 @@ function setupHomeReview() {
     renderReview();
   }
   function renderReview() {
+    restoreFilters();
     if (pane.hidden) return;
     const cards = sp32Read('cards');
     updateQualifications(cards);

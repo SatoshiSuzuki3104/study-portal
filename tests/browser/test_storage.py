@@ -838,6 +838,42 @@ def check_diary_sync(desktop, phone, read_remote, *, account_key=None):
     return before, during
 
 
+def check_filter_sync(desktop, phone):
+    key = "techStudyPortal.homeReviewFilters.v1"
+    for page, levels in [(desktop, ["難問"]), (phone, ["基礎"])]:
+        page.evaluate(
+            "([key, levels]) => localStorage.setItem(key, JSON.stringify({levels, excluded: []}))",
+            [key, levels],
+        )
+        sync_device(page)
+        assert page.evaluate("state.homeReviewFilters.levels") == ["難問"]
+        assert page.evaluate("key => localStorage.getItem(key)", key) is None
+
+    desktop.evaluate("""() => {
+        sp32Write('cards', 'sample', {key:'den|理論|2024|1', difficulty:'難問', q:'Question', a:'Answer'});
+        sp32RenderCards();
+    }""")
+    desktop.locator("#homeReview summary").click()
+    desktop.locator("#homeReview details input").first.uncheck()
+    with desktop.expect_response(lambda r: r.url.endswith("/rpc/study_portal_commit")):
+        desktop.get_by_role("checkbox", name="難問", exact=True).uncheck()
+    expect(desktop.locator("#syncBadge")).to_have_text("同期済み")
+    sync_device(phone)
+    phone.locator("#homeReview summary").click()
+    qualification = phone.locator("#homeReview details input").first
+    hard = phone.get_by_role("checkbox", name="難問", exact=True)
+    expect(qualification).not_to_be_checked()
+    expect(hard).not_to_be_checked()
+    expect(phone.locator("#homeReview")).to_contain_text("難易度を選んでください")
+    qualification.check()
+    hard.check()
+    sync_device(phone)
+    sync_device(desktop)
+    expect(desktop.locator("#homeReview details input").first).to_be_checked()
+    expect(desktop.get_by_role("checkbox", name="難問", exact=True)).to_be_checked()
+    expect(desktop.locator("#homeReview")).to_contain_text("Question")
+
+
 def check_cloud_restore(browser):
     checks = []
     remote = {
@@ -1015,6 +1051,7 @@ def check_cloud_restore(browser):
             assert archive.evaluate("node => node.scrollWidth <= node.clientWidth")
             archive.get_by_text("閉じる", exact=True).tap()
             archive.wait_for(state="detached")
+            check_filter_sync(desktop, phone)
             check_diary_sync(desktop, phone, lambda: deepcopy(remote))
         finally:
             phone_context.close()
