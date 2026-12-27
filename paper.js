@@ -2762,7 +2762,12 @@ function paperRenderMap() {
   if (filtered.length > 100)
     timeline.append(el('p', '先頭100件。検索条件で絞り込めます。', 'muted'));
 }
+const paperCardRank = createCardRank();
 function paperCardRows() {
+  const rank = ({ id, cid }) => paperCardRank(JSON.stringify([id, cid]));
+  return paperCardCandidates().sort((a, b) => rank(a) - rank(b));
+}
+function paperCardCandidates() {
   if (paperKnowledgeSelection)
     return paperRows()
       .flatMap(([id, r]) => Object.entries(r.cards || {}).map(([cid, c]) => ({ id, cid, c, r })))
