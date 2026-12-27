@@ -704,7 +704,18 @@ function addAttempt(correct){let k=recordKey();saveLearning();let r=learn(k);upd
 function renderLearning(){let r=learn(),a=sp32Attempts(recordKey());$('checkedExplanation').checked=!!r.checked;$('completedStudy').checked=!!r.completed;$('topicInput').value=(r.topics||[]).join('、');$('understanding').value=r.level||'';$('attemptSummary').textContent=`自力解答 ${a.length}回・正解 ${a.filter(x=>x.correct).length}回｜正答率 ${a.length?Math.round(a.filter(x=>x.correct).length/a.length*100)+'%':'未測定'}`;$('undoAttempt').disabled=!(r.attempts||[]).length}
 $('saveLearning').onclick=saveLearning;$('saveLearningDetails').onclick=()=>$('saveLearning').click();$('correctAttempt').onclick=()=>addAttempt(true);$('wrongAttempt').onclick=()=>addAttempt(false);$('undoAttempt').onclick=()=>{let k=recordKey(),r=learn(k);if(!r.attempts?.length)return;updateLearn(k,{attempts:r.attempts.slice(0,-1)});persist();renderLearning();renderAnalysis();toast('直前の解答を取り消しました')};
 function keyMeta(k){let [id,subject,year,q]=k.split('|'),a=data.find(x=>x.id===id),si=a?.subjects.findIndex(x=>x.n===subject)??-1;return {id,qualification:a?.n||id,subject,year,q,printed:questionLabel(Number(q),{id,sub:si,year}),sel:{id,sub:si,year,q:Number(q)}}}
-function gotoKey(k){let m=keyMeta(k);if(m.sel.sub<0||!data.some(a=>a.id===m.id))return toast('対象科目を特定できません');state.sel=m.sel;render();window.scrollTo({top:0,behavior:'smooth'})}
+function gotoKey(k, fromHome = false) {
+  const { sel } = keyMeta(k);
+  if (sel.sub < 0) return toast('対象科目を特定できません');
+  if (fromHome) setMode40('qual');
+  state.sel = sel;
+  render();
+  if (!fromHome) return window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (recordKey() !== k) return toast('対象の年度・問題番号を特定できません');
+  const question = $('questions').querySelector('.current');
+  question?.focus({ preventScroll: true });
+  question?.scrollIntoView({ block: 'center', behavior: 'instant' });
+}
 function scopedKeys(){let scope=$('analysisScope').value,ks=[...new Set([...Object.keys(state.records),...Object.keys(state.answers||{}),...Object.keys(state.v15.learning)])];return ks.filter(k=>scope==='all'||(scope==='qual'?k.startsWith(qual().id+'|'):k.startsWith(subjectKey()+'|')))}
 function summarize(ks){let recs=ks.map(k=>learn(k)),attempts=ks.flatMap(sp32Attempts),levels=recs.map(r=>r.level).filter(x=>Number.isFinite(x)&&x>=1&&x<=5),correct=attempts.filter(a=>a.correct).length;return {links:ks.filter(k=>answerEntries(k).length).length,checked:recs.filter(r=>r.checked).length,completed:recs.filter(r=>r.completed).length,solved:ks.filter(k=>sp32Attempts(k).some(a=>a.correct)).length,attempts:attempts.length,correct,rate:attempts.length?correct/attempts.length:null,avg:levels.length?levels.reduce((a,b)=>a+b,0)/levels.length:null,old:ks.filter(k=>state.records[k]?.status==='done').length}}
 function pct(n){return n===null?'未測定':Math.round(n*100)+'%'}
@@ -1042,8 +1053,26 @@ function homeReviewQueue(cards, today, mode, schedule, levels, excluded, rank) {
       active.push({ id, card, date });
     }
   }
-  active.sort(rank ? (a, b) => rank(a.id) - rank(b.id) : (a, b) => a.date.localeCompare(b.date));
+  if (rank) {
+    for (const row of active) row.position = rank(row.id);
+    active.sort((a, b) => a.position - b.position || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  } else active.sort((a, b) => a.date.localeCompare(b.date));
   return { active, reviewed, due, retry };
+}
+
+// Card IDs embed the question and answer. Derive a compact, stable shuffle position
+// so the same seed works across devices regardless of insertion order or removals.
+function homeCardPosition(id, seed) {
+  let a = 0xdeadbeef ^ seed;
+  let b = 0x41c6ce57 ^ seed;
+  for (let i = 0; i < id.length; i++) {
+    const c = id.charCodeAt(i);
+    a = Math.imul(a ^ c, 2654435761);
+    b = Math.imul(b ^ c, 1597334677);
+  }
+  a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+  b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+  return (b & 0x1fffff) * 4294967296 + (a >>> 0);
 }
 
 // Keep each deck stable across reveals, navigation and review updates.
@@ -1122,7 +1151,6 @@ function setupHomeReview() {
       for (const id of saved.excluded) if (typeof id === 'string') excluded.add(id);
     }
     previousOptions = undefined;
-    index = 0;
     current = null;
   }
   function applyFilters() {
@@ -1131,8 +1159,7 @@ function setupHomeReview() {
       excluded: [...excluded].sort(),
     };
     previousFilters = JSON.stringify(state.homeReviewFilters);
-    persist();
-    reset(mode);
+    startDeck();
   }
   for (const [level, color] of Object.entries(difficultyColors)) {
     const label = el('label', level);
@@ -1183,37 +1210,48 @@ function setupHomeReview() {
     }
   }
   root.append(progress, modes, qualifications, filters, actions, face);
-  let rank = createCardRank();
-  let mode = 'due';
   let current;
   let shown = false;
-  let index = 0;
-  function reset(nextMode) {
-    rank = createCardRank();
-    mode = nextMode;
-    index = 0;
-    current = null;
-    renderReview();
+  function selectMode(value) {
+    if ((state.homeReviewMode || 'due') === value) return;
+    state.homeReviewMode = value;
+    startDeck();
   }
-  function renderReview() {
-    restoreFilters();
+  function startDeck() {
+    const seed = Math.floor(Math.random() * 4294967296);
+    current = null;
+    renderReview(seed);
+    setPosition(seed, current?.position ?? 0);
+    persist();
+  }
+  function setPosition(seed, position) {
+    state.homeReviewProgress = { seed, position, updated: Date.now() };
+  }
+  function renderReview(newSeed) {
     if (pane.hidden) return;
+    const mode = ['all', 'retry'].includes(state.homeReviewMode) ? state.homeReviewMode : 'due';
+    restoreFilters();
+    const progressState = state.homeReviewProgress;
+    const fresh = Number.isInteger(newSeed);
+    const seed = fresh ? newSeed : (progressState?.seed >>> 0);
+    const position = !fresh && Number.isSafeInteger(progressState?.position) ? progressState.position : 0;
     const cards = sp32Read('cards');
     updateQualifications(cards);
-    const { active, reviewed, due, retry } = homeReviewQueue(cards, todayJST(), mode, sp32CardSchedule, levels, excluded, rank);
+    const { active, reviewed, due, retry } = homeReviewQueue(cards, todayJST(), mode, sp32CardSchedule,
+      levels, excluded, id => homeCardPosition(id, seed));
     const goal = Math.min(5, reviewed + due);
     progress.textContent = '今日の復習 ' + reviewed + '枚' +
       (goal ? (reviewed >= goal ? '　✓ 目標達成' : '　あと' + (goal - reviewed) + '枚で目標達成') : '');
     modes.replaceChildren();
     for (const [value, label] of [['due', '期限到来 ' + due], ['retry', '今日の再挑戦 ' + retry], ['all', '全カード']]) {
-      const button = answerAction(label, () => reset(value), mode === value ? 'small primary' : 'small');
+      const button = answerAction(label, () => selectMode(value), mode === value ? 'small primary' : 'small');
       button.setAttribute('aria-pressed', String(mode === value));
       modes.append(button);
     }
     face.replaceChildren();
     actions.replaceChildren();
-    const found = active.findIndex(row => row.id === current?.id);
-    index = found >= 0 ? found : index % (active.length || 1);
+    // A retired or no-longer-due card advances to its successor, wrapping at the end.
+    const index = Math.max(0, active.findIndex(row => row.position >= position));
     const row = active[index];
     if (!row || row.id !== current?.id || row.card.a !== current.card.a || row.card.q !== current.card.q) shown = false;
     current = row;
@@ -1230,21 +1268,23 @@ function setupHomeReview() {
     face.append(el('small', (index + 1) + ' / ' + active.length));
     renderCardFace(face, id, card, shown, () => {
       if (window.portalHasDraft?.() && !confirm('未保存の入力があります。問題を切り替えますか？')) return;
-      $('modeQual').click();
-      gotoKey(card.key);
+      gotoKey(card.key, true);
     });
     function move(step) {
-      index = (index + step + active.length) % active.length;
-      current = null;
+      shown = false;
+      setPosition(seed, active[(index + step + active.length) % active.length].position);
+      persist();
       renderReview();
     }
     function rate(correct) {
       const latest = sp32Read('cards')[id];
-      if (!shown || !latest || latest.retired || latest.q !== card.q || latest.a !== card.a) return reset(mode);
+      if (!shown || !latest || latest.retired || latest.q !== card.q || latest.a !== card.a) {
+        return renderReview();
+      }
       shown = false;
+      // recordCardReview persists the review and its next position together.
+      setPosition(seed, active[(index + 1) % active.length].position);
       recordCardReview(id, correct);
-      if (mode === 'all' || (mode === 'retry' && !correct)) current = active[(index + 1) % active.length];
-      else current = null;
       sp32RenderCards();
     }
     const wrong = answerAction('覚えていない', () => rate(false));
@@ -1260,11 +1300,12 @@ function setupHomeReview() {
         const latest = sp32Read('cards')[id];
         if (!latest || !confirm('このカードを非表示にしますか？ 資格学習で復元できます。')) return;
         sp32Write('cards', id, { ...latest, retired: true });
+        setPosition(seed, active[(index + 1) % active.length].position);
         persist();
         sp32RenderCards();
       }));
   }
-  new MutationObserver(() => reset('due')).observe(pane, { attributes: true, attributeFilter: ['hidden'] });
+  new MutationObserver(() => renderReview()).observe(pane, { attributes: true, attributeFilter: ['hidden'] });
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) renderReview();
   });

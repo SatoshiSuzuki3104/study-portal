@@ -77,6 +77,9 @@ def check_home_review(browser, document):
         button("次へ").click()
     button("次へ").click()
     expect(page.get_by_text("Q2", exact=True)).to_be_visible()
+    page.reload()
+    page.add_script_tag(content=script)
+    expect(page.get_by_text("Q2", exact=True)).to_be_visible()
     button("前へ").click()
     expect(page.get_by_text("Q1", exact=True)).to_be_visible()
     expect(button("覚えた")).to_be_disabled()
@@ -92,6 +95,9 @@ def check_home_review(browser, document):
     button("覚えた").click()
     expect(button("今日の再挑戦 0")).to_be_visible()
     expect(page.locator("#homeReview")).to_contain_text("今日の復習 1枚")
+    page.reload()
+    page.add_script_tag(content=script)
+    expect(button("今日の再挑戦 0")).to_have_attribute("aria-pressed", "true")
     page.close()
 
 
