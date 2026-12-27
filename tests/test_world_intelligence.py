@@ -445,6 +445,17 @@ class IntelligenceTest(unittest.TestCase):
             )
         )
 
+    def test_mixed_feed_distinguishes_historical_artifacts_from_research_findings(self):
+        source = {**self.source, "id": "nhk-science", "field": "文化", "section": "daily"}
+        for title, expected in (
+            ("宇宙望遠鏡の資料館で歴史的な手紙を発見", False),
+            ("月面探査資料の整理中に研究者の書簡が見つかる", False),
+            ("新発見の化石を分析し進化の過程を解明", True),
+            ("化石展の開催案内 新発見の化石を紹介", False),
+        ):
+            with self.subTest(title=title):
+                self.assertIs(intelligence.science_news({"title": title}, source), expected)
+
     def test_home_digest_fills_to_ten_without_duplicates(self):
         daily = [
             {
