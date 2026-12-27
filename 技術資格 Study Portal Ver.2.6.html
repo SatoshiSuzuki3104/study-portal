@@ -1151,7 +1151,6 @@ function setupHomeReview() {
       for (const id of saved.excluded) if (typeof id === 'string') excluded.add(id);
     }
     previousOptions = undefined;
-    current = null;
   }
   function applyFilters() {
     state.homeReviewFilters = {
@@ -1210,8 +1209,6 @@ function setupHomeReview() {
     }
   }
   root.append(progress, modes, qualifications, filters, actions, face);
-  let current;
-  let shown = false;
   function selectMode(value) {
     if ((state.homeReviewMode || 'due') === value) return;
     state.homeReviewMode = value;
@@ -1219,13 +1216,12 @@ function setupHomeReview() {
   }
   function startDeck() {
     const seed = Math.floor(Math.random() * 4294967296);
-    current = null;
-    renderReview(seed);
-    setPosition(seed, current?.position ?? 0);
+    const first = renderReview(seed);
+    setPosition(seed, first ?? 0);
     persist();
   }
-  function setPosition(seed, position) {
-    state.homeReviewProgress = { seed, position, updated: Date.now() };
+  function setPosition(seed, position, revealed = null) {
+    state.homeReviewProgress = { seed, position, revealed, updated: Date.now() };
   }
   function renderReview(newSeed) {
     if (pane.hidden) return;
@@ -1253,8 +1249,6 @@ function setupHomeReview() {
     // A retired or no-longer-due card advances to its successor, wrapping at the end.
     const index = Math.max(0, active.findIndex(row => row.position >= position));
     const row = active[index];
-    if (!row || row.id !== current?.id || row.card.a !== current.card.a || row.card.q !== current.card.q) shown = false;
-    current = row;
     if (!row) {
       face.textContent = !levels.size ? '難易度を選んでください。'
         : excluded.size ? '資格・難易度・出題条件に一致するカードはありません。'
@@ -1265,13 +1259,15 @@ function setupHomeReview() {
       return;
     }
     const { id, card } = row;
+    // Only reveal the same revision. A successor or edited card starts face down.
+    const revision = homeCardPosition(JSON.stringify([id, card.q, card.a]), seed);
+    const shown = !fresh && row.position === position && progressState?.revealed === revision;
     face.append(el('small', (index + 1) + ' / ' + active.length));
     renderCardFace(face, id, card, shown, () => {
       if (window.portalHasDraft?.() && !confirm('未保存の入力があります。問題を切り替えますか？')) return;
       gotoKey(card.key, true);
     });
     function move(step) {
-      shown = false;
       setPosition(seed, active[(index + step + active.length) % active.length].position);
       persist();
       renderReview();
@@ -1281,7 +1277,6 @@ function setupHomeReview() {
       if (!shown || !latest || latest.retired || latest.q !== card.q || latest.a !== card.a) {
         return renderReview();
       }
-      shown = false;
       // recordCardReview persists the review and its next position together.
       setPosition(seed, active[(index + 1) % active.length].position);
       recordCardReview(id, correct);
@@ -1292,7 +1287,8 @@ function setupHomeReview() {
     wrong.disabled = right.disabled = !shown;
     actions.append(answerAction('前へ', () => move(-1)),
       answerAction(shown ? '答えを隠す' : '答えを表示', () => {
-        shown = !shown;
+        setPosition(seed, row.position, shown ? null : revision);
+        persist();
         renderReview();
       }, 'small primary'),
       answerAction('次へ', () => move(1)), wrong, right,
@@ -1304,6 +1300,7 @@ function setupHomeReview() {
         persist();
         sp32RenderCards();
       }));
+    return row.position;
   }
   new MutationObserver(() => renderReview()).observe(pane, { attributes: true, attributeFilter: ['hidden'] });
   document.addEventListener('visibilitychange', () => {

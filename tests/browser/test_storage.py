@@ -737,6 +737,7 @@ def check_origin(page):
 
 
 def sync_device(page):
+    expect(page.locator("#syncNow")).to_be_enabled(timeout=30000)
     with page.expect_response(lambda r: "/rest/v1/study_portal_state?" in r.url):
         page.evaluate("document.querySelector('#syncNow').click()")
     expect(page.locator("#syncBadge")).to_have_text("同期済み", timeout=30000)
@@ -965,11 +966,23 @@ def check_review_resume(desktop, phone):
     sync_device(desktop)
     assert current(desktop) == order[3]
     click(desktop, "答えを表示")
+    sync_device(desktop)
+    sync_device(phone)
+    expect(phone.locator("#homeReview .sp32Face strong")).to_have_text("Answer")
+    click(phone, "答えを隠す")
+    sync_device(phone)
+    sync_device(desktop)
+    expect(desktop.locator("#homeReview .sp32Face strong")).to_have_count(0)
+    click(phone, "答えを表示")
+    sync_device(phone)
+    sync_device(desktop)
+    expect(desktop.locator("#homeReview .sp32Face strong")).to_have_text("Answer")
     click(desktop, "覚えた")
     assert current(desktop) == order[4]
     sync_device(desktop)
     sync_device(phone)
     assert current(phone) == order[4]
+    expect(phone.locator("#homeReview .sp32Face strong")).to_have_count(0)
     click(phone, "非表示にする")
     sync_device(phone)
     sync_device(desktop)
@@ -989,7 +1002,7 @@ def check_cloud_restore(browser):
     }
     commits = []
     reads = []
-    poll_bodies = []
+    response_sizes = {}
     unavailable = True
 
     def cloud(route):
@@ -1017,7 +1030,7 @@ def check_cloud_restore(browser):
                 route.fulfill(status=503, json={"message": "synthetic outage"}, headers=headers)
             else:
                 body = json.dumps([{column: remote[column] for column in columns}]).encode()
-                poll_bodies.append(len(body))
+                response_sizes[tuple(columns)] = len(body)
                 route.fulfill(body=body, content_type="application/json", headers=headers)
         elif path == "/rest/v1/rpc/study_portal_commit":
             body = route.request.post_data_json
@@ -1084,7 +1097,8 @@ def check_cloud_restore(browser):
         desktop.wait_for_function("portalDiscoveryContext()?.completed === 1")
         check_origin(desktop)
         assert len(checks) == 4
-        full_body = poll_bodies[-1]
+        # Background polls may have completed during check_origin.
+        full_body = response_sizes["revision", "payload", "updated_at"]
 
         def poll():
             start = len(reads)
@@ -1098,8 +1112,9 @@ def check_cloud_restore(browser):
             return reads[start:]
 
         assert poll() == [["revision", "updated_at"]]
-        assert poll_bodies[-1] < full_body
-        print(f"SYNC_POLL_BODY_BYTES full={full_body} unchanged={poll_bodies[-1]}")
+        unchanged = response_sizes["revision", "updated_at"]
+        assert unchanged < full_body
+        print(f"SYNC_POLL_BODY_BYTES full={full_body} unchanged={unchanged}")
         assert saved_records(desktop, ACCOUNT) == remote["payload"]["records"]
         # A replaced or restored row can have the same revision and a different timestamp.
         remote["updated_at"] = "2026-12-11T01:00:00Z"
