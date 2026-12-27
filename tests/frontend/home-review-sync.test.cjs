@@ -10,7 +10,10 @@ const merge = vm.runInNewContext(
   [
     difficulty,
     cloud.slice(cloud.indexOf('  const clone'), cloud.indexOf('  function clean(')),
-    cloud.slice(cloud.indexOf('  function merge('), cloud.indexOf('  function showConflict(')),
+    cloud.slice(
+      cloud.indexOf('  function reviewNavigationWinner('),
+      cloud.indexOf('  function showConflict('),
+    ),
     'merge',
   ].join('\n'),
   { epoch: () => '' },
@@ -65,4 +68,35 @@ test('concurrent review navigation keeps the latest position paired with its see
     assert.deepEqual(JSON.parse(JSON.stringify(result)), last);
     assert.deepEqual(items, []);
   }
+});
+
+test('different review modes keep the winning cursor and both learning edits', () => {
+  const base = { homeReviewMode: 'due', records: {} };
+  const local = {
+    homeReviewMode: 'all',
+    homeReviewProgress: { seed: 101, position: 4, updated: 1001 },
+    records: { local: { status: 'done' } },
+  };
+  const remote = {
+    homeReviewMode: 'retry',
+    homeReviewProgress: { seed: 102, position: 5, updated: 1002 },
+    records: { remote: { status: 'done' } },
+  };
+  const conflicts = [];
+  const result = merge(base, local, remote, [], conflicts);
+  assert.deepEqual(conflicts, []);
+  assert.deepEqual(JSON.parse(JSON.stringify(result)), {
+    ...remote,
+    records: { ...local.records, ...remote.records },
+  });
+
+  // A device navigating the old mode must not contribute its cursor to a newly selected mode.
+  const oldModeWithLaterPosition = { ...remote, homeReviewMode: base.homeReviewMode };
+  const resultAfterModeChange = merge(base, local, oldModeWithLaterPosition, [], conflicts);
+  assert.equal(resultAfterModeChange.homeReviewMode, local.homeReviewMode);
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(resultAfterModeChange.homeReviewProgress)),
+    local.homeReviewProgress,
+  );
+  assert.deepEqual(conflicts, []);
 });
