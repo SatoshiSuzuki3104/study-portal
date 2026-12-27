@@ -44,7 +44,8 @@ def check_home_review(browser, document):
           const last = Object.values(db.cardReviews).filter(e => e.key === id).pop();
           return {last, due: last ? '2026-12-27' : todayJST()};
         }
-        function persist() {}
+        const state = JSON.parse(localStorage.getItem('fixture') || '{}');
+        function persist() { localStorage.setItem('fixture', JSON.stringify(state)); }
         function sp32RenderCards() { refreshHomeReview(); }
         """
         + code
