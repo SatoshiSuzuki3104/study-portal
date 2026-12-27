@@ -10,6 +10,7 @@ const context = vm.createContext({
 vm.runInContext(
   [
     html.slice(html.indexOf('function fixedQuestionRange'), html.indexOf('function qual()')),
+    html.match(/^function bookletNote\([\s\S]*?^}/m)[0],
     ...html.match(/^function (?:qual|years|parseGenrePacket|genreScope|keyMeta)\(.*$/gm),
   ].join('\n'),
   context,
@@ -79,4 +80,64 @@ test('published year and session counts respect manual corrections', () => {
   context.state.actuaryCounts = { 'act|数学|2023': 11 };
   assert.equal(context.scopeQuestionCount(a, 0, '2023'), 11);
   assert.equal(context.scopeQuestionCount(a, 0, '1999'), 0);
+});
+
+test('historical booklets and patent subject restarts keep one integer per slot', () => {
+  for (const [id, sub, year, q, label] of [
+    ['sekoT', 0, '2023', 58, 'A58'],
+    ['sekoT', 0, '2023', 59, 'B1'],
+    ['sekoT', 0, '2024', 56, 'B1'],
+    ['sekoP', 0, '2011', 45, 'B1'],
+    ['patent', 0, '2024', 20, '特実20'],
+    ['patent', 0, '2024', 21, '意匠1'],
+    ['patent', 0, '2024', 31, '商標1'],
+    ['patent', 0, '2024', 41, '条約1'],
+    ['patent', 0, '2024', 51, '著不1'],
+    ['patent', 1, '2024', 2, 'Ⅱ'],
+  ]) {
+    context.state.sel = { id, sub, year, q };
+    context.data = [{ id, subjects: [{ n: '短答式', count: 60 }, { n: '論文' }] }];
+    assert.equal(context.printedQuestion(), label);
+    assert.equal(context.registrationQuestion(), q);
+  }
+  assert.equal(context.examYearCount('sekoE', 0, '2024'), 89);
+  assert.equal(context.examYearCount('met', 3, '45'), 5);
+  assert.match(context.bookletNote('sekoT', '2022'), /推定/);
+});
+
+test('2019 steel and concrete groups use consecutive printed suffixes', () => {
+  const a = {
+    id: 'pe2',
+    subjects: ['Ⅱ-1', 'Ⅱ-2', 'Ⅲ'].map((part, i) => ({
+      n: '建設部門・鋼構造及びコンクリート・' + part,
+      count: i ? 2 : 4,
+    })),
+  };
+  context.data = [a];
+  for (const [i, b] of a.subjects.entries()) {
+    context.state.sel = { id: a.id, sub: i, year: '2019', q: b.count + 1 };
+    assert.equal(context.sub().count, b.count * 2);
+    assert.equal(context.scopeQuestionCount(a, i, '2020'), b.count);
+    assert.match(context.printedQuestion(), /^B /);
+    assert.equal(context.registrationQuestion(), b.count + 1);
+  }
+});
+
+test('yearly explanations sort by stored integer across digits, sections and groups', () => {
+  const compare = vm.runInContext(
+    html.match(/byYear\.get\(y\)\.sort\((.*?\))\);let section/)[1],
+    context,
+  );
+  for (const [id, slots, labels] of [
+    ['sekoP', [45, 10, 2, 54, 44, 1, 11], ['A1', 'A2', 'A10', 'A11', 'A44', 'B1', 'B10']],
+    ['pe', [13, 7, 6, 12, 1], ['1-1', '1-6', '2-1', '2-6', '3-1']],
+    ['patent', [31, 20, 51, 21], ['特実20', '意匠1', '商標1', '著不1']],
+  ]) {
+    context.data = [{ id, subjects: [{ n: '科目' }] }];
+    const keys = slots.map((q) => [id, '科目', '2024', q].join('|'));
+    assert.deepEqual(
+      keys.sort(compare).map((k) => context.keyMeta(k).printed),
+      labels,
+    );
+  }
 });
