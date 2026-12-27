@@ -100,3 +100,61 @@ test('different review modes keep the winning cursor and both learning edits', (
   );
   assert.deepEqual(conflicts, []);
 });
+
+test('a filter edit takes its own cursor over navigation in the previous deck', () => {
+  const base = {
+    homeReviewMode: 'due',
+    homeReviewFilters: select(),
+    homeReviewProgress: { seed: 5, position: 1, updated: 100 },
+    records: {},
+  };
+  const filtered = {
+    ...base,
+    homeReviewFilters: select(all.slice(1)),
+    homeReviewProgress: { seed: 6, position: 0, revealed: null, updated: 200 },
+    records: { left: { status: 'done' } },
+  };
+  const moved = {
+    ...base,
+    homeReviewProgress: { seed: 5, position: 54321, revealed: 'previous-deck', updated: 300 },
+    records: { right: { status: 'done' } },
+  };
+  for (const [local, remote] of [
+    [filtered, moved],
+    [moved, filtered],
+  ]) {
+    const conflicts = [];
+    const merged = JSON.parse(JSON.stringify(merge(base, local, remote, [], conflicts)));
+    assert.deepEqual(conflicts, []);
+    assert.deepEqual(merged.homeReviewFilters, filtered.homeReviewFilters);
+    assert.deepEqual(merged.homeReviewProgress, filtered.homeReviewProgress);
+    assert.deepEqual(merged.records, { ...filtered.records, ...moved.records });
+  }
+});
+
+test('independently edited review filters keep both changes and start the combined deck fresh', () => {
+  const base = { homeReviewMode: 'due', homeReviewFilters: select(), records: {} };
+  const local = {
+    ...base,
+    homeReviewFilters: select(all.slice(1)),
+    homeReviewProgress: { seed: 6, position: 25, revealed: 'left', updated: 200 },
+    records: { left: { status: 'done' } },
+  };
+  const remote = {
+    ...base,
+    homeReviewFilters: select(all, ['sekoP']),
+    homeReviewProgress: { seed: 7, position: 49, revealed: 'right', updated: 300 },
+    records: { right: { status: 'done' } },
+  };
+  for (const [first, second] of [
+    [local, remote],
+    [remote, local],
+  ]) {
+    const conflicts = [];
+    const merged = JSON.parse(JSON.stringify(merge(base, first, second, [], conflicts)));
+    assert.deepEqual(conflicts, []);
+    assert.deepEqual(merged.homeReviewFilters, select(all.slice(1), ['sekoP']));
+    assert.equal(merged.homeReviewProgress, undefined);
+    assert.deepEqual(merged.records, { ...local.records, ...remote.records });
+  }
+});
