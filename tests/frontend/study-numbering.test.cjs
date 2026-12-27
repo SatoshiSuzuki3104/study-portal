@@ -68,6 +68,9 @@ test('published year and session counts respect manual corrections', () => {
     ['bmee', 6, '2026', 5],
     ['act', 0, '2023', 5],
     ['act', 4, '2025', 17],
+    ['telechief', 1, '2020-1', 0],
+    ['telechief', 1, '2020-2', 5],
+    ['telechief', 1, '2021-1', 9],
     ['telechief', 1, '2025-2', 9],
     ['buildingCheck', 0, '2023', 17],
   ]) {

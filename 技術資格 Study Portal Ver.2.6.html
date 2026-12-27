@@ -512,7 +512,10 @@ function examYearCount(id,i,y){
   const year=Number(y);
   if(id==='sekoE'&&year>=2024&&year<=2026)return 89;
   if(id==='pe'&&i===0&&[2011,2012].includes(year))return 25;
-  if(id==='telechief'&&['2024-2','2025-1','2025-2','2026-1'].includes(y))return [20,9,5][i];
+  if(id==='telechief'){
+    if(y==='2020-2')return [20,5,5][i];
+    if(/^202[1-5]-[12]$/.test(y)||y==='2026-1')return [20,9,5][i];
+  }
   if(id==='bmee'){
     if(year<=2019&&i<3)return [30,20,50][i];
     if(year>=2017&&year<=2026&&i>=3)return i===3?(year<=2019?10:11):(year<=2019?4:5);
