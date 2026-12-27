@@ -811,6 +811,22 @@
     o.historyEpoch = e;
     return o;
   }
+  function reviewNavigationWinner(base, local, remote) {
+    if (local.homeReviewMode === remote.homeReviewMode) return undefined;
+    const baseMode = base?.homeReviewMode ?? 'due';
+    const localMode = local.homeReviewMode ?? 'due';
+    const remoteMode = remote.homeReviewMode ?? 'due';
+    if (![localMode, remoteMode].every((mode) => ['due', 'retry', 'all'].includes(mode)))
+      return undefined;
+    // A cursor only makes sense in the mode that created it.
+    if (localMode !== remoteMode) {
+      if (localMode === baseMode) return remote;
+      if (remoteMode === baseMode) return local;
+    }
+    const updated = (state) =>
+      Number.isFinite(state.homeReviewProgress?.updated) ? state.homeReviewProgress.updated : 0;
+    return updated(local) > updated(remote) ? local : remote;
+  }
   function merge(b, l, r, path = [], items = [], choices = {}) {
     if (!path.length && plain(b) && plain(l) && plain(r)) {
       const e = [epoch(b), epoch(l), epoch(r)].sort().at(-1);
@@ -867,8 +883,12 @@
       Boolean(l?.deleted) !== Boolean(r?.deleted);
     if (!atomicRecord && !diaryDeletion && plain(l) && plain(r) && (plain(b) || b === undefined)) {
       let out = {};
+      const navigation = !path.length && reviewNavigationWinner(b, l, r);
       for (const k of new Set([...Object.keys(b || {}), ...Object.keys(l), ...Object.keys(r)])) {
-        let v = merge(b?.[k], l[k], r[k], [...path, k], items, choices);
+        const v =
+          navigation && (k === 'homeReviewMode' || k === 'homeReviewProgress')
+            ? clone(navigation[k])
+            : merge(b?.[k], l[k], r[k], [...path, k], items, choices);
         if (v !== undefined) out[k] = v;
       }
       return out;
