@@ -822,6 +822,29 @@
     if (eq(l, r)) return clone(l);
     if (eq(l, b)) return clone(r);
     if (eq(r, b)) return clone(l);
+    if (
+      path.length === 2 &&
+      path[0] === 'homeReviewFilters' &&
+      (path[1] === 'levels' || path[1] === 'excluded')
+    ) {
+      const levels = path[1] === 'levels';
+      const defaultLevels =
+        levels && typeof difficultyColors !== 'undefined' ? Object.keys(difficultyColors) : [];
+      const baseline = b === undefined ? defaultLevels : b;
+      const valid = (value) =>
+        Array.isArray(value) &&
+        value.every((key) => typeof key === 'string' && (!levels || defaultLevels.includes(key)));
+      if ([baseline, l, r].every(valid)) {
+        // A preference edit changes membership, not the whole selection array.
+        const previous = new Set(baseline);
+        const local = new Set(l);
+        const remote = new Set(r);
+        const keys = levels ? defaultLevels : [...new Set([...baseline, ...l, ...r])].sort();
+        return keys.filter((key) =>
+          local.has(key) === previous.has(key) ? remote.has(key) : local.has(key),
+        );
+      }
+    }
     if (path.length === 1 && path[0] === 'recent' && Array.isArray(l) && Array.isArray(r)) {
       let m = new Map();
       for (const x of [...l, ...r]) if (x?.k && !m.has(x.k)) m.set(x.k, x);

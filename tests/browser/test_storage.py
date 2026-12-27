@@ -838,6 +838,29 @@ def check_diary_sync(desktop, phone, read_remote, *, account_key=None):
     return before, during
 
 
+def check_concurrent_filter_sync(desktop, phone, read_remote):
+    for page in (desktop, phone):
+        page.context.set_offline(True)
+    for page, level, key in (
+        (desktop, "難問", "den|理論|2024|3"),
+        (phone, "基礎", "den|理論|2024|4"),
+    ):
+        box = page.get_by_role("checkbox", name=level, exact=True)
+        box.set_checked(level == "基礎")
+        page.evaluate("key => { state.records[key] = {status: 'done'}; persist(); }", key)
+    for page in (desktop, phone):
+        page.context.set_offline(False)
+        sync_device(page)
+    sync_device(desktop)
+    for page in (desktop, phone):
+        expect(page.locator("#syncConflict")).to_be_hidden()
+        assert page.evaluate("state.homeReviewFilters.levels") == ["基礎"]
+    payload = read_remote()["payload"]
+    assert payload["homeReviewFilters"]["levels"] == ["基礎"]
+    for key in ("den|理論|2024|3", "den|理論|2024|4"):
+        assert payload["records"][key]["status"] == "done"
+
+
 def check_filter_sync(desktop, phone):
     key = "techStudyPortal.homeReviewFilters.v1"
     for page, levels in [(desktop, ["難問"]), (phone, ["基礎"])]:
@@ -1052,6 +1075,7 @@ def check_cloud_restore(browser):
             archive.get_by_text("閉じる", exact=True).tap()
             archive.wait_for(state="detached")
             check_filter_sync(desktop, phone)
+            check_concurrent_filter_sync(desktop, phone, lambda: deepcopy(remote))
             check_diary_sync(desktop, phone, lambda: deepcopy(remote))
         finally:
             phone_context.close()
