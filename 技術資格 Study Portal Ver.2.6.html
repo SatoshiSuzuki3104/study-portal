@@ -1053,8 +1053,26 @@ function homeReviewQueue(cards, today, mode, schedule, levels, excluded, rank) {
       active.push({ id, card, date });
     }
   }
-  active.sort(rank ? (a, b) => rank(a.id) - rank(b.id) : (a, b) => a.date.localeCompare(b.date));
+  if (rank) {
+    for (const row of active) row.position = rank(row.id);
+    active.sort((a, b) => a.position - b.position || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  } else active.sort((a, b) => a.date.localeCompare(b.date));
   return { active, reviewed, due, retry };
+}
+
+// Card IDs embed the question and answer. Derive a compact, stable shuffle position
+// so the same seed works across devices regardless of insertion order or removals.
+function homeCardPosition(id, seed) {
+  let a = 0xdeadbeef ^ seed;
+  let b = 0x41c6ce57 ^ seed;
+  for (let i = 0; i < id.length; i++) {
+    const c = id.charCodeAt(i);
+    a = Math.imul(a ^ c, 2654435761);
+    b = Math.imul(b ^ c, 1597334677);
+  }
+  a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+  b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+  return (b & 0x1fffff) * 4294967296 + (a >>> 0);
 }
 
 // Keep each deck stable across reveals, navigation and review updates.
@@ -1133,7 +1151,6 @@ function setupHomeReview() {
       for (const id of saved.excluded) if (typeof id === 'string') excluded.add(id);
     }
     previousOptions = undefined;
-    index = 0;
     current = null;
   }
   function applyFilters() {
@@ -1142,9 +1159,7 @@ function setupHomeReview() {
       excluded: [...excluded].sort(),
     };
     previousFilters = JSON.stringify(state.homeReviewFilters);
-    persist();
-    resetDeck();
-    renderReview();
+    startDeck();
   }
   for (const [level, color] of Object.entries(difficultyColors)) {
     const label = el('label', level);
@@ -1195,33 +1210,35 @@ function setupHomeReview() {
     }
   }
   root.append(progress, modes, qualifications, filters, actions, face);
-  let rank = createCardRank();
-  let mode = 'due';
   let current;
   let shown = false;
-  let index = 0;
   function selectMode(value) {
-    if (mode === value) return;
+    if ((state.homeReviewMode || 'due') === value) return;
     state.homeReviewMode = value;
-    persist();
-    renderReview();
+    startDeck();
   }
-  function resetDeck() {
-    rank = createCardRank();
-    index = 0;
+  function startDeck() {
+    const seed = Math.floor(Math.random() * 4294967296);
     current = null;
+    renderReview(seed);
+    setPosition(seed, current?.position ?? 0);
+    persist();
   }
-  function renderReview() {
+  function setPosition(seed, position) {
+    state.homeReviewProgress = { seed, position, updated: Date.now() };
+  }
+  function renderReview(newSeed) {
     if (pane.hidden) return;
-    const savedMode = ['all', 'retry'].includes(state.homeReviewMode) ? state.homeReviewMode : 'due';
-    if (mode !== savedMode) {
-      mode = savedMode;
-      resetDeck();
-    }
+    const mode = ['all', 'retry'].includes(state.homeReviewMode) ? state.homeReviewMode : 'due';
     restoreFilters();
+    const progressState = state.homeReviewProgress;
+    const fresh = Number.isInteger(newSeed);
+    const seed = fresh ? newSeed : (progressState?.seed >>> 0);
+    const position = !fresh && Number.isSafeInteger(progressState?.position) ? progressState.position : 0;
     const cards = sp32Read('cards');
     updateQualifications(cards);
-    const { active, reviewed, due, retry } = homeReviewQueue(cards, todayJST(), mode, sp32CardSchedule, levels, excluded, rank);
+    const { active, reviewed, due, retry } = homeReviewQueue(cards, todayJST(), mode, sp32CardSchedule,
+      levels, excluded, id => homeCardPosition(id, seed));
     const goal = Math.min(5, reviewed + due);
     progress.textContent = '今日の復習 ' + reviewed + '枚' +
       (goal ? (reviewed >= goal ? '　✓ 目標達成' : '　あと' + (goal - reviewed) + '枚で目標達成') : '');
@@ -1233,8 +1250,8 @@ function setupHomeReview() {
     }
     face.replaceChildren();
     actions.replaceChildren();
-    const found = active.findIndex(row => row.id === current?.id);
-    index = found >= 0 ? found : index % (active.length || 1);
+    // A retired or no-longer-due card advances to its successor, wrapping at the end.
+    const index = Math.max(0, active.findIndex(row => row.position >= position));
     const row = active[index];
     if (!row || row.id !== current?.id || row.card.a !== current.card.a || row.card.q !== current.card.q) shown = false;
     current = row;
@@ -1254,20 +1271,20 @@ function setupHomeReview() {
       gotoKey(card.key, true);
     });
     function move(step) {
-      index = (index + step + active.length) % active.length;
-      current = null;
+      shown = false;
+      setPosition(seed, active[(index + step + active.length) % active.length].position);
+      persist();
       renderReview();
     }
     function rate(correct) {
       const latest = sp32Read('cards')[id];
       if (!shown || !latest || latest.retired || latest.q !== card.q || latest.a !== card.a) {
-        resetDeck();
         return renderReview();
       }
       shown = false;
+      // recordCardReview persists the review and its next position together.
+      setPosition(seed, active[(index + 1) % active.length].position);
       recordCardReview(id, correct);
-      if (mode === 'all' || (mode === 'retry' && !correct)) current = active[(index + 1) % active.length];
-      else current = null;
       sp32RenderCards();
     }
     const wrong = answerAction('覚えていない', () => rate(false));
@@ -1283,11 +1300,12 @@ function setupHomeReview() {
         const latest = sp32Read('cards')[id];
         if (!latest || !confirm('このカードを非表示にしますか？ 資格学習で復元できます。')) return;
         sp32Write('cards', id, { ...latest, retired: true });
+        setPosition(seed, active[(index + 1) % active.length].position);
         persist();
         sp32RenderCards();
       }));
   }
-  new MutationObserver(renderReview).observe(pane, { attributes: true, attributeFilter: ['hidden'] });
+  new MutationObserver(() => renderReview()).observe(pane, { attributes: true, attributeFilter: ['hidden'] });
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) renderReview();
   });

@@ -807,6 +807,7 @@
       dictionary: [],
       sp32: { plans: clone(o.v15?.sp32?.plans || {}) },
     };
+    delete o.homeReviewProgress;
     o.historyEpoch = e;
     return o;
   }
@@ -822,6 +823,10 @@
     if (eq(l, r)) return clone(l);
     if (eq(l, b)) return clone(r);
     if (eq(r, b)) return clone(l);
+    // Keep shuffle seed and cursor together. Navigation must not block learning sync.
+    if (path.length === 1 && path[0] === 'homeReviewProgress' && plain(l) && plain(r)) {
+      return clone(l.updated > r.updated ? l : r);
+    }
     if (
       path.length === 2 &&
       path[0] === 'homeReviewFilters' &&

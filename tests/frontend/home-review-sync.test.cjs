@@ -52,3 +52,17 @@ test('empty selections survive and real learning conflicts still require a choic
     ['["records","existing","status"]'],
   );
 });
+
+test('concurrent review navigation keeps the latest position paired with its seed', () => {
+  const first = { seed: 11, position: 4, updated: 101 };
+  const last = { seed: 12, position: 8, updated: 102 };
+  for (const [local, remote] of [
+    [first, last],
+    [last, first],
+  ]) {
+    const items = [];
+    const result = merge(undefined, local, remote, ['homeReviewProgress'], items);
+    assert.deepEqual(JSON.parse(JSON.stringify(result)), last);
+    assert.deepEqual(items, []);
+  }
+});
