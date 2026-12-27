@@ -18,6 +18,8 @@ class Tests(unittest.TestCase):
         amedas="62078",
         name="大阪",
         pref="大阪府",
+        header_prefix="当日の",
+        minute=0,
     ):
         buf = io.StringIO()
         w = csv.writer(buf)
@@ -32,14 +34,14 @@ class Tests(unittest.TestCase):
                 "日",
                 "時",
                 "分",
-                "当日の" + j.METRICS[metric][1] + "(℃)",
+                header_prefix + j.METRICS[metric][1] + "(℃)",
                 "品質情報",
                 "起時",
                 "起分",
                 "品質情報",
             ]
         )
-        w.writerow([amedas, pref, name, station, *date, hour, 0, value, quality, 10, 30, 8])
+        w.writerow([amedas, pref, name, station, *date, hour, minute, value, quality, 10, 30, 8])
         return buf.getvalue().encode("cp932")
 
     def test_today(self):
@@ -58,6 +60,20 @@ class Tests(unittest.TestCase):
             self.raw("WX.02", (2026, 12, 7), 24), "WX.02", day, now, j.ROOT + "mntemsadext1207.csv"
         )
         self.assertTrue(row["extra"]["day_complete"])
+
+    def test_explicit_header_date_matches_observation(self):
+        day = dt.date(2026, 12, 28)
+        now = dt.datetime(2026, 12, 28, 1, tzinfo=j.c.JST)
+        for metric in ("WX.01", "WX.02"):
+            for prefix in ("２８日の", "2026年12月28日の", "当日の"):
+                with self.subTest(metric=metric, prefix=prefix):
+                    raw = self.raw(metric, (2026, 12, 28), 0, header_prefix=prefix, minute=30)
+                    self.assertEqual(j.parse(raw, metric, day, now, "test")["value_numeric"], 15.3)
+            for prefix in ("27日の", "11月28日の", "2025年12月28日の"):
+                with self.subTest(metric=metric, prefix=prefix):
+                    raw = self.raw(metric, (2026, 12, 28), 0, header_prefix=prefix, minute=30)
+                    with self.assertRaisesRegex(ValueError, "extrema header date"):
+                        j.parse(raw, metric, day, now, "test")
 
     def test_bad(self):
         day = dt.date(2026, 12, 8)
