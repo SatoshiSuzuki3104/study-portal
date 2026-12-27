@@ -728,7 +728,7 @@ function direct414InstallFocus(
       toast('この科目・年度に後続の未解説問題がないか、問数が未確認です。');
       return;
     }
-    const labels = questions.map((q) => '問' + printedQuestion(q)).join('、');
+    const labels = questions.map((q) => '問' + questionLabel(q)).join('、');
     if (!window.confirm(target() + '\n依頼対象：' + labels + '\nまとめて依頼しますか？')) return;
     const instruction =
       '\n\n【一括依頼の補足】公開資料で照合する対象は ' +
