@@ -997,11 +997,13 @@ def science_news(item, source):
     ):
         return False
     if mixed_nhk:
-        # This NHK feed also carries historical and cultural articles.
-        subject = f"{title} {normalized(item.get('summary', ''))}"
+        # A historical document remains a cultural story even if found at a science venue.
+        if re.search(r"(?:手紙|書簡|古文書|遺稿|手稿).{0,12}(?:発見|見つか)", title):
+            return False
+        subject = f"{title} {normalized(item.get('summary') or '')}"
         return bool(
             re.search(
-                r"探査機|宇宙望遠鏡|観測衛星|観測データ|火星|月面|地震波|気候観測|実験データ|ゲノム",
+                r"探査機|宇宙望遠鏡|観測衛星|観測データ|火星|月面|地震波|気候観測|実験データ|ゲノム|化石",
                 subject,
             )
             and re.search(
