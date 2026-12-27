@@ -5,6 +5,8 @@ const vm = require('node:vm');
 const code =
   fs.readFileSync('frontend/shared/utc-day.js', 'utf8') +
   '\n' +
+  fs.readFileSync('frontend/science/pearson-samples.js', 'utf8') +
+  '\n' +
   fs.readFileSync('frontend/science/periodic-analysis.js', 'utf8');
 const analysis = vm.runInNewContext(code + '\ncreateSciencePeriodicAnalysis()');
 function date(i) {
@@ -146,4 +148,14 @@ test('seasonal decomposition reports numeric overflow instead of returning inval
   const values = series(1024, (i) => (i % 2 === 0 ? 1e308 : 0));
   const result = analysis.seasonal(values, 2);
   assert.equal(result.status, 'numeric_overflow');
+});
+
+test('FFT removes the DC offset before computing normalized one-sided power', () => {
+  const values = series(32, (i) => (i % 4 === 0 ? 1 + Number.EPSILON : 1));
+  const result = analysis.spectrum(values);
+  assert.equal(result.status, 'descriptive_only');
+  const byFrequency = new Map(result.bins.map((bin) => [bin.frequency, bin.powerFraction]));
+  assert.ok(Math.abs(byFrequency.get(0.25) - 2 / 3) < 1e-12);
+  assert.ok(Math.abs(byFrequency.get(0.5) - 1 / 3) < 1e-12);
+  assert.ok(Math.abs(result.bins.reduce((sum, bin) => sum + bin.powerFraction, 0) - 1) < 1e-12);
 });

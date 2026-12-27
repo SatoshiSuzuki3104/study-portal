@@ -85,6 +85,11 @@ class ReadbackTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     verify_saved_rows([self.new], saved({**self.old, field: value}))
 
+    def test_one_saved_row_cannot_confirm_two_expected_rows(self):
+        unrelated = {**self.new, "record_id": "f" * 64}
+        with self.assertRaisesRegex(ValueError, "readback identity mismatch"):
+            verify_saved_rows([self.new, self.new], saved(self.new) + saved(unrelated))
+
     def test_missing_or_duplicate_rows_still_fail(self):
         for actual in ([], saved(self.old) * 2):
             with self.assertRaises(ValueError):

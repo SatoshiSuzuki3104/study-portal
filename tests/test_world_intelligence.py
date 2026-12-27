@@ -102,7 +102,7 @@ class IntelligenceTest(unittest.TestCase):
                 **base,
                 "id": "d",
                 "title": "Speculative proposal",
-                "summary": "We propose a future framework and present the motivation for potential research.",
+                "summary": "We propose using simulations to reduce uncertainty in future observations.",
                 "url": "https://arxiv.org/abs/2612.10004",
             },
             {
@@ -358,6 +358,7 @@ class IntelligenceTest(unittest.TestCase):
                     ("a", "One", "1", "11"),
                     ("a", "Two", "2", "11"),
                     ("b", "ＯＮＥ", "3", "11"),
+                    ("b", "One。", "5", "11"),
                     ("b", "Copy", "2#part", "11"),
                     ("b", "Three", "4", "11"),
                 ]
@@ -365,6 +366,84 @@ class IntelligenceTest(unittest.TestCase):
         ]
         result = intelligence.home_digest_items(rows, rows, sources, now)
         self.assertEqual([r["title"] for r in result], ["One", "Three", "Two", "Old"])
+
+    def test_science_headlines_require_evidence_from_mixed_feeds(self):
+        source = {"field": "科学", "section": "government"}
+        for title in (
+            "高校卒業予定者の就職内定状況調査",
+            "非常勤職員の採用",
+            "研究成果発表会の参加募集",
+            "気候変動予測プログラム研究成果報告会開催のお知らせ",
+            "審議会の日程",
+        ):
+            self.assertFalse(intelligence.science_news({"title": title}, source))
+        self.assertTrue(intelligence.science_news({"title": "地球観測結果の公開"}, source))
+        professional = {**source, "section": "professional"}
+        self.assertFalse(intelligence.science_news({"title": "Job openings"}, professional))
+        self.assertTrue(
+            intelligence.science_news({"title": "Solar wind observations"}, professional)
+        )
+
+    def test_science_digest_uses_article_evidence_without_changing_the_general_archive(self):
+        now = "2026-12-22T12:00:00+09:00"
+        sources = {
+            "nhk-science": {
+                **self.source,
+                "id": "nhk-science",
+                "field": "文化",
+                "section": "daily",
+            },
+            "mext": {**self.source, "id": "mext", "field": "科学", "section": "government"},
+        }
+        headlines = [
+            ("slim", "nhk-science", "月探査機SLIMの観測成果 マントル由来の岩石を発見", "22T11:00"),
+            ("mmx", "nhk-science", "火星探査機MMXが撮影した火星の画像公開", "22T10:00"),
+            ("solar", "nhk-science", "観測衛星が太陽風の変化を検出", "22T09:00"),
+            ("extra", "nhk-science", "月面の新しい地形を観測データから発見", "22T08:00"),
+            ("letter", "nhk-science", "福沢諭吉が家族に宛てた手紙を発見", "22T07:00"),
+            ("event", "mext", "気候変動予測プログラム研究成果報告会開催のお知らせ", "22T06:00"),
+            ("old", "nhk-science", "探査機の観測成果 地下の岩石を発見", "21T11:59"),
+        ]
+        rows = [
+            {
+                "id": key,
+                "source": source,
+                "title": title,
+                "url": f"https://news.example/{key}",
+                "published": f"2026-12-{stamp}:00+09:00",
+                "day": f"2026-12-{stamp[:2]}",
+            }
+            for key, source, title, stamp in headlines
+        ]
+        with TemporaryDirectory() as folder:
+            output = Path(folder)
+            intelligence.write_json(output / "archive.json", {"items": rows})
+            with (
+                patch.object(intelligence, "due_sources", return_value=[]),
+                patch.object(intelligence, "collect_law_history"),
+                patch("builtins.print"),
+            ):
+                intelligence.collect(output, observations=False, clock=datetime.fromisoformat(now))
+
+            home = intelligence.read_json(output / "home.json")
+            self.assertEqual(
+                [row["id"] for row in home["science"]["news"]], ["slim", "mmx", "solar"]
+            )
+            self.assertEqual(
+                {row["id"] for row in home["items"]},
+                {"slim", "mmx", "solar", "extra", "letter", "event"},
+            )
+            archive = intelligence.read_json(output / "archive.json")
+            self.assertEqual(
+                {row["id"]: row for row in archive["items"]},
+                {row["id"]: row for row in rows},
+            )
+        self.assertFalse(
+            intelligence.science_news(
+                {"title": "火星探査機を題材にした展示の紹介", "summary": "模型の画像を公開"},
+                sources["nhk-science"],
+            )
+        )
 
     def test_home_digest_fills_to_ten_without_duplicates(self):
         daily = [
@@ -599,11 +678,21 @@ class ScheduledHomeSummaryTest(unittest.TestCase):
         self.provider.return_value = {
             "text": "合成テスト",
             "entries": [
+                {**valid, "text": answer.replace("減少", "増加")},
+                {**valid, "text": answer.replace("20%", "− 20%")},
+                {**valid, "text": answer + " x/y"},
+                {**valid, "text": excerpt},
+                {**valid, "text": answer.replace("photonic interference", "別の語")},
                 valid,
                 {**valid, "id": "paper-1", "headline": "宇宙の謎を読む"},
                 {**valid, "id": "paper-2", "term": "not in this paper"},
                 {**valid, "id": "paper-3", "evidence": "Not present in this abstract."},
                 {**valid, "id": "paper-4", "headline": ""},
+                {**valid, "id": "paper-5", "headline": "光パワーを９９％低減した実験"},
+                {**valid, "id": "paper-6", "text": answer.replace("20%", "120%")},
+                {**valid, "id": "paper-7", "text": answer + "式は E=mc²。"},
+                {**valid, "id": "paper-8", "text": answer.replace("20%", "−20%")},
+                {**valid, "id": "paper-9", "text": answer + r"式は $a\times b$。"},
             ],
         }
         self.assertEqual(self.run_slot(), "summary saved")

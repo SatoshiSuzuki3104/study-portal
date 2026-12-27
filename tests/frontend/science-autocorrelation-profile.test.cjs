@@ -63,3 +63,10 @@ test('invalid dates and values are excluded', () => {
   assert.throws(() => profile(values, '2024-02-30', date(19)), /invalid period/);
   assert.throws(() => profile(values, date(0), date(19), 367), /invalid maxLag/);
 });
+
+test('lag Pearson retains negative correlation for a one-ULP oscillation', () => {
+  const values = series(32, (i) => (i % 2 ? 1 + Number.EPSILON : 1));
+  const result = profile(values, date(0), date(31), 2);
+  assert.ok(Math.abs(result.profile[0].r + 1) < 1e-12);
+  assert.ok(Math.abs(result.profile[1].r - 1) < 1e-12);
+});

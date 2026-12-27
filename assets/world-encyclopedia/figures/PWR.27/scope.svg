@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 330">
+<rect width="680" height="330" fill="#10283e"/>
+<text x="40" y="48" font-size="30" fill="white">発電量100 GWh の内訳</text>
+<rect x="40" y="80" width="90" height="56" fill="#53dfc1"/>
+<rect x="40" y="166" width="24" height="24" fill="#53dfc1"/>
+<text x="84" y="188" font-size="28" fill="white">水力以外の再エネ 15</text>
+<rect x="130" y="80" width="60" height="56" fill="#ffcf65"/>
+<rect x="40" y="217" width="24" height="24" fill="#ffcf65"/>
+<text x="84" y="239" font-size="28" fill="white">水力 10</text>
+<rect x="190" y="80" width="450" height="56" fill="#98b6e5"/>
+<rect x="40" y="268" width="24" height="24" fill="#98b6e5"/>
+<text x="84" y="290" font-size="28" fill="white">その他 75</text>
+</svg>

@@ -350,14 +350,17 @@ def fetch_rows(start, end):
     headers = {"apikey": key, "Accept": "application/json"}
     if not key.startswith("sb_secret_"):
         headers["Authorization"] = "Bearer " + key
+    # Bound each scan to one indexed date. Keep the original global row ceiling.
+    total = 0
+    day = start
     cursor = ""
-    for _ in range(300):
+    for _ in range(300 + (end - start).days):
         params = {
             "select": "record_id,metric_id,source_id,location_id,local_date,data_type,payload",
             "source_id": "eq." + SOURCE,
             "data_type": "eq.OBS",
             "metric_id": "in.(" + ",".join((*POLLUTANTS, *WEATHER)) + ")",
-            "and": f"(local_date.gte.{start},local_date.lte.{end})",
+            "local_date": f"eq.{day}",
             "order": "record_id.asc",
             "limit": 250,
         }
@@ -373,14 +376,22 @@ def fetch_rows(start, end):
         page = json.loads(raw)
         if not isinstance(page, list) or len(page) > 250:
             raise ValueError("invalid page")
+        total += len(page)
+        if total >= 75000:
+            raise ValueError("pagination limit reached")
         for row in page:
+            if row.get("local_date") != day.isoformat():
+                raise ValueError("unexpected observation date")
             ident = row.get("record_id", "")
             if not re.fullmatch(r"[a-f0-9]{64}", ident) or ident <= cursor:
                 raise ValueError("invalid pagination order")
             cursor = ident
             yield row
         if len(page) < 250:
-            return
+            if day == end:
+                return
+            day += dt.timedelta(days=1)
+            cursor = ""
     raise ValueError("pagination limit reached")
 
 

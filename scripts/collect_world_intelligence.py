@@ -42,7 +42,7 @@ MEDICAL_PAPER = re.compile(
 PAPER_SIGNALS = (
     (
         "result",
-        r"\b(?:we (?:find|found|show|prove|demonstrate|establish|observe|derive)|results? (?:show|indicate|suggest)|outperform|achiev\w+|reduc\w+|increase\w+|theorem)\b",
+        r"\b(?:we (?:find|found|show|prove|demonstrate|establish|observe|derive)|results? (?:show|indicate|suggest)|outperform|achieved|reduced|increased|theorem)\b",
         4,
     ),
     (
@@ -953,7 +953,7 @@ def collect(output, *, observations=True, clock=None):
         "science": {
             "news": home_digest_items(
                 [],
-                [row for row in headlines if sources[row["source"]]["field"] == "科学"],
+                [row for row in headlines if science_news(row, sources[row["source"]])],
                 sources,
                 now,
                 limit=3,
@@ -981,6 +981,37 @@ def collect(output, *, observations=True, clock=None):
     print(f"{today}: news={len(daily)} archive={len(headlines)} papers={len(papers)}")
     for source_id, source_status in status.items():
         print(source_id, source_status["state"], source_status.get("reason", ""))
+
+
+def science_news(item, source):
+    """Select HOME science news without reclassifying the general archive."""
+    title = normalized(item.get("title", ""))
+    mixed_nhk = source.get("id") == "nhk-science"
+    if not title or (source.get("field") != "科学" and not mixed_nhk):
+        return False
+    if re.search(
+        r"就職|内定状況|非常勤|職員募集|採用情報|採用試験|採用募集|入札|公募|募集要項|人事異動|開催案内|参加募集|"
+        r"(?:報告会|発表会|説明会|講演会|シンポジウム|セミナー|フォーラム)[^。！？]{0,24}(?:開催|参加申込)|"
+        r"\b(?:vacancies|job openings?|hiring|call for proposals|register now)\b",
+        title,
+    ):
+        return False
+    if mixed_nhk:
+        # This NHK feed also carries historical and cultural articles.
+        subject = f"{title} {normalized(item.get('summary', ''))}"
+        return bool(
+            re.search(
+                r"探査機|宇宙望遠鏡|観測衛星|観測データ|火星|月面|地震波|気候観測|実験データ|ゲノム",
+                subject,
+            )
+            and re.search(
+                r"観測成果|観測結果|研究成果|実験結果|画像(?:を)?公開|データ(?:を)?公開|撮影(?:に成功|した)|検出|発見|解明",
+                title,
+            )
+        )
+    return source.get("section") != "government" or bool(
+        re.search(r"研究成果|観測結果|実験結果|新発見|解明|検出|打ち上げ|打上げ|探査成功", title)
+    )
 
 
 def home_digest_items(top, retained, sources, now, *, limit=10, window_hours=24):
@@ -1027,7 +1058,7 @@ def home_digest_items(top, retained, sources, now, *, limit=10, window_hours=24)
     candidates = []
     ids, urls, titles = set(), set(), set()
     for stamp, item in eligible:
-        title = " ".join(normalized(item.get("title", "")).split())
+        title = re.sub(r"[\s。．.!！]+$", "", " ".join(normalized(item.get("title", "")).split()))
         url = item["url"].split("#", 1)[0]
         if item["id"] in ids or url in urls or (title and title in titles):
             continue

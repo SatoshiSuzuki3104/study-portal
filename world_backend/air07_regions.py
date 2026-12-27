@@ -17,6 +17,22 @@ c.DOC[FCST] = CAT["sources"]["forecast"]
 c.ATTR[FCST] = "Open-Meteo / Copernicus CAMS (noncommercial API)"
 
 
+class StationRowAbsentError(ValueError):
+    """A verified hourly table has station data but no row for the requested station."""
+
+
+def hourly_values(cells):
+    values = []
+    for value in cells:
+        if value in ("", "****", "-", "—", "－"):
+            values.append(None)
+        elif re.fullmatch(r"[+-]?\d+", value) and -100 <= int(value) <= 10000:
+            values.append(int(value))
+        else:
+            raise ValueError("unknown SO2 cell " + value)
+    return values
+
+
 def parse_station(raw, day, station):
     # Same date/unit/time validation as the deployed 252 parser; allow only registered names/types.
     soup = BeautifulSoup(raw, "html.parser")
@@ -44,6 +60,7 @@ def parse_station(raw, day, station):
         raise ValueError("SO2 ppb unit not proven")
     names = {norm(x) for x in [station["name"], *station.get("aliases", [])]}
     matches = []
+    has_station_rows = False
     allowed = ("自", "自排") if station["type"] == "自排" else ("般", "一般")
     for table in soup.find_all("table"):
         if not any(
@@ -56,6 +73,18 @@ def parse_station(raw, day, station):
             cells = [norm(x.get_text()) for x in tr.find_all(["td", "th"], recursive=False)]
             hit = [i for i, x in enumerate(cells) if x in names]
             if not hit:
+                # Missing target rows can be diagnosed only against a usable station row.
+                if (
+                    not has_station_rows
+                    and len(cells) in (27, 28)
+                    and all(cells[:-26])
+                    and cells[-26] in ("自", "自排", "般", "一般")
+                ):
+                    try:
+                        other_values = hourly_values(cells[-25:-1])
+                    except ValueError:
+                        continue
+                    has_station_rows = any(v is not None and v >= 0 for v in other_values)
                 continue
             if len(hit) != 1:
                 raise ValueError("ambiguous station row")
@@ -67,17 +96,13 @@ def parse_station(raw, day, station):
                 or (i == 1 and cells[0] != norm(station["owner"]))
             ):
                 raise ValueError("station identity/columns mismatch")
-            vals = []
-            for v in cells[i + 2 : i + 26]:
-                if v in ("", "****", "-", "—", "－"):
-                    vals.append(None)
-                elif re.fullmatch(r"[+-]?\d+", v) and -100 <= int(v) <= 10000:
-                    vals.append(int(v))
-                else:
-                    raise ValueError("unknown SO2 cell " + v)
-            matches.append(vals)
+            matches.append(hourly_values(cells[i + 2 : i + 26]))
+    if not matches:
+        if has_station_rows:
+            raise StationRowAbsentError("station row absent")
+        raise ValueError("hourly station rows not proven")
     if len(matches) != 1:
-        raise ValueError("station missing or ambiguous")
+        raise ValueError("ambiguous station rows")
     return matches[0]
 
 
@@ -294,16 +319,12 @@ def main():
             try:
                 r = observation(day, parse_station(raw, day, s), now, digest, url, s)
                 if r is None:
-                    print(
-                        "::warning::"
-                        + str(day)
-                        + " "
-                        + s["code"]
-                        + ": all hours missing; no record saved"
-                    )
+                    print(f"::warning::{day} {s['code']}: NO_VALID_HOURS; no record saved")
                     continue
                 rows.append(r)
                 print(day, s["name"], r["coverage"]["valid_hours"], "hours")
+            except StationRowAbsentError:
+                errors[OBS].append(f"{day} {s['code']}: SOURCE_STATION_ROW_ABSENT")
             except Exception as e:
                 errors[OBS].append(f"{day} {s['code']}: {c.public_error_code(e)}")
     if a.forecast == "yes":

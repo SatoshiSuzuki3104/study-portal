@@ -59,9 +59,9 @@ def setup_page(browser, width, successful_photo_urls, automatic=True, *, context
         elif url == "https://fixture.test/nexus-discovery-catalog.json?v=25":
             route.fulfill(content_type="application/json", body=CATALOG)
         elif url.split("/")[-1] in {
-            "nexus-nature-photos.json?v=718",
+            "nexus-nature-photos.json?v=final03-photos3",
             "nexus-mountains-index.json?v=694",
-            "nexus-rivers-index.json?v=694",
+            "nexus-rivers-index.json?v=final03",
             "nexus-volcanoes-catalog.json?v=694",
         }:
             route.fulfill(
@@ -699,7 +699,8 @@ def run_nature_pilot(browser, width):
         "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/"
         "Mount_Fuji_from_Lake_Kawaguchi_s2.jpg/330px-Mount_Fuji_from_Lake_Kawaguchi_s2.jpg"
     )
-    page, launch, panel, requests = setup_page(browser, width, {fuji_url})
+    zao = "https://www.data.jma.go.jp/vois/data/sendai/212_Zaozan/212_"
+    page, launch, panel, requests = setup_page(browser, width, {fuji_url, zao + "picture1.jpg"})
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     launch.click()
@@ -722,14 +723,24 @@ def run_nature_pilot(browser, width):
         }[ids[-1]]
         assert index.locator("li").count() == count
         assert index.get_by_text("収録カードへ").count() == 2
+        photo_count = {"M002": 74, "R002": 4, "V001": 69}[ids[-1]]
+        assert index.get_by_text(f"対象写真登録 {photo_count} / {count}", exact=False).is_visible()
         index.get_by_text("詳細を見る", exact=True).first.click()
         preview = index.locator("article")
         if ids[-1] == "M002":
             assert "夢の散歩" in preview.inner_text()
             assert "2006-06-24" in preview.inner_text()
             assert preview.get_by_text("CC BY-SA 3.0", exact=True).count() == 1
+        elif ids[-1] == "V001":
+            assert "663highland" in preview.inner_text()
+            assert "2014-08-28" in preview.inner_text()
+            assert "「写真原典」で拡大" in preview.inner_text()
+            link = preview.get_by_role("link", name="写真原典", exact=True)
+            assert "Kamuiwakka_Falls_and_Mount_Io" in link.get_attribute("href")
+            assert link.get_attribute("target") == "_blank"
         else:
-            assert "写真未収録" in preview.inner_text()
+            assert "河川一等兵" in preview.inner_text()
+            assert "2011-05-01" in preview.inner_text()
         assert preview.get_attribute("data-dialogue-item") == "nature:" + ids[-1][0] + "101"
         search.fill(term)
         assert preview.count() == 0
@@ -743,7 +754,25 @@ def run_nature_pilot(browser, width):
                 index.get_by_text("詳細を見る", exact=True).click()
                 assert preview.get_by_role("link", name=terms, exact=True).is_visible()
         if ids[-1] == "R002":
+            assert "荒川水系（関東）" in index.inner_text()
+            assert "荒川水系（北陸）" in index.inner_text()
+            search.fill("北陸　荒川")
+            assert index.locator("li").count() == 1
+            search.fill("")
+            only = index.get_by_role("checkbox", name="本川写真ありのみ")
+            only.check()
+            assert index.locator("ul > li").count() == photo_count
+            assert index.get_by_text("収録カードへ").count() == 2
+            search.fill("湧別川")
+            index.get_by_text("詳細を見る", exact=True).click()
+            assert "RJD" in preview.inner_text()
+            assert preview.get_by_text("CC BY 3.0", exact=True).is_visible()
+            only.uncheck()
+            search.fill("渚滑川")
+            index.get_by_text("詳細を見る", exact=True).click()
+            assert "写真未収録" in preview.inner_text()
             search.fill("木曽川水系")
+            assert index.get_by_text("関連施設の写真あり").is_visible()
             index.get_by_text("詳細を見る", exact=True).click()
             assert "木曽川 229 km" in preview.inner_text()
             assert (
@@ -769,6 +798,9 @@ def run_nature_pilot(browser, width):
             for name, author, date in (
                 ("御嶽山", "Ans", "2006-02-18"),
                 ("大雪山", "Noriyoshi Emura", "2015-09-16"),
+                ("十勝岳", "Birdman", "2006-07-03"),
+                ("乗鞍岳", "Alpsdake", "2013-08-27"),
+                ("男体山", "Uraomote yamaneko", "2008-06-14"),
             ):
                 search.fill(name)
                 index.get_by_text("詳細を見る", exact=True).click()
@@ -778,7 +810,26 @@ def run_nature_pilot(browser, width):
             search.fill("")
             only = index.get_by_role("checkbox", name="写真ありのみ")
             only.check()
-            assert 0 < index.locator("ul > li").count() < 100
+            assert index.locator("ul > li").count() == photo_count
+            assert index.get_by_text("収録カードへ").count() == 2
+            search.fill("蔵王山")
+            index.get_by_text("詳細を見る", exact=True).click()
+            assert "2011-11-27" in preview.inner_text()
+            assert "気象庁ホームページより" in preview.inner_text()
+            assert "Wikimedia Commons" not in preview.inner_text()
+            assert (
+                preview.get_by_text("写真原典", exact=True).get_attribute("href")
+                == zao + "index.html"
+            )
+            assert (
+                preview.get_by_text("画像を拡大", exact=True).get_attribute("href")
+                == zao + "picture1.jpg"
+            )
+            assert preview.get_by_text("気象庁利用条件", exact=False).get_attribute("href") == (
+                "https://www.jma.go.jp/jma/kishou/info/coment.html"
+            )
+            preview.scroll_into_view_if_needed()
+            preview.locator("img").wait_for(state="visible")
             search.fill("羅臼岳")
             assert index.locator("ul > li").count() == 1
             only.uncheck()
@@ -1123,7 +1174,7 @@ def verify_science_dialogue(browser, width):
                     }, {once: true});
                 });
             }
-            if (aiFixture.status !== 200) return new Response('{}', {status: aiFixture.status});
+            if (aiFixture.status !== 200) return Response.json({error: aiFixture.error}, {status: aiFixture.status});
             return Response.json({profile: 'discovery_dialogue', itemId: body.item.id, answer: {
                 general: aiFixture.html ? '<img src=x onerror=window.aiInjected=true>' : '合成応答',
                 inference: '合成の推論',
@@ -1221,7 +1272,7 @@ def verify_science_dialogue(browser, width):
     assert first["body"]["turns"] == []
     assert followup["body"]["depth"] == "detailed"
     assert followup["body"]["turns"] == [
-        {"question": "幻日はなぜ見えますか？", "answer": "合成応答\n合成の推論"}
+        {"question": "幻日はなぜ見えますか？", "answer": "一般知識：合成応答\n推論：合成の推論"}
     ]
     assert page.evaluate("Object.keys(localStorage).every(k => !k.includes('.dialogue.'))")
     panel.get_by_role("checkbox", name="この端末に対話履歴を保存").check()
@@ -1257,6 +1308,14 @@ def verify_science_dialogue(browser, width):
     page.evaluate("aiFixture.status = 429")
     send.click()
     expect(status).to_contain_text("利用上限")
+    expect(panel.get_by_text("無料枠の残回数", exact=False)).to_be_visible()
+    for code, label in [
+        ("application_quota_exhausted", "アプリの利用上限"),
+        ("free_quota_exhausted", "Geminiの無料枠"),
+    ]:
+        page.evaluate("code => aiFixture.error = code", code)
+        panel.get_by_role("button", name="再試行").click()
+        expect(status).to_contain_text(label)
     page.evaluate("aiFixture.status = 503")
     panel.get_by_role("button", name="再試行").click()
     expect(status).to_contain_text("現在利用できません")
@@ -1318,11 +1377,20 @@ def verify_cosmos(browser, width):
     assets = {
         "cosmos/index.html": "text/html",
         "cosmos/atlas.css?v=693": "text/css",
-        "cosmos/atlas.mjs?v=731": "text/javascript",
-        "cosmos/catalog.mjs?v=718": "text/javascript",
+        "cosmos/atlas.mjs?v=final04-2": "text/javascript",
+        "cosmos/catalog.mjs?v=final04-2": "text/javascript",
         "assets/cosmos/apollo17-blue-marble.webp": "image/webp",
         "assets/exoplanets/gallery/eso1821a.webp": "image/webp",
     }
+
+    new_images = {
+        "COS-01-002": "assets/cosmos/pia22921.jpg",
+        "COS-01-008": "assets/cosmos/pia23791.jpg",
+        "COS-01-009": "assets/cosmos/pia18182.jpg",
+        "COS-01-010": "assets/cosmos/pia01492.jpg",
+        "COS-03-002": "assets/cosmos/lspm-j0207.jpg",
+    }
+    assets.update({path: "image/jpeg" for path in new_images.values()})
 
     def serve_cosmos(route):
         prefix = "https://fixture.test/"
@@ -1335,7 +1403,50 @@ def verify_cosmos(browser, width):
     page.route("**/*", serve_cosmos)
     page.goto("https://fixture.test/cosmos/index.html")
     page.locator("#count").get_by_text("37件", exact=True).wait_for()
+    assert page.locator("#primary option").count() == 17
+    primary = page.locator("#primary")
+    secondary = page.locator("#secondary")
+    primary.select_option("COS-10-003")
+    secondary.select_option("COS-01-013")
+    assert "約920億光年" in page.locator("#scale-result").inner_text()
+    for marker in ("#marker", "#comparison"):
+        assert 0 <= page.locator(marker).evaluate("(node) => parseFloat(node.style.left)") <= 100
+    primary.select_option("COS-08-001")
+    secondary.select_option("COS-06-001")
+    # All existing cards retain their IDs, an explanation, evidence class and source.
+    cards = page.locator("#topics article")
+    ids = cards.evaluate_all("(items) => items.map(item => item.dataset.topicId)")
+    assert len(set(ids)) == 37
+    assert new_images.keys() <= set(ids)
+    for topic_id in ids:
+        page.locator(f'[data-topic-id="{topic_id}"] button').click()
+        detail = page.locator("#topic-detail")
+        assert detail.get_by_text("科学的根拠：", exact=False).is_visible()
+        if topic_id in new_images:
+            photo = detail.locator("figure img")
+            assert (
+                photo.evaluate("async img => { await img.decode(); return img.naturalWidth }")
+                == 640
+            )
+            assert photo.get_attribute("src") == "../" + new_images[topic_id]
+            assert "NASA" in detail.locator("figcaption").inner_text()
+            for name in ("画像原典", "利用条件"):
+                assert (
+                    detail.get_by_role("link", name=name, exact=True)
+                    .get_attribute("href")
+                    .startswith("https://")
+                )
+        refs = detail.locator("ul a")
+        assert refs.count() > 0
+        assert all(
+            url.startswith("https://")
+            for url in refs.evaluate_all("(items) => items.map(a => a.href)")
+        )
+        page.keyboard.press("Escape")
     page.get_by_role("button", name="水星の詳細を見る", exact=True).click()
+    assert page.get_by_text("赤道直径 約4,879 km", exact=True).is_visible()
+    assert page.get_by_text("質量 約0.330 × 10²⁴ kg", exact=False).is_visible()
+    assert page.locator('a[href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/"]').is_visible()
     page.get_by_role("button", name="約2周", exact=True).click()
     assert page.get_by_text(re.compile(r"^正解。\s*176")).is_visible()
     page.keyboard.press("Escape")
@@ -1346,6 +1457,9 @@ def verify_cosmos(browser, width):
     page.keyboard.press("Escape")
     page.get_by_role("button", name="太陽系外惑星の詳細を見る", exact=True).click()
     quiz = page.get_by_role("dialog")
+    assert "nx-discovery-open" in quiz.get_by_role(
+        "link", name="NEXUS に戻り", exact=False
+    ).get_attribute("href")
     quiz.get_by_role("button", name="0.1倍", exact=True).click()
     assert quiz.get_by_text("面積比が0.01", exact=False).is_visible()
     page.keyboard.press("Escape")
@@ -1382,10 +1496,28 @@ def verify_cosmos(browser, width):
     )
     dialog.get_by_role("button", name="閉じる", exact=True).click()
     page.locator("#category").select_option("0")
-    page.route("**/apollo17-blue-marble.webp", lambda route: route.abort())
-    page.get_by_role("button", name="地球の詳細を見る", exact=True).click()
-    dialog.get_by_text("画像を取得できませんでした。", exact=True).wait_for()
-    page.keyboard.press("Escape")
+    # Earth was loaded during the card sweep. Exercise its first request in a fresh context.
+    failed = browser.new_page(viewport={"width": width, "height": 850})
+    failed.route("**/*", serve_cosmos)
+    blocked = []
+
+    def block_earth(route):
+        blocked.append(route.request.url)
+        route.abort()
+
+    failed.route("**/apollo17-blue-marble.webp", block_earth)
+    failed.goto("https://fixture.test/cosmos/index.html")
+    failed.get_by_role("button", name="地球の詳細を見る", exact=True).click()
+    fallback = failed.get_by_role("dialog")
+    fallback.get_by_text("画像を取得できませんでした。", exact=True).wait_for()
+    assert blocked
+    assert "NASA" in fallback.locator("figcaption").inner_text()
+    assert (
+        fallback.get_by_role("link", name="画像原典").get_attribute("href").startswith("https://")
+    )
+    failed.keyboard.press("Escape")
+    assert not fallback.is_visible()
+    failed.close()
     page.locator("#primary").select_option("COS-06-001")
     assert "約1倍" in page.locator("#scale-result").inner_text()
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
@@ -1402,6 +1534,7 @@ if __name__ == "__main__":
                 print(engine)
                 run(browser, width)
                 run_nature_pilot(browser, width)
+            run_nature_pilot(browser, 768)
             for width in (390, 768, 1200):
                 verify_backdrop_gestures(browser, width)
             verify_equipment_milestone(browser)
@@ -1414,7 +1547,11 @@ if __name__ == "__main__":
                 verify_science_dialogue(browser, width)
             page, launch, panel, _requests = setup_page(browser, 768, set())
             launch.click()
+            cosmos_link = panel.get_by_role("link", name="COSMOS 宇宙科学図鑑", exact=True)
+            expect(cosmos_link).to_have_attribute("href", "./cosmos/index.html")
+            expect(cosmos_link).to_have_attribute("target", "_blank")
             panel.get_by_role("button", name="太陽系外惑星図鑑", exact=True).click()
+            assert cosmos_link.get_attribute("aria-pressed") is None
             panel.get_by_text("既存収録惑星6,476天体｜該当6,476天体", exact=False).wait_for()
             verify_planet_gallery(page, panel)
             page.close()

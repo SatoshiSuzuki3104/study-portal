@@ -46,7 +46,7 @@ def verify_saved_rows(expected, saved):
         raise ValueError("duplicate readback IDs")
     keys = ("record_id", "metric_id", "source_id", "location_id", "local_date", "data_type")
     for row in expected:
-        actual = by_id.get(row["record_id"])
+        actual = by_id.pop(row["record_id"], None)
         if actual is None or any(actual.get(k) != row[k] for k in keys):
             raise ValueError("readback identity mismatch")
         payload = actual.get("payload")

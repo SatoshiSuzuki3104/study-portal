@@ -144,6 +144,33 @@ test('install caches all declared app files and preserves compatibility entrypoi
   assert.ok(w.config.ASSETS.includes('./' + portalScript));
   assert.equal(await (await w.fetchEvent(scope + 'portal4.js?v=6.0-activity-days')).text(), 'app');
 });
+test('COSMOS index and existing assets remain available offline from both public paths', async () => {
+  const w = worker();
+  await w.lifecycle('install');
+  const cache = w.store(w.config.CACHE);
+  const urls = [
+    'cosmos/index.html',
+    'cosmos/atlas.css?v=693',
+    'cosmos/atlas.mjs?v=final04-2',
+    'cosmos/catalog.mjs?v=final04-2',
+    'assets/cosmos/apollo17-blue-marble.webp',
+    'assets/cosmos/pia22921.jpg',
+    'assets/cosmos/pia23791.jpg',
+    'assets/cosmos/pia18182.jpg',
+    'assets/cosmos/pia01492.jpg',
+    'assets/cosmos/lspm-j0207.jpg',
+    'assets/exoplanets/gallery/eso1821a.webp',
+  ];
+  for (const asset of urls) {
+    assert.ok(w.config.ASSETS.includes('./' + asset));
+    await cache.put(scope + asset, new Response(asset));
+    assert.equal(await (await w.fetchEvent(scope + asset)).text(), asset);
+  }
+  assert.equal(
+    await (await w.fetchEvent(scope + 'cosmos/', 'navigate')).text(),
+    'cosmos/index.html',
+  );
+});
 test('character art preserves offline access without precaching the HOME portrait', async () => {
   const entry = scope + 'frontend/home/character-art.js?v=2';
   const atlas = scope + 'assets/startup/observers.webp';
@@ -333,4 +360,72 @@ test('world icon cache preserves exact revision identity and rejects non-PNG res
     assert.equal(await (await w.fetchEvent(icon + '?v=' + version)).text(), icon + '?v=' + version);
   }
   assert.equal((await w.fetchEvent(icon + '?v=3')).type, 'error');
+});
+
+test('cached and live batch requests use the numbering API of the loaded HTML', async () => {
+  const html = fs.readFileSync(
+    path.join(__dirname, '../../技術資格 Study Portal Ver.2.6.html'),
+    'utf8',
+  );
+  const script = fs.readFileSync(path.join(__dirname, '../../direct414.js'), 'utf8');
+  const current =
+    html.slice(
+      html.indexOf('function questionSectionSize'),
+      html.indexOf('function registrationRule'),
+    ) + html.match(/function printedQuestion\([^}]+}/)[0];
+  const legacy = 'function printedQuestion(q){return q}';
+  const jsUrl = scope + html.match(/src="(direct414\.js[^"]*)"/)[1];
+  for (const offline of ['html', 'js', 'none', 'both']) {
+    const w = worker(async (request) => {
+      const js = (request.url || request).includes('direct414.js');
+      if (offline === 'both' || offline === (js ? 'js' : 'html')) throw Error('offline');
+      return new Response(js ? script : current);
+    });
+    const entry = new URL(w.config.ENTRY, scope).href;
+    await w.store(w.config.CACHE).put(entry, new Response(legacy));
+    // The direct script is identical before and after the HTML change.
+    await w.store(w.config.CACHE).put(
+      new URL(
+        w.config.ASSETS.find((a) => a.includes('direct414.js')),
+        scope,
+      ).href,
+      new Response(script),
+    );
+    const shell = await (await w.fetchEvent(entry, 'navigate')).text();
+    const direct = await (await w.fetchEvent(jsUrl)).text();
+    const prompts = [];
+    const sandbox = {
+      state: { sel: { id: 'sekoP', year: '2024', sub: 0, q: 44 }, chat: {} },
+      qual: () => ({ id: 'sekoP' }),
+      sub: () => ({ count: 73 }),
+      gen: () => '',
+      target: () => '',
+      studySourceMode: () => 'web',
+      answerEntries: () => [],
+      recordKey: (q) => q,
+      openUrl: () => {},
+      copyGenreText: (s) => prompts.push(s),
+      window: {
+        confirm: (s) => {
+          prompts.push(s);
+          return true;
+        },
+      },
+    };
+    vm.runInNewContext(
+      [
+        shell,
+        direct.match(/function direct414BatchQuestions[\s\S]*?\n}/)[0],
+        direct.match(/function requestStudyBatch\(\)[\s\S]*?\n  }/)[0],
+        'requestStudyBatch()',
+      ].join('\n'),
+      sandbox,
+    );
+    assert.equal(prompts.length, 2);
+    for (const p of prompts)
+      assert.ok(
+        p.includes(['html', 'both'].includes(offline) ? '問44、問45、問46' : '問A44、問B1、問B2'),
+        p,
+      );
+  }
 });

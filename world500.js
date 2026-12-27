@@ -1658,11 +1658,16 @@ function createSharedObservationHistory(now = Date.now) {
 })(window);
   /* Operate on aligned, finite samples; callers decide eligibility and minimum coverage. */
 function centerScaledSamples(values) {
-  const scale = values.reduce((max, value) => Math.max(max, Math.abs(value)), 0);
-  if (!scale) return values;
-  const scaled = values.map((value) => value / scale);
-  const mean = scaled.reduce((sum, value) => sum + value, 0) / scaled.length;
-  return scaled.map((value) => value - mean);
+  const scale = values.reduce((max, value) => Math.max(max, Math.abs(value)), 0) || 1;
+  const origin = values[0];
+  // Subtract the common offset before scaling: rounding near 1 can otherwise
+  // erase the mean or distort the variance of representably distinct readings.
+  const shifted = values.map((value) => {
+    const delta = value - origin;
+    return Number.isFinite(delta) ? delta / scale : value / scale - origin / scale;
+  });
+  const mean = shifted.reduce((sum, value) => sum + value, 0) / values.length;
+  return shifted.map((value) => value - mean);
 }
 
 function sampleDot(a, b) {
@@ -1997,10 +2002,7 @@ function createSciencePeriodicAnalysis() {
     const n = rows.length;
     if (n < 16 || n > 8192) return { status: 'unsupported_length', n };
     if ((n & (n - 1)) !== 0) return { status: 'power_of_two_required', n };
-    const scale = rows.reduce((m, p) => Math.max(m, Math.abs(p.value)), 0) || 1;
-    const real = rows.map((p) => p.value / scale);
-    const mean = real.reduce((s, v) => s + v, 0) / n;
-    for (let i = 0; i < n; i++) real[i] -= mean;
+    const real = centerScaledSamples(rows.map((p) => p.value));
     const energy = real.reduce((s, v) => s + v * v, 0);
     if (!(energy > 0)) return { status: 'constant_series', n };
     const imag = new Array(n).fill(0);
@@ -2108,10 +2110,7 @@ function scienceMultipleRegression(rows, predictorCount, minPairs = 10) {
   if (n < minPairs) return { ...info, status: 'insufficient_samples' };
   const dot = (a, b) => a.reduce((sum, v, i) => sum + v * b[i], 0);
   function standardize(values) {
-    const scale = values.reduce((m, v) => Math.max(m, Math.abs(v)), 0) || 1;
-    const a = values.map((v) => v / scale);
-    const mean = a.reduce((sum, v) => sum + v, 0) / n;
-    const centered = a.map((v) => v - mean);
+    const centered = centerScaledSamples(values);
     const sd = Math.sqrt(dot(centered, centered) / n);
     return sd > 0 ? centered.map((v) => v / sd) : null;
   }
@@ -2168,17 +2167,6 @@ function createScienceStructureAnalysis() {
     return true;
   }
 
-  function scaledCentered(values) {
-    const scale = values.reduce((m, value) => Math.max(m, Math.abs(value)), 0) || 1;
-    const origin = values[0];
-    const shifted = values.map((value) => {
-      const delta = value - origin;
-      return Number.isFinite(delta) ? delta / scale : value / scale - origin / scale;
-    });
-    const mean = shifted.reduce((sum, value) => sum + value, 0) / values.length;
-    return shifted.map((value) => value - mean);
-  }
-
   function pca(rows, dimensions) {
     if (!Number.isInteger(dimensions) || dimensions < 2 || dimensions > 12) {
       throw new RangeError('invalid dimensions');
@@ -2191,7 +2179,7 @@ function createScienceStructureAnalysis() {
     if (n < Math.max(10, dimensions + 1)) return { ...info, status: 'insufficient_samples' };
     const dot = (a, b) => a.reduce((sum, v, i) => sum + v * b[i], 0);
     const columns = Array.from({ length: dimensions }, (_, j) => {
-      const centered = scaledCentered(valid.map((row) => row[j]));
+      const centered = centerScaledSamples(valid.map((row) => row[j]));
       const norm = Math.sqrt(dot(centered, centered));
       return norm > 0 ? centered.map((v) => v / norm) : null;
     });
@@ -2250,7 +2238,7 @@ function createScienceStructureAnalysis() {
     const n = values.length;
     if (n < 2 * minSegment) return { status: 'insufficient_samples', n };
     if (!finiteDense(values)) return { status: 'missing_values', n };
-    const centered = scaledCentered(values);
+    const centered = centerScaledSamples(values);
     const total = centered.reduce((s, a) => s + a * a, 0);
     if (!(total > 0)) return { status: 'constant_series', n };
     let prefix = 0;
@@ -2440,7 +2428,7 @@ function createScienceAnalysisSession({ cryptoProvider, sourceRevision }) {
   }
   return { run, availableMethods: engine.availableMethods, verifyRecord: replay.verify };
 }
-const SCIENCE_REVISION = 'd207af77507432b42ffae3e83e6fe02d09b3810f2020b377e057a1eb266aed4c';
+const SCIENCE_REVISION = 'fa108f789b949b2fc882407f5259dccb8a6093d767cfaa09bea93a88cc9ecaee';
   // The dashboard has already rejected blocked, partial and nonnumeric rows.
 function appendResearchControls(root, catalog, selection, daily, active) {
   const { series, start, end, style } = selection;

@@ -469,8 +469,9 @@ function sp40QualCommit(p, source) {
         }
         added++;
       }
-      if (source !== 'extension140' || !Object.hasOwn(sp32Read('meta'), k))
-        cards += sp32Ingest(k, r, plan.url, now);
+      const keepMeta = source === 'extension140' && Object.hasOwn(sp32Read('meta'), k);
+      const incoming = keepMeta ? { extra: { cards: r.extra?.cards } } : r;
+      cards += sp32Ingest(k, incoming, plan.url, now);
       targets.push({ mode: 'qual', id: k, label: activityDateLabel(k) });
     }
     if (source !== 'extension140') captureDailyActivity();
@@ -700,15 +701,28 @@ function sp140Plan(draft, packets, batch) {
         let skipped = 0;
         if (p.kind === 'qual') {
           const plan = sp40QualPlan(p);
+          const supplements = [];
           const rows = p.meta.rows.filter((_, i) => {
             const id = p.meta.scope + '|' + plan.rows[i].n;
             const registered = Object.hasOwn(state.answers, id);
+            if (registered && !batch && plan.rows[i].extra?.cards?.length) {
+              applying = true;
+              const incoming = { extra: { cards: plan.rows[i].extra.cards } };
+              if (sp32Ingest(id, incoming, plan.url, new Date().toISOString())) {
+                supplements.push({ mode: 'qual', id, label: activityDateLabel(id) });
+                return false;
+              }
+            }
             if (registered) skipped++;
             return !registered;
           });
           if (rows.length) {
             applying = true;
             result = sp40QualCommit({ ...p, meta: { ...p.meta, rows } }, 'extension140');
+          }
+          if (supplements.length) {
+            result ||= { targets: [] };
+            result.targets.push(...supplements);
           }
         } else if (p.kind === 'diary') {
           const plan = diary418Plan(p);

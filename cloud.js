@@ -535,6 +535,7 @@
       (active !== navigationControl &&
         ['INPUT', 'TEXTAREA', 'SELECT'].includes(active?.tagName) &&
         active.closest('main') &&
+        !active.matches('#homeReview input[type="checkbox"]') &&
         ![
           'filter',
           'answerSearch',
@@ -710,6 +711,7 @@
           .slice(0, 250),
       );
       e.status = res.status;
+      if (path === '/functions/v1/nexus-ai-insight' && res.status === 429) e.code = obj?.error;
       throw e;
     }
     return obj;
@@ -805,8 +807,25 @@
       dictionary: [],
       sp32: { plans: clone(o.v15?.sp32?.plans || {}) },
     };
+    delete o.homeReviewProgress;
     o.historyEpoch = e;
     return o;
+  }
+  function reviewNavigationWinner(base, local, remote) {
+    if (local.homeReviewMode === remote.homeReviewMode) return undefined;
+    const baseMode = base?.homeReviewMode ?? 'due';
+    const localMode = local.homeReviewMode ?? 'due';
+    const remoteMode = remote.homeReviewMode ?? 'due';
+    if (![localMode, remoteMode].every((mode) => ['due', 'retry', 'all'].includes(mode)))
+      return undefined;
+    // A cursor only makes sense in the mode that created it.
+    if (localMode !== remoteMode) {
+      if (localMode === baseMode) return remote;
+      if (remoteMode === baseMode) return local;
+    }
+    const updated = (state) =>
+      Number.isFinite(state.homeReviewProgress?.updated) ? state.homeReviewProgress.updated : 0;
+    return updated(local) > updated(remote) ? local : remote;
   }
   function merge(b, l, r, path = [], items = [], choices = {}) {
     if (!path.length && plain(b) && plain(l) && plain(r)) {
@@ -820,6 +839,33 @@
     if (eq(l, r)) return clone(l);
     if (eq(l, b)) return clone(r);
     if (eq(r, b)) return clone(l);
+    // Keep shuffle seed and cursor together. Navigation must not block learning sync.
+    if (path.length === 1 && path[0] === 'homeReviewProgress' && plain(l) && plain(r)) {
+      return clone(l.updated > r.updated ? l : r);
+    }
+    if (
+      path.length === 2 &&
+      path[0] === 'homeReviewFilters' &&
+      (path[1] === 'levels' || path[1] === 'excluded')
+    ) {
+      const levels = path[1] === 'levels';
+      const defaultLevels =
+        levels && typeof difficultyColors !== 'undefined' ? Object.keys(difficultyColors) : [];
+      const baseline = b === undefined ? defaultLevels : b;
+      const valid = (value) =>
+        Array.isArray(value) &&
+        value.every((key) => typeof key === 'string' && (!levels || defaultLevels.includes(key)));
+      if ([baseline, l, r].every(valid)) {
+        // A preference edit changes membership, not the whole selection array.
+        const previous = new Set(baseline);
+        const local = new Set(l);
+        const remote = new Set(r);
+        const keys = levels ? defaultLevels : [...new Set([...baseline, ...l, ...r])].sort();
+        return keys.filter((key) =>
+          local.has(key) === previous.has(key) ? remote.has(key) : local.has(key),
+        );
+      }
+    }
     if (path.length === 1 && path[0] === 'recent' && Array.isArray(l) && Array.isArray(r)) {
       let m = new Map();
       for (const x of [...l, ...r]) if (x?.k && !m.has(x.k)) m.set(x.k, x);
@@ -837,8 +883,12 @@
       Boolean(l?.deleted) !== Boolean(r?.deleted);
     if (!atomicRecord && !diaryDeletion && plain(l) && plain(r) && (plain(b) || b === undefined)) {
       let out = {};
+      const navigation = !path.length && reviewNavigationWinner(b, l, r);
       for (const k of new Set([...Object.keys(b || {}), ...Object.keys(l), ...Object.keys(r)])) {
-        let v = merge(b?.[k], l[k], r[k], [...path, k], items, choices);
+        const v =
+          navigation && (k === 'homeReviewMode' || k === 'homeReviewProgress')
+            ? clone(navigation[k])
+            : merge(b?.[k], l[k], r[k], [...path, k], items, choices);
         if (v !== undefined) out[k] = v;
       }
       return out;
@@ -917,6 +967,14 @@
     persistMeta({ base: clone(remote), revision, syncedAt }, s);
     if (!eq(snapshot(state), next)) redraw(s);
     else state = s;
+    // Retire the unscoped preference only once a cloud copy is confirmed.
+    if (remote.homeReviewFilters && typeof legacyFilterKey === 'string') {
+      try {
+        localStorage.removeItem(legacyFilterKey);
+      } catch {
+        // Storage may be blocked.
+      }
+    }
   }
   // Project only additions onto the exact remote payload. Older records may carry
   // fields that the current Portal normalizes away when displaying them.
@@ -1157,6 +1215,11 @@
         if (items.length) {
           showConflict({ kind: 'sync', items, base, local, remote, rev, updated: row?.updated_at });
           return;
+        }
+        // Only seed a legacy device preference after checking the account for an existing one.
+        if (!merged.homeReviewFilters && !base.homeReviewFilters) {
+          const legacy = window.legacyHomeReviewFilters?.();
+          if (legacy) merged.homeReviewFilters = legacy;
         }
         if (row && eq(merged, remote)) {
           if (dirty()) {

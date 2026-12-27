@@ -196,13 +196,25 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--days", type=int, default=7)
     parser.add_argument("--output", type=Path, default=Path("air_evidence_matrix.json"))
+    parser.add_argument("--quality-report", type=Path)
+    parser.add_argument("--source-commit")
     args = parser.parse_args()
     if not 1 <= args.days <= 14:
         parser.error("days must be 1–14")
     today = dt.datetime.now(UTC).astimezone(JST).date()
     start = today - dt.timedelta(days=args.days - 1)
-    summary = matrix(fetch_rows(start, today))
-    summary.update(start=start.isoformat(), end=today.isoformat())
+    if args.quality_report is not None or args.source_commit is not None:
+        if not args.quality_report or not args.source_commit or args.days != 7:
+            parser.error("require a seven-day report and its source commit")
+        summary = json.loads(args.quality_report.read_text(encoding="utf-8"))["seven_day_evidence"]
+        require(summary["source_commit"] == args.source_commit, "wrong source commit")
+        require(set(summary["metrics"]) == set(METRICS), "incomplete evidence")
+        end = dt.date.fromisoformat(summary["end"])
+        require(summary["start"] == (end - dt.timedelta(days=6)).isoformat(), "wrong window")
+        require(end in (today, today - dt.timedelta(days=1)), "stale report")
+    else:
+        summary = matrix(fetch_rows(start, today))
+        summary.update(start=start.isoformat(), end=today.isoformat())
     args.output.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps({k: v for k, v in summary.items() if k != "metrics"}, ensure_ascii=False))
     if summary["audit_status"] != "arithmetic_checked":
