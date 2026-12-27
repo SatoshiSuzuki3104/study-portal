@@ -1089,18 +1089,36 @@ function setupHomeReview() {
   const filters = el('div', '', 'row');
   filters.setAttribute('role', 'group');
   filters.setAttribute('aria-label', '難易度（複数選択可）');
+  const filterKey = 'techStudyPortal.homeReviewFilters.v1';
   const levels = new Set(Object.keys(difficultyColors));
+  const excluded = new Set();
+  try {
+    const saved = JSON.parse(localStorage.getItem(filterKey) || '{}');
+    if (Array.isArray(saved?.levels) && saved.levels.every(level =>
+      typeof level === 'string' && Object.hasOwn(difficultyColors, level))) {
+      for (const level of levels) if (!saved.levels.includes(level)) levels.delete(level);
+    }
+    if (Array.isArray(saved?.excluded)) {
+      for (const id of saved.excluded) if (typeof id === 'string') excluded.add(id);
+    }
+  } catch { /* Keep defaults if storage is blocked or invalid. */ }
+  function applyFilters() {
+    try {
+      localStorage.setItem(filterKey, JSON.stringify({ levels: [...levels], excluded: [...excluded] }));
+    } catch { /* Filters still work for this session. */ }
+    reset(mode);
+  }
   for (const [level, color] of Object.entries(difficultyColors)) {
     const label = el('label', level);
     const box = el('input');
     box.type = 'checkbox';
-    box.checked = true;
+    box.checked = levels.has(level);
     box.style.cssText = 'width:16px;height:16px;margin:0 5px 0 0;accent-color:' + color;
     label.style.cssText = 'display:inline-flex;align-items:center;padding:6px;border-radius:6px;background:white;color:' + color;
     box.onchange = () => {
       if (box.checked) levels.add(level);
       else levels.delete(level);
-      reset(mode);
+      applyFilters();
     };
     label.prepend(box);
     filters.append(label);
@@ -1109,7 +1127,6 @@ function setupHomeReview() {
   const summary = el('summary');
   const options = el('div', '', 'row');
   qualifications.append(summary, options);
-  const excluded = new Set();
   let previousOptions;
   function updateQualifications(cards) {
     const names = new Map();
@@ -1133,7 +1150,7 @@ function setupHomeReview() {
       box.onchange = () => {
         if (box.checked) excluded.delete(id);
         else excluded.add(id);
-        reset(mode);
+        applyFilters();
       };
       label.prepend(box);
       options.append(label);

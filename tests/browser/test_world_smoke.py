@@ -17,14 +17,17 @@ HTML = ROOT / "技術資格 Study Portal Ver.2.6.html"
 
 
 def check_home_review(browser, document):
-    """Exercise the actual HOME controls with two synthetic cards and no storage."""
+    """Exercise the actual HOME controls with two synthetic cards and isolated storage."""
     page = browser.new_page(viewport={"width": 390, "height": 844})
     page.route("**/*", lambda route: route.abort())
-    page.set_content('<main id="homePane">' + str(document.select_one("#homeReview")) + "</main>")
+    markup = '<main id="homePane">' + str(document.select_one("#homeReview")) + "</main>"
+    url = "https://home.test/"
+    page.route(url, lambda route: route.fulfill(content_type="text/html", body=markup))
+    page.goto(url)
     html = HTML.read_text(encoding="utf-8")
     code = html[html.index("function homeReviewQueue") : html.index("function sp32RenderCards")]
-    page.add_script_tag(
-        content="""
+    script = (
+        """
         const $ = id => document.getElementById(id);
         const el = (tag, text) => Object.assign(document.createElement(tag), {textContent: text});
         function answerAction(label, onclick) {
@@ -48,6 +51,8 @@ def check_home_review(browser, document):
         + "refreshHomeReview();"
     )
 
+    page.add_script_tag(content=script)
+
     def button(name):
         return page.get_by_role("button", name=name, exact=True)
 
@@ -57,6 +62,12 @@ def check_home_review(browser, document):
     page.locator("#homeReview summary").click()
     qualification = page.get_by_role("checkbox", name="資格y")
     qualification.uncheck()
+    expect(button("期限到来 0")).to_be_visible()
+    page.reload()
+    page.add_script_tag(content=script)
+    page.locator("#homeReview summary").click()
+    expect(hard).not_to_be_checked()
+    expect(qualification).not_to_be_checked()
     expect(button("期限到来 0")).to_be_visible()
     hard.check()
     expect(button("期限到来 1")).to_be_visible()
