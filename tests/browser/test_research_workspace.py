@@ -72,9 +72,17 @@ def check_knowledge_discovery(engine, serve_portal):
     register(metadata, "https://chatgpt.com/c/fixture-knowledge")
     detail.wait_for()
     review = detail.locator("#paperReviewBox")
-    assert "合成試験問題" in review.inner_text()
+    answers = {card["q"]: card["a"] for card in metadata["rows"][0]["cards"]}
+    question = review.locator("#paperCardFace h3")
+    first = question.inner_text()
+    review.get_by_role("button", name="次へ").click()
+    assert {first, question.inner_text()} == set(answers)
+    review.get_by_role("button", name="前へ").click()
+    assert question.inner_text() == first
+    position = review.get_by_role("button", name="覚えた", exact=True).bounding_box()
     review.get_by_role("button", name="答えを表示").click()
-    assert "合成試験の答え" in review.inner_text()
+    assert answers[first] in review.inner_text()
+    assert review.get_by_role("button", name="覚えた", exact=True).bounding_box() == position
     review.get_by_role("button", name="覚えた", exact=True).click()
     assert page.evaluate("Object.values(paperData().reviews).length") == 1
     assert page.evaluate("paperRows()[0][1].level") == 0
