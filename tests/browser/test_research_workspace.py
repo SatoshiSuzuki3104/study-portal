@@ -83,7 +83,21 @@ def check_knowledge_discovery(engine, serve_portal):
     review.get_by_role("button", name="答えを表示").click()
     assert answers[first] in review.inner_text()
     assert review.get_by_role("button", name="覚えた", exact=True).bounding_box() == position
+    expected = page.evaluate(
+        """question => {
+        const row = paperCardRows().find(row => row.c.q === question);
+        return [row.id, row.cid];
+    }""",
+        first,
+    )
     review.get_by_role("button", name="覚えた", exact=True).click()
+    assert (
+        page.evaluate("""() => {
+        const review = Object.values(paperData().reviews)[0];
+        return [review.id, review.card];
+    }""")
+        == expected
+    )
     assert page.evaluate("Object.values(paperData().reviews).length") == 1
     assert page.evaluate("paperRows()[0][1].level") == 0
     await_save = "window.portalDB.flush()"

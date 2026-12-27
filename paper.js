@@ -2762,8 +2762,10 @@ function paperRenderMap() {
   if (filtered.length > 100)
     timeline.append(el('p', '先頭100件。検索条件で絞り込めます。', 'muted'));
 }
-const paperCardRank = createCardRank();
+// A cached portal shell may predate the shared shuffle helper.
+const paperCardRank = typeof createCardRank === 'function' ? createCardRank() : null;
 function paperCardRows() {
+  if (!paperCardRank) return paperCardCandidates();
   const rank = ({ id, cid }) => paperCardRank(JSON.stringify([id, cid]));
   return paperCardCandidates().sort((a, b) => rank(a) - rank(b));
 }
