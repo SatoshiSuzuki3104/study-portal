@@ -45,10 +45,13 @@
       ],
       "wikipedia": {
         "summary": "日吉ダムへ水が集まる範囲での一日の雨を深さで示す。各地点が代表する面積の割合で雨量を加重平均する例を考える。",
-        "scope": "日吉ダム流域平均日雨量の基礎概念",
+        "scope": "日吉ダム流域平均日雨量の基礎概念。英語版は背景資料。日本語版は未確認。",
         "difference": "流域の雨がすべて直ちにダムへ入るわけではない。",
         "ja": null,
-        "en": null,
+        "en": {
+          "title": "Water resources",
+          "url": "https://en.wikipedia.org/wiki/Water_resources"
+        },
         "checked_at": "2026-12-28",
         "attribution": "独自要約。参照資料は各章に記載。Wikipediaの転載なし。"
       },

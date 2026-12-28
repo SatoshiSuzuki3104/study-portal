@@ -45,10 +45,13 @@
       ],
       "wikipedia": {
         "summary": "関西の対象6電源の出力合計に占める太陽光、風力、水力、バイオマスの比率。同じ区間の再エネ4電源を足し、火力と原子力を加えた正の総量で割る。",
-        "scope": "再エネ比率の基礎概念",
+        "scope": "再エネ比率の基礎概念。英語版は背景資料。日本語版は未確認。",
         "difference": "地域需要や揚水を含む分母ではない。6系列の欠落時には計算しない。",
         "ja": null,
-        "en": null,
+        "en": {
+          "title": "Electric power transmission",
+          "url": "https://en.wikipedia.org/wiki/Electric_power_transmission"
+        },
         "checked_at": "2026-12-28",
         "attribution": "独自要約。参照資料は各章に記載。Wikipediaの転載なし。"
       },

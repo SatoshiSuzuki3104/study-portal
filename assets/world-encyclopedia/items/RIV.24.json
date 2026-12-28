@@ -45,10 +45,13 @@
       ],
       "wikipedia": {
         "summary": "宇治川の流量予報の中央50%の広がりを四分位範囲で測る。同じ予報集合の第3四分位数から第1四分位数を引く。",
-        "scope": "宇治川流量予報（四分位範囲）の基礎概念",
+        "scope": "宇治川流量予報（四分位範囲）の基礎概念。英語版は背景資料。日本語版は未確認。",
         "difference": "幅が小さくても系統的な予報の偏りは残る。",
         "ja": null,
-        "en": null,
+        "en": {
+          "title": "Water resources",
+          "url": "https://en.wikipedia.org/wiki/Water_resources"
+        },
         "checked_at": "2026-12-28",
         "attribution": "独自要約。参照資料は各章に記載。Wikipediaの転載なし。"
       },

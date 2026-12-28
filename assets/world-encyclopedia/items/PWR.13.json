@@ -45,10 +45,13 @@
       ],
       "wikipedia": {
         "summary": "生物由来燃料の発電分。混焼では燃料全体とバイオマス寄与分を分ける。熱量比で按分する仮定のもとで発電出力に対象割合を掛ける。",
-        "scope": "バイオマス発電出力の基礎概念",
+        "scope": "バイオマス発電出力の基礎概念。英語版は背景資料。日本語版は未確認。",
         "difference": "含水率が異なると質量比と熱量比は一致しない。",
         "ja": null,
-        "en": null,
+        "en": {
+          "title": "Electric power transmission",
+          "url": "https://en.wikipedia.org/wiki/Electric_power_transmission"
+        },
         "checked_at": "2026-12-28",
         "attribution": "独自要約。参照資料は各章に記載。Wikipediaの転載なし。"
       },

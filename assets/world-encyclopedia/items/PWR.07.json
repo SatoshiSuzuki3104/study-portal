@@ -45,10 +45,13 @@
       ],
       "wikipedia": {
         "summary": "需要に対して供給余力がどれほどあるかを示す。供給力から需要を引き、正の需要で割って百分率にする。",
-        "scope": "予備率の基礎概念",
+        "scope": "予備率の基礎概念。英語版は背景資料。日本語版は未確認。",
         "difference": "供給力で割ると別の比率になる。",
         "ja": null,
-        "en": null,
+        "en": {
+          "title": "Electric power transmission",
+          "url": "https://en.wikipedia.org/wiki/Electric_power_transmission"
+        },
         "checked_at": "2026-12-28",
         "attribution": "独自要約。参照資料は各章に記載。Wikipediaの転載なし。"
       },

@@ -45,10 +45,13 @@
       ],
       "wikipedia": {
         "summary": "上池から下池へ水を戻して発電する運転の出力。揚水に使った電力量に往復効率を掛け発電量を見積もる。",
-        "scope": "揚水発電出力の基礎概念",
+        "scope": "揚水発電出力の基礎概念。英語版は背景資料。日本語版は未確認。",
         "difference": "充填に当たる揚水を発電として加えない。",
         "ja": null,
-        "en": null,
+        "en": {
+          "title": "Electric power transmission",
+          "url": "https://en.wikipedia.org/wiki/Electric_power_transmission"
+        },
         "checked_at": "2026-12-28",
         "attribution": "独自要約。参照資料は各章に記載。Wikipediaの転載なし。"
       },

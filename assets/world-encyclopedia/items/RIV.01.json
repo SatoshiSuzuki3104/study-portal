@@ -45,10 +45,13 @@
       ],
       "wikipedia": {
         "summary": "枚方観測所の基準面から水面までの高さ。川底からの水深とは区別する。同じ基準面で水面の位置を記録し時刻順に並べる。",
-        "scope": "淀川水位（枚方）の基礎概念",
+        "scope": "淀川水位（枚方）の基礎概念。英語版は背景資料。日本語版は未確認。",
         "difference": "異なる地点の水位をそのまま標高差にできない。",
         "ja": null,
-        "en": null,
+        "en": {
+          "title": "Water resources",
+          "url": "https://en.wikipedia.org/wiki/Water_resources"
+        },
         "checked_at": "2026-12-28",
         "attribution": "独自要約。参照資料は各章に記載。Wikipediaの転載なし。"
       },

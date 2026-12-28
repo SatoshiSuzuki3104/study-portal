@@ -45,10 +45,13 @@
       ],
       "wikipedia": {
         "summary": "燃料の熱を利用した発電の電力。燃料投入量と発電量で効率を調べられる。同じ時間の投入熱量を電力量相当にそろえ発電端効率を掛ける。",
-        "scope": "火力発電出力の基礎概念",
+        "scope": "火力発電出力の基礎概念。英語版は背景資料。日本語版は未確認。",
         "difference": "発電端と所内消費を引いた送電端を混ぜない。",
         "ja": null,
-        "en": null,
+        "en": {
+          "title": "Electric power transmission",
+          "url": "https://en.wikipedia.org/wiki/Electric_power_transmission"
+        },
         "checked_at": "2026-12-28",
         "attribution": "独自要約。参照資料は各章に記載。Wikipediaの転載なし。"
       },

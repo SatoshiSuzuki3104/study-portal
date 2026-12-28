@@ -45,10 +45,13 @@
       ],
       "wikipedia": {
         "summary": "日吉ダムから下流へ流れる水の単位時間当たりの体積。区間平均放流量と継続秒数の積で放流体積に換える。",
-        "scope": "日吉ダム放流量の基礎概念",
+        "scope": "日吉ダム放流量の基礎概念。英語版は背景資料。日本語版は未確認。",
         "difference": "下流地点の流量には支川や到達時間が影響する。",
         "ja": null,
-        "en": null,
+        "en": {
+          "title": "Water resources",
+          "url": "https://en.wikipedia.org/wiki/Water_resources"
+        },
         "checked_at": "2026-12-28",
         "attribution": "独自要約。参照資料は各章に記載。Wikipediaの転載なし。"
       },

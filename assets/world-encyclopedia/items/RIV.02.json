@@ -45,10 +45,13 @@
       ],
       "wikipedia": {
         "summary": "枚方で0時の水位が前日の同時刻からどれだけ動いたかを示す。当日0時の値から前日0時の値を引く。",
-        "scope": "淀川水位前日差（枚方・0時）の基礎概念",
+        "scope": "淀川水位前日差（枚方・0時）の基礎概念。英語版は背景資料。日本語版は未確認。",
         "difference": "途中に洪水のピークがあっても両端だけでは分からない。",
         "ja": null,
-        "en": null,
+        "en": {
+          "title": "Water resources",
+          "url": "https://en.wikipedia.org/wiki/Water_resources"
+        },
         "checked_at": "2026-12-28",
         "attribution": "独自要約。参照資料は各章に記載。Wikipediaの転載なし。"
       },

@@ -45,10 +45,13 @@
       ],
       "wikipedia": {
         "summary": "高浜の河川断面を単位時間に通る水の体積。断面積と断面平均流速を掛ける。流速が不均一なら小区画で積を求めて足す。",
-        "scope": "淀川流量（高浜）の基礎概念",
+        "scope": "淀川流量（高浜）の基礎概念。英語版は背景資料。日本語版は未確認。",
         "difference": "水質採取時の流量は日平均と限らない。",
         "ja": null,
-        "en": null,
+        "en": {
+          "title": "Water resources",
+          "url": "https://en.wikipedia.org/wiki/Water_resources"
+        },
         "checked_at": "2026-12-28",
         "attribution": "独自要約。参照資料は各章に記載。Wikipediaの転載なし。"
       },

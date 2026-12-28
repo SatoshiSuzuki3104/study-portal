@@ -45,10 +45,13 @@
       ],
       "wikipedia": {
         "summary": "琵琶湖の連続する2日間の6時の水位差。当日の値から前日を引き、負の水位でも符号を保つ。",
-        "scope": "琵琶湖水位前日差（6時）の基礎概念",
+        "scope": "琵琶湖水位前日差（6時）の基礎概念。英語版は背景資料。日本語版は未確認。",
         "difference": "日平均の差に置き換えない。",
         "ja": null,
-        "en": null,
+        "en": {
+          "title": "Water resources",
+          "url": "https://en.wikipedia.org/wiki/Water_resources"
+        },
         "checked_at": "2026-12-28",
         "attribution": "独自要約。参照資料は各章に記載。Wikipediaの転載なし。"
       },

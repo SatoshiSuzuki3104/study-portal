@@ -45,10 +45,13 @@
       ],
       "wikipedia": {
         "summary": "卸電力スポット市場で関西エリアに対応する時間帯別の単価。対象の受渡区間の単価に同区間の電力量を掛ける。",
-        "scope": "JEPX関西エリア価格の基礎概念",
+        "scope": "JEPX関西エリア価格の基礎概念。英語版は背景資料。日本語版は未確認。",
         "difference": "小売請求額には別の料金項目もある。",
         "ja": null,
-        "en": null,
+        "en": {
+          "title": "Electric power transmission",
+          "url": "https://en.wikipedia.org/wiki/Electric_power_transmission"
+        },
         "checked_at": "2026-12-28",
         "attribution": "独自要約。参照資料は各章に記載。Wikipediaの転載なし。"
       },

@@ -45,10 +45,13 @@
       ],
       "wikipedia": {
         "summary": "下池から上池へ水を送るために消費する電力。消費電力の大きさに連続運転時間を掛ける。",
-        "scope": "揚水動力の基礎概念",
+        "scope": "揚水動力の基礎概念。英語版は背景資料。日本語版は未確認。",
         "difference": "発電側を正にする資料では消費が負で載ることがある。",
         "ja": null,
-        "en": null,
+        "en": {
+          "title": "Electric power transmission",
+          "url": "https://en.wikipedia.org/wiki/Electric_power_transmission"
+        },
         "checked_at": "2026-12-28",
         "attribution": "独自要約。参照資料は各章に記載。Wikipediaの転載なし。"
       },

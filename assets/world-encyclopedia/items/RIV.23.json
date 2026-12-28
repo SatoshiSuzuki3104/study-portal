@@ -45,10 +45,13 @@
       ],
       "wikipedia": {
         "summary": "宇治川に対応づけた河川モデルの流量予報。複数の予測の中心を中央値で示す。同じ初期時刻と対象日の予測を小さい順に並べて中央を読む。",
-        "scope": "宇治川流量予報（中央値）の基礎概念",
+        "scope": "宇治川流量予報（中央値）の基礎概念。英語版は背景資料。日本語版は未確認。",
         "difference": "格子の予報と観測所での実測は異なる。",
         "ja": null,
-        "en": null,
+        "en": {
+          "title": "Water resources",
+          "url": "https://en.wikipedia.org/wiki/Water_resources"
+        },
         "checked_at": "2026-12-28",
         "attribution": "独自要約。参照資料は各章に記載。Wikipediaの転載なし。"
       },

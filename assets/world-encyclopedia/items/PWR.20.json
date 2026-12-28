@@ -45,10 +45,13 @@
       ],
       "wikipedia": {
         "summary": "エリアを一体として考えたスポット市場の基準価格。地域別の価格差を読む起点になる。同一受渡コマのエリア価格からシステム価格を引く。",
-        "scope": "JEPXシステム価格の基礎概念",
+        "scope": "JEPXシステム価格の基礎概念。英語版は背景資料。日本語版は未確認。",
         "difference": "単価差だけで個別の送電制約を特定できない。",
         "ja": null,
-        "en": null,
+        "en": {
+          "title": "Electric power transmission",
+          "url": "https://en.wikipedia.org/wiki/Electric_power_transmission"
+        },
         "checked_at": "2026-12-28",
         "attribution": "独自要約。参照資料は各章に記載。Wikipediaの転載なし。"
       },
