@@ -1,0 +1,520 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "FIN",
+  "items": {
+    "FIN.34": {
+      "metric_id": "FIN.34",
+      "title_ja": "日本 経常収支の対GDP比（年次）",
+      "unit": "%",
+      "revision": 1,
+      "title_en": "Current account balance (% of GDP)",
+      "content_status": "作成中",
+      "updated_at": "2026-12-27",
+      "wikipedia": {
+        "ja": {
+          "title": "経常収支",
+          "url": "https://ja.wikipedia.org/wiki/%E7%B5%8C%E5%B8%B8%E5%8F%8E%E6%94%AF"
+        },
+        "en": {
+          "title": "Current account (balance of payments)",
+          "url": "https://en.wikipedia.org/wiki/Current_account_(balance_of_payments)"
+        },
+        "summary": "財とサービスの取引のほか、海外投資の所得や経常移転などの受払差を合わせる。経常収支の対GDP比はこれらの合計を経済規模に照らす。財の輸出と輸入だけでは符号が決まらない。 国際収支を説明する資料では貿易の表と所得の表で受取・支払の符号を統一する。",
+        "scope": "経常収支の概念を補う背景資料。",
+        "difference": "世界銀行の日本系列 BN.CAB.XOKA.GD.ZS で単位は %。公表値の年を使用し、サイトの更新日 2026-12-16 と区別する。",
+        "checked_at": "2026-12-27",
+        "attribution": "Wikipedia各言語版への参照。解説と演習は独自作成。"
+      },
+      "article": {
+        "version": 1,
+        "title": "日本 経常収支の対GDP比（年次）",
+        "lead": "商品貿易が赤字なら経常収支も必ず赤字か。",
+        "sections": {
+          "basic": [
+            {
+              "title": "問いと対象",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "商品貿易が赤字なら経常収支も必ず赤字か。"
+                },
+                {
+                  "type": "text",
+                  "text": "財とサービスの取引のほか、海外投資の所得や経常移転などの受払差を合わせる。経常収支の対GDP比はこれらの合計を経済規模に照らす。財の輸出と輸入だけでは符号が決まらない。"
+                }
+              ],
+              "refs": [
+                "DEF",
+                "WDI",
+                "SOURCE"
+              ]
+            },
+            {
+              "title": "年ごとの位置",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "日本の公表値（%）は2021年 3.76057、2022年 2.02811、2023年 3.61128、2024年 4.62202、2025年 4.86496。2021〜2025年の区間に欠測年はない。"
+                },
+                {
+                  "type": "figure",
+                  "id": "level"
+                }
+              ],
+              "refs": [
+                "DEF",
+                "WDI",
+                "SOURCE"
+              ]
+            },
+            {
+              "title": "隣の指標との境界",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "関連項目 FIN.49「日本 財・サービス純輸出の対GDP比（年次）」の単位は %。対象範囲と基準年が一致するか原表を確認してから比較する。"
+                }
+              ],
+              "refs": [
+                "DEF",
+                "WDI",
+                "SOURCE"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "計算の仕組み",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Bは財・サービス収支、Iは第一次所得収支、Tは第二次所得収支、YはGDP。"
+                },
+                {
+                  "type": "math",
+                  "latex": "100(B+I+T)/Y",
+                  "note": "Bは財・サービス収支、Iは第一次所得収支、Tは第二次所得収支、YはGDP。"
+                }
+              ],
+              "refs": [
+                "DEF",
+                "WDI",
+                "SOURCE"
+              ]
+            },
+            {
+              "title": "基準年を固定する",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "2025年と2021年の差は1.10439 ポイント。表示用に丸める前の値で計算した。"
+                },
+                {
+                  "type": "figure",
+                  "id": "change"
+                }
+              ],
+              "refs": [
+                "DEF",
+                "WDI",
+                "SOURCE"
+              ]
+            },
+            {
+              "title": "変化の速さ",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "隣り合う掲載年について後の値から前の値を引き、経過年数で割る。年当たりの変化は2021→2022年 -1.73246、2022→2023年 1.58316、2023→2024年 1.01075、2024→2025年 0.24294（ポイント/年）。"
+                },
+                {
+                  "type": "math",
+                  "latex": "(x_b-x_a)/(b-a)",
+                  "note": "a、bは前後の年、xは年次値。比率の伸び率とは異なる。"
+                }
+              ],
+              "refs": [
+                "DEF",
+                "WDI",
+                "SOURCE"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "原表の照合",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "世界銀行の日本系列 BN.CAB.XOKA.GD.ZS で単位は %。公表値の年を使用し、サイトの更新日 2026-12-16 と区別する。"
+                }
+              ],
+              "refs": [
+                "DEF",
+                "WDI",
+                "SOURCE"
+              ]
+            },
+            {
+              "title": "高低の読み方",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "この5点の最大は4.86496（2025年）、最小は2.02811（2022年）。"
+                },
+                {
+                  "type": "text",
+                  "text": "2021〜2025年の区間に欠測年はない。"
+                }
+              ],
+              "refs": [
+                "DEF",
+                "WDI",
+                "SOURCE"
+              ]
+            },
+            {
+              "title": "数値の確認",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "quiz",
+                  "question": "2021年から2025年にかけてどれだけ変化したか。",
+                  "answer": "2025年と2021年の差は1.10439 ポイント。表示用に丸める前の値で計算した。"
+                }
+              ],
+              "refs": [
+                "DEF",
+                "WDI",
+                "SOURCE"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "現場への適用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "国際収支を説明する資料では貿易の表と所得の表で受取・支払の符号を統一する。"
+                }
+              ],
+              "refs": [
+                "DEF",
+                "WDI",
+                "SOURCE"
+              ]
+            },
+            {
+              "title": "仮定を置いた独自演習",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "quiz",
+                  "question": "各収支が−3、＋8、−1、GDPが200なら？",
+                  "answer": "経常収支は＋4。GDP比で＋2%。"
+                }
+              ],
+              "refs": [
+                "DEF",
+                "WDI",
+                "SOURCE"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "level": {
+            "path": "figures/FIN.34/level.svg",
+            "alt": "2021年 3.76057、2022年 2.02811、2023年 3.61128、2024年 4.62202、2025年 4.86496（%）",
+            "caption": "年次値。縦線はゼロ。数値は小数第5位まで表示。",
+            "source": "World Bank, WDI BN.CAB.XOKA.GD.ZS (CC BY 4.0) から独自作図"
+          },
+          "change": {
+            "path": "figures/FIN.34/change.svg",
+            "alt": "2021年 0、2022年 -1.73246、2023年 -0.1493、2024年 0.86145、2025年 1.10439（ポイント）",
+            "caption": "2021年との差。縦線はゼロ。各年の値から初年値を差し引いた計算図。",
+            "source": "World Bank, WDI BN.CAB.XOKA.GD.ZS (CC BY 4.0) から独自作図"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "DEF",
+          "url": "https://api.worldbank.org/v2/indicator/BN.CAB.XOKA.GD.ZS?format=json",
+          "organization": "World Bank, World Development Indicators",
+          "title": "Current account balance (% of GDP)",
+          "section": "sourceNote・sourceOrganization",
+          "checked_at": "2026-12-27"
+        },
+        {
+          "id": "WDI",
+          "url": "https://api.worldbank.org/v2/country/JPN/indicator/BN.CAB.XOKA.GD.ZS?format=json",
+          "organization": "World Bank, World Development Indicators",
+          "title": "Current account balance (% of GDP)",
+          "section": "JPN 2021〜2025年、更新 2026-12-16",
+          "checked_at": "2026-12-27"
+        },
+        {
+          "id": "SOURCE",
+          "url": "https://data.worldbank.org/indicator/BN.CAB.XOKA.GD.ZS",
+          "organization": "World Bank, World Development Indicators",
+          "title": "Current account balance (% of GDP)",
+          "section": "License CC BY 4.0",
+          "checked_at": "2026-12-27"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "FIN.49",
+          "relation": "関連項目 FIN.49「日本 財・サービス純輸出の対GDP比（年次）」の単位は %。対象範囲と基準年が一致するか原表を確認してから比較する。"
+        }
+      ],
+      "qualifications": [],
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "商品貿易が赤字なら経常収支も必ず赤字か。",
+            "財とサービスの取引のほか、海外投資の所得や経常移転などの受払差を合わせる。経常収支の対GDP比はこれらの合計を経済規模に照らす。財の輸出と輸入だけでは符号が決まらない。",
+            "2025年と2021年の差は1.10439 ポイント。表示用に丸める前の値で計算した。"
+          ],
+          "figures": [
+            "level"
+          ],
+          "refs": [
+            "DEF",
+            "WDI"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "問いと対象"
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "年ごとの位置"
+            }
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "財とサービスの取引のほか、海外投資の所得や経常移転などの受払差を合わせる。経常収支の対GDP比はこれらの合計を経済規模に照らす。財の輸出と輸入だけでは符号が決まらない。",
+            "日本の公表値（%）は2021年 3.76057、2022年 2.02811、2023年 3.61128、2024年 4.62202、2025年 4.86496。2021〜2025年の区間に欠測年はない。",
+            "2025年と2021年の差は1.10439 ポイント。表示用に丸める前の値で計算した。",
+            "隣り合う掲載年について後の値から前の値を引き、経過年数で割る。年当たりの変化は2021→2022年 -1.73246、2022→2023年 1.58316、2023→2024年 1.01075、2024→2025年 0.24294（ポイント/年）。",
+            "国際収支を説明する資料では貿易の表と所得の表で受取・支払の符号を統一する。"
+          ],
+          "figures": [
+            "level",
+            "change"
+          ],
+          "refs": [
+            "DEF",
+            "WDI"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "問いと対象"
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "年ごとの位置"
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "隣の指標との境界"
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "計算の仕組み"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "基準年を固定する"
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "変化の速さ"
+            }
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "問いと対象",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "年ごとの位置",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "隣の指標との境界",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "計算の仕組み",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "基準年を固定する",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "変化の速さ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 0,
+              "title": "原表の照合",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 1,
+              "title": "高低の読み方",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "数値の確認",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 0,
+              "title": "現場への適用",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "仮定を置いた独自演習",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "evaluation_rules": {
+        "scalar": false,
+        "description": "世界銀行の日本系列 BN.CAB.XOKA.GD.ZS で単位は %。公表値の年を使用し、サイトの更新日 2026-12-16 と区別する。2021〜2025年の区間に欠測年はない。"
+      }
+    }
+  }
+}
