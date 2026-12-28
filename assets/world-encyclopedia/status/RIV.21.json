@@ -1,0 +1,8 @@
+{
+  "contract_version": 1,
+  "metric_id": "RIV.21",
+  "title_ja": "桂川流量予報（中央値）",
+  "unit": "m³/s",
+  "revision": 1,
+  "status": "作成中"
+}

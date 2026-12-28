@@ -1,0 +1,8 @@
+{
+  "contract_version": 1,
+  "metric_id": "PWR.20",
+  "title_ja": "JEPXシステム価格",
+  "unit": "円/kWh",
+  "revision": 1,
+  "status": "作成中"
+}

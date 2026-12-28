@@ -1,0 +1,370 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "RIV",
+  "items": {
+    "RIV.15": {
+      "metric_id": "RIV.15",
+      "title_ja": "淀川水位基準区分（枚方）",
+      "title_en": "Hirakata stage class",
+      "unit": "区分",
+      "revision": 1,
+      "updated_at": "2026-12-28",
+      "content_status": "作成中",
+      "qualifications": [
+        {
+          "id": "pe",
+          "name": "技術士",
+          "stars": 3,
+          "theme": "淀川水位基準区分（枚方）の資料評価"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "RIV.01",
+          "relation": "対象とする量と単位を確認する。"
+        }
+      ],
+      "references": [
+        {
+          "id": "SOURCE",
+          "organization": "国土交通省近畿地方整備局",
+          "title": "淀川水位基準区分（枚方）の関連公表資料",
+          "url": "https://www.kkr.mlit.go.jp/yodogawa/bousai/suii_pop/21.html",
+          "section": "公表資料の入口・対象系列",
+          "checked_at": "2026-12-28"
+        },
+        {
+          "id": "CAT",
+          "organization": "NEXUS",
+          "title": "観測項目の定義",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/0fd8c4fcfcd12c3d8bc46060522d0d0075bea894/world500_catalog.json",
+          "section": "RIV.15 の名称、単位、対象系列",
+          "checked_at": "2026-12-28"
+        }
+      ],
+      "wikipedia": {
+        "summary": "枚方観測所の水位と公表された基準を照らす区分。順序をもつ分類として扱う。対象地点と基準の改訂日、境界を含むかを確認して分類する。",
+        "scope": "淀川水位基準区分（枚方）の基礎概念",
+        "difference": "仮の境界は実際の警戒基準には使えない。",
+        "ja": null,
+        "en": null,
+        "checked_at": "2026-12-28",
+        "attribution": "独自要約。参照資料は各章に記載。Wikipediaの転載なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "淀川水位基準区分（枚方）",
+        "lead": "枚方観測所の水位と公表された基準を照らす区分。順序をもつ分類として扱う。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 淀川水位基準区分（枚方）の読み方",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "枚方観測所の水位と公表された基準を照らす区分。順序をもつ分類として扱う。"
+                }
+              ],
+              "refs": [
+                "SOURCE",
+                "CAT"
+              ]
+            },
+            {
+              "title": "B02 関連項目との違い",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "淀川水位（枚方）（RIV.01）と比べるときは、対象とする量と単位を確認する。"
+                }
+              ],
+              "refs": [
+                "SOURCE",
+                "CAT"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 計算の順序",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "対象地点と基準の改訂日、境界を含むかを確認して分類する。"
+                },
+                {
+                  "type": "figure",
+                  "id": "flow"
+                }
+              ],
+              "refs": [
+                "SOURCE",
+                "CAT"
+              ]
+            },
+            {
+              "title": "T02 計算条件",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "台帳単位は区分。防災判断では自治体と河川管理者の最新情報を確認する。欠測をゼロとせず、資料の対象時刻と更新日を分けて記録する。"
+                }
+              ],
+              "refs": [
+                "SOURCE",
+                "CAT"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 練習用の仮定値",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮の区分Bを2 m以上と定め、水位が2 mと仮定する。等号を含むのでBに該当。"
+                },
+                {
+                  "type": "figure",
+                  "id": "case"
+                }
+              ],
+              "refs": [
+                "SOURCE",
+                "CAT"
+              ]
+            },
+            {
+              "title": "E02 読み違えやすい点",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "仮の境界は実際の警戒基準には使えない。"
+                }
+              ],
+              "refs": [
+                "SOURCE",
+                "CAT"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 現場での確認",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "防災判断では自治体と河川管理者の最新情報を確認する。"
+                }
+              ],
+              "refs": [
+                "SOURCE",
+                "CAT"
+              ]
+            },
+            {
+              "title": "P02 自分で確かめる",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "次の問いは学習用の独自問題です。計算の前に対象を確かめ、判断の理由まで説明してみましょう。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "仮の区分Bを2 m以上と定め、水位が2 mの場合、どのように解釈できるか。",
+                  "answer": "等号を含むのでBに該当。"
+                }
+              ],
+              "refs": [
+                "SOURCE",
+                "CAT"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "flow": {
+            "path": "figures/RIV.15/flow.svg",
+            "alt": "淀川水位基準区分（枚方） → 防災判断では自治体と河川管理者の最新情報を確認する → 仮の境界は実際の警戒基準には使えない",
+            "caption": "計算の順序。対象と条件をそろえてから比較。",
+            "source": "自作図。国土交通省近畿地方整備局 の資料と項目定義に基づく。"
+          },
+          "case": {
+            "path": "figures/RIV.15/case.svg",
+            "alt": "仮の区分Bを2 m以上と定め、水位が2 m → 等号を含むのでBに該当",
+            "caption": "練習用の仮定値。計算例・公表値ではありません。",
+            "source": "自作図。資料取得を確認。"
+          }
+        }
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "枚方観測所の水位と公表された基準を照らす区分。順序をもつ分類として扱う。",
+            "仮の境界は実際の警戒基準には使えない。",
+            "仮の境界は実際の警戒基準には使えない。"
+          ],
+          "figures": [
+            "flow"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 淀川水位基準区分（枚方）の読み方"
+            }
+          ],
+          "refs": [
+            "SOURCE",
+            "CAT"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "対象地点と基準の改訂日、境界を含むかを確認して分類する。",
+            "台帳単位は区分。防災判断では自治体と河川管理者の最新情報を確認する。欠測をゼロとせず、資料の対象時刻と更新日を分けて記録する。",
+            "仮の区分Bを2 m以上と定め、水位が2 mと仮定する。等号を含むのでBに該当。",
+            "防災判断では自治体と河川管理者の最新情報を確認する。"
+          ],
+          "figures": [
+            "flow",
+            "case"
+          ],
+          "chapters": [
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 計算の順序"
+            },
+            {
+              "tab": "evaluation",
+              "index": 0,
+              "title": "E01 練習用の仮定値"
+            }
+          ],
+          "refs": [
+            "SOURCE",
+            "CAT"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 淀川水位基準区分（枚方）の読み方",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 関連項目との違い",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 計算の順序",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 計算条件",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 0,
+              "title": "E01 練習用の仮定値",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 1,
+              "title": "E02 読み違えやすい点",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 0,
+              "title": "P01 現場での確認",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 自分で確かめる",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

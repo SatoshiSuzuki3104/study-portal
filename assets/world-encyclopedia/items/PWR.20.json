@@ -1,0 +1,370 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "PWR",
+  "items": {
+    "PWR.20": {
+      "metric_id": "PWR.20",
+      "title_ja": "JEPXシステム価格",
+      "title_en": "System spot price",
+      "unit": "円/kWh",
+      "revision": 1,
+      "updated_at": "2026-12-28",
+      "content_status": "作成中",
+      "qualifications": [
+        {
+          "id": "pe",
+          "name": "技術士",
+          "stars": 3,
+          "theme": "JEPXシステム価格の資料評価"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "PWR.19",
+          "relation": "対象とする量と単位を確認する。"
+        }
+      ],
+      "references": [
+        {
+          "id": "SOURCE",
+          "organization": "日本卸電力取引所",
+          "title": "JEPXシステム価格の関連公表資料",
+          "url": "https://www.jepx.jp/electricpower/market-data/spot/",
+          "section": "公表資料の入口・対象系列",
+          "checked_at": "2026-12-28"
+        },
+        {
+          "id": "CAT",
+          "organization": "NEXUS",
+          "title": "観測項目の定義",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/0fd8c4fcfcd12c3d8bc46060522d0d0075bea894/world500_catalog.json",
+          "section": "PWR.20 の名称、単位、対象系列",
+          "checked_at": "2026-12-28"
+        }
+      ],
+      "wikipedia": {
+        "summary": "エリアを一体として考えたスポット市場の基準価格。地域別の価格差を読む起点になる。同一受渡コマのエリア価格からシステム価格を引く。",
+        "scope": "JEPXシステム価格の基礎概念",
+        "difference": "単価差だけで個別の送電制約を特定できない。",
+        "ja": null,
+        "en": null,
+        "checked_at": "2026-12-28",
+        "attribution": "独自要約。参照資料は各章に記載。Wikipediaの転載なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "JEPXシステム価格",
+        "lead": "エリアを一体として考えたスポット市場の基準価格。地域別の価格差を読む起点になる。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 JEPXシステム価格の読み方",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "エリアを一体として考えたスポット市場の基準価格。地域別の価格差を読む起点になる。"
+                }
+              ],
+              "refs": [
+                "SOURCE",
+                "CAT"
+              ]
+            },
+            {
+              "title": "B02 関連項目との違い",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "JEPX関西エリア価格（PWR.19）と比べるときは、対象とする量と単位を確認する。"
+                }
+              ],
+              "refs": [
+                "SOURCE",
+                "CAT"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 計算の順序",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "同一受渡コマのエリア価格からシステム価格を引く。"
+                },
+                {
+                  "type": "figure",
+                  "id": "flow"
+                }
+              ],
+              "refs": [
+                "SOURCE",
+                "CAT"
+              ]
+            },
+            {
+              "title": "T02 計算条件",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "台帳単位は円/kWh。契約の参照価格が全国か地域かを確認する。欠測をゼロとせず、資料の対象時刻と更新日を分けて記録する。"
+                }
+              ],
+              "refs": [
+                "SOURCE",
+                "CAT"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 練習用の仮定値",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "関西15円/kWh、システム11円/kWhと仮定する。関西が4円/kWh高い。"
+                },
+                {
+                  "type": "figure",
+                  "id": "case"
+                }
+              ],
+              "refs": [
+                "SOURCE",
+                "CAT"
+              ]
+            },
+            {
+              "title": "E02 読み違えやすい点",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "単価差だけで個別の送電制約を特定できない。"
+                }
+              ],
+              "refs": [
+                "SOURCE",
+                "CAT"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 現場での確認",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "契約の参照価格が全国か地域かを確認する。"
+                }
+              ],
+              "refs": [
+                "SOURCE",
+                "CAT"
+              ]
+            },
+            {
+              "title": "P02 自分で確かめる",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "次の問いは学習用の独自問題です。計算の前に対象を確かめ、判断の理由まで説明してみましょう。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "関西15円/kWh、システム11円/kWhの場合、どのように解釈できるか。",
+                  "answer": "関西が4円/kWh高い。"
+                }
+              ],
+              "refs": [
+                "SOURCE",
+                "CAT"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "flow": {
+            "path": "figures/PWR.20/flow.svg",
+            "alt": "JEPXシステム価格 → 契約の参照価格が全国か地域かを確認する → 単価差だけで個別の送電制約を特定できない",
+            "caption": "計算の順序。対象と条件をそろえてから比較。",
+            "source": "自作図。日本卸電力取引所 の資料と項目定義に基づく。"
+          },
+          "case": {
+            "path": "figures/PWR.20/case.svg",
+            "alt": "関西15円/kWh、システム11円/kWh → 関西が4円/kWh高い",
+            "caption": "練習用の仮定値。計算例・公表値ではありません。",
+            "source": "自作図。資料取得を確認。"
+          }
+        }
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "エリアを一体として考えたスポット市場の基準価格。地域別の価格差を読む起点になる。",
+            "単価差だけで個別の送電制約を特定できない。",
+            "単価差だけで個別の送電制約を特定できない。"
+          ],
+          "figures": [
+            "flow"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 JEPXシステム価格の読み方"
+            }
+          ],
+          "refs": [
+            "SOURCE",
+            "CAT"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "同一受渡コマのエリア価格からシステム価格を引く。",
+            "台帳単位は円/kWh。契約の参照価格が全国か地域かを確認する。欠測をゼロとせず、資料の対象時刻と更新日を分けて記録する。",
+            "関西15円/kWh、システム11円/kWhと仮定する。関西が4円/kWh高い。",
+            "契約の参照価格が全国か地域かを確認する。"
+          ],
+          "figures": [
+            "flow",
+            "case"
+          ],
+          "chapters": [
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 計算の順序"
+            },
+            {
+              "tab": "evaluation",
+              "index": 0,
+              "title": "E01 練習用の仮定値"
+            }
+          ],
+          "refs": [
+            "SOURCE",
+            "CAT"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 JEPXシステム価格の読み方",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 関連項目との違い",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 計算の順序",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 計算条件",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 0,
+              "title": "E01 練習用の仮定値",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 1,
+              "title": "E02 読み違えやすい点",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 0,
+              "title": "P01 現場での確認",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 自分で確かめる",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

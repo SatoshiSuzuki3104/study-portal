@@ -1,0 +1,8 @@
+{
+  "contract_version": 1,
+  "metric_id": "PWR.16",
+  "title_ja": "蓄電池充放電",
+  "unit": "MW",
+  "revision": 1,
+  "status": "作成中"
+}

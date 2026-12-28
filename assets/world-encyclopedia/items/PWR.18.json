@@ -1,0 +1,370 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "PWR",
+  "items": {
+    "PWR.18": {
+      "metric_id": "PWR.18",
+      "title_ja": "再エネ比率",
+      "title_en": "Renewable share",
+      "unit": "%",
+      "revision": 1,
+      "updated_at": "2026-12-28",
+      "content_status": "作成中",
+      "qualifications": [
+        {
+          "id": "pe",
+          "name": "技術士",
+          "stars": 3,
+          "theme": "再エネ比率の資料評価"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "PWR.13",
+          "relation": "対象とする量と単位を確認する。"
+        }
+      ],
+      "references": [
+        {
+          "id": "SOURCE",
+          "organization": "関西電力送配電",
+          "title": "再エネ比率の関連公表資料",
+          "url": "https://www.kansai-td.co.jp/denkiyoho/area-performance/index.html",
+          "section": "公表資料の入口・対象系列",
+          "checked_at": "2026-12-28"
+        },
+        {
+          "id": "CAT",
+          "organization": "NEXUS",
+          "title": "観測項目の定義",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/0fd8c4fcfcd12c3d8bc46060522d0d0075bea894/world500_catalog.json",
+          "section": "PWR.18 の名称、単位、対象系列",
+          "checked_at": "2026-12-28"
+        }
+      ],
+      "wikipedia": {
+        "summary": "関西の対象6電源の出力合計に占める太陽光、風力、水力、バイオマスの比率。同じ区間の再エネ4電源を足し、火力と原子力を加えた正の総量で割る。",
+        "scope": "再エネ比率の基礎概念",
+        "difference": "地域需要や揚水を含む分母ではない。6系列の欠落時には計算しない。",
+        "ja": null,
+        "en": null,
+        "checked_at": "2026-12-28",
+        "attribution": "独自要約。参照資料は各章に記載。Wikipediaの転載なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "再エネ比率",
+        "lead": "関西の対象6電源の出力合計に占める太陽光、風力、水力、バイオマスの比率。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 再エネ比率の読み方",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "関西の対象6電源の出力合計に占める太陽光、風力、水力、バイオマスの比率。"
+                }
+              ],
+              "refs": [
+                "SOURCE",
+                "CAT"
+              ]
+            },
+            {
+              "title": "B02 関連項目との違い",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "バイオマス発電出力（PWR.13）と比べるときは、対象とする量と単位を確認する。"
+                }
+              ],
+              "refs": [
+                "SOURCE",
+                "CAT"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 計算の順序",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "同じ区間の再エネ4電源を足し、火力と原子力を加えた正の総量で割る。"
+                },
+                {
+                  "type": "figure",
+                  "id": "flow"
+                }
+              ],
+              "refs": [
+                "SOURCE",
+                "CAT"
+              ]
+            },
+            {
+              "title": "T02 計算条件",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "台帳単位は%。資料には対象の電源名と区間開始時刻を書く。欠測をゼロとせず、資料の対象時刻と更新日を分けて記録する。"
+                }
+              ],
+              "refs": [
+                "SOURCE",
+                "CAT"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 練習用の仮定値",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "再エネ計40 MW、火力50 MW、原子力10 MWと仮定する。40÷100×100＝40%。"
+                },
+                {
+                  "type": "figure",
+                  "id": "case"
+                }
+              ],
+              "refs": [
+                "SOURCE",
+                "CAT"
+              ]
+            },
+            {
+              "title": "E02 読み違えやすい点",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "地域需要や揚水を含む分母ではない。6系列の欠落時には計算しない。"
+                }
+              ],
+              "refs": [
+                "SOURCE",
+                "CAT"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 現場での確認",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "資料には対象の電源名と区間開始時刻を書く。"
+                }
+              ],
+              "refs": [
+                "SOURCE",
+                "CAT"
+              ]
+            },
+            {
+              "title": "P02 自分で確かめる",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "次の問いは学習用の独自問題です。計算の前に対象を確かめ、判断の理由まで説明してみましょう。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "再エネ計40 MW、火力50 MW、原子力10 MWの場合、どのように解釈できるか。",
+                  "answer": "40÷100×100＝40%。"
+                }
+              ],
+              "refs": [
+                "SOURCE",
+                "CAT"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "flow": {
+            "path": "figures/PWR.18/flow.svg",
+            "alt": "再エネ比率 → 資料には対象の電源名と区間開始時刻を書く → 地域需要や揚水を含む分母ではない。6系列の欠落時には計算しない",
+            "caption": "計算の順序。対象と条件をそろえてから比較。",
+            "source": "自作図。関西電力送配電 の資料と項目定義に基づく。"
+          },
+          "case": {
+            "path": "figures/PWR.18/case.svg",
+            "alt": "再エネ計40 MW、火力50 MW、原子力10 MW → 40÷100×100＝40%",
+            "caption": "練習用の仮定値。計算例・公表値ではありません。",
+            "source": "自作図。資料取得を確認。"
+          }
+        }
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "関西の対象6電源の出力合計に占める太陽光、風力、水力、バイオマスの比率。",
+            "地域需要や揚水を含む分母ではない。6系列の欠落時には計算しない。",
+            "地域需要や揚水を含む分母ではない。6系列の欠落時には計算しない。"
+          ],
+          "figures": [
+            "flow"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 再エネ比率の読み方"
+            }
+          ],
+          "refs": [
+            "SOURCE",
+            "CAT"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "同じ区間の再エネ4電源を足し、火力と原子力を加えた正の総量で割る。",
+            "台帳単位は%。資料には対象の電源名と区間開始時刻を書く。欠測をゼロとせず、資料の対象時刻と更新日を分けて記録する。",
+            "再エネ計40 MW、火力50 MW、原子力10 MWと仮定する。40÷100×100＝40%。",
+            "資料には対象の電源名と区間開始時刻を書く。"
+          ],
+          "figures": [
+            "flow",
+            "case"
+          ],
+          "chapters": [
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 計算の順序"
+            },
+            {
+              "tab": "evaluation",
+              "index": 0,
+              "title": "E01 練習用の仮定値"
+            }
+          ],
+          "refs": [
+            "SOURCE",
+            "CAT"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 再エネ比率の読み方",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 関連項目との違い",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 計算の順序",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 計算条件",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 0,
+              "title": "E01 練習用の仮定値",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 1,
+              "title": "E02 読み違えやすい点",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 0,
+              "title": "P01 現場での確認",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 自分で確かめる",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

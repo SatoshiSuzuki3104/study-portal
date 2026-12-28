@@ -1,0 +1,8 @@
+{
+  "contract_version": 1,
+  "metric_id": "PWR.06",
+  "title_ja": "電力使用率",
+  "unit": "%",
+  "revision": 1,
+  "status": "作成中"
+}
