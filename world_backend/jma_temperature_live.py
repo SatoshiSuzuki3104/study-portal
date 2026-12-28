@@ -126,13 +126,23 @@ def make_record(raw, metric, day, now, url, value, quality, covered, extra):
 def parse(raw, metric, day, now, url):
     rows = list(csv.reader(io.StringIO(raw.decode("cp932"))))
     label = METRICS[metric][1]
+    temperature_header = norm(rows[0][9]) if rows and len(rows[0]) >= 14 else ""
     if (
         len(rows) < 2
         or len(rows[0]) < 14
-        or label not in norm(rows[0][9])
+        or label not in temperature_header
         or "品質" not in norm(rows[0][10])
     ):
         raise ValueError("JMA CSV header mismatch: " + repr(rows[0][:14] if rows else []))
+    header_date = re.search(
+        rf"(?:(?:(\d{{4}})年\s*)?(\d{{1,2}})月\s*)?(\d{{1,2}})日\s*の\s*{label}",
+        temperature_header,
+    )
+    if header_date and any(
+        field is not None and int(field) != expected
+        for field, expected in zip(header_date.groups(), (day.year, day.month, day.day))
+    ):
+        raise ValueError("JMA CSV extrema header date does not match requested date")
     a, b = c.span(day)
     past = day < now.astimezone(c.JST).date()
     valid = []
