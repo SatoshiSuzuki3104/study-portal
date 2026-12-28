@@ -1012,22 +1012,34 @@ def science_news(item, source):
         if re.search(rf"{document}.{{0,12}}{discovery}|{discovery}.{{0,12}}{document}", title):
             return False
         summary = normalized(item.get("summary") or "")
-        if any(
-            re.search(
-                r"開発に成功(?:せず|しなかった|していない|しませんでした)|"
-                r"(?:開発に成功した|開発した|実証した)(?:という)?(?:わけ|訳)ではな[いく]|"
-                r"(?:開発に成功|開発した|実証した)[^。！？]{0,28}(?:を否定|は誤り|は事実ではない)",
-                text,
-            )
-            for text in (title, summary)
-        ):
+        result_claim = re.compile(r"開発に成功|開発した|実証した")
+        negation = re.compile(
+            r"せず|しなかった|してい(?:ない|ません)|しませんでした|"
+            r"(?:した)?(?:という)?(?:わけ|訳)では(?:な[いく]|ありません)|"
+            r"[^。!?、,]{0,28}(?:(?:を|も)否定|は誤り|は事実では(?:ない|ありません))"
+        )
+
+        def research_claims(text):
+            claims = list(result_claim.finditer(text))
+            for claim, following in zip(claims, claims[1:] + [None]):
+                # A later result starts a separate claim, even in the same sentence.
+                end = following.start() if following else len(text)
+                yield claim.start(), negation.match(text, claim.end(), end) is None
+
+        title_claims = list(research_claims(title))
+        title_denies_result = title_claims and not any(affirmed for _, affirmed in title_claims)
+        if title_denies_result:
             return False
+        summary_claims = list(research_claims(summary))
         # A new method needs a reported research result, even outside the observation domains.
-        if re.search(r"新技術|新手法|新素材", title) and re.search(
-            r"(?:研究グループ|研究チーム|共同研究)[^。！？]{0,100}(?:開発した|開発に成功|実証した)",
-            summary,
+        if re.search(r"新技術|新手法|新素材", title) and any(
+            affirmed
+            and re.search(r"(?:研究グループ|研究チーム|共同研究)[^。!?]{0,100}$", summary[:start])
+            for start, affirmed in summary_claims
         ):
             return True
+        if any(not affirmed for _, affirmed in summary_claims):
+            return False
         subject = f"{title} {summary}"
         return bool(
             re.search(
