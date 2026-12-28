@@ -990,7 +990,8 @@ def science_news(item, source):
     if not title or (source.get("field") != "科学" and not mixed_nhk):
         return False
     if re.fullmatch(
-        r"(?:プレスリリース|報道発表|ニュース)(?:一覧(?:へ)?|トップ(?:へ)?)", title.strip()
+        r"(?:プレスリリース|報道発表|ニュース)\s*(?:一覧|トップ)\s*(?:へ)?(?:\s*[>›»→])*",
+        title.strip(),
     ):
         return False
     if re.search(r"\b(?:interns?|mentors?|internships?)\b", title) and re.search(
@@ -1013,6 +1014,8 @@ def science_news(item, source):
         summary = normalized(item.get("summary") or "")
         if any(
             re.search(
+                r"開発に成功(?:せず|しなかった|していない|しませんでした)|"
+                r"(?:開発に成功した|開発した|実証した)(?:という)?(?:わけ|訳)ではな[いく]|"
                 r"(?:開発に成功|開発した|実証した)[^。！？]{0,28}(?:を否定|は誤り|は事実ではない)",
                 text,
             )
