@@ -64,3 +64,86 @@ test('cached portal without shuffle helper keeps paper cards in original order',
     ['second', 'first'],
   );
 });
+
+test('card CSV preserves formulas as text and rejects malformed batches before saving', () => {
+  const html = fs.readFileSync('技術資格 Study Portal Ver.2.6.html', 'utf8');
+  const code = html.slice(
+    html.indexOf('function cardCsvCell'),
+    html.indexOf('function cardCsvControls'),
+  );
+  const state = { v15: { sp32: { cards: {} } } };
+  let saves = 0;
+  const api = vm.runInNewContext(
+    code + '\n({cardCsvCell, parseCardCsv, importCardCsv, CARD_CSV_FORMAT})',
+    {
+      TextEncoder,
+      state,
+      sp32Read: () => state.v15.sp32.cards,
+      sp32Data: () => state.v15.sp32,
+      recordKey: () => 'test',
+      sp32CardKey: (...args) => JSON.stringify(args),
+      keyMeta: () => ({ sel: { id: 'x', sub: 0, year: '2024', q: 1 } }),
+      data: [{ id: 'x' }],
+      years: () => ['2024'],
+      scopeQuestionCount: () => 1,
+      recommendKey: () => 'test',
+      activityDateLabel: () => 'test',
+      difficultyColors: { 未分類: '' },
+      confirm: () => true,
+      persist() {
+        saves++;
+      },
+      sp32RenderCards() {},
+      toast() {},
+    },
+  );
+  const fields = ['問い,"例"\n次の行', '=1+1', "'+5"];
+  const csv =
+    '\uFEFF問題,答え,ヒント,' +
+    api.CARD_CSV_FORMAT +
+    '\r\n' +
+    [...fields, ''].map(api.cardCsvCell).join(',');
+  assert.ok(csv.includes("'=1+1"));
+  assert.throws(() => api.importCardCsv(csv + '\n空欄,,'));
+  assert.throws(() => api.importCardCsv(csv + '\n"unfinished'));
+  const header = '問題,答え,ヒント\n';
+  for (const invalid of [
+    '問'.repeat(161) + ',A,',
+    'Q,' + '答'.repeat(241) + ',',
+    'Q,A,' + 'ヒ'.repeat(241),
+  ]) {
+    assert.throws(() => api.importCardCsv(header + '先行行,先行答え,\n' + invalid), /文字数/);
+  }
+  assert.throws(() => api.importCardCsv(header + 'Q,A,\n'.repeat(1001)), /1000枚/);
+  assert.throws(() => api.importCardCsv(header + 'あ'.repeat(700_000) + ',A,'), /2 MiB/);
+  assert.deepEqual(state.v15.sp32.cards, {});
+  assert.equal(saves, 0);
+  api.importCardCsv(csv);
+  api.importCardCsv(csv);
+  assert.equal(Object.keys(state.v15.sp32.cards).length, 1);
+  assert.deepEqual(
+    Object.values(state.v15.sp32.cards).map((card) => [card.q, card.a, card.hint]),
+    [fields],
+  );
+  api.importCardCsv(header + "外部,'=1+1,''文字");
+  api.importCardCsv(header + ['旧形式', '+2', "'文字"].map(api.cardCsvCell).join(','), true);
+  api.importCardCsv(header + ['問'.repeat(160), '答'.repeat(240), 'ヒ'.repeat(240)].join(','));
+  const cards = Object.values(state.v15.sp32.cards);
+  assert.deepEqual(
+    cards.filter((card) => card.q === '外部').map((card) => [card.a, card.hint]),
+    [["'=1+1", "''文字"]],
+  );
+  assert.deepEqual(
+    cards.filter((card) => card.q === '旧形式').map((card) => [card.a, card.hint]),
+    [['+2', "'文字"]],
+  );
+  assert.equal(cards.length, 4);
+  const before = JSON.stringify(state.v15.sp32.cards);
+  assert.throws(
+    () => api.importCardCsv(header + '先行行,A,\n' + '問'.repeat(200_000) + ',A,'),
+    /文字数/,
+  );
+  assert.equal(JSON.stringify(state.v15.sp32.cards), before);
+  assert.equal(api.parseCardCsv(header + 'Q,A,\n'.repeat(1000)).length, 1001);
+  assert.equal(saves, 4);
+});

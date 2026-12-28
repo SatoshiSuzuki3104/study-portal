@@ -34,6 +34,7 @@ def check_home_review(browser, document):
           return Object.assign(el('button', label), {onclick});
         }
         const db = {cards: {x: {key:'x', difficulty:'難問', q:'Q1', a:'A1'}, y: {key:'y', q:'Q2', a:'A2'}}, cardReviews:{}};
+        const sp32Events = (name, key) => Object.values(db[name]).filter(e => e.key === key);
         const sp32Read = name => db[name];
         const sp32Write = (name, key, value) => db[name][key] = value;
         const sp32Id = () => String(Object.keys(db.cardReviews).length);
@@ -82,36 +83,48 @@ def check_home_review(browser, document):
     expect(page.get_by_text("Q2", exact=True)).to_be_visible()
     button("前へ").click()
     expect(page.get_by_text("Q1", exact=True)).to_be_visible()
-    expect(button("覚えた")).to_be_disabled()
-    position = button("覚えた").bounding_box()
+    expect(button("理解できた")).to_be_disabled()
+    position = button("理解できた").bounding_box()
+    expect(page.locator("#homeReview")).to_contain_text("総閲覧回数 1")
     button("答えを表示").click()
-    assert button("覚えた").bounding_box() == position
+    assert button("理解できた").bounding_box() == position
+    expect(page.locator("#homeReview")).to_contain_text("総閲覧回数 1")
     expect(page.get_by_text("A1", exact=True)).to_be_visible()
     page.reload()
     page.add_script_tag(content=script)
     expect(page.get_by_text("A1", exact=True)).to_be_visible()
-    expect(button("覚えた")).to_be_enabled()
+    expect(button("理解できた")).to_be_enabled()
     button("答えを隠す").click()
     page.reload()
     page.add_script_tag(content=script)
     expect(page.get_by_text("A1", exact=True)).to_have_count(0)
-    expect(button("覚えた")).to_be_disabled()
+    expect(button("理解できた")).to_be_disabled()
     button("答えを表示").click()
     page.evaluate("db.cards.x.a = 'edited'; refreshHomeReview()")
     expect(page.get_by_text("edited", exact=True)).to_have_count(0)
-    expect(button("覚えた")).to_be_disabled()
+    expect(button("理解できた")).to_be_disabled()
     button("答えを表示").click()
-    button("覚えていない").click()
+    button("分からない").click()
     expect(page.get_by_text("Q2", exact=True)).to_be_visible()
     button("今日の再挑戦 1").click()
-    expect(button("覚えた")).to_be_disabled()
+    expect(button("理解できた")).to_be_disabled()
     button("答えを表示").click()
-    button("覚えた").click()
+    button("理解できた").click()
     expect(button("今日の再挑戦 0")).to_be_visible()
     expect(page.locator("#homeReview")).to_contain_text("今日の復習 1枚")
     page.reload()
     page.add_script_tag(content=script)
     expect(button("今日の再挑戦 0")).to_have_attribute("aria-pressed", "true")
+    button("全カード").click()
+    if page.get_by_text("Q2", exact=True).is_visible():
+        button("次へ").click()
+    button("答えを表示").click()
+    button("間違えた").click()
+    assert page.evaluate("cardStats('x', db.cards.x).解いた回数") == 1
+    assert page.evaluate("Object.values(db.cardReviews).map(e => e.result)") == [
+        "間違えた",
+    ]
+    button("今日の再挑戦 1").click()
     page.close()
 
 

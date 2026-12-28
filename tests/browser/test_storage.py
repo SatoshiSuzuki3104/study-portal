@@ -1046,7 +1046,7 @@ def check_review_resume(desktop, phone):
     sync_device(phone)
     sync_device(desktop)
     expect(desktop.locator("#homeReview .sp32Face strong")).to_have_text("Answer")
-    click(desktop, "覚えた")
+    click(desktop, "理解できた")
     assert current(desktop) == order[4]
     sync_device(desktop)
     sync_device(phone)
