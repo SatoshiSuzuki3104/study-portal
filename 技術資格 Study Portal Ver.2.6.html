@@ -262,10 +262,10 @@ html:has(#storageStartup:not([hidden])){overflow:hidden}
   </div>
   <div class="nx-startup-weather-source">出典 気象庁（<a href="https://www.jma.go.jp/bosai/forecast/#area_type=offices&amp;area_code=270000" target="_blank" rel="noopener noreferrer">大阪府予報</a>・<a href="https://www.jma.go.jp/bosai/amedas/#amdno=62078" target="_blank" rel="noopener noreferrer">大阪アメダス</a>）<span data-weather-issued>予報を取得中</span>（JST）</div>
 </section><div id="startupHelp" hidden><p>準備に時間がかかっています。ほかのNEXUSタブを閉じてください。完了まで保存処理を中断しないでください。</p><button type="button" id="startupRetry">再読み込み</button></div><noscript>起動するにはJavaScriptを有効にしてください。保存データは削除されません。</noscript></div></div><script src="nexus-startup-art.js?v=16-character-gallery" defer></script><script src="nexus-startup-weather.js?v=2" async fetchpriority="low"></script><header class="nexus-command-center"><div class="sp41brand"><img src="icon-192.png?v=20261209-watercolor" alt="" width="42" height="42"><div><h1>NEXUS <span class="tag">Ver.6.0</span></h1><small class="nexus-command-label" lang="en">PERSONAL KNOWLEDGE SYSTEM / COMMAND CENTER</small></div></div><div class="row nexus-command-controls"><button class="small" id="nx-discovery-open" type="button" aria-haspopup="dialog">日々の発見</button><div class="theme-control"><span>外観</span><select id="themeSelect" aria-label="画面の配色"><option value="light">ホワイト</option><option value="dark">ダーク</option><option value="green">薄緑</option><option value="sepia">セピア</option><option value="midnight">ミッドナイト</option><option value="ocean">ディープオーシャン</option><option value="forest">フォレスト</option><option value="graphite">グラファイト</option><option value="iceblue">アイスブルー</option><option value="lavender">ラベンダー</option><option value="cyberpunk">サイバーパンク</option><option value="sandstone">サンドストーン</option></select><button type="button" id="themePickerTrigger" aria-haspopup="dialog" aria-controls="themePicker" hidden><span class="theme-current-swatch" aria-hidden="true"></span><span id="themePickerCurrent">ダーク</span><span aria-hidden="true">▾</span></button></div><dialog id="themePicker" aria-labelledby="themePickerTitle"><div class="theme-picker-head"><div><h2 id="themePickerTitle">NEXUS DESIGN STUDIO</h2><p>外観・表示設定｜プレビューから選択</p></div><button type="button" id="themePickerClose" aria-label="外観・表示設定を閉じる">閉じる</button></div><div id="designStudioNav" role="group" aria-label="設定カテゴリ"><button type="button" data-design-tab="palette" aria-pressed="true">配色 <small>12</small></button><button type="button" data-design-tab="density" aria-pressed="false">表示密度 <small>3</small></button><button type="button" data-design-tab="layout" aria-pressed="false">画面レイアウト <small>3</small></button><button type="button" data-design-tab="startup" aria-pressed="false">起動演出</button></div><div id="themeGallery"></div><section id="designStudioOptions" hidden aria-label="表示設定"><p id="designStudioHint"></p><div id="designStudioCards"></div></section><section id="designStudioStartup" hidden aria-label="起動演出"><p>発見済みの科学アニメーション・豆知識・抽選履歴を閲覧できます。抽選方式は変更しません。</p><button type="button" id="designStudioOpenStartup">起動演出ライブラリを開く</button><p id="designStudioStartupStatus" role="status"></p></section><div id="designStudioFooter"><button type="button" id="designStudioReset">表示密度・レイアウトを標準に戻す</button><span id="designStudioFeedback" role="status"></span></div></dialog></div><nav class="row nexus-module-grid" id="studyModes" aria-label="NEXUS モジュール"><button type="button" id="modeHome" class="small nexus-module primary" data-module="home" aria-pressed="true"><span class="nexus-module-top" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M3 11l9-8 9 8M5 10v11h5v-7h4v7h5V10"/></svg><span class="nexus-module-number">00</span></span><span class="nexus-module-name">HOME</span><span class="nexus-module-en" lang="en">TODAY</span></button><button type="button" id="modeQual" class="small nexus-module" data-module="academy" aria-pressed="false"><span class="nexus-module-top" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M2 9l10-5 10 5-10 5-10-5zm4 2v6c4 3 8 3 12 0v-6m4-2v7"/></svg><span class="nexus-module-number">01</span></span><span class="nexus-module-name">技術学習</span><span class="nexus-module-en" lang="en">ACADEMY</span></button><button type="button" id="modePractice" class="small nexus-module" data-module="engineering" aria-pressed="false"><span class="nexus-module-top" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M3 16h18M5 16v-4a7 7 0 0 1 4-6m6 0a7 7 0 0 1 4 6v4M9 12V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v7M3 16v3h18v-3"/></svg><span class="nexus-module-number">02</span></span><span class="nexus-module-name">技術実務</span><span class="nexus-module-en" lang="en">ENGINEERING</span></button><button type="button" id="modePaper" class="small nexus-module" data-module="research" aria-pressed="false"><span class="nexus-module-top" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M9 3h4v3H9zm2 3v6m-4 0h8m-3-6 3 3a7 7 0 0 1-5 12H5m2-3h10M5 21h14M7 12a4 4 0 0 0 4 4"/></svg><span class="nexus-module-number">03</span></span><span class="nexus-module-name">学術探究</span><span class="nexus-module-en" lang="en">RESEARCH</span></button><button type="button" id="modeText" class="small nexus-module" data-module="library" aria-pressed="false"><span class="nexus-module-top" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M12 6c-3-3-7-3-10-2v15c4-1 7 0 10 2 3-2 6-3 10-2V4c-3-1-7-1-10 2zm0 0v15"/></svg><span class="nexus-module-number">04</span></span><span class="nexus-module-name">文献学習</span><span class="nexus-module-en" lang="en">LIBRARY</span></button><button type="button" id="modeDiary" class="small nexus-module" data-module="chronicle" aria-pressed="false"><span class="nexus-module-top" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M13 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14v-8M7 7h5M7 11h3M7 16h4m2-2 2-5 5-5 3 3-5 5-5 2z"/></svg><span class="nexus-module-number">05</span></span><span class="nexus-module-name">人生記録</span><span class="nexus-module-en" lang="en">CHRONICLE</span></button><button type="button" id="modeIntelligence" class="small nexus-module" data-module="intelligence" aria-pressed="false" aria-controls="worldIntelligencePane"><span class="nexus-module-top" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8h8m-8 4h8m-8 4h4"/></svg></span><span class="nexus-module-name">世界知識</span><span class="nexus-module-en" lang="en">WORLD INTELLIGENCE</span></button><button type="button" id="modeWorld" class="small nexus-module" data-module="observatory" aria-pressed="false"><span class="nexus-module-top" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 7h14M5 17h14"/></svg><span class="nexus-module-number">06</span></span><span class="nexus-module-name">世界観測</span><span class="nexus-module-en" lang="en">OBSERVATORY</span></button><button type="button" id="modeWorldStats" class="small nexus-module" data-module="analytics" aria-pressed="false"><span class="nexus-module-top" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M3 3v18h18M6 16l5-6 4 3 6-8m-4 0h4v4"/></svg><span class="nexus-module-number">07</span></span><span class="nexus-module-name">世界解析</span><span class="nexus-module-en" lang="en">ANALYTICS</span></button><button type="button" id="modeMemory" class="small nexus-module" data-module="cognition" aria-pressed="false"><span class="nexus-module-top" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M12 6c0-5-7-5-7 0-3 0-4 5-1 7-2 4 1 7 5 7 1 2 3 1 3-1V6zm0 0c0-5 7-5 7 0 3 0 4 5 1 7 2 4-1 7-5 7-1 2-3 1-3-1M5 6c0 3 2 4 4 4m-5 3c3 0 4 2 4 4m11-11c0 3-2 4-4 4m5 3c-3 0-4 2-4 4"/></svg><span class="nexus-module-number">08</span></span><span class="nexus-module-name">認知訓練</span><span class="nexus-module-en" lang="en">COGNITION</span></button></nav></header><section id="cloudPanel" class="cloud-panel"><div class="cloud-top"><div><strong>クラウド同期</strong> <span id="syncBadge" class="sync-badge" role="status">ローカルモード</span><div id="syncDetail" class="muted" aria-live="polite">未接続</div><div id="syncTime" class="muted"></div><div id="storageStatus" class="muted" role="status">IndexedDB準備中</div></div><div class="row"><button id="syncNow" class="small" disabled>今すぐ同期</button><button id="cloudToggle" class="small" aria-controls="cloudSettings" aria-expanded="false">設定・ログイン</button></div></div><details id="cloudSettings"><summary>接続設定とデータ管理</summary><div class="cloud-fields"><label>Supabase Project URL<input id="cloudUrl" type="url" placeholder="https://xxxxx.supabase.co" autocomplete="off"></label><label>Publishable key（または旧 anon key）<input id="cloudKey" autocomplete="off" placeholder="sb_publishable_…"></label><button id="cloudConfig" class="small">接続設定を保存</button></div><div class="cloud-fields"><label>メールアドレス<input id="cloudEmail" type="email" autocomplete="username"></label><label>パスワード<input id="cloudPassword" type="password" autocomplete="current-password"></label><button id="cloudLogin" class="primary">ログイン</button><button id="cloudLogout" hidden>ログアウト</button></div><p id="cloudIdentity" class="muted"></p><details class="details" id="dataManagement"><summary>バックアップ・復元と端末管理</summary><p class="muted">学習データを保全・復元できます。端末全体を保全する場合は保全用JSONを出力してください。</p><div class="row"><button class="small" id="export">バックアップ</button><button class="small" id="import">復元</button><input type="file" id="importFile" accept=".json" hidden></div><div class="row"><button id="guestImport" class="small" disabled>この端末の旧版／ゲスト記録を統合</button><button id="cloudRecovery" class="small">端末内の退避バックアップを出力</button><button id="deviceExport" class="small">端末全記録の保全用JSONを出力</button><button id="persistStorage" class="small">端末保存の保護を要求</button></div></details><details class="details" id="dangerDataManagement"><summary>注意が必要な操作（履歴の初期化）</summary><p class="muted">学習履歴を削除する操作です。必要な記録は先にバックアップしてください。</p><button id="resetStudy" class="small" style="color:var(--danger)" disabled>全資格学習履歴を初期化</button></details><details id="recoveryManager"><summary>退避バックアップの一覧（新規5世代・旧版は保全）</summary><button id="recoveryRefresh" class="small">一覧を更新</button><div id="recoveryRows" class="muted"></div></details><p class="muted">初めにSupabaseで利用者を作成してください。パスワードは保存しません。接続設定とログイン情報は端末専用です。同期はアプリ起動中・オンライン時に行います。</p><details class="nexus-about"><summary>NEXUS の由来</summary><p lang="en">Network of Experience, Knowledge, Understanding and Study</p><p>経験・知識・理解・学習をつなぐ個人専用の知的活動拠点。NEXUS は「つながり・結びつき」を意味する英語です。略称は厳密な頭字語ではなく、X に分野横断の意味を重ねた創作名称です。</p><p>旧称：技術資格 Study Portal</p></details></details><div id="syncConflict" hidden class="details"><h3>競合が見つかりました（自動上書き停止）</h3><p class="muted">各項目の端末側／クラウド側を確認して選択してください。選ばなかったデータも退避バックアップに残します。</p><div id="conflictList"></div><div class="row"><button id="conflictExport">両方をJSONに退避</button><button id="conflictApply" class="primary">選択を確定し再同期</button></div></div></section><div class="layout"><aside><button id="mobileNav" class="small" aria-expanded="false" aria-controls="nav">資格一覧を表示</button><input id="filter" placeholder="資格を検索…"><div id="nav"></div><div class="details"><h3>最近の学習</h3><div id="history"></div></div></aside><main><div id="homePane" hidden>
+<section class="card" id="homeReview" aria-labelledby="homeReviewTitle"><h2 id="homeReviewTitle">資格の一問一答</h2></section>
 <div class="home-columns">
 <div class="home-station"><div id="homeWeather"></div>
 <button class="small" id="homeStudy" type="button">資格学習を始める</button>
-<section class="card" id="homeReview" aria-labelledby="homeReviewTitle"><h2 id="homeReviewTitle">資格の一問一答</h2></section>
 <section class="card" aria-labelledby="homeTodoTitle"><h2 id="homeTodoTitle">TODOリスト</h2><div id="homeTodo" aria-live="polite"></div></section></div>
 <section class="card" id="homeWorldChanges" aria-labelledby="homeWorldChangesTitle"><div class="answer-head"><h2 id="homeWorldChangesTitle">世界の変化</h2><button class="small" id="homeObservation" type="button">世界観測を開く</button></div>
 <div id="homeChanges" aria-live="polite">世界観測で比較データを読み込むと、変動の大きい指標がここに表示されます。</div>
@@ -310,7 +310,7 @@ html:has(#storageStartup:not([hidden])){overflow:hidden}
   });
 })();
 </script>
-<div class="sp412Recall"><h3>閲覧日から復習（分散学習）</h3><div class="row"><label>閲覧日 <select id="sp412ViewFilter"><option value="all">指定なし（従来どおり）</option><option value="recommended">推奨復習日をまとめて抽出（1・3・7・14・30・60・90日前）</option><option value="0">今日</option><option value="1">1日前（昨日）</option><option value="3">3日前</option><option value="5">5日前（任意）</option><option value="7">7日前</option><option value="14">14日前</option><option value="30">30日前</option><option value="60">60日前</option><option value="90">90日前</option><option value="custom">日付指定</option></select></label><label id="sp412CustomWrap" hidden>日付 <input id="sp412CustomDate" type="date"></label></div><details class="details" id="studyRecallDetails"><summary>閲覧日別カード数・追加条件</summary><div class="row sp412Days" id="sp412DayButtons" aria-label="閲覧日別カード数"></div><label class="row"><input id="sp412SkipToday" type="checkbox">今日採点済みのカードを除外</label></details><p id="sp412ViewSummary" class="muted" aria-live="polite"></p><details class="details"><summary>復習間隔の考え方・注意</summary><p>エビングハウスの忘却曲線は忘却の傾向を説明する概念です。分散学習と想起練習を組み合わせ、初回学習日から1・3・7・14・30・60・90日後を目安に確認する設計です。これらの日数は本アプリ独自の目安で、万人に最適と証明された日程ではありません。5日前・任意日付も選べます。</p><p>このフィルターは過去の解説閲覧日を基準とする抽出であり、カードの正誤に応じて次回を決める既存の「復習期日到来」とは別です。組み合わせも可能です。複数日閲覧した問題・同日に複数回開いた問題のカードは重複させません。閲覧はPortalから解説リンクを開いた記録で、実際の読了・理解までは確認できません。手動閲覧+1や直接ChatGPTで開いた履歴は含みません。</p><p>参考：<a href="https://pubmed.ncbi.nlm.nih.gov/19439395/" target="_blank" rel="noopener noreferrer">Cepeda et al. (2009) 分散学習研究</a> ／ <a href="https://doi.org/10.1249/esm.0000000000000074" target="_blank" rel="noopener noreferrer">想起練習と分散学習のレビュー</a></p></details><details id="sp412NoCards" class="details" hidden><summary id="sp412NoCardsTitle">カード未登録の閲覧問題</summary><div id="sp412NoCardsList"></div></details></div><div class="row"><button id="sp32CardPrev" class="small">前へ</button><button id="sp32CardReveal" class="primary">答えを表示</button><button id="sp32CardNext" class="small">次へ</button><button id="sp32CardWrong" class="small">覚えていない</button><button id="sp32CardRight" class="small">覚えた</button><button id="sp32CardRetire" class="small">非表示にする</button></div><div id="sp32CardFace" class="sp32Face"></div><p class="muted">今後の解説登録時にAI生成の暗記カードを一括取り込み。既存の解説本文は自動取得しません。数値・法令は原典を確認してください。</p><details class="details"><summary>現在の問題に暗記カードを手動追加</summary><div class="sp32Form"><label>問い<input id="sp32CardQ" maxlength="160"></label><label>答え<input id="sp32CardA" maxlength="240"></label><label>条件・混同注意<input id="sp32CardHint" maxlength="240"></label></div><button id="sp32CardSave" class="small">カードを保存</button></details></section>
+<div class="sp412Recall"><h3>閲覧日から復習（分散学習）</h3><div class="row"><label>閲覧日 <select id="sp412ViewFilter"><option value="all">指定なし（従来どおり）</option><option value="recommended">推奨復習日をまとめて抽出（1・3・7・14・30・60・90日前）</option><option value="0">今日</option><option value="1">1日前（昨日）</option><option value="3">3日前</option><option value="5">5日前（任意）</option><option value="7">7日前</option><option value="14">14日前</option><option value="30">30日前</option><option value="60">60日前</option><option value="90">90日前</option><option value="custom">日付指定</option></select></label><label id="sp412CustomWrap" hidden>日付 <input id="sp412CustomDate" type="date"></label></div><details class="details" id="studyRecallDetails"><summary>閲覧日別カード数・追加条件</summary><div class="row sp412Days" id="sp412DayButtons" aria-label="閲覧日別カード数"></div><label class="row"><input id="sp412SkipToday" type="checkbox">今日採点済みのカードを除外</label></details><p id="sp412ViewSummary" class="muted" aria-live="polite"></p><details class="details"><summary>復習間隔の考え方・注意</summary><p>エビングハウスの忘却曲線は忘却の傾向を説明する概念です。分散学習と想起練習を組み合わせ、初回学習日から1・3・7・14・30・60・90日後を目安に確認する設計です。これらの日数は本アプリ独自の目安で、万人に最適と証明された日程ではありません。5日前・任意日付も選べます。</p><p>このフィルターは過去の解説閲覧日を基準とする抽出であり、カードの正誤に応じて次回を決める既存の「復習期日到来」とは別です。組み合わせも可能です。複数日閲覧した問題・同日に複数回開いた問題のカードは重複させません。閲覧はPortalから解説リンクを開いた記録で、実際の読了・理解までは確認できません。手動閲覧+1や直接ChatGPTで開いた履歴は含みません。</p><p>参考：<a href="https://pubmed.ncbi.nlm.nih.gov/19439395/" target="_blank" rel="noopener noreferrer">Cepeda et al. (2009) 分散学習研究</a> ／ <a href="https://doi.org/10.1249/esm.0000000000000074" target="_blank" rel="noopener noreferrer">想起練習と分散学習のレビュー</a></p></details><details id="sp412NoCards" class="details" hidden><summary id="sp412NoCardsTitle">カード未登録の閲覧問題</summary><div id="sp412NoCardsList"></div></details></div><div class="row"><button id="sp32CardPrev" class="small">前へ</button><button id="sp32CardReveal" class="primary">答えを表示</button><button id="sp32CardNext" class="small">次へ</button><button id="sp32CardUnknown" class="small">分からない</button><button id="sp32CardWrong" class="small">間違えた</button><button id="sp32CardRight" class="small primary">理解できた</button><button id="sp32CardRetire" class="small">非表示にする</button></div><div id="sp32CardFace" class="sp32Face"></div><p class="muted">今後の解説登録時にAI生成の暗記カードを一括取り込み。既存の解説本文は自動取得しません。数値・法令は原典を確認してください。</p><details class="details"><summary>現在の問題に暗記カードを手動追加</summary><div class="sp32Form"><label>問い<input id="sp32CardQ" maxlength="160"></label><label>答え<input id="sp32CardA" maxlength="240"></label><label>条件・混同注意<input id="sp32CardHint" maxlength="240"></label></div><button id="sp32CardSave" class="small">カードを保存</button></details></section>
 <section class="card" id="sp32Plan"><h2>試験日・学習計画</h2><div id="sp32PlanList"></div><details class="details" id="studyPlanEditor"><summary>試験日・目標を登録／編集</summary><div class="sp32Form"><label>資格<select id="sp32PlanQual"></select></label><label>試験日（手入力）<input id="sp32ExamDate" type="date"></label><label>開始日<input id="sp32StartDate" type="date"></label><label>目標問題数<input id="sp32Goal" type="number" min="1" max="100000" placeholder="例：300"></label><label>達成条件<select id="sp32GoalType"><option value="register">新規解説登録</option><option value="review">自力正解（問題単位）</option></select></label></div><div class="row"><button id="sp32PlanSave" class="primary">計画を保存</button><button id="sp32PlanReset" class="small">入力を戻す</button></div><p class="muted">試験日程は自動取得しません。開始日から試験日前日までの記録に基づき、残り日数と必要な1日あたりの問題数を算出します。</p></details></section>
 <section class="card" id="sp32Knowledge"><details id="studyKnowledgeDetails"><summary class="study-section-title">資格横断・専門分野分析</summary><div class="row"><input id="sp32KnowledgeSearch" type="search" placeholder="熱力学・ポンプなど"><select id="sp32KnowledgeSelect"></select></div><div id="sp32KnowledgeSummary"></div><div id="sp32KnowledgeList"></div><details class="details"><summary>共通専門分野別の習熟度一覧</summary><div id="sp32DomainStats"></div></details><p class="muted">分類・論点・AIの共通タグをもとに抽出。共通分野の推定であり、同一問題や習得済みの認定ではありません。</p><details class="details"><summary>法令・規格の改正メモ／実務関連問題</summary><div id="sp32LawList"></div><div id="sp32PracticeList"></div></details></details></section>
 <section class="card" id="sp32Heat"><div class="answer-head"><h2>年間学習ヒートマップ</h2><select id="sp32HeatYear"></select><label>対象資格<select id="qualHeat40"></select></label></div><p class="muted">解説URL追加（初回を含む）・解説閲覧・自力解答があった問題の和集合（同じ日・同じ問題は1問）。日を押すと最下部の日別明細へ移動します。</p><div id="sp32HeatMetrics" class="v15-grid"></div><div id="sp32HeatGrid" class="sp32HeatScroll"></div><div id="sp32HeatDetail" class="muted"></div></section>
@@ -1085,9 +1085,182 @@ function createCardRank() {
 }
 const cardRank = createCardRank();
 
-function recordCardReview(key, correct) {
-  sp32Write('cardReviews', sp32Id(), { key, correct, date: todayJST(), time: new Date().toISOString() });
+function recordCardReview(key, result) {
+  sp32Write('cardReviews', sp32Id(), {
+    key, result, correct: result === '理解できた', date: todayJST(), time: new Date().toISOString()
+  });
   persist();
+}
+
+function cardStats(id, card) {
+  const events = sp32Events('cardReviews', id);
+  const understood = events.filter(e => e.correct).length;
+  const unknown = events.filter(e => e.result === '分からない').length;
+  const wrong = events.filter(e => e.result === '間違えた').length;
+  return {
+    総閲覧回数: Object.values(card.viewCounts || {}).reduce((sum, n) => sum + n, 0), 解いた回数: events.length,
+    理解できた: understood, 分からない: unknown, 間違えた: wrong,
+    旧覚えていない: events.length - understood - unknown - wrong
+  };
+}
+
+// Separate counters allow concurrent offline devices to merge independent increments.
+let viewDevice;
+function cardViewDevice() {
+  if (viewDevice) return viewDevice;
+  const key = 'techStudyPortal.cardViewDevice';
+  try {
+    viewDevice = localStorage.getItem(key) || sp32Id();
+    localStorage.setItem(key, viewDevice);
+  } catch { viewDevice ||= sp32Id(); }
+  return viewDevice;
+}
+
+// Observe each presentation once, including cards inside collapsed study panels.
+function watchCard(face, id, card) {
+  const line = el('p', '', 'muted');
+  face.append(line);
+  const update = current => {
+    line.textContent = Object.entries(cardStats(id, current))
+      .filter(([name, count]) => name !== '旧覚えていない' || count)
+      .map(([name, count]) => name + ' ' + count).join('　');
+  };
+  update(card);
+  if (face.presentation?.id === id) {
+    face.presentation.update = update;
+    return;
+  }
+  face.presentation?.observer.disconnect();
+  const observer = new IntersectionObserver(entries => {
+    if (!entries.some(entry => entry.isIntersecting) || face.presentation?.observer !== observer) return;
+    observer.disconnect();
+    const current = sp32Read('cards')[id];
+    if (!current || current.retired) return;
+    const device = cardViewDevice();
+    const counts = current.viewCounts || {};
+    const next = { ...current, viewCounts: { ...counts, [device]: (counts[device] || 0) + 1 } };
+    sp32Write('cards', id, next);
+    persist();
+    face.presentation.update(next);
+  });
+  face.presentation = { id, observer, update };
+  observer.observe(face);
+}
+
+function resetPresentation(face) {
+  face.presentation?.observer.disconnect();
+  face.presentation = null;
+}
+
+function cardCsvCell(value) {
+  // Protect spreadsheet formula prefixes and preserve literal leading apostrophes.
+  const text = String(value ?? '').replace(/^(?='|\s*[=+@-])/, "'");
+  return '"' + text.replaceAll('"', '""') + '"';
+}
+
+function exportCardCsv() {
+  const rows = [];
+  for (const [id, card] of Object.entries(sp32Read('cards'))) {
+    if (!card?.q || !card.a || typeof card.key !== 'string') continue;
+    const record = {
+      問題キー: card.key, 資格: keyMeta(card.key).qualification, 問題: card.q, 答え: card.a,
+      ヒント: card.hint, 難易度: cardDifficulty(card), ...cardStats(id, card),
+      元問題の解説閲覧回数: questionViewStats(card.key).total,
+      元問題の解答回数: sp32Attempts(card.key).length,
+      非表示: card.retired ? 1 : 0, 出典: card.source
+    };
+    if (!rows.length) rows.push(Object.keys(record));
+    rows.push(Object.values(record));
+  }
+  if (!rows.length) return toast('出力するカードがありません');
+  const csv = rows.map(row => row.map(cardCsvCell).join(',')).join('\r\n');
+  const link = el('a');
+  link.href = URL.createObjectURL(new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' }));
+  link.download = '暗記カード-' + todayJST() + '.csv';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+}
+
+function parseCardCsv(text) {
+  const rows = [];
+  let row = [], value = '', quoted = false, closed = false;
+  text = text.replace(/^\uFEFF/, '') + '\n';
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (quoted) {
+      if (ch !== '"') value += ch;
+      else if (text[i + 1] === '"') { value += '"'; i++; }
+      else { quoted = false; closed = true; }
+    } else if (ch === ',' || ch === '\n' || ch === '\r') {
+      row.push(value.replace(/^'(?='|\s*[=+@-])/, ''));
+      value = '';
+      closed = false;
+      if (ch !== ',') {
+        if (row.some(cell => cell.trim())) rows.push(row);
+        row = [];
+        if (ch === '\r' && text[i + 1] === '\n') i++;
+      }
+    } else if (closed || (ch === '"' && value)) throw Error('CSVの引用符が不正です');
+    else if (ch === '"') quoted = true;
+    else value += ch;
+  }
+  if (quoted) throw Error('CSVの引用符が閉じていません');
+  return rows;
+}
+
+function importCardCsv(text) {
+  const [header = [], ...rows] = parseCardCsv(text);
+  if (!header.includes('問題') || !header.includes('答え') || new Set(header).size !== header.length)
+    throw Error('見出しに「問題」「答え」が必要です。列名の重複も確認してください');
+  const cards = { ...sp32Read('cards') };
+  const fallback = recordKey();
+  let added = 0, usedFallback = false;
+  for (const [index, row] of rows.entries()) {
+    const item = Object.fromEntries(header.map((name, i) => [name, row[i]]));
+    const { 問題: q, 答え: a, ヒント: hint = '' } = item;
+    const key = item.問題キー || fallback;
+    const difficulty = item.難易度 || '未分類';
+    if (row.length !== header.length || !q?.trim() || !a?.trim() || !Object.hasOwn(difficultyColors, difficulty))
+      throw Error((index + 2) + ' 行目の列数・問題・答え・難易度を確認してください');
+    const id = sp32CardKey(key, q, a);
+    if (Object.hasOwn(cards, id)) continue;
+    const { sel } = keyMeta(key);
+    const exam = data.find(x => x.id === sel.id);
+    if (!exam || sel.sub < 0 || !years(sel).includes(sel.year) || recommendKey(sel) !== key ||
+        !Number.isInteger(sel.q) || sel.q < 1 || sel.q > scopeQuestionCount(exam, sel.sub, sel.year))
+      throw Error((index + 2) + ' 行目の問題キーが不正です');
+    usedFallback ||= !item.問題キー;
+    cards[id] = { key, q, a, hint, difficulty, retired: item.非表示 === '1',
+      source: 'CSV取込・未検証', created: new Date().toISOString() };
+    added++;
+  }
+  if (!added) return toast('追加する新しいカードがありません');
+  if (!confirm(added + '枚を追加します（重複 ' + (rows.length - added) + '枚）。履歴は取り込みません。' +
+      (usedFallback ? '\n問題キーのないカードの登録先：' + activityDateLabel(fallback) : ''))) return;
+  state.v15.sp32 = { ...sp32Data(), cards };
+  persist();
+  sp32RenderCards();
+  toast(added + '枚を追加しました');
+}
+
+function cardCsvControls() {
+  const bar = el('div', '', 'row');
+  const file = el('input');
+  file.type = 'file';
+  file.accept = '.csv,text/csv';
+  file.hidden = true;
+  file.onchange = async () => {
+    const selected = file.files[0];
+    file.value = '';
+    if (!selected) return;
+    try {
+      importCardCsv(new TextDecoder('utf-8', { fatal: true }).decode(await selected.arrayBuffer()));
+    } catch (error) { toast('CSV取込エラー：' + error.message); }
+  };
+  bar.append(answerAction('全カードをCSV出力', exportCardCsv),
+    answerAction('CSV取込', () => file.click()), file,
+    el('small', 'UTF-8・「問題」「答え」列が必須。問題キー省略時は技術学習で選択中の問題に追加。履歴は出力のみ。'));
+  return bar;
 }
 
 const difficultyColors = { 基礎: '#087448', 応用: '#991b34', 難問: '#7132a1', 未分類: '#475569' };
@@ -1104,6 +1277,7 @@ function renderCardFace(face, id, c, shown, open) {
   if (shown) face.append(el('strong', c.a), el('p', c.hint || '', 'sp32Notice'));
   face.append(el('p', (c.source || '出典未確認') + '｜次回 ' + sp32CardSchedule(id, c).due, 'muted'),
     answerAction('元の問題へ', open));
+  watchCard(face, id, c);
 }
 
 const legacyFilterKey = 'techStudyPortal.homeReviewFilters.v1';
@@ -1208,7 +1382,7 @@ function setupHomeReview() {
       options.append(label);
     }
   }
-  root.append(progress, modes, qualifications, filters, actions, face);
+  root.append(progress, modes, qualifications, filters, actions, face, cardCsvControls());
   function selectMode(value) {
     if ((state.homeReviewMode || 'due') === value) return;
     state.homeReviewMode = value;
@@ -1224,7 +1398,7 @@ function setupHomeReview() {
     state.homeReviewProgress = { seed, position, revealed, updated: Date.now() };
   }
   function renderReview(newSeed) {
-    if (pane.hidden) return;
+    if (pane.hidden) { resetPresentation(face); return; }
     const mode = ['all', 'retry'].includes(state.homeReviewMode) ? state.homeReviewMode : 'due';
     restoreFilters();
     const progressState = state.homeReviewProgress;
@@ -1250,11 +1424,12 @@ function setupHomeReview() {
     const index = Math.max(0, active.findIndex(row => row.position >= position));
     const row = active[index];
     if (!row) {
+      resetPresentation(face);
       face.textContent = !levels.size ? '難易度を選んでください。'
         : excluded.size ? '資格・難易度・出題条件に一致するカードはありません。'
         : levels.size < 4 ? 'この難易度と出題条件に該当するカードはありません。'
         : mode === 'all' ? '資格学習で問題に暗記カードを追加すると、ここで復習できます。'
-        : mode === 'retry' ? '今日「覚えていない」を選んだカードがここに並びます。'
+        : mode === 'retry' ? '今日「分からない」「間違えた」を選んだカードがここに並びます。'
         : retry ? '期限分は完了。今日の再挑戦で苦手な問題をもう一度。' : '期限が来たカードはありません。全カードから先取りできます。';
       return;
     }
@@ -1268,30 +1443,33 @@ function setupHomeReview() {
       gotoKey(card.key, true);
     });
     function move(step) {
+      resetPresentation(face);
       setPosition(seed, active[(index + step + active.length) % active.length].position);
       persist();
       renderReview();
     }
-    function rate(correct) {
+    function rate(result) {
       const latest = sp32Read('cards')[id];
       if (!shown || !latest || latest.retired || latest.q !== card.q || latest.a !== card.a) {
         return renderReview();
       }
       // recordCardReview persists the review and its next position together.
       setPosition(seed, active[(index + 1) % active.length].position);
-      recordCardReview(id, correct);
+      resetPresentation(face);
+      recordCardReview(id, result);
       sp32RenderCards();
     }
-    const wrong = answerAction('覚えていない', () => rate(false));
-    const right = answerAction('覚えた', () => rate(true), 'small primary');
-    wrong.disabled = right.disabled = !shown;
+    const wrong = answerAction('間違えた', () => rate('間違えた'));
+    const unknown = answerAction('分からない', () => rate('分からない'));
+    const right = answerAction('理解できた', () => rate('理解できた'), 'small primary');
+    unknown.disabled = wrong.disabled = right.disabled = !shown;
     actions.append(answerAction('前へ', () => move(-1)),
       answerAction(shown ? '答えを隠す' : '答えを表示', () => {
         setPosition(seed, row.position, shown ? null : revision);
         persist();
         renderReview();
       }, 'small primary'),
-      answerAction('次へ', () => move(1)), wrong, right,
+      answerAction('次へ', () => move(1)), unknown, wrong, right,
       answerAction('非表示にする', () => {
         const latest = sp32Read('cards')[id];
         if (!latest || !confirm('このカードを非表示にしますか？ 資格学習で復元できます。')) return;
@@ -1309,9 +1487,10 @@ function setupHomeReview() {
   return renderReview;
 }
 const refreshHomeReview = setupHomeReview();
-function sp32RenderCards(){refreshHomeReview?.();let ctx=sp412CardContext(),rows=ctx.rows;sp412RenderFilters(ctx);if(sp32CardCurrent){let i=rows.findIndex(([id])=>id===sp32CardCurrent);if(i>=0)sp32CardIndex=i}sp32CardIndex=Math.max(0,Math.min(rows.length-1,sp32CardIndex));let pair=rows[sp32CardIndex],face=$('sp32CardFace');if(pair?.[0]!==sp32CardCurrent)sp32CardShown=false;sp32CardCurrent=pair?.[0]||null;face.replaceChildren();$('sp32CardCount').textContent=rows.length?`${sp32CardIndex+1} / ${rows.length}`:'0枚';for(let id of ['sp32CardPrev','sp32CardNext','sp32CardReveal','sp32CardShuffle','sp32CardRight','sp32CardWrong'])$(id).disabled=!pair||(['sp32CardRight','sp32CardWrong'].includes(id)&&!sp32CardShown);$('sp32CardRetire').disabled=!pair;$('sp32CardRetire').textContent=pair?.[1]?.retired?'復元する':'非表示にする';if(pair?.[1]?.retired){$('sp32CardRight').disabled=true;$('sp32CardWrong').disabled=true}$('sp32CardReveal').textContent=sp32CardShown?'答えを隠す':'答えを表示';if(!pair){face.append(el('p','条件に一致するカードはありません。閲覧日・資格・復習条件を変更するか、元の問題にカードを追加してください。','muted'));return}let [id,c]=pair;renderCardFace(face,id,c,sp32CardShown,()=>activityNavigate(c.key))}
-function sp32MoveCard(n){let rows=sp32CardRows();if(!rows.length)return;sp32CardIndex=(sp32CardIndex+n+rows.length)%rows.length;sp32CardCurrent=null;sp32CardShown=false;sp32RenderCards()}
-$('sp32CardRetire').onclick=()=>{let id=sp32CardCurrent,c=sp32Read('cards')[id];if(!c)return;if(!confirm(c.retired?'このカードを復元しますか？':'このカードを非表示にしますか？（後で復元できます）'))return;sp32Write('cards',id,{...c,retired:!c.retired});persist();sp32CardCurrent=null;sp32CardShown=false;sp32RenderCards()};$('sp32CardPrev').onclick=()=>sp32MoveCard(-1);$('sp32CardNext').onclick=()=>sp32MoveCard(1);$('sp32CardReveal').onclick=()=>{sp32CardShown=!sp32CardShown;sp32RenderCards()};$('sp32CardShuffle').onclick=()=>{let rows=sp32CardRows(),choices=rows.map((r,i)=>i).filter(i=>rows[i][0]!==sp32CardCurrent);if(!rows.length)return;sp32CardIndex=choices.length?choices[Math.floor(Math.random()*choices.length)]:0;sp32CardCurrent=null;sp32CardShown=false;sp32RenderCards()};$('sp32CardFilter').onchange=()=>{sp32CardIndex=0;sp32CardCurrent=null;sp32RenderCards()};function sp32RateCard(correct){if(!sp32CardCurrent||!sp32CardShown)return;let previous=sp32CardCurrent,oldIndex=sp32CardIndex;recordCardReview(previous,correct);let rows=sp32CardRows(),i=rows.findIndex(([id])=>id===previous);sp32CardIndex=rows.length?(i>=0?(i+1)%rows.length:oldIndex%rows.length):0;sp32CardCurrent=null;sp32CardShown=false;sp32RenderCards();toast('暗記カードの復習を記録しました')}$('sp32CardRight').onclick=()=>sp32RateCard(true);$('sp32CardWrong').onclick=()=>sp32RateCard(false);$('sp32CardSave').onclick=()=>{let q=sp32Text($('sp32CardQ').value,160),a=sp32Text($('sp32CardA').value,240),hint=sp32Text($('sp32CardHint').value,240),k=recordKey();if(!q||!a)return toast('問いと答えを入力してください');let id=sp32CardKey(k,q,a);if(Object.hasOwn(sp32Read('cards'),id))return toast('同じカードが登録済みです');sp32Write('cards',id,{q,a,hint,key:k,source:'本人入力',created:new Date().toISOString()});for(let x of ['sp32CardQ','sp32CardA','sp32CardHint'])$(x).value='';persist();sp32CardCurrent=id;sp32CardShown=false;sp32RenderCards();toast('暗記カードを保存しました')};
+$('sp32CardFace')?.after(cardCsvControls());
+function sp32RenderCards(){refreshHomeReview?.();let ctx=sp412CardContext(),rows=ctx.rows;sp412RenderFilters(ctx);if(sp32CardCurrent){let i=rows.findIndex(([id])=>id===sp32CardCurrent);if(i>=0)sp32CardIndex=i}sp32CardIndex=Math.max(0,Math.min(rows.length-1,sp32CardIndex));let pair=rows[sp32CardIndex],face=$('sp32CardFace');if(pair?.[0]!==sp32CardCurrent)sp32CardShown=false;sp32CardCurrent=pair?.[0]||null;face.replaceChildren();$('sp32CardCount').textContent=rows.length?`${sp32CardIndex+1} / ${rows.length}`:'0枚';for(let id of ['sp32CardPrev','sp32CardNext','sp32CardReveal','sp32CardShuffle','sp32CardRight','sp32CardWrong','sp32CardUnknown'])$(id).disabled=!pair||(['sp32CardRight','sp32CardWrong','sp32CardUnknown'].includes(id)&&!sp32CardShown);$('sp32CardRetire').disabled=!pair;$('sp32CardRetire').textContent=pair?.[1]?.retired?'復元する':'非表示にする';if(pair?.[1]?.retired){$('sp32CardRight').disabled=true;$('sp32CardWrong').disabled=true;$('sp32CardUnknown').disabled=true}$('sp32CardReveal').textContent=sp32CardShown?'答えを隠す':'答えを表示';if(!pair){resetPresentation(face);face.append(el('p','条件に一致するカードはありません。閲覧日・資格・復習条件を変更するか、元の問題にカードを追加してください。','muted'));return}let [id,c]=pair;renderCardFace(face,id,c,sp32CardShown,()=>activityNavigate(c.key))}
+function sp32MoveCard(n){resetPresentation($('sp32CardFace'));let rows=sp32CardRows();if(!rows.length)return;sp32CardIndex=(sp32CardIndex+n+rows.length)%rows.length;sp32CardCurrent=null;sp32CardShown=false;sp32RenderCards()}
+$('sp32CardRetire').onclick=()=>{let id=sp32CardCurrent,c=sp32Read('cards')[id];if(!c)return;if(!confirm(c.retired?'このカードを復元しますか？':'このカードを非表示にしますか？（後で復元できます）'))return;sp32Write('cards',id,{...c,retired:!c.retired});persist();sp32CardCurrent=null;sp32CardShown=false;sp32RenderCards()};$('sp32CardPrev').onclick=()=>sp32MoveCard(-1);$('sp32CardNext').onclick=()=>sp32MoveCard(1);$('sp32CardReveal').onclick=()=>{sp32CardShown=!sp32CardShown;sp32RenderCards()};$('sp32CardShuffle').onclick=()=>{let rows=sp32CardRows(),choices=rows.map((r,i)=>i).filter(i=>rows[i][0]!==sp32CardCurrent);if(!rows.length)return;sp32CardIndex=choices.length?choices[Math.floor(Math.random()*choices.length)]:0;sp32CardCurrent=null;sp32CardShown=false;sp32RenderCards()};$('sp32CardFilter').onchange=()=>{sp32CardIndex=0;sp32CardCurrent=null;sp32RenderCards()};function sp32RateCard(result){if(!sp32CardCurrent||!sp32CardShown)return;let previous=sp32CardCurrent,oldIndex=sp32CardIndex;resetPresentation($('sp32CardFace'));recordCardReview(previous,result);let rows=sp32CardRows(),i=rows.findIndex(([id])=>id===previous);sp32CardIndex=rows.length?(i>=0?(i+1)%rows.length:oldIndex%rows.length):0;sp32CardCurrent=null;sp32CardShown=false;sp32RenderCards();toast('暗記カードの復習を記録しました')}$('sp32CardRight').onclick=()=>sp32RateCard('理解できた');$('sp32CardWrong').onclick=()=>sp32RateCard('間違えた');$('sp32CardUnknown').onclick=()=>sp32RateCard('分からない');$('sp32CardSave').onclick=()=>{let q=sp32Text($('sp32CardQ').value,160),a=sp32Text($('sp32CardA').value,240),hint=sp32Text($('sp32CardHint').value,240),k=recordKey();if(!q||!a)return toast('問いと答えを入力してください');let id=sp32CardKey(k,q,a);if(Object.hasOwn(sp32Read('cards'),id))return toast('同じカードが登録済みです');sp32Write('cards',id,{q,a,hint,key:k,source:'本人入力',created:new Date().toISOString()});for(let x of ['sp32CardQ','sp32CardA','sp32CardHint'])$(x).value='';persist();sp32CardCurrent=id;sp32CardShown=false;sp32RenderCards();toast('暗記カードを保存しました')};
 // Plans: count unique questions within chosen date range; never infer exam dates.
 $('sp32PlanQual').replaceChildren(...data.filter(a=>!['gasC','patent'].includes(a.id)).map(a=>new Option(a.n,a.id)));
 function sp32PlanLoad(){let p=sp32Read('plans')[$('sp32PlanQual').value];if(p?.deleted)p=null;$('sp32ExamDate').value=p?.exam||'';$('sp32StartDate').value=p?.start||todayJST();$('sp32Goal').value=p?.goal||'';$('sp32GoalType').value=p?.type||'register'}

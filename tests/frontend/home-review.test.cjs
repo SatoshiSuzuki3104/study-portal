@@ -64,3 +64,40 @@ test('cached portal without shuffle helper keeps paper cards in original order',
     ['second', 'first'],
   );
 });
+
+test('card CSV preserves formulas as text and rejects malformed batches before saving', () => {
+  const html = fs.readFileSync('技術資格 Study Portal Ver.2.6.html', 'utf8');
+  const code = html.slice(
+    html.indexOf('function cardCsvCell'),
+    html.indexOf('function cardCsvControls'),
+  );
+  const state = { v15: { sp32: { cards: {} } } };
+  const api = vm.runInNewContext(code + '\n({cardCsvCell, parseCardCsv, importCardCsv})', {
+    state,
+    sp32Read: () => state.v15.sp32.cards,
+    sp32Data: () => state.v15.sp32,
+    recordKey: () => 'test',
+    sp32CardKey: (...args) => JSON.stringify(args),
+    keyMeta: () => ({ sel: { id: 'x', sub: 0, year: '2024', q: 1 } }),
+    data: [{ id: 'x' }],
+    years: () => ['2024'],
+    scopeQuestionCount: () => 1,
+    recommendKey: () => 'test',
+    activityDateLabel: () => 'test',
+    difficultyColors: { 未分類: '' },
+    confirm: () => true,
+    persist() {},
+    sp32RenderCards() {},
+    toast() {},
+  });
+  const fields = ['問い,"例"\n次の行', '=1+1', "'+5"];
+  const csv = '\uFEFF問題,答え,ヒント\r\n' + fields.map(api.cardCsvCell).join(',');
+  assert.ok(csv.includes("'=1+1"));
+  assert.deepEqual(Array.from(api.parseCardCsv(csv)[1]), fields);
+  assert.throws(() => api.importCardCsv(csv + '\n空欄,,'));
+  assert.throws(() => api.importCardCsv(csv + '\n"unfinished'));
+  assert.deepEqual(state.v15.sp32.cards, {});
+  api.importCardCsv(csv);
+  api.importCardCsv(csv);
+  assert.equal(Object.keys(state.v15.sp32.cards).length, 1);
+});
