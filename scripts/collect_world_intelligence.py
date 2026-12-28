@@ -998,9 +998,18 @@ def science_news(item, source):
         return False
     if mixed_nhk:
         # A historical document remains a cultural story even if found at a science venue.
-        if re.search(r"(?:手紙|書簡|古文書|遺稿|手稿).{0,12}(?:発見|見つか)", title):
+        document = r"(?:手紙|書簡|古文書|遺稿|手稿)"
+        discovery = r"(?:発見|見つか)"
+        if re.search(rf"{document}.{{0,12}}{discovery}|{discovery}.{{0,12}}{document}", title):
             return False
-        subject = f"{title} {normalized(item.get('summary') or '')}"
+        summary = normalized(item.get("summary") or "")
+        # A new method needs a reported research result, even outside the observation domains.
+        if re.search(r"新技術|新手法|新素材", title) and re.search(
+            r"(?:研究グループ|研究チーム|共同研究)[^。！？]{0,100}(?:開発した|開発に成功|実証した)",
+            summary,
+        ):
+            return True
+        subject = f"{title} {summary}"
         return bool(
             re.search(
                 r"探査機|宇宙望遠鏡|観測衛星|観測データ|火星|月面|地震波|気候観測|実験データ|ゲノム|化石",
