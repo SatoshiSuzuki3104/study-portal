@@ -468,7 +468,17 @@ class IntelligenceTest(unittest.TestCase):
             ("研究チームが開発に成功したとの報道は誤りだと発表しました。", False),
             ("研究チームは新素材の開発に成功せず、試験を中止しました。", False),
             ("研究チームは新素材の開発に成功しなかったと発表しました。", False),
+            ("研究チームは新素材の開発に成功していません。", False),
             ("研究チームは新技術を実証したわけではないと説明しました。", False),
+            ("研究チームは新技術を実証したわけではありません。", False),
+            (
+                "研究チームは旧素材の開発に成功しなかったものの、新素材の開発に成功したと発表しました。",
+                True,
+            ),
+            (
+                "研究チームは旧素材の開発に成功しなかったものの、新素材の開発に成功したとの報道も否定した。",
+                False,
+            ),
             ("共同研究で材料を開発した。従来の仮説を否定した。", True),
         ):
             with self.subTest(summary=summary):
@@ -476,6 +486,15 @@ class IntelligenceTest(unittest.TestCase):
                     intelligence.science_news({"title": title, "summary": summary}, source),
                     expected,
                 )
+        self.assertFalse(
+            intelligence.science_news(
+                {
+                    "title": "新素材の開発に成功したとの報道を否定",
+                    "summary": "研究チームが新素材の開発に成功したとの記事が出ました。",
+                },
+                source,
+            )
+        )
 
     def test_science_digest_excludes_feed_indexes_and_training_awards(self):
         source = {**self.source, "field": "科学", "section": "professional"}
