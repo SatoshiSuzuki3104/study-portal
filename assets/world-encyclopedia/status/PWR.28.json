@@ -1,0 +1,8 @@
+{
+  "metric_id": "PWR.28",
+  "title_ja": "日本 送配電損失率（発電電力量比）（年次）",
+  "unit": "%",
+  "revision": 1,
+  "status": "作成中",
+  "contract_version": 1
+}
