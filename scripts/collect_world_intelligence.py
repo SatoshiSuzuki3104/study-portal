@@ -989,6 +989,14 @@ def science_news(item, source):
     mixed_nhk = source.get("id") == "nhk-science"
     if not title or (source.get("field") != "科学" and not mixed_nhk):
         return False
+    if re.fullmatch(
+        r"(?:プレスリリース|報道発表|ニュース)(?:一覧(?:へ)?|トップ(?:へ)?)", title.strip()
+    ):
+        return False
+    if re.search(r"\b(?:interns?|mentors?|internships?)\b", title) and re.search(
+        r"\b(?:recognizes?|recognised|recognized|honou?rs?|awards?)\b", title
+    ):
+        return False
     if re.search(
         r"就職|内定状況|非常勤|職員募集|採用情報|採用試験|採用募集|入札|公募|募集要項|人事異動|開催案内|参加募集|"
         r"(?:報告会|発表会|説明会|講演会|シンポジウム|セミナー|フォーラム)[^。！？]{0,24}(?:開催|参加申込)|"
@@ -1003,6 +1011,14 @@ def science_news(item, source):
         if re.search(rf"{document}.{{0,12}}{discovery}|{discovery}.{{0,12}}{document}", title):
             return False
         summary = normalized(item.get("summary") or "")
+        if any(
+            re.search(
+                r"(?:開発に成功|開発した|実証した)[^。！？]{0,28}(?:を否定|は誤り|は事実ではない)",
+                text,
+            )
+            for text in (title, summary)
+        ):
+            return False
         # A new method needs a reported research result, even outside the observation domains.
         if re.search(r"新技術|新手法|新素材", title) and re.search(
             r"(?:研究グループ|研究チーム|共同研究)[^。！？]{0,100}(?:開発した|開発に成功|実証した)",

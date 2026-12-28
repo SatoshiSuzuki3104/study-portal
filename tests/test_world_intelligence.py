@@ -464,12 +464,25 @@ class IntelligenceTest(unittest.TestCase):
             ("研究グループが原料から樹脂を合成する手法を開発したと発表しました。", True),
             ("研究チームが次の年度に試験を始める予定です。", False),
             ("新製品の一般向けキャンペーンを開始しました。", False),
+            ("研究チームが開発に成功したとの報道は誤りだと発表しました。", False),
+            ("共同研究で材料を開発した。従来の仮説を否定した。", True),
         ):
             with self.subTest(summary=summary):
                 self.assertIs(
                     intelligence.science_news({"title": title, "summary": summary}, source),
                     expected,
                 )
+
+    def test_science_digest_excludes_feed_indexes_and_training_awards(self):
+        source = {**self.source, "field": "科学", "section": "professional"}
+        for title, expected in (
+            ("プレスリリース一覧へ", False),
+            ("JSTが新触媒の研究成果を発表", True),
+            ("Johnson Recognizes Fall Interns and Mentors", False),
+            ("Interns measure solar wind with a satellite instrument", True),
+        ):
+            with self.subTest(title=title):
+                self.assertIs(intelligence.science_news({"title": title}, source), expected)
 
     def test_home_digest_fills_to_ten_without_duplicates(self):
         daily = [
