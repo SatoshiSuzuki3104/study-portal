@@ -2629,19 +2629,31 @@ function legacyHomeSnapshotParts(item) {
   };
 }
 
-let homeMetricTimer, homeTodoTimer;
-function renderHomeTodo() {
-  const root = $('homeTodo');
-  if (!root || typeof diaryDefaultDate !== 'function') return;
-
+let homeMetricTimer, diaryDayTimer;
+function scheduleDiaryDay() {
+  window.clearTimeout(diaryDayTimer);
+  if (!['home', 'diary'].includes(mode40) || typeof diaryDefaultDate !== 'function') return;
   const now = Date.now();
   const today = diaryDefaultDate(now);
   const nextReset = Date.parse(today + 'T04:00:00+09:00') + 86400000;
-  window.clearTimeout(homeTodoTimer);
-  homeTodoTimer = window.setTimeout(() => {
-    if (mode40 === 'home') renderHomeTodo();
-  }, nextReset - now);
+  diaryDayTimer = window.setTimeout(refreshDiaryDay, nextReset - now);
+  return today;
+}
 
+function refreshDiaryDay() {
+  const today = scheduleDiaryDay();
+  if (!today) return;
+  if (mode40 === 'home') renderHomeTodo();
+  else if ($('diary418Date').value !== today) {
+    // Reuse the diary's manual date, draft and recording guards.
+    window.world527Enter?.('diary');
+  }
+}
+
+function renderHomeTodo() {
+  const root = $('homeTodo');
+  if (!root || typeof diaryDefaultDate !== 'function') return;
+  const today = diaryDefaultDate();
   renderDiaryTodo(root, today, '今日');
   const record = state.diaryStudy?.items?.[today];
   if (!record?.deleted && Array.isArray(record?.tomorrow)) {
@@ -2865,6 +2877,7 @@ function setMode40(mode) {
     $(id)?.classList.toggle('primary', m === mode);
     $(id)?.setAttribute('aria-pressed', String(m === mode));
   }
+  scheduleDiaryDay();
   if (mode === 'practice') workRender();
   if (mode === 'text') text417Render();
   if (mode === 'diary') {
@@ -7046,8 +7059,8 @@ setMode40(
 );
 window.addEventListener('pageshow', () => {
   if (mode40 === 'practice') workRender();
-  else if (mode40 === 'home') renderHomeTodo();
+  else refreshDiaryDay();
 });
 document.addEventListener('visibilitychange', () => {
-  if (mode40 === 'home' && !document.hidden) renderHomeTodo();
+  if (!document.hidden) refreshDiaryDay();
 });

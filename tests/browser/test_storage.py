@@ -243,6 +243,40 @@ def check_home_diary_todo(browser):
     assert "登録された予定はありません" in todo.inner_text()
     context.close()
 
+    # Stay on the diary across 04:00 JST, including a sleeping tab and protected input.
+    context = browser.new_context(service_workers="block", timezone_id="UTC")
+    page = context.new_page()
+    page.add_init_script(f"localStorage.setItem('{KEY}', {json.dumps(seed)});")
+    page.clock.install(time=datetime.fromisoformat("2027-01-01T18:58:00+00:00"))
+    serve_portal(page)
+    page.locator("#storageStartup").wait_for(state="hidden")
+    page.locator("#modeDiary").click()
+    page.wait_for_function("typeof window.world500SetDate === 'function'")
+    page.clock.pause_at(datetime.fromisoformat("2027-01-01T18:59:59+00:00"))
+    date = page.locator("#world500Date")
+    notes = page.locator("#diary418VoiceNotes")
+    assert date.input_value() == "2027-01-01"
+    page.clock.fast_forward(1000)
+    assert date.input_value() == "2027-01-02"
+    assert page.locator("#diary418Date").input_value() == "2027-01-02"
+    assert "今日の日記から登録した予定" in page.locator("#diaryTodoReview").inner_text()
+    assert "2027-01-02" in page.locator("#world502DiarySummary").inner_text()
+    notes.fill("入力途中")
+    page.clock.fast_forward(86400000)
+    assert date.input_value() == "2027-01-02"
+    assert notes.input_value() == "入力途中"
+    notes.fill("")
+    notes.evaluate("e => e.readOnly = true")
+    page.clock.fast_forward(86400000)
+    assert date.input_value() == "2027-01-02"
+    notes.evaluate("e => e.readOnly = false")
+    page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+    assert date.input_value() == "2027-01-04"
+    page.locator("#world500Yesterday").click()
+    page.clock.fast_forward(86400000)
+    assert date.input_value() == "2027-01-03"
+    context.close()
+
 
 def check_startup_screen(browser):
     delay_script = """
