@@ -164,6 +164,11 @@ def check_home_diary_todo(browser):
             "「昨日・今日・明日」ボタンで選ばれる日付も、毎朝4時に切り替わります。"
         )
     ).to_be_visible()
+    expect(
+        page.locator("#diary418Pane").get_by_text(
+            "画面を開いたまま朝4時になると、日付は自動で当日に切り替わります。入力途中（音声入力中を含む）や、手動で日付を選んだ場合は切り替わりません。"
+        )
+    ).to_be_visible()
     shared_date = page.locator("#world500Date")
     assert shared_date.input_value() == "2027-01-01"
     assert page.locator("#diary418Date").input_value() == "2027-01-01"
