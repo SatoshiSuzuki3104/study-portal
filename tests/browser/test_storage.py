@@ -133,7 +133,7 @@ def check_home_diary_todo(browser):
     page.locator("#storageStartup").wait_for(state="hidden")
 
     todo = page.locator("#homeTodo")
-    assert "毎朝4時（日本時間）に更新します。" in todo.inner_text()
+    assert "毎朝4時更新（日本時間）" in page.locator("#homeTodoTitle").inner_text()
     assert todo.locator("h3").all_text_contents() == ["今日", "明日"]
     assert todo.locator("li").all_text_contents() == [
         "昨年の日記から引き継いだ予定",
