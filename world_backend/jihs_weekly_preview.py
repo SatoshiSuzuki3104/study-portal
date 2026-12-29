@@ -92,9 +92,7 @@ def snapshot(a, pts):
     return {
         "sha": a["sha256"],
         "key": [a["source_url"], a["period_start"], a["period_end"]],
-        "values": {
-            "/".join(x["series"]): [x["published"], x["missing_token"]] for x in pts
-        },
+        "values": {"/".join(x["series"]): [x["published"], x["missing_token"]] for x in pts},
     }
 
 
@@ -128,8 +126,7 @@ def decide(state, b, pin, new, *, detail=False):
             not isinstance(x["key"], list)
             or not u.startswith("https://")
             or dt.date.fromisoformat(a).weekday() != 0
-            or dt.date.fromisoformat(z) - dt.date.fromisoformat(a)
-            != dt.timedelta(days=6)
+            or dt.date.fromisoformat(z) - dt.date.fromisoformat(a) != dt.timedelta(days=6)
         ):
             raise ValueError
         for k, pair in x["values"].items():
@@ -181,13 +178,7 @@ def compare(old, new):
         typ = (
             ("記号変更" if b is None else "復帰")
             if a is None
-            else (
-                "欠測化"
-                if b is None
-                else "精度変更"
-                if Decimal(a) == Decimal(b)
-                else "値変更"
-            )
+            else ("欠測化" if b is None else "精度変更" if Decimal(a) == Decimal(b) else "値変更")
         )
         changes.append(k + "=" + typ)
     return "・".join(changes or ["原本のみ変更"]) + "・保留"
@@ -212,9 +203,7 @@ def preview(reports, *, previous_evidence=None):
     if previous_evidence is not None:
         if len(reports) != 1:
             raise ValueError("expected one current report")
-        decision = prior_diff(
-            *previous_evidence, snapshot(reports[0], list(slots.values()))
-        )
+        decision = prior_diff(*previous_evidence, snapshot(reports[0], list(slots.values())))
         return {"scope": "preview_only", "decision": decision, "points": []}
     previous = {}
     for key, point in sorted(slots.items()):
