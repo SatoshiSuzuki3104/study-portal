@@ -667,6 +667,7 @@ def check_module_scroll(browser, width=390, touch=False):
         content="""
         let mode40 = 'qual';
         let homeMetricTimer;
+        const scheduleDiaryDay = () => {};
         const homePane = document.createElement('section');
         const paperSetMode = () => {};
         const expansionPortal = { modeChanged() {} };
