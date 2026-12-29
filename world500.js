@@ -15874,10 +15874,11 @@ function savedCountItems(row) {
     ['world500Prev', -1, false],
     ['world500Next', 1, false],
     ['world500Yesterday', -1, true],
-    ['world500Today', 0, true],
     ['world500Tomorrow', 1, true],
   ])
     $(id).onclick = () => setDate(shift(base ? tabToday() : $('world500Date').value, delta));
+  // Only the diary's Today button returns to automatic date selection.
+  $('world500Today').onclick = () => setDate(tabToday(), true, tab !== 'diary');
   $('world500Refresh').onclick = () => load(true);
   $('world500Export').onclick = exportDay;
   $('world500ChartGo').onclick = () => observationDashboard.refresh();
