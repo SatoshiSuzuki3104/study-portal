@@ -1,0 +1,149 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const load = () => import('../../frontend/study/roadmap-core.mjs');
+const base = Date.parse('2026-12-30T23:59:00+09:00');
+const hour = 3_600_000;
+function active(core, mode = 'nexus') {
+  const ledger = core.emptyLedger();
+  core.startSession(ledger, { id: 'one', qualification: 'met', mode, now: base, owner: 'tab1' });
+  return ledger;
+}
+
+test('timer is exclusive; checkpoints and finalization are idempotent', async () => {
+  const core = await load();
+  const ledger = active(core);
+  assert.throws(
+    () =>
+      core.startSession(ledger, {
+        id: 'two',
+        qualification: 'arch',
+        mode: 'external',
+        now: base,
+        owner: 'tab2',
+      }),
+    /計測中/,
+  );
+  assert.equal(core.checkpoint(ledger, 'one', 'tab2', base + 30_000), false);
+  assert.equal(core.checkpoint(ledger, 'one', 'tab1', base + 30_000), true);
+  assert.equal(core.finishSession(ledger, 'one', base + 90_000), true);
+  assert.equal(core.finishSession(ledger, 'one', base + 90_000), false);
+  assert.equal(ledger.sessions.length, 1);
+  assert.deepEqual(
+    [...core.timeByDay(ledger.sessions)],
+    [
+      ['2026-12-30', 60_000],
+      ['2026-12-31', 30_000],
+    ],
+  );
+});
+
+test('stale foreground recovery never adds the unobserved gap; external keeps running', async () => {
+  const core = await load();
+  const ledger = active(core);
+  core.checkpoint(ledger, 'one', 'tab1', base + 30_000);
+  core.recoverSession(ledger, base + hour);
+  assert.equal(ledger.active, null);
+  assert.equal(ledger.sessions[0].end, base + 30_000);
+  assert.equal(ledger.sessions[0].review, true);
+  const external = active(core, 'external');
+  core.recoverSession(external, base + hour);
+  assert.equal(external.active.id, 'one');
+  assert.equal(external.sessions.length, 0);
+});
+
+test('manual correction preserves revision and rejects overlaps, future intervals and running timer', async () => {
+  const core = await load();
+  const ledger = active(core);
+  const manual = {
+    id: 'two',
+    qualification: 'arch',
+    start: base,
+    end: base + hour,
+    now: base + 2 * hour,
+  };
+  assert.throws(() => core.saveManualSession(ledger, manual), /計測中/);
+  core.finishSession(ledger, 'one', base + 1000);
+  assert.throws(() => core.saveManualSession(ledger, manual), /重複/);
+  core.saveManualSession(ledger, { ...manual, start: base + 1000 });
+  assert.throws(
+    () => core.saveManualSession(ledger, { ...manual, edit: true, end: base + 3 * hour }),
+    /未来/,
+  );
+  core.saveManualSession(ledger, {
+    ...manual,
+    start: base + 1000,
+    end: base + hour + 1000,
+    edit: true,
+  });
+  assert.equal(ledger.sessions[1].revisions.length, 1);
+  assert.equal(core.hoursThrough(ledger.sessions, 'arch'), 1);
+});
+
+test('forecast refuses insufficient, noncomparable and stagnant data; estimates only target score', async () => {
+  const core = await load();
+  const stage = '学科一般';
+  const rows = [40, 50, 60].map((score, index) => ({
+    score,
+    stage,
+    count: 15,
+    hours: index * 10,
+    at: base + index * hour,
+  }));
+  const now = base + 2 * hour;
+  assert.equal(core.forecast(rows.slice(0, 2), 75, 20, 10, now, stage).status, 'insufficient');
+  assert.equal(core.forecast(rows, 75, 20, 10, now, '実技').status, 'insufficient');
+  assert.equal(
+    core.forecast(
+      rows.map((row) => ({ ...row, score: 50 })),
+      75,
+      20,
+      10,
+      now,
+      stage,
+    ).status,
+    'uncertain',
+  );
+  assert.equal(core.forecast(rows, 75, 31, 10, now, stage).status, 'stale');
+  const forecast = core.forecast(rows, 75, 20, 10, now, stage);
+  assert.equal(forecast.remaining, 15);
+  assert.equal(forecast.low, 15);
+  assert.equal(forecast.high, 15);
+  assert.equal(core.forecast(rows, 60, 20, 10, now, stage).status, 'target');
+});
+
+test('JST dates and mastery differentiate checked and spaced recall', async () => {
+  const core = await load();
+  assert.equal(core.daysUntil('2026-12-31', base), 1);
+  assert.equal(core.dateMs('2026-02-29'), null);
+  assert.equal(core.masteryLevel({ checked: true, attempts: [] }), 1);
+  const attempts = [
+    { date: '2026-11-30', correct: true },
+    { date: '2026-12-30', correct: true },
+  ];
+  assert.equal(core.masteryLevel({ attempts }), 5);
+  assert.equal(
+    core.masteryLevel({ attempts: [...attempts, { date: '2026-12-31', correct: false }] }),
+    0,
+  );
+});
+
+test('backup restore adds unique records, rejects conflicting IDs and overlapping time', async () => {
+  const core = await load();
+  const initial = active(core);
+  core.finishSession(initial, 'one', base + hour);
+  const restored = core.emptyLedger();
+  core.mergeBackup(restored, initial, ['met', 'arch'], base + 2 * hour);
+  core.mergeBackup(restored, initial, ['met', 'arch'], base + 2 * hour);
+  assert.equal(restored.sessions.length, 1);
+  const different = structuredClone(initial);
+  different.sessions[0].end += 1000;
+  assert.throws(
+    () => core.mergeBackup(structuredClone(restored), different, ['met', 'arch'], base + 2 * hour),
+    /同じ記録ID/,
+  );
+  different.sessions[0].id = 'other';
+  assert.throws(
+    () => core.mergeBackup(structuredClone(restored), different, ['met', 'arch'], base + 2 * hour),
+    /重複/,
+  );
+});
