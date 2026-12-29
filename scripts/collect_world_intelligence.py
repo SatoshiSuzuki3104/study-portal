@@ -989,6 +989,11 @@ def science_news(item, source):
     mixed_nhk = source.get("id") == "nhk-science"
     if not title or (source.get("field") != "科学" and not mixed_nhk):
         return False
+    if source.get("id") == "nasa":
+        nasa_url = checked_url(item.get("url"), {"nasa.gov", "www.nasa.gov"})
+        if nasa_url and urlsplit(nasa_url).path.startswith("/organizations/oiir/artemis-accords/"):
+            # NASA publishes international agreement updates separately from research news.
+            return False
     if re.fullmatch(
         r"(?:プレスリリース|報道発表|ニュース)\s*(?:一覧|トップ)\s*(?:へ)?(?:\s*[>›»→])*",
         title.strip(),
