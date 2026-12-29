@@ -1162,6 +1162,28 @@ const CARD_CSV_FORMAT = 'NEXUSカードCSV v2';
 const CARD_CSV_MAX_BYTES = 2 * 1024 * 1024;
 const CARD_CSV_MAX_ROWS = 1000;
 
+const CARD_TEMPLATE_HEADER = ['資格名','資格ID','科目名','年度','問題番号','問題キー','問題','答え','ヒント','難易度'];
+const CARD_TEMPLATE_MAX_BYTES = 64 * 1024 * 1024;
+
+function exportCardTemplate(currentOnly) {
+  const exams = currentOnly ? [qual()] : data;
+  const rows = [CARD_TEMPLATE_HEADER];
+  for (const exam of exams) {
+    exam.subjects.forEach((subject, sub) => {
+      for (const year of years({ id: exam.id, sub })) {
+        const count = scopeQuestionCount(exam, sub, year);
+        for (let q = 1; q <= count; q++) {
+          const key = recommendKey({ id: exam.id, sub, year, q });
+          rows.push([exam.n, exam.id, subject.n, year, q, key, '', '', '', '']);
+        }
+      }
+    });
+  }
+  if (rows.length === 1) return toast('出力できる問題がありません。問題数の設定を確認してください');
+  downloadCardCsv(rows, '一問一答入力用-' + (currentOnly ? exams[0].id : '全資格'));
+  toast((rows.length - 1) + '問のテンプレートを出力しました');
+}
+
 function exportCardCsv() {
   const rows = [];
   for (const [id, card] of Object.entries(sp32Read('cards'))) {
@@ -1177,17 +1199,22 @@ function exportCardCsv() {
     rows.push([...Object.values(record), '']);
   }
   if (!rows.length) return toast('出力するカードがありません');
+  downloadCardCsv(rows, '暗記カード');
+}
+
+function downloadCardCsv(rows, name) {
   const csv = rows.map(row => row.map(cardCsvCell).join(',')).join('\r\n');
   const link = el('a');
   link.href = URL.createObjectURL(new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' }));
-  link.download = '暗記カード-' + todayJST() + '.csv';
+  link.download = name + '-' + todayJST() + '.csv';
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 30000);
 }
 
 function parseCardCsv(text) {
-  if (text.length > CARD_CSV_MAX_BYTES || new TextEncoder().encode(text).length > CARD_CSV_MAX_BYTES)
-    throw Error('CSVは2 MiB以下に分割してください');
+  const bytes = new TextEncoder().encode(text).length;
+  if (bytes > CARD_TEMPLATE_MAX_BYTES) throw Error('テンプレートは64 MiBまでです');
+  let limit = CARD_CSV_MAX_ROWS;
   const rows = [];
   let row = [], value = '', quoted = false, closed = false;
   text = text.replace(/^\uFEFF/, '') + '\n';
@@ -1198,12 +1225,17 @@ function parseCardCsv(text) {
       else if (text[i + 1] === '"') { value += '"'; i++; }
       else { quoted = false; closed = true; }
     } else if (ch === ',' || ch === '\n' || ch === '\r') {
+      if (row.length >= 64) throw Error('CSVの列数が多すぎます');
       row.push(value);
       value = '';
       closed = false;
       if (ch !== ',') {
         if (row.some(cell => cell.trim())) {
-          if (rows.length >= CARD_CSV_MAX_ROWS + 1) throw Error('1回に取り込めるカードは1000枚までです');
+          if (!rows.length) {
+            if (CARD_TEMPLATE_HEADER.every(name => row.includes(name))) limit = 100000;
+            else if (bytes > CARD_CSV_MAX_BYTES) throw Error('通常CSVは2 MiB以下に分割してください');
+          }
+          if (rows.length > limit) throw Error('CSVの上限は' + limit + '枚です');
           rows.push(row);
         }
         row = [];
@@ -1217,18 +1249,30 @@ function parseCardCsv(text) {
   return rows;
 }
 
-function importCardCsv(text, legacy = false) {
+function cardCsvOwner() {
+  return globalThis.portalDiscoveryContext ? globalThis.portalDiscoveryContext()?.scope : state;
+}
+
+function importCardCsv(text, legacy = false, report = toast, owner = cardCsvOwner()) {
   const [header = [], ...rows] = parseCardCsv(text);
   if (!header.includes('問題') || !header.includes('答え') || new Set(header).size !== header.length)
     throw Error('見出しに「問題」「答え」が必要です。列名の重複も確認してください');
-  const cards = { ...sp32Read('cards') };
+  const template = CARD_TEMPLATE_HEADER.every(name => header.includes(name));
+  const cards = sp32Read('cards');
+  const pending = new Map();
+  let blank = 0;
   const fallback = recordKey();
   const escaped = legacy || header.includes(CARD_CSV_FORMAT);
-  let added = 0, usedFallback = false;
+  let usedFallback = false;
   for (const [index, row] of rows.entries()) {
     const values = escaped ? row.map(cell => cell.replace(/^'(?='|\s*[=+@-])/, '')) : row;
     const item = Object.fromEntries(header.map((name, i) => [name, values[i]]));
     const { 問題: q, 答え: a, ヒント: hint = '' } = item;
+    if (template && row.length === header.length && !q.trim() && !a.trim()) {
+      blank++;
+      continue;
+    }
+    if (template && !item.問題キー?.trim()) throw Error((index + 2) + ' 行目の問題キーが空です');
     const key = item.問題キー || fallback;
     const difficulty = item.難易度 || '未分類';
     if (row.length !== header.length || !q?.trim() || !a?.trim() || !Object.hasOwn(difficultyColors, difficulty))
@@ -1236,28 +1280,68 @@ function importCardCsv(text, legacy = false) {
     if (q.length > 160 || a.length > 240 || hint.length > 240)
       throw Error((index + 2) + ' 行目の文字数が上限を超えています（問題160・答え240・ヒント240）');
     const id = sp32CardKey(key, q, a);
-    if (Object.hasOwn(cards, id)) continue;
+    if (Object.hasOwn(cards, id) || pending.has(id)) continue;
     const { sel } = keyMeta(key);
     const exam = data.find(x => x.id === sel.id);
     if (!exam || sel.sub < 0 || !years(sel).includes(sel.year) || recommendKey(sel) !== key ||
         !Number.isInteger(sel.q) || sel.q < 1 || sel.q > scopeQuestionCount(exam, sel.sub, sel.year))
       throw Error((index + 2) + ' 行目の問題キーが不正です');
     usedFallback ||= !item.問題キー;
-    cards[id] = { key, q, a, hint, difficulty, retired: item.非表示 === '1',
-      source: 'CSV取込・未検証', created: new Date().toISOString() };
-    added++;
+    pending.set(id, { key, q, a, hint, difficulty, retired: item.非表示 === '1',
+      source: 'CSV取込・未検証', created: new Date().toISOString() });
   }
-  if (!added) return toast('追加する新しいカードがありません');
-  if (!confirm(added + '枚を追加します（重複 ' + (rows.length - added) + '枚）。履歴は取り込みません。' +
-      (usedFallback ? '\n問題キーのないカードの登録先：' + activityDateLabel(fallback) : ''))) return;
-  state.v15.sp32 = { ...sp32Data(), cards };
-  persist();
-  sp32RenderCards();
-  toast(added + '枚を追加しました');
+  const summary = '重複 ' + (rows.length - pending.size - blank) + '枚・未入力 ' + blank + '行';
+  if (!pending.size) return report('新規カードはありません（' + summary + '）');
+  // Validate the entire file before the first write. Recheck duplicates between batches.
+  const entries = [...pending];
+  let offset = 0;
+  function nextBatch() {
+    if (!owner || owner !== cardCsvOwner()) return report('保存先を確認できません。アカウントを確認しCSVを再選択してください。');
+    const end = Math.min(offset + CARD_CSV_MAX_ROWS, entries.length);
+    const batch = entries.slice(offset, end).filter(([id]) => !Object.hasOwn(sp32Read('cards'), id));
+    const range = entries.length > CARD_CSV_MAX_ROWS ? '\n今回 ' + (offset + 1) + '〜' + end + '枚目' : '';
+    if (!confirm('新規 ' + entries.length + '枚・' + summary + range + '\n' +
+        batch.length + '枚を追加しますか？ 学習履歴は変更しません。' +
+        (usedFallback ? '\n問題キーのないカードの登録先：' + activityDateLabel(fallback) : ''))) {
+      return report('取込を中止しました。処理済み ' + offset + '枚。再選択すると登録済みのカードを除外します。');
+    }
+    const previous = sp32Data();
+    state.v15.sp32 = { ...previous, cards: { ...sp32Read('cards'), ...Object.fromEntries(batch) } };
+    persist();
+    if (typeof storageOK !== 'undefined' && !storageOK) {
+      state.v15.sp32 = previous;
+      return report('保存できませんでした。端末の空き容量を確認してください。');
+    }
+    offset = end;
+    sp32RenderCards();
+    const rest = entries.length - offset;
+    report(rest ? offset + '枚を処理しました。残り ' + rest + '枚' : entries.length + '枚の処理が完了しました（' + summary + '）',
+      rest ? nextBatch : null);
+  }
+  nextBatch();
 }
 
 function cardCsvControls() {
   const bar = el('div', '', 'row');
+  const status = el('div');
+  status.setAttribute('role', 'status');
+  status.style.flexBasis = '100%';
+  function report(message, next) {
+    status.replaceChildren(message);
+    if (next) status.append(answerAction('続きを取り込む', next, 'small primary'));
+  }
+  const menu = el('div');
+  menu.hidden = true;
+  const toggle = answerAction('入力用CSVを出力', () => {
+    menu.hidden = !menu.hidden;
+    toggle.setAttribute('aria-expanded', String(!menu.hidden));
+  });
+  toggle.setAttribute('aria-expanded', 'false');
+  const choices = el('div', '', 'row');
+  choices.append(answerAction('全資格', () => exportCardTemplate(false)),
+    answerAction('技術学習で選択中の資格', () => exportCardTemplate(true)));
+  menu.append(choices,
+    el('p', '問題数が設定された全年度の問題を出力します。A〜F列はそのままに、G列に問題（160字）、H列に答え（240字）を入力。I列のヒント（240字）とJ列の難易度（基礎・応用・難問・未分類）は任意です。CSV UTF-8で保存してください。'));
   const file = el('input');
   const legacy = el('input');
   legacy.type = 'checkbox';
@@ -1271,14 +1355,18 @@ function cardCsvControls() {
     file.value = '';
     if (!selected) return;
     try {
+      const owner = cardCsvOwner();
+      file.disabled = true;
       const restoreLegacy = legacy.checked;
-      if (selected.size > CARD_CSV_MAX_BYTES) throw Error('CSVは2 MiB以下に分割してください');
-      importCardCsv(new TextDecoder('utf-8', { fatal: true }).decode(await selected.arrayBuffer()), restoreLegacy);
-    } catch (error) { toast('CSV取込エラー：' + error.message); }
+      report('CSVを確認しています…');
+      if (selected.size > CARD_TEMPLATE_MAX_BYTES) throw Error('CSVは64 MiBまでです');
+      importCardCsv(new TextDecoder('utf-8', { fatal: true }).decode(await selected.arrayBuffer()), restoreLegacy, report, owner);
+    } catch (error) { report('CSV取込エラー：' + error.message); }
+    finally { file.disabled = false; }
   };
-  bar.append(answerAction('全カードをCSV出力', exportCardCsv),
+  bar.append(toggle, answerAction('全カードをCSV出力', exportCardCsv),
     answerAction('CSV取込', () => file.click()), legacyLabel, file,
-    el('small', 'UTF-8・「問題」「答え」列が必須。1回1000枚・2 MiBまで。問題キー省略時は技術学習で選択中の問題に追加。履歴は出力のみ。'));
+    el('small', 'テンプレートは未入力行を除き1,000枚ずつ登録（64 MiBまで）。通常CSVは1,000枚・2 MiBまで。問題キー省略時は選択中の問題に追加。履歴は出力のみ。'), menu, status);
   return bar;
 }
 
