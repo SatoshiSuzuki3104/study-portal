@@ -1044,6 +1044,37 @@ def check_filter_sync(desktop, phone):
     expect(desktop.locator("#homeReview")).to_contain_text("Question")
 
 
+def check_card_view_sync(desktop, phone, read_remote):
+    for page, device, count in [(desktop, "pc", 1), (phone, "phone", 4)]:
+        page.context.set_offline(True)
+        page.evaluate(
+            """([device, count]) => {
+              sp32Write('cards', 'counter', {
+                key: 'den|理論|2024|1', q: 'Synthetic', a: 'Answer', retired: true,
+                viewCounts: {shared: count, [device]: 2}
+              });
+              sp32Write('cardReviews', device, {
+                key: 'counter', correct: device === 'pc', date: '2026-12-29', time: '12:00'
+              });
+              persist();
+            }""",
+            [device, count],
+        )
+    for page in (desktop, phone):
+        page.context.set_offline(False)
+        sync_device(page)
+    sync_device(desktop)
+    for page in (desktop, phone):
+        expect(page.locator("#syncConflict")).to_be_hidden()
+        assert page.evaluate("sp32Read('cards').counter.viewCounts") == {
+            "shared": 4,
+            "pc": 2,
+            "phone": 2,
+        }
+    history = read_remote()["payload"]["v15"]["sp32"]["cardReviews"]
+    assert history["pc"]["correct"] is True and history["phone"]["correct"] is False
+
+
 def check_concurrent_review_modes(desktop, phone, read_remote):
     for page in (desktop, phone):
         page.context.set_offline(True)
@@ -1389,6 +1420,7 @@ def check_cloud_restore(browser):
             check_review_resume(desktop, phone)
             check_concurrent_review_modes(desktop, phone, lambda: deepcopy(remote))
             check_concurrent_review_filters(desktop, phone, lambda: deepcopy(remote))
+            check_card_view_sync(desktop, phone, lambda: deepcopy(remote))
             check_diary_sync(desktop, phone, lambda: deepcopy(remote))
         finally:
             phone_context.close()
