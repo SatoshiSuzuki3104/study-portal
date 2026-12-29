@@ -2632,11 +2632,10 @@ function legacyHomeSnapshotParts(item) {
 let homeMetricTimer, homeTodoTimer;
 function renderHomeTodo() {
   const root = $('homeTodo');
-  if (!root || typeof diary418Today !== 'function') return;
+  if (!root || typeof diaryDefaultDate !== 'function') return;
 
-  // Keep the previous day's checklist available until 04:00 JST.
   const now = Date.now();
-  const today = diary418Today(new Date(now - 4 * 3600000));
+  const today = diaryDefaultDate(now);
   const nextReset = Date.parse(today + 'T04:00:00+09:00') + 86400000;
   window.clearTimeout(homeTodoTimer);
   homeTodoTimer = window.setTimeout(() => {
@@ -2654,6 +2653,7 @@ function renderHomeTodo() {
   }
   if (!root.childElementCount)
     root.append(el('p', '人生記録の「明日」に登録された予定はありません。', 'muted'));
+  root.append(el('p', '毎朝4時（日本時間）に更新します。', 'muted'));
 }
 
 function renderHomeChanges() {
