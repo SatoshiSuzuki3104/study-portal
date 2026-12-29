@@ -113,7 +113,6 @@
     if (state !== 'idle' && state !== 'failed') return;
     if (!visibleTab()) return;
     state = 'loading';
-    selectedDate = selectedDate || byId('diary418Date')?.value || '';
     show('世界観測・解析を読み込み中…');
     try {
       await loadCatalog();

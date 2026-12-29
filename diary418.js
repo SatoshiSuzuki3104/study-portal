@@ -21,6 +21,10 @@ function diary418Today(d = new Date()) {
     day: '2-digit',
   }).format(d);
 }
+// The diary and HOME checklist share a 04:00 JST cutoff.
+function diaryDefaultDate(now = Date.now()) {
+  return diary418Today(new Date(now - 4 * 3600000));
+}
 function diary418Date(v) {
   if (
     typeof v !== 'string' ||
@@ -2376,7 +2380,7 @@ function diary418Focus(id) {
   let c = [...$('diary418List').children].find((x) => x.dataset.date === id);
   if (c) sp40Highlight(c);
 }
-$('diary418Date').value = diary418Today();
+$('diary418Date').value = diaryDefaultDate();
 $('diary418Metric').replaceChildren(
   new Option('全項目（12項目）', 'all'),
   ...Object.entries(diary418Metrics).map(([k, v]) => new Option(v[0], k)),

@@ -9625,8 +9625,10 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
             Number.isFinite(x.payload.value_numeric))),
     );
   }
-  function setDate(s, refresh = true) {
+  let dateSelected = false;
+  function setDate(s, refresh = true, selected = true) {
     if (!validDate(s)) return;
+    dateSelected = selected;
     $('world500Date').value = s;
     $('diary418Date').value = s;
     window.dispatchEvent(new Event('nexus-exp-world-date'));
@@ -9635,9 +9637,17 @@ function chooseOsakaRepresentatives(meta, preferred = new Map()) {
     else if (tab === 'stats') chart();
     else renderDiaryWorld();
   }
+  function tabToday() {
+    return tab === 'diary' && typeof diaryDefaultDate === 'function' ? diaryDefaultDate() : today();
+  }
   function setTab(next) {
     if (!['diary', 'log', 'stats'].includes(next)) return;
     tab = next;
+    const notes = $('diary418VoiceNotes');
+    if (!dateSelected && !notes?.value.trim() && !notes?.readOnly) {
+      const date = tabToday();
+      if ($('world500Date').value !== date) setDate(date, false, false);
+    }
     for (let [n, content] of [
       ['diary', 'world500DiaryContent'],
       ['log', 'world500LogContent'],
@@ -15858,8 +15868,7 @@ function savedCountItems(row) {
       if (tab === 'stats') chart();
     };
   $('world500ChartGo').textContent = '統計を更新';
-  $('world500Date').value = today();
-  $('diary418Date').value = today();
+  setDate($('diary418Date').value || today(), false, false);
   $('world500Date').onchange = (e) => setDate(e.target.value);
   for (let [id, delta, base] of [
     ['world500Prev', -1, false],
@@ -15868,7 +15877,7 @@ function savedCountItems(row) {
     ['world500Today', 0, true],
     ['world500Tomorrow', 1, true],
   ])
-    $(id).onclick = () => setDate(shift(base ? today() : $('world500Date').value, delta));
+    $(id).onclick = () => setDate(shift(base ? tabToday() : $('world500Date').value, delta));
   $('world500Refresh').onclick = () => load(true);
   $('world500Export').onclick = exportDay;
   $('world500ChartGo').onclick = () => observationDashboard.refresh();

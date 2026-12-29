@@ -1662,7 +1662,7 @@
       ],
       P59: [
         'https://www.flickr.com/photos/esa_events/49272973253/',
-        'https://upload.wikimedia.org/wikipedia/commons/e/ea/Squall_line_%2849272973253%29.jpg',
+        'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ea/Squall_line_%2849272973253%29.jpg/500px-Squall_line_%2849272973253%29.jpg',
         'CC BY-SA 2.0',
         'ESA',
         'photograph',

@@ -394,6 +394,7 @@ class IntelligenceTest(unittest.TestCase):
                 "section": "daily",
             },
             "mext": {**self.source, "id": "mext", "field": "科学", "section": "government"},
+            "nasa": {**self.source, "id": "nasa", "field": "科学", "section": "professional"},
         }
         headlines = [
             ("slim", "nhk-science", "月探査機SLIMの観測成果 マントル由来の岩石を発見", "22T11:00"),
@@ -415,6 +416,19 @@ class IntelligenceTest(unittest.TestCase):
             }
             for key, source, title, stamp in headlines
         ]
+        rows.append(
+            {
+                "id": "accords",
+                "source": "nasa",
+                "title": "NASA, Artemis Accords Partners Build Momentum for Lunar Exploration",
+                "url": (
+                    "https://www.nasa.gov/organizations/oiir/artemis-accords/"
+                    "nasa-artemis-accords-partners-build-momentum-for-lunar-exploration/"
+                ),
+                "published": "2026-12-22T11:30:00+09:00",
+                "day": "2026-12-22",
+            }
+        )
         with TemporaryDirectory() as folder:
             output = Path(folder)
             intelligence.write_json(output / "archive.json", {"items": rows})
@@ -431,7 +445,7 @@ class IntelligenceTest(unittest.TestCase):
             )
             self.assertEqual(
                 {row["id"] for row in home["items"]},
-                {"slim", "mmx", "solar", "extra", "letter", "event"},
+                {"slim", "mmx", "solar", "extra", "letter", "event", "accords"},
             )
             archive = intelligence.read_json(output / "archive.json")
             self.assertEqual(
@@ -442,6 +456,15 @@ class IntelligenceTest(unittest.TestCase):
             intelligence.science_news(
                 {"title": "火星探査機を題材にした展示の紹介", "summary": "模型の画像を公開"},
                 sources["nhk-science"],
+            )
+        )
+        self.assertTrue(
+            intelligence.science_news(
+                {
+                    "title": "Webb Telescope Brings Hidden Stars to Light",
+                    "url": "https://www.nasa.gov/image-article/webb-telescope-brings-hidden-stars-to-light/",
+                },
+                sources["nasa"],
             )
         )
 
