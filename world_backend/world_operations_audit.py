@@ -32,6 +32,7 @@ def diagnostic_signals(message):
     if not isinstance(message, str):
         raise ValueError("invalid log error field")
     signals = []
+    http = r"\b(?:HTTPError[: ]+HTTP Error |HTTP_)"
     checks = (
         ("provider_dates_unavailable", r"CPC CDAS dates not yet available:"),
         ("provider_invalid_or_missing", r"CPC CDAS missing/invalid values:"),
@@ -41,11 +42,12 @@ def diagnostic_signals(message):
             r"no values in window:|no valid annual values|no valid records",
         ),
         ("invalid_numeric", r"invalid numeric value"),
-        ("http_rate_limit", r"HTTPError[: ]+HTTP Error 429\b"),
-        ("http_access", r"HTTPError[: ]+HTTP Error (401|403)\b"),
-        ("http_not_found", r"HTTPError[: ]+HTTP Error 404\b"),
-        ("http_server", r"HTTPError[: ]+HTTP Error 5[0-9]{2}\b"),
-        ("transport_error", r"\b(URLError|TimeoutError|ConnectionError)\b"),
+        ("http_rate_limit", http + r"429\b"),
+        ("http_access", http + r"(401|403)\b"),
+        ("http_not_found", http + r"404\b"),
+        ("http_server", http + r"5[0-9]{2}\b"),
+        ("transport_error", r"\b(URLError|TimeoutError|ConnectionError|TIMEOUT|NETWORK_ERROR)\b"),
+        ("readback_payload_mismatch", r"\bREADBACK_PAYLOAD_MISMATCH\b"),
     )
     for label, pattern in checks:
         if re.search(pattern, message, re.IGNORECASE):

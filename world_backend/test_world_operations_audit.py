@@ -156,6 +156,15 @@ class TestOperationsAudit(unittest.TestCase):
             ("TimeoutError: timed out", "transport_error"),
             ("ConnectionError: disconnected", "transport_error"),
             ("HTTPError: HTTP Error 4290", "unclassified_message"),
+            ("HTTP_429", "http_rate_limit"),
+            ("HTTP_403", "http_access"),
+            ("HTTP_404", "http_not_found"),
+            ("HTTP_500", "http_server"),
+            ("TIMEOUT", "transport_error"),
+            ("NETWORK_ERROR", "transport_error"),
+            ("batch 2: READBACK_PAYLOAD_MISMATCH", "readback_payload_mismatch"),
+            ("HTTP_4290", "unclassified_message"),
+            ("READBACK_PAYLOAD_MISMATCH_EXTRA", "unclassified_message"),
             ("new failure mode", "unclassified_message"),
         ):
             with self.subTest(message=message):

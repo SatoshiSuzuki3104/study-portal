@@ -45,13 +45,12 @@ jobs:
       - run: ruff format --diff world_backend/nra_air_dose.py world_backend/test_nra_air_dose.py
       - run: python3 -m unittest discover -s world_backend -p test_nra_air_dose.py -v
       - env:
-          # A no-production-db push runs the public probe without database credentials.
           REPORT_URL: ${{ inputs.url || 'https://radioactivity.nra.go.jp/cont/en/results/land/prefecture/air-dose-level-survey/192_20261126_20261202.pdf' }}
           AUTO: ${{ github.event_name != 'workflow_dispatch' || inputs.auto }}
-          MODE: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'push' && !contains(github.event.head_commit.message, '[no-production-db-742]')) || inputs.mode == 'collect') && vars.WORLD_NRA_AIR_DOSE_ENABLED != 'false' && 'collect' || 'probe' }}
-          WORLD_NRA_AIR_DOSE_ENABLED: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'push' && !contains(github.event.head_commit.message, '[no-production-db-742]')) || inputs.mode == 'collect') && vars.WORLD_NRA_AIR_DOSE_ENABLED != 'false' && 'true' || 'false' }}
-          WORLD_SUPABASE_URL: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'push' && !contains(github.event.head_commit.message, '[no-production-db-742]')) || inputs.mode == 'collect') && vars.WORLD_SUPABASE_URL || '' }}
-          WORLD_SUPABASE_SECRET: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'push' && !contains(github.event.head_commit.message, '[no-production-db-742]')) || inputs.mode == 'collect') && secrets.WORLD_SUPABASE_SECRET || '' }}
+          MODE: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'push' || inputs.mode == 'collect') && vars.WORLD_NRA_AIR_DOSE_ENABLED != 'false' && 'collect' || 'probe' }}
+          WORLD_NRA_AIR_DOSE_ENABLED: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'push' || inputs.mode == 'collect') && vars.WORLD_NRA_AIR_DOSE_ENABLED != 'false' && 'true' || 'false' }}
+          WORLD_SUPABASE_URL: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'push' || inputs.mode == 'collect') && vars.WORLD_SUPABASE_URL || '' }}
+          WORLD_SUPABASE_SECRET: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'push' || inputs.mode == 'collect') && secrets.WORLD_SUPABASE_SECRET || '' }}
         run: |
           args=(--mode "$MODE")
           if [ "$AUTO" = true ]; then
