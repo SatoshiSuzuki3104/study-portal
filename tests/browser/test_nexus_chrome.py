@@ -98,6 +98,15 @@ def run_extension(playwright):
         {"q": f"質問{i}", "a": "答え", "difficulty": ["基礎", "応用", "難問"][i % 3]}
         for i in range(15)
     ]
+    originals = [
+        {"kind": "exam", "q": "原文の問い", "a": "正答"},
+        {"kind": "reference", "q": "計算（一部省略）", "a": "解説参照"},
+    ]
+    exams["rows"][0]["cards"] = originals + exams["rows"][0]["cards"]
+    mixed = qualification(12)
+    mixed["rows"][0]["cards"] = originals + [
+        {"q": f"合成{i}", "a": "答え", "difficulty": "基礎"} for i in range(30)
+    ]
     fixtures = {
         "exams": turn(exams, timestamp=TODAY - timedelta(days=4), long=True),
         "duplicate": turn(qualification(1)),
@@ -110,6 +119,7 @@ def run_extension(playwright):
         "offline": turn(qualification(9)),
         "one-diary": turn(diary("2020-02-29", "個別日記")),
         "one-exam": turn(qualification(10)),
+        "mixed": turn(mixed).replace("</div></article>", turn(qualification(13)).split("</h2>")[1]),
         "diary-success": turn(diary("2020-03-01", "日記の個別登録と遷移")),
         "draft": turn(qualification(11))
         + '<form><textarea id="prompt-textarea">重要な未送信</textarea></form>',
@@ -219,7 +229,7 @@ def run_extension(playwright):
                 if browser.service_workers
                 else browser.wait_for_event("serviceworker")
             )
-            assert worker.evaluate("chrome.runtime.getManifest().version") == "1.6.0"
+            assert worker.evaluate("chrome.runtime.getManifest().version") == "1.6.1"
             assert worker.evaluate("recentPeriod(new Date('2026-01-01T14:59:59Z'))") == {
                 "start": "2025-12-28",
                 "end": "2026-01-01",
@@ -272,6 +282,9 @@ def run_extension(playwright):
             assert visits.count("exams") == 1
             delta = sent_additions[0]
             cards = delta["v15"]["sp32"]["cards"]
+            stored = delta["v15"]["sp32"]["meta"][QUAL + "|1"]["exam"]
+            assert [item["a"] for item in stored] == ["正答", ""]
+            assert all(item["url"] == CHAT + "/c/exams" for item in stored)
             assert len(cards) == 15
             assert sum(c["difficulty"] == "難問" for c in cards.values()) == 5
             assert "legacyField" not in delta
@@ -326,6 +339,9 @@ def run_extension(playwright):
             assert len(commits) == 3
             individual.close()
 
+            preview = toolbar("/c/mixed")
+            expect(preview.locator("#sp263-panel")).to_contain_text("過去問2件 基礎30")
+            preview.close()
             single_exam = toolbar("/c/one-exam", auto_close=True)
             if not single_exam.is_closed():
                 single_exam.wait_for_event("close")

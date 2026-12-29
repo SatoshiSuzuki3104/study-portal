@@ -286,7 +286,7 @@ function showNexusToolbar() {
   panel.style.cssText =
     'position:fixed;top:12px;right:12px;z-index:2147483647;width:min(440px,calc(100vw - 24px));max-height:85vh;overflow:auto;padding:16px;box-sizing:border-box;background:#fff;color:#172520;border:2px solid #35745d;border-radius:12px;box-shadow:0 4px 24px #0005;font:14px/1.55 sans-serif;text-align:left;';
   const head = document.createElement('div');
-  head.textContent = 'NEXUS｜直接登録（拡張 1.6.0）';
+  head.textContent = 'NEXUS｜直接登録（拡張 1.6.1）';
   head.style.cssText = 'font-weight:bold;margin-bottom:8px';
   panel.append(head);
   const close = document.createElement('button');
@@ -439,12 +439,25 @@ function showNexusToolbar() {
   const cardSummary = (row) => {
     if (!Array.isArray(row.cards)) return '';
     const counts = new Map(['基礎', '応用', '難問', '未分類'].map((level) => [level, 0]));
-    for (const card of row.cards.slice(0, 30)) {
-      if (!card?.q || !card.a) continue;
+    let originals = 0;
+    let reviews = 0;
+    let validOriginals = 0;
+    for (const card of row.cards) {
+      const original = card?.kind === 'exam' || card?.kind === 'reference';
+      if (original ? ++originals > 30 : ++reviews > 30) continue;
+      if (typeof card?.q !== 'string' || !card.q.trim()) continue;
+      if (original) {
+        validOriginals++;
+        continue;
+      }
+      if (typeof card.a !== 'string' || !card.a.trim()) continue;
       const level = counts.has(card.difficulty) ? card.difficulty : '未分類';
       counts.set(level, counts.get(level) + 1);
     }
-    return Array.from(counts, ([level, count]) => (count ? ' ' + level + count : '')).join('');
+    const prefix = validOriginals ? ' 過去問' + validOriginals + '件' : '';
+    return (
+      prefix + Array.from(counts, ([level, count]) => (count ? ' ' + level + count : '')).join('')
+    );
   };
   const label = (m) =>
     m.type === 'dailyDiary'
@@ -729,7 +742,7 @@ async function launchStudy(tab) {
       if (result?.result?.status === 'inserted') {
         await chrome.action.setTitle({
           tabId: fresh.id,
-          title: 'NEXUS 1.6.0：入力済み・内容を確認して送信してください',
+          title: 'NEXUS 1.6.1：入力済み・内容を確認して送信してください',
         });
         return;
       }
@@ -741,7 +754,7 @@ async function launchStudy(tab) {
     await chrome.action.setBadgeText({ tabId: fresh.id, text: '!' });
     await chrome.action.setTitle({
       tabId: fresh.id,
-      title: 'NEXUS 1.6.0：' + String(e.message || e).slice(0, 180),
+      title: 'NEXUS 1.6.1：' + String(e.message || e).slice(0, 180),
     });
     throw e;
   }
@@ -775,12 +788,12 @@ async function launch(tab) {
       func: showNexusToolbar,
     });
     await chrome.action.setBadgeText({ tabId: tab.id, text: '' });
-    await chrome.action.setTitle({ tabId: tab.id, title: 'NEXUS 1.6.0：現在の解説を登録' });
+    await chrome.action.setTitle({ tabId: tab.id, title: 'NEXUS 1.6.1：現在の解説を登録' });
   } catch (e) {
     await chrome.action.setBadgeText({ tabId: tab.id, text: '!' });
     await chrome.action.setTitle({
       tabId: tab.id,
-      title: 'NEXUS 1.6.0：' + String(e.message || e).slice(0, 200),
+      title: 'NEXUS 1.6.1：' + String(e.message || e).slice(0, 200),
     });
   }
 }
