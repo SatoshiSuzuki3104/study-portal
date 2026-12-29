@@ -2629,6 +2629,11 @@ function legacyHomeSnapshotParts(item) {
   };
 }
 
+// Offline fallback can pair this bundle with a pre-04:00 diary418.js.
+if (typeof diaryDefaultDate !== 'function' && typeof diary418Today === 'function') {
+  window.diaryDefaultDate = (now = Date.now()) => diary418Today(new Date(now - 4 * 3600000));
+}
+
 let homeMetricTimer, diaryDayTimer;
 function scheduleDiaryDay() {
   window.clearTimeout(diaryDayTimer);

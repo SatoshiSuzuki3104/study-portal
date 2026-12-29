@@ -243,6 +243,32 @@ def check_home_diary_todo(browser):
     assert "登録された予定はありません" in todo.inner_text()
     context.close()
 
+    # Simulate a cached diary script from before the 04:00 helper was introduced.
+    context = browser.new_context(service_workers="block", timezone_id="UTC")
+    page = context.new_page()
+    page.add_init_script(f"localStorage.setItem('{KEY}', {json.dumps(seed)});")
+    page.clock.set_fixed_time(datetime.fromisoformat("2027-01-01T16:00:00+00:00"))
+    serve_portal(page)
+    page.locator("#storageStartup").wait_for(state="hidden")
+    legacy = (
+        (ROOT / "diary418.js")
+        .read_text()
+        .replace("diaryDefaultDate()", "diary418Today()")
+        .replace("function diaryDefaultDate(", "function unusedDate(")
+    )
+    page.route(
+        "**/diary418.js*",
+        lambda route: route.fulfill(content_type="application/javascript", body=legacy),
+    )
+    page.reload()
+    page.locator("#storageStartup").wait_for(state="hidden")
+    assert page.evaluate("typeof unusedDate") == "function"
+    assert "昨年の日記から引き継いだ予定" in page.locator("#homeTodo").inner_text()
+    page.locator("#modeDiary").click()
+    page.wait_for_function("typeof window.world500SetDate === 'function'")
+    assert page.locator("#world500Date").input_value() == "2027-01-01"
+    context.close()
+
     # Stay on the diary across 04:00 JST, including a sleeping tab and protected input.
     context = browser.new_context(service_workers="block", timezone_id="UTC")
     page = context.new_page()
