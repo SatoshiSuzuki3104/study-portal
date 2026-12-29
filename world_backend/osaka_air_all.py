@@ -390,6 +390,25 @@ def summarize_quality(rows):
     return result
 
 
+def public_batch_error_code(error):
+    # These fixed messages come from nexus_readback's own checks. Everything else
+    # retains the generic public classification, including JSON and HTTP errors.
+    if type(error) is ValueError and len(error.args) == 1 and type(error.args[0]) is str:
+        codes = {
+            "invalid ingest count": "INGEST_COUNT_INVALID",
+            "invalid readback IDs": "READBACK_IDS_INVALID",
+            "invalid readback response": "READBACK_RESPONSE_INVALID",
+            "readback record count mismatch": "READBACK_COUNT_MISMATCH",
+            "duplicate readback IDs": "READBACK_DUPLICATE_IDS",
+            "readback identity mismatch": "READBACK_IDENTITY_MISMATCH",
+            "readback payload absent": "READBACK_PAYLOAD_ABSENT",
+            "readback payload mismatch": "READBACK_PAYLOAD_MISMATCH",
+            "incomplete readback": "READBACK_INCOMPLETE",
+        }
+        return codes.get(error.args[0], "INVALID_DATA")
+    return c.public_error_code(error)
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--mode", choices=["probe", "collect"], default="probe")
@@ -493,7 +512,7 @@ def main():
             verified_rows.extend(batch)
         except Exception as exc:
             db_error = True
-            errors.append(f"DB batch {i}: {c.public_error_code(exc)}")
+            errors.append(f"DB batch {i}: {public_batch_error_code(exc)}")
     summary = {
         "source_id": SOURCE,
         "candidate_rows": len(rows),
