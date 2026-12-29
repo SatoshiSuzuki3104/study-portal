@@ -56,7 +56,7 @@ def setup_page(browser, width, successful_photo_urls, automatic=True, *, context
                 content_type="text/html",
                 body='<button id="nx-discovery-open">日々の発見</button>',
             )
-        elif url == "https://fixture.test/nexus-discovery-catalog.json?v=26":
+        elif url == "https://fixture.test/nexus-discovery-catalog.json?v=27":
             route.fulfill(content_type="application/json", body=CATALOG)
         elif url.split("/")[-1] in {
             "nexus-nature-photos.json?v=final03-photos3",
@@ -421,6 +421,8 @@ def run(browser, width):
     assert len(requests) == 3, requests
     # All three catalogs use the same attributed photo renderer.
     items = json.loads(CATALOG)
+    photos = {"P30", "P36", "P40", "P59", "P89", "P91", "P94", "P95", "P96"}
+    assert photos <= {item["id"] for item in items if item.get("photo")}
     for name, kind in (("技術探訪", "T"), ("現象図鑑", "P")):
         panel.get_by_role("button", name=name, exact=True).click()
         expected = [item for item in items if item["id"].startswith(kind) and item.get("photo")]
@@ -684,6 +686,14 @@ def run(browser, width):
                             if item["id"] == "P18"
                             else "https://science.nasa.gov/earth/faq/"
                         )
+                    if item["id"] in photos:
+                        image = card.locator(".nx-discovery-photo")
+                        assert image.get_attribute("alt") == item["title"] + " の実写真"
+                        if item["photo"]["source"].startswith("https://www.flickr.com/"):
+                            assert (
+                                card.locator(".nx-discovery-art a").get_attribute("href")
+                                == item["photo"]["source"]
+                            )
                     if item["id"] == "P35":
                         license_link = credit.get_by_role("link", name="CC BY 2.0", exact=True)
                         assert (

@@ -1639,6 +1639,69 @@
         'https://upload.wikimedia.org/wikipedia/commons/6/63/Main_Endeavour_black_smoker.jpg',
         'Public Domain',
       ],
+      P30: [
+        'https://oceanservice.noaa.gov/facts/old-sow.html',
+        'https://oceanservice.noaa.gov/facts/oldsow.jpg',
+        'Public Domain',
+        'NOAA',
+        'photograph',
+      ],
+      P36: [
+        'https://www.flickr.com/photos/noaa_glerl/8740815269/',
+        'https://live.staticflickr.com/7284/8740815269_8ea778a722_z.jpg',
+        'CC BY-SA 2.0',
+        'NOAA GLERL',
+        'photograph',
+      ],
+      P40: [
+        'https://commons.wikimedia.org/wiki/File:Frostflowers2.png',
+        'https://upload.wikimedia.org/wikipedia/commons/archive/e/ef/20130922145732%21Frostflowers2.png',
+        'Public Domain',
+        'Wikimedia Commons',
+        'photograph',
+      ],
+      P59: [
+        'https://www.flickr.com/photos/esa_events/49272973253/',
+        'https://upload.wikimedia.org/wikipedia/commons/e/ea/Squall_line_%2849272973253%29.jpg',
+        'CC BY-SA 2.0',
+        'ESA',
+        'photograph',
+      ],
+      P89: [
+        'https://commons.wikimedia.org/wiki/File:Ice_Fog_in_Fairbanks_Alaska.webp',
+        'https://upload.wikimedia.org/wikipedia/commons/e/e8/Ice_Fog_in_Fairbanks_Alaska.webp',
+        'CC0 1.0',
+        'Wikimedia Commons',
+        'photograph',
+      ],
+      P91: [
+        'https://www.flickr.com/photos/nicholas_t/14925943820/',
+        'https://live.staticflickr.com/3863/14925943820_43a1b1a5b2_b.jpg',
+        'CC BY 2.0',
+        'Nicholas_T',
+        'photograph',
+      ],
+      P94: [
+        'https://www.flickr.com/photos/noaaphotolib/19590678498/',
+        'https://live.staticflickr.com/332/19590678498_22a65209ee_b.jpg',
+        'CC BY 2.0',
+        'NOAA Photo Library',
+        'photograph',
+      ],
+      P95: [
+        'https://www.weather.gov/spotterguide/downbursts',
+        'https://www.weather.gov/images/spotterguide/down_wetburst1.jpg',
+        'Public Domain',
+        'NOAA / NWS',
+        'photograph',
+      ],
+      P96: [
+        'https://www.weather.gov/spotterguide/downbursts',
+        'https://www.weather.gov/images/spotterguide/down_burst1.jpg',
+        'Public Domain',
+        'NOAA / NWS',
+        'photograph',
+      ],
       P35: [
         'https://commons.wikimedia.org/wiki/File:Anta0071_-_Flickr_-_NOAA_Photo_Library.jpg',
         'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Anta0071_-_Flickr_-_NOAA_Photo_Library.jpg/330px-Anta0071_-_Flickr_-_NOAA_Photo_Library.jpg',
@@ -2095,6 +2158,7 @@
     else if (eso) provider = 'ESO';
     else if (usgs) provider = 'USGS';
     else if (hubble) provider = 'NASA/Hubble';
+    const photograph = item.id.startsWith('T') || (supplemental && reviewed[4] === 'photograph');
     const caption = node('div', 'nx-discovery-photo-credit');
     const source = externalLink('画像原典・クレジット', photo.source);
     let licenseUrl = 'https://creativecommons.org/licenses/by/4.0/';
@@ -2119,17 +2183,18 @@
       if (loading || !art.isConnected) return;
       loading = true;
       show.hidden = true;
-      const image = discoveryPhoto(
-        item.title + (item.id[0] === 'T' ? ' の実写真' : ' の観測画像'),
-        {
-          referrerPolicy: 'no-referrer',
-        },
-      );
+      const image = discoveryPhoto(item.title + (photograph ? ' の実写真' : ' の観測画像'), {
+        referrerPolicy: 'no-referrer',
+      });
       image.addEventListener(
         'load',
         () => {
           if (!art.isConnected) return;
-          art.replaceChildren(image);
+          if (supplemental && photograph && photo.source.startsWith('https://www.flickr.com/')) {
+            const origin = externalLink('', photo.source);
+            origin.append(image);
+            art.replaceChildren(origin);
+          } else art.replaceChildren(image);
           caption.hidden = false;
           show.remove();
         },
@@ -2157,7 +2222,7 @@
     );
     caption.hidden = true;
     article.append(summarySource, show, caption);
-    if (item.id.startsWith('T')) return 'photograph';
+    if (photograph) return 'photograph';
     if (item.id.startsWith('P')) return 'observation';
     return 'unknown';
   }
@@ -3999,7 +4064,7 @@
     if (catalog) return;
     if (!pending) {
       pending = (async () => {
-        const response = await fetch('./nexus-discovery-catalog.json?v=26', {
+        const response = await fetch('./nexus-discovery-catalog.json?v=27', {
           credentials: 'same-origin',
         });
         if (!response.ok) throw new Error('catalog unavailable');
