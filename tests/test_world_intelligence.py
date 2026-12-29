@@ -445,6 +445,70 @@ class IntelligenceTest(unittest.TestCase):
             )
         )
 
+    def test_mixed_feed_distinguishes_historical_artifacts_from_research_findings(self):
+        source = {**self.source, "id": "nhk-science", "field": "文化", "section": "daily"}
+        for title, expected in (
+            ("宇宙望遠鏡の資料館で歴史的な手紙を発見", False),
+            ("宇宙望遠鏡の資料館で発見された歴史的な手紙を公開", False),
+            ("月面探査資料の整理中に研究者の書簡が見つかる", False),
+            ("新発見の化石を分析し進化の過程を解明", True),
+            ("化石展の開催案内 新発見の化石を紹介", False),
+        ):
+            with self.subTest(title=title):
+                self.assertIs(intelligence.science_news({"title": title}, source), expected)
+
+    def test_mixed_feed_requires_research_results_for_new_technology(self):
+        source = {**self.source, "id": "nhk-science", "field": "文化", "section": "daily"}
+        title = "二酸化炭素からプラスチックをつくる新手法"
+        for summary, expected in (
+            ("研究グループが原料から樹脂を合成する手法を開発したと発表しました。", True),
+            ("研究チームは新素材の開発に成功したが、量産には成功しなかった。", True),
+            ("研究チームが次の年度に試験を始める予定です。", False),
+            ("新製品の一般向けキャンペーンを開始しました。", False),
+            ("研究チームが開発に成功したとの報道は誤りだと発表しました。", False),
+            ("研究チームは新素材の開発に成功せず、試験を中止しました。", False),
+            ("研究チームは新素材の開発に成功しなかったと発表しました。", False),
+            ("研究チームは新素材の開発に成功していません。", False),
+            ("研究チームは新技術を実証したわけではないと説明しました。", False),
+            ("研究チームは新技術を実証したわけではありません。", False),
+            (
+                "研究チームは旧素材の開発に成功しなかったものの、新素材の開発に成功したと発表しました。",
+                True,
+            ),
+            (
+                "研究チームは旧素材の開発に成功しなかったものの、新素材の開発に成功したとの報道も否定した。",
+                False,
+            ),
+            ("共同研究で材料を開発した。従来の仮説を否定した。", True),
+        ):
+            with self.subTest(summary=summary):
+                self.assertIs(
+                    intelligence.science_news({"title": title, "summary": summary}, source),
+                    expected,
+                )
+        self.assertFalse(
+            intelligence.science_news(
+                {
+                    "title": "新素材の開発に成功したとの報道を否定",
+                    "summary": "研究チームが新素材の開発に成功したとの記事が出ました。",
+                },
+                source,
+            )
+        )
+
+    def test_science_digest_excludes_feed_indexes_and_training_awards(self):
+        source = {**self.source, "field": "科学", "section": "professional"}
+        for title, expected in (
+            ("プレスリリース一覧へ", False),
+            ("プレスリリース 一覧へ", False),
+            ("プレスリリース一覧へ ＞", False),
+            ("JSTが新触媒の研究成果を発表", True),
+            ("Johnson Recognizes Fall Interns and Mentors", False),
+            ("Interns measure solar wind with a satellite instrument", True),
+        ):
+            with self.subTest(title=title):
+                self.assertIs(intelligence.science_news({"title": title}, source), expected)
+
     def test_home_digest_fills_to_ten_without_duplicates(self):
         daily = [
             {

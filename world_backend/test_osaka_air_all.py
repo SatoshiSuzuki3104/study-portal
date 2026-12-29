@@ -1,4 +1,6 @@
 import unittest, datetime as dt
+from unittest.mock import patch
+from urllib.error import HTTPError
 import osaka_air_all as a
 import collect as c
 
@@ -177,6 +179,33 @@ class T(unittest.TestCase):
         self.assertEqual(
             summary[metric],
             {"rows": 3, "valid_series": 2, "complete_days": 1, "missing_series": 1},
+        )
+
+    def test_batch_diagnostics_distinguish_failed_ingest_and_readback(self):
+        row = a.records(D, S, a.SPECS["SO2"], None, N, "new-hash", "url", "status")[0]
+        saved = {**row, "payload": {**row, "raw_hash": "old-hash"}}
+        cases = (
+            ("null", [], "INGEST_COUNT_INVALID"),
+            ("0", [], "READBACK_COUNT_MISMATCH"),
+            ("0", [saved], "READBACK_PAYLOAD_MISMATCH"),
+        )
+        for response, readback, expected in cases:
+            with (
+                self.subTest(expected=expected),
+                patch("nexus_readback.c.db_request", return_value=response),
+                patch("nexus_readback.read_saved_rows", return_value=readback),
+                self.assertRaises(ValueError) as failure,
+            ):
+                a.ingest_verified([row])
+            self.assertEqual(a.public_batch_error_code(failure.exception), expected)
+
+    def test_batch_diagnostics_keep_unknown_details_private(self):
+        private_detail = "https://example.invalid/response?token=test-only"
+        self.assertEqual(a.public_batch_error_code(ValueError(private_detail)), "INVALID_DATA")
+        self.assertEqual(a.public_batch_error_code(TimeoutError(private_detail)), "TIMEOUT")
+        self.assertEqual(
+            a.public_batch_error_code(HTTPError(private_detail, 500, private_detail, None, None)),
+            "HTTP_500",
         )
 
 

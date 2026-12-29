@@ -1,0 +1,8 @@
+{
+  "contract_version": 1,
+  "metric_id": "PWR.19",
+  "title_ja": "JEPX関西エリア価格",
+  "unit": "円/kWh",
+  "revision": 1,
+  "status": "作成中"
+}

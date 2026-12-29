@@ -1,0 +1,520 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "WAT",
+  "items": {
+    "WAT.08": {
+      "metric_id": "WAT.08",
+      "title_ja": "日本 水ストレス（利用可能淡水資源に対する取水）（年次）",
+      "unit": "%",
+      "revision": 1,
+      "title_en": "Level of water stress: freshwater withdrawal as a proportion of available freshwater resources",
+      "content_status": "作成中",
+      "updated_at": "2026-12-27",
+      "wikipedia": {
+        "ja": {
+          "title": "水資源",
+          "url": "https://ja.wikipedia.org/wiki/%E6%B0%B4%E8%B3%87%E6%BA%90"
+        },
+        "en": {
+          "title": "Water resources",
+          "url": "https://en.wikipedia.org/wiki/Water_resources"
+        },
+        "summary": "農業、工業、サービスなどの淡水取水を、再生可能な淡水資源量から環境維持に必要な量を差し引いた値と比べる。河川の生態系に必要な分を取水に回せる水として扱うと余裕を過大評価する。 渇水計画には流域別の季節流量と取水制限を使い、全国年次値だけで運転を決めない。",
+        "scope": "水資源の概念を補う背景資料。",
+        "difference": "世界銀行の日本系列 ER.H2O.FWST.ZS で単位は %。公表値の年を使用し、サイトの更新日 2026-12-16 と区別する。",
+        "checked_at": "2026-12-27",
+        "attribution": "Wikipedia各言語版への参照。解説と演習は独自作成。"
+      },
+      "article": {
+        "version": 1,
+        "title": "日本 水ストレス（利用可能淡水資源に対する取水）（年次）",
+        "lead": "河川に残すべき流量が増えると水ストレスはどうなるか。",
+        "sections": {
+          "basic": [
+            {
+              "title": "問いと対象",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "河川に残すべき流量が増えると水ストレスはどうなるか。"
+                },
+                {
+                  "type": "text",
+                  "text": "農業、工業、サービスなどの淡水取水を、再生可能な淡水資源量から環境維持に必要な量を差し引いた値と比べる。河川の生態系に必要な分を取水に回せる水として扱うと余裕を過大評価する。"
+                }
+              ],
+              "refs": [
+                "DEF",
+                "WDI",
+                "SOURCE"
+              ]
+            },
+            {
+              "title": "年ごとの位置",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "日本の公表値（%）は2018年 36.36782、2019年 36.04598、2020年 36.64368、2021年 36.64368、2022年 36.64368。2025、2024、2023年は欠測。ゼロで補わず図から除外した。"
+                },
+                {
+                  "type": "figure",
+                  "id": "level"
+                }
+              ],
+              "refs": [
+                "DEF",
+                "WDI",
+                "SOURCE"
+              ]
+            },
+            {
+              "title": "隣の指標との境界",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "関連項目 WAT.10「日本 人口1人当たり国内再生可能淡水資源量（年次）」の単位は m³/人。対象範囲と基準年が一致するか原表を確認してから比較する。"
+                }
+              ],
+              "refs": [
+                "DEF",
+                "WDI",
+                "SOURCE"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "計算の仕組み",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Wは取水、Rは再生可能資源、Eは環境水量。RがEを上回る場合。"
+                },
+                {
+                  "type": "math",
+                  "latex": "100W/(R-E)",
+                  "note": "Wは取水、Rは再生可能資源、Eは環境水量。RがEを上回る場合。"
+                }
+              ],
+              "refs": [
+                "DEF",
+                "WDI",
+                "SOURCE"
+              ]
+            },
+            {
+              "title": "基準年を固定する",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "2022年と2018年の差は0.27586 ポイント。表示用に丸める前の値で計算した。"
+                },
+                {
+                  "type": "figure",
+                  "id": "change"
+                }
+              ],
+              "refs": [
+                "DEF",
+                "WDI",
+                "SOURCE"
+              ]
+            },
+            {
+              "title": "変化の速さ",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "隣り合う掲載年について後の値から前の値を引き、経過年数で割る。年当たりの変化は2018→2019年 -0.32184、2019→2020年 0.5977、2020→2021年 0、2021→2022年 0（ポイント/年）。"
+                },
+                {
+                  "type": "math",
+                  "latex": "(x_b-x_a)/(b-a)",
+                  "note": "a、bは前後の年、xは年次値。比率の伸び率とは異なる。"
+                }
+              ],
+              "refs": [
+                "DEF",
+                "WDI",
+                "SOURCE"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "原表の照合",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "世界銀行の日本系列 ER.H2O.FWST.ZS で単位は %。公表値の年を使用し、サイトの更新日 2026-12-16 と区別する。"
+                }
+              ],
+              "refs": [
+                "DEF",
+                "WDI",
+                "SOURCE"
+              ]
+            },
+            {
+              "title": "高低の読み方",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "この5点の最大は36.64368（2020・2021・2022年）、最小は36.04598（2019年）。"
+                },
+                {
+                  "type": "text",
+                  "text": "2025、2024、2023年は欠測。ゼロで補わず図から除外した。"
+                }
+              ],
+              "refs": [
+                "DEF",
+                "WDI",
+                "SOURCE"
+              ]
+            },
+            {
+              "title": "数値の確認",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "quiz",
+                  "question": "2018年から2022年にかけてどれだけ変化したか。",
+                  "answer": "2022年と2018年の差は0.27586 ポイント。表示用に丸める前の値で計算した。"
+                }
+              ],
+              "refs": [
+                "DEF",
+                "WDI",
+                "SOURCE"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "現場への適用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "渇水計画には流域別の季節流量と取水制限を使い、全国年次値だけで運転を決めない。"
+                }
+              ],
+              "refs": [
+                "DEF",
+                "WDI",
+                "SOURCE"
+              ]
+            },
+            {
+              "title": "仮定を置いた独自演習",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "quiz",
+                  "question": "資源120、環境水量20、取水40なら？",
+                  "answer": "利用可能量は100なので40%。120で割った約33%とは異なる。"
+                }
+              ],
+              "refs": [
+                "DEF",
+                "WDI",
+                "SOURCE"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "level": {
+            "path": "figures/WAT.08/level.svg",
+            "alt": "2018年 36.36782、2019年 36.04598、2020年 36.64368、2021年 36.64368、2022年 36.64368（%）",
+            "caption": "年次値。縦線はゼロ。数値は小数第5位まで表示。",
+            "source": "World Bank, WDI ER.H2O.FWST.ZS (CC BY 4.0) から独自作図"
+          },
+          "change": {
+            "path": "figures/WAT.08/change.svg",
+            "alt": "2018年 0、2019年 -0.32184、2020年 0.27586、2021年 0.27586、2022年 0.27586（ポイント）",
+            "caption": "2018年との差。縦線はゼロ。各年の値から初年値を差し引いた計算図。",
+            "source": "World Bank, WDI ER.H2O.FWST.ZS (CC BY 4.0) から独自作図"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "DEF",
+          "url": "https://api.worldbank.org/v2/indicator/ER.H2O.FWST.ZS?format=json",
+          "organization": "World Bank, World Development Indicators",
+          "title": "Level of water stress: freshwater withdrawal as a proportion of available freshwater resources",
+          "section": "sourceNote・sourceOrganization",
+          "checked_at": "2026-12-27"
+        },
+        {
+          "id": "WDI",
+          "url": "https://api.worldbank.org/v2/country/JPN/indicator/ER.H2O.FWST.ZS?format=json",
+          "organization": "World Bank, World Development Indicators",
+          "title": "Level of water stress: freshwater withdrawal as a proportion of available freshwater resources",
+          "section": "JPN 2018〜2022年、更新 2026-12-16",
+          "checked_at": "2026-12-27"
+        },
+        {
+          "id": "SOURCE",
+          "url": "https://data.worldbank.org/indicator/ER.H2O.FWST.ZS",
+          "organization": "World Bank, World Development Indicators",
+          "title": "Level of water stress: freshwater withdrawal as a proportion of available freshwater resources",
+          "section": "License CC BY 4.0",
+          "checked_at": "2026-12-27"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "WAT.10",
+          "relation": "関連項目 WAT.10「日本 人口1人当たり国内再生可能淡水資源量（年次）」の単位は m³/人。対象範囲と基準年が一致するか原表を確認してから比較する。"
+        }
+      ],
+      "qualifications": [],
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "河川に残すべき流量が増えると水ストレスはどうなるか。",
+            "農業、工業、サービスなどの淡水取水を、再生可能な淡水資源量から環境維持に必要な量を差し引いた値と比べる。河川の生態系に必要な分を取水に回せる水として扱うと余裕を過大評価する。",
+            "2022年と2018年の差は0.27586 ポイント。表示用に丸める前の値で計算した。"
+          ],
+          "figures": [
+            "level"
+          ],
+          "refs": [
+            "DEF",
+            "WDI"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "問いと対象"
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "年ごとの位置"
+            }
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "農業、工業、サービスなどの淡水取水を、再生可能な淡水資源量から環境維持に必要な量を差し引いた値と比べる。河川の生態系に必要な分を取水に回せる水として扱うと余裕を過大評価する。",
+            "日本の公表値（%）は2018年 36.36782、2019年 36.04598、2020年 36.64368、2021年 36.64368、2022年 36.64368。2025、2024、2023年は欠測。ゼロで補わず図から除外した。",
+            "2022年と2018年の差は0.27586 ポイント。表示用に丸める前の値で計算した。",
+            "隣り合う掲載年について後の値から前の値を引き、経過年数で割る。年当たりの変化は2018→2019年 -0.32184、2019→2020年 0.5977、2020→2021年 0、2021→2022年 0（ポイント/年）。",
+            "渇水計画には流域別の季節流量と取水制限を使い、全国年次値だけで運転を決めない。"
+          ],
+          "figures": [
+            "level",
+            "change"
+          ],
+          "refs": [
+            "DEF",
+            "WDI"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "問いと対象"
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "年ごとの位置"
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "隣の指標との境界"
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "計算の仕組み"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "基準年を固定する"
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "変化の速さ"
+            }
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "問いと対象",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "年ごとの位置",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "隣の指標との境界",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "計算の仕組み",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "基準年を固定する",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "変化の速さ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 0,
+              "title": "原表の照合",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 1,
+              "title": "高低の読み方",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "数値の確認",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 0,
+              "title": "現場への適用",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "仮定を置いた独自演習",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "evaluation_rules": {
+        "scalar": false,
+        "description": "世界銀行の日本系列 ER.H2O.FWST.ZS で単位は %。公表値の年を使用し、サイトの更新日 2026-12-16 と区別する。2025、2024、2023年は欠測。ゼロで補わず図から除外した。"
+      }
+    }
+  }
+}
