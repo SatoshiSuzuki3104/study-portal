@@ -1061,9 +1061,55 @@
     }
     return extensionContext;
   };
-  window.sp140Register = async (packets, batch, context) => {
+  // Recheck the source on the exact revision used by study_portal_append.
+  // A stale preview must never recreate a deleted link or replace another device's work.
+  function planPastExams(draft, packets) {
+    const study = (draft.v15.sp32 ??= {});
+    const meta = (study.meta ??= {});
+    if (!plain(study) || !plain(meta)) throw Error('過去問の保存先を確認してください。');
+    const outcomes = [];
+    for (const packet of packets) {
+      const { key, url, exam } = JSON.parse(packet);
+      const links = draft.answers?.[key];
+      const old = meta[key];
+      if (
+        typeof key !== 'string' ||
+        key.split('|').length !== 4 ||
+        !url ||
+        chatAnswerUrl(url) !== url ||
+        !Array.isArray(links) ||
+        !links.some((link) => chatAnswerUrl(link?.url) === url) ||
+        (old !== undefined && (!plain(old) || Object.hasOwn(old, 'exam')))
+      )
+        throw Error('登録状況が変化しました。同期して再調査してください。');
+      if (!Array.isArray(exam) || !exam.length || exam.length > 30)
+        throw Error('大問ごとに1〜30件を選択してください。');
+      const seen = new Set();
+      const entries = exam.map(({ q, a }) => {
+        if (
+          typeof q !== 'string' ||
+          !q.trim() ||
+          q.length > 160 ||
+          typeof a !== 'string' ||
+          a.length > 240 ||
+          seen.has(q.trim())
+        )
+          throw Error('問題文の重複または文字数を確認してください。');
+        seen.add(q.trim());
+        return { q: q.trim(), a: a.trim(), url };
+      });
+      meta[key] = { ...old, exam: entries };
+      outcomes.push({ kind: 'checked', added: 1, skipped: 0 });
+    }
+    return { outcomes, firstTarget: true };
+  }
+  window.sp140Register = (packets, batch, context) =>
+    registerExtension(packets, batch, context, sp140Plan);
+  window.registerPastExams = (packets, context) =>
+    registerExtension(packets, false, context, planPastExams);
+  async function registerExtension(packets, batch, context, plan) {
     const currentContext = window.sp140Context();
-    if (batch && context !== currentContext)
+    if ((batch || plan === planPastExams) && context !== currentContext)
       throw Error('登録先のPortalまたはアカウントが変わりました。新しい同期を開始してください。');
     const unavailable = () =>
       window.sp414RegistrationBlock() ||
@@ -1103,7 +1149,7 @@
       let report;
       if (!session) {
         staged = clone(state);
-        report = sp140Plan(staged, packets, false);
+        report = plan(staged, packets, false);
         appendExtensionChanges(local, snapshot(staged), local, {});
         if (report.firstTarget) {
           persistMeta({}, staged);
@@ -1140,7 +1186,7 @@
         requireCurrent();
         staged = full(row.payload, state.sel);
         const before = snapshot(staged);
-        report = sp140Plan(staged, packets, batch);
+        report = plan(staged, packets, batch);
         let payload = row.payload;
         let confirmed = row;
         if (report.firstTarget) {
@@ -1182,7 +1228,7 @@
         verifiedCloud = true;
       }
       let navigated = false;
-      if (!batch && report.firstTarget) {
+      if (plan !== planPastExams && !batch && report.firstTarget) {
         // Use the same rendering mode as cloud adoption so opening the saved
         // target does not change the user's recent-study list or enqueue a write.
         window.portalRemoteRender = true;
@@ -1203,7 +1249,7 @@
       if (verifiedCloud) label('同期済み', '拡張機能の登録結果をクラウドと端末で確認しました。');
       restoreTimer();
     }
-  };
+  }
   async function sync(manual = false) {
     if (restoreInFlight) {
       restoreSyncPending = true;

@@ -286,7 +286,7 @@ function showNexusToolbar() {
   panel.style.cssText =
     'position:fixed;top:12px;right:12px;z-index:2147483647;width:min(440px,calc(100vw - 24px));max-height:85vh;overflow:auto;padding:16px;box-sizing:border-box;background:#fff;color:#172520;border:2px solid #35745d;border-radius:12px;box-shadow:0 4px 24px #0005;font:14px/1.55 sans-serif;text-align:left;';
   const head = document.createElement('div');
-  head.textContent = 'NEXUS｜直接登録（拡張 1.6.1）';
+  head.textContent = 'NEXUS｜直接登録（拡張 1.7.0）';
   head.style.cssText = 'font-weight:bold;margin-bottom:8px';
   panel.append(head);
   const close = document.createElement('button');
@@ -742,7 +742,7 @@ async function launchStudy(tab) {
       if (result?.result?.status === 'inserted') {
         await chrome.action.setTitle({
           tabId: fresh.id,
-          title: 'NEXUS 1.6.1：入力済み・内容を確認して送信してください',
+          title: 'NEXUS 1.7.0：入力済み・内容を確認して送信してください',
         });
         return;
       }
@@ -754,7 +754,7 @@ async function launchStudy(tab) {
     await chrome.action.setBadgeText({ tabId: fresh.id, text: '!' });
     await chrome.action.setTitle({
       tabId: fresh.id,
-      title: 'NEXUS 1.6.1：' + String(e.message || e).slice(0, 180),
+      title: 'NEXUS 1.7.0：' + String(e.message || e).slice(0, 180),
     });
     throw e;
   }
@@ -788,13 +788,14 @@ async function launch(tab) {
       func: showNexusToolbar,
     });
     await chrome.action.setBadgeText({ tabId: tab.id, text: '' });
-    await chrome.action.setTitle({ tabId: tab.id, title: 'NEXUS 1.6.1：現在の解説を登録' });
+    await chrome.action.setTitle({ tabId: tab.id, title: 'NEXUS 1.7.0：現在の解説を登録' });
   } catch (e) {
     await chrome.action.setBadgeText({ tabId: tab.id, text: '!' });
     await chrome.action.setTitle({
       tabId: tab.id,
-      title: 'NEXUS 1.6.1：' + String(e.message || e).slice(0, 200),
+      title: 'NEXUS 1.7.0：' + String(e.message || e).slice(0, 200),
     });
   }
 }
 chrome.action.onClicked.addListener(launch);
+importScripts('history-worker.js');
