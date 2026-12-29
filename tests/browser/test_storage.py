@@ -197,6 +197,28 @@ def check_home_diary_todo(browser):
     assert shared_date.input_value() == "2027-01-02"
     assert page.locator("#diary418Date").input_value() == "2027-01-02"
 
+    def check_date_buttons(yesterday, today, tomorrow):
+        for button, expected in (
+            ("Tomorrow", tomorrow),
+            ("Yesterday", yesterday),
+            ("Today", today),
+        ):
+            page.locator("#world500" + button).click()
+            assert shared_date.input_value() == expected
+            assert page.locator("#diary418Date").input_value() == expected
+
+    page.clock.set_fixed_time(datetime.fromisoformat("2026-12-31T18:59:59+00:00"))
+    check_date_buttons("2026-12-30", "2026-12-31", "2027-01-01")
+    page.locator("#world500Prev").click()
+    assert shared_date.input_value() == "2026-12-30"
+    page.locator("#world500Next").click()
+    assert shared_date.input_value() == "2026-12-31"
+    page.clock.set_fixed_time(datetime.fromisoformat("2026-12-31T19:00:00+00:00"))
+    check_date_buttons("2026-12-31", "2027-01-01", "2027-01-02")
+    page.locator("#modeWorld").click()
+    page.clock.set_fixed_time(datetime.fromisoformat("2026-12-31T15:00:00+00:00"))
+    check_date_buttons("2026-12-31", "2027-01-01", "2027-01-02")
+
     page.locator("#modeQual").click()
     page.clock.install(time=datetime.fromisoformat("2027-01-01T14:59:00+00:00"))
     page.clock.pause_at(datetime.fromisoformat("2027-01-01T14:59:59+00:00"))
