@@ -962,13 +962,15 @@
     else if (tab === 'stats') chart();
     else renderDiaryWorld();
   }
+  function tabToday() {
+    return tab === 'diary' && typeof diaryDefaultDate === 'function' ? diaryDefaultDate() : today();
+  }
   function setTab(next) {
     if (!['diary', 'log', 'stats'].includes(next)) return;
     tab = next;
     const notes = $('diary418VoiceNotes');
     if (!dateSelected && !notes?.value.trim() && !notes?.readOnly) {
-      const date =
-        next === 'diary' && typeof diaryDefaultDate === 'function' ? diaryDefaultDate() : today();
+      const date = tabToday();
       if ($('world500Date').value !== date) setDate(date, false, false);
     }
     for (let [n, content] of [
@@ -7053,7 +7055,7 @@
     ['world500Today', 0, true],
     ['world500Tomorrow', 1, true],
   ])
-    $(id).onclick = () => setDate(shift(base ? today() : $('world500Date').value, delta));
+    $(id).onclick = () => setDate(shift(base ? tabToday() : $('world500Date').value, delta));
   $('world500Refresh').onclick = () => load(true);
   $('world500Export').onclick = exportDay;
   $('world500ChartGo').onclick = () => observationDashboard.refresh();
