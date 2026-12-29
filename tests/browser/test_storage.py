@@ -156,6 +156,9 @@ def check_home_diary_todo(browser):
     notes = page.locator("#diary418VoiceNotes")
     notes.fill("下書き")
     page.wait_for_function("typeof window.world500SetDate === 'function'")
+    expect(
+        page.locator("#diary418Pane").get_by_text("朝4時までは、前日の日付が自動で選ばれます")
+    ).to_be_visible()
     shared_date = page.locator("#world500Date")
     assert shared_date.input_value() == "2027-01-01"
     assert page.locator("#diary418Date").input_value() == "2027-01-01"
