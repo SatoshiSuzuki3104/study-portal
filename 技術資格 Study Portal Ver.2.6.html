@@ -573,7 +573,7 @@ function el(tag,text,cl){let e=document.createElement(tag);e.textContent=text;if
 function renderNav(){let nav=$('nav');nav.replaceChildren();const f=$('filter').value.toLowerCase();let arr=data.filter(a=>a.id!=='gasC').sort((a,b)=>Number(state.fav.includes(b.id))-Number(state.fav.includes(a.id)));for(let a of arr){if(f&&!(`${a.n} ${a.id==='shase'?'設備士試験(空気調和・衛生工学)':''} ${a.subjects.map(x=>x.n).join(' ')}`.toLowerCase().includes(f)))continue;let b=el('button','',a.id===qual().id?'active':'');b.append(el('span',(state.fav.includes(a.id)?'★ ':'')+a.n),el('small',String(a.subjects.length)));b.onclick=()=>resumeQualification(a.id);nav.append(b)}}
 function renderHistory(){let h=$('history');h.replaceChildren();if(!state.recent.length)h.append(el('small','まだ記録がありません'));for(let r of state.recent.slice(0,7)){let row=el('div','','history'),b=el('button',r.label);b.onclick=()=>{if(window.portalHasDraft?.()&&!confirm('未保存の入力があります。問題を切り替えますか？'))return;state.sel={...r.sel};render()};row.append(b);h.append(row)}}
 function sp40CleanPrompt(t){return String(t||'').replace(/\x60{3}(?:html|css|javascript|js|svg)[^\n]*\n[\s\S]*?\x60{3}/gi,'').split('\n').map(line=>{if(/HTML教材|HTMLファイル|HTMLプレビュー|最終照合・品質確認|品質上の注記|専用描画|sp-(?:gallery|lesson|term)|<\/?(?:style|script|html|svg)\b/i.test(line))return '';if(/弁理士試験への横断展開/.test(line)&&/^\s*(?:[#・*\d.　]+\s*)?弁理士試験への横断展開/.test(line))return '';return line.split(/(?<=。|；|;)/).filter(clause=>!(/弁理士/.test(clause)&&(/横断展開|固定枠|特別扱い/.test(clause)||(/過去問|探索|類似|調査|検索|関連問/.test(clause)&&/必須|必ず|優先/.test(clause)))&&!/限定しない|優先しない|必須としない|対等|特別扱いしない/.test(clause))).join('')}).join('\n')}
-function gen(){const a=qual(),b=sub(),saved=state.prompts[subjectKey()],custom=isPreviousStudyDefault(saved)?null:saved;const flags=`科目固有の重点：${b.focus}${a.id==='pe2'?"\n【技術士二次の番号規則】選択科目名と区分（必須Ⅰ、Ⅱ-1、Ⅱ-2、Ⅲ、総監択一・記述）も照合。登録コードqは、この科目に指定された印刷番号と登録用qの対応に従う。区分が違う問題が混在する場合は事前照合で停止。論述の公式正答がない場合は独自答案例と採点観点を区別。総監の選択科目は対応する一般部門の同一問題を使用。":""}${a.id==='act'?"\n【アクチュアリー固有】日本アクチュアリー会の当該年度の問題・解答例を照合し、実際の大問・小問・第I部／第II部の区分を使用。確率・統計、保険数理、会計・投資は仮定・記号・単位・計算過程・近似・丸めを明示し、分布、時間軸、キャッシュフロー、感度分析、比較グラフで可視化。論述は論点整理、根拠、答案例、制度の出題時点と現行との差を区別。選択肢がない問題は無理に作らない。自治体電気職への関連性が低い場合は無理に関連付けず、信頼性・故障確率・設備更新費用・リスク評価等の共通論点のみ説明。":''}${a.id==='sc'?'\n【SC固有】公開された筆記過去問のみ対象。選択年度の当時の科目名・設問番号を使用し、科目B・旧午後Ⅰ/Ⅱは全設問を個別に扱う。長文全体と設問の対応、根拠箇所、解答例・採点講評、字数制約、引っかけを整理。攻撃の仕組みは防御・検知・安全な検証の観点で説明。自治体の情報系・制御系（OT）分離、監視制御設備、遠隔保守、認証、ログ、バックアップなど実際に関係する論点を図解。RFC・IPA・JPCERT/CC等で確認し、現行仕様と出題当時を区別。非公開CBTの実問題は求めず、公開済み教材で学ぶ。':''}\n${state.opts.visual?'【写真・図解重視】実物写真、模式図、断面図、構造図、回路図、系統図、グラフなど論点に合った異なる図を第4章11の画像取得・表示品質規則に従って示してください。機器は構成部品・材質・動作原理・信号やエネルギーの流れまで説明。文字だけの説明にしない。\n':''}${state.opts.practical?'【自治体電気職の実務】実務重要度を★1～5で評価し、関連が強ければ公共施設の設計・積算・工事監督・点検・更新への具体的な応用を設備写真・図とともに詳しく説明。関連が薄い場合は無理に関連付けず明示。吹田市役所の外観写真は不要。\n':''}${state.opts.detail?'前提から導出・適用条件・限界まで、類題に対応できる詳細な解説を優先。':'基礎説明の重複を避ける。第3.13節の構造化と、定義・根拠・条件・例外・必須の横断調査・比較・周辺知識はすべて維持する。'}`;const official=fireLocal()?'特類の年度別公開問題は未確認。手元教材を使用する。':officialLink()[0];const reference=fireLocal()?('手元教材：'+(fireMaterial('q')?.file||'問題用紙未確認')+' ／ '+(fireMaterial('a')?.file||'解答未確認')+'。問題画像またはPDFを添付する。ChatGPTは端末内パスを直接閲覧できない。添付がなければ問題文・答えを推測しない。年度版と日付版を混同しない。'):localMaterial()?('手元教材「'+localMaterial().label+'」／PDFまたは問題画像を利用者が添付する。端末内ファイル名・パスからChatGPTは直接閲覧できない。添付がない場合は事前照合ゲートの問題資料方針に従う。指定Web参照先（補助）：'+link()[0]):link()[0];const common=studyCommon();const extra=custom||(common!==baseCommon&&common!==legacyBaseCommon?common:'');const scope=genreScope(),question=b.sectionSize?registrationQuestion():printedQuestion(),rule=b.sectionSize?registrationRule(b.sectionSize,b.count):"";const packet=JSON.stringify({scope,rows:[{q:question,genre:'短いジャンル名',topic:'具体的な出題論点',tags:[],cards:[],laws:[],practice:[]}]});const finalBody=baseCommon.replace(/STUDY_PORTAL_META \{"scope":"SCOPE_VALUE"[^\n]+/,()=> 'STUDY_PORTAL_META '+packet);const additional=flags+(extra?'\n\n【対象科目の追加設定（共通仕様・照合ゲートに従属し、競合する旧装飾・登録指示は無効）】\n'+sp40CleanPrompt(extra):'');return preflightRule({scope,question:rule?questionLabel():question,official,reference,mode:modeInstruction(),additional})+'\n\n'+(rule?finalBody.replace('実際に解説した元問題の印刷上の大問番号。整数。',rule).replace('実際に解説した元問題の印刷上の問番号を使用','区分を含む印刷番号に対応する登録用qを使用').replace('印刷上の実際の問番号を使用する。',rule):finalBody)}
+function gen(){const a=qual(),b=sub(),saved=state.prompts[subjectKey()],custom=isPreviousStudyDefault(saved)?null:saved;const flags=`科目固有の重点：${b.focus}${a.id==='pe2'?"\n【技術士二次の番号規則】選択科目名と区分（必須Ⅰ、Ⅱ-1、Ⅱ-2、Ⅲ、総監択一・記述）も照合。登録コードqは、この科目に指定された印刷番号と登録用qの対応に従う。区分が違う問題が混在する場合は事前照合で停止。論述の公式正答がない場合は独自答案例と採点観点を区別。総監の選択科目は対応する一般部門の同一問題を使用。":""}${a.id==='act'?"\n【アクチュアリー固有】日本アクチュアリー会の当該年度の問題・解答例を照合し、実際の大問・小問・第I部／第II部の区分を使用。確率・統計、保険数理、会計・投資は仮定・記号・単位・計算過程・近似・丸めを明示し、分布、時間軸、キャッシュフロー、感度分析、比較グラフで可視化。論述は論点整理、根拠、答案例、制度の出題時点と現行との差を区別。選択肢がない問題は無理に作らない。自治体電気職への関連性が低い場合は無理に関連付けず、信頼性・故障確率・設備更新費用・リスク評価等の共通論点のみ説明。":''}${a.id==='sc'?'\n【SC固有】公開された筆記過去問のみ対象。選択年度の当時の科目名・設問番号を使用し、科目B・旧午後Ⅰ/Ⅱは全設問を個別に扱う。長文全体と設問の対応、根拠箇所、解答例・採点講評、字数制約、引っかけを整理。攻撃の仕組みは防御・検知・安全な検証の観点で説明。自治体の情報系・制御系（OT）分離、監視制御設備、遠隔保守、認証、ログ、バックアップなど実際に関係する論点を図解。RFC・IPA・JPCERT/CC等で確認し、現行仕様と出題当時を区別。非公開CBTの実問題は求めず、公開済み教材で学ぶ。':''}\n${state.opts.visual?'【写真・図解重視】実物写真、模式図、断面図、構造図、回路図、系統図、グラフなど論点に合った異なる図を第4章11の画像取得・表示品質規則に従って示してください。機器は構成部品・材質・動作原理・信号やエネルギーの流れまで説明。文字だけの説明にしない。\n':''}${state.opts.practical?'【自治体電気職の実務】実務重要度を★1～5で評価し、関連が強ければ公共施設の設計・積算・工事監督・点検・更新への具体的な応用を設備写真・図とともに詳しく説明。関連が薄い場合は無理に関連付けず明示。吹田市役所の外観写真は不要。\n':''}${state.opts.detail?'前提から導出・適用条件・限界まで、類題に対応できる詳細な解説を優先。':'基礎説明の重複を避ける。第3.13節の構造化と、定義・根拠・条件・例外・必須の横断調査・比較・周辺知識はすべて維持する。'}`;const official=fireLocal()?'特類の年度別公開問題は未確認。手元教材を使用する。':officialLink()[0];const reference=fireLocal()?('手元教材：'+(fireMaterial('q')?.file||'問題用紙未確認')+' ／ '+(fireMaterial('a')?.file||'解答未確認')+'。問題画像またはPDFを添付する。ChatGPTは端末内パスを直接閲覧できない。添付がなければ問題文・答えを推測しない。年度版と日付版を混同しない。'):localMaterial()?('手元教材「'+localMaterial().label+'」／PDFまたは問題画像を利用者が添付する。端末内ファイル名・パスからChatGPTは直接閲覧できない。添付がない場合は事前照合ゲートの問題資料方針に従う。指定Web参照先（補助）：'+link()[0]):link()[0];const common=studyCommon();const extra=custom||(common!==baseCommon&&common!==legacyBaseCommon?common:'');const scope=genreScope(),question=b.sectionSize?registrationQuestion():printedQuestion(),rule=b.sectionSize?registrationRule(b.sectionSize,b.count):"";const packet=JSON.stringify({scope,rows:[{q:question,genre:'短いジャンル名',topic:'具体的な出題論点',tags:[],cards:[],laws:[],practice:[]}]});const finalBody=baseCommon.replace('各カードの形式：','cardsの先頭には通常の復習カード（最大30問）の枠外で、解説対象の実際の問題文を小問・正誤肢ごとに最大30件、掲載順で登録する。即答できる場合は {\"kind\":\"exam\",\"q\":\"必要な前提と設問・選択肢の原文\",\"a\":\"解説で確認した正答と短い理由\"}。計算・図表・記述・長文など即答困難な場合は {\"kind\":\"reference\",\"q\":\"内容の分かる原文抜粋（一部省略）\",\"a\":\"解説参照\"}。qは160字以内、aは240字以内。抜粋は必ず一部省略と明示。原文が不明なら作らない。派生問題を混ぜない。文字数制限時は通常カードを先に減らす。通常の各カードの形式：').replace(/STUDY_PORTAL_META \{"scope":"SCOPE_VALUE"[^\n]+/,()=> 'STUDY_PORTAL_META '+packet);const additional=flags+(extra?'\n\n【対象科目の追加設定（共通仕様・照合ゲートに従属し、競合する旧装飾・登録指示は無効）】\n'+sp40CleanPrompt(extra):'');return preflightRule({scope,question:rule?questionLabel():question,official,reference,mode:modeInstruction(),additional})+'\n\n'+(rule?finalBody.replace('実際に解説した元問題の印刷上の大問番号。整数。',rule).replace('実際に解説した元問題の印刷上の問番号を使用','区分を含む印刷番号に対応する登録用qを使用').replace('印刷上の実際の問番号を使用する。',rule):finalBody)}
 const studySourceChoices=new Map();
 const studySourcePreferenceKey='nexus.study.source.preferences';
 try{const saved=JSON.parse(localStorage.getItem(studySourcePreferenceKey)||'{}');for(const [id,mode] of Object.entries(saved||{}))if(data.some(a=>a.id===id)&&['attachment','web'].includes(mode))studySourceChoices.set(id,mode)}catch(e){}
@@ -929,7 +929,7 @@ window.portalRecommendStatus=function(s){if(recommendScope==='account'&&s!=='同
 
 // Topic metadata is generated from the actual problem, not guessed from the opaque ChatGPT URL.
 function genreScope(){return subjectKey()+'|'+state.sel.year}
-function genreInstruction(){return `【Study Portal自動分類・解説末尾】\n本文解説は従来どおり。最後に登録用の分類データを、1行のコードブロックで出力する。形式：STUDY_PORTAL_META ${JSON.stringify({scope:genreScope(),rows:[{q:registrationQuestion(),genre:'短いジャンル名',topic:'具体的な出題論点',tags:[],cards:[],laws:[],practice:[]}]})}\n上記の値は書式例。scopeはそのまま使い、rowsには実際に解説した全大問の登録番号（整数）${registrationRule(sub().sectionSize,sub().count)}、ジャンル（6〜14文字程度）、具体的論点（40文字以内）を入れる。年度・科目・試験回が選択と異なる問題、問番号や内容が特定できない問題は登録対象にせず、推測で埋めない。小問は大問にまとめる。類似問題や発展欄の話題は混ぜない。引用符・改行を含む有効なJSONで出力し、登録行は1行にする。事前照合ゲートが停止した場合は登録コード自体を出さない。照合済みだが登録可能な解説がない場合も出さない。さらに各rowに任意の tags（共通分野名・最大8件、例：熱力学、流体力学、電気機器）、cards（重要数値・公式・混同事項の自力復習用。大問ごとに15問を目安に最大30問。difficultyは基礎（定義・公式）、応用（条件を変えた計算・判断）、難問（複数条件・例外）のいずれか。各5問を目指し、根拠が不足する場合は減らす。重複・言い換えは禁止。各 {"difficulty":"基礎","q":"問い","a":"答え（単位含む）","hint":"成立条件・混同注意"}）、laws（改正の比較が確認できる場合のみ、最大3件、各 {"name":"法令・規格名","then":"出題時の規定","now":"確認時の規定","asof":"確認基準日","url":"原典URL"}）、practice（実務で役立つ具体的設備・作業、最大5件）を追加する。根拠不明の数値や改正はカード等に含めない。元問題の学習に直結する情報のみ。60,000文字を超えない1行の有効なJSONとし、任意項目がなければ空配列にする。`}
+function genreInstruction(){return `【Study Portal自動分類・解説末尾】\n本文解説は従来どおり。最後に登録用の分類データを、1行のコードブロックで出力する。形式：STUDY_PORTAL_META ${JSON.stringify({scope:genreScope(),rows:[{q:registrationQuestion(),genre:'短いジャンル名',topic:'具体的な出題論点',tags:[],cards:[],laws:[],practice:[]}]})}\n上記の値は書式例。scopeはそのまま使い、rowsには実際に解説した全大問の登録番号（整数）${registrationRule(sub().sectionSize,sub().count)}、ジャンル（6〜14文字程度）、具体的論点（40文字以内）を入れる。年度・科目・試験回が選択と異なる問題、問番号や内容が特定できない問題は登録対象にせず、推測で埋めない。小問は大問にまとめる。類似問題や発展欄の話題は混ぜない。引用符・改行を含む有効なJSONで出力し、登録行は1行にする。事前照合ゲートが停止した場合は登録コード自体を出さない。照合済みだが登録可能な解説がない場合も出さない。さらに各rowに任意の tags（共通分野名・最大8件、例：熱力学、流体力学、電気機器）、cards（重要数値・公式・混同事項の自力復習用。大問ごとに15問を目安に最大30問。difficultyは基礎（定義・公式）、応用（条件を変えた計算・判断）、難問（複数条件・例外）のいずれか。各5問を目指し、根拠が不足する場合は減らす。重複・言い換えは禁止。cardsの先頭には通常の復習カード（最大30問）の枠外で、解説対象の実際の問題文を小問・正誤肢ごとに最大30件、掲載順で登録する。即答できる場合は {"kind":"exam","q":"必要な前提と設問・選択肢の原文","a":"解説で確認した正答と短い理由"}。計算・図表・記述・長文など即答困難な場合は {"kind":"reference","q":"内容の分かる原文抜粋（一部省略）","a":"解説参照"}。qは160字以内、aは240字以内。抜粋は必ず一部省略と明示。原文が不明なら作らない。派生問題を混ぜない。文字数制限時は通常カードを先に減らす。通常は各 {"difficulty":"基礎","q":"問い","a":"答え（単位含む）","hint":"成立条件・混同注意"}）、laws（改正の比較が確認できる場合のみ、最大3件、各 {"name":"法令・規格名","then":"出題時の規定","now":"確認時の規定","asof":"確認基準日","url":"原典URL"}）、practice（実務で役立つ具体的設備・作業、最大5件）を追加する。根拠不明の数値や改正はカード等に含めない。元問題の学習に直結する情報のみ。60,000文字を超えない1行の有効なJSONとし、任意項目がなければ空配列にする。`}
 function genreFor(k){let g=state.records?.[k]?.genre;if(g&&typeof g.label==='string'&&g.label.trim())return g;let t=state.v15?.learning?.[k]?.topics;if(Array.isArray(t)&&typeof t[0]==='string'&&t[0].trim())return {label:t[0],topic:t.join('、'),source:'既存の学習論点'};return null}
 function renderCurrentGenre(){let g=genreFor(recordKey());$('currentGenre').textContent=g?'問'+questionLabel()+'：'+g.label+(g.topic?' ｜ '+g.topic:''):'問'+questionLabel()+'：ジャンル未分類';}
 function isGenrePacket(t){return /^(?:SP26:|STUDY_PORTAL_META\s+)/.test(String(t).trim().replace(/^```(?:json|text)?\s*/i,''))}
@@ -1018,7 +1018,26 @@ $('sp32UndoReview').onclick=()=>{let last=Object.entries(sp32Read('reviews')).fi
 // Optional metadata: never reject an otherwise valid old URL/classification packet.
 function sp32CleanMeta(r){let list=(x,n)=>Array.isArray(x)?x.slice(0,n):[];let tags=[...new Set(list(r.tags,8).map(x=>sp32Text(x,40)).filter(Boolean))];let cards=list(r.cards,30).map(c=>({difficulty:cardDifficulty(c),q:sp32Text(c?.q,160),a:sp32Text(c?.a,240),hint:sp32Text(c?.hint,240)})).filter(c=>c.q&&c.a);let laws=list(r.laws,4).map(l=>({name:sp32Text(l?.name,100),then:sp32Text(l?.then,240),now:sp32Text(l?.now,240),asof:sp32Text(l?.asof,20),url:validUrl(l?.url||'')})).filter(l=>l.name&&(l.then||l.now)&&l.url);let practice=list(r.practice,5).map(x=>sp32Text(x,100)).filter(Boolean);return {tags,cards,laws,practice}}
 function sp32CardKey(k,q,a){return 'card:'+JSON.stringify([k,q,a])}
-function sp32Ingest(k,r,url,now){let m=sp32CleanMeta(r.extra||{}),old=sp32Read('meta')[k]||{};let unique=(a,b)=>[...new Map([...a,...b].map(x=>[JSON.stringify(x),x])).values()];if(m.tags.length||m.laws.length||m.practice.length)sp32Write('meta',k,{tags:unique(old.tags||[],m.tags).slice(0,24),laws:unique(old.laws||[],m.laws).slice(0,20),practice:unique(old.practice||[],m.practice).slice(0,20)});let count=0;for(const c of m.cards){let id=sp32CardKey(k,c.q,c.a);if(!Object.hasOwn(sp32Read('cards'),id)){sp32Write('cards',id,{...c,key:k,url:url||null,created:now,source:'AI生成・未独立検証'});count++}}return count}
+function sp32Ingest(k,r,url,now){
+  const extra = r.extra || {};
+  const items = Array.isArray(extra.cards) ? extra.cards : [];
+  const original = c => c?.kind === 'exam' || c?.kind === 'reference';
+  const m = sp32CleanMeta({...extra, cards: items.filter(c => !original(c))});
+  const old = sp32Read('meta')[k] || {};
+  const exam = [...(Array.isArray(old.exam) ? old.exam : [])];
+  const before = exam.length;
+  for (const item of items.filter(original).slice(0, 30)) {
+    const q = sp32Text(item.q, 160);
+    if (!q) continue;
+    const a = sp32Text(item.a, 240);
+    const linkOnly = item.kind === 'reference' || !a || q !== item.q.trim() ||
+      a !== item.a.trim() || q.includes('一部省略');
+    const entry = {q, a: linkOnly ? '' : a, url: chatAnswerUrl(url)};
+    if (!exam.some(c => c.q === q && c.a === entry.a && c.url === entry.url)) exam.push(entry);
+  }
+  let count = exam.length - before;
+  let unique=(a,b)=>[...new Map([...a,...b].map(x=>[JSON.stringify(x),x])).values()];if(count||m.tags.length||m.laws.length||m.practice.length)sp32Write('meta',k,{...old,...(exam.length ? {exam} : {}),tags:unique(old.tags||[],m.tags).slice(0,24),laws:unique(old.laws||[],m.laws).slice(0,20),practice:unique(old.practice||[],m.practice).slice(0,20)});for(const c of m.cards){let id=sp32CardKey(k,c.q,c.a);if(!Object.hasOwn(sp32Read('cards'),id)){sp32Write('cards',id,{...c,key:k,url:url||null,created:now,source:'AI生成・未独立検証'});count++}}return count}
+
 const sp32Taxonomy=[['電気回路',/電気回路|交流回路|直流回路|キルヒホッフ|インピーダンス|共振回路/],['電磁気学',/電磁気|電磁誘導|電界|磁界|クーロン|マクスウェル/],['電気機器',/電動機|誘導機|同期機|変圧器|発電機|電気機器/],['電力・受配電',/受配電|送電|配電|遮断器|保護継電|短絡|電力系統/],['熱力学',/熱力学|断熱|等温|エントロピー|エンタルピー|熱機関|冷凍サイクル|温位|圧縮機/],['伝熱・熱交換',/伝熱|熱交換|熱貫流|熱伝導|熱抵抗|放射伝熱/],['流体力学',/流体|ポンプ|揚程|ベルヌーイ|キャビテーション|管路|圧力損失|送風機/],['材料・構造力学',/材料力学|構造力学|応力|ひずみ|座屈|曲げ|圧力容器/],['空調・換気',/空調|換気|冷房|暖房|冷凍|湿り空気|空気調和/],['給排水・水処理',/給水|排水|浄水|下水|水処理|汚泥|凝集|活性汚泥/],['大気・気象',/気象|大気|低気圧|降水|雲物理|数値予報|渦度/],['燃焼・公害',/燃焼|排ガス|ばいじん|脱硫|脱硝|大気汚染/],['計測・制御',/計測|制御|センサ|測定|フィードバック|PID/],['通信・情報',/通信|ネットワーク|無線|暗号|情報セキュリティ/],['建築・施工',/コンクリート|鉄筋|施工|建築|仮設|型枠/],['防災・消防',/消防|防火|排煙|避難|消火|火災/],['法令・規格',/法令|規格|基準|条文|法規|告示/],['省エネルギー',/省エネ|エネルギー管理|効率改善|省電力/]];
 function sp32Groups(){let groups=new Map();for(const k of sp32Keys()){let m=sp32Read('meta')[k]||{},g=genreFor(k),topics=Array.isArray(learn(k).topics)?learn(k).topics:[],terms=[g?.label,...topics,...(Array.isArray(m.tags)?m.tags:[])].map(x=>sp32Text(x,60)).filter(Boolean),text=[...terms,g?.topic].join(' ');let tags=new Set(terms);for(const [name,re] of sp32Taxonomy)if(re.test(text))tags.add(name);for(const t of tags){if(!groups.has(t))groups.set(t,new Set());groups.get(t).add(k)}}return groups}
 function sp32RenderKnowledge(){let groups=sp32Groups(),sel=$('sp32KnowledgeSelect'),old=sel.value,search=$('sp32KnowledgeSearch').value.trim().toLowerCase();let entries=[...groups].filter(([t])=>!search||t.toLowerCase().includes(search)).sort((a,b)=>new Set([...b[1]].map(k=>keyMeta(k).id)).size-new Set([...a[1]].map(k=>keyMeta(k).id)).size||b[1].size-a[1].size||a[0].localeCompare(b[0],'ja'));sel.replaceChildren(...entries.map(([t,ks])=>new Option(t+'（'+ks.size+'問）',t)));if(entries.some(([t])=>t===old))sel.value=old;let keys=[...(groups.get(sel.value)||[])],sum=$('sp32KnowledgeSummary'),out=$('sp32KnowledgeList');sum.replaceChildren();out.replaceChildren();let at=keys.flatMap(sp32Attempts),right=at.filter(a=>a.correct).length;sum.append(el('p',keys.length?`${keys.length}問・${new Set(keys.map(k=>keyMeta(k).id)).size}資格｜自力正答率 ${at.length?Math.round(right/at.length*100)+'%（'+right+'/'+at.length+'）':'未測定'}`:'一致する分類がありません','muted'));let by=new Map();for(let k of keys){let name=keyMeta(k).qualification;if(!by.has(name))by.set(name,[]);by.get(name).push(k)}for(let [name,ks] of by){let d=el('details','','details');d.append(el('summary',name+'｜'+ks.length+'問'));for(let k of ks.slice(0,100)){sp32Item(d,activityDateLabel(k),genreFor(k)?.topic||genreFor(k)?.label||'論点未登録',[answerAction('問題へ',()=>activityNavigate(k))])}if(ks.length>100)d.append(el('p','表示上限100問。検索で絞り込んでください。','muted'));out.append(d)}let stats=$('sp32DomainStats');stats.replaceChildren();let domains=[...groups].filter(([name])=>sp32Taxonomy.some(([t])=>t===name));if(domains.length){stats.append(tableOf(['専門分野','問題数','資格数','自力正答率','評価数'],domains.map(([name,ks])=>{let attempts=[...ks].flatMap(sp32Attempts),correct=attempts.filter(a=>a.correct).length;return [answerAction(name,()=>{$('sp32KnowledgeSearch').value='';sp32RenderKnowledge();$('sp32KnowledgeSelect').value=name;sp32RenderKnowledge()}),String(ks.size),String(new Set([...ks].map(k=>keyMeta(k).id)).size),attempts.length?Math.round(correct/attempts.length*100)+'%':'未測定',String(attempts.length)]})));}else stats.append(el('p','分類がまだありません。','muted'));let l=$('sp32LawList'),p=$('sp32PracticeList');l.replaceChildren(el('h3','法令・規格メモ（AI生成・要原典確認）'));p.replaceChildren(el('h3','実務関連（AIタグ・未検証）'));let meta=sp32Read('meta'),lc=0,pc=0;for(let k of sp32Keys()){let m=meta[k]||{};for(let law of (m.laws||[])){if(lc++>=30)break;let row=sp32Item(l,law.name,`${activityDateLabel(k)}｜出題時：${law.then||'未確認'}｜確認時：${law.now||'未確認'}｜${law.asof||'基準日不明'}`,[answerAction('問題へ',()=>activityNavigate(k))]);if(validUrl(law.url||'')){let a=el('a','出典 ↗');a.href=validUrl(law.url);a.target='_blank';a.rel='noopener noreferrer';row.append(a)}}if(m.practice?.length&&pc++<30)sp32Item(p,activityDateLabel(k),m.practice.join('／'),[answerAction('問題へ',()=>activityNavigate(k))])}if(!lc)l.append(el('p','今後の解説登録で蓄積します。','muted'));if(!pc)p.append(el('p','今後の解説登録で蓄積します。','muted'));if(lc>30||pc>30)p.append(el('p','各一覧は30件まで表示。','muted'))}
@@ -1401,6 +1420,73 @@ function setupHomeReview() {
       options.append(label);
     }
   }
+  const originals = el('div');
+  const title = answerAction('過去問の一問一答・解説', () => {
+    originalFace.hidden = !originalFace.hidden;
+    title.setAttribute('aria-expanded', String(!originalFace.hidden));
+    renderOriginals();
+  });
+  title.setAttribute('aria-expanded', 'false');
+  const originalFace = el('div', '', 'sp32Face');
+  originalFace.id = 'pastExamFace';
+  originalFace.setAttribute('aria-live', 'polite');
+  originalFace.hidden = true;
+  originals.append(title, originalFace);
+  root.append(originals);
+  let position = 0;
+  function renderOriginals() {
+    if (originalFace.hidden) return;
+    const metadata = sp32Read('meta') || {};
+    const rows = [];
+    const keys = new Set([...Object.keys(state.answers || {}), ...Object.keys(metadata)]);
+    for (const key of keys) {
+      if (excluded.has(keyMeta(key).id)) continue;
+      const links = answerEntries(key);
+      const questions = metadata[key]?.exam;
+      const covered = new Set();
+      if (Array.isArray(questions)) for (const question of questions) {
+        if (!question?.q) continue;
+        const link = links.find(e => chatAnswerUrl(e.url) === question.url) ||
+          (!question.url && links.length === 1 ? links[0] : null);
+        if (link) covered.add(link);
+        rows.push({key, question, link});
+      }
+      for (const link of links) {
+        if (!covered.has(link)) rows.push({key, link});
+      }
+    }
+    function show(index) {
+      originalFace.replaceChildren();
+      if (!rows.length) {
+        originalFace.textContent = '該当する過去問がありません。解説の登録コードまたは解説URLを登録してください。';
+        return;
+      }
+      position = (index + rows.length) % rows.length;
+      const {key, question, link} = rows[position];
+      const text = question ? question.q + (!question.a && !question.q.includes('一部省略') ? '（一部省略）' : '')
+        : (genreFor(key)?.topic || link.title || '過去問') + '（問題文未保存）';
+      originalFace.append(el('small', (position + 1) + ' / ' + rows.length + '　' + activityDateLabel(key)),
+        el('h3', text));
+      const controls = el('div', '', 'row');
+      if (rows.length > 1) controls.append(answerAction('前の過去問', () => show(position - 1)),
+        answerAction('次の過去問', () => show(position + 1)));
+      if (question?.a) {
+        const answer = el('p', question.a);
+        answer.hidden = true;
+        const toggle = answerAction('答えを表示', () => {
+          answer.hidden = !answer.hidden;
+          toggle.textContent = answer.hidden ? '答えを表示' : '答えを隠す';
+        });
+        originalFace.append(answer);
+        controls.append(toggle);
+      }
+      if (link) controls.append(bindAnswerLink(el('a', '元の問題へ', 'small primary'), key, link));
+      else controls.append(answerAction('解説URLを登録', () => gotoKey(key, true)));
+      originalFace.append(controls);
+    }
+    show(position);
+  }
+  root.append(el('h3', '復習カード'));
   root.append(progress, modes, qualifications, filters, actions, face, cardCsvControls());
   function selectMode(value) {
     if ((state.homeReviewMode || 'due') === value) return;
@@ -1426,6 +1512,7 @@ function setupHomeReview() {
     const position = !fresh && Number.isSafeInteger(progressState?.position) ? progressState.position : 0;
     const cards = sp32Read('cards');
     updateQualifications(cards);
+    renderOriginals();
     const { active, reviewed, due, retry } = homeReviewQueue(cards, todayJST(), mode, sp32CardSchedule,
       levels, excluded, id => homeCardPosition(id, seed));
     const goal = Math.min(5, reviewed + due);
