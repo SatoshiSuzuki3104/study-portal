@@ -854,6 +854,17 @@
     if (eq(l, r)) return clone(l);
     if (eq(l, b)) return clone(r);
     if (eq(r, b)) return clone(l);
+    // Each device increments its own cumulative counter. Adding replicas counts shared views twice.
+    if (
+      path.length === 6 &&
+      path[0] === 'v15' &&
+      path[1] === 'sp32' &&
+      path[2] === 'cards' &&
+      path[4] === 'viewCounts' &&
+      [l, r].every((count) => Number.isSafeInteger(count) && count >= 0)
+    ) {
+      return Math.max(l, r);
+    }
     // Keep shuffle seed and cursor together. Navigation must not block learning sync.
     if (path.length === 1 && path[0] === 'homeReviewProgress' && plain(l) && plain(r)) {
       return clone(l.updated > r.updated ? l : r);
