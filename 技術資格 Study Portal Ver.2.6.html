@@ -1422,6 +1422,8 @@ function setupHomeReview() {
   }
   const originals = el('div');
   const title = answerAction('過去問の一問一答・解説', () => {
+    if (related) examPosition = 0;
+    related = null;
     originalFace.hidden = !originalFace.hidden;
     title.setAttribute('aria-expanded', String(!originalFace.hidden));
     renderOriginals();
@@ -1433,12 +1435,23 @@ function setupHomeReview() {
   originalFace.hidden = true;
   originals.append(title, originalFace);
   root.append(originals);
-  let position = 0;
+  let related = null;
+  let examPosition = 0;
+  function showRelated(card) {
+    related = card;
+    examPosition = 0;
+    originalFace.hidden = false;
+    title.setAttribute('aria-expanded', 'true');
+    renderOriginals();
+    originalFace.tabIndex = -1;
+    originalFace.focus({preventScroll: true});
+    originals.scrollIntoView({block: 'nearest'});
+  }
   function renderOriginals() {
     if (originalFace.hidden) return;
     const metadata = sp32Read('meta') || {};
     const rows = [];
-    const keys = new Set([...Object.keys(state.answers || {}), ...Object.keys(metadata)]);
+    const keys = related ? [related.key] : new Set([...Object.keys(state.answers || {}), ...Object.keys(metadata)]);
     for (const key of keys) {
       if (excluded.has(keyMeta(key).id)) continue;
       const links = answerEntries(key);
@@ -1455,21 +1468,37 @@ function setupHomeReview() {
         if (!covered.has(link)) rows.push({key, link});
       }
     }
+    if (related) {
+      const url = chatAnswerUrl(related.url);
+      if (url) {
+        const matches = row => row.question?.url === url || chatAnswerUrl(row.link?.url) === url;
+        rows.sort((a, b) => Number(matches(b)) - Number(matches(a)));
+      }
+      if (!rows.length) rows.push({key: related.key});
+    }
     function show(index) {
       originalFace.replaceChildren();
+      if (related) {
+        originalFace.append(el('strong', 'この復習カードの出典（大問単位）'),
+          answerAction('全過去問に戻る', () => {
+            related = null;
+            examPosition = 0;
+            renderOriginals();
+          }));
+      }
       if (!rows.length) {
         originalFace.textContent = '該当する過去問がありません。解説の登録コードまたは解説URLを登録してください。';
         return;
       }
-      position = (index + rows.length) % rows.length;
-      const {key, question, link} = rows[position];
+      examPosition = (index + rows.length) % rows.length;
+      const {key, question, link} = rows[examPosition];
       const text = question ? question.q + (!question.a && !question.q.includes('一部省略') ? '（一部省略）' : '')
-        : (genreFor(key)?.topic || link.title || '過去問') + '（問題文未保存）';
-      originalFace.append(el('small', (position + 1) + ' / ' + rows.length + '　' + activityDateLabel(key)),
+        : (genreFor(key)?.topic || link?.title || '過去問') + '（問題文未保存）';
+      originalFace.append(el('small', (examPosition + 1) + ' / ' + rows.length + '　' + activityDateLabel(key)),
         el('h3', text));
       const controls = el('div', '', 'row');
-      if (rows.length > 1) controls.append(answerAction('前の過去問', () => show(position - 1)),
-        answerAction('次の過去問', () => show(position + 1)));
+      if (rows.length > 1) controls.append(answerAction('前の過去問', () => show(examPosition - 1)),
+        answerAction('次の過去問', () => show(examPosition + 1)));
       if (question?.a) {
         const answer = el('p', question.a);
         answer.hidden = true;
@@ -1484,7 +1513,7 @@ function setupHomeReview() {
       else controls.append(answerAction('解説URLを登録', () => gotoKey(key, true)));
       originalFace.append(controls);
     }
-    show(position);
+    show(examPosition);
   }
   root.append(el('h3', '復習カード'));
   root.append(progress, modes, qualifications, filters, actions, face, cardCsvControls());
@@ -1512,7 +1541,6 @@ function setupHomeReview() {
     const position = !fresh && Number.isSafeInteger(progressState?.position) ? progressState.position : 0;
     const cards = sp32Read('cards');
     updateQualifications(cards);
-    renderOriginals();
     const { active, reviewed, due, retry } = homeReviewQueue(cards, todayJST(), mode, sp32CardSchedule,
       levels, excluded, id => homeCardPosition(id, seed));
     const goal = Math.min(5, reviewed + due);
@@ -1529,6 +1557,13 @@ function setupHomeReview() {
     // A retired or no-longer-due card advances to its successor, wrapping at the end.
     const index = Math.max(0, active.findIndex(row => row.position >= position));
     const row = active[index];
+    if (related && related !== row?.card) {
+      related = null;
+      examPosition = 0;
+      originalFace.hidden = true;
+      title.setAttribute('aria-expanded', 'false');
+    }
+    renderOriginals();
     if (!row) {
       resetPresentation(face);
       face.textContent = !levels.size ? '難易度を選んでください。'
@@ -1548,6 +1583,9 @@ function setupHomeReview() {
       if (window.portalHasDraft?.() && !confirm('未保存の入力があります。問題を切り替えますか？')) return;
       gotoKey(card.key, true);
     });
+    const showSource = answerAction('元の過去問を表示', () => showRelated(card));
+    showSource.setAttribute('aria-controls', originalFace.id);
+    face.append(showSource);
     function move(step) {
       resetPresentation(face);
       setPosition(seed, active[(index + step + active.length) % active.length].position);

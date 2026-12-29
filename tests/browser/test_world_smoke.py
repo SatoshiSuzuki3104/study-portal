@@ -160,6 +160,23 @@ def check_home_review(browser, document):
     expect(face.get_by_role("link")).to_have_attribute("href", "https://chatgpt.com/c/mock")
     button("次の過去問").click()
     expect(face).to_contain_text("旧論点（問題文未保存）")
+    button("過去問の一問一答・解説").click()
+    button("元の過去問を表示").click()
+    expect(face).to_be_visible()
+    expect(face).to_contain_text("1 / 2")
+    expect(face).to_contain_text("原文の設問")
+    button("前の過去問").click()
+    expect(face).to_contain_text("電流を求めよ")
+    button("全過去問に戻る").click()
+    expect(face).to_contain_text("1 / 3")
+    button("元の過去問を表示").click()
+    button("全カード").click()
+    if page.get_by_text("Q1", exact=True).is_visible():
+        button("次へ").click()
+    expect(face).to_be_hidden()
+    button("元の過去問を表示").click()
+    expect(face).to_contain_text("旧論点（問題文未保存）")
+    expect(face.get_by_role("link")).to_have_attribute("href", "https://chatgpt.com/c/mock2")
     page.close()
 
 
