@@ -126,6 +126,20 @@ def validate_sentinels(rows, year, week):
         columns[label] = index
     if not set(DISEASES.values()).issubset(columns):
         raise ValueError("required disease column absent")
+    # Check note markers in unused columns without retaining their contents.
+    flags = []
+    for name, j in columns.items():
+        if name in DISEASES.values():
+            continue
+        if re.search(r"※|[＊*†‡]|[（(]注|利用条件|転載|[\r\n]", name):
+            flags.append((3, j + 1))
+        for i, row in enumerate(region_rows, 5):
+            for k, pattern in ((j, r"[0-9]+"), (j + 1, r"[0-9]+(?:[.][0-9]+)?")):
+                if row[k] not in ("", "-") and not re.fullmatch(pattern, row[k]):
+                    flags.append((i, k + 1))
+    if flags:
+        i, j = min(flags)
+        raise ValueError(f"注記候補{len(flags)}件・先頭R{i}C{j}・出力0")
     regions = {row[0]: row for row in region_rows}
     if len(regions) != len(region_rows) or set(regions) != PREFECTURES | {"総数"}:
         raise ValueError("missing, duplicate or unknown prefecture")
