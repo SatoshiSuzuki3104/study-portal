@@ -1100,7 +1100,14 @@
     "category": "海洋",
     "body": "ファンディ湾周辺の狭い水路で潮流が地形の影響を受け、大きな渦が形成されます。流れと地形の関係を示す事例です。",
     "url": "https://oceanservice.noaa.gov/facts/old-sow.html",
-    "credit": "NOAA"
+    "credit": "NOAA",
+    "photo": {
+      "source": "https://oceanservice.noaa.gov/facts/old-sow.html",
+      "url": "https://oceanservice.noaa.gov/facts/oldsow.jpg",
+      "credit": "NOAA / National Ocean Service（改変なし）",
+      "license": "Public Domain"
+    },
+    "summary": "ファンディ湾周辺の狭い水路で潮流が地形の影響を受け、大きな渦が形成されます。流れと地形の関係を示す事例です。 写真はオールド・ソウの渦潮が作る乱流の一部です。渦全体の形は写っていません。"
   },
   {
     "id": "V26",
@@ -1459,7 +1466,14 @@
     "category": "海洋・水文",
     "body": "閉じた水域や半閉鎖水域で水位が周期的に振動する現象。風や気圧などの外力と水域の形状が関係します。",
     "url": "https://oceanservice.noaa.gov/facts/seiche.html?lv=true",
-    "credit": "NOAA"
+    "credit": "NOAA",
+    "photo": {
+      "source": "https://www.flickr.com/photos/noaa_glerl/8740815269/",
+      "url": "https://live.staticflickr.com/7284/8740815269_8ea778a722_z.jpg",
+      "credit": "J. Chaffin, OSU / NOAA GLERL, 3627（改変なし）",
+      "license": "CC BY-SA 2.0"
+    },
+    "summary": "閉じた水域や半閉鎖水域で水位が周期的に振動する現象。風や気圧などの外力と水域の形状が関係します。 2013年2月19日、エリー湖のプットインベイで副振動により水位が下がった場面です。"
   },
   {
     "id": "P37",
@@ -1505,7 +1519,14 @@
     "category": "雪氷",
     "body": "海氷の表面で水蒸気が氷として付着し、花のような結晶を形成することがあります。相変化と結晶成長に注目します。",
     "url": "https://nsidc.org/learn/parts-cryosphere/sea-ice/science-sea-ice",
-    "credit": "米国雪氷データセンター"
+    "credit": "米国雪氷データセンター",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Frostflowers2.png",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/archive/e/ef/20130922145732%21Frostflowers2.png",
+      "credit": "Triboy123 / Frostflowers2.png, Wikimedia Commons（2010年初版）（改変なし）",
+      "license": "Public Domain"
+    },
+    "summary": "海氷の表面で水蒸気が氷として付着し、花のような結晶を形成することがあります。相変化と結晶成長に注目します。 2005年3月1日、北極の若い海氷の表面に成長した霜の花です。"
   },
   {
     "id": "V36",
@@ -2514,7 +2535,14 @@
     "category": "気象",
     "body": "雷雨が帯状に連なる組織化した対流。強風や雷、激しい降水を伴うため安全な場所で情報を確認します。",
     "url": "https://www.weather.gov/owlie/weird-weather",
-    "credit": "米国国立気象局"
+    "credit": "米国国立気象局",
+    "photo": {
+      "source": "https://www.flickr.com/photos/esa_events/49272973253/",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ea/Squall_line_%2849272973253%29.jpg/500px-Squall_line_%2849272973253%29.jpg",
+      "credit": "Squall line, ESA-L.Parmitano (ESA_events), 461B4062-1（Wikimedia Commons配信の縮小版）",
+      "license": "CC BY-SA 2.0"
+    },
+    "summary": "雷雨が帯状に連なる組織化した対流。強風や雷、激しい降水を伴うため安全な場所で情報を確認します。 2019年8月30日、国際宇宙ステーションから撮影した米国カロライナ上空のスコールラインです。"
   },
   {
     "id": "P60",
@@ -3910,7 +3938,14 @@
     "category": "気象",
     "body": "極低温の空気中に微小な氷粒子が浮遊して視程を低下させる現象。",
     "url": "https://forecast.weather.gov/glossary.php?word=fog",
-    "credit": "米国国立気象局"
+    "credit": "米国国立気象局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Ice_Fog_in_Fairbanks_Alaska.webp",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/e/e8/Ice_Fog_in_Fairbanks_Alaska.webp",
+      "credit": "Akbettyplatt / Ice Fog in Fairbanks Alaska（改変なし）",
+      "license": "CC0 1.0"
+    },
+    "summary": "極低温の空気中に微小な氷粒子が浮遊して視程を低下させる現象。 2026年1月2日、アラスカ州フェアバンクスで氷霧を通して見た太陽です。"
   },
   {
     "id": "P90",
@@ -3933,7 +3968,14 @@
     "category": "気象",
     "body": "暖かい雨から供給された水蒸気が冷たい空気中で凝結する現象。",
     "url": "https://forecast.weather.gov/glossary.php?word=fog",
-    "credit": "米国国立気象局"
+    "credit": "米国国立気象局",
+    "photo": {
+      "source": "https://www.flickr.com/photos/nicholas_t/14925943820/",
+      "url": "https://live.staticflickr.com/3863/14925943820_43a1b1a5b2_b.jpg",
+      "credit": "Nicholas_T / Rider Park (3)（改変なし）",
+      "license": "CC BY 2.0"
+    },
+    "summary": "暖かい雨から供給された水蒸気が冷たい空気中で凝結する現象。 2014年8月31日、ライダー公園の雨霧です。撮影者は長く続いた強い雨に加え、地形による空気の上昇も霧の発生に寄与したと説明しています。"
   },
   {
     "id": "P92",
@@ -3971,7 +4013,14 @@
     "category": "気象",
     "body": "湿った空気が斜面を上昇して断熱冷却し、凝結する現象。",
     "url": "https://forecast.weather.gov/glossary.php?word=fog",
-    "credit": "米国国立気象局"
+    "credit": "米国国立気象局",
+    "photo": {
+      "source": "https://www.flickr.com/photos/noaaphotolib/19590678498/",
+      "url": "https://live.staticflickr.com/332/19590678498_22a65209ee_b.jpg",
+      "credit": "CST Tami Beduhn / Crew and Officers of NOAA Ship FAIRWEATHER / NOAA Photo Library, NWS Collection, wea04719（改変なし）",
+      "license": "CC BY 2.0"
+    },
+    "summary": "湿った空気が斜面を上昇して断熱冷却し、凝結する現象。 2010年7月28日、島の斜面を空気が上昇して生じた滑昇霧です。風は写真の左から右へ吹いています。"
   },
   {
     "id": "P95",
@@ -3979,7 +4028,14 @@
     "category": "気象",
     "body": "雷雨の強い下降気流が地表に達して広がる現象。強風に注意し屋内で学びます。",
     "url": "https://www.weather.gov/oun/stormspotting",
-    "credit": "米国国立気象局"
+    "credit": "米国国立気象局",
+    "photo": {
+      "source": "https://www.weather.gov/spotterguide/downbursts",
+      "url": "https://www.weather.gov/images/spotterguide/down_wetburst1.jpg",
+      "credit": "NOAA / National Weather Service, Downbursts（改変なし）",
+      "license": "Public Domain"
+    },
+    "summary": "雷雨の強い下降気流が地表に達して広がる現象。強風に注意し屋内で学びます。 降水を伴う湿潤型ダウンバーストの一例です。米国立気象局はこの写真を湿潤型マイクロバーストとして紹介しています。"
   },
   {
     "id": "P96",
@@ -3987,7 +4043,14 @@
     "category": "気象",
     "body": "局地的な下降気流による強い吹き出し。航空や地上の安全に関係します。",
     "url": "https://www.weather.gov/spotterguide/downbursts",
-    "credit": "米国国立気象局"
+    "credit": "米国国立気象局",
+    "photo": {
+      "source": "https://www.weather.gov/spotterguide/downbursts",
+      "url": "https://www.weather.gov/images/spotterguide/down_burst1.jpg",
+      "credit": "NOAA / National Weather Service, Downbursts（改変なし）",
+      "license": "Public Domain"
+    },
+    "summary": "局地的な下降気流による強い吹き出し。航空や地上の安全に関係します。 米国立気象局のマイクロバーストの連続写真からの一コマです。現象の規模はこの一枚だけでは判定できません。"
   },
   {
     "id": "P97",
