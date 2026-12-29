@@ -306,6 +306,29 @@ def check_home_diary_todo(browser):
     page.locator("#world500Yesterday").click()
     page.clock.fast_forward(86400000)
     assert date.input_value() == "2027-01-03"
+    expect(
+        page.locator("#diary418Pane").get_by_text(
+            "「今日」を押すと、朝4時の自動切り替えが再開します。"
+        )
+    ).to_be_visible()
+    page.clock.fast_forward(86400000 - 1000)
+    page.locator("#world500Today").click()
+    assert date.input_value() == "2027-01-05"
+    page.clock.fast_forward(1000)
+    assert date.input_value() == "2027-01-06"
+    assert page.locator("#diary418Date").input_value() == "2027-01-06"
+    date.fill("2026-12-01")
+    page.clock.fast_forward(86400000)
+    assert date.input_value() == "2026-12-01"
+    page.locator("#world500Today").click()
+    assert date.input_value() == "2027-01-07"
+    notes.fill("下書き")
+    page.clock.fast_forward(86400000)
+    assert date.input_value() == "2027-01-07"
+    assert notes.input_value() == "下書き"
+    notes.fill("")
+    page.clock.fast_forward(86400000)
+    assert date.input_value() == "2027-01-09"
     context.close()
 
 
