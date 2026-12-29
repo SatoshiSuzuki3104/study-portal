@@ -101,7 +101,7 @@ def check_home_diary_todo(browser):
         viewport={"width": 390, "height": 844}, service_workers="block", timezone_id="UTC"
     )
     page = context.new_page()
-    page.clock.set_fixed_time(datetime.fromisoformat("2026-12-31T15:30:00+00:00"))
+    page.clock.set_fixed_time(datetime.fromisoformat("2026-12-31T19:00:00+00:00"))
     rows = {
         "2026-12-30": {"tomorrow": ["古い予定"]},
         "2026-12-31": {
@@ -174,12 +174,19 @@ def check_home_diary_todo(browser):
     assert boxes.first.is_checked()
 
     page.locator("#modeQual").click()
-    page.clock.set_fixed_time(datetime.fromisoformat("2027-01-01T15:30:00+00:00"))
+    page.clock.install(time=datetime.fromisoformat("2027-01-01T14:59:00+00:00"))
+    page.clock.pause_at(datetime.fromisoformat("2027-01-01T14:59:59+00:00"))
     page.locator("#modeHome").click()
+    page.clock.fast_forward(1000)  # Midnight JST
+    page.evaluate("window.dispatchEvent(new PageTransitionEvent('pageshow'))")
+    assert boxes.first.is_checked()
+    page.clock.fast_forward(4 * 3600000 - 1)
+    assert "1 / 2 件達成" in todo.inner_text()
+    page.clock.fast_forward(1)  # 04:00 JST, without navigation
     assert todo.locator("h3").all_text_contents() == ["今日"]
     assert todo.locator("li").all_text_contents() == ["今日の日記から登録した予定"]
 
-    page.clock.set_fixed_time(datetime.fromisoformat("2027-01-02T15:30:00+00:00"))
+    page.clock.set_fixed_time(datetime.fromisoformat("2027-01-02T19:00:00+00:00"))
     page.evaluate("window.dispatchEvent(new PageTransitionEvent('pageshow'))")
     assert todo.locator("li").count() == 0
     assert "登録された予定はありません" in todo.inner_text()

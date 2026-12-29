@@ -2629,12 +2629,20 @@ function legacyHomeSnapshotParts(item) {
   };
 }
 
-let homeMetricTimer;
+let homeMetricTimer, homeTodoTimer;
 function renderHomeTodo() {
   const root = $('homeTodo');
   if (!root || typeof diary418Today !== 'function') return;
 
-  const today = diary418Today();
+  // Keep the previous day's checklist available until 04:00 JST.
+  const now = Date.now();
+  const today = diary418Today(new Date(now - 4 * 3600000));
+  const nextReset = Date.parse(today + 'T04:00:00+09:00') + 86400000;
+  window.clearTimeout(homeTodoTimer);
+  homeTodoTimer = window.setTimeout(() => {
+    if (mode40 === 'home') renderHomeTodo();
+  }, nextReset - now);
+
   renderDiaryTodo(root, today, '今日');
   const record = state.diaryStudy?.items?.[today];
   if (!record?.deleted && Array.isArray(record?.tomorrow)) {
