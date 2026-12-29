@@ -125,6 +125,41 @@ def check_home_review(browser, document):
         "間違えた",
     ]
     button("今日の再挑戦 1").click()
+    # Synthetic exam packet, including a legacy link without stored question text.
+    page.add_script_tag(
+        content=(
+            html[html.index("function sp32CleanMeta") : html.index("function sp32Groups")]
+            + """
+            const sp32Text = (v,n) => typeof v === 'string' ? v.trim().slice(0,n) : '';
+            const chatAnswerUrl = url => url;
+            const answerEntries = key => state.answers[key] || [];
+            const bindAnswerLink = (a,k,e) => Object.assign(a, {href:e.url});
+            const genreFor = () => ({topic:'旧論点'});
+            const url = 'https://chatgpt.com/c/mock';
+            state.answers = {x:[{url}], y:[{url:url+'2'}]};
+            db.meta = {};
+            const extra = {cards:[
+              {kind:'exam',q:'原文の設問',a:'正答'},
+              {kind:'reference',q:'電流を求めよ',a:'解説参照'}
+            ]};
+            sp32Ingest('x',{extra},url,'');
+            sp32Ingest('x',{extra},url,'');
+            """
+        )
+    )
+    assert page.evaluate("db.meta.x.exam.length") == 2
+    assert page.evaluate("Object.keys(db.cards).length") == 2
+    button("過去問の一問一答・解説").click()
+    face = page.locator("#pastExamFace")
+    expect(face).to_contain_text("原文の設問")
+    face.get_by_text("答えを表示").click()
+    expect(face.get_by_text("正答")).to_be_visible()
+    button("次の過去問").click()
+    expect(face).to_contain_text("電流を求めよ（一部省略）")
+    expect(face.get_by_text("答えを表示")).to_have_count(0)
+    expect(face.get_by_role("link")).to_have_attribute("href", "https://chatgpt.com/c/mock")
+    button("次の過去問").click()
+    expect(face).to_contain_text("旧論点（問題文未保存）")
     page.close()
 
 
