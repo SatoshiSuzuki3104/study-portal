@@ -2531,6 +2531,26 @@ function diary418VoiceSetup() {
   review.setAttribute('aria-live', 'polite');
   window.addEventListener('nexus-exp-world-date', renderDiaryReview);
   root.append(review, label, notes, row, status, info);
+  const shortcut = $('homeDiaryVoice');
+  if (shortcut) {
+    shortcut.hidden = false;
+    shortcut.onclick = async () => {
+      const draftDate = notes.value.trim() && notes.dataset.date;
+      setMode40('diary');
+      if (draftDate && draftDate !== diaryDefaultDate()) {
+        window.world500OpenDiary?.(draftDate);
+        status.textContent = draftDate + ' の下書きが残っているため、その日付を開きました。';
+      } else {
+        $('world500Today').click();
+      }
+      const target = start.disabled ? notes : start;
+      target.focus({ preventScroll: true });
+      notes.scrollIntoView({ block: 'center' });
+      await window.nexusExpansionWorldReady?.();
+      if (!pane.hidden && document.activeElement === target)
+        notes.scrollIntoView({ block: 'center' });
+    };
+  }
   parent.parentElement.insertBefore(root, parent);
 }
 if (typeof document !== 'undefined' && typeof window !== 'undefined') diary418VoiceSetup();
