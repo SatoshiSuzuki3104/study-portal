@@ -1230,7 +1230,7 @@ function downloadCardCsv(rows, name) {
   setTimeout(() => URL.revokeObjectURL(link.href), 30000);
 }
 
-function parseCardCsv(text) {
+function parseCardCsv(text, exam = false) {
   const bytes = new TextEncoder().encode(text).length;
   if (bytes > CARD_TEMPLATE_MAX_BYTES) throw Error('テンプレートは64 MiBまでです');
   let limit = CARD_CSV_MAX_ROWS;
@@ -1251,7 +1251,7 @@ function parseCardCsv(text) {
       if (ch !== ',') {
         if (row.some(cell => cell.trim())) {
           if (!rows.length) {
-            if (CARD_TEMPLATE_HEADER.every(name => row.includes(name))) limit = 100000;
+            if (CARD_TEMPLATE_HEADER.every(name => row.includes(name)) || exam) limit = 100000;
             else if (bytes > CARD_CSV_MAX_BYTES) throw Error('通常CSVは2 MiB以下に分割してください');
           }
           if (rows.length > limit) throw Error('CSVの上限は' + limit + '枚です');
@@ -1419,6 +1419,82 @@ function legacyHomeReviewFilters() {
   return null;
 }
 // Display only. Keep original text for deduplication and source verification.
+const EXAM_HEADER = ['問題', '答え', '出典', '照合用（変更不可）'];
+
+function examRows(metadata, keys = Object.keys(metadata)) {
+  const rows = [];
+  for (const key of keys) {
+    const exam = metadata[key]?.exam;
+    if (!Array.isArray(exam)) continue;
+    exam.forEach((question, index) => {
+      if (typeof question?.q === 'string' && question.q.trim()) rows.push({key, index, question});
+    });
+  }
+  return rows;
+}
+
+function examToken({key, index, question}) {
+  return JSON.stringify([key, index, question.q, question.a || '', question.url || '']);
+}
+
+function examCsvControls() {
+  const group = el('div', '', 'row');
+  const file = el('input');
+  file.type = 'file';
+  file.accept = '.csv';
+  file.hidden = true;
+  const report = el('small');
+  report.setAttribute('role', 'status');
+  file.onchange = async () => {
+    const selected = file.files[0];
+    file.value = '';
+    if (!selected) return;
+    try {
+      const owner = cardCsvOwner();
+      if (selected.size > CARD_TEMPLATE_MAX_BYTES) throw Error('64 MiB以下に分割してください');
+      const [header, ...rows] = parseCardCsv(await selected.text(), true);
+      if (!owner || owner !== cardCsvOwner()) throw Error('利用者を確認してください');
+      if (JSON.stringify(header) !== JSON.stringify(EXAM_HEADER)) throw Error('過去問CSVの見出しを確認してください');
+      const previous = sp32Data();
+      const meta = {...previous.meta};
+      const lookup = new Map(examRows(meta).map(row => [examToken(row), row]));
+      let count = 0;
+      for (const [i, cells] of rows.entries()) {
+        const [q, a, , token] = cells.map(cell => cell.replace(/^'(?='|\s*[=+@-])/, ''));
+        const current = lookup.get(token);
+        if (cells.length !== header.length || !current || !q.trim())
+          throw Error((i + 2) + '行目の問題が空欄、重複、または登録内容と一致しません。再出力してください');
+        lookup.delete(token);
+        const {key, index, question} = current;
+        if (q === question.q && a === (question.a || '')) continue;
+        if (q.length > 160 || a.length > 240) throw Error((i + 2) + '行目：問題160文字、答え240文字以内です');
+        if (meta[key] === previous.meta[key]) meta[key] = {...meta[key], exam: [...meta[key].exam]};
+        meta[key].exam[index] = {...question, q: q.trim(), a: a.trim()};
+        count++;
+      }
+      if (!count) return report.textContent = '変更はありません';
+      if (!confirm('過去問' + count + '件を更新しますか？')) return;
+      state.v15.sp32 = {...previous, meta};
+      persist();
+      if (typeof storageOK !== 'undefined' && !storageOK) {
+        state.v15.sp32 = previous;
+        throw Error('保存できませんでした');
+      }
+      refreshHomeReview();
+      report.textContent = count + '件を更新しました';
+    } catch (error) {
+      report.textContent = error.message;
+    }
+  };
+  group.append(answerAction('全過去問をCSV出力', () => {
+    const rows = examRows(sp32Read('meta') || {});
+    downloadCardCsv([EXAM_HEADER, ...rows.map(row =>
+      [row.question.q, row.question.a, activityDateLabel(row.key), examToken(row)])], '過去問');
+  }), answerAction('過去問CSV取込', () => file.click()), file,
+    el('small', '「問題」「答え」のみ編集できます。行を省いても削除されません。'), report);
+  return group;
+}
+
 function compactExamQuestion(raw) {
   const text = raw.trim();
   const instruction = text.match(
@@ -1524,6 +1600,7 @@ function setupHomeReview() {
     }
   }
   const originals = el('div');
+  const examControls = examCsvControls();
   const title = answerAction('過去問の一問一答・解説', () => {
     if (related) examPosition = 0;
     related = null;
@@ -1551,33 +1628,18 @@ function setupHomeReview() {
     originals.scrollIntoView({block: 'nearest'});
   }
   function renderOriginals() {
-    if (originalFace.hidden) return;
     const metadata = sp32Read('meta') || {};
-    const rows = [];
-    const keys = related ? [related.key] : new Set([...Object.keys(state.answers || {}), ...Object.keys(metadata)]);
-    for (const key of keys) {
-      if (excluded.has(keyMeta(key).id)) continue;
-      const links = answerEntries(key);
-      const questions = metadata[key]?.exam;
-      const covered = new Set();
-      if (Array.isArray(questions)) for (const question of questions) {
-        if (!question?.q) continue;
-        const link = links.find(e => chatAnswerUrl(e.url) === question.url) ||
-          (!question.url && links.length === 1 ? links[0] : null);
-        if (link) covered.add(link);
-        rows.push({key, question, link});
-      }
-      for (const link of links) {
-        if (!covered.has(link)) rows.push({key, link});
-      }
-    }
+    originals.hidden = !Object.keys(metadata).some(key =>
+      !excluded.has(keyMeta(key).id) && examRows(metadata, [key]).length);
+    if (originals.hidden || originalFace.hidden) return;
+    const rows = examRows(metadata, related ? [related.key] : Object.keys(metadata))
+      .filter(row => !excluded.has(keyMeta(row.key).id));
     if (related) {
       const url = chatAnswerUrl(related.url);
       if (url) {
-        const matches = row => row.question?.url === url || chatAnswerUrl(row.link?.url) === url;
+        const matches = row => row.question?.url === url;
         rows.sort((a, b) => Number(matches(b)) - Number(matches(a)));
       }
-      if (!rows.length) rows.push({key: related.key});
     }
     function show(index) {
       originalFace.replaceChildren();
@@ -1590,13 +1652,15 @@ function setupHomeReview() {
           }));
       }
       if (!rows.length) {
-        originalFace.textContent = '該当する過去問がありません。解説の登録コードまたは解説URLを登録してください。';
+        originalFace.textContent = '該当する過去問がありません。問題文を含む登録コードを使用してください。';
         return;
       }
       examPosition = (index + rows.length) % rows.length;
-      const {key, question, link} = rows[examPosition];
-      const text = question ? compactExamQuestion(question.q) + (!question.a && !question.q.includes('一部省略') ? '（一部省略）' : '')
-        : (genreFor(key)?.topic || link?.title || '過去問') + '（問題文未保存）';
+      const {key, question} = rows[examPosition];
+      const links = answerEntries(key);
+      const link = links.find(e => chatAnswerUrl(e.url) === question.url) ||
+        (!question.url && links.length === 1 ? links[0] : null);
+      const text = compactExamQuestion(question.q) + (!question.a && !question.q.includes('一部省略') ? '（一部省略）' : '');
       originalFace.append(el('small', (examPosition + 1) + ' / ' + rows.length + '　' + activityDateLabel(key)),
         el('h3', text));
       const controls = el('div', '', 'row');
@@ -1614,7 +1678,7 @@ function setupHomeReview() {
       }
       if (link) controls.append(bindAnswerLink(el('a', '元の問題へ', 'small primary'), key, link));
       else controls.append(answerAction('解説URLを登録', () => gotoKey(key, true)));
-      originalFace.append(controls);
+      originalFace.append(controls, examControls);
     }
     show(examPosition);
   }
@@ -1686,9 +1750,11 @@ function setupHomeReview() {
       if (window.portalHasDraft?.() && !confirm('未保存の入力があります。問題を切り替えますか？')) return;
       gotoKey(card.key, true);
     });
-    const showSource = answerAction('元の過去問を表示', () => showRelated(card));
-    showSource.setAttribute('aria-controls', originalFace.id);
-    face.append(showSource);
+    if (examRows(sp32Read('meta') || {}, [card.key]).length) {
+      const showSource = answerAction('元の過去問を表示', () => showRelated(card));
+      showSource.setAttribute('aria-controls', originalFace.id);
+      face.append(showSource);
+    }
     function move(step) {
       resetPresentation(face);
       setPosition(seed, active[(index + step + active.length) % active.length].position);
