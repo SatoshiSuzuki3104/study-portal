@@ -349,9 +349,13 @@ def run_grove(browser, width):
         stage.get_by_role("button", name=label, exact=True).click()
         harvest = name + ("を収穫" if name == "星の木" else "の木を収穫")
         dialog.get_by_role("button", name=harvest, exact=True).click()
+    # WebKit waits for a stable hit target. Use the scene's accessible
+    # stationary pose while keeping real pointer clicks and inventory checks.
+    page.emulate_media(reduced_motion="reduce")
     for _ in range(3):
         stage.get_by_role("button", name="ウサギを調べる", exact=True).click()
         dialog.get_by_role("button", name="ウサギの素材採取", exact=True).click()
+    page.emulate_media(reduced_motion="no-preference")
     dialog.get_by_role("button", name="倉庫・加工", exact=True).click()
     assert dialog.get_by_text("トマト × 3", exact=True).is_visible()
     dialog.get_by_role("button", name="ケチャップを作る", exact=True).click()
