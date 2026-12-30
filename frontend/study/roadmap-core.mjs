@@ -352,6 +352,12 @@ export function mergeBackup(ledger, backup, qualificationIds, now, { restoreBudg
       }
     }
   }
+  // An exported snapshot may already contain overlapping timers from different devices.
+  // Protect unrelated local intervals and validate every shared ID before appending.
+  const incomingIds = new Set(backup.sessions.map((row) => row?.id));
+  const unrelated = ledger.sessions.filter((row) => !incomingIds.has(row.id));
+  const knownSessions = new Map(ledger.sessions.map((row) => [row.id, row]));
+  const additions = [];
   for (const row of backup.sessions) {
     if (
       !row ||
@@ -365,16 +371,18 @@ export function mergeBackup(ledger, backup, qualificationIds, now, { restoreBudg
       typeof row.review !== 'boolean'
     )
       throw Error('不正な学習時間が含まれています');
-    const old = ledger.sessions.find((item) => item.id === row.id);
+    const old = knownSessions.get(row.id);
     if (old) {
       if (!same(timerRecord(old), timerRecord(row)))
         throw Error('同じ記録IDの内容が異なります。既存記録を保持します');
     } else {
-      if (overlaps(ledger.sessions, row.start, row.end))
-        throw Error('既存の学習時間と重複しています');
-      ledger.sessions.push(timerRecord(row));
+      if (overlaps(unrelated, row.start, row.end)) throw Error('既存の学習時間と重複しています');
+      const record = timerRecord(row);
+      knownSessions.set(row.id, record);
+      additions.push(record);
     }
   }
+  for (const row of additions) ledger.sessions.push(row);
   for (const row of backup.assessments) {
     if (
       !row ||

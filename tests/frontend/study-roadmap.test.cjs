@@ -282,3 +282,25 @@ test('two devices retain overlapping sessions but count elapsed time once across
   assert.equal(core.hoursThrough(rows, 'arch'), 1);
   assert.equal(rows.length, 3);
 });
+
+test('restore a synchronized snapshot with overlapping IDs, including partial and repeated restore', async () => {
+  const core = await load();
+  const source = active(core);
+  core.finishSession(source, 'one', base + 2 * hour);
+  source.sessions.push({
+    ...source.sessions[0],
+    id: 'two',
+    start: base + hour,
+    end: base + 3 * hour,
+  });
+  const ledger = core.emptyLedger();
+  const restore = () => core.mergeBackup(ledger, structuredClone(source), ['met'], base + 4 * hour);
+  ledger.sessions.push(structuredClone(source.sessions[0]));
+  restore();
+  restore();
+  assert.equal(ledger.sessions.length, 2);
+  assert.equal(core.hoursThrough(ledger.sessions, 'met'), 3);
+  source.sessions[1].end++;
+  assert.throws(restore, /同じ記録ID/);
+  assert.equal(ledger.sessions[1].end, base + 3 * hour);
+});

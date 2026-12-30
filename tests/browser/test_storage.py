@@ -1380,6 +1380,54 @@ def check_timer_sync(desktop, phone, read_remote):
     assert any(row["mode"] == "nexus" for row in records.values())
     assert all("owner" not in row and "active" not in row for row in records.values())
 
+    # A second device has an overlapping, previously offline timer.
+    phone.evaluate(
+        """async account => {
+          const {createLedgerRepository} = await import('./frontend/study/roadmap-core.mjs');
+          await createLedgerRepository(indexedDB).update(account, saved => {
+            saved.sessions.push({id:'parallel',qualification:'met',subject:'同期前の学習',
+              start:Date.parse('2024-02-01T11:00:00+09:00'),end:Date.parse('2024-02-01T12:00:00+09:00'),
+              mode:'external',review:false});
+          });
+        }""",
+        ACCOUNT,
+    )
+    phone.reload(wait_until="domcontentloaded")
+    phone.wait_for_function("state.timerHistory?.['session:parallel']")
+    sync_device(phone)
+    sync_device(desktop)
+    dialog = history(desktop)
+    expect(dialog).to_contain_text("累計 3.0時間")
+    with desktop.expect_download() as event:
+        dialog.get_by_text("端末学習記録をJSONで書き出す", exact=True).click()
+    exported = event.value.path().read_bytes()
+    close(dialog)
+    fresh = desktop.context.browser.new_context(service_workers="block")
+    try:
+        page = fresh.new_page()
+        serve_portal(page)
+        page.locator("#storageStartup").wait_for(state="hidden")
+        for _ in range(2):
+            dialog = history(page)
+            dialog.get_by_label("バックアップを追加復元").set_input_files(
+                {"name": "sync.json", "mimeType": "application/json", "buffer": exported}
+            )
+            page.once("dialog", lambda prompt: prompt.accept())
+            dialog.get_by_text("選択したJSONを追加（既存データ保持）", exact=True).click()
+            expect(dialog).to_contain_text("追加復元しました")
+            expect(dialog).to_contain_text("累計 3.0時間")
+            expect(dialog.get_by_text("修正", exact=True)).to_have_count(4)
+            with page.expect_download() as again:
+                dialog.get_by_text("端末学習記録をJSONで書き出す", exact=True).click()
+            assert (
+                json.loads(again.value.path().read_bytes())["sessions"]
+                == json.loads(exported)["sessions"]
+            )
+            close(dialog)
+            page.reload(wait_until="domcontentloaded")
+    finally:
+        fresh.close()
+
 
 def check_cloud_restore(browser):
     checks = []
