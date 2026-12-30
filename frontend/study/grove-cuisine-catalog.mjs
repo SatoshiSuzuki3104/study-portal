@@ -68,6 +68,8 @@ export const REAL_INGREDIENTS = Object.freeze([
   ...PANTRY_TREES.map((tree) =>
     Object.freeze({ id: tree.materialId, name: tree.materialName, category: tree.category }),
   ),
+  Object.freeze({ id: 'animal-rabbit-meat', name: 'ウサギ肉', category: 'food' }),
+  Object.freeze({ id: 'animal-camel-meat', name: 'ラクダ肉', category: 'food' }),
   Object.freeze({ id: 'animal-chicken', name: '鶏肉', category: 'food' }),
   Object.freeze({ id: 'animal-cow', name: '牛肉', category: 'food' }),
   Object.freeze({ id: 'animal-pig', name: '豚肉', category: 'food' }),
@@ -388,6 +390,55 @@ const RECIPE_ROWS = [
       '米を炊き、肉と野菜を切る。',
       '油で玉ねぎ・鶏肉を炒め、カレー粉と薄力粉をなじませる。',
       '水と野菜を加え、鶏肉と野菜に十分火を通して塩で調え、ご飯に添える。',
+    ],
+  ],
+  [
+    'rabbit-stew',
+    'ウサギ肉と根菜のシチュー',
+    '洋食',
+    [
+      ['animal-rabbit-meat', '250g'],
+      ['carrot', '1本'],
+      ['potato', '2個'],
+      ['water', '400ml'],
+      ['salt', '小さじ1/2'],
+    ],
+    [
+      '肉と根菜を一口大に切る。',
+      '鍋に水と肉を入れ、沸いたらアクを取る。',
+      '根菜を加え、肉の中心まで十分火が通り柔らかくなるまで煮て、塩で調える。',
+    ],
+  ],
+  [
+    'camel-curry',
+    'ラクダ肉のスパイス煮',
+    '煮込み',
+    [
+      ['animal-camel-meat', '250g'],
+      ['onion', '1個'],
+      ['curry', '大さじ1'],
+      ['oil', '大さじ1'],
+      ['water', '400ml'],
+      ['salt', '少々'],
+    ],
+    [
+      '薄切りの玉ねぎを油で炒める。',
+      '角切りの肉を加えて焼き、カレー粉を絡める。',
+      '水を加え、中心まで十分火を通し、柔らかくなるまで煮て塩で調える。',
+    ],
+  ],
+  [
+    'duck-roast',
+    'アヒルの塩焼き',
+    '焼き物',
+    [
+      ['animal-onsen-duck', '250g'],
+      ['salt', '小さじ1/3'],
+    ],
+    [
+      '肉の厚みを均一にし、塩を振る。',
+      'フライパンで皮目から焼き、余分な脂を拭く。',
+      '裏返して蓋をし、中心温度75℃で1分以上加熱してから切り分ける。',
     ],
   ],
 ];

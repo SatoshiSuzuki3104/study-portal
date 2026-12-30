@@ -1,6 +1,11 @@
 // Host adapter: only an explicit live timer finalization may enqueue real credit.
 // Demo is a totally separate state; its fixture never enters the study ledger.
-import { createEcosystem, recordIslandProgress, rewardStudyTree } from './grove-ecosystem.mjs';
+import {
+  createEcosystem,
+  ensureStageLayout,
+  recordIslandProgress,
+  rewardStudyTree,
+} from './grove-ecosystem.mjs';
 import { SPECIES } from './grove-catalog.mjs';
 
 const TREE_MS = 25 * 60_000;
@@ -39,6 +44,7 @@ export function claimGroveStudy(ledger, scope, seed, now) {
   )
     throw Error('森の保存形式が不明です。上書きしません');
   const next = structuredClone(current);
+  next.ecosystem = ensureStageLayout(next.ecosystem, scope);
   for (const entry of ledger.groveStudyQueue || []) {
     if (next.claimed.includes(entry.id) || entry.end > now) continue;
     const row = ledger.sessions.find((session) => session.id === entry.id);

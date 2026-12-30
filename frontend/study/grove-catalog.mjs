@@ -298,6 +298,8 @@ export const SPECIES = Object.freeze(
         materialId: 'animal-' + id,
         materialName,
         food,
+        protected: id === 'fennec',
+        meatId: ['rabbit', 'camel'].includes(id) ? 'animal-' + id + '-meat' : null,
         weight: [60, 30, 10][index % 3],
       }),
     ),

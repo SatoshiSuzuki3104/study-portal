@@ -3,12 +3,13 @@ import { claimGroveStudy } from './grove-mvp.mjs';
 import { jstDate, timeByDay } from './roadmap-core.mjs';
 import {
   createEcosystem,
+  islandBiome,
   rewardStudyTree,
   rewardExerciseAnimal,
   TREES_PER_ISLAND,
 } from './grove-ecosystem.mjs';
 import { TREE_SPECIES, seasonForMonth, treeCandidates } from './grove-tree-catalog.mjs';
-import { BIOMES, SPECIES, variantAppearance } from './grove-catalog.mjs';
+import { SPECIES, variantAppearance } from './grove-catalog.mjs';
 
 export const TREE_MS = 25 * 60000;
 export const EXERCISES = [
@@ -25,7 +26,7 @@ export const EXERCISES = [
 export const seasons = { spring: '春', summer: '夏', autumn: '秋', winter: '冬' };
 const pools = new Map();
 export function candidates(island, at) {
-  const biome = BIOMES[island % BIOMES.length];
+  const biome = islandBiome(island);
   const season = seasonForMonth(Number(jstDate(at).slice(5, 7)));
   const key = biome.id + season;
   if (!pools.has(key)) pools.set(key, treeCandidates(biome.id, season));
@@ -237,8 +238,7 @@ export function restoreGrove(saved, backup, scope, now) {
         !Number.isSafeInteger(animal.island) ||
         animal.island < 0 ||
         !SPECIES.some(
-          (s) =>
-            s.id === animal.speciesId && s.biomeId === BIOMES[animal.island % BIOMES.length].id,
+          (s) => s.id === animal.speciesId && s.biomeId === islandBiome(animal.island).id,
         ) ||
         !Number.isInteger(animal.hp) ||
         animal.hp < 0 ||
