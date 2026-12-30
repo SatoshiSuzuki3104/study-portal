@@ -57,6 +57,13 @@ const CELESTIAL_TREES = [
   ['constellation-ii', '星座の木 II', '星座の雫 II', 'mythic'],
   ['constellation-iii', '星座の木 III', '星座の雫 III', 'mythic'],
   ['constellation-iv', '星座の木 IV', '星座の雫 IV', 'mythic'],
+  ['grand-cherry', '大桜', '大桜の花蜜', 'rare'],
+  ['gold-bamboo', '黄金竹', '黄金の竹露', 'rare'],
+  ['spice-tree', 'スパイスの木', '香りの実', 'rare'],
+  ['honey-apple', '蜜りんご樹', '蜜りんご', 'rare'],
+  ['snow-star', '星雪樹', '星雪の雫', 'rare'],
+  ['moon-orbit', '月星樹', '月星の雫', 'rare'],
+  ['maple-sun', '陽だまり楓', '琥珀色の樹液', 'rare'],
   ['constellation-v', '星座の木 V', '星座の雫 V', 'mythic'],
 ];
 
@@ -89,6 +96,13 @@ export const TREE_SPECIES = Object.freeze([
 
 export const CELESTIAL_FUSIONS = Object.freeze(
   [
+    ['cherry-tree', 'cherry-tree', 'grand-cherry'],
+    ['bamboo-tree', 'bamboo-tree', 'gold-bamboo'],
+    ['pantry-salt', 'pantry-pepper', 'spice-tree'],
+    ['pantry-apple', 'pantry-honey', 'honey-apple'],
+    ['snow-tree', 'star-tree', 'snow-star'],
+    ['moon-tree', 'star-tree', 'moon-orbit'],
+    ['maple', 'sun-tree', 'maple-sun'],
     ['star-tree', 'meteor-tree', 'first-star-tree'],
     ['first-star-tree', 'first-star-tree', 'binary-tree'],
     ['binary-tree', 'nebula-tree', 'constellation-seed'],

@@ -1,6 +1,7 @@
 // The planting order is shared with the timer forest.
 import { TREE_SPECIES, CELESTIAL_FUSIONS, seasonForMonth } from './grove-tree-catalog.mjs';
 import { SPECIES, variantAppearance } from './grove-catalog.mjs';
+import { MINIMUM_FOOD_POPULATION } from './grove-ecosystem.mjs';
 import { jstDate } from './roadmap-core.mjs';
 
 const W = 1200;
@@ -1549,7 +1550,7 @@ function drawAnimal(canvas, species, appearance, t, id, light, size, gait) {
 function projection(cell) {
   return [(cell.x / W) * 100, (cell.y / H) * 100];
 }
-function fusionResult(left, right) {
+export function fusionResult(left, right) {
   const recipe = CELESTIAL_FUSIONS.find(
     ([a, b]) =>
       (a === left.speciesId && b === right.speciesId) ||
@@ -1952,6 +1953,29 @@ export function groveScene({
         mark();
         const actions = [];
         if (!species.protected) {
+          const population = animals.filter(
+            (row) =>
+              row.island === animal.island &&
+              row.speciesId === animal.speciesId &&
+              row.status === 'active',
+          ).length;
+          const enough = population >= MINIMUM_FOOD_POPULATION;
+          if (animal.status === 'resting') actions.push(n('p', '休養中です。素材は採取済みです。'));
+          else {
+            if (!species.food)
+              actions.push(n('p', '素材採取でHPが0になると素材を受け取り、この個体は休養します。'));
+            if (species.food || species.meatId)
+              actions.push(
+                n(
+                  'p',
+                  '同じ島の活動中の仲間 ' +
+                    population +
+                    '匹 ／ 食肉加工には' +
+                    MINIMUM_FOOD_POPULATION +
+                    '匹以上必要です。HPが0になると加工が完了し、個体は島を離れます。',
+                ),
+              );
+          }
           const collect = button(
             species.name + 'の素材採取',
             () => {
@@ -1960,7 +1984,7 @@ export function groveScene({
             },
             'nx-grove-harvest',
           );
-          collect.disabled = animal.status !== 'active';
+          collect.disabled = animal.status !== 'active' || (species.food && !enough);
           actions.push(collect);
           if (species.meatId) {
             const meat = button(
@@ -1975,7 +1999,7 @@ export function groveScene({
               },
               'nx-grove-harvest',
             );
-            meat.disabled = collect.disabled;
+            meat.disabled = collect.disabled || !enough;
             actions.push(meat);
           }
         } else actions.push(n('p', '観察のみ（採取・食肉加工不可）'));
