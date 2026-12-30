@@ -334,10 +334,67 @@
       ? target.user
       : null;
   }
-  // Publish only immutable exam results, never the rest of the device timer ledger.
+  function canSyncStudy(scope) {
+    return scope && scope === accountKey && expOwner() && !restoreInFlight && !rendering;
+  }
+  // Keep the timer, active owner, private plans and grove state on the originating device.
+  window.portalTimerHistory = (scope, sessions, onConflict) => {
+    if (!canSyncStudy(scope)) return null;
+    const current = state.timerHistory ?? {};
+    if (!plain(current)) throw Error('学習履歴の形式を確認してください');
+    const next = { ...current };
+    let changed = false;
+    // Each edit appends the entire previous interval. Counts alone cannot distinguish forks.
+    function descendsFrom(record, base) {
+      const chain = record.revisions || [];
+      const prefix = base.revisions || [];
+      if (record.mode !== base.mode || chain.length <= prefix.length) return false;
+      function matches(offset) {
+        const prior = chain[offset + prefix.length];
+        return (
+          ['start', 'end', 'subject', 'qualification', 'review'].every(
+            (field) => prior[field] === base[field],
+          ) && eq(chain.slice(offset, offset + prefix.length), prefix)
+        );
+      }
+      // Each resolved candidate ends with a snapshot tagged with its own history length.
+      // Relative lengths survive nesting when a third device reconnects.
+      return (
+        matches(0) ||
+        chain.some(
+          ({ branchLength }, index) =>
+            Number.isSafeInteger(branchLength) &&
+            branchLength >= prefix.length &&
+            branchLength < index &&
+            matches(index - branchLength),
+        )
+      );
+    }
+    for (const session of sessions) {
+      const key = 'session:' + session.id;
+      const old = current[key];
+      if (old) {
+        if (eq(old, session) || descendsFrom(old, session)) continue;
+        if (!descendsFrom(session, old)) {
+          if (!onConflict) throw Error('学習履歴の修正が競合しています');
+          onConflict(session, clone(old));
+          continue;
+        }
+      }
+      next[key] = session;
+      changed = true;
+    }
+    if (changed) {
+      store({ ...state, timerHistory: next });
+      state.timerHistory = next;
+      if (!busy) label('同期待ち', '学習履歴を端末に保存しました。');
+    }
+    return Object.values(next);
+  };
+  // Publish only immutable exam results.
   // A null entry prevents an older device from re-importing a deleted result.
   window.portalExamHistory = (scope, rows, removed) => {
-    if (!scope || scope !== accountKey || !expOwner() || restoreInFlight || rendering) return null;
+    if (!canSyncStudy(scope)) return null;
     const current = state.examHistory ?? {};
     if (!plain(current)) throw Error('受験履歴の保存形式を確認してください');
     const next = { ...current };
@@ -932,9 +989,10 @@
       return clone([...m.values()].slice(0, 15));
     }
     const atomicRecord =
-      path.length === 3 &&
-      ((path[0] === 'practiceStudy' && path[1] === 'expCheckpoints') ||
-        (path[0] === 'paperStudy' && path[1] === 'discoveryNotes'));
+      (path.length === 2 && path[0] === 'timerHistory') ||
+      (path.length === 3 &&
+        ((path[0] === 'practiceStudy' && path[1] === 'expCheckpoints') ||
+          (path[0] === 'paperStudy' && path[1] === 'discoveryNotes')));
     // A field-level merge could hide the chosen edit behind the other device's deletion.
     const diaryDeletion =
       path.length === 3 &&

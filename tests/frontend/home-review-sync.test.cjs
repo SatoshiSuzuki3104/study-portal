@@ -210,3 +210,98 @@ test('first exam sync merges independent attempts and keeps a deletion over an o
     assert.equal(result.examHistory['exam:b'].passed, true);
   }
 });
+
+test('timer edits on both devices require a whole-record choice', () => {
+  const payload = (start, end) => ({ timerHistory: { 'session:id': { start, end } } });
+  const conflicts = [];
+  merge(payload(1, 4), payload(3, 4), payload(1, 2), [], conflicts);
+  assert.deepEqual(
+    conflicts.map((row) => row.id),
+    ['["timerHistory","session:id"]'],
+  );
+});
+
+test('offline timer forks survive reconnect while older copies cannot undo a correction', async () => {
+  const state = {};
+  const publish = vm.runInNewContext(
+    [
+      cloud.slice(cloud.indexOf('  const clone'), cloud.indexOf('  function clean(')),
+      cloud.slice(
+        cloud.indexOf('  function canSyncStudy('),
+        cloud.indexOf('  // Publish only immutable exam results.'),
+      ),
+      'window.portalTimerHistory',
+    ].join('\n'),
+    {
+      window: {},
+      state,
+      accountKey: 'A',
+      expOwner: () => true,
+      restoreInFlight: false,
+      rendering: false,
+      busy: true,
+      store() {},
+    },
+  );
+  const original = {
+    id: 'x',
+    mode: 'manual',
+    subject: 'original',
+    start: 1,
+    end: 100,
+    review: false,
+    qualification: 'met',
+  };
+  const revision = ({ id, mode, revisions, ...data }) => ({ ...data, changedAt: 101 });
+  const phone = { ...original, subject: 'phone', revisions: [revision(original)] };
+  const desktop = { ...phone, subject: 'desktop' };
+  const later = {
+    ...desktop,
+    subject: 'later',
+    revisions: [...desktop.revisions, revision(desktop)],
+  };
+  assert.equal(publish('B', [phone]), null);
+  publish('A', [phone]);
+  assert.equal(publish('A', [original])[0].subject, 'phone');
+  for (const local of [desktop, later]) {
+    const pairs = [];
+    const rows = publish('A', [local], (left, right) => pairs.push([left.subject, right.subject]));
+    assert.deepEqual(pairs, [[local.subject, 'phone']]);
+    assert.equal(rows[0].subject, 'phone');
+    assert.throws(() => publish('A', [local]), /競合/);
+  }
+  const core = await import('../../frontend/study/roadmap-core.mjs');
+  for (const choice of ['local', 'shared']) {
+    state.timerHistory = {};
+    publish('A', [phone]);
+    const resolved = core.resolveTimerConflict(
+      { local: desktop, shared: phone },
+      choice,
+      ['met'],
+      200,
+    );
+    publish('A', [resolved]);
+    const other = { ...desktop, revisions: [{ ...revision(original), changedAt: 102 }] };
+    for (const copy of [
+      resolved,
+      core.resolveTimerConflict({ local: other, shared: resolved }, choice, ['met'], 201),
+    ]) {
+      const ledger = core.emptyLedger();
+      core.mergeBackup(
+        ledger,
+        JSON.parse(JSON.stringify({ ...core.emptyLedger(), sessions: [copy] })),
+        ['met'],
+        202,
+      );
+      publish('A', ledger.sessions);
+      for (let i = 0; i < 4; i++) {
+        state.timerHistory = JSON.parse(JSON.stringify(state.timerHistory));
+        assert.deepEqual(core.timerRecord(publish('A', [desktop, phone])[0]), copy);
+      }
+      assert.throws(() => publish('A', [later]), /競合/);
+      if (copy === resolved) assert.throws(() => publish('A', [other]), /競合/);
+      else assert.deepEqual(core.timerRecord(publish('A', [other])[0]), copy);
+      assert.equal(publish('B', [copy]), null);
+    }
+  }
+});
