@@ -100,3 +100,27 @@ test('history and daily/weekly totals are read-only, idempotent and use JST 04:0
   assert.ok(material.records.every((row) => row.remaining === 0));
   assert.deepEqual(state, before);
 });
+
+test('room illustrations follow the actual study and exercise pools on every lap', async () => {
+  const { roomGuide } = await import('../../frontend/study/grove-explore.mjs');
+  const { BIOMES, SPECIES } = await import('../../frontend/study/grove-catalog.mjs');
+  const { treeCandidates } = await import('../../frontend/study/grove-tree-catalog.mjs');
+  const titles = new Set();
+  for (const [i, biome] of BIOMES.entries()) {
+    const guide = roomGuide(i);
+    assert.deepEqual(roomGuide(i + BIOMES.length), guide);
+    assert.equal(guide.biome.id, biome.id);
+    assert.ok(guide.title && guide.symbol && guide.motion && guide.tree.materialName);
+    titles.add(guide.title);
+    assert.deepEqual(
+      guide.animals,
+      SPECIES.filter((row) => row.biomeId === biome.id).map((row) => row.name),
+    );
+    for (const season of ['spring', 'summer', 'autumn', 'winter']) {
+      assert.ok(
+        treeCandidates(biome.id, season).some((row) => row.id === guide.tree.id && row.weight > 0),
+      );
+    }
+  }
+  assert.equal(titles.size, BIOMES.length);
+});
