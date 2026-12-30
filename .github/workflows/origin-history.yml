@@ -1,0 +1,35 @@
+name: ORIGIN history
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency: origin-history
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Publish only the public commit index
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/origin_history.py > "$RUNNER_TEMP/history.json"
+          blob=$(git hash-object -w "$RUNNER_TEMP/history.json")
+          tree=$(printf '100644 blob %s\thistory.json\n' "$blob" | git mktree)
+          parent=()
+          if git rev-parse --verify --quiet refs/remotes/origin/origin-history; then
+            parent=(-p refs/remotes/origin/origin-history)
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          commit=$(git commit-tree "$tree" "${parent[@]}" -m "Index main $(git rev-parse HEAD)")
+          git push origin "$commit:refs/heads/origin-history"

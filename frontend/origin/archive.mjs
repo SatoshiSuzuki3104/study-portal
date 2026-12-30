@@ -55,6 +55,105 @@ export function originHistory(days, { merges, revision } = {}) {
   };
 }
 
+const repository = 'https://github.com/SatoshiSuzuki3104/study-portal';
+const historyUrl =
+  'https://raw.githubusercontent.com/SatoshiSuzuki3104/study-portal/origin-history/history.json';
+
+export function summarizeHistory({ revision, days }) {
+  const seen = new Set();
+  let merges = 0;
+  const hash = /^[a-f0-9]{40}$/;
+  for (const [date, entries] of days) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw Error('Invalid date');
+    for (const [sha, title, merge] of entries) {
+      if (
+        !hash.test(sha) ||
+        seen.has(sha) ||
+        typeof title !== 'string' ||
+        typeof merge !== 'boolean'
+      )
+        throw Error('Invalid commit');
+      seen.add(sha);
+      if (merge) merges++;
+    }
+  }
+  if (!seen.has(revision)) throw Error('Missing revision');
+  return { total: seen.size, merges };
+}
+
+function commitDay(date, entries) {
+  if (!entries.length) return el('div', date + '　0 件', 'origin-day-empty');
+  const group = el('details', '', 'origin-commits');
+  group.append(el('summary', date + '　' + entries.length.toLocaleString('ja-JP') + ' 件'));
+  group.ontoggle = () => {
+    if (!group.open || group.childElementCount > 1) return;
+    const list = el('ol', '');
+    for (const [sha, title, merge] of entries) {
+      const item = el('li', '');
+      const link = el('a', sha.slice(0, 8));
+      link.href = repository + '/commit/' + sha;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      item.append(link, (merge ? '　マージ · ' : '　') + (title || '件名なし'));
+      list.append(item);
+    }
+    group.append(list);
+  };
+  return group;
+}
+
+async function refreshHistory(dialog, git, history, valid, signal) {
+  const status = el('small', 'main の履歴を確認中…');
+  history.append(status);
+  try {
+    const response = await fetch(historyUrl, { cache: 'no-store', credentials: 'omit', signal });
+    if (!response.ok) throw Error('History unavailable');
+    const data = await response.json();
+    if (!dialog.open || !valid()) return;
+    const { total, merges } = summarizeHistory(data);
+    const { days, revision } = data;
+    const search = el('input', '');
+    search.type = 'search';
+    search.placeholder = '件名・SHA・日付で検索';
+    search.setAttribute('aria-label', search.placeholder);
+    const results = el('div', '');
+    const count = el('small', '');
+    search.oninput = () => {
+      const query = search.value.trim().toLowerCase();
+      const groups = [];
+      let matches = 0;
+      for (const [date, entries] of days) {
+        const filtered =
+          !query || date.includes(query)
+            ? entries
+            : entries.filter(
+                ([sha, title]) => sha.includes(query) || title.toLowerCase().includes(query),
+              );
+        if (filtered.length || !query) groups.unshift(commitDay(date, filtered));
+        matches += filtered.length;
+      }
+      count.textContent = matches.toLocaleString('ja-JP') + ' 件';
+      results.replaceChildren(...groups);
+    };
+    search.oninput();
+    git.replaceChildren(
+      git.firstElementChild,
+      el('strong', total.toLocaleString('ja-JP') + ' commits'),
+      el('p', '全参加者の合計 · うちマージ ' + merges.toLocaleString('ja-JP') + ' 件'),
+      el('small', days[0][0] + ' — ' + days.at(-1)[0] + ' ｜ main @ ' + revision.slice(0, 8)),
+    );
+    history.replaceChildren(
+      history.firstElementChild,
+      el('p', '日付を開くと全件の件名を表示します。SHAからGitHubの変更内容を確認できます。'),
+      search,
+      count,
+      results,
+    );
+  } catch {
+    status.textContent = '最新履歴を取得できませんでした。保存版を表示しています。';
+  }
+}
+
 export function openOrigin(rows, key, completed, valid, archive) {
   const { days, merges, revision } = originHistory(rows, archive);
   if (!document.querySelector('link[data-origin]')) {
@@ -296,11 +395,14 @@ export function openOrigin(rows, key, completed, valid, archive) {
     action,
     status,
   );
+  const controller = new AbortController();
   dialog.onclose = () => {
+    controller.abort();
     lock();
     dialog.remove();
   };
   document.body.append(dialog);
   dialog.showModal();
+  refreshHistory(dialog, git, history, valid, controller.signal);
   return dialog;
 }
