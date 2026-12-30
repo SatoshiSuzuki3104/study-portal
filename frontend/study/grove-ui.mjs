@@ -857,6 +857,27 @@ export function grovePanel({
   onReset,
 }) {
   const wrapper = node('div', '', 'nx-grove');
+  if (view === 'paper') {
+    const paperRoot = node('section', '', 'nx-grove-card');
+    paperRoot.append(node('p', '紙庭園を読み込んでいます…'));
+    const top = node('div', '', 'nx-grove-islandbar');
+    top.append(
+      node('h2', 'B11 ペーパークラフト'),
+      button('森へ戻る', () => onView('forest')),
+    );
+    wrapper.append(top, paperRoot);
+    void import('./grove-paper-trial.mjs')
+      .then(({ mountPaperTrial }) => {
+        if (paperRoot.isConnected) mountPaperTrial(paperRoot, applyGroveAction, materialName);
+      })
+      .catch(() => {
+        if (paperRoot.isConnected)
+          paperRoot.replaceChildren(
+            node('p', '紙庭園を読み込めません。オンラインで再度開いてください。'),
+          );
+      });
+    return wrapper;
+  }
   const label = node('h2', demo ? '試遊の森' : '学習の森・育成');
   if (demo) {
     let clicks = 0;
@@ -916,6 +937,7 @@ export function grovePanel({
     toolbar.append(
       button(state ? '確定した学習報酬を確認' : '森を開始・学習報酬を受け取る', onClaim),
     );
+  toolbar.append(button('B11 ペーパークラフト（試遊）', () => onView('paper')));
   if (!state) toolbar.append(button('全ステージを一望', () => onView('atlas')));
   if (view === 'atlas') {
     wrapper.append(

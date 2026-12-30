@@ -286,6 +286,28 @@ def run_grove(browser, width):
     stage = dialog.locator(".nx-grove-stage")
     assert stage.is_visible() and stage.locator("canvas.nx-grove-landscape").is_visible()
     assert stage.locator(".nx-grove-tree-hit").count() == 9
+    # The new paper world is a separate trial, not a skin of the existing demo.
+    dialog.get_by_role("button", name="B11 ペーパークラフト（試遊）", exact=True).click()
+    paper = dialog.locator('[data-stage-id="b11:cherry:0"]')
+    paper.wait_for()
+    assert paper.locator(".nx-grove-tree-hit").count() == 6
+    assert paper.locator(".nx-grove-animal-hit").count() == 3
+    assert paper.get_by_text("収穫権：6回", exact=True).is_visible()
+    dialog.get_by_label("植樹する空き地").select_option("3")
+    dialog.get_by_role("button", name="選択した空き地に植樹", exact=True).click()
+    assert paper.locator(".nx-grove-tree-hit").count() == 7
+    assert paper.locator("[data-plot-id='3']").count() == 0
+    dialog.get_by_role("button", name="自動植樹", exact=True).click()
+    assert paper.locator(".nx-grove-tree-hit").count() == 8
+    paper.locator("[data-tree-id='paper-demo-tree:0']").press("Enter")
+    dialog.get_by_role("button", name="八重桜を収穫", exact=True).click()
+    assert dialog.get_by_text("桜蜜 × 1", exact=True).is_visible()
+    assert paper.get_by_text("収穫権：7回", exact=True).is_visible()
+    dialog.get_by_role("button", name="夜にする", exact=True).click()
+    assert paper.get_attribute("data-phase") == "夜"
+    dialog.get_by_role("button", name="森へ戻る", exact=True).click()
+    assert stage.locator(".nx-grove-tree-hit").count() == 9
+    assert stage.get_by_text("収穫権：20回", exact=True).is_visible()
     dialog.get_by_role("button", name="全ステージを一望").click()
     atlas = dialog.locator(".nx-grove-panorama")
     assert atlas.locator("canvas").count() == 30
