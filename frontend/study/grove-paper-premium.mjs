@@ -11,8 +11,76 @@ const SEASONS = {
   冬: ['#d3edff73', '#ffffff', 19],
 };
 
+// Change only the channel below the bridge. Keep the outside edges and all
+// twelve plot anchors fixed. This runs once on the cached background.
+function riverTerrain(ctx, garden, season) {
+  if (season === '夏') {
+    // Stretch the channel and compress the adjacent banks by the same amount.
+    for (let y = 410; y < 695; y++) {
+      const rise = Math.round(34 * Math.sin(((y - 410) / 285) * Math.PI));
+      if (!rise) continue;
+      const center = Math.round(584 + 48 * Math.sin((y - 410) / 45));
+      const left = center - 66;
+      const right = center + 66;
+      ctx.drawImage(garden, 410, y, left - 410, 1, 410, y, left - 410 - rise, 1);
+      ctx.drawImage(garden, left, y, 132, 1, left - rise, y, 132 + 2 * rise, 1);
+      ctx.drawImage(garden, right, y, 780 - right, 1, right + rise, y, 780 - right - rise, 1);
+    }
+    return;
+  }
+  if (season === '春') return;
+  const ice = season === '冬';
+  const edges = ice
+    ? [
+        'M540 430 L568 443 590 470 587 485 620 502 614 521 582 525 573 510 555 469 Z',
+        'M710 492 L680 502 655 530 621 545 624 558 591 576 576 598 608 615 631 593 659 561 Z',
+        'M474 614 L503 599 531 599 519 619 540 640 519 650 534 672 486 675 Z',
+      ]
+    : [
+        'M589 490 Q599 470 619 470 L641 463 661 471 670 485 660 496 637 503 626 515 602 512 590 504 Z',
+      ];
+  for (const edge of edges) {
+    const shape = new Path2D(edge);
+    ctx.save();
+    ctx.shadowColor = '#19332e9c';
+    ctx.shadowBlur = 7;
+    ctx.shadowOffsetY = 6;
+    ctx.translate(0, ice ? 4 : 9);
+    ctx.fillStyle = ice ? '#77a7bc' : '#735234';
+    ctx.fill(shape);
+    ctx.restore();
+    ctx.save();
+    ctx.clip(shape);
+    if (ice) ctx.drawImage(garden, 606, 467, 61, 45, 465, 425, 255, 260);
+    else ctx.drawImage(garden, 221, 516, 139, 85, 465, 425, 255, 260);
+    ctx.fillStyle = ice ? '#dcfaff86' : '#df7f2577';
+    ctx.fill(shape);
+    ctx.lineWidth = ice ? 2 : 4;
+    ctx.strokeStyle = ice ? '#fffefab0' : '#ffdfa2';
+    ctx.stroke(shape);
+    ctx.restore();
+  }
+  if (!ice) {
+    // Fallen leaves along the ridge of the sandbar.
+    for (let i = 0; i < 32; i++) {
+      ctx.fillStyle = ['#963b18', '#ffbd36', '#ce5a28'][i % 3];
+      ctx.beginPath();
+      ctx.ellipse(
+        628 + Math.sin(i * 8) * 25,
+        488 + Math.cos(i * 3) * 10,
+        5,
+        2.5,
+        i,
+        0,
+        Math.PI * 2,
+      );
+      ctx.fill();
+    }
+  }
+}
+
 // Short bands follow the two exposed bends, avoiding the bridge deck.
-function reflections(ctx, time, night) {
+function reflections(ctx, time, night, season) {
   ctx.save();
   ctx.fillStyle = night ? '#c9ecff' : '#fffee2';
   for (const [x, y, w] of [
@@ -24,6 +92,8 @@ function reflections(ctx, time, night) {
     [532, 611, 20],
     [595, 666, 36],
   ]) {
+    if (season === '秋' && y === 480) continue;
+    if (season === '冬' && [442, 555, 611].includes(y)) continue;
     const phase = time * 1.6 + y;
     ctx.globalAlpha = 0.32 + 0.25 * Math.sin(phase);
     ctx.beginPath();
@@ -205,6 +275,7 @@ function sceneRenderer(garden, drawTree) {
     const bg = surface.getContext('2d');
     if (!bg) return;
     bg.drawImage(garden, 0, 0, WIDTH, HEIGHT);
+    riverTerrain(bg, garden, season);
     const [tint, fleck, speed] = SEASONS[season];
     stage.dataset.season = season;
     bg.fillStyle = tint;
@@ -229,7 +300,7 @@ function sceneRenderer(garden, drawTree) {
     function paint(now) {
       const time = reduced.matches ? 0 : (now - start) / 1000;
       ctx.drawImage(surface, 0, 0);
-      reflections(ctx, time, nightPreview);
+      reflections(ctx, time, nightPreview, season);
       const wind = Math.sin(time * 0.72) + 0.38 * Math.sin(time * 1.7);
       for (const { cell, species, tree } of ordered) {
         const progress =

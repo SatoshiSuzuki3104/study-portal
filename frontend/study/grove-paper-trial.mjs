@@ -219,7 +219,8 @@ export function mountPaperTrial(root, applyAction, materialName, art = CLASSIC_A
     if (art.version === 'premium') {
       const preview = element('select', '');
       preview.setAttribute('aria-label', '景色の季節（試遊のみ）');
-      for (const name of ['春', '夏', '秋', '冬']) preview.add(new Option(name + 'の景色', name));
+      for (const label of ['春・花の川', '夏・広がる瀬', '秋・紅葉の中州', '冬・岸氷'])
+        preview.add(new Option(label, label[0]));
       preview.value = season;
       preview.onchange = () => {
         season = preview.value;
