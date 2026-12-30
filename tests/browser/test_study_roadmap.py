@@ -34,6 +34,14 @@ def run_browser(browser, width):
     launch.wait_for(timeout=30000)
     launch.click()
     dialog = page.locator("#nx-roadmap-dialog")
+    picker = dialog.get_by_role("group", name="学習する資格")
+    labels = picker.get_by_role("button").all_text_contents()
+    assert len(labels) == len(set(labels)) and all(1 <= len(label) <= 3 for label in labels)
+    for label in ("高甲機", "二建製"):
+        choice = picker.get_by_text(label, exact=True)
+        choice.click()
+        assert choice.get_attribute("aria-pressed") == "true"
+        assert picker.locator('[aria-pressed="true"]').count() == 1
     dialog.get_by_text("NEXUS学習を開始", exact=True).click()
     page.wait_for_function(
         "document.querySelector('#nx-roadmap-launch').classList.contains('is-running')"

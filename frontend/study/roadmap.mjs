@@ -63,6 +63,56 @@ function qualifications() {
 function nameOf(id) {
   return qualifications().find((item) => item.id === id)?.name || id;
 }
+const TIMER_LABELS = {
+  den: '電二一',
+  den2: '電二二',
+  pe: '技一次',
+  pe2: '技二次',
+  met: '気象',
+  radio: '一陸技',
+  arch: '一建士',
+  sekoE: '電施補',
+  sekoT: '通施補',
+  sekoP: '管施補',
+  polA: '公大気',
+  polW: '公水質',
+  energy: 'エネ電',
+  bmee: '建設士',
+  fireX: '消甲特',
+  gasK: '高甲機',
+  sc: '支援士',
+  act: 'アクチ',
+  buildingCheck: '建判定',
+  shase: '空衛設',
+  telechief: '伝交換',
+  patent: '弁理士',
+  design2: '二建製',
+};
+
+function qualificationButtons() {
+  const group = node('div', '', 'nx-timer-qualifications');
+  group.setAttribute('role', 'group');
+  group.setAttribute('aria-label', '学習する資格');
+  const caption = node('div');
+  const choices = qualifications();
+  let selected = currentQualification();
+  function choose(id) {
+    selected = id;
+    caption.textContent = '学習する資格　' + nameOf(id);
+    for (const option of group.children) {
+      option.setAttribute('aria-pressed', String(option.value === id));
+    }
+  }
+  for (const { id, name } of choices) {
+    const option = button(TIMER_LABELS[id] || name.slice(0, 3), () => choose(id));
+    option.value = id;
+    option.title = name;
+    group.append(option);
+  }
+  choose(choices.some((item) => item.id === selected) ? selected : choices[0].id);
+  return { caption, group, value: () => selected };
+}
+
 function qualificationSelect(value, onChange) {
   const select = node('select');
   for (const item of qualifications()) select.append(new Option(item.name, item.id));
@@ -313,11 +363,12 @@ function renderTimer() {
       button('停止・登録', stop, 'primary'),
     );
   } else {
-    const qualSelect = qualificationSelect(currentQualification());
+    const picker = qualificationButtons();
     body.append(
-      field('学習する資格', qualSelect),
-      button('NEXUS学習を開始', () => start(qualSelect.value, 'nexus'), 'primary'),
-      button('ChatGPT・参考書等の外部学習を開始', () => start(qualSelect.value, 'external')),
+      picker.caption,
+      picker.group,
+      button('NEXUS学習を開始', () => start(picker.value(), 'nexus'), 'primary'),
+      button('ChatGPT・参考書等の外部学習を開始', () => start(picker.value(), 'external')),
     );
   }
   body.append(
