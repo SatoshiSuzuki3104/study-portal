@@ -398,7 +398,7 @@ def run_grove(browser, width):
     menu = dialog.get_by_label("作りたい料理")
     omelet = menu.locator('option[value="omurice"]')
     assert "作成可能" in omelet.inner_text()
-    assert "材料不足" in menu.inner_text()
+    assert "材料不足" in menu.locator('option[value="bamboo-rice"]').inner_text()
     dialog.get_by_label("幻想の隠し味・装飾（ゲーム内）").select_option("tree-material-star-tree")
     dialog.get_by_role("button", name="料理を完成", exact=True).click()
     assert "材料不足" in omelet.inner_text()
