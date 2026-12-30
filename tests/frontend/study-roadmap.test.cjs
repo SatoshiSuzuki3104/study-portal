@@ -304,3 +304,35 @@ test('restore a synchronized snapshot with overlapping IDs, including partial an
   assert.throws(restore, /同じ記録ID/);
   assert.equal(ledger.sessions[1].end, base + 3 * hour);
 });
+
+test('conflict backup validates both candidates and retains both branches after either choice', async () => {
+  const c = await load();
+  const original = active(c);
+  c.finishSession(original, 'one', base + hour);
+  function branch(subject) {
+    const d = structuredClone(original);
+    c.saveManualSession(d, { ...d.sessions[0], subject, edit: true, now: base + 2 * hour });
+    return d.sessions[0];
+  }
+  const pair = { local: branch('A'), shared: branch('B') };
+  const backup = { ...c.emptyLedger(), sessions: [pair.shared], timerConflicts: [pair] };
+  const restore = (d, choice, src = backup) =>
+    c.mergeBackup(d, src, ['met'], base + 4 * hour, { timerChoice: choice });
+  for (const choice of ['local', 'shared']) {
+    const ledger = c.emptyLedger();
+    restore(ledger, choice);
+    restore(ledger, choice);
+    assert.equal(ledger.sessions.length, 1);
+    assert.equal(ledger.sessions[0].subject, pair[choice].subject);
+    assert.deepEqual(
+      ledger.sessions[0].revisions.map((row) => row.subject),
+      ['', 'B', '', 'A'],
+    );
+    assert.throws(() => restore(ledger, choice === 'local' ? 'shared' : 'local'), /同じ記録ID/);
+    assert.equal(ledger.sessions[0].subject, pair[choice].subject);
+    const bad = structuredClone(backup);
+    bad.timerConflicts[0][choice === 'local' ? 'shared' : 'local'].qualification = 'unknown';
+    assert.throws(() => restore(c.emptyLedger(), choice, bad), /競合候補/);
+  }
+  assert.throws(() => restore(c.emptyLedger(), undefined), /競合候補/);
+});

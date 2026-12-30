@@ -1494,6 +1494,46 @@ def check_timer_sync(desktop, phone, read_remote):
     pair = fork["timerConflicts"][0]
     assert pair["local"]["subject"] == "PCのオフライン修正"
     assert pair["shared"]["subject"] == "スマホで修正"
+    for choice, key in [("1", "local"), ("2", "shared")]:
+        fresh = desktop.context.browser.new_context(service_workers="block")
+        try:
+            page = fresh.new_page()
+            page.on(
+                "dialog",
+                lambda prompt: prompt.accept(choice)
+                if prompt.type == "prompt"
+                else prompt.accept(),
+            )
+            serve_portal(page)
+            previous = None
+            for _ in range(2):
+                page.locator("#storageStartup").wait_for(state="hidden")
+                restored = history(page)
+                restored.get_by_label("バックアップを追加復元").set_input_files(
+                    {
+                        "name": "fork.json",
+                        "mimeType": "application/json",
+                        "buffer": json.dumps(fork).encode(),
+                    }
+                )
+                restored.get_by_text("選択したJSONを追加（既存データ保持）", exact=True).click()
+                expect(restored).to_contain_text("追加復元しました")
+                with page.expect_download() as repeat:
+                    restored.get_by_text("端末学習記録をJSONで書き出す", exact=True).click()
+                sessions = json.loads(repeat.value.path().read_bytes())["sessions"]
+                assert len(sessions) == 4
+                chosen = next(row for row in sessions if row["id"] == "legacy")
+                assert chosen["subject"] == pair[key]["subject"]
+                assert {rev["subject"] for rev in chosen["revisions"]} >= {
+                    "旧端末の学習",
+                    "PCのオフライン修正",
+                    "スマホで修正",
+                }
+                assert previous is None or previous == sessions
+                previous = sessions
+                page.reload(wait_until="domcontentloaded")
+        finally:
+            fresh.close()
     dialog.get_by_text("この端末を採用", exact=True).click()
     expect(dialog.get_by_text("この端末を採用", exact=True)).to_have_count(0)
     close(dialog)

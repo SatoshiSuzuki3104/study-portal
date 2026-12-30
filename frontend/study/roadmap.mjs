@@ -11,6 +11,7 @@ import {
   masteryLevel,
   mergeBackup,
   recoverSession,
+  resolveTimerConflict,
   saveManualSession,
   startSession,
   checkpoint,
@@ -1755,24 +1756,12 @@ function renderTimerConflict(pair) {
             JSON.stringify(timerRecord(saved.sessions[index])) !== JSON.stringify(local)
           )
             throw Error('候補が変わりました。学習履歴を開き直してください');
-          const revision = ({ start, end, subject, qualification, review }) => ({
-            start,
-            end,
-            subject,
-            qualification,
-            review,
-            changedAt: Date.now(),
-          });
-          saved.sessions[index] = {
-            ...row,
-            mode: shared.mode,
-            revisions: [
-              ...(shared.revisions || []),
-              revision(shared),
-              ...(local.revisions || []),
-              revision(local),
-            ],
-          };
+          saved.sessions[index] = resolveTimerConflict(
+            pair,
+            row === local ? 'local' : 'shared',
+            qualifications().map((item) => item.id),
+            Date.now(),
+          );
         }, '修正内容を選択しました');
       }),
     );
@@ -1968,15 +1957,13 @@ function renderHistory() {
       const target = scope;
       try {
         const backup = JSON.parse(await file.text());
+        let timerChoice;
         if (backup.timerConflicts?.length) {
           const choice = prompt(
             '学習履歴に競合があります。端末側を復元するには「1」、同期先を復元するには「2」と入力してください。',
           );
           if (choice !== '1' && choice !== '2') return feedback('復元を中止しました');
-          if (choice === '1') {
-            const local = new Map(backup.timerConflicts.map((pair) => [pair.local.id, pair.local]));
-            backup.sessions = backup.sessions.map((row) => local.get(row.id) || row);
-          }
+          timerChoice = choice === '1' ? 'local' : 'shared';
         }
         if (scope !== target || hostScope() !== target) return feedback('保存対象が変わりました');
         await change((saved) => {
@@ -1985,7 +1972,7 @@ function renderHistory() {
             backup,
             qualifications().map((item) => item.id),
             Date.now(),
-            { restoreBudget },
+            { restoreBudget, timerChoice },
           );
           restoreGrove(saved, backup, target, Date.now());
         }, '追加復元しました');

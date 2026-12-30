@@ -306,7 +306,40 @@ export function masteryLevel({ checked, completed, attempts, supported = false }
 }
 
 // Import is additive and atomic. Conflicting IDs/intervals are not overwritten.
-export function mergeBackup(ledger, backup, qualificationIds, now, { restoreBudget = false } = {}) {
+// Preserve both branches even when only one interval contributes to totals.
+// The shared branch must remain a prefix so a later sync can recognize its descendant.
+export function resolveTimerConflict(pair, choice, qualificationIds, now) {
+  const local = timerRecord(pair.local);
+  const shared = timerRecord(pair.shared);
+  if (!['local', 'shared'].includes(choice) || local.id !== shared.id || local.mode !== shared.mode)
+    throw Error('学習履歴の競合候補を確認してください');
+  const revisions = [];
+  for (const row of [shared, local]) {
+    const { start, end, qualification, subject, review } = row;
+    const prior = row.revisions || [];
+    // Use the recorded edit time, not the import time, for repeatable restores.
+    const changedAt = prior.at(-1)?.changedAt ?? end;
+    for (const item of [...prior, { start, end, qualification, subject, review, changedAt }]) {
+      if (
+        !qualificationIds.includes(item.qualification) ||
+        item.end > now ||
+        item.changedAt < item.end ||
+        item.changedAt > now
+      )
+        throw Error('学習履歴の競合候補を確認してください');
+      revisions.push(item);
+    }
+  }
+  return { ...(choice === 'local' ? local : shared), revisions };
+}
+
+export function mergeBackup(
+  ledger,
+  backup,
+  qualificationIds,
+  now,
+  { restoreBudget = false, timerChoice } = {},
+) {
   if (ledger.active) throw Error('計測を停止してから復元してください');
   if (backup?.schema !== 1 || !Array.isArray(backup.sessions) || !Array.isArray(backup.assessments))
     throw Error('学習記録のバックアップ形式が不正です');
@@ -329,6 +362,24 @@ export function mergeBackup(ledger, backup, qualificationIds, now, { restoreBudg
   const validQual = (id) => qualificationIds.includes(id);
   const validText = (value, limit) => typeof value === 'string' && value.length <= limit;
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  let incoming = backup.sessions;
+  if (backup.timerConflicts !== undefined) {
+    if (!Array.isArray(backup.timerConflicts)) throw Error('競合履歴の形式が不正です');
+    const pairs = new Map();
+    for (const pair of backup.timerConflicts) {
+      const resolved = resolveTimerConflict(pair, timerChoice, qualificationIds, now);
+      if (pairs.has(resolved.id)) throw Error('競合する記録IDが重複しています');
+      pairs.set(resolved.id, { resolved, shared: timerRecord(pair.shared) });
+    }
+    incoming = incoming.map((row) => {
+      const pair = pairs.get(row?.id);
+      if (!pair) return row;
+      if (!same(timerRecord(row), pair.shared)) throw Error('競合候補と学習記録が一致しません');
+      pairs.delete(row.id);
+      return pair.resolved;
+    });
+    if (pairs.size) throw Error('競合候補に対応する学習記録がありません');
+  }
   if (backup.examResults !== undefined) {
     if (!Array.isArray(backup.examResults)) throw Error('受験履歴の形式が不正です');
     const current = (ledger.examResults ??= []);
@@ -354,11 +405,11 @@ export function mergeBackup(ledger, backup, qualificationIds, now, { restoreBudg
   }
   // An exported snapshot may already contain overlapping timers from different devices.
   // Protect unrelated local intervals and validate every shared ID before appending.
-  const incomingIds = new Set(backup.sessions.map((row) => row?.id));
+  const incomingIds = new Set(incoming.map((row) => row?.id));
   const unrelated = ledger.sessions.filter((row) => !incomingIds.has(row.id));
   const knownSessions = new Map(ledger.sessions.map((row) => [row.id, row]));
   const additions = [];
-  for (const row of backup.sessions) {
+  for (const row of incoming) {
     if (
       !row ||
       !validText(row.id, 100) ||
