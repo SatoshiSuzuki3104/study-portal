@@ -136,7 +136,8 @@ def check_home_diary_todo(browser):
 
     todo = page.locator("#homeTodo")
     assert "毎朝4時更新（日本時間）" in page.locator("#homeTodoTitle").inner_text()
-    assert todo.locator("h3").all_text_contents() == ["今日", "明日"]
+    headings = todo.locator("h3")
+    expect(headings).to_have_text(["今日 1月1日（金）", "明日 1月2日（土）"])
     assert todo.locator("li").all_text_contents() == [
         "昨年の日記から引き継いだ予定",
         "<em>文字として表示</em>",
@@ -252,18 +253,21 @@ def check_home_diary_todo(browser):
     check_date_buttons("2026-12-31", "2027-01-01", "2027-01-02")
 
     page.locator("#modeQual").click()
-    page.clock.install(time=datetime.fromisoformat("2027-01-01T14:59:00+00:00"))
-    page.clock.pause_at(datetime.fromisoformat("2027-01-01T14:59:59+00:00"))
+    page.clock.install(time=datetime.fromisoformat("2026-12-31T14:59:00+00:00"))
+    page.clock.pause_at(datetime.fromisoformat("2026-12-31T14:59:59+00:00"))
     page.locator("#modeHome").click()
+    expect(headings).to_have_text(["今日 12月31日（木）", "明日 1月1日（金）"])
+    page.clock.fast_forward(86400000)
     page.clock.fast_forward(1000)  # Midnight JST
     page.evaluate("window.dispatchEvent(new PageTransitionEvent('pageshow'))")
     assert boxes.first.is_checked()
     page.clock.fast_forward(4 * 3600000 - 1)
     assert "1 / 2 件達成" in todo.inner_text()
     expect(hint).to_contain_text("1月1日（金）の日記を開きます。")
+    expect(headings).to_have_text(["今日 1月1日（金）", "明日 1月2日（土）"])
     page.clock.fast_forward(1)  # 04:00 JST, without navigation
     expect(hint).to_contain_text("1月2日（土）の日記を開きます。")
-    assert todo.locator("h3").all_text_contents() == ["今日"]
+    expect(headings).to_have_text(["今日 1月2日（土）"])
     assert todo.locator("li").all_text_contents() == ["今日の日記から登録した予定"]
 
     page.clock.set_fixed_time(datetime.fromisoformat("2027-01-02T19:00:00+00:00"))
