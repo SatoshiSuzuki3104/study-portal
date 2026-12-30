@@ -629,7 +629,10 @@ function renderTimer() {
 function renderGrove() {
   heading.textContent = '学習の森';
   const groveState = groveDemo ? demoGrove : ledger.grove?.ecosystem;
-  const lastEvent = groveState?.events.find((row) => row.id === groveLastEvent);
+  const lastEvent = groveState?.events.find(
+    (row) =>
+      row.id === groveLastEvent || (groveLastEvent && row.id.startsWith(groveLastEvent + ':auto:')),
+  );
   groveLastEvent = null;
   body.append(
     grovePanel({
@@ -682,18 +685,27 @@ function renderGrove() {
           try {
             demoGrove = applyGroveAction(demoGrove, action, now, id);
             groveLastEvent = id;
-            feedback('試遊の操作が完了しました');
+            feedback(
+              action.type === 'auto-harvest'
+                ? 'この部屋の自動採取が完了しました'
+                : '試遊の操作が完了しました',
+            );
             renderPanel();
           } catch (error) {
             feedback(error.message || '試遊の操作に失敗しました');
           }
         } else {
           const target = scope;
-          void change((saved) => {
-            const game = claimGroveStudy(saved, target, crypto.randomUUID(), now);
-            game.ecosystem = applyGroveAction(game.ecosystem, action, now, id);
-            groveLastEvent = id;
-          }, '森の記録を保存しました');
+          void change(
+            (saved) => {
+              const game = claimGroveStudy(saved, target, crypto.randomUUID(), now);
+              game.ecosystem = applyGroveAction(game.ecosystem, action, now, id);
+              groveLastEvent = id;
+            },
+            action.type === 'auto-harvest'
+              ? 'この部屋の自動採取を保存しました'
+              : '森の記録を保存しました',
+          );
         }
       },
     }),

@@ -992,3 +992,139 @@
     animation: none;
   }
 }
+.nx-grove-side {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  min-width: 0;
+}
+.nx-grove-map {
+  display: grid;
+  gap: 8px;
+  border: 1px solid #77a79585;
+  border-radius: 14px;
+  background: #193a3c;
+  padding: 12px;
+}
+.nx-grove-map-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 5px;
+  color: #ecf6df;
+}
+.nx-grove-map-header strong {
+  font-size: 16px;
+}
+.nx-grove-map-header small,
+.nx-grove-room-info small {
+  font-size: 10px;
+  color: #c0d8cb;
+}
+.nx-grove-map-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20px minmax(0, 1fr);
+  grid-template-rows: 53px 18px 53px;
+  align-items: stretch;
+  background: #0d282d;
+  padding: 10px;
+  border: 1px solid #688b7a55;
+  border-radius: 10px;
+}
+.nx-grove-full .nx-grove button.nx-grove-room {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  min-height: 0;
+  gap: 2px;
+  padding: 3px;
+  font-size: 11px;
+  border: 1px solid #9cb7a383;
+  border-radius: 4px;
+  background: #35594d;
+  color: #f0f8e0;
+  min-width: 0;
+}
+.nx-grove-full .nx-grove button.nx-grove-room[data-biome='desert'] {
+  background: #7a6442;
+}
+.nx-grove-full .nx-grove button.nx-grove-room[data-biome='ocean'] {
+  background: #315d7a;
+}
+.nx-grove-full .nx-grove button.nx-grove-room[data-biome='abyss'] {
+  background: #2b3966;
+}
+.nx-grove-full .nx-grove button.nx-grove-room[data-biome='volcano'] {
+  background: #784b48;
+}
+.nx-grove-full .nx-grove button.nx-grove-room[data-biome='cherry'] {
+  background: #79566b;
+}
+.nx-grove-full .nx-grove button.nx-grove-room[aria-pressed='true'] {
+  outline: 2px solid #f6e8a4;
+  box-shadow: 0 0 13px #e5e6b068;
+  color: #fffbd9;
+}
+.nx-grove-room small {
+  font-size: 9px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+.nx-grove-corridor {
+  align-self: center;
+  justify-self: center;
+  background: #9cc8ae80;
+}
+.nx-grove-corridor.h {
+  width: 100%;
+  height: 4px;
+}
+.nx-grove-corridor.v {
+  width: 4px;
+  height: 100%;
+}
+.nx-grove-room-info {
+  display: grid;
+  gap: 3px;
+  font-size: 12px;
+}
+.nx-grove-floor-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.nx-grove-full .nx-grove-floor-nav button {
+  min-height: 32px;
+  font-size: 11px;
+}
+@media (max-width: 760px) {
+  .nx-grove-map-grid {
+    grid-template-rows: 38px 12px 38px;
+  }
+  .nx-grove-map {
+    padding: 9px;
+  }
+  .nx-grove-islandbar button {
+    flex: 1 1 auto;
+  }
+}
+.nx-grove-animal-tag {
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: #142c2de8;
+  color: #fff;
+  font-size: 10px;
+  opacity: 0;
+  pointer-events: none;
+}
+.nx-grove-animal-hit:hover .nx-grove-animal-tag,
+.nx-grove-animal-hit:focus-visible .nx-grove-animal-tag {
+  opacity: 1;
+}

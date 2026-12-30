@@ -1,5 +1,6 @@
 import { SPECIES } from './grove-catalog.mjs';
 import { groveScene } from './grove-scene.mjs';
+import { explorationMap, harvestRoom, harvestableRoomTrees } from './grove-explore.mjs';
 import { TREE_SPECIES, CELESTIAL_PATTERNS } from './grove-tree-catalog.mjs';
 import {
   RECIPES,
@@ -90,6 +91,7 @@ function timeLabel(time) {
 export function applyGroveAction(state, action, now, id) {
   const event = { ...action.data, scope: state.scope, id, at: now, confirmed: true };
   if (action.type === 'harvest') return harvestTree(state, event, now);
+  if (action.type === 'auto-harvest') return harvestRoom(state, event, now);
   if (action.type === 'process') return processMaterial(state, event, now);
   if (action.type === 'cook') return cookRecipe(state, event, now);
   if (action.type === 'collect') return collectAnimalMaterial(state, event, now);
@@ -247,6 +249,17 @@ export function grovePanel({
           run('exercise', { island });
       }),
     );
+    const autoCount = Math.min(
+      credits.length,
+      harvestableRoomTrees(state, island, Date.now()).length,
+    );
+    bar.append(
+      button(
+        '自動採取（' + autoCount + '本）',
+        () => run('auto-harvest', { island }),
+        autoCount === 0,
+      ),
+    );
     wrapper.append(bar);
     const sky = Date.now();
     const nightTime = demo && nightPreview ? Date.parse(jstDate(sky) + 'T20:00:00+09:00') : sky;
@@ -263,6 +276,7 @@ export function grovePanel({
         demo,
         run,
         lastEvent,
+        map: explorationMap(state, island, onIsland),
       }),
     );
     const pocket = node('div', '', 'nx-grove-pocket');

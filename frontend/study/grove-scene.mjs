@@ -29,6 +29,8 @@ const plant = {
   celestial: ['#394f85', '#6b70b6', '#8ea9e4', '#e2e9ff'],
   star: ['#326a62', '#519976', '#a1d69a', '#ffe6a0'],
   flower: ['#9b597c', '#c57898', '#ed9fb8', '#ffe0d5'],
+  palm: ['#375b32', '#698846', '#a2b65b', '#e1daa0'],
+  lava: ['#7d3d38', '#b75242', '#ed8750', '#ffd087'],
 };
 
 export function islandCells() {
@@ -101,6 +103,8 @@ function seed(i) {
   return ((i * 73 + 19) % 101) / 101;
 }
 function treeKind(id) {
+  if (/palm/.test(id)) return 'palm';
+  if (/lava|fire|thunder/.test(id)) return 'lava';
   if (id.includes('constellation') || /meteor|nebula|galaxy|binary|first-star|moon|aurora/.test(id))
     return 'celestial';
   if (id === 'star-tree' || id === 'sun-tree') return 'star';
@@ -184,7 +188,35 @@ function drawTree(ctx, species, x, y, size = 1, shadow = true) {
   ]);
   line(ctx, '#785b42', 2.6, 0, -12, -9, -23);
   line(ctx, '#785b42', 2.3, 1, -16, 8, -28);
-  if (kind === 'rice') {
+  if (kind === 'palm') {
+    line(ctx, '#906649', 5, 0, 0, -1, -21, 2, -40);
+    for (let j = 0; j < 7; j++) {
+      const x = (j - 3) * 6;
+      const y = -35 + Math.abs(j - 3) * 3;
+      poly(ctx, colors[(j % 2) + 1], [
+        [1, -39],
+        [x * 0.55, -49],
+        [x, y],
+        [x * 0.5, y + 4],
+        [0, -35],
+      ]);
+      line(ctx, colors[3], 0.6, 1, -39, x, y);
+    }
+    for (const x of [-5, 1, 7]) fruit(ctx, 'oil', x, -31, 0.8);
+  } else if (kind === 'lava') {
+    for (let j = 0; j < 4; j++) {
+      let x = (j % 2 ? 1 : -1) * (6 + j * 2),
+        top = -40 + j * 5;
+      poly(ctx, colors[j % 3], [
+        [x - 7, top + 25],
+        [x, top],
+        [x + 9, top + 14],
+        [x + 7, top + 25],
+      ]);
+      line(ctx, colors[3], 1, x, top + 2, x + 1, top + 12, x - 2, top + 19);
+      fruit(ctx, 'tomato', x, top + 17, 0.7);
+    }
+  } else if (kind === 'rice') {
     for (let i = 0; i < 7; i++) {
       let t = i - 3;
       line(
@@ -271,6 +303,34 @@ function drawBackdrop(ctx, biome, night) {
       oval(ctx, x, y, 62, 13, '#ffffed56');
       oval(ctx, x - 27, y - 9, 36, 15, '#ffffed49');
       oval(ctx, x + 13, y - 13, 47, 19, '#ffffed60');
+    }
+  }
+  if (biome === 'desert') {
+    for (let i = 0; i < 4; i++) {
+      const x = i * 350;
+      oval(ctx, x, 265 + (i % 2) * 35, 260, 51, '#f4d6a050');
+      oval(ctx, x + 80, 275 + (i % 2) * 35, 130, 29, '#b57d4c32');
+    }
+  } else if (biome === 'abyss' || biome === 'ocean') {
+    for (let i = 0; i < 26; i++) {
+      const x = seed(i) * W,
+        y = seed(i + 26) * H;
+      ctx.beginPath();
+      ctx.arc(x, y, 2 + seed(i + 1) * 8, 0, Math.PI * 2);
+      ctx.strokeStyle = '#b9f3ff69';
+      ctx.lineWidth = 1.3;
+      ctx.stroke();
+    }
+  } else if (biome === 'volcano') {
+    for (let i = 0; i < 3; i++) {
+      const x = 150 + i * 470;
+      poly(ctx, '#6a41447c', [
+        [x - 145, 260],
+        [x - 45, 110],
+        [x + 35, 115],
+        [x + 140, 260],
+      ]);
+      line(ctx, '#ffd48a70', 6, x, 120, x - 13, 175, x + 45, 230);
     }
   }
   // Distant floating landforms and quiet water reflections, not a flat horizon.
@@ -381,11 +441,97 @@ function drawConstellations(ctx, patterns) {
 function drawAnimal(canvas, species, appearance) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
-  const color = appearance.color || '#d4b89a';
-  ctx.translate(40, 42);
-  ctx.scale(2, 2);
+  const natural = {
+    fennec: '#efd3a2',
+    camel: '#cba16a',
+    panda: '#fff8e7',
+    'fire-lizard': '#ef8456',
+    'fire-bird': '#f5974f',
+    deer: '#b88760',
+    'sakura-deer': '#daa8ac',
+    squirrel: '#c58454',
+    'white-eye': '#a9c65a',
+    'bamboo-owl': '#8cae86',
+    'glow-jelly': '#9deee8',
+    anglerfish: '#748eaa',
+    gull: '#f2f2e5',
+  };
+  const color = appearance.color || natural[species.id] || '#d4b89a';
+  ctx.translate(40, 48);
+  ctx.scale(1.65, 1.65);
   oval(ctx, 0, 4, 12, 3, '#17353640');
-  if (species.motion === 'fly') {
+  if (species.id === 'camel') {
+    oval(ctx, -4, -7, 12, 7, color);
+    oval(ctx, -8, -13, 5, 6, color);
+    oval(ctx, 1, -13, 5, 6, color);
+    line(ctx, color, 5, [5, -9], [9, -20]);
+    oval(ctx, 12, -20, 5, 3, color);
+    oval(ctx, 13, -21, 0.9, 0.9, '#192b32');
+    for (const x of [-10, -4, 3, 7]) line(ctx, color, 2.6, [x, -4], [x, 4]);
+  } else if (species.id === 'fennec' || species.id.includes('fox')) {
+    oval(ctx, -5, -3, 10, 5, color);
+    oval(ctx, -14, -6, 7, 3, color, -0.4);
+    poly(ctx, color, [
+      [1, -7],
+      [1, -20],
+      [7, -13],
+      [12, -20],
+      [13, -6],
+      [16, -3],
+      [7, 0],
+    ]);
+    poly(ctx, '#e8ae91', [
+      [3, -17],
+      [4, -9],
+      [7, -12],
+    ]);
+    poly(ctx, '#e8ae91', [
+      [11, -17],
+      [9, -10],
+      [12, -9],
+    ]);
+    oval(ctx, 11, -6, 1.2, 1.2, '#192b32');
+    oval(ctx, 16, -3, 1.5, 1.1, '#192b32');
+    for (const x of [-8, 4]) line(ctx, color, 3, [x, 0], [x, 4]);
+  } else if (species.id === 'panda') {
+    oval(ctx, -4, -4, 11, 7, color);
+    for (const x of [-9, 1]) oval(ctx, x, 1, 4, 3, '#29363b');
+    for (const x of [0, 12]) oval(ctx, x, -13, 4, 4, '#29363b');
+    oval(ctx, 6, -8, 9, 7, color);
+    for (const x of [2, 10]) {
+      oval(ctx, x, -8, 3, 3, '#29363b');
+      oval(ctx, x + 0.6, -8, 0.8, 0.8, '#fff');
+    }
+    oval(ctx, 7, -4, 2, 1.5, '#29363b');
+  } else if (species.id.includes('deer')) {
+    oval(ctx, -5, -7, 11, 5, color);
+    line(ctx, color, 5, [4, -7], [8, -15]);
+    oval(ctx, 11, -15, 5, 4, color);
+    for (const x of [-9, -3, 3, 7]) line(ctx, color, 2, [x, -4], [x, 4]);
+    for (const x of [7, 13]) {
+      line(ctx, '#8c6547', 1.5, [x, -16], [x, -27]);
+      line(ctx, '#8c6547', 1.3, [x, -22], [x - 4, -25]);
+    }
+    oval(ctx, 13, -16, 1, 1, '#192b32');
+  } else if (species.id.includes('lizard')) {
+    line(ctx, color, 3, [-8, -4], [-15, -4], [-19, 1]);
+    oval(ctx, -2, -4, 11, 4, color);
+    oval(ctx, 10, -5, 5, 4, color);
+    for (const x of [-7, 5]) line(ctx, color, 2, [x, -2], [x - 3, 3], [x + 1, 4]);
+    oval(ctx, 12, -6, 1.2, 1.2, '#192b32');
+  } else if (species.id === 'squirrel') {
+    oval(ctx, -11, -10, 6, 12, color, -0.5);
+    oval(ctx, -1, -4, 8, 7, color);
+    oval(ctx, 8, -10, 6, 6, color);
+    oval(ctx, 5, -17, 2.4, 4, color);
+    oval(ctx, 11, -17, 2.4, 4, color);
+    oval(ctx, 10, -11, 1.3, 1.3, '#192b32');
+    oval(ctx, 5, 2, 5, 3, color);
+  } else if (species.id === 'glow-jelly') {
+    oval(ctx, 0, -10, 10, 7, color);
+    for (const x of [-6, -2, 2, 6]) line(ctx, color, 1.8, [x, -6], [x + 2, 0], [x - 1, 5]);
+    oval(ctx, 0, -12, 4, 2, '#edffff');
+  } else if (species.motion === 'fly') {
     poly(ctx, color, [
       [-16, -13],
       [-6, -4],
@@ -411,6 +557,10 @@ function drawAnimal(canvas, species, appearance) {
       [16, 4],
     ]);
     oval(ctx, -8, -5, 1.3, 1.3, '#183646');
+    if (species.id === 'anglerfish') {
+      line(ctx, color, 1.5, [-5, -9], [-10, -17], [-16, -14]);
+      oval(ctx, -16, -14, 2.7, 2.7, '#d9ffe5');
+    }
   } else {
     oval(ctx, -6, 0, 9, 5, color);
     oval(ctx, 5, -6, 7, 7, color);
@@ -446,6 +596,7 @@ export function groveScene({
   demo,
   run,
   lastEvent,
+  map,
 }) {
   const root = n('div', '', 'nx-grove-world');
   const stage = n('div', '', 'nx-grove-stage');
@@ -511,7 +662,8 @@ export function groveScene({
   let selected = null,
     candidate = null,
     drag = null,
-    picking = false;
+    picking = false,
+    animalSelected = false;
   function allowed(e) {
     return (
       credits.length > 0 &&
@@ -644,6 +796,7 @@ export function groveScene({
       );
   }
   function choose(e) {
+    animalSelected = false;
     if (picking && selected && selected !== e) {
       candidate = e;
       picking = false;
@@ -728,18 +881,18 @@ export function groveScene({
     el.addEventListener('pointerenter', () => {
       if (!drag) {
         preview(entry);
-        if (!selected) show(entry);
+        if (!selected && !animalSelected) show(entry);
       }
     });
     el.addEventListener('pointerleave', () => {
       if (!drag) {
         preview(selected);
-        if (!selected) show(null);
+        if (!selected && !animalSelected) show(null);
       }
     });
     el.addEventListener('focus', () => {
       preview(entry);
-      if (!selected) show(entry);
+      if (!selected && !animalSelected) show(entry);
     });
     el.addEventListener('pointerdown', (event) => {
       if (event.button !== 0) return;
@@ -751,6 +904,7 @@ export function groveScene({
       if (!drag || drag.entry !== entry) return;
       if (!drag.moved && Math.hypot(event.clientX - drag.x, event.clientY - drag.y) > 7) {
         drag.moved = true;
+        animalSelected = false;
         selected = entry;
         picking = false;
         drag.ghost = ghost(entry);
@@ -791,6 +945,7 @@ export function groveScene({
         selected = null;
         candidate = null;
         picking = false;
+        animalSelected = true;
         mark();
         const collect = button(
           species.name + 'の素材採取',
@@ -819,7 +974,7 @@ export function groveScene({
     art.width = 80;
     art.height = 80;
     drawAnimal(art, species, variantAppearance(species.biomeId, animal.variantId));
-    a.append(art);
+    a.append(art, n('span', species.name, 'nx-grove-animal-tag'));
     stage.append(a);
   }
   if (lastEvent?.type === 'harvest') {
@@ -847,6 +1002,9 @@ export function groveScene({
   }
   show(selected);
   mark();
-  root.append(stage, inspector);
+  const side = n('div', '', 'nx-grove-side');
+  if (map) side.append(map);
+  side.append(inspector);
+  root.append(stage, side);
   return root;
 }

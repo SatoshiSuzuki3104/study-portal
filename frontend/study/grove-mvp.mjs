@@ -1,6 +1,7 @@
 // Host adapter: only an explicit live timer finalization may enqueue real credit.
 // Demo is a totally separate state; its fixture never enters the study ledger.
 import { createEcosystem, recordIslandProgress, rewardStudyTree } from './grove-ecosystem.mjs';
+import { SPECIES } from './grove-catalog.mjs';
 
 const TREE_MS = 25 * 60_000;
 
@@ -101,8 +102,8 @@ export function availableHarvestOrdinals(state) {
 // It is never exported or persisted as real study history.
 export function createGroveDemo(now) {
   const state = createEcosystem('grove-demo', 'grove-demo');
-  // Three visual biomes available for browsing; sample plant/credit counts are not study records.
-  state.earnedTrees = 50;
+  // Eight sample rooms on two floors; never treated as real study rewards.
+  state.earnedTrees = 175;
   const speciesIds = [
     'pantry-rice',
     'pantry-water',
@@ -143,5 +144,43 @@ export function createGroveDemo(now) {
     },
   ];
   state.discoveries['rabbit:gold'] = now;
+  const rooms = [
+    ['desert-palm', 'pantry-salt', 'pantry-oil', 'fennec', 'camel'],
+    ['wave-tree', 'pantry-water', 'pantry-kombu', 'gull', 'flying-fish'],
+    ['glow-tree', 'pantry-water', 'star-tree', 'anglerfish', 'glow-jelly'],
+    ['lava-tree', 'pantry-chili', 'pantry-salt', 'fire-lizard', 'fire-bird'],
+    ['cherry-tree', 'pantry-honey', 'pantry-apple', 'white-eye', 'sakura-deer'],
+    ['bamboo-tree', 'pantry-rice', 'pantry-soy', 'panda', 'bamboo-owl'],
+    ['maple', 'pantry-apple', 'pantry-honey', 'squirrel', 'deer'],
+  ];
+  for (const [i, room] of rooms.entries()) {
+    const island = i + 1;
+    for (const [j, speciesId] of room.slice(0, 3).entries()) {
+      state.trees.push({
+        id: 'demo-room-tree:' + island + ':' + j,
+        speciesId,
+        island,
+        obtainedAt: now,
+        status: 'active',
+      });
+      state.treeDiscoveries[speciesId] ??= now;
+    }
+    for (const [j, speciesId] of room.slice(3).entries()) {
+      const species = SPECIES.find((row) => row.id === speciesId);
+      state.animals.push({
+        id: 'demo-room-animal:' + island + ':' + j,
+        speciesId,
+        variantId: 'normal',
+        island,
+        hp: species.maxHp,
+        maxHp: species.maxHp,
+        attack: species.attack,
+        obtainedAt: now,
+        status: 'active',
+      });
+      state.discoveries[speciesId + ':normal'] = now;
+    }
+  }
+  state.events.push({ type: 'islands', id: 'demo-room-generation', at: now, first: 0, count: 8 });
   return state;
 }

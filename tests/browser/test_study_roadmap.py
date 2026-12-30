@@ -274,6 +274,7 @@ def run_grove(browser, width):
     for _ in range(2):
         dialog.get_by_role("button", name="トマトの木を収穫", exact=True).click()
     # Pointer capture must allow dragging a tree onto the basket (one credit only).
+    stage.scroll_into_view_if_needed()
     src = tomato.bounding_box()
     dst = stage.get_by_role("button", name="選んだ木を収穫かごへ", exact=True).bounding_box()
     page.mouse.move(src["x"] + src["width"] / 2, src["y"] + src["height"] / 2)
@@ -300,6 +301,7 @@ def run_grove(browser, width):
     assert dialog.get_by_text("🍳 ケチャップオムライス", exact=False).is_visible()
     dialog.get_by_role("button", name="森・動物", exact=True).click()
     stars = stage.get_by_role("button", name="星座の木 IVを選択", exact=True)
+    stage.scroll_into_view_if_needed()
     source, target = stars.first.bounding_box(), stars.last.bounding_box()
     page.mouse.move(source["x"] + source["width"] / 2, source["y"] + source["height"] / 2)
     page.mouse.down()
@@ -313,6 +315,17 @@ def run_grove(browser, width):
     dialog.get_by_role("button", name="森・動物", exact=True).click()
     dialog.get_by_role("button", name="夜空を試す", exact=True).click()
     assert dialog.get_by_role("img", name="獲得した星空", exact=False).is_visible()
+    dialog.get_by_role("button", name="部屋 2 砂漠の島", exact=True).click()
+    assert stage.get_by_role("button", name="砂糖椰子を選択", exact=True).is_visible()
+    assert stage.get_by_role("button", name="フェネックを調べる", exact=True).is_visible()
+    assert dialog.get_by_text("試遊生成", exact=False).is_visible()
+    dialog.get_by_role("button", name="自動採取（3本）", exact=True).click()
+    assert dialog.get_by_text("収穫権：7回", exact=True).is_visible()
+    dialog.get_by_role("button", name="下の階", exact=True).click()
+    assert dialog.get_by_text("地下 2階", exact=True).is_visible()
+    assert stage.get_by_role("button", name="溶岩樹を選択", exact=True).is_visible()
+    dialog.get_by_role("button", name="上の階", exact=True).click()
+    assert dialog.get_by_text("地下 1階", exact=True).is_visible()
     title = dialog.get_by_role("heading", name="試遊の森", exact=True)
     for _ in range(5):
         title.click()
