@@ -1,104 +1,165 @@
-// B11 v2. Original generated paper models on a photographed-style washi diorama.
-// No server calls, live data, or startup downloads; the two local assets are lazy.
+// B11 seasonal paper landscapes. Load only the selected map and shared atlas.
 const WIDTH = 1200;
 const HEIGHT = 800;
 const CELL = 384;
 const SCALE = 3.35;
-const SEASONS = {
-  春: ['#ffd9bc12', '#ffdfdc', 10],
-  夏: ['#258d783b', '#dcff94', 4],
-  秋: ['#e479224a', '#e78030', 14],
-  冬: ['#d3edff73', '#ffffff', 19],
+const MAPS = {
+  春: {
+    name: '桜の水車小屋',
+    image: 'mill-spring',
+    color: '#ffd4df',
+    speed: 22,
+    deer: [645, 530],
+    roots: [
+      [548, 225],
+      [820, 168],
+      [702, 303],
+      [1055, 222],
+      [405, 384],
+      [940, 368],
+      [588, 430],
+      [1090, 509],
+      [822, 581],
+      [481, 619],
+      [677, 692],
+      [949, 696],
+    ],
+    ripples: [
+      [109, 290],
+      [170, 445],
+      [144, 495],
+    ],
+  },
+  夏: {
+    name: 'ひまわりの入江',
+    image: 'mill-summer',
+    color: '#fff9a5',
+    speed: 9,
+    deer: [470, 520],
+    roots: [
+      [398, 227],
+      [565, 267],
+      [198, 325],
+      [720, 365],
+      [367, 388],
+      [567, 427],
+      [119, 496],
+      [755, 523],
+      [284, 586],
+      [469, 668],
+      [637, 590],
+      [157, 662],
+    ],
+    ripples: [
+      [805, 142],
+      [1045, 184],
+      [993, 464],
+      [1105, 509],
+    ],
+  },
+  秋: {
+    name: '実りの棚田',
+    image: 'mill-autumn',
+    color: '#bd4920',
+    speed: 31,
+    deer: [526, 527],
+    roots: [
+      [119, 271],
+      [332, 294],
+      [561, 337],
+      [797, 365],
+      [227, 439],
+      [677, 474],
+      [423, 407],
+      [897, 496],
+      [105, 629],
+      [342, 670],
+      [566, 612],
+      [735, 683],
+    ],
+    ripples: [],
+  },
+  冬: {
+    name: '雪あかりの湯',
+    image: 'mill-winter',
+    color: '#fff',
+    speed: 37,
+    deer: [625, 535],
+    roots: [
+      [491, 279],
+      [719, 268],
+      [871, 382],
+      [1053, 360],
+      [388, 440],
+      [619, 410],
+      [758, 522],
+      [1110, 515],
+      [496, 602],
+      [317, 635],
+      [688, 696],
+      [927, 649],
+    ],
+    ripples: [
+      [128, 281],
+      [215, 321],
+      [83, 355],
+    ],
+  },
+  庭: {
+    name: '和紙の庭園',
+    image: 'paper-garden-v2',
+    color: '#ffd4df',
+    speed: 12,
+    deer: [287, 515],
+    ripples: [
+      [552, 240],
+      [593, 442],
+      [578, 555],
+      [595, 666],
+    ],
+  },
 };
 
-// Change only the channel below the bridge. Keep the outside edges and all
-// twelve plot anchors fixed. This runs once on the cached background.
-function riverTerrain(ctx, garden, season) {
-  if (season === '夏') {
-    // Stretch the channel and compress the adjacent banks by the same amount.
-    for (let y = 410; y < 695; y++) {
-      const rise = Math.round(34 * Math.sin(((y - 410) / 285) * Math.PI));
-      if (!rise) continue;
-      const center = Math.round(584 + 48 * Math.sin((y - 410) / 45));
-      const left = center - 66;
-      const right = center + 66;
-      ctx.drawImage(garden, 410, y, left - 410, 1, 410, y, left - 410 - rise, 1);
-      ctx.drawImage(garden, left, y, 132, 1, left - rise, y, 132 + 2 * rise, 1);
-      ctx.drawImage(garden, right, y, 780 - right, 1, right + rise, y, 780 - right - rise, 1);
-    }
-    return;
-  }
-  if (season === '春') return;
-  const ice = season === '冬';
-  const edges = ice
-    ? [
-        'M540 430 L568 443 590 470 587 485 620 502 614 521 582 525 573 510 555 469 Z',
-        'M710 492 L680 502 655 530 621 545 624 558 591 576 576 598 608 615 631 593 659 561 Z',
-        'M474 614 L503 599 531 599 519 619 540 640 519 650 534 672 486 675 Z',
-      ]
-    : [
-        'M589 490 Q599 470 619 470 L641 463 661 471 670 485 660 496 637 503 626 515 602 512 590 504 Z',
-      ];
-  for (const edge of edges) {
-    const shape = new Path2D(edge);
-    ctx.save();
-    ctx.shadowColor = '#19332e9c';
-    ctx.shadowBlur = 7;
-    ctx.shadowOffsetY = 6;
-    ctx.translate(0, ice ? 4 : 9);
-    ctx.fillStyle = ice ? '#77a7bc' : '#735234';
-    ctx.fill(shape);
-    ctx.restore();
-    ctx.save();
-    ctx.clip(shape);
-    if (ice) ctx.drawImage(garden, 606, 467, 61, 45, 465, 425, 255, 260);
-    else ctx.drawImage(garden, 221, 516, 139, 85, 465, 425, 255, 260);
-    ctx.fillStyle = ice ? '#dcfaff86' : '#df7f2577';
-    ctx.fill(shape);
-    ctx.lineWidth = ice ? 2 : 4;
-    ctx.strokeStyle = ice ? '#fffefab0' : '#ffdfa2';
-    ctx.stroke(shape);
-    ctx.restore();
-  }
-  if (!ice) {
-    // Fallen leaves along the ridge of the sandbar.
-    for (let i = 0; i < 32; i++) {
-      ctx.fillStyle = ['#963b18', '#ffbd36', '#ce5a28'][i % 3];
-      ctx.beginPath();
-      ctx.ellipse(
-        628 + Math.sin(i * 8) * 25,
-        488 + Math.cos(i * 3) * 10,
-        5,
-        2.5,
-        i,
-        0,
-        Math.PI * 2,
-      );
-      ctx.fill();
-    }
-  }
-}
-
-// Short bands follow the two exposed bends, avoiding the bridge deck.
-function reflections(ctx, time, night, season) {
+function reflections(ctx, time, night, map) {
   ctx.save();
   ctx.fillStyle = night ? '#c9ecff' : '#fffee2';
-  for (const [x, y, w] of [
-    [552, 240, 12],
-    [531, 274, 18],
-    [593, 442, 24],
-    [628, 480, 18],
-    [578, 555, 29],
-    [532, 611, 20],
-    [595, 666, 36],
-  ]) {
-    if (season === '秋' && y === 480) continue;
-    if (season === '冬' && [442, 555, 611].includes(y)) continue;
+  for (const [x, y] of map.ripples) {
     const phase = time * 1.6 + y;
     ctx.globalAlpha = 0.32 + 0.25 * Math.sin(phase);
     ctx.beginPath();
-    ctx.ellipse(x + 9 * Math.sin(phase), y + 2 * Math.cos(phase), w, 1.7, -0.09, 0, Math.PI * 2);
+    ctx.ellipse(x + 9 * Math.sin(phase), y + 2 * Math.cos(phase), 22, 1.7, -0.09, 0, Math.PI * 2);
     ctx.fill();
+  }
+  ctx.restore();
+}
+
+function weather(ctx, time, season, night, wind) {
+  const map = MAPS[season];
+  const summer = season === '夏';
+  if (summer && !night) return;
+  ctx.save();
+  ctx.fillStyle = map.color;
+  for (let i = 0; i < (season === '冬' ? 32 : 12); i++) {
+    const phase = time + i * 2.4;
+    const x = (110 + wind * 14 + i * 139 + time * (6 + (i % 3) * 3)) % WIDTH;
+    const y = summer ? 350 + i * 22 + Math.sin(phase) * 30 : (i * 97 + time * map.speed) % HEIGHT;
+    ctx.save();
+    ctx.translate(summer ? 360 + Math.sin(phase * 0.35) * 252 + i * 10 : x, y);
+    ctx.rotate(phase * 0.7);
+    if (summer) {
+      ctx.globalAlpha = 0.52 + 0.46 * Math.sin(phase * 2);
+      ctx.shadowColor = '#fbff75';
+      ctx.shadowBlur = 10;
+    }
+    ctx.beginPath();
+    if (season === '秋') {
+      ctx.moveTo(-6, 0);
+      ctx.quadraticCurveTo(0, -7, 7, 0);
+      ctx.quadraticCurveTo(0, 6, -6, 0);
+    } else
+      ctx.ellipse(0, 0, 2.7, season === '春' || season === '庭' ? 5 : 2.7, 0, Math.PI * 2, 0, true);
+    ctx.fill();
+    ctx.restore();
   }
   ctx.restore();
 }
@@ -122,7 +183,6 @@ function scatter(ctx, time, color) {
   }
 }
 const ASSETS = {
-  garden: new URL('../../assets/grove/paper-garden-v2.webp', import.meta.url),
   models: new URL('../../assets/grove/paper-models-v2.webp', import.meta.url),
 };
 
@@ -143,6 +203,13 @@ export const PREMIUM_PLOTS = Object.freeze(
     [812, 566, 0.84],
   ].map(([x, y, size], i) => Object.freeze({ i, order: i, x, y, size })),
 );
+
+export function seasonalPlots(season) {
+  const roots = MAPS[season].roots;
+  return roots
+    ? roots.map(([x, y], i) => ({ i, order: i, x, y, size: 0.43 + y / 1700 }))
+    : PREMIUM_PLOTS;
+}
 
 const SPRITES = {
   blossom: [0, 0],
@@ -193,8 +260,8 @@ function modelSource(atlas) {
     if (!night) return atlas;
     if (moonlit) return moonlit;
     const sheet = document.createElement('canvas');
-    sheet.width = atlas.naturalWidth;
-    sheet.height = atlas.naturalHeight;
+    sheet.width = atlas.width;
+    sheet.height = atlas.height;
     const ctx = sheet.getContext('2d');
     if (!ctx) return atlas;
     ctx.filter = 'brightness(0.78) saturate(0.8) hue-rotate(12deg)';
@@ -204,7 +271,20 @@ function modelSource(atlas) {
   };
 }
 
-function treeRenderer(models) {
+async function cherrySource(season) {
+  const column = ['夏', '秋', '冬'].indexOf(season);
+  if (column < 0) return null;
+  const url = new URL('../../assets/grove/seasonal-cherry.webp', import.meta.url);
+  const atlas = await decode(url, 2172, 724);
+  const sheet = document.createElement('canvas');
+  sheet.width = sheet.height = CELL;
+  const ctx = sheet.getContext('2d');
+  if (!ctx) return null;
+  ctx.drawImage(atlas, column * 724, 0, 724, 724, 0, 0, CELL, CELL);
+  return modelSource(sheet);
+}
+
+function treeRenderer(models, cherry) {
   return (ctx, species, x, y, size = 1, unfolding = 1, night = false, flip = false) => {
     const spread = Math.max(0.12, unfolding);
     ctx.save();
@@ -216,13 +296,15 @@ function treeRenderer(models) {
     ctx.scale(flip ? -spread : spread, Math.max(0.35, spread));
     // Flat source cells contain precisely cut alpha silhouettes; bottom edge
     // is anchored to the plot. Tree variants use three distinct paper forms.
-    sprite(ctx, models(night), premiumTreeModel(species), -29, -58, 58);
+    const key = premiumTreeModel(species);
+    if (cherry && key === 'blossom') ctx.drawImage(cherry(night), -26, -50, 52, 52);
+    else sprite(ctx, models(night), key, -29, -58, 58);
     ctx.restore();
     ctx.restore();
   };
 }
 
-function visitorRenderer(models) {
+function visitorRenderer(models, map) {
   return (button, canvas, species, index) => {
     const ctx = canvas.getContext('2d');
     const key = SPRITES[species.id] ? species.id : 'white-eye';
@@ -233,12 +315,12 @@ function visitorRenderer(models) {
         ? 660 + Math.sin(time * 0.45) * 115
         : butterfly
           ? 466 + Math.sin(time * 0.55 + index) * 72
-          : 287 + Math.sin(time * 0.38 + 1) * 37;
+          : map.deer[0] + Math.sin(time * 0.38 + 1) * 37;
       const y = bird
         ? 315 + Math.cos(time * 0.39) * 22
         : butterfly
           ? 465 + Math.cos(time * 0.43 + index) * 20
-          : 515 + Math.cos(time * 0.32) * 13;
+          : map.deer[1] + Math.cos(time * 0.32) * 13;
       button.style.left = (x / WIDTH) * 100 + '%';
       button.style.top = (y / HEIGHT) * 100 + '%';
       button.style.width = (bird ? 5.2 : butterfly ? 4 : 9.5) + '%';
@@ -275,11 +357,10 @@ function sceneRenderer(garden, drawTree) {
     const bg = surface.getContext('2d');
     if (!bg) return;
     bg.drawImage(garden, 0, 0, WIDTH, HEIGHT);
-    riverTerrain(bg, garden, season);
-    const [tint, fleck, speed] = SEASONS[season];
+    const map = MAPS[season];
+    const fleck = map.color;
     stage.dataset.season = season;
-    bg.fillStyle = tint;
-    bg.fillRect(0, 0, WIDTH, HEIGHT);
+
     if (nightPreview) {
       // A cool, single photographic grade, cached for every frame. Keep the
       // paper contours visible rather than obscuring the scene with black.
@@ -295,12 +376,12 @@ function sceneRenderer(garden, drawTree) {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const ordered = [...entries].sort((a, b) => a.cell.y - b.cell.y);
     const start = performance.now();
-    title.textContent = nightPreview ? '月明かりの紙庭園' : '和紙の花と水の庭';
+    title.textContent = map.name + (nightPreview ? '・夜' : '・昼');
     stage.dataset.phase = nightPreview ? '夜' : '昼';
     function paint(now) {
       const time = reduced.matches ? 0 : (now - start) / 1000;
       ctx.drawImage(surface, 0, 0);
-      reflections(ctx, time, nightPreview, season);
+      reflections(ctx, time, nightPreview, map);
       const wind = Math.sin(time * 0.72) + 0.38 * Math.sin(time * 1.7);
       for (const { cell, species, tree } of ordered) {
         const progress =
@@ -316,21 +397,7 @@ function sceneRenderer(garden, drawTree) {
         ctx.restore();
       }
       for (const visitor of visitors) visitor(time, nightPreview);
-      // A few floating paper petals, not a particle veil.
-      if (!reduced.matches) {
-        for (let i = 0; i < 9; i++) {
-          const x = (110 + wind * 14 + i * 139 + time * (6 + (i % 3) * 3)) % WIDTH;
-          const y = 155 + ((i * 79 + time * speed) % 490);
-          ctx.save();
-          ctx.translate(x, y);
-          ctx.rotate(time * 0.4 + i);
-          ctx.fillStyle = fleck;
-          ctx.beginPath();
-          ctx.ellipse(0, 0, 2.2, season === '冬' ? 2.2 : 4.1, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        }
-      }
+      if (!reduced.matches) weather(ctx, time, season, nightPreview, wind);
     }
     function frame(now) {
       if (!stage.isConnected || !stage.closest('dialog[open]')) return;
@@ -342,25 +409,30 @@ function sceneRenderer(garden, drawTree) {
   };
 }
 
-// Decode once only after the user enters the new trial. Failed loads are
-// retryable, and the classic renderer has no dependency on these images.
+// Keep one shared model atlas. The trial holds only its current landscape.
 let loading;
-export function loadPremiumPaperArt() {
-  loading ??= Promise.all([decode(ASSETS.garden, WIDTH, HEIGHT), decode(ASSETS.models, 1152, 768)])
-    .then(([garden, atlas]) => {
-      const models = modelSource(atlas);
-      const drawTree = treeRenderer(models);
-      return {
-        version: 'premium',
-        plots: PREMIUM_PLOTS,
-        drawTree,
-        animate: sceneRenderer(garden, drawTree),
-        visitor: visitorRenderer(models),
-      };
-    })
+export async function loadPremiumPaperArt(season = '春') {
+  const map = MAPS[season];
+  const url = new URL('../../assets/grove/' + map.image + '.webp', import.meta.url);
+  loading ??= decode(ASSETS.models, 1152, 768)
+    .then(modelSource)
     .catch((error) => {
       loading = undefined;
       throw error;
     });
-  return loading;
+  const [garden, models, cherry] = await Promise.all([
+    decode(url, season === '庭' ? WIDTH : 1536, season === '庭' ? HEIGHT : 1024),
+    loading,
+    cherrySource(season),
+  ]);
+  const drawTree = treeRenderer(models, cherry);
+  return {
+    version: 'premium',
+    plots: seasonalPlots(season),
+    drawTree,
+    animate: sceneRenderer(garden, drawTree),
+    visitor: visitorRenderer(models, map),
+    landscapes: MAPS,
+    loadSeason: loadPremiumPaperArt,
+  };
 }

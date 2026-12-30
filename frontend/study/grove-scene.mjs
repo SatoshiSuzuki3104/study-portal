@@ -1608,7 +1608,7 @@ export function groveScene({
   stageTitle.append(
     n(
       'strong',
-      (paper ? 'B11 ' + paper.season + 'の紙庭園' : biome.name) +
+      (paper ? (paper.version === 'premium' ? 'B11' : 'B11 春の紙庭園') : biome.name) +
         '　' +
         trees.length +
         '/' +

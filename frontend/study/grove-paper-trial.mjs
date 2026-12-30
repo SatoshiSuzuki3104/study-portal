@@ -211,7 +211,6 @@ export function mountPaperTrial(root, applyAction, materialName, art = CLASSIC_A
         newTreeId = null;
         lastEvent = null;
         night = false;
-        season = '春';
         live.textContent = '試遊だけをリセットしました。';
         render();
       }),
@@ -219,13 +218,26 @@ export function mountPaperTrial(root, applyAction, materialName, art = CLASSIC_A
     if (art.version === 'premium') {
       const preview = element('select', '');
       preview.setAttribute('aria-label', '景色の季節（試遊のみ）');
-      for (const label of ['春・花の川', '夏・広がる瀬', '秋・紅葉の中州', '冬・岸氷'])
-        preview.add(new Option(label, label[0]));
+      for (const [key, map] of Object.entries(art.landscapes))
+        preview.add(new Option((key === '庭' ? '従来' : key) + '・' + map.name, key));
       preview.value = season;
-      preview.onchange = () => {
-        season = preview.value;
+      preview.onchange = async () => {
+        const next = preview.value;
+        preview.disabled = true;
+        try {
+          const landscape = await art.loadSeason(next);
+          if (!root.contains(preview)) return;
+          art = landscape;
+          season = next;
+        } catch {
+          if (!root.contains(preview)) return;
+          preview.value = season;
+          preview.disabled = false;
+          live.textContent = '景色を読み込めませんでした。もう一度お試しください。';
+          return;
+        }
         newTreeId = lastEvent = null;
-        live.textContent = season + 'の景色です。樹種や収穫条件は変わりません。';
+        live.textContent = art.landscapes[season].name + 'です。樹種や収穫条件は変わりません。';
         render();
         root.querySelector('.nx-grove-islandbar select:last-child')?.focus();
       };

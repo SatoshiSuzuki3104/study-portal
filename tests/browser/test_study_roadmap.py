@@ -292,11 +292,11 @@ def run_grove(browser, width):
     paper.wait_for()
     assert paper.get_attribute("data-art-version") == "premium"
     # The decoded photograph and transparent model atlas must both render.
-    # The top-left pixel is the warm paper backing, not a blank canvas.
+    # Sample the pink blossoms above the watermill.
     assert paper.locator("canvas.nx-grove-landscape").evaluate(
         """c => {
-          const [r,g,b,a] = c.getContext('2d').getImageData(8,8,1,1).data;
-          return a === 255 && r > g && g > b && r > 120;
+          const [r,g,b,a] = c.getContext('2d').getImageData(120,42,1,1).data;
+          return a === 255 && r > g && r > 150 && b > 100;
         }"""
     )
     assert paper.locator(".nx-grove-animal-hit canvas").first.evaluate(
@@ -321,8 +321,9 @@ def run_grove(browser, width):
     dialog.get_by_role("button", name="夜にする", exact=True).click()
     assert paper.get_attribute("data-phase") == "夜"
     seasons = dialog.get_by_label("景色の季節（試遊のみ）")
-    for season in "夏秋冬春":
+    for season in "夏秋冬庭春":
         seasons.select_option(season)
+        dialog.locator(f'[data-season="{season}"]').wait_for()
         assert paper.get_attribute("data-season") == season
         assert paper.get_attribute("data-phase") == "夜"
         assert paper.locator(".nx-grove-tree-hit").count() == 8
