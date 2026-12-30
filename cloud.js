@@ -467,6 +467,7 @@
           scope.key + '.origin',
           window.portalDiscoveryContext()?.completed,
           valid,
+          archive,
         );
       } catch (error) {
         if (!valid()) return;

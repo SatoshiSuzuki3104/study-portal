@@ -43,7 +43,14 @@ test('ORIGIN only serves a Supabase-verified owner and does not call AI or the d
   assert.equal(archive.owner, 'creator');
   assert.equal(
     archive.days.reduce((sum, [count]) => sum + count, 0),
-    2474,
+    3341,
+  );
+  assert.equal(archive.days.length, 26);
+  assert.equal(archive.merges, 1186);
+  assert.equal(archive.revision, '0883719a');
+  assert.deepEqual(
+    archive.days.slice(13, 16).map(([count]) => count),
+    [0, 0, 0],
   );
   delete env.NEXUS_AI_OWNER_ID;
   assert.equal((await request('creator')).status, 403);

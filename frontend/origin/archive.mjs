@@ -17,7 +17,7 @@ async function letterKey(password, salt) {
   );
 }
 
-export function openOrigin(days, key, completed, valid) {
+export function openOrigin(days, key, completed, valid, { merges, revision } = {}) {
   if (!document.querySelector('link[data-origin]')) {
     const style = el('link', '');
     style.rel = 'stylesheet';
@@ -48,8 +48,17 @@ export function openOrigin(days, key, completed, valid) {
   const total = days.reduce((sum, [count]) => sum + count, 0);
   git.append(
     el('strong', total.toLocaleString('ja-JP') + ' commits'),
-    el('p', '実測 · うちマージ 804 件。全参加者の合計。'),
-    el('small', '2026.12.05 — 12.14 ｜ main @ f40bb900'),
+    el(
+      'p',
+      merges == null
+        ? '全参加者の合計。'
+        : `実測 · うちマージ ${merges.toLocaleString('ja-JP')} 件。全参加者の合計。`,
+    ),
+    el(
+      'small',
+      `2026.12.05 — 12.${String(days.length + 4).padStart(2, '0')}` +
+        (revision ? ' ｜ main @ ' + revision : ''),
+    ),
   );
   const study = exhibit('02　学習実績');
   study.append(
@@ -58,8 +67,8 @@ export function openOrigin(days, key, completed, valid) {
   );
   const history = exhibit('03　開発年代記');
   history.classList.add('origin-wide');
-  history.append(el('p', '初期14日間 ｜ 実測 · コミット日別の件数と代表リビジョン'));
-  for (let day = 0; day < 14; day++) {
+  history.append(el('p', '開発初日から ｜ 実測 · コミット日別の件数と代表リビジョン'));
+  for (let day = 0; day < Math.max(14, days.length); day++) {
     const [count, sha, title] = days[day] || [];
     const row = el('div', '', 'origin-day');
     row.append(
@@ -72,7 +81,7 @@ export function openOrigin(days, key, completed, valid) {
   }
   const value = exhibit('04　資産価値試算');
   value.classList.add('origin-wide');
-  // Snapshot at fdb2227e. Person-days are assumptions, not Git-derived time.
+  // Snapshot at 0883719a. Person-days are assumptions, not Git-derived time.
   const work = [
     ['学習・実務・研究・文献（4モード）', 60],
     ['世界知識・観測・解析（3モード）とデータ収集', 130],
@@ -114,7 +123,7 @@ export function openOrigin(days, key, completed, valid) {
   basis.append(
     el(
       'p',
-      '2026年12月14日時点（fdb2227e）。主要JSの行数は学習3,996行、世界観測・解析14,594行、百科事典5,277行、同期・保存・オフライン2,286行。',
+      '2026年12月30日時点（0883719a）。主要JSの行数は学習4,308行、世界観測・解析15,052行、百科事典5,281行、同期・保存・オフライン2,770行。',
     ),
     el(
       'small',
