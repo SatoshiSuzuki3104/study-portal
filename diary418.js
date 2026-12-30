@@ -481,14 +481,16 @@ function diary418HomeScores(root, date) {
     }
     display(items[date]?.self?.[key]);
     slider.oninput = () => display(slider.valueAsNumber);
-    slider.onclick = () => {
-      if (value.textContent === '—') slider.onchange();
-    };
-    slider.onchange = () => {
+    // Tapping the initial midpoint or dragging back to it may skip change.
+    // A track tap can also set the final value during the click after touchend.
+    function saveScore() {
       if (date !== diaryDefaultDate()) return renderHomeTodo();
       diary418SaveScore(date, key, slider.valueAsNumber);
       display(diary418Data().items[date]?.self?.[key]);
-    };
+    }
+    slider.onchange = saveScore;
+    slider.ontouchend = saveScore;
+    slider.onclick = saveScore;
     label.append(slider, value);
     root.append(label);
   }
