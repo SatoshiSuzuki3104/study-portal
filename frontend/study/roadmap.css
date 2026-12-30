@@ -252,6 +252,19 @@
   left: 0;
   right: auto;
 }
+.nx-timer-qualifications {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(4.4em, 1fr));
+  gap: 5px;
+}
+.nx-timer-qualifications button {
+  padding: 4px;
+}
+.nx-timer-qualifications button[aria-pressed='true'] {
+  background: var(--roadmap-accent, #306fae);
+  color: white;
+  font-weight: bold;
+}
 
 .nx-study-forest {
   text-align: center;
