@@ -1040,23 +1040,22 @@ def check_filter_sync(desktop, phone):
         sp32Write('cards', 'sample', {key:'den|理論|2024|1', difficulty:'難問', q:'Question', a:'Answer'});
         sp32RenderCards();
     }""")
-    desktop.locator("#homeReview summary").click()
-    desktop.locator("#homeReview details input").first.uncheck()
+    selector = '#homeReview button[value="den"]'
+    desktop.locator(selector).click()
     with desktop.expect_response(lambda r: r.url.endswith("/rpc/study_portal_commit")):
         desktop.get_by_role("checkbox", name="難問", exact=True).uncheck()
     expect(desktop.locator("#syncBadge")).to_have_text("同期済み")
     sync_device(phone)
-    phone.locator("#homeReview summary").click()
-    qualification = phone.locator("#homeReview details input").first
+    qualification = phone.locator(selector)
     hard = phone.get_by_role("checkbox", name="難問", exact=True)
-    expect(qualification).not_to_be_checked()
+    expect(qualification).to_have_attribute("aria-pressed", "false")
     expect(hard).not_to_be_checked()
     expect(phone.locator("#homeReview")).to_contain_text("難易度を選んでください")
-    qualification.check()
+    qualification.click()
     hard.check()
     sync_device(phone)
     sync_device(desktop)
-    expect(desktop.locator("#homeReview details input").first).to_be_checked()
+    expect(desktop.locator(selector)).to_have_attribute("aria-pressed", "true")
     expect(desktop.get_by_role("checkbox", name="難問", exact=True)).to_be_checked()
     expect(desktop.locator("#homeReview")).to_contain_text("Question")
 

@@ -252,16 +252,21 @@
   left: 0;
   right: auto;
 }
-.nx-timer-qualifications {
+.nx-qualification-buttons {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(4.4em, 1fr));
   gap: 5px;
 }
-.nx-timer-qualifications button {
+.nx-qualification-buttons button {
+  min-height: 42px;
   padding: 4px;
 }
-.nx-timer-qualifications button[aria-pressed='true'] {
+.nx-qualification-buttons button[aria-pressed='true'] {
   background: var(--roadmap-accent, #306fae);
   color: white;
   font-weight: bold;
+}
+#homeReview .nx-qualification-buttons {
+  grid-template-columns: repeat(auto-fill, minmax(4.4em, 1fr));
+  margin-block: 6px;
 }

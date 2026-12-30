@@ -1509,6 +1509,37 @@ function compactExamQuestion(raw) {
   return topic ? topic + '　' + statement : statement;
 }
 
+const QUALIFICATION_LABELS = {
+  den: '電二一',
+  den2: '電二二',
+  pe: '技一次',
+  pe2: '技二次',
+  met: '気象',
+  radio: '一陸技',
+  arch: '一建士',
+  sekoE: '電施補',
+  sekoT: '通施補',
+  sekoP: '管施補',
+  polA: '公大気',
+  polW: '公水質',
+  energy: 'エネ電',
+  bmee: '建設士',
+  fireX: '消甲特',
+  gasC: '高甲化',
+  gasK: '高甲機',
+  sc: '支援士',
+  act: 'アクチ',
+  buildingCheck: '建判定',
+  shase: '空衛設',
+  telechief: '伝交換',
+  patent: '弁理士',
+  design2: '二建製',
+};
+
+function qualificationLabel(id, name) {
+  return Object.hasOwn(QUALIFICATION_LABELS, id) ? QUALIFICATION_LABELS[id] : Array.from(name).slice(0, 3).join('');
+}
+
 function setupHomeReview() {
   const pane = $('homePane');
   const root = $('homeReview');
@@ -1566,10 +1597,23 @@ function setupHomeReview() {
     label.prepend(box);
     filters.append(label);
   }
-  const qualifications = el('details');
-  const summary = el('summary');
-  const options = el('div', '', 'row');
-  qualifications.append(summary, options);
+  const qualifications = el('div');
+  const heading = el('div', '', 'row');
+  const summary = el('small');
+  const options = el('div', '', 'nx-qualification-buttons');
+  options.setAttribute('role', 'group');
+  options.setAttribute('aria-label', '復習する資格（複数選択可）');
+  function setAll(selected) {
+    for (const option of options.children) {
+      if (selected) excluded.delete(option.value);
+      else excluded.add(option.value);
+    }
+    applyFilters();
+  }
+  const selectAll = answerAction('全選択', () => setAll(true));
+  const clearAll = answerAction('全解除', () => setAll(false));
+  heading.append(summary, selectAll, clearAll);
+  qualifications.append(heading, options);
   let previousOptions;
   function updateQualifications(cards) {
     const names = new Map();
@@ -1578,26 +1622,32 @@ function setupHomeReview() {
       const { id, qualification } = keyMeta(card.key);
       names.set(id, qualification);
     }
-    const selected = [...names].filter(([id]) => !excluded.has(id));
-    summary.textContent = '資格：' + (selected.length === names.size ? 'すべて'
-      : selected.map(([, name]) => name).join('、') || '未選択');
+    qualifications.hidden = !names.size;
     const signature = JSON.stringify([...names]);
-    if (signature === previousOptions) return;
-    previousOptions = signature;
-    options.replaceChildren();
-    for (const [id, name] of names) {
-      const label = el('label', name);
-      const box = el('input');
-      box.type = 'checkbox';
-      box.checked = !excluded.has(id);
-      box.onchange = () => {
-        if (box.checked) excluded.delete(id);
-        else excluded.add(id);
-        applyFilters();
-      };
-      label.prepend(box);
-      options.append(label);
+    if (signature !== previousOptions) {
+      previousOptions = signature;
+      options.replaceChildren();
+      for (const [id, name] of names) {
+        const option = answerAction(qualificationLabel(id, name), () => {
+          if (excluded.has(id)) excluded.delete(id);
+          else excluded.add(id);
+          applyFilters();
+        });
+        option.value = id;
+        option.title = name;
+        option.setAttribute('aria-description', name);
+        options.append(option);
+      }
     }
+    let selected = 0;
+    for (const option of options.children) {
+      const active = !excluded.has(option.value);
+      option.setAttribute('aria-pressed', String(active));
+      if (active) selected++;
+    }
+    summary.textContent = '資格（複数選択可） ' + selected + ' / ' + names.size;
+    selectAll.disabled = selected === names.size;
+    clearAll.disabled = selected === 0;
   }
   const originals = el('div');
   const examControls = examCsvControls();

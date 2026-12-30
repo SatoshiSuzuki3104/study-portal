@@ -63,34 +63,8 @@ function qualifications() {
 function nameOf(id) {
   return qualifications().find((item) => item.id === id)?.name || id;
 }
-const TIMER_LABELS = {
-  den: '電二一',
-  den2: '電二二',
-  pe: '技一次',
-  pe2: '技二次',
-  met: '気象',
-  radio: '一陸技',
-  arch: '一建士',
-  sekoE: '電施補',
-  sekoT: '通施補',
-  sekoP: '管施補',
-  polA: '公大気',
-  polW: '公水質',
-  energy: 'エネ電',
-  bmee: '建設士',
-  fireX: '消甲特',
-  gasK: '高甲機',
-  sc: '支援士',
-  act: 'アクチ',
-  buildingCheck: '建判定',
-  shase: '空衛設',
-  telechief: '伝交換',
-  patent: '弁理士',
-  design2: '二建製',
-};
-
 function qualificationButtons() {
-  const group = node('div', '', 'nx-timer-qualifications');
+  const group = node('div', '', 'nx-qualification-buttons');
   group.setAttribute('role', 'group');
   group.setAttribute('aria-label', '学習する資格');
   const caption = node('div');
@@ -104,7 +78,7 @@ function qualificationButtons() {
     }
   }
   for (const { id, name } of choices) {
-    const option = button(TIMER_LABELS[id] || name.slice(0, 3), () => choose(id));
+    const option = button(qualificationLabel(id, name), () => choose(id));
     option.value = id;
     option.title = name;
     group.append(option);
