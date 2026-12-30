@@ -1169,7 +1169,9 @@ function wander(a, art, species, appearance, id, i, entries) {
     return () => {};
   }
   const { start, length, y, size } = trail;
-  art.style.transformOrigin = '50% 75%';
+  // Match the 80-unit swept box used by animalTrail, independent of CSS width.
+  a.style.width = (80 / W) * 100 + '%';
+  art.style.transformOrigin = 'center';
   let elapsed = i * 5.7,
     previous = 0,
     held = false,
@@ -1192,9 +1194,11 @@ function wander(a, art, species, appearance, id, i, entries) {
     const x = start + length * (0.5 + 0.49 * Math.sin(p));
     const right = Math.cos(p) > 0;
     a.style.left = (x / W) * 100 + '%';
-    a.style.top = ((y - 27) / H) * 100 + '%';
+    a.style.top = ((y - 40 * size) / H) * 100 + '%';
     art.style.transform = 'scale(' + (right !== swim ? size : -size) + ',' + size + ')';
-    drawAnimal(art, species, appearance, elapsed, id, light, size);
+    const gait =
+      species.motion === 'walk' ? ((right ? x : -x) * Math.PI) / (18 * size) : elapsed * 9;
+    drawAnimal(art, species, appearance, elapsed, id, light, size, gait);
   };
 }
 
@@ -1311,13 +1315,13 @@ function drawConstellations(ctx, patterns) {
     for (const [x, y] of points) star(ctx, x, y, 3.5, '#fff6c3');
   }
 }
-function drawAnimal(canvas, species, appearance, t, id, light, size) {
+function drawAnimal(canvas, species, appearance, t, id, light, size, gait) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, 80, 80);
   ctx.save();
-  const beat = Math.sin(t * 9),
+  const beat = Math.sin(gait),
     step = beat * 2.6;
   const natural = {
     fennec: '#efd3a2',
@@ -1606,7 +1610,14 @@ export function groveScene({
   const stageTitle = n('div', '', 'nx-grove-stage-title');
   const skyLabel = n('small');
   stageTitle.append(
-    n('strong', (paper ? 'B11 春の紙庭園' : biome.name) + '　' + trees.length + '/' + cells.length),
+    n(
+      'strong',
+      (paper ? (paper.version === 'premium' ? 'B11' : 'B11 春の紙庭園') : biome.name) +
+        '　' +
+        trees.length +
+        '/' +
+        cells.length,
+    ),
     skyLabel,
   );
 
@@ -2008,6 +2019,8 @@ export function groveScene({
       title: skyLabel,
       nightPreview,
       newTreeId: paper.newTreeId,
+      season: paper.season,
+      harvestId: paper.harvestId,
     });
   else
     animateGrove(
