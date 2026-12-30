@@ -157,7 +157,7 @@ async function refreshHistory(dialog, git, history, valid, signal) {
       history.firstElementChild,
       el(
         'p',
-        '日付を開くと変更ファイルと件名に基づく自動要約を表示します。英数字のリンクから実際の差分を確認できます。',
+        '日付を開くと、追加・削除された行から読み取れる主な変更を表示します。マージは取り込み先の直前の版と比較しています。',
       ),
       search,
       count,
