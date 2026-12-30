@@ -25,6 +25,23 @@ function diary418Today(d = new Date()) {
 function diaryDefaultDate(now = Date.now()) {
   return diary418Today(new Date(now - 4 * 3600000));
 }
+function diaryVoiceTarget(today) {
+  const notes = $('diary418VoiceNotes');
+  return (notes?.value.trim() && notes.dataset.date) || today;
+}
+function renderDiaryVoiceHint(today) {
+  const hint = $('homeDiaryVoiceHint');
+  if (!hint) return;
+  const target = diaryVoiceTarget(today);
+  const [, month, day] = target.split('-').map(Number);
+  const label = month + '月' + day + '日';
+  const message = target === today ? label + 'の日記を開きます。' : label + 'の下書きを開きます。';
+  hint.replaceChildren(
+    el('strong', message),
+    document.createElement('br'),
+    '朝4時までは前日の日記が開きます。',
+  );
+}
 function diary418Date(v) {
   if (
     typeof v !== 'string' ||
@@ -2463,6 +2480,7 @@ function diary418VoiceSetup() {
         if (parts.length) {
           notes.value = [notes.value.trimEnd(), ...parts].filter(Boolean).join('\n');
           notes.dataset.date = date;
+          renderDiaryVoiceHint(diaryDefaultDate());
         }
       };
       recognition.onerror = (event) => {
@@ -2535,9 +2553,10 @@ function diary418VoiceSetup() {
   if (shortcut) {
     shortcut.hidden = false;
     shortcut.onclick = async () => {
-      const draftDate = notes.value.trim() && notes.dataset.date;
+      const today = diaryDefaultDate();
+      const draftDate = diaryVoiceTarget(today);
       setMode40('diary');
-      if (draftDate && draftDate !== diaryDefaultDate()) {
+      if (draftDate !== today) {
         window.world500OpenDiary?.(draftDate);
         status.textContent = draftDate + ' の下書きが残っているため、その日付を開きました。';
       } else {
