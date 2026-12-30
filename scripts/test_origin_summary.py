@@ -67,3 +67,15 @@ class OriginSummaryTests(unittest.TestCase):
         summary = note("-<p>案内です。前の日です。</p>\n+<p>案内です。翌日です。</p>", "index.html")
         self.assertIn("翌日", summary)
         self.assertNotIn("案内です", summary)
+
+    def test_focus_on_behavior(self):
+        patch_body = b"--- a/view\n+++ b/view\n@@ -1 +1 @@\n-width: 7%;\n+width: 9%;"
+        style = analyze("screen.css", patch_body)
+        self.assertEqual(combine(style).count("9%"), 1)
+        logic = analyze(
+            "ui.js",
+            b"--- a/ui\n+++ b/ui\n@@ -0,0 +1,2 @@\n+function renderQuiz() {}\n+renderQuiz();",
+        )
+        text = combine(sorted(style + logic, key=lambda t: -t[0]))
+        self.assertIn("一問一答", text)
+        self.assertNotIn("9%", text)
