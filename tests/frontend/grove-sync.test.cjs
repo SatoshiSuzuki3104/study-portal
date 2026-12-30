@@ -204,3 +204,40 @@ test('server CAS race, local mutation and missing confirmation never mark synchr
   assert.equal((await phone.read(scope)).base, null);
   assert.deepEqual((await phone.read(scope)).backup.data, next.data);
 });
+
+test('a valid older forest cannot undo a harvest in either direction', async () => {
+  const { plan, save, changed, local } = await fixture();
+  const spent = await save(changed('spent', 1));
+  const remote = { revision: 3, backup: spent };
+  const base = (await plan(spent, remote)).confirmedBase;
+  assert.equal((await plan(local, remote, base)).action, 'conflict');
+  assert.equal((await plan(spent, { revision: 4, backup: local }, base)).action, 'conflict');
+});
+
+test('timer history alone cannot erase a forest, but a matching subset can bootstrap', async () => {
+  const { plan, save, initial, local, base } = await fixture();
+  const history = await save({ sessions: initial.sessions });
+  const remote = { revision: 1, backup: local };
+  assert.equal((await plan(history, remote, base)).action, 'conflict');
+  assert.equal((await plan(local, { revision: 2, backup: history }, base)).action, 'conflict');
+  assert.equal((await plan(history, remote)).action, 'pull');
+  const fork = await save({ sessions: [{ ...initial.sessions[0], subject: '別の記録' }] });
+  assert.equal((await plan(fork, remote)).action, 'conflict');
+});
+
+test('timer edits retain the original interval and cannot roll back on reconnect', async () => {
+  const { plan, save, initial, local, base } = await fixture();
+  const [, , core] = await modules;
+  const edited = structuredClone(initial);
+  core.saveManualSession(edited, {
+    ...initial.sessions[0],
+    subject: '修正',
+    now: now + 1,
+    edit: true,
+  });
+  const backup = await save(edited);
+  assert.equal((await plan(backup, { revision: 1, backup: local }, base)).action, 'push');
+  const remote = { revision: 2, backup };
+  const confirmed = (await plan(backup, remote)).confirmedBase;
+  assert.equal((await plan(local, remote, confirmed)).action, 'conflict');
+});

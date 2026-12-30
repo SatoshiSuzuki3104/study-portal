@@ -30,7 +30,10 @@ async function replica(file, scope, now, qualificationIds) {
   return { data, digest };
 }
 function pristine(data) {
-  if (data.sessions.length || data.groveStudyQueue?.length) return false;
+  return !data.sessions.length && emptyForest(data);
+}
+function emptyForest(data) {
+  if (data.groveStudyQueue?.length) return false;
   if (data.groveLog && serialize(data.groveLog) !== serialize(emptyGrove())) return false;
   if (!data.grove) return true;
   const game = data.grove;
@@ -41,6 +44,37 @@ function pristine(data) {
       serialize(createEcosystem(game.ecosystem.scope, game.ecosystem.seed))
   );
 }
+// A newer transport revision can still contain an older offline snapshot.
+function retainsHistory(previous, next) {
+  const prefix = (before = [], after = []) =>
+    before.length <= after.length && serialize(before) === serialize(after.slice(0, before.length));
+  if (previous.grove && !emptyForest(previous)) {
+    if (
+      !next.grove ||
+      next.grove.ms < previous.grove.ms ||
+      previous.grove.ecosystem.seed !== next.grove.ecosystem.seed ||
+      !prefix(previous.grove.claimed, next.grove.claimed) ||
+      !prefix(previous.grove.ecosystem.events, next.grove.ecosystem.events)
+    )
+      return false;
+  }
+  if (!prefix(previous.groveStudyQueue, next.groveStudyQueue)) return false;
+  for (const key of ['plants', 'workouts', 'archive', 'archivedSources'])
+    if (!prefix(previous.groveLog?.[key], next.groveLog?.[key])) return false;
+  const rows = new Map(next.sessions.map((row) => [row.id, row]));
+  return previous.sessions.every((row) => {
+    const updated = rows.get(row.id);
+    if (!updated || updated.mode !== row.mode) return false;
+    if (serialize(row) === serialize(updated)) return true;
+    const prior = updated.revisions?.[row.revisions?.length ?? 0];
+    return (
+      prior &&
+      prefix(row.revisions, updated.revisions) &&
+      ['start', 'end', 'subject', 'qualification', 'review'].every((key) => prior[key] === row[key])
+    );
+  });
+}
+
 const revisionValid = (value) => Number.isSafeInteger(value) && value > 0;
 
 // remote === undefined means read failed/unavailable; remote === null means
@@ -92,14 +126,23 @@ export async function planGroveSync({ scope, local, remote, base, now, qualifica
     };
   }
   if (!base) {
-    // First synchronization may migrate an empty device. Two non-empty
-    // histories may have spent the same rights: neither can overwrite the other.
     if (pristine(here.data)) return { ...result, action: 'pull', reason: 'empty-local' };
     if (pristine(there.data)) return { ...result, action: 'push', reason: 'empty-remote' };
+    // First synchronization may migrate an empty device. Two non-empty
+    // histories may have spent the same rights: neither can overwrite the other.
+    if (emptyForest(here.data) && !emptyForest(there.data) && retainsHistory(here.data, there.data))
+      return { ...result, action: 'pull', reason: 'empty-local' };
+    if (emptyForest(there.data) && !emptyForest(here.data) && retainsHistory(there.data, here.data))
+      return { ...result, action: 'push', reason: 'empty-remote' };
     return { ...result, action: 'conflict', reason: 'first-sync-diverged' };
   }
   if (pristine(here.data) || pristine(there.data))
     return { ...result, action: 'conflict', reason: 'unexpected-empty' };
+  if (
+    (here.digest === base.digest && !retainsHistory(here.data, there.data)) ||
+    (there.digest === base.digest && !retainsHistory(there.data, here.data))
+  )
+    return { ...result, action: 'conflict', reason: 'history-regression' };
   if (here.digest === base.digest) return { ...result, action: 'pull', reason: 'remote-only' };
   if (there.digest === base.digest) return { ...result, action: 'push', reason: 'local-only' };
   return { ...result, action: 'conflict', reason: 'concurrent-changes' };
