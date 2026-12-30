@@ -465,7 +465,7 @@
   max-height: calc(100dvh - 24px);
   background: #102c2d;
   color: var(--grove-ink);
-  border: 1px solid #67968c;
+  border: 0;
   border-radius: 18px;
   box-shadow: 0 20px 90px #041c2277;
 }
@@ -567,7 +567,7 @@
   align-self: start;
   overflow: hidden;
   isolation: isolate;
-  border: 1px solid #7daca3;
+  border: 0;
   border-radius: 16px;
   background: #61a397;
   user-select: none;
@@ -590,7 +590,7 @@
   padding: 9px 14px;
   background: #142f35d9;
   color: #f4faea;
-  border: 1px solid #c7e5d361;
+  border: 0;
   border-radius: 11px;
   pointer-events: none;
   box-shadow: 0 5px 18px #17393925;
@@ -864,6 +864,9 @@
 .nx-grove-pocket button {
   margin-left: auto;
   min-height: 34px;
+}
+.nx-grove-stage:not([data-phase='夜']) > .nx-grove-sr {
+  display: none;
 }
 .nx-grove-sr {
   position: absolute;
@@ -1205,4 +1208,48 @@
 .nx-grove-animal-hit:hover .nx-grove-animal-tag,
 .nx-grove-animal-hit:focus-visible .nx-grove-animal-tag {
   opacity: 1;
+}
+
+.nx-grove-full .nx-forest-tools {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.nx-grove-full .nx-forest-tools button {
+  color: #f1fbef;
+  background: linear-gradient(145deg, #295552, #1e4144);
+  border: 1px solid #59817b;
+  border-radius: 12px;
+  padding: 10px 2px;
+  font: inherit;
+  font-size: clamp(12px, 1.2vw, 15px);
+  font-weight: 650;
+}
+.nx-grove-full .nx-forest-tools button:is(:hover, :focus-visible) {
+  color: #152f32;
+  background: #dbedba;
+}
+.nx-grove-full .nx-grove .nx-grove-pocket small,
+.nx-grove-full .nx-grove .nx-grove-room small,
+.nx-grove-full .nx-grove .nx-grove-inspector small,
+.nx-grove-full .nx-grove .nx-grove-stage-title small {
+  color: #d8eee6;
+  font-size: clamp(11px, 1vw, 13px);
+}
+.nx-grove-full .nx-grove button:disabled {
+  opacity: 1;
+  color: #cededa;
+  background: #203e40;
+  border-color: #476462;
+}
+.nx-grove-full .nx-grove button.nx-grove-room:disabled {
+  background: #19343a;
+  border-color: #425d60;
+}
+.nx-grove-full .nx-grove button.nx-grove-room:disabled small {
+  color: #bbcec9;
+}
+.nx-grove-full .nx-grove-stage-title {
+  background: linear-gradient(115deg, #0e2a39ea, #193c47ba);
+  box-shadow: none;
 }

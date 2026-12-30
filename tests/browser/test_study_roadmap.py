@@ -279,6 +279,9 @@ def run_grove(browser, width):
     launch.click()
     dialog = page.locator("#nx-roadmap-dialog")
     dialog.get_by_role("button", name="学習の森で遊ぶ・試遊", exact=True).click()
+    tools = dialog.locator(".nx-forest-tools button")
+    assert tools.count() == 3
+    assert tools.first.evaluate("e => getComputedStyle(e).backgroundColor !== 'rgb(255, 255, 255)'")
     dialog.get_by_role("button", name="試遊の森", exact=True).click()
     stage = dialog.locator(".nx-grove-stage")
     assert stage.is_visible() and stage.locator("canvas.nx-grove-landscape").is_visible()
