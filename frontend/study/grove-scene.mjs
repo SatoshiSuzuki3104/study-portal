@@ -874,8 +874,7 @@ export function groveScene({
   let selected = null,
     candidate = null,
     drag = null,
-    picking = false,
-    animalSelected = false;
+    picking = false;
   function allowed(e) {
     return (
       credits.length > 0 &&
@@ -1008,7 +1007,6 @@ export function groveScene({
       );
   }
   function choose(e) {
-    animalSelected = false;
     if (picking && selected && selected !== e) {
       candidate = e;
       picking = false;
@@ -1093,18 +1091,15 @@ export function groveScene({
     el.addEventListener('pointerenter', () => {
       if (!drag) {
         preview(entry);
-        if (!selected && !animalSelected) show(entry);
       }
     });
     el.addEventListener('pointerleave', () => {
       if (!drag) {
         preview(selected);
-        if (!selected && !animalSelected) show(null);
       }
     });
     el.addEventListener('focus', () => {
       preview(entry);
-      if (!selected && !animalSelected) show(entry);
     });
     el.addEventListener('pointerdown', (event) => {
       if (event.button !== 0) return;
@@ -1116,7 +1111,6 @@ export function groveScene({
       if (!drag || drag.entry !== entry) return;
       if (!drag.moved && Math.hypot(event.clientX - drag.x, event.clientY - drag.y) > 7) {
         drag.moved = true;
-        animalSelected = false;
         selected = entry;
         picking = false;
         drag.ghost = ghost(entry);
@@ -1157,7 +1151,6 @@ export function groveScene({
         selected = null;
         candidate = null;
         picking = false;
-        animalSelected = true;
         mark();
         const collect = button(
           species.name + 'の素材採取',

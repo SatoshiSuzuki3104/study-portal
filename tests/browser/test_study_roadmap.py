@@ -364,7 +364,8 @@ def run_grove(browser, width):
     )
     assert max(sky[:3]) < 110, "Deep sea must not render a bright sky/moon"
     stage.get_by_role("button", name="深海発光樹を選択", exact=True).click()
-    assert dialog.get_by_role("button", name="深海発光樹を収穫", exact=True).is_enabled()
+    dialog.get_by_role("button", name="深海発光樹を収穫", exact=True).click()
+    assert dialog.get_by_text("収穫権：6回", exact=True).is_visible()
     title = dialog.get_by_role("heading", name="試遊の森", exact=True)
     for _ in range(5):
         title.click()
