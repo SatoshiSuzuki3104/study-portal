@@ -559,3 +559,62 @@ test('exploration room timestamps and automatic harvest stay within the current 
   assert.equal(harvestRoom(next, event, now), next);
   assert.throws(() => harvestRoom(state, { ...event, island: 99 }, now));
 });
+
+test('stage addresses preserve legacy islands, isolate floors and reject noncanonical IDs', async () => {
+  const core = await load();
+  const { BIOMES } = await catalog();
+  const state = core.createEcosystem(scope, 'stage-seed');
+  state.earnedTrees = 750;
+  const ids = new Set();
+  for (const floor of core.GROVE_FLOORS)
+    for (const biome of BIOMES) ids.add(core.groveStageId(floor, biome.id));
+  assert.equal(ids.size, 360);
+  for (let island = 0; island < 31; island++) {
+    const id = core.legacyStageId(island);
+    assert.equal(id, 'ground:' + BIOMES[island % 30].id + ':' + Math.floor(island / 30));
+    assert.equal(core.resolveGroveStage(state, scope, id).island, island);
+  }
+  assert.equal(core.resolveGroveStage(state, scope, 'ground:desert:1').unlocked, false);
+  assert.equal(core.resolveGroveStage(state, scope, 'b02:meadow:0').unlocked, false);
+  assert.equal(core.resolveGroveStage(state, scope, 'b05:meadow:0').unlocked, false);
+  for (const invalid of ['ground:meadow:00', 'b12:meadow:0', 'b02:other:0', 'ground:meadow:-1'])
+    assert.throws(() => core.resolveGroveStage(state, scope, invalid));
+  assert.throws(() => core.resolveGroveStage(state, 'other', 'ground:meadow:0'));
+});
+
+test('scoped stage layout migration only adds metadata, preserving legacy rewards and history', async () => {
+  const core = await load();
+  const adapter = await import('../../frontend/study/grove-mvp.mjs');
+  const { emptyLedger } = await import('../../frontend/study/roadmap-core.mjs');
+  const ledger = emptyLedger();
+  const old = core.createEcosystem(scope, 'stage-seed');
+  delete old.stageLayout;
+  old.earnedTrees = 1;
+  const event = { scope, id: 'study-tree:1', at, ordinal: 1, island: 0, confirmed: true };
+  const ecosystem = core.rewardStudyTree(old, event, at);
+  ledger.grove = { schema: 1, ms: 25 * 60_000, claimed: ['old-session'], ecosystem };
+  const before = structuredClone(ledger.grove);
+  const migrated = adapter.claimGroveStudy(ledger, scope, 'unused-seed', at);
+  assert.deepEqual(migrated.ecosystem.stageLayout, { version: 1, scope });
+  assert.deepEqual(
+    { ...migrated.ecosystem, stageLayout: undefined },
+    {
+      ...before.ecosystem,
+      stageLayout: undefined,
+    },
+  );
+  assert.equal(adapter.availableHarvestOrdinals(migrated.ecosystem).length, 1);
+  assert.deepEqual(adapter.claimGroveStudy(ledger, scope, 'unused-seed', at), migrated);
+  assert.deepEqual(JSON.parse(JSON.stringify(migrated)), migrated);
+  const unknown = structuredClone(migrated);
+  unknown.ecosystem.stageLayout.version = 2;
+  ledger.grove = unknown;
+  assert.throws(() => adapter.claimGroveStudy(ledger, scope, 'unused-seed', at));
+  assert.equal(ledger.grove, unknown);
+  assert.throws(() => core.rewardStudyTree(unknown.ecosystem, event, at));
+  const foreign = structuredClone(migrated.ecosystem);
+  foreign.stageLayout.scope = 'other-account';
+  assert.throws(() => core.ensureStageLayout(foreign, scope));
+  const demo = adapter.createGroveDemo(at);
+  assert.notEqual(demo.stageLayout.scope, scope);
+});
