@@ -305,3 +305,54 @@ test('offline timer forks survive reconnect while older copies cannot undo a cor
     }
   }
 });
+
+test('ordinary account merge cannot resurrect or roll back an older forest', () => {
+  const stale = { groveReplica: { revision: 1 }, other: 2 };
+  const fresh = { groveReplica: { revision: 3 } };
+  assert.equal(merge(fresh, stale, fresh).groveReplica.revision, 3);
+  assert.equal(merge({}, stale, {}).groveReplica, undefined);
+  assert.equal(merge(fresh, stale, fresh).other, 2);
+});
+
+test('forest transport preserves unrelated state and binds CAS to the authenticated read', async () => {
+  const calls = [];
+  const context = {
+    window: {},
+    TextEncoder,
+    session: { user: { id: 'alice' } },
+    canSyncStudy: () => true,
+    account: () => 'A',
+    token: async () => 'fixture',
+    clone: structuredClone,
+    plain: (v) => v && typeof v === 'object',
+    confirmedRemote: {},
+    schedule() {},
+    request: async (path, options) => {
+      calls.push({ path, options });
+      return options.method
+        ? { ok: true, revision: 10 }
+        : [{ revision: 9, payload: { other: 42 } }];
+    },
+  };
+  vm.runInNewContext(
+    cloud.slice(
+      cloud.indexOf('  let groveCache ='),
+      cloud.indexOf('  window.portalTimerHistory ='),
+    ),
+    context,
+  );
+  const store = context.window.portalGroveStore('A');
+  const write = { expectedRevision: 0, backup: { scope: 'A' } };
+  assert.equal(await store.read('A'), null);
+  assert.equal((await store.cas('A', write)).ok, true);
+  assert.equal(calls[1].options.body.p_expected, 9);
+  assert.equal(calls[1].options.body.p_payload.other, 42);
+  assert.equal(calls[1].options.body.p_payload.groveReplica.revision, 1);
+  assert.equal((await store.cas('A', write)).ok, false);
+  await store.read('A');
+  context.token = async () => {
+    context.session.user.id = 'bob';
+  };
+  await assert.rejects(store.cas('A', write), /保存対象/);
+  assert.equal(calls.length, 3);
+});
