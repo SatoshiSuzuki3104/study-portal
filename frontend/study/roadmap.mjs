@@ -391,6 +391,15 @@ function updateState(next) {
 let groveBusy = false;
 let grovePending = false;
 let groveStatus = '';
+let lastGroveSync = '';
+function groveStatusText() {
+  return [groveStatus, lastGroveSync].filter(Boolean).join(' ・ ');
+}
+function displayGroveStatus(text) {
+  groveStatus = text;
+  const status = document.getElementById('grove-sync-status');
+  if (status) status.textContent = groveStatusText();
+}
 function queueGroveSync() {
   grovePending = true;
   if (!groveBusy) void runGroveSync();
@@ -398,20 +407,19 @@ function queueGroveSync() {
 async function runGroveSync() {
   grovePending = false;
   const target = scope;
-  if (
-    !target ||
-    target === 'guest' ||
-    target !== hostScope() ||
-    waiting ||
-    ledger.active ||
-    document.hidden ||
-    navigator.onLine === false
-  )
+  if (!target || target === 'guest' || target !== hostScope() || waiting || document.hidden) return;
+  if (ledger.active || navigator.onLine === false) {
+    displayGroveStatus(ledger.active ? '計測終了後に森を同期' : 'オフライン・森の変更は未送信');
     return;
+  }
   groveBusy = true;
   try {
     const remoteStore = window.portalGroveStore?.(target);
-    if (!remoteStore) return;
+    if (!remoteStore) {
+      displayGroveStatus('森の同期待ち（端末に保持）');
+      return;
+    }
+    displayGroveStatus('森を同期中');
     const qualificationIds = qualifications().map((item) => item.id);
     const localStore = createGroveLocalStore({
       repository: storage,
@@ -430,7 +438,8 @@ async function runGroveSync() {
     if (result.action === 'synced') {
       const saved = await storage.read(target);
       if (scope !== target || target !== hostScope() || waiting) return;
-      groveStatus = '森の同期確認 ' + new Date().toLocaleTimeString('ja-JP');
+      groveStatus = '';
+      lastGroveSync = '森の最終同期 ' + new Date().toLocaleTimeString('ja-JP');
       updateState(saved);
       if (result.reason && dialog.open && panel === 'grove' && !groveDemo) renderPanel();
     } else if (result.action === 'conflict') {
@@ -443,12 +452,12 @@ async function runGroveSync() {
     if (scope === target) groveStatus = '森の同期を再試行します。端末の記録を保持しています。';
   } finally {
     groveBusy = false;
-    const status = document.getElementById('grove-sync-status');
-    if (status) status.textContent = groveStatus;
+    displayGroveStatus(groveStatus);
     if (grovePending) queueMicrotask(queueGroveSync);
   }
 }
 window.addEventListener('online', queueGroveSync);
+window.addEventListener('offline', queueGroveSync);
 setInterval(queueGroveSync, 60000);
 async function change(update, success, redraw = true) {
   const target = scope;
@@ -476,6 +485,7 @@ async function syncContext() {
   const target = hostScope();
   const ticket = ++contextTicket;
   if (scope !== target) {
+    lastGroveSync = '';
     groveStatus = '';
     sessions = [];
     timerConflicts = [];
@@ -1149,7 +1159,7 @@ function renderTimer() {
 function renderGrove() {
   heading.textContent = '学習の森';
   if (!groveDemo && scope !== 'guest')
-    body.append(Object.assign(node('small', groveStatus), { id: 'grove-sync-status' }));
+    body.append(Object.assign(node('small', groveStatusText()), { id: 'grove-sync-status' }));
   const groveState = groveDemo ? demoGrove : ledger.grove?.ecosystem;
   const lastEvent = groveState?.events.find(
     (row) =>
