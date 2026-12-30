@@ -79,3 +79,13 @@ test('ORIGIN counts every commit across years and rejects duplicate or missing r
   assert.throws(() => summarizeHistory({ revision, days: days.slice(0, 1) }));
   assert.throws(() => summarizeHistory({ revision, days: [...days, days[2]] }));
 });
+
+test('ORIGIN accepts Japanese notes alongside legacy entries and rejects malformed notes', async () => {
+  const { summarizeHistory } = await import('../../frontend/origin/archive.mjs');
+  const revision = 'c'.repeat(40);
+  const row = [revision, 'Add files via upload', false, '日記の画面を更新。'];
+  const data = { revision, days: [['2026-12-30', [row]]] };
+  assert.equal(summarizeHistory(data).total, 1);
+  row[3] = {};
+  assert.throws(() => summarizeHistory(data));
+});

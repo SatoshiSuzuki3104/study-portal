@@ -65,12 +65,13 @@ export function summarizeHistory({ revision, days }) {
   const hash = /^[a-f0-9]{40}$/;
   for (const [date, entries] of days) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw Error('Invalid date');
-    for (const [sha, title, merge] of entries) {
+    for (const [sha, title, merge, summary] of entries) {
       if (
         !hash.test(sha) ||
         seen.has(sha) ||
         typeof title !== 'string' ||
-        typeof merge !== 'boolean'
+        typeof merge !== 'boolean' ||
+        (summary !== undefined && typeof summary !== 'string')
       )
         throw Error('Invalid commit');
       seen.add(sha);
@@ -88,13 +89,20 @@ function commitDay(date, entries) {
   group.ontoggle = () => {
     if (!group.open || group.childElementCount > 1) return;
     const list = el('ol', '');
-    for (const [sha, title, merge] of entries) {
+    for (const [sha, title, merge, summary] of entries) {
       const item = el('li', '');
       const link = el('a', sha.slice(0, 8));
       link.href = repository + '/commit/' + sha;
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
-      item.append(link, (merge ? '　マージ · ' : '　') + (title || '件名なし'));
+      item.append(link, merge ? '　マージ　' : '　');
+      if (summary) {
+        const source = el('details', '', 'origin-source');
+        source.append(el('summary', '元の件名'), el('small', title || '件名なし'));
+        item.append(summary, source);
+      } else {
+        item.append(title || '件名なし');
+      }
       list.append(item);
     }
     group.append(list);
@@ -114,7 +122,7 @@ async function refreshHistory(dialog, git, history, valid, signal) {
     const { days, revision } = data;
     const search = el('input', '');
     search.type = 'search';
-    search.placeholder = '件名・SHA・日付で検索';
+    search.placeholder = '要約・件名・SHA・日付で検索';
     search.setAttribute('aria-label', search.placeholder);
     const results = el('div', '');
     const count = el('small', '');
@@ -127,7 +135,10 @@ async function refreshHistory(dialog, git, history, valid, signal) {
           !query || date.includes(query)
             ? entries
             : entries.filter(
-                ([sha, title]) => sha.includes(query) || title.toLowerCase().includes(query),
+                ([sha, title, , summary = '']) =>
+                  sha.includes(query) ||
+                  title.toLowerCase().includes(query) ||
+                  summary.toLowerCase().includes(query),
               );
         if (filtered.length || !query) groups.unshift(commitDay(date, filtered));
         matches += filtered.length;
@@ -144,7 +155,10 @@ async function refreshHistory(dialog, git, history, valid, signal) {
     );
     history.replaceChildren(
       history.firstElementChild,
-      el('p', '日付を開くと全件の件名を表示します。SHAからGitHubの変更内容を確認できます。'),
+      el(
+        'p',
+        '日付を開くと変更ファイルと件名に基づく自動要約を表示します。英数字のリンクから実際の差分を確認できます。',
+      ),
       search,
       count,
       results,
