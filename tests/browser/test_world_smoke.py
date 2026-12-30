@@ -43,7 +43,7 @@ def check_home_review(browser, document):
         const activityDateLabel = key => key;
         function sp32CardSchedule(id) {
           const last = Object.values(db.cardReviews).filter(e => e.key === id).pop();
-          return {last, due: last ? '2026-12-27' : todayJST()};
+          return {last, due: last ? new Date(Date.parse(last.date) + 86400000).toISOString().slice(0,10) : todayJST()};
         }
         const state = JSON.parse(localStorage.getItem('fixture') || '{}');
         function persist() { localStorage.setItem('fixture', JSON.stringify(state)); }
@@ -128,9 +128,12 @@ def check_home_review(browser, document):
     expect(button("期限到来 1")).to_be_visible()
     page.evaluate("today = '2026-12-29'; refreshHomeReview()")
     button("期限到来 2").click()
-    if page.get_by_text("Q2", exact=True).is_visible():
-        button("次へ").click()
+    expect(page.locator("#homeReview")).to_contain_text("再復習を優先（残り1枚）")
     expect(page.get_by_text("3日ぶりの再復習")).to_be_visible()
+    button("答えを表示").click()
+    button("理解できた").click()
+    expect(page.get_by_text("Q2", exact=True)).to_be_visible()
+    page.evaluate("delete db.cardReviews[Object.keys(db.cardReviews).pop()]; refreshHomeReview()")
     button("今日の再挑戦 0").click()
     page.evaluate("today = '2026-12-26'; refreshHomeReview()")
     expect(page.locator("#homeReview")).to_contain_text("今日の復習 1枚")
