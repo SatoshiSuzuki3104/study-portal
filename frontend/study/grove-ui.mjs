@@ -1,5 +1,5 @@
-import { SPECIES } from './grove-catalog.mjs';
-import { groveScene } from './grove-scene.mjs';
+import { BIOMES, SPECIES } from './grove-catalog.mjs';
+import { groveScene, landscapePreview } from './grove-scene.mjs';
 import { explorationMap, harvestRoom, harvestableRoomTrees } from './grove-explore.mjs';
 import { TREE_SPECIES, CELESTIAL_PATTERNS } from './grove-tree-catalog.mjs';
 import {
@@ -54,6 +54,59 @@ function node(tag, text = '', className = '') {
   element.textContent = text;
   if (className) element.className = className;
   return element;
+}
+
+function atlas(state, island, night, onIsland, back) {
+  const panel = node('section', '', 'nx-grove-atlas');
+  const total = BIOMES.length;
+  const unlocked = state ? unlockedIslandCount(state) : 0;
+  const pageCount = Math.max(1, Math.ceil(unlocked / total));
+  const grid = node('div', '', 'nx-grove-panorama');
+  const header = node('div', '', 'nx-grove-islandbar');
+  const heading = node('strong', '全ステージ ・ ' + total + '種類');
+  header.append(heading, button('森に戻る', back));
+  if (pageCount > 1)
+    header.append(
+      select(
+        '周回を選択',
+        Array.from({ length: pageCount }, (_, i) => [i, i + 1 + '周目']),
+        Math.floor(island / total),
+        (value) => paint(Number(value)),
+      ),
+    );
+  function paint(page) {
+    grid.replaceChildren();
+    const groups = BIOMES.map(() => ({ trees: [], animals: 0 }));
+    const offset = page * total;
+    for (const tree of state?.trees || [])
+      if (tree.status === 'active') groups[tree.island - offset]?.trees.push(tree);
+    for (const animal of state?.animals || []) {
+      const group = groups[animal.island - offset];
+      if (group && animal.status !== 'processed') group.animals++;
+    }
+    BIOMES.forEach(({ id, name }, i) => {
+      const index = offset + i,
+        locked = index >= unlocked;
+      const { trees, animals } = groups[i];
+      const card = button('', () => onIsland(index), locked);
+      if (!locked && index === island) card.setAttribute('aria-current', 'location');
+      const picture = landscapePreview(id, trees, night);
+      card.append(
+        picture,
+        node('strong', index + 1 + '　' + name),
+        node(
+          'small',
+          locked
+            ? '未解放'
+            : (index === island ? '現在地 ・ ' : '') + trees.length + '本 ・ ' + animals + '匹',
+        ),
+      );
+      grid.append(card);
+    });
+  }
+  paint(Math.floor(island / total));
+  panel.append(header, grid);
+  return panel;
 }
 
 function button(label, action, disabled = false) {
@@ -199,6 +252,13 @@ export function grovePanel({
     toolbar.append(
       button(state ? '確定した学習報酬を確認' : '森を開始・学習報酬を受け取る', onClaim),
     );
+  if (!state) toolbar.append(button('全ステージを一望', () => onView('atlas')));
+  if (view === 'atlas') {
+    wrapper.append(
+      atlas(state, state ? island : 0, demo && nightPreview, onIsland, () => onView('forest')),
+    );
+    return wrapper;
+  }
   if (!state) {
     wrapper.append(
       groveScene({
@@ -242,6 +302,7 @@ export function grovePanel({
       i + 1 + '｜' + islandBiome(i).name,
     ]);
     bar.append(select('島を選択', islands, island, (value) => onIsland(Number(value))));
+    bar.append(button('全ステージを一望', () => onView('atlas')));
     if (demo) bar.append(button(nightPreview ? '昼夜自動表示' : '夜空を試す', onNight));
     bar.append(
       button(demo ? '体験用の動物を呼ぶ' : '筋トレを記録（自己申告）', () => {

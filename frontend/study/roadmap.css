@@ -722,26 +722,18 @@
 .nx-grove-animal-hit {
   position: absolute;
   z-index: 175;
-  width: 7%;
+  width: 9%;
   min-height: 0 !important;
   background: none !important;
   border: 0 !important;
   padding: 0 !important;
   transform: translate(-50%, -50%);
-  animation: nx-grove-trot 3s ease-in-out infinite alternate;
+  touch-action: manipulation;
   cursor: pointer;
 }
 .nx-grove-animal-hit canvas {
   width: 100%;
   display: block;
-}
-.nx-grove-animal-hit[data-motion='fly'] {
-  animation: nx-grove-trot 3s ease-in-out infinite alternate;
-}
-@keyframes nx-grove-trot {
-  to {
-    transform: translate(-20%, -60%);
-  }
 }
 .nx-grove-inspector {
   display: flex;
@@ -1054,25 +1046,51 @@
     height: 100dvh;
   }
 }
-/* Animate the sprite inside a stable touch target, rather than moving the target. */
-.nx-grove-animal-hit,
-.nx-grove-animal-hit[data-motion='fly'] {
-  animation: none;
-}
+
 .nx-grove-animal-hit canvas {
-  animation: nx-grove-sprite 2.6s ease-in-out infinite alternate;
   pointer-events: none;
 }
-@keyframes nx-grove-sprite {
-  to {
-    transform: translate(12%, -8%);
-  }
+.nx-grove-stage.is-dragging .nx-grove-animal-hit {
+  pointer-events: none;
 }
-@media (prefers-reduced-motion: reduce) {
-  .nx-grove-animal-hit canvas {
-    animation: none;
-  }
+.nx-grove-panorama {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(145px, 45%), 1fr));
+  gap: 8px;
+  margin-top: 10px;
 }
+.nx-grove-full
+  .nx-grove
+  .nx-grove-panorama
+  button:not(.nx-grove-tree-hit):not(.nx-grove-animal-hit) {
+  display: grid;
+  gap: 3px;
+  text-align: left;
+  padding: 0 0 7px;
+  overflow: hidden;
+  opacity: 1;
+  color: #ecfaec;
+  background: #1c4441;
+}
+.nx-grove-panorama canvas {
+  width: 100%;
+  display: block;
+}
+.nx-grove-panorama :disabled canvas {
+  filter: saturate(0.73);
+}
+.nx-grove-panorama strong,
+.nx-grove-panorama small {
+  padding: 0 7px;
+  white-space: normal;
+}
+.nx-grove-panorama small {
+  color: #c0dad4;
+}
+.nx-grove-panorama [aria-current] {
+  outline: 2px solid #d9e8aa;
+}
+
 .nx-grove-side {
   display: grid;
   gap: 10px;
