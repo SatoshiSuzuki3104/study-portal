@@ -336,3 +336,42 @@ test('conflict backup validates both candidates and retains both branches after 
   }
   assert.throws(() => restore(c.emptyLedger(), undefined), /競合候補/);
 });
+
+test('a third offline edit can be resolved after choosing a later end on another device', async () => {
+  const c = await load();
+  const original = active(c);
+  c.finishSession(original, 'one', base + hour);
+  function edit(subject, end, at) {
+    const d = structuredClone(original);
+    c.saveManualSession(d, {
+      ...d.sessions[0],
+      subject,
+      end: base + end * hour,
+      edit: true,
+      now: base + at * hour,
+    });
+    return d.sessions[0];
+  }
+  const now = base + 8 * hour;
+  const shared = c.resolveTimerConflict(
+    { local: edit('A', 1, 2), shared: edit('B', 5, 6) },
+    'shared',
+    ['met'],
+    now,
+  );
+  const pair = { shared, local: edit('C', 1, 3) };
+  const backup = { ...c.emptyLedger(), sessions: [shared], timerConflicts: [pair] };
+  for (const timerChoice of ['local', 'shared']) {
+    const expected = c.resolveTimerConflict(pair, timerChoice, ['met'], now);
+    assert.deepEqual(
+      expected.revisions.map((r) => r.subject),
+      ['', 'B', '', 'A', 'B', '', 'C'],
+    );
+    assert.equal(expected.revisions[4].changedAt, base + 6 * hour);
+    const d = c.emptyLedger();
+    for (const time of [now, now + hour]) {
+      c.mergeBackup(d, JSON.parse(JSON.stringify(backup)), ['met'], time, { timerChoice });
+      assert.deepEqual(d.sessions, [expected]);
+    }
+  }
+});

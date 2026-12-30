@@ -318,7 +318,7 @@ export function resolveTimerConflict(pair, choice, qualificationIds, now) {
     const { start, end, qualification, subject, review } = row;
     const prior = row.revisions || [];
     // Use the recorded edit time, not the import time, for repeatable restores.
-    const changedAt = prior.at(-1)?.changedAt ?? end;
+    const changedAt = prior.reduce((latest, item) => Math.max(latest, item.changedAt), end);
     for (const item of [...prior, { start, end, qualification, subject, review, changedAt }]) {
       if (
         !qualificationIds.includes(item.qualification) ||
