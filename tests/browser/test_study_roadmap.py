@@ -42,6 +42,7 @@ def run_browser(browser, width):
         choice.click()
         assert choice.get_attribute("aria-pressed") == "true"
         assert picker.locator('[aria-pressed="true"]').count() == 1
+    assert dialog.get_by_label("1番目の島に成木が0本").is_visible()
     dialog.get_by_text("NEXUS学習を開始", exact=True).click()
     page.wait_for_function(
         "document.querySelector('#nx-roadmap-launch').classList.contains('is-running')"
@@ -192,6 +193,12 @@ def run_context_regression(browser):
     switch("fixture-a")
     switch("fixture-b")
     launch.click()
+    dialog.get_by_text("学習の森　48本", exact=False).wait_for()
+    assert dialog.get_by_label("2番目の島に成木が23本").is_visible()
+    dialog.get_by_text("前の島", exact=True).click()
+    assert dialog.get_by_label("1番目の島に成木が25本").is_visible()
+    dialog.get_by_text("次の島", exact=True).click()
+    assert dialog.get_by_label("2番目の島に成木が23本").is_visible()
     dialog.get_by_role("button", name="ロードマップ", exact=True).click()
     assert dialog.get_by_text("残り推定 15時間（15〜15時間）", exact=True).count() >= 1
     assert dialog.get_by_text("合格圏の目標得点に到達する予測日：", exact=False).count() == 0
