@@ -245,7 +245,13 @@
     "category": "大阪府吹田市",
     "body": "水道水をつくる処理工程と各装置を公式資料で確認できます。",
     "url": "https://www.city.suita.osaka.jp/kurashi/1018513/1018539/1008862.html",
-    "credit": "吹田市"
+    "credit": "吹田市",
+    "photo": {
+      "source": "https://service.gsi.go.jp/map-photos/",
+      "url": "./assets/discovery/T02.webp",
+      "credit": "国土地理院「地図・空中写真閲覧サービス」空中写真 CKK20174-C2-6（2017-04-14撮影）をNEXUSが切り出し・WebP変換",
+      "license": "PDL 1.0"
+    }
   },
   {
     "id": "T03",
@@ -292,7 +298,13 @@
     "category": "大阪府大阪市",
     "body": "汚泥処理で生じる消化ガスの発電・熱利用を学べます。現行設備の詳細は公式資料を確認します。",
     "url": "https://www.city.osaka.lg.jp/kensetsu/page/0000140443.html",
-    "credit": "大阪市"
+    "credit": "大阪市",
+    "photo": {
+      "source": "https://service.gsi.go.jp/map-photos/",
+      "url": "./assets/discovery/T07.webp",
+      "credit": "国土地理院「地図・空中写真閲覧サービス」空中写真 CKK20174-C9-16（2017-04-14撮影）をNEXUSが切り出し・WebP変換・縮小",
+      "license": "PDL 1.0"
+    }
   },
   {
     "id": "T08",
@@ -1803,7 +1815,13 @@
     "category": "高知県南国市",
     "body": "掘削で得られた地質試料の分析と保管を担う拠点。海底下の物質や生命の研究を支える分析技術を調べます。",
     "url": "https://www.jamstec.go.jp/j/about/access/kochi.html",
-    "credit": "海洋研究開発機構"
+    "credit": "海洋研究開発機構",
+    "photo": {
+      "source": "https://service.gsi.go.jp/map-photos/",
+      "url": "./assets/discovery/T39.webp",
+      "credit": "高知大学とJAMSTECが共同運営する高知コアセンター。国土地理院「地図・空中写真閲覧サービス」空中写真 CSI20254-C5-22（2025-11-11撮影）をNEXUSが切り出し・WebP変換",
+      "license": "PDL 1.0"
+    }
   },
   {
     "id": "T40",
@@ -1864,7 +1882,13 @@
     "category": "京都府宇治市",
     "body": "1913年に運転を開始した水路式発電所。琵琶湖の水を利用した発電と、近代の電力需要の拡大を考えます。",
     "url": "https://www.kepco.co.jp/energy_supply/energy/newenergy/water/plant/index.html",
-    "credit": "関西電力・主な水力発電所"
+    "credit": "関西電力・主な水力発電所",
+    "photo": {
+      "source": "https://service.gsi.go.jp/map-photos/",
+      "url": "./assets/discovery/T44.webp",
+      "credit": "国土地理院「地図・空中写真閲覧サービス」空中写真 CKK20202-C17-42（2020-08-19撮影）をNEXUSが切り出し・WebP変換",
+      "license": "PDL 1.0"
+    }
   },
   {
     "id": "T45",
@@ -1880,7 +1904,13 @@
     "category": "富山県黒部市",
     "body": "既存の水圧管から分岐して設けた発電所。水力資源の追加活用と既存設備を利用した改良を学ぶ事例です。",
     "url": "https://www.kepco.co.jp/energy_supply/energy/newenergy/water/plant/index.html",
-    "credit": "関西電力・主な水力発電所"
+    "credit": "関西電力・主な水力発電所",
+    "photo": {
+      "source": "https://maps.gsi.go.jp/development/ichiran.html#nendo",
+      "url": "./assets/discovery/T46.webp",
+      "credit": "上側の明るい屋根が新黒薙第二発電所。国土地理院「年度別空中写真（2019年度）」をNEXUSが切り出し・WebP変換",
+      "license": "PDL 1.0"
+    }
   },
   {
     "id": "T47",
@@ -1888,7 +1918,13 @@
     "category": "富山県黒部市",
     "body": "ダム下流の環境維持に必要な放流水で発電する施設。水の利用目的を複数組み合わせる技術を考えます。",
     "url": "https://www.kepco.co.jp/energy_supply/energy/newenergy/water/plant/index.html",
-    "credit": "関西電力・主な水力発電所"
+    "credit": "関西電力・主な水力発電所",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:%E9%BB%92%E9%83%A8%E5%B3%A1%E8%B0%B7%E9%89%84%E9%81%9320221103-IMG_4452.jpg",
+      "url": "./assets/discovery/T47.webp",
+      "credit": "「黒部峡谷鉄道20221103-IMG 4452.jpg」くろふね / Wikimedia Commons（2022-11-03撮影）。NEXUSが切り出し・WebP変換",
+      "license": "CC BY 4.0"
+    }
   },
   {
     "id": "T48",
@@ -2384,7 +2420,13 @@
     "category": "茨城県つくば市",
     "body": "建築材料や部材の火災時の性能を調べる施設。発熱や発煙の測定と防火設計の関係を学びます。 一般見学の可否は公式案内を確認してください。",
     "url": "https://www.kenken.go.jp/japanese/information/introduction/facilities/shosai/01.html",
-    "credit": "建築研究所"
+    "credit": "建築研究所",
+    "photo": {
+      "source": "https://service.gsi.go.jp/map-photos/",
+      "url": "./assets/discovery/T51.webp",
+      "credit": "国土地理院「地図・空中写真閲覧サービス」空中写真 CKT20211-C1-39（2021-05-03撮影）をNEXUSが切り出し・WebP変換",
+      "license": "PDL 1.0"
+    }
   },
   {
     "id": "T52",
@@ -2392,7 +2434,13 @@
     "category": "茨城県つくば市",
     "body": "屋内で扱いにくい実物大の火災などを研究する実験場。火災安全の評価に必要な観測技術を考えます。 一般見学の可否は公式案内を確認してください。",
     "url": "https://www.kenken.go.jp/japanese/information/introduction/facilities/shosai/04.html",
-    "credit": "建築研究所"
+    "credit": "建築研究所",
+    "photo": {
+      "source": "https://service.gsi.go.jp/map-photos/",
+      "url": "./assets/discovery/T52.webp",
+      "credit": "国土地理院「地図・空中写真閲覧サービス」空中写真 CKT20211-C1-39（2021-05-03撮影）をNEXUSが切り出し・WebP変換",
+      "license": "PDL 1.0"
+    }
   },
   {
     "id": "T53",
@@ -2400,7 +2448,13 @@
     "category": "茨城県つくば市",
     "body": "実際の建設現場に近い条件で施工技術を検証する施設。実大試験と施工品質の関係を学びます。 一般見学の可否は公式案内を確認してください。",
     "url": "https://www.kenken.go.jp/japanese/information/introduction/facilities/shosai/06.html",
-    "credit": "建築研究所"
+    "credit": "建築研究所",
+    "photo": {
+      "source": "https://service.gsi.go.jp/map-photos/",
+      "url": "./assets/discovery/T53.webp",
+      "credit": "国土地理院「地図・空中写真閲覧サービス」空中写真 CKT20211-C1-39（2021-05-03撮影）をNEXUSが切り出し・WebP変換",
+      "license": "PDL 1.0"
+    }
   },
   {
     "id": "T54",
@@ -2408,7 +2462,13 @@
     "category": "茨城県つくば市",
     "body": "反力床や反力壁を利用して建築構造物の耐震性能を調べます。実物大での載荷試験が見どころです。 一般見学の可否は公式案内を確認してください。",
     "url": "https://www.kenken.go.jp/japanese/information/introduction/facilities/shosai/08.html",
-    "credit": "建築研究所"
+    "credit": "建築研究所",
+    "photo": {
+      "source": "https://service.gsi.go.jp/map-photos/",
+      "url": "./assets/discovery/T54.webp",
+      "credit": "国土地理院「地図・空中写真閲覧サービス」空中写真 CKT20211-C1-39（2021-05-03撮影）をNEXUSが切り出し・WebP変換",
+      "license": "PDL 1.0"
+    }
   },
   {
     "id": "T55",
@@ -2416,7 +2476,13 @@
     "category": "茨城県つくば市",
     "body": "風と雨が建築物に与える影響を調べる研究施設。外装や雨水対策の性能評価を考えます。 一般見学の可否は公式案内を確認してください。",
     "url": "https://www.kenken.go.jp/japanese/information/introduction/facilities/index.html",
-    "credit": "建築研究所・施設一覧"
+    "credit": "建築研究所・施設一覧",
+    "photo": {
+      "source": "https://service.gsi.go.jp/map-photos/",
+      "url": "./assets/discovery/T55.webp",
+      "credit": "国土地理院「地図・空中写真閲覧サービス」空中写真 CKT20211-C1-39（2021-05-03撮影）をNEXUSが切り出し・WebP変換",
+      "license": "PDL 1.0"
+    }
   },
   {
     "id": "T56",
@@ -2424,7 +2490,13 @@
     "category": "茨城県つくば市",
     "body": "建築物を支える基礎と地盤に関する実験施設。上部構造と地盤の関係を学びます。 一般見学の可否は公式案内を確認してください。",
     "url": "https://www.kenken.go.jp/japanese/information/introduction/facilities/index.html",
-    "credit": "建築研究所・施設一覧"
+    "credit": "建築研究所・施設一覧",
+    "photo": {
+      "source": "https://service.gsi.go.jp/map-photos/",
+      "url": "./assets/discovery/T56.webp",
+      "credit": "国土地理院「地図・空中写真閲覧サービス」空中写真 CKT20211-C1-39（2021-05-03撮影）をNEXUSが切り出し・WebP変換",
+      "license": "PDL 1.0"
+    }
   },
   {
     "id": "T57",
@@ -2432,7 +2504,13 @@
     "category": "茨城県つくば市",
     "body": "室内環境と建築の性能を検討する研究施設。快適性と省エネルギーの両立を考えます。 一般見学の可否は公式案内を確認してください。",
     "url": "https://www.kenken.go.jp/japanese/information/introduction/facilities/index.html",
-    "credit": "建築研究所・施設一覧"
+    "credit": "建築研究所・施設一覧",
+    "photo": {
+      "source": "https://service.gsi.go.jp/map-photos/",
+      "url": "./assets/discovery/T57.webp",
+      "credit": "国土地理院「地図・空中写真閲覧サービス」空中写真 CKT20211-C1-39（2021-05-03撮影）をNEXUSが切り出し・WebP変換",
+      "license": "PDL 1.0"
+    }
   },
   {
     "id": "T58",
@@ -2440,7 +2518,13 @@
     "category": "茨城県つくば市",
     "body": "空調・衛生・電気設備の性能評価に関する研究施設。設備の測定と検査方法を学びます。 一般見学の可否は公式案内を確認してください。",
     "url": "https://www.kenken.go.jp/japanese/information/introduction/facilities/shosai/15.html",
-    "credit": "建築研究所"
+    "credit": "建築研究所",
+    "photo": {
+      "source": "https://service.gsi.go.jp/map-photos/",
+      "url": "./assets/discovery/T58.webp",
+      "credit": "国土地理院「地図・空中写真閲覧サービス」空中写真 CKT20211-C1-39（2021-05-03撮影）をNEXUSが切り出し・WebP変換",
+      "license": "PDL 1.0"
+    }
   },
   {
     "id": "T59",
@@ -2448,7 +2532,13 @@
     "category": "茨城県つくば市",
     "body": "建築の音環境に関する研究施設。遮音や室内音響の性能を評価する考え方に注目します。 一般見学の可否は公式案内を確認してください。",
     "url": "https://www.kenken.go.jp/japanese/information/introduction/facilities/index.html",
-    "credit": "建築研究所・施設一覧"
+    "credit": "建築研究所・施設一覧",
+    "photo": {
+      "source": "https://service.gsi.go.jp/map-photos/",
+      "url": "./assets/discovery/T59.webp",
+      "credit": "国土地理院「地図・空中写真閲覧サービス」空中写真 CKT20211-C1-39（2021-05-03撮影）をNEXUSが切り出し・WebP変換",
+      "license": "PDL 1.0"
+    }
   },
   {
     "id": "T60",
@@ -2456,7 +2546,13 @@
     "category": "茨城県つくば市",
     "body": "各種建築材料を分析し性質を研究する施設。電子顕微鏡などを使う材料評価と設計の関係を学びます。 一般見学の可否は公式案内を確認してください。",
     "url": "https://www.kenken.go.jp/japanese/information/introduction/facilities/shosai/19.html",
-    "credit": "建築研究所"
+    "credit": "建築研究所",
+    "photo": {
+      "source": "https://service.gsi.go.jp/map-photos/",
+      "url": "./assets/discovery/T60.webp",
+      "credit": "国土地理院「地図・空中写真閲覧サービス」空中写真 CKT20211-C1-39（2021-05-03撮影）をNEXUSが切り出し・WebP変換",
+      "license": "PDL 1.0"
+    }
   },
   {
     "id": "T61",
@@ -2464,7 +2560,13 @@
     "category": "茨城県つくば市",
     "body": "複数のポンプを用いてダム模型や開水路の実験を行う施設。流量と水位の関係を学びます。 一般見学の可否は公式案内を確認してください。",
     "url": "https://www.pwri.go.jp/jpn/about/shisetsu-map/kensaku.html",
-    "credit": "土木研究所・実験施設一覧"
+    "credit": "土木研究所・実験施設一覧",
+    "photo": {
+      "source": "https://service.gsi.go.jp/map-photos/",
+      "url": "./assets/discovery/T61.webp",
+      "credit": "国土地理院「地図・空中写真閲覧サービス」空中写真 CKT20251-C5-22（2025-05-03撮影）をNEXUSが切り出し・WebP変換",
+      "license": "PDL 1.0"
+    }
   },
   {
     "id": "T62",
@@ -2472,7 +2574,13 @@
     "category": "茨城県つくば市",
     "body": "水路上の台車で流速計を移動させて検定する施設。河川観測の計測精度を支える仕組みです。 一般見学の可否は公式案内を確認してください。",
     "url": "https://www.pwri.go.jp/jpn/about/shisetsu-map/kensaku.html",
-    "credit": "土木研究所・実験施設一覧"
+    "credit": "土木研究所・実験施設一覧",
+    "photo": {
+      "source": "https://service.gsi.go.jp/map-photos/",
+      "url": "./assets/discovery/T62.webp",
+      "credit": "国土地理院「地図・空中写真閲覧サービス」空中写真 CKT20251-C5-22（2025-05-03撮影）をNEXUSが切り出し・WebP変換",
+      "license": "PDL 1.0"
+    }
   },
   {
     "id": "T63",
@@ -2480,7 +2588,13 @@
     "category": "茨城県つくば市",
     "body": "試験路を車両が繰り返し走行する実験施設。舗装の耐久性と交通荷重の関係を考えます。 一般見学の可否は公式案内を確認してください。",
     "url": "https://www.pwri.go.jp/jpn/about/shisetsu-map/kensaku.html",
-    "credit": "土木研究所・実験施設一覧"
+    "credit": "土木研究所・実験施設一覧",
+    "photo": {
+      "source": "https://service.gsi.go.jp/map-photos/",
+      "url": "./assets/discovery/T63.webp",
+      "credit": "国土地理院「地図・空中写真閲覧サービス」空中写真 CKT20251-C5-23（2025-05-03撮影）をNEXUSが切り出し・WebP変換",
+      "license": "PDL 1.0"
+    }
   },
   {
     "id": "T64",
@@ -2488,7 +2602,13 @@
     "category": "茨城県つくば市",
     "body": "建設機械を用いて遠隔操作や自律施工などを検証する実験場。建設現場の自動化を学びます。 一般見学の可否は公式案内を確認してください。",
     "url": "https://www.pwri.go.jp/team/advanced/facilities.html",
-    "credit": "土木研究所"
+    "credit": "土木研究所",
+    "photo": {
+      "source": "https://service.gsi.go.jp/map-photos/",
+      "url": "./assets/discovery/T64.webp",
+      "credit": "国土地理院「地図・空中写真閲覧サービス」空中写真 CKT20251-C5-21（2025-05-03撮影）をNEXUSが切り出し・WebP変換",
+      "license": "PDL 1.0"
+    }
   },
   {
     "id": "T65",
@@ -2496,7 +2616,13 @@
     "category": "茨城県つくば市",
     "body": "水槽を利用して水中で動く機器や施工方法を研究します。水中作業の計測と機械技術に注目します。 一般見学の可否は公式案内を確認してください。",
     "url": "https://www.pwri.go.jp/team/advanced/facilities.html",
-    "credit": "土木研究所"
+    "credit": "土木研究所",
+    "photo": {
+      "source": "https://service.gsi.go.jp/map-photos/",
+      "url": "./assets/discovery/T65.webp",
+      "credit": "国土地理院「地図・空中写真閲覧サービス」空中写真 CKT20251-C5-21（2025-05-03撮影）をNEXUSが切り出し・WebP変換",
+      "license": "PDL 1.0"
+    }
   },
   {
     "id": "P56",
@@ -3460,7 +3586,13 @@
     "category": "三重県",
     "body": "用水の供給量の調整を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
     "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
-    "credit": "水資源機構・ダムカード一覧"
+    "credit": "水資源機構・ダムカード一覧",
+    "photo": {
+      "source": "https://service.gsi.go.jp/map-photos/",
+      "url": "./assets/discovery/T82.webp",
+      "credit": "国土地理院「地図・空中写真閲覧サービス」空中写真 CKK20115-C1-22（2011-11-17撮影）をNEXUSが切り出し・WebP変換・縮小",
+      "license": "PDL 1.0"
+    }
   },
   {
     "id": "T83",
@@ -3476,7 +3608,13 @@
     "category": "三重県",
     "body": "水路系統における貯留機能を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
     "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
-    "credit": "水資源機構・ダムカード一覧"
+    "credit": "水資源機構・ダムカード一覧",
+    "photo": {
+      "source": "https://service.gsi.go.jp/map-photos/",
+      "url": "./assets/discovery/T84.webp",
+      "credit": "国土地理院「地図・空中写真閲覧サービス」空中写真 CKK20091-C24-76（2009-04-30撮影）をNEXUSが切り出し・WebP変換・縮小",
+      "license": "PDL 1.0"
+    }
   },
   {
     "id": "T85",
@@ -3544,7 +3682,13 @@
     "category": "愛知県",
     "body": "河川から用水を取り入れる設備を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
     "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
-    "credit": "水資源機構・ダムカード一覧"
+    "credit": "水資源機構・ダムカード一覧",
+    "photo": {
+      "source": "https://service.gsi.go.jp/map-photos/",
+      "url": "./assets/discovery/T89.webp",
+      "credit": "国土地理院「地図・空中写真閲覧サービス」空中写真 CCB20161X-C3-21（2016-11-04撮影）をNEXUSが切り出し・WebP変換",
+      "license": "PDL 1.0"
+    }
   },
   {
     "id": "T90",
@@ -3552,7 +3696,13 @@
     "category": "愛知県",
     "body": "貯水池と用水供給の関係を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
     "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
-    "credit": "水資源機構・ダムカード一覧"
+    "credit": "水資源機構・ダムカード一覧",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:%E5%A4%A7%E5%B3%B6%E3%83%80%E3%83%A0%E3%83%BC%E4%B8%8A%E6%B5%81%E3%81%8B%E3%82%89%E3%81%AE%E5%86%99%E7%9C%9F.jpg",
+      "url": "./assets/discovery/T90.webp",
+      "credit": "「大島ダムー上流からの写真.jpg」Kmsnk / Wikimedia Commons（2019-02-25撮影）。NEXUSが縮小・WebP変換",
+      "license": "CC BY-SA 4.0"
+    }
   },
   {
     "id": "T91",
@@ -3590,7 +3740,13 @@
     "category": "香川県",
     "body": "導水と需要変動に対応する貯留を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
     "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
-    "credit": "水資源機構・ダムカード一覧"
+    "credit": "水資源機構・ダムカード一覧",
+    "photo": {
+      "source": "https://service.gsi.go.jp/map-photos/",
+      "url": "./assets/discovery/T93.webp",
+      "credit": "国土地理院「地図・空中写真閲覧サービス」空中写真 CSI20151X-C5-13（2015-09-11撮影）をNEXUSが切り出し・WebP変換・縮小",
+      "license": "PDL 1.0"
+    }
   },
   {
     "id": "T94",
@@ -3621,7 +3777,13 @@
     "category": "徳島県",
     "body": "河口付近のゲート設備を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
     "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
-    "credit": "水資源機構・ダムカード一覧"
+    "credit": "水資源機構・ダムカード一覧",
+    "photo": {
+      "source": "https://service.gsi.go.jp/map-photos/",
+      "url": "./assets/discovery/T96.webp",
+      "credit": "国土地理院「地図・空中写真閲覧サービス」空中写真 CSI20243-C8-29（2024-04-28撮影）をNEXUSが切り出し・WebP変換",
+      "license": "PDL 1.0"
+    }
   },
   {
     "id": "T97",
@@ -3667,7 +3829,13 @@
     "category": "福岡県",
     "body": "貯水と地域の水資源管理を学ぶ題材です。公式ダムカード一覧から施設諸元と配布場所を確認できます。一般見学の可否は別途公式案内を確認してください。",
     "url": "https://www.water.go.jp/honsya/honsya/torikumi/tourism/damcard/index.html",
-    "credit": "水資源機構・ダムカード一覧"
+    "credit": "水資源機構・ダムカード一覧",
+    "photo": {
+      "source": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2C_52SFC_20250604_0_L2A",
+      "url": "./assets/discovery/T100.webp",
+      "credit": "可視光衛星画像（2025-06-04）。Contains modified Copernicus Sentinel data 2025（NEXUSが切り出し・WebP変換）",
+      "license": "Copernicus Sentinel Data Legal Notice"
+    }
   },
   {
     "id": "P71",
