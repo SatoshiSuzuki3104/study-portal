@@ -292,6 +292,9 @@ def run_grove(browser, width):
     assert atlas.locator("button").last.is_disabled()
     atlas.locator("button").nth(1).click()
     assert stage.get_attribute("data-biome") == "desert"
+    stage.get_by_role("button", name="フェネックを調べる", exact=True).click()
+    assert dialog.get_by_text("観察のみ（採取・食肉加工不可）", exact=True).is_visible()
+    assert dialog.get_by_role("button", name="フェネックの素材採取").count() == 0
     dialog.get_by_role("button", name="全ステージを一望").click()
     atlas.locator("button").first.click()
     assert stage.get_attribute("data-biome") == "meadow"

@@ -1113,7 +1113,62 @@ function treesFor(entries, id, light) {
     });
 }
 
-function wander(a, art, species, appearance, id, i) {
+// Relative sprite sizes compress real height differences for small screens.
+export function animalScale(id) {
+  if (/whale|dragon/.test(id)) return 1.95;
+  if (id === 'camel') return 1.8;
+  if (/cow|horse|bear|lion/.test(id)) return 1.48;
+  if (/deer|panda|tapir|dolphin|seal/.test(id)) return 1.22;
+  if (/pig|sheep|flamingo|peacock/.test(id)) return 1;
+  if (/rabbit|hare/.test(id)) return 0.48;
+  if (id === 'fennec') return 0.44;
+  if (/mouse|bug|moth|beetle|insect|bee|frog|butterfly|spider|snail/.test(id)) return 0.32;
+  if (/sparrow|white-eye|lizard|squirrel|shrimp|seahorse|mole/.test(id)) return 0.4;
+  return 0.68;
+}
+
+// Choose a continuous clear stretch once per visitor, including the full sprite above its feet.
+export function animalTrail(id, species, i, entries, fit = 1) {
+  const flying = species.motion === 'fly';
+  const stream = hasStream(id);
+  const swimming = stream && species.motion === 'swim';
+  let best;
+  for (let y = flying ? 105 : 350; y <= (flying ? 215 : 766); y += 16) {
+    const size = fit * animalScale(species.id) * (flying ? 0.85 : 0.42 + y / 1100);
+    const radius = 42 * size;
+    const { x, width } = bank(id, y);
+    const blocked = entries
+      .filter(({ cell }) => y >= cell.y - 190 * cell.size && y - 80 * size <= cell.y + 6)
+      .map(({ cell }) => [cell.x - 94 * cell.size - radius, cell.x + 94 * cell.size + radius]);
+    if (stream && !flying && !swimming)
+      blocked.push([x - width - radius - 14, x + width + radius + 14]);
+    let start = swimming ? x - width * 0.48 : 62 + radius;
+    const end = swimming ? x + width * 0.48 : 1138 - radius;
+    blocked.push([end, Infinity]);
+    for (const [left, right] of blocked.sort((a, b) => a[0] - b[0])) {
+      const length = left - start;
+      const target = flying ? 110 + (i % 4) * 30 : 400 + ((i * 137 + 235) % 355);
+      const score =
+        Math.min(length, 320) -
+        Math.abs(y - target) * 0.75 +
+        (start > 600 === Boolean(i % 2) ? 45 : 0);
+      if (length > 0 && (!best || score > best.score)) best = { start, length, y, size, score };
+      start = Math.max(start, right);
+      if (start >= end) break;
+    }
+  }
+  if (!best && fit > 0.3) return animalTrail(id, species, i, entries, fit * 0.85);
+  return best;
+}
+
+function wander(a, art, species, appearance, id, i, entries) {
+  const trail = animalTrail(id, species, i, entries);
+  if (!trail) {
+    a.hidden = true;
+    return () => {};
+  }
+  const { start, length, y, size } = trail;
+  art.style.transformOrigin = '50% 75%';
   let elapsed = i * 5.7,
     previous = 0,
     held = false,
@@ -1133,21 +1188,10 @@ function wander(a, art, species, appearance, id, i) {
     const fly = species.motion === 'fly',
       swim = species.motion === 'swim';
     const p = elapsed * (fly ? 0.32 : 0.19);
-    const y = fly ? 201 + 95 * Math.sin(p * 1.4) : 551 + 149 * Math.cos(p * 0.81 + i);
-    let x = 571 + 398 * Math.sin(p);
+    const x = start + length * (0.5 + 0.49 * Math.sin(p));
     const right = Math.cos(p) > 0;
-    if (!fly && hasStream(id)) {
-      const { x: middle, width } = bank(id, y);
-      if (swim) x = middle + Math.sin(p) * width * 0.42;
-      else {
-        const start = i % 2 ? middle + width + 46 : 95;
-        const end = i % 2 ? 1104 : middle - width - 46;
-        x = start + Math.max(0, end - start) * (0.52 + 0.45 * Math.sin(p));
-      }
-    }
-    const size = fly ? 0.88 : 0.54 + y / 1250;
     a.style.left = (x / W) * 100 + '%';
-    a.style.top = (y / H) * 100 + '%';
+    a.style.top = ((y - 27) / H) * 100 + '%';
     art.style.transform = 'scale(' + (right !== swim ? size : -size) + ',' + size + ')';
     drawAnimal(art, species, appearance, elapsed, id, light, size);
   };
@@ -1845,20 +1889,40 @@ export function groveScene({
         candidate = null;
         picking = false;
         mark();
-        const collect = button(
-          species.name + 'の素材採取',
-          () => {
-            if (!species.food || window.confirm('ゲーム内の個体から素材を加工しますか？'))
-              run('collect', { animalId: animal.id });
-          },
-          'nx-grove-harvest',
-        );
-        collect.disabled = animal.status !== 'active';
+        const actions = [];
+        if (!species.protected) {
+          const collect = button(
+            species.name + 'の素材採取',
+            () => {
+              if (!species.food || window.confirm('ゲーム内の個体から素材を加工しますか？'))
+                run('collect', { animalId: animal.id });
+            },
+            'nx-grove-harvest',
+          );
+          collect.disabled = animal.status !== 'active';
+          actions.push(collect);
+          if (species.meatId) {
+            const meat = button(
+              species.name + 'を食肉加工',
+              () => {
+                if (
+                  window.confirm(
+                    '同じ島に同種が5匹以上必要です。HPが0になると肉に加工されます。続けますか？',
+                  )
+                )
+                  run('collect', { animalId: animal.id, processMeat: true });
+              },
+              'nx-grove-harvest',
+            );
+            meat.disabled = collect.disabled;
+            actions.push(meat);
+          }
+        } else actions.push(n('p', '観察のみ（採取・食肉加工不可）'));
         inspector.replaceChildren(
           n('div', '動物', 'nx-grove-inspect-kicker'),
           n('h3', species.name),
           n('p', 'HP ' + animal.hp + '/' + animal.maxHp + ' ／ ATK ' + animal.attack),
-          collect,
+          ...actions,
         );
       },
       'nx-grove-animal-hit',
@@ -1869,7 +1933,15 @@ export function groveScene({
     art.width = 80;
     art.height = 80;
     visitors.push(
-      wander(a, art, species, variantAppearance(species.biomeId, animal.variantId), biome.id, i),
+      wander(
+        a,
+        art,
+        species,
+        variantAppearance(species.biomeId, animal.variantId),
+        biome.id,
+        i,
+        entries,
+      ),
     );
     a.append(art, n('span', species.name, 'nx-grove-animal-tag'));
     stage.append(a);
