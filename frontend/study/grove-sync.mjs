@@ -1,6 +1,6 @@
 // Pure synchronization decision layer. Authenticated transport and durable
 // IDB application are separate: a decision never mutates either replica.
-import { verifyGroveBackup } from './grove-backup.mjs';
+import { createGroveBackup, verifyGroveBackup } from './grove-backup.mjs';
 import { emptyGrove } from './grove-log.mjs';
 import { createEcosystem } from './grove-ecosystem.mjs';
 
@@ -132,6 +132,7 @@ export function confirmedGroveSyncBase({ scope, plan, localDigest, remoteDigest,
 export async function synchronizeGrove({ scope, localStore, remoteStore, now, qualificationIds }) {
   if (!scope || scope === 'guest' || scope === 'grove-demo')
     return { action: 'unavailable', reason: 'account-required' };
+  const currentTime = () => (typeof now === 'function' ? now() : now);
   const local = await localStore.read(scope);
   if (!local) return { action: 'unavailable', reason: 'local-unconfirmed' };
   const remote = await remoteStore.read(scope);
@@ -140,7 +141,7 @@ export async function synchronizeGrove({ scope, localStore, remoteStore, now, qu
     local: local.backup,
     remote,
     base: local.base,
-    now,
+    now: currentTime(),
     qualificationIds,
   });
   if (!['equal', 'push', 'pull'].includes(plan.action)) return plan;
@@ -156,7 +157,7 @@ export async function synchronizeGrove({ scope, localStore, remoteStore, now, qu
     if (!confirmed || confirmed.revision !== write.revision)
       return { ...plan, action: 'retry', reason: 'remote-write-unconfirmed' };
   }
-  const verified = await replica(confirmed.backup, scope, now, qualificationIds);
+  const verified = await replica(confirmed.backup, scope, currentTime(), qualificationIds);
   const expectedDigest = plan.action === 'push' ? plan.localDigest : plan.remoteDigest;
   if (verified.digest !== expectedDigest)
     return { ...plan, action: 'retry', reason: 'remote-content-changed' };
@@ -175,4 +176,79 @@ export async function synchronizeGrove({ scope, localStore, remoteStore, now, qu
   });
   if (committed !== true) return { ...plan, action: 'retry', reason: 'local-content-changed' };
   return { ...plan, action: 'synced', confirmedBase };
+}
+
+const replicaFields = ['sessions', 'grove', 'groveStudyQueue', 'groveLog'];
+function ledgerReplica(ledger) {
+  return Object.fromEntries(
+    replicaFields.filter((key) => ledger[key] !== undefined).map((key) => [key, ledger[key]]),
+  );
+}
+
+// Real roadmap IDB adapter. The cloud transport and actual UI are intentionally
+// not connected yet. Active timers and unauthenticated scopes are never sent.
+// Atomic IDB commit preserves all unrelated roadmap fields and the prior copy
+// if either the scope, backup content or confirmed base changed during a read.
+export function createGroveLocalStore({ repository, currentScope, clock, qualificationIds }) {
+  const eligible = (scope) =>
+    typeof scope === 'string' &&
+    scope.length > 0 &&
+    scope !== 'guest' &&
+    scope !== 'grove-demo' &&
+    scope === currentScope();
+  return {
+    async read(scope) {
+      if (!eligible(scope)) return null;
+      const saved = await repository.read(scope);
+      if (!eligible(scope) || saved.active) return null;
+      const backup = await createGroveBackup(saved, scope, clock(), qualificationIds);
+      if (!eligible(scope)) return null;
+      return { backup, base: saved.groveSyncBase ?? null };
+    },
+    async commit(scope, { expectedBackup, expectedBase, nextBackup, confirmedBase }) {
+      if (!eligible(scope)) return false;
+      const timestamp = clock();
+      const expected = await replica(expectedBackup, scope, timestamp, qualificationIds);
+      const next = nextBackup
+        ? await replica(nextBackup, scope, timestamp, qualificationIds)
+        : expected;
+      if (
+        confirmedBase?.scope !== scope ||
+        !revisionValid(confirmedBase.revision) ||
+        confirmedBase.digest !== next.digest ||
+        (expectedBase != null &&
+          (expectedBase.scope !== scope ||
+            !revisionValid(expectedBase.revision) ||
+            confirmedBase.revision < expectedBase.revision ||
+            (confirmedBase.revision === expectedBase.revision &&
+              confirmedBase.digest !== expectedBase.digest)))
+      )
+        throw Error('同期先の状態と同期基準が一致しません');
+      if (!eligible(scope)) return false;
+      const race = Error('同期中に端末の森が変わりました');
+      try {
+        await repository.update(scope, (saved) => {
+          if (
+            !eligible(scope) ||
+            saved.active ||
+            serialize(saved.groveSyncBase ?? null) !== serialize(expectedBase ?? null) ||
+            serialize(ledgerReplica(saved)) !== serialize(expected.data)
+          )
+            throw race;
+          // All payload fields have already passed the full backup validator.
+          // Replacing them together avoids combining unrelated resource ledgers.
+          if (nextBackup)
+            for (const key of replicaFields) {
+              if (Object.hasOwn(next.data, key)) saved[key] = structuredClone(next.data[key]);
+              else delete saved[key];
+            }
+          saved.groveSyncBase = structuredClone(confirmedBase);
+        });
+      } catch (error) {
+        if (error === race) return false;
+        throw error;
+      }
+      return true;
+    },
+  };
 }
