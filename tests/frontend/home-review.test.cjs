@@ -26,6 +26,18 @@ test('HOME orders due cards and counts each active card once', () => {
   assert.equal(run('retry').active.length, 0);
   assert.equal(run('all').reviewed, 1);
   assert.equal(run('all').active.length, 3);
+
+  // A resumed shuffle must never bury due reviews among unseen cards.
+  const backlog = Object.fromEntries(Array.from({ length: 2062 }, (_, i) => [i, card]));
+  const schedule = (id) => ({ due: today, last: id === '2061' ? { date: '2026-12-23' } : null });
+  const result = queue(backlog, today, 'due', schedule, null, null, Number);
+  assert.equal(result.due, 2062);
+  assert.equal(result.reviewCount, 1);
+  assert.deepEqual(
+    Array.from(result.active, (row) => row.id),
+    ['2061'],
+  );
+  assert.equal(queue(backlog, today, 'all', schedule).active.length, 2062);
 });
 
 test('qualification metadata keeps 30 cards, including legacy and unknown difficulty', () => {

@@ -1064,6 +1064,7 @@ function sp412RenderFilters(ctx){let {today,days,base,filter,dates,keys,rows}=ct
 $('sp412ViewFilter').onchange=sp412ResetCards;$('sp412CustomDate').onchange=sp412ResetCards;$('sp412SkipToday').onchange=sp412ResetCards;
 function homeReviewQueue(cards, today, mode, schedule, levels, excluded, rank) {
   const active = [];
+  const reviews = [];
   let reviewed = 0;
   let due = 0;
   let retry = 0;
@@ -1078,14 +1079,17 @@ function homeReviewQueue(cards, today, mode, schedule, levels, excluded, rank) {
     if (missed) retry++;
     if (date <= today) due++;
     if (mode === 'retry' ? missed : mode === 'all' || date <= today) {
-      active.push({ id, card, date });
+      const queue = mode === 'due' && last?.date ? reviews : active;
+      queue.push({ id, card, date });
     }
   }
+  // Choose the deck before applying the saved position, even on a new day.
+  const deck = reviews.length ? reviews : active;
   if (rank) {
-    for (const row of active) row.position = rank(row.id);
-    active.sort((a, b) => a.position - b.position || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-  } else active.sort((a, b) => a.date.localeCompare(b.date));
-  return { active, reviewed, due, retry };
+    for (const row of deck) row.position = rank(row.id);
+    deck.sort((a, b) => a.position - b.position || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  } else deck.sort((a, b) => a.date.localeCompare(b.date));
+  return { active: deck, reviewCount: reviews.length, reviewed, due, retry };
 }
 
 // Card IDs embed the question and answer. Derive a compact, stable shuffle position
@@ -1809,11 +1813,12 @@ function setupHomeReview() {
     const position = !fresh && Number.isSafeInteger(progressState?.position) ? progressState.position : 0;
     const cards = sp32Read('cards');
     updateQualifications(cards);
-    const { active, reviewed, due, retry } = homeReviewQueue(cards, todayJST(), mode, sp32CardSchedule,
+    const { active, reviewCount, reviewed, due, retry } = homeReviewQueue(cards, todayJST(), mode, sp32CardSchedule,
       levels, excluded, id => homeCardPosition(id, seed));
     const goal = Math.min(5, reviewed + due);
     progress.textContent = '今日の復習 ' + reviewed + '枚' +
       (goal ? (reviewed >= goal ? '　✓ 目標達成' : '　あと' + (goal - reviewed) + '枚で目標達成') : '');
+    if (reviewCount) progress.textContent += '　再復習を優先（残り' + reviewCount + '枚）';
     modes.replaceChildren();
     for (const [value, label] of [['due', '期限到来 ' + due], ['retry', '今日の再挑戦 ' + retry], ['all', '全カード']]) {
       const button = answerAction(label, () => selectMode(value), mode === value ? 'small primary' : 'small');
