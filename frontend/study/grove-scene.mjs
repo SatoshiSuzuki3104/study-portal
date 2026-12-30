@@ -1606,7 +1606,14 @@ export function groveScene({
   const stageTitle = n('div', '', 'nx-grove-stage-title');
   const skyLabel = n('small');
   stageTitle.append(
-    n('strong', (paper ? 'B11 春の紙庭園' : biome.name) + '　' + trees.length + '/' + cells.length),
+    n(
+      'strong',
+      (paper ? (paper.version === 'premium' ? 'B11' : 'B11 春の紙庭園') : biome.name) +
+        '　' +
+        trees.length +
+        '/' +
+        cells.length,
+    ),
     skyLabel,
   );
 
@@ -2008,6 +2015,8 @@ export function groveScene({
       title: skyLabel,
       nightPreview,
       newTreeId: paper.newTreeId,
+      season: paper.season,
+      harvestId: paper.harvestId,
     });
   else
     animateGrove(

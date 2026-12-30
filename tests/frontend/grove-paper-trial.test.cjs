@@ -151,3 +151,19 @@ test('新版の全12区画は旧版と同じ永続しない植樹IDを持ち、�
   assert.equal(trial.remaining, 0);
   assert.equal(new Set(Object.values(trial.positions)).size, 12);
 });
+
+test('四季の植樹区画は地図ごとに異なり、同じ12本を収容できる', async () => {
+  const { seasonalPlots } = await import('../../frontend/study/grove-paper-premium.mjs');
+  const maps = [...'春夏秋冬庭'].map(seasonalPlots);
+  assert.equal(new Set(maps.map((cells) => JSON.stringify(cells))).size, maps.length);
+  for (const cells of maps) {
+    assert.equal(cells.length, 12);
+    for (const [index, cell] of cells.entries()) {
+      assert.equal(cell.i, index);
+      assert.ok(cell.x > 60 && cell.x < 1140 && cell.y > 110 && cell.y < 740);
+      for (const other of cells.slice(index + 1)) {
+        assert.ok(Math.hypot(cell.x - other.x, cell.y - other.y) > 100);
+      }
+    }
+  }
+});

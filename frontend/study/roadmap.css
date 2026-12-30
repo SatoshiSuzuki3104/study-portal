@@ -1278,10 +1278,13 @@
   background: #fff4dfeb;
   color: #493c30;
   border: 1px solid #bda984;
-  padding: 6px 10px;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 3px 7px;
   border-radius: 6px;
   left: 10px;
-  top: 10px;
+  top: 5px;
 }
 .nx-grove-full .nx-grove-stage[data-art-version='premium'] .nx-grove-stage-title strong {
   font-size: clamp(11px, 1.2vw, 16px);
