@@ -422,6 +422,140 @@ function diary418MetricAverage(values) {
         (values.reduce((sum, value) => sum + value, 0) / values.length).toFixed(1)
     : '記録なし';
 }
+function diary418SaveToday(date, key, value) {
+  const items = diary418Data().items;
+  const old = items[date];
+  if (date !== diary418Today() || old?.deleted) {
+    alert('日付または日記の状態が変わりました。記録を確認してください。');
+    return;
+  }
+  if (old?.self?.[key] === value) return;
+  const now = new Date().toISOString();
+  const row = old ?? {
+    date,
+    created: now,
+    url: '',
+    revisions: [],
+    summary: { one: '自己評価のみ', five: [], ten: [], full: '自己評価のみ' },
+    coverage: '本文未登録',
+    questions: [],
+    good: [],
+    bad: [],
+    tomorrow: [],
+    scores: {},
+  };
+  items[date] = { ...row, updated: now, self: { ...row.self, [key]: value } };
+  try {
+    persist();
+    if (typeof storageOK !== 'undefined' && !storageOK)
+      throw Error('自己評価を保存できませんでした');
+  } catch (error) {
+    if (old) items[date] = old;
+    else delete items[date];
+    alert(error.message);
+  }
+}
+
+function diary418TodayEditor(root, svg, add, series, map, date, x, previousX, yy, previousKey) {
+  const bar = el('div', '', 'row');
+  const select = el('select');
+  select.setAttribute('aria-label', '今日の自己評価の項目');
+  select.style.width = 'auto';
+  for (const item of series) select.add(new Option(item.metricName, item.metricKey));
+  if (series.some((item) => item.metricKey === previousKey)) select.value = previousKey;
+  const output = el('strong');
+  bar.append(
+    '今日の自己評価',
+    series.length > 1 ? select : series[0].metricName,
+    output,
+    el('small', '右端の帯を上下に動かし、離すと保存', 'muted'),
+  );
+  root.prepend(bar);
+  const band = add('rect', {
+    x: x - 24,
+    y: yy(10) - 12,
+    width: 48,
+    height: 194,
+    rx: 12,
+    'fill-opacity': 0.13,
+  });
+  if (window.matchMedia('(max-width: 560px)').matches) {
+    band.setAttribute('x', x - 64);
+    band.setAttribute('width', 88);
+  }
+  band.style.cssText = 'touch-action:none;cursor:ns-resize;user-select:none';
+  band.addEventListener('touchstart', (event) => event.preventDefault(), { passive: false });
+  const grip = add('rect', {
+    x: x - 10,
+    width: 20,
+    height: 12,
+    rx: 6,
+    'pointer-events': 'none',
+    stroke: 'white',
+    'stroke-width': 2,
+  });
+  let item, pointer, value;
+  function show(score) {
+    value = score;
+    output.textContent = score == null ? '未記録' : score + ' / 10';
+    grip.setAttribute('y', yy(score ?? 5) - 6);
+    grip.setAttribute('fill', score == null ? 'none' : item.color);
+    grip.setAttribute('stroke', score == null ? item.color : 'white');
+  }
+  select.onchange = () => {
+    item = series.find((entry) => entry.metricKey === select.value);
+    band.setAttribute('fill', item.color);
+    show(map.get(date)?.self?.[item.metricKey]);
+  };
+  select.onchange();
+  function move(event) {
+    if (event.pointerId !== pointer) return;
+    const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(
+      svg.getScreenCTM().inverse(),
+    );
+    const score = Math.max(
+      0,
+      Math.min(10, Math.round((10 * (yy(0) - point.y)) / (yy(0) - yy(10)))),
+    );
+    if (score === value) return;
+    show(score);
+    item.dot?.setAttribute('cy', yy(score));
+    const yesterday = map.get(diary418Shift(date, -1))?.self?.[item.metricKey];
+    if (!item.segment && Number.isInteger(yesterday)) {
+      item.segment = add('line', {
+        x1: previousX,
+        y1: yy(yesterday),
+        x2: x,
+        stroke: item.color,
+        'stroke-width': 2,
+        'pointer-events': 'none',
+      });
+    }
+    item.segment?.setAttribute('y2', yy(score));
+  }
+  band.onpointerdown = (event) => {
+    if (pointer !== undefined || event.button !== 0) return;
+    band.setPointerCapture(event.pointerId);
+    pointer = event.pointerId;
+    select.disabled = true;
+    move(event);
+  };
+  band.onpointermove = move;
+  band.onpointerup = (event) => {
+    if (event.pointerId !== pointer) return;
+    move(event);
+    pointer = undefined;
+    diary418SaveToday(date, item.metricKey, value);
+    diary418Render();
+  };
+  band.onpointercancel = band.onlostpointercapture = (event) => {
+    if (event.pointerId === pointer) {
+      pointer = undefined;
+      diary418Render();
+    }
+  };
+}
+
 function diary418Draw(rows) {
   const selectedKey = $('diary418Metric').value || 'all',
     useAll = selectedKey === 'all',
@@ -538,8 +672,9 @@ function diary418Draw(rows) {
         last = null;
         return;
       }
+      let segment;
       if (last)
-        add('line', {
+        segment = add('line', {
           x1: xx(last.index),
           y1: yy(last.value),
           x2: xx(index),
@@ -560,11 +695,27 @@ function diary418Draw(rows) {
       const title = document.createElementNS(svg.namespaceURI, 'title');
       title.textContent = date + ' ' + item.metricName + ' ' + item.label + ' ' + value;
       dot.append(title);
+      if (date === end && item.kind === 'self') Object.assign(item, { dot, segment });
       last = { index, value };
     });
   }
   const root = $('diary418Chart');
+  const previousKey = root.querySelector('select')?.value;
   root.replaceChildren(svg);
+  if (src !== 'ai') {
+    diary418TodayEditor(
+      root,
+      svg,
+      add,
+      series.filter((item) => item.kind === 'self'),
+      map,
+      end,
+      xx(n - 1),
+      xx(n - 2),
+      yy,
+      previousKey,
+    );
+  }
   if (useAll) {
     const legend = document.createElement('div');
     legend.className = 'diary418-chart-legend';
