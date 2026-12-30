@@ -114,6 +114,11 @@ function scheduleDiaryDay() {
   if (!['home', 'diary'].includes(mode40) || typeof diaryDefaultDate !== 'function') return;
   const now = Date.now();
   const today = diaryDefaultDate(now);
+  if (mode40 === 'diary') {
+    renderDiaryButtonDate('world500Yesterday', today, -1);
+    renderDiaryButtonDate('world500Today', today, 0);
+    renderDiaryButtonDate('world500Tomorrow', today, 1);
+  }
   const nextReset = Date.parse(today + 'T04:00:00+09:00') + 86400000;
   diaryDayTimer = window.setTimeout(refreshDiaryDay, nextReset - now);
   return today;

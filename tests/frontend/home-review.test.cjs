@@ -26,6 +26,18 @@ test('HOME orders due cards and counts each active card once', () => {
   assert.equal(run('retry').active.length, 0);
   assert.equal(run('all').reviewed, 1);
   assert.equal(run('all').active.length, 3);
+
+  // A resumed shuffle must never bury due reviews among unseen cards.
+  const backlog = Object.fromEntries(Array.from({ length: 2062 }, (_, i) => [i, card]));
+  const schedule = (id) => ({ due: today, last: id === '2061' ? { date: '2026-12-23' } : null });
+  const result = queue(backlog, today, 'due', schedule, null, null, Number);
+  assert.equal(result.due, 2062);
+  assert.equal(result.reviewCount, 1);
+  assert.deepEqual(
+    Array.from(result.active, (row) => row.id),
+    ['2061'],
+  );
+  assert.equal(queue(backlog, today, 'all', schedule).active.length, 2062);
 });
 
 test('qualification metadata keeps 30 cards, including legacy and unknown difficulty', () => {
@@ -199,4 +211,49 @@ test('past exam display removes combination instructions but keeps the subject a
     guide,
   ])
     assert.equal(compact(text), text);
+});
+
+test('card retries shorten the previous interval once per day and recover on the next step', () => {
+  const html = fs.readFileSync('技術資格 Study Portal Ver.2.6.html', 'utf8');
+  const source = [
+    html.match(/const sp32Intervals=.*;/)[0],
+    html.match(/function sp32Shift[^\n]+/)[0],
+    html.slice(html.indexOf('function sp32Schedule('), html.indexOf('function sp32ReviewState')),
+    html.match(/function sp32CardSchedule[^\n]+/)[0],
+  ].join('\n');
+  const events = [];
+  const { card, question, shift } = vm.runInNewContext(
+    source + '\n({card:sp32CardSchedule, question:sp32Schedule, shift:sp32Shift})',
+    {
+      todayJST: () => '2026-01-01',
+      activityTime: () => null,
+      sp32Events: () => events.slice(),
+    },
+  );
+  const read = () => card('sample', {});
+  const add = (date, correct) => events.push({ date, correct, time: String(100 + events.length) });
+  for (const [days, reduced, next] of [
+    [1, 1, 3],
+    [3, 1, 3],
+    [7, 2, 3],
+    [14, 5, 7],
+    [30, 10, 14],
+    [60, 20, 30],
+  ]) {
+    const date = read().due;
+    add(date, true);
+    assert.equal(read().due, shift(date, days));
+    const retry = read().due;
+    add(retry, false);
+    assert.equal(read().due, shift(retry, 1));
+    add(retry, false);
+    add(retry, true);
+    assert.equal(read().due, shift(retry, reduced));
+    assert.equal(read().total, events.length);
+    assert.equal(read().last.correct, true);
+    if (days === 30) assert.equal(question(events).due, shift(retry, 60));
+    add(read().due, true);
+    assert.equal(read().due, shift(retry, reduced + next));
+    events.splice(-4);
+  }
 });

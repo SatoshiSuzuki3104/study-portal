@@ -1,7 +1,7 @@
 # Study Grove ecosystem — phase 1 (#818)
 
-This is a testable game-state foundation for the follow-up to #815. It is **not
-yet loaded by the browser**. There are no changes to the existing timer,
+Historical phase-1 notes (before browser integration): this was a testable game-state foundation for the follow-up to #815. It was not
+yet loaded by the browser at that stage. See the current exploration presentation below. There are no changes to the existing timer,
 roadmap storage, diary, service worker, backend, or production data. Link the
 new module to the host only after the current grove UI is integrated.
 
@@ -120,3 +120,44 @@ icons, history and a diary-copy summary.
   ledger data contract.
 - Cache revision includes the new module dependencies and roadmap v2 assets;
   PWA regression asserts that all grove modules are precached.
+
+## Isometric world interaction
+
+The grove now uses the original timer's five-by-five diamond projection (shared
+`islandCells`) in a full-size, responsive view. Original Canvas art draws the
+island, fruit-bearing trees and celestial trees, with separate DOM hit targets.
+Hover previews a material; click/tap or keyboard selects a tree; an explicit
+harvest action or dragging onto the basket spends one real harvest credit.
+Dragging two trees together previews the actual existing fusion recipe, then
+requires an explicit confirmation. Hover or a cancelled drag never mutates
+state. The same existing reducers and scoped IDB transaction are authoritative.
+The new scene does not add saved fields, dependencies or network assets.
+Art remains a stylized illustration, with several biome palettes and shared
+procedural tree styles, not unique art for all 97 species and 30 environments.
+
+## Exploration presentation (2026-12-30)
+
+The integrated grove now has a full-screen original oblique island renderer,
+with material previews, pointer/touch and keyboard selection, explicit harvest
+and fusion confirmation, and a room map. Four existing island indices form one
+floor; access still follows the existing lifetime-tree unlock rule. The demo
+provides eight rooms on two floors, with synthetic discovery data and no writes
+to real study, inventory, or diary records.
+
+Room metadata reports the original island-unlock event timestamp, or an
+explicitly labelled earliest tree/animal record if the starter island lacks an
+unlock event. Missing dates are not fabricated. Room transitions select the
+existing island; there is no walking avatar or randomized procedural corridor
+layout. Automatic harvest collects at most one item per eligible active tree
+in the selected room, one confirmed harvest ordinal per item, with season and
+source checks and replay protection. Every harvest is recorded individually
+through the existing state reducer, and persisted by the existing host
+transaction. This is not an unattended background farming mode.
+
+### Aquatic terrain
+The sea forest uses a continuous water surface and visible ripples around
+tree roots rather than a floating land tile. The abyss uses a continuous
+sediment basin, rock formations, aquatic plants, subtle particles and
+bioluminescent trees; it has no sky, sun, moon or floating platform. Logical
+positions, hit targets and harvesting rules are unchanged. The astronomical
+background is shown in sky-bearing locations rather than underwater.

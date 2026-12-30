@@ -541,3 +541,21 @@ test('three harvested tomatoes create one ketchup and a real-provenance omurice'
   assert.ok(state.meals[0].consumed.some((row) => row.lotId === 'processed-lot:ketchup'));
   assert.equal(state.meals[0].createdAt, at);
 });
+
+test('exploration room timestamps and automatic harvest stay within the current room and credits', async () => {
+  const { createGroveDemo, availableHarvestOrdinals } =
+    await import('../../frontend/study/grove-mvp.mjs');
+  const { harvestRoom, roomTimestamp } = await import('../../frontend/study/grove-explore.mjs');
+  const now = Date.UTC(2026, 11, 30, 3);
+  const state = createGroveDemo(now);
+  assert.equal(roomTimestamp(state, 4).at, now);
+  const event = { id: 'auto-room-test', scope: state.scope, at: now, island: 1, confirmed: true };
+  const next = harvestRoom(state, event, now);
+  assert.equal(availableHarvestOrdinals(next).length, 17);
+  assert.equal(availableHarvestOrdinals(state).length, 20);
+  const collected = next.events.filter((row) => row.id.startsWith('auto-room-test:auto:'));
+  assert.equal(collected.length, 3);
+  assert.ok(collected.every((row) => row.island === 1));
+  assert.equal(harvestRoom(next, event, now), next);
+  assert.throws(() => harvestRoom(state, { ...event, island: 99 }, now));
+});

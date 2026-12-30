@@ -254,7 +254,16 @@ html:has(#storageStartup:not([hidden])){overflow:hidden}
   :root[data-nexus-layout="research"] .layout main{max-width:none}
 }
 
-</style><link rel="stylesheet" href="portal4.css?v=6.0-shared-ui-final-v113-home-lab-ledger1-news-filters1"><link rel="stylesheet" href="frontend/home/observatory.css?v=12-paper-keywords"><script defer src="frontend/home/character-art.js?v=2"></script><script defer src="frontend/home/observatory.js?v=8"></script></head><body><div id="storageStartup"><div class="nexus-startup-content"><div class="nexus-startup-brand"><img src="icon-192.png?v=20261209-watercolor" alt="" width="64" height="64"><div class="nexus-startup-title">NEXUS</div><div role="status" aria-live="polite"><div class="nexus-startup-spinner" aria-hidden="true"></div><p class="nexus-startup-message">起動しています<br>端末の保存データと配色設定を読み込んでいます。</p></div></div><section id="startupWeather" class="nx-startup-weather" aria-label="大阪の天気">
+</style><link rel="stylesheet" href="portal4.css?v=6.0-shared-ui-final-v113-home-lab-ledger1-news-filters1"><link rel="stylesheet" href="frontend/home/observatory.css?v=12-paper-keywords"><script defer src="frontend/home/character-art.js?v=2"></script><script defer src="frontend/home/observatory.js?v=8"></script><style>
+#homeReview > h3 { margin: 18px 0 8px }
+#homeReview > .row, #homeReview > .sp32Face { margin-block: 14px }
+#homeReview .reviewMenus { display:flex; flex-wrap:wrap; gap:8px; margin-block:12px }
+#homeReview .reviewMenus details[open] { width:100% }
+#homeReview summary { cursor:pointer; width:fit-content; padding:9px 12px; border:1px solid #94a3b8; border-radius:8px }
+#homeReview details[open] > summary { margin-bottom:10px }
+#homeReview .sp32Face h3 { margin-block:12px; line-height:1.5 }
+</style>
+</head><body><div id="storageStartup"><div class="nexus-startup-content"><div class="nexus-startup-brand"><img src="icon-192.png?v=20261209-watercolor" alt="" width="64" height="64"><div class="nexus-startup-title">NEXUS</div><div role="status" aria-live="polite"><div class="nexus-startup-spinner" aria-hidden="true"></div><p class="nexus-startup-message">起動しています<br>端末の保存データと配色設定を読み込んでいます。</p></div></div><section id="startupWeather" class="nx-startup-weather" aria-label="大阪の天気">
   <div class="nx-startup-weather-head"><b>大阪の天気</b><span data-weather-current>現在気温 取得中</span></div>
   <div class="nx-startup-weather-days">
     <div data-weather-day><strong>今日</strong> <span data-weather-icon aria-hidden="true"></span> <span data-weather-summary></span><div data-weather-temperatures></div><div data-weather-pop></div></div>
@@ -1006,7 +1015,31 @@ function sp32Text(x,n){return typeof x==='string'?x.trim().slice(0,n):''}
 function sp32Keys(){return [...new Set([...Object.keys(state.answers||{}),...Object.keys(state.records||{}),...Object.keys(state.v15.learning||{}),...Object.keys(sp32Read('meta'))])].filter(k=>{let m=keyMeta(k);return m.id!=='gasC'&&m.sel.sub>=0&&Number.isInteger(m.sel.q)&&m.sel.q>0&&m.sel.q<=200})}
 const sp32EventCache=new WeakMap();function sp32Events(name,key){let source=sp32Read(name),index=sp32EventCache.get(source);if(!index){index=new Map();for(let e of Object.values(source))if(e&&typeof e.key==='string'&&typeof e.correct==='boolean'&&!e.cancelled&&sp32Date(e.date)){if(!index.has(e.key))index.set(e.key,[]);index.get(e.key).push(e)}sp32EventCache.set(source,index)}return [...(index.get(key)||[])]}
 function sp32Attempts(k){return [...(Array.isArray(learn(k).attempts)?learn(k).attempts:[]),...sp32Events('reviews',k)].filter(a=>a&&typeof a.correct==='boolean'&&sp32Date(a.date)).sort((a,b)=>(a.date+' '+(a.time||'')).localeCompare(b.date+' '+(b.time||'')))}
-function sp32Schedule(events,initial=todayJST()){let stage=-1,last=null,correct=events.filter(e=>e.correct).length;const byDay=new Map(events.map(e=>[e.date,e]));for(const e of byDay.values()){stage=e.correct?Math.min(stage+1,sp32Intervals.length-1):-1;last=e}return {due:last?sp32Shift(last.date,sp32Intervals[Math.max(0,stage)]):initial,stage,last,correct,total:events.length}}
+function sp32Schedule(events, initial = todayJST(), shortenRetry = false) {
+  let stage = -1, last = null, correct = 0, interval = 1;
+  const byDay = new Map();
+  const missed = new Set();
+  for (const event of events) {
+    byDay.set(event.date, event);
+    if (event.correct) correct++;
+    else if (shortenRetry) missed.add(event.date);
+  }
+  for (const event of byDay.values()) {
+    if (!event.correct) {
+      stage = -1;
+      interval = 1;
+    } else if (missed.has(event.date)) {
+      // Apply once per study day. A clean review advances to the next longer step.
+      interval = Math.max(1, Math.round(interval / 3));
+      stage = sp32Intervals.findIndex(days => days > interval) - 1;
+    } else {
+      stage = Math.min(stage + 1, sp32Intervals.length - 1);
+      interval = sp32Intervals[stage];
+    }
+    last = event;
+  }
+  return { due: last ? sp32Shift(last.date, interval) : initial, stage, last, correct, total: events.length };
+}
 function sp32ReviewState(k){let created=answerEntries(k).map(e=>activityTime(e.created)).filter(Boolean).sort()[0];let first=created?todayJST(new Date(created)):todayJST();let s=sp32Schedule(sp32Attempts(k),first);return {...s,k,weak:s.last?.correct===false||state.records[k]?.status==='review'||(Number(learn(k).level)>0&&Number(learn(k).level)<=2)}}
 function sp32Tile(root,label,value){let b=el('div','','v15-tile');b.append(el('small',label),el('strong',String(value)));root.append(b)}
 function sp32Item(root,title,detail,buttons=[]){let row=el('div','','sp32Item'),d=el('div','');d.append(el('strong',title),el('div',detail,'muted'));row.append(d,...buttons);root.append(row);return row}
@@ -1043,7 +1076,7 @@ function sp32Groups(){let groups=new Map();for(const k of sp32Keys()){let m=sp32
 function sp32RenderKnowledge(){let groups=sp32Groups(),sel=$('sp32KnowledgeSelect'),old=sel.value,search=$('sp32KnowledgeSearch').value.trim().toLowerCase();let entries=[...groups].filter(([t])=>!search||t.toLowerCase().includes(search)).sort((a,b)=>new Set([...b[1]].map(k=>keyMeta(k).id)).size-new Set([...a[1]].map(k=>keyMeta(k).id)).size||b[1].size-a[1].size||a[0].localeCompare(b[0],'ja'));sel.replaceChildren(...entries.map(([t,ks])=>new Option(t+'（'+ks.size+'問）',t)));if(entries.some(([t])=>t===old))sel.value=old;let keys=[...(groups.get(sel.value)||[])],sum=$('sp32KnowledgeSummary'),out=$('sp32KnowledgeList');sum.replaceChildren();out.replaceChildren();let at=keys.flatMap(sp32Attempts),right=at.filter(a=>a.correct).length;sum.append(el('p',keys.length?`${keys.length}問・${new Set(keys.map(k=>keyMeta(k).id)).size}資格｜自力正答率 ${at.length?Math.round(right/at.length*100)+'%（'+right+'/'+at.length+'）':'未測定'}`:'一致する分類がありません','muted'));let by=new Map();for(let k of keys){let name=keyMeta(k).qualification;if(!by.has(name))by.set(name,[]);by.get(name).push(k)}for(let [name,ks] of by){let d=el('details','','details');d.append(el('summary',name+'｜'+ks.length+'問'));for(let k of ks.slice(0,100)){sp32Item(d,activityDateLabel(k),genreFor(k)?.topic||genreFor(k)?.label||'論点未登録',[answerAction('問題へ',()=>activityNavigate(k))])}if(ks.length>100)d.append(el('p','表示上限100問。検索で絞り込んでください。','muted'));out.append(d)}let stats=$('sp32DomainStats');stats.replaceChildren();let domains=[...groups].filter(([name])=>sp32Taxonomy.some(([t])=>t===name));if(domains.length){stats.append(tableOf(['専門分野','問題数','資格数','自力正答率','評価数'],domains.map(([name,ks])=>{let attempts=[...ks].flatMap(sp32Attempts),correct=attempts.filter(a=>a.correct).length;return [answerAction(name,()=>{$('sp32KnowledgeSearch').value='';sp32RenderKnowledge();$('sp32KnowledgeSelect').value=name;sp32RenderKnowledge()}),String(ks.size),String(new Set([...ks].map(k=>keyMeta(k).id)).size),attempts.length?Math.round(correct/attempts.length*100)+'%':'未測定',String(attempts.length)]})));}else stats.append(el('p','分類がまだありません。','muted'));let l=$('sp32LawList'),p=$('sp32PracticeList');l.replaceChildren(el('h3','法令・規格メモ（AI生成・要原典確認）'));p.replaceChildren(el('h3','実務関連（AIタグ・未検証）'));let meta=sp32Read('meta'),lc=0,pc=0;for(let k of sp32Keys()){let m=meta[k]||{};for(let law of (m.laws||[])){if(lc++>=30)break;let row=sp32Item(l,law.name,`${activityDateLabel(k)}｜出題時：${law.then||'未確認'}｜確認時：${law.now||'未確認'}｜${law.asof||'基準日不明'}`,[answerAction('問題へ',()=>activityNavigate(k))]);if(validUrl(law.url||'')){let a=el('a','出典 ↗');a.href=validUrl(law.url);a.target='_blank';a.rel='noopener noreferrer';row.append(a)}}if(m.practice?.length&&pc++<30)sp32Item(p,activityDateLabel(k),m.practice.join('／'),[answerAction('問題へ',()=>activityNavigate(k))])}if(!lc)l.append(el('p','今後の解説登録で蓄積します。','muted'));if(!pc)p.append(el('p','今後の解説登録で蓄積します。','muted'));if(lc>30||pc>30)p.append(el('p','各一覧は30件まで表示。','muted'))}
 $('sp32KnowledgeSearch').oninput=sp32RenderKnowledge;$('sp32KnowledgeSelect').onchange=sp32RenderKnowledge;
 let sp32CardIndex=0,sp32CardShown=false,sp32CardCurrent=null;
-function sp32CardSchedule(id,c){return sp32Schedule(sp32Events('cardReviews',id).sort((a,b)=>(a.date+' '+a.time).localeCompare(b.date+' '+b.time)),activityTime(c.created)?todayJST(new Date(c.created)):todayJST())}
+function sp32CardSchedule(id,c){return sp32Schedule(sp32Events('cardReviews',id).sort((a,b)=>(a.date+' '+a.time).localeCompare(b.date+' '+b.time)),activityTime(c.created)?todayJST(new Date(c.created)):todayJST(),true)}
 const sp412Days=[0,1,3,5,7,14,30,60,90],sp412Recommended=[1,3,7,14,30,60,90];
 function sp412BaseCards(){let f=$('sp32CardFilter').value;return Object.entries(sp32Read('cards')).filter(([id,c])=>c&&c.q&&c.a&&typeof c.key==='string'&&(f==='retired'?!!c.retired:!c.retired)&&(f!=='current'||keyMeta(c.key).id===qual().id)&&(f!=='due'||sp32CardSchedule(id,c).due<=todayJST())&&(!$('sp412SkipToday').checked||!sp32Events('cardReviews',id).some(e=>e.date===todayJST()))).sort(([a],[b])=>cardRank(a)-cardRank(b))}
 function sp412Dates(filter,today){if(filter==='all')return null;if(filter==='recommended')return sp412Recommended.map(n=>sp32Shift(today,-n));if(filter==='custom'){let d=$('sp412CustomDate').value;return sp32Date(d)&&d<=today?[d]:[]}return sp412Days.includes(Number(filter))?[sp32Shift(today,-Number(filter))]:[]}
@@ -1055,6 +1088,7 @@ function sp412RenderFilters(ctx){let {today,days,base,filter,dates,keys,rows}=ct
 $('sp412ViewFilter').onchange=sp412ResetCards;$('sp412CustomDate').onchange=sp412ResetCards;$('sp412SkipToday').onchange=sp412ResetCards;
 function homeReviewQueue(cards, today, mode, schedule, levels, excluded, rank) {
   const active = [];
+  const reviews = [];
   let reviewed = 0;
   let due = 0;
   let retry = 0;
@@ -1069,14 +1103,17 @@ function homeReviewQueue(cards, today, mode, schedule, levels, excluded, rank) {
     if (missed) retry++;
     if (date <= today) due++;
     if (mode === 'retry' ? missed : mode === 'all' || date <= today) {
-      active.push({ id, card, date });
+      const queue = mode === 'due' && last?.date ? reviews : active;
+      queue.push({ id, card, date });
     }
   }
+  // Choose the deck before applying the saved position, even on a new day.
+  const deck = reviews.length ? reviews : active;
   if (rank) {
-    for (const row of active) row.position = rank(row.id);
-    active.sort((a, b) => a.position - b.position || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-  } else active.sort((a, b) => a.date.localeCompare(b.date));
-  return { active, reviewed, due, retry };
+    for (const row of deck) row.position = rank(row.id);
+    deck.sort((a, b) => a.position - b.position || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  } else deck.sort((a, b) => a.date.localeCompare(b.date));
+  return { active: deck, reviewCount: reviews.length, reviewed, due, retry };
 }
 
 // Card IDs embed the question and answer. Derive a compact, stable shuffle position
@@ -1399,9 +1436,16 @@ function renderCardFace(face, id, c, shown, open) {
   const level = cardDifficulty(c);
   const badge = el('small', level);
   badge.style.cssText = 'display:inline-block;margin:4px 8px;padding:3px 9px;border-radius:12px;color:white;background:' + difficultyColors[level];
-  face.append(badge, el('div', activityDateLabel(c.key), 'muted'), el('h3', c.q));
+  const { last, due } = sp32CardSchedule(id, c);
+  const today = todayJST();
+  face.append(badge);
+  if (last?.date && due <= today) {
+    const days = (Date.parse(today) - Date.parse(last.date)) / 86400000;
+    if (days > 0) face.append(el('small', days + '日ぶりの再復習'));
+  }
+  face.append(el('div', activityDateLabel(c.key), 'muted'), el('h3', c.q));
   if (shown) face.append(el('strong', c.a), el('p', c.hint || '', 'sp32Notice'));
-  face.append(el('p', (c.source || '出典未確認') + '｜次回 ' + sp32CardSchedule(id, c).due, 'muted'),
+  face.append(el('p', (c.source || '出典未確認') + '｜次回 ' + due, 'muted'),
     answerAction('元の問題へ', open));
   watchCard(face, id, c);
 }
@@ -1645,7 +1689,7 @@ function setupHomeReview() {
       const { id, qualification } = keyMeta(card.key);
       names.set(id, qualification);
     }
-    qualifications.hidden = !names.size;
+    qualificationMenu.hidden = !names.size;
     const signature = JSON.stringify([...names]);
     if (signature !== previousOptions) {
       previousOptions = signature;
@@ -1669,7 +1713,9 @@ function setupHomeReview() {
       option.setAttribute('aria-pressed', String(active));
       if (active) selected++;
     }
-    summary.textContent = '資格（複数選択可） ' + selected + ' / ' + names.size;
+    summary.textContent = '複数選択可';
+    qualificationMenu.firstChild.textContent = '資格 ' + selected + ' / ' + names.size;
+    difficultyMenu.firstChild.textContent = '難易度 ' + levels.size + ' / ' + levelBoxes.size;
     selectAll.disabled = selected === names.size;
     clearAll.disabled = selected === 0;
   }
@@ -1757,7 +1803,16 @@ function setupHomeReview() {
     show(examPosition);
   }
   root.append(el('h3', '復習カード'));
-  root.append(progress, modes, qualifications, filters, actions, face, cardCsvControls());
+  function reviewMenu(label, content) {
+    const menu = el('details');
+    menu.append(el('summary', label), content);
+    return menu;
+  }
+  const menus = el('div', '', 'reviewMenus');
+  const qualificationMenu = reviewMenu('資格', qualifications);
+  const difficultyMenu = reviewMenu('難易度', filters);
+  menus.append(qualificationMenu, difficultyMenu);
+  root.append(progress, modes, menus, actions, face, reviewMenu('CSV入出力', cardCsvControls()));
   function selectMode(value) {
     if ((state.homeReviewMode || 'due') === value) return;
     state.homeReviewMode = value;
@@ -1782,11 +1837,12 @@ function setupHomeReview() {
     const position = !fresh && Number.isSafeInteger(progressState?.position) ? progressState.position : 0;
     const cards = sp32Read('cards');
     updateQualifications(cards);
-    const { active, reviewed, due, retry } = homeReviewQueue(cards, todayJST(), mode, sp32CardSchedule,
+    const { active, reviewCount, reviewed, due, retry } = homeReviewQueue(cards, todayJST(), mode, sp32CardSchedule,
       levels, excluded, id => homeCardPosition(id, seed));
     const goal = Math.min(5, reviewed + due);
     progress.textContent = '今日の復習 ' + reviewed + '枚' +
       (goal ? (reviewed >= goal ? '　✓ 目標達成' : '　あと' + (goal - reviewed) + '枚で目標達成') : '');
+    if (reviewCount) progress.textContent += '　再復習を優先（残り' + reviewCount + '枚）';
     modes.replaceChildren();
     for (const [value, label] of [['due', '期限到来 ' + due], ['retry', '今日の再挑戦 ' + retry], ['all', '全カード']]) {
       const button = answerAction(label, () => selectMode(value), mode === value ? 'small primary' : 'small');
@@ -1990,7 +2046,7 @@ document.querySelector("main").inert=true;document.querySelector("aside").inert=
 })();
 </script>
 <link rel="stylesheet" href="frontend/home/conversation.css?v=2">
-<link rel="stylesheet" href="frontend/study/roadmap.css?v=2">
-<script type="module" src="frontend/study/roadmap.mjs?v=2"></script>
+<link rel="stylesheet" href="frontend/study/roadmap.css?v=3">
+<script type="module" src="frontend/study/roadmap.mjs?v=3"></script>
 <script type="module" src="frontend/home/conversation.mjs?v=2"></script>
 </body></html>

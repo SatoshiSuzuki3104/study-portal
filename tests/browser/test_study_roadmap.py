@@ -216,6 +216,25 @@ def run_context_regression(browser):
     assert dialog.get_by_label("1番目の島に成木が25本").is_visible()
     dialog.get_by_text("次の島", exact=True).click()
     assert dialog.get_by_label("2番目の島に成木が23本").is_visible()
+    dialog.get_by_role("button", name="樹木図鑑").click()
+    assert dialog.get_by_text("累計 48本", exact=False).is_visible()
+    dialog.get_by_label("表示する木").select_option(label="発見済み")
+    assert dialog.locator(".nx-grove-list details").count() > 0
+    dialog.get_by_role("button", name="森へ戻る").click()
+    dialog.get_by_role("button", name="運動ログ").click()
+    dialog.get_by_label("時間・回数").fill("12")
+    page.once("dialog", lambda prompt: prompt.accept())
+    dialog.get_by_role("button", name="運動を記録").click()
+    dialog.get_by_text("運動 1件　・　動物 1匹").wait_for()
+    assert read("fixture-a")["groveLog"]["workouts"] == []
+    assert "運動 1件" in page.locator("#diary418List").evaluate(
+        "e => e.previousElementSibling.textContent"
+    )
+    dialog.get_by_role("button", name="森へ戻る").click()
+    dialog.get_by_role("button", name="森の日記").click()
+    assert "運動 1件" in dialog.locator(".nx-grove-journal").inner_text()
+    dialog.get_by_label("集計期間").select_option(label="累計")
+    assert "植樹 48本" in dialog.locator(".nx-grove-journal").inner_text()
     dialog.get_by_role("button", name="ロードマップ", exact=True).click()
     assert dialog.get_by_text("残り推定 15時間（15〜15時間）", exact=True).count() >= 1
     assert dialog.get_by_text("合格圏の目標得点に到達する予測日：", exact=False).count() == 0
@@ -242,13 +261,16 @@ def run_context_regression(browser):
         page.once("dialog", lambda prompt: prompt.accept())
         dialog.get_by_text("選択したJSONを追加（既存データ保持）", exact=True).click()
         dialog.get_by_text("追加復元しました", exact=True).wait_for()
+        assert read("fixture-b")["groveLog"] == backup["groveLog"]
         assert read("fixture-b")["budget"] == (backup["budget"] if restore else original)
         assert read("fixture-a")["budget"] == original
     context.close()
 
 
 def run_grove(browser, width):
-    context = browser.new_context(viewport={"width": width, "height": 850}, service_workers="block")
+    context = browser.new_context(
+        viewport={"width": width, "height": 850}, service_workers="block", has_touch=width == 390
+    )
     context.route("**/*", serve_local)
     page = context.new_page()
     page.goto(ORIGIN, wait_until="domcontentloaded")
@@ -257,13 +279,39 @@ def run_grove(browser, width):
     launch.click()
     dialog = page.locator("#nx-roadmap-dialog")
     dialog.get_by_role("button", name="学習の森で遊ぶ・試遊", exact=True).click()
+    tools = dialog.locator(".nx-forest-tools button")
+    assert tools.count() == 3
+    assert tools.first.evaluate("e => getComputedStyle(e).backgroundColor !== 'rgb(255, 255, 255)'")
     dialog.get_by_role("button", name="試遊の森", exact=True).click()
-    for _ in range(3):
+    stage = dialog.locator(".nx-grove-stage")
+    assert stage.is_visible() and stage.locator("canvas.nx-grove-landscape").is_visible()
+    assert stage.locator(".nx-grove-tree-hit").count() == 9
+    assert dialog.bounding_box()["width"] >= width * 0.94
+    tomato = stage.get_by_role("button", name="トマトの木を選択", exact=True)
+    tomato.hover()
+    assert stage.get_by_text("トマトの木　→　トマト ×1", exact=True).is_visible()
+    if width == 390:
+        tomato.tap()
+    else:
+        tomato.click()
+    for _ in range(2):
         dialog.get_by_role("button", name="トマトの木を収穫", exact=True).click()
+    # Pointer capture must allow dragging a tree onto the basket (one credit only).
+    stage.scroll_into_view_if_needed()
+    src = tomato.bounding_box()
+    dst = stage.get_by_role("button", name="選んだ木を収穫かごへ", exact=True).bounding_box()
+    page.mouse.move(src["x"] + src["width"] / 2, src["y"] + src["height"] / 2)
+    page.mouse.down()
+    page.mouse.move(dst["x"] + dst["width"] / 2, dst["y"] + dst["height"] / 2, steps=8)
+    page.mouse.up()
+    assert dialog.get_by_text("収穫権：17回", exact=True).is_visible()
     for name in ("米", "水", "卵", "卵", "サラダ油", "塩", "星の木"):
-        label = name + ("を収穫" if name == "星の木" else "の木を収穫")
-        dialog.get_by_role("button", name=label, exact=True).click()
+        label = name + ("を選択" if name == "星の木" else "の木を選択")
+        stage.get_by_role("button", name=label, exact=True).click()
+        harvest = name + ("を収穫" if name == "星の木" else "の木を収穫")
+        dialog.get_by_role("button", name=harvest, exact=True).click()
     for _ in range(3):
+        stage.get_by_role("button", name="ウサギを調べる", exact=True).click()
         dialog.get_by_role("button", name="ウサギの素材採取", exact=True).click()
     dialog.get_by_role("button", name="倉庫・加工", exact=True).click()
     assert dialog.get_by_text("トマト × 3", exact=True).is_visible()
@@ -274,12 +322,53 @@ def run_grove(browser, width):
     dialog.get_by_label("幻想の隠し味・装飾（ゲーム内）").select_option("tree-material-star-tree")
     dialog.get_by_role("button", name="料理を完成", exact=True).click()
     assert dialog.get_by_text("🍳 ケチャップオムライス", exact=False).is_visible()
+    dialog.get_by_role("button", name="森・動物", exact=True).click()
+    stars = stage.get_by_role("button", name="星座の木 IVを選択", exact=True)
+    stage.scroll_into_view_if_needed()
+    source, target = stars.first.bounding_box(), stars.last.bounding_box()
+    page.mouse.move(source["x"] + source["width"] / 2, source["y"] + source["height"] / 2)
+    page.mouse.down()
+    page.mouse.move(target["x"] + target["width"] / 2, target["y"] + target["height"] / 2, steps=8)
+    page.mouse.up()
+    assert dialog.get_by_text("→ 星座の木 V", exact=True).is_visible()
+    dialog.get_by_role("button", name="この2本を合成", exact=True).click()
+    assert stage.get_by_role("button", name="星座の木 Vを選択", exact=True).is_visible()
     dialog.get_by_role("button", name="合成・星座", exact=True).click()
-    dialog.get_by_role("button", name="2本を合成", exact=True).click()
     assert dialog.locator(".nx-grove-card p").filter(has_text="✨").count() == 1
     dialog.get_by_role("button", name="森・動物", exact=True).click()
     dialog.get_by_role("button", name="夜空を試す", exact=True).click()
     assert dialog.get_by_role("img", name="獲得した星空", exact=False).is_visible()
+    dialog.get_by_role("button", name="部屋 2 砂漠の島", exact=True).click()
+    assert stage.get_by_role("button", name="砂糖椰子を選択", exact=True).is_visible()
+    assert stage.get_by_role("button", name="フェネックを調べる", exact=True).is_visible()
+    assert dialog.get_by_text("試遊生成", exact=False).is_visible()
+    dialog.get_by_role("button", name="自動採取（3本）", exact=True).click()
+    assert dialog.get_by_text("収穫権：7回", exact=True).is_visible()
+    dialog.get_by_role("button", name="下の階", exact=True).click()
+    assert dialog.get_by_text("地下 2階", exact=True).is_visible()
+    assert stage.get_by_role("button", name="溶岩樹を選択", exact=True).is_visible()
+    dialog.get_by_role("button", name="上の階", exact=True).click()
+    assert dialog.get_by_text("地下 1階", exact=True).is_visible()
+    dialog.get_by_role("button", name="部屋 3 海上浮遊林", exact=True).click()
+    assert stage.get_attribute("data-terrain") == "open-water"
+    assert stage.get_by_role("button", name="波の木を選択", exact=True).is_visible()
+    assert stage.get_by_role("button", name="カモメを調べる", exact=True).is_visible()
+    water = stage.locator("canvas.nx-grove-landscape").evaluate(
+        "c => Array.from(c.getContext('2d').getImageData(600,720,1,1).data)"
+    )
+    assert water[1] > water[0] and water[2] > water[0]
+    dialog.get_by_role("button", name="部屋 4 深海の島", exact=True).click()
+    assert stage.get_attribute("data-terrain") == "seafloor"
+    assert stage.get_by_role("button", name="深海発光樹を選択", exact=True).is_visible()
+    assert stage.get_by_role("button", name="発光クラゲを調べる", exact=True).is_visible()
+    assert not dialog.get_by_role("img", name="獲得した星空", exact=False).count()
+    sky = stage.locator("canvas.nx-grove-landscape").evaluate(
+        "c => Array.from(c.getContext('2d').getImageData(1010,100,1,1).data)"
+    )
+    assert max(sky[:3]) < 110, "Deep sea must not render a bright sky/moon"
+    stage.get_by_role("button", name="深海発光樹を選択", exact=True).click()
+    dialog.get_by_role("button", name="深海発光樹を収穫", exact=True).click()
+    assert dialog.get_by_text("収穫権：6回", exact=True).is_visible()
     title = dialog.get_by_role("heading", name="試遊の森", exact=True)
     for _ in range(5):
         title.click()
@@ -314,6 +403,14 @@ def run_grove(browser, width):
     dialog.get_by_text("学習報酬を確認しました", exact=True).wait_for()
     assert dialog.get_by_text("収穫権：1回", exact=True).is_visible()
     assert dialog.bounding_box()["width"] <= width
+    page.once("dialog", lambda prompt: prompt.accept())
+    dialog.get_by_role("button", name="筋トレを記録（自己申告）", exact=True).click()
+    dialog.get_by_text("森の記録を保存しました", exact=True).wait_for()
+    dialog.get_by_role("button", name="運動ログ", exact=True).click()
+    assert dialog.get_by_text("運動 1件　・　動物 1匹").is_visible()
+    dialog.get_by_role("button", name="森へ戻る").click()
+    dialog.get_by_role("button", name="樹木図鑑", exact=True).click()
+    assert dialog.get_by_text("累計 1本", exact=False).is_visible()
     context.close()
 
 
