@@ -387,6 +387,7 @@ def run_grove(browser, width):
         dialog.get_by_role("button", name=harvest, exact=True).click()
     for _ in range(3):
         stage.get_by_role("button", name="ウサギを調べる", exact=True).click()
+        assert dialog.get_by_role("button", name="ウサギを食肉加工", exact=True).is_disabled()
         dialog.get_by_role("button", name="ウサギの素材採取", exact=True).click()
     dialog.get_by_role("button", name="倉庫・加工", exact=True).click()
     assert dialog.get_by_text("トマト × 3", exact=True).is_visible()
@@ -394,6 +395,13 @@ def run_grove(browser, width):
     assert dialog.get_by_text("ケチャップ × 1", exact=True).is_visible()
     assert dialog.get_by_role("button", name="ケチャップを作る", exact=True).is_disabled()
     dialog.get_by_role("button", name="料理", exact=True).click()
+    recipes = dialog.get_by_label("作りたい料理", exact=True)
+    assert recipes.locator("option").count() == 50
+    ingredient = dialog.get_by_label("食材から料理を探す", exact=True)
+    ingredient.select_option("tree-material-chestnut")
+    assert recipes.input_value() == "chestnut-rice"
+    assert dialog.get_by_role("button", name="料理を完成", exact=True).is_disabled()
+    ingredient.select_option("")
     dialog.get_by_label("幻想の隠し味・装飾（ゲーム内）").select_option("tree-material-star-tree")
     dialog.get_by_role("button", name="料理を完成", exact=True).click()
     assert dialog.get_by_text("🍳 ケチャップオムライス", exact=False).is_visible()
@@ -409,6 +417,7 @@ def run_grove(browser, width):
     dialog.get_by_role("button", name="この2本を合成", exact=True).click()
     assert stage.get_by_role("button", name="星座の木 Vを選択", exact=True).is_visible()
     dialog.get_by_role("button", name="合成・星座", exact=True).click()
+    assert dialog.get_by_text("品種改良の組み合わせ（15種）", exact=True).is_visible()
     assert dialog.locator(".nx-grove-card p").filter(has_text="✨").count() == 1
     dialog.get_by_role("button", name="森・動物", exact=True).click()
     dialog.get_by_role("button", name="夜空を試す", exact=True).click()

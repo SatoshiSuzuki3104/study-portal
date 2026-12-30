@@ -1,5 +1,5 @@
 import { BIOMES, SPECIES, VARIANTS, variantAppearance } from './grove-catalog.mjs';
-import { groveScene, landscapePreview } from './grove-scene.mjs';
+import { groveScene, landscapePreview, fusionResult } from './grove-scene.mjs';
 import {
   explorationMap,
   harvestRoom,
@@ -1093,11 +1093,44 @@ export function grovePanel({
       draw,
     );
     const details = node('div');
-    card.append(chosen, details);
+    const ingredients = new Set(
+      RECIPES.flatMap((recipe) => recipe.ingredients.map((i) => i.materialId)),
+    );
+    const filter = select(
+      '食材から料理を探す',
+      [
+        ['', 'すべての食材'],
+        ...REAL_INGREDIENTS.filter((row) => ingredients.has(row.id)).map((row) => [
+          row.id,
+          row.name,
+        ]),
+      ],
+      '',
+      (materialId) => {
+        const matches = RECIPES.filter(
+          (recipe) =>
+            !materialId || recipe.ingredients.some((row) => row.materialId === materialId),
+        );
+        chosen.replaceChildren(...matches.map((recipe) => new Option(recipe.name, recipe.id)));
+        draw();
+      },
+    );
+    card.append(node('small', '食材から料理を探す'), filter, chosen, details);
     function draw() {
       details.replaceChildren();
       const recipe = RECIPES.find((row) => row.id === chosen.value);
       const checklist = recipeChecklist(state, recipe.id);
+      details.append(
+        node(
+          'p',
+          recipe.category +
+            ' ・ ' +
+            (state.recipeDiscoveries[recipe.id] ? '発見済み' : '未発見') +
+            ' ・ 調理 ' +
+            state.meals.filter((m) => m.recipeId === recipe.id).length +
+            '回',
+        ),
+      );
       details.append(node('p', '現実の分量（2人分）／ゲーム消費数'));
       for (const row of checklist)
         details.append(
@@ -1160,18 +1193,52 @@ export function grovePanel({
     const preferred = trees.filter((row) => row.speciesId === 'constellation-iv');
     const left = select('合成する木1', options, preferred[0]?.id || options[0]?.[0] || '');
     const right = select('合成する木2', options, preferred[1]?.id || options[1]?.[0] || '');
+    const preview = node('p');
+    const fuse = button('2本を合成', () => {
+      if (demo || window.confirm(preview.textContent + '。この2本を消費しますか？'))
+        run('fusion', { leftId: left.value, rightId: right.value, island });
+    });
+    function showFusion() {
+      const a = trees.find((t) => t.id === left.value);
+      const b = trees.find((t) => t.id === right.value);
+      const result = a && b && a !== b && fusionResult(a, b);
+      fuse.disabled = !result;
+      preview.textContent = result
+        ? left.selectedOptions[0].text +
+          ' ＋ ' +
+          right.selectedOptions[0].text +
+          ' → ' +
+          result.name +
+          '（島' +
+          (island + 1) +
+          '）'
+        : '合成できる別々の成木を2本選んでください。';
+    }
+    left.addEventListener('change', showFusion);
+    right.addEventListener('change', showFusion);
+    showFusion();
+    const recipes = node('details');
+    recipes.append(node('summary', '品種改良の組み合わせ（' + CELESTIAL_FUSIONS.length + '種）'));
+    const names = new Map(TREE_SPECIES.map((t) => [t.id, t.name]));
+    for (const [a, b, result] of CELESTIAL_FUSIONS)
+      recipes.append(
+        node(
+          'p',
+          names.get(a) +
+            ' ＋ ' +
+            names.get(b) +
+            ' → ' +
+            names.get(result) +
+            (state.treeDiscoveries[result] ? '（発見済み）' : '（未発見）'),
+        ),
+      );
     card.append(
       left,
       right,
-      button(
-        '2本を合成',
-        () => {
-          if (demo || window.confirm('2本を消費して上位樹1本に合成しますか？'))
-            run('fusion', { leftId: left.value, rightId: right.value, island });
-        },
-        options.length < 2,
-      ),
-      node('small', '星の木＋流れ星の木→一等星の木。星座の木IV＋IV→Vで星座を獲得。'),
+      preview,
+      fuse,
+      recipes,
+      node('small', '星座の木IV＋IV→Vで星座を獲得。'),
     );
     card.append(node('h3', '星空の図鑑'));
     for (const pattern of CELESTIAL_PATTERNS)
