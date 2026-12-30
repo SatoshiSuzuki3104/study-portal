@@ -221,7 +221,7 @@ test('timer edits on both devices require a whole-record choice', () => {
   );
 });
 
-test('offline timer forks survive reconnect while older copies cannot undo a correction', () => {
+test('offline timer forks survive reconnect while older copies cannot undo a correction', async () => {
   const state = {};
   const publish = vm.runInNewContext(
     [
@@ -269,5 +269,39 @@ test('offline timer forks survive reconnect while older copies cannot undo a cor
     assert.deepEqual(pairs, [[local.subject, 'phone']]);
     assert.equal(rows[0].subject, 'phone');
     assert.throws(() => publish('A', [local]), /競合/);
+  }
+  const core = await import('../../frontend/study/roadmap-core.mjs');
+  for (const choice of ['local', 'shared']) {
+    state.timerHistory = {};
+    publish('A', [phone]);
+    const resolved = core.resolveTimerConflict(
+      { local: desktop, shared: phone },
+      choice,
+      ['met'],
+      200,
+    );
+    publish('A', [resolved]);
+    const other = { ...desktop, revisions: [{ ...revision(original), changedAt: 102 }] };
+    for (const copy of [
+      resolved,
+      core.resolveTimerConflict({ local: other, shared: resolved }, choice, ['met'], 201),
+    ]) {
+      const ledger = core.emptyLedger();
+      core.mergeBackup(
+        ledger,
+        JSON.parse(JSON.stringify({ ...core.emptyLedger(), sessions: [copy] })),
+        ['met'],
+        202,
+      );
+      publish('A', ledger.sessions);
+      for (let i = 0; i < 4; i++) {
+        state.timerHistory = JSON.parse(JSON.stringify(state.timerHistory));
+        assert.deepEqual(core.timerRecord(publish('A', [desktop, phone])[0]), copy);
+      }
+      assert.throws(() => publish('A', [later]), /競合/);
+      if (copy === resolved) assert.throws(() => publish('A', [other]), /競合/);
+      else assert.deepEqual(core.timerRecord(publish('A', [other])[0]), copy);
+      assert.equal(publish('B', [copy]), null);
+    }
   }
 });

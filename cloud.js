@@ -348,13 +348,25 @@
     function descendsFrom(record, base) {
       const chain = record.revisions || [];
       const prefix = base.revisions || [];
-      const prior = chain[prefix.length];
+      if (record.mode !== base.mode || chain.length <= prefix.length) return false;
+      function matches(offset) {
+        const prior = chain[offset + prefix.length];
+        return (
+          ['start', 'end', 'subject', 'qualification', 'review'].every(
+            (field) => prior[field] === base[field],
+          ) && eq(chain.slice(offset, offset + prefix.length), prefix)
+        );
+      }
+      // Each resolved candidate ends with a snapshot tagged with its own history length.
+      // Relative lengths survive nesting when a third device reconnects.
       return (
-        record.mode === base.mode &&
-        prior &&
-        eq(chain.slice(0, prefix.length), prefix) &&
-        ['start', 'end', 'subject', 'qualification', 'review'].every(
-          (field) => prior[field] === base[field],
+        matches(0) ||
+        chain.some(
+          ({ branchLength }, index) =>
+            Number.isSafeInteger(branchLength) &&
+            branchLength >= prefix.length &&
+            branchLength < index &&
+            matches(index - branchLength),
         )
       );
     }

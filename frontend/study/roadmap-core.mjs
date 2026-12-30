@@ -178,9 +178,19 @@ export function timerRecord(row) {
     throw Error('学習記録の形式が不正です');
   const record = { id, mode, ...interval(row) };
   if (revisions)
-    record.revisions = revisions.map((item) => {
+    record.revisions = revisions.map((item, index) => {
       if (!Number.isSafeInteger(item.changedAt)) throw Error('修正時刻が不正です');
-      return { ...interval(item), changedAt: item.changedAt };
+      const revision = { ...interval(item), changedAt: item.changedAt };
+      if (item.branchLength !== undefined) {
+        if (
+          !Number.isSafeInteger(item.branchLength) ||
+          item.branchLength < 0 ||
+          item.branchLength > index
+        )
+          throw Error('修正系列が不正です');
+        revision.branchLength = item.branchLength;
+      }
+      return revision;
     });
   return record;
 }
@@ -319,7 +329,10 @@ export function resolveTimerConflict(pair, choice, qualificationIds, now) {
     const prior = row.revisions || [];
     // Use the recorded edit time, not the import time, for repeatable restores.
     const changedAt = prior.reduce((latest, item) => Math.max(latest, item.changedAt), end);
-    for (const item of [...prior, { start, end, qualification, subject, review, changedAt }]) {
+    for (const item of [
+      ...prior,
+      { start, end, qualification, subject, review, changedAt, branchLength: prior.length },
+    ]) {
       if (
         !qualificationIds.includes(item.qualification) ||
         item.end > now ||
