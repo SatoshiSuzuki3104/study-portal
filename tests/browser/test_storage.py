@@ -238,7 +238,12 @@ def check_home_diary_todo(browser):
             assert page.locator("#diary418Date").input_value() == expected
             day = datetime.fromisoformat(expected)
             weekday = "月火水木金土日"[day.weekday()]
-            expect(selected).to_have_text(f"{day.month}月{day.day}日（{weekday}）")
+            label = f"{day.month}月{day.day}日（{weekday}）"
+            expect(selected).to_have_text(label)
+            if expected == "2026-12-30":
+                expect(review.locator("h3")).to_have_count(0)
+            else:
+                expect(review.locator("h3")).to_have_text(f"この日のTODO {label}")
 
     page.clock.set_fixed_time(datetime.fromisoformat("2026-12-31T18:59:59+00:00"))
     check_date_buttons("2026-12-30", "2026-12-31", "2027-01-01")
@@ -248,6 +253,9 @@ def check_home_diary_todo(browser):
     assert shared_date.input_value() == "2026-12-31"
     page.clock.set_fixed_time(datetime.fromisoformat("2026-12-31T19:00:00+00:00"))
     check_date_buttons("2026-12-31", "2027-01-01", "2027-01-02")
+    shared_date.fill("2026-12-31")
+    expect(review.locator("h3")).to_have_text("この日のTODO 12月31日（木）")
+    expect(review).to_contain_text("古い予定")
     page.locator("#modeWorld").click()
     page.clock.set_fixed_time(datetime.fromisoformat("2026-12-31T15:00:00+00:00"))
     check_date_buttons("2026-12-31", "2027-01-01", "2027-01-02")
@@ -323,6 +331,7 @@ def check_home_diary_todo(browser):
     expect(selected).to_have_text("1月1日（金）")
     page.clock.fast_forward(1000)
     expect(selected).to_have_text("1月2日（土）")
+    expect(page.locator("#diaryTodoReview h3")).to_have_text("この日のTODO 1月2日（土）")
     assert date.input_value() == "2027-01-02"
     assert page.locator("#diary418Date").input_value() == "2027-01-02"
     assert "今日の日記から登録した予定" in page.locator("#diaryTodoReview").inner_text()
