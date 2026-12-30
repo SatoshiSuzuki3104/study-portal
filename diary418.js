@@ -293,8 +293,9 @@ function renderDiaryTodo(root, date, title) {
 function renderDiaryReview() {
   const date = $('diary418Date').value;
   const selected = $('diarySelectedDate');
-  if (selected) selected.textContent = date ? diaryDateLabel(date) : '';
-  renderDiaryTodo($('diaryTodoReview'), date, 'この日のTODO');
+  const label = date ? diaryDateLabel(date) : '';
+  if (selected) selected.textContent = label;
+  renderDiaryTodo($('diaryTodoReview'), date, 'この日のTODO ' + label);
 }
 
 function diary418Prompt(date, notes, topics) {
