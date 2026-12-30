@@ -60,3 +60,21 @@ The host must:
 
 Pure-state unit fixtures are synthetic. This phase does not verify browser,
 persistent multi-tab behavior, real workout records, or public deployment.
+
+## Culinary and provenance foundation (draft extension)
+
+- Added 48 pantry trees (27 seasoning trees) with stable real ingredient IDs,
+  15 original two-serving home-cooking recipes with ingredient quantities and
+  steps, six separate fantasy visual effects, and a catalogue checklist.
+- Tree harvest consumes one already-issued milestone credit across the entire
+  grove; seasonal trees require their harvest season. Every material award is
+  a dated source lot. Cooking consumes oldest eligible lots (FIFO), checks
+  available inventory, records a unique completed meal including the
+  ingredients/lot IDs, optional fantasy effect and completion timestamp.
+- The game-unit count is intentionally distinct from the display quantities
+  in the real recipe. Fantasy effects are game-only, not edible or real
+  ingredients. Image rendering and the actual cooking/warehouse/history UI
+  are not yet connected.
+- The event timeline supports type, island, material, and time filtering;
+  the diary reducer includes meals and material events. No independent
+  writes or actual exercise/diary/backup integration have been introduced.

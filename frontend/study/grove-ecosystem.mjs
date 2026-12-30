@@ -8,7 +8,9 @@ import {
   CELESTIAL_PATTERNS,
   seasonForMonth,
   treeCandidates,
+  TREE_SPECIES,
 } from './grove-tree-catalog.mjs';
+import { RECIPES, REAL_INGREDIENTS, FANTASY_FLAVOURS } from './grove-cuisine-catalog.mjs';
 
 export const TREES_PER_ISLAND = 25;
 export const DAILY_ANIMAL_LIMIT = 3;
@@ -46,6 +48,9 @@ export function createEcosystem(scope, seed) {
     treeDiscoveries: {},
     constellations: {},
     inventory: {},
+    lots: [],
+    meals: [],
+    recipeDiscoveries: {},
     discoveries: {},
     materialDiscoveries: {},
     events: [],
@@ -172,6 +177,23 @@ export function rewardExerciseAnimal(state, event, now) {
   return next;
 }
 
+function addMaterial(state, materialId, quantity, lot) {
+  const previous = state.inventory[materialId] ?? 0;
+  if (
+    !Number.isSafeInteger(previous) ||
+    previous < 0 ||
+    !Number.isSafeInteger(quantity) ||
+    quantity < 1 ||
+    previous > Number.MAX_SAFE_INTEGER - quantity ||
+    state.lots.some((row) => row.id === lot.id)
+  )
+    throw Error('素材在庫が不正です');
+  state.inventory[materialId] = previous + quantity;
+  if (!Object.hasOwn(state.materialDiscoveries, materialId))
+    state.materialDiscoveries[materialId] = lot.at;
+  state.lots.push({ ...lot, materialId, quantity, remaining: quantity });
+}
+
 // A game-only, abstract collection. Attack is currently data only, not combat.
 // A non-food animal remains in the collection at HP 0; no automatic refill.
 // Food processing is irreversible and must be explicitly confirmed by the host.
@@ -222,14 +244,18 @@ export function collectAnimalMaterial(state, event, now) {
   };
   if (remainingHp === 0) {
     animal.status = species.food ? 'processed' : 'resting';
-    const previous = next.inventory[species.materialId] ?? 0;
-    if (!Number.isSafeInteger(previous) || previous < 0 || previous >= Number.MAX_SAFE_INTEGER)
-      throw Error('素材在庫が不正です');
-    next.inventory[species.materialId] = previous + 1;
-    if (!Object.hasOwn(next.materialDiscoveries, species.materialId))
-      next.materialDiscoveries[species.materialId] = event.at;
+    addMaterial(next, species.materialId, 1, {
+      id: 'animal-lot:' + event.id,
+      at: event.at,
+      sourceType: 'animal',
+      sourceId: animal.id,
+      island: animal.island,
+      speciesId: species.id,
+      variantId: animal.variantId,
+    });
     log.materialId = species.materialId;
     log.quantity = 1;
+    log.lotId = 'animal-lot:' + event.id;
   }
   next.events.push(log);
   return next;
@@ -341,6 +367,144 @@ export function fuseCelestialTrees(state, event, now) {
   return next;
 }
 
+// One harvest credit per already-awarded study milestone, spent across all islands.
+export function harvestTree(state, event, now) {
+  assertEvent(state, event, now);
+  if (
+    !Number.isSafeInteger(event.ordinal) ||
+    event.ordinal < 1 ||
+    !state.events.some(
+      (row) => row.type === 'tree' && row.ordinal === event.ordinal && row.at <= event.at,
+    )
+  )
+    throw Error('未確定の収穫権です');
+  if (
+    state.events.some(
+      (row) => row.type === 'harvest' && (row.ordinal === event.ordinal || row.id === event.id),
+    )
+  )
+    return state;
+  const tree = state.trees.find((row) => row.id === event.treeId);
+  if (!tree || tree.status !== 'active' || tree.obtainedAt > event.at)
+    throw Error('収穫できる木がありません');
+  const species = TREE_SPECIES.find((row) => row.id === tree.speciesId);
+  if (!species) throw Error('樹種が不明です');
+  const season = seasonForMonth(Number(jstDate(event.at).slice(5, 7)));
+  if (species.season && species.season !== season) throw Error('収穫できる季節ではありません');
+  const next = structuredClone(state);
+  const lotId = 'tree-lot:' + event.id;
+  addMaterial(next, species.materialId, 1, {
+    id: lotId,
+    at: event.at,
+    sourceType: 'tree',
+    sourceId: tree.id,
+    island: tree.island,
+    speciesId: species.id,
+    rarity: species.rarity,
+  });
+  next.events.push({
+    type: 'harvest',
+    id: event.id,
+    at: event.at,
+    ordinal: event.ordinal,
+    treeId: tree.id,
+    island: tree.island,
+    materialId: species.materialId,
+    quantity: 1,
+    lotId,
+  });
+  return next;
+}
+
+export function recipeChecklist(state, recipeId) {
+  const recipe = RECIPES.find((row) => row.id === recipeId);
+  if (!recipe) throw Error('料理レシピが不明です');
+  return recipe.ingredients.map((ingredient) => {
+    const available = state.inventory[ingredient.materialId] ?? 0;
+    return {
+      ...ingredient,
+      name: REAL_INGREDIENTS.find((row) => row.id === ingredient.materialId).name,
+      available,
+      ready: available >= ingredient.units,
+    };
+  });
+}
+
+function consumeMaterial(state, materialId, units, at) {
+  const available = state.inventory[materialId] ?? 0;
+  if (!Number.isSafeInteger(available) || available < units) throw Error('材料が不足しています');
+  const lots = state.lots
+    .filter((lot) => lot.materialId === materialId && lot.at <= at && lot.remaining > 0)
+    .sort((a, b) => a.at - b.at || a.id.localeCompare(b.id));
+  let needed = units;
+  const consumed = [];
+  for (const lot of lots) {
+    if (!Number.isSafeInteger(lot.remaining) || lot.remaining > lot.quantity)
+      throw Error('材料の取得履歴が不正です');
+    const quantity = Math.min(lot.remaining, needed);
+    lot.remaining -= quantity;
+    needed -= quantity;
+    consumed.push({ lotId: lot.id, materialId, quantity });
+    if (!needed) break;
+  }
+  if (needed) throw Error('在庫と取得履歴が一致しません');
+  state.inventory[materialId] = available - units;
+  return consumed;
+}
+
+// One completed meal per action ID. All material lots are consumed in one
+// prospective state; any failure leaves the original state unchanged.
+export function cookRecipe(state, event, now) {
+  assertEvent(state, event, now);
+  if (findEvent(state, 'cook', event.id)) return state;
+  if (event.confirmed !== true) throw Error('料理の作成を確認してください');
+  const checklist = recipeChecklist(state, event.recipeId);
+  if (checklist.some((row) => !row.ready)) throw Error('材料が不足しています');
+  const flair =
+    event.flavourId === undefined || event.flavourId === null
+      ? null
+      : FANTASY_FLAVOURS.find((row) => row.materialId === event.flavourId);
+  if (event.flavourId && !flair) throw Error('ゲーム内装飾が不明です');
+  const next = structuredClone(state);
+  const consumed = checklist.flatMap((row) =>
+    consumeMaterial(next, row.materialId, row.units, event.at),
+  );
+  if (flair) consumed.push(...consumeMaterial(next, flair.materialId, 1, event.at));
+  const meal = {
+    id: 'meal:' + event.id,
+    recipeId: event.recipeId,
+    createdAt: event.at,
+    consumed,
+    fantasyFlavour: flair ? { materialId: flair.materialId, effect: flair.effect } : null,
+  };
+  next.meals.push(meal);
+  if (!Object.hasOwn(next.recipeDiscoveries, event.recipeId))
+    next.recipeDiscoveries[event.recipeId] = event.at;
+  next.events.push({
+    type: 'cook',
+    id: event.id,
+    at: event.at,
+    mealId: meal.id,
+    recipeId: meal.recipeId,
+    flavourId: flair?.materialId ?? null,
+  });
+  return next;
+}
+
+export function ecosystemHistory(state, { type, island, materialId, from, to } = {}) {
+  return state.events
+    .filter(
+      (event) =>
+        (type === undefined || event.type === type) &&
+        (island === undefined || event.island === island) &&
+        (materialId === undefined || event.materialId === materialId) &&
+        (from === undefined || event.at >= from) &&
+        (to === undefined || event.at <= to),
+    )
+    .slice()
+    .sort((a, b) => b.at - a.at);
+}
+
 // These are unlocked stylized background patterns, not a real-time sky map.
 // The eventual renderer can position them at night and show the catalog any time.
 export function nightConstellations(state, at) {
@@ -359,6 +523,7 @@ export function ecosystemDay(state, date, cutoffHour = 4) {
     islandsUnlocked: events
       .filter((event) => event.type === 'islands')
       .reduce((sum, event) => sum + event.count, 0),
+    meals: events.filter((event) => event.type === 'cook').map((event) => event.mealId),
     treesReceived: events.filter((event) => event.type === 'tree').length,
     treesFused: events.filter((event) => event.type === 'fusion').length,
     constellations: events

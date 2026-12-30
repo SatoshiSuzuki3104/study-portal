@@ -177,7 +177,7 @@ test('all biome and season pools total 1000 with 0.1% mythic seed and native exc
   const { TREE_SPECIES, treeCandidates, seasonForMonth, CELESTIAL_FUSIONS, CELESTIAL_PATTERNS } =
     await import('../../frontend/study/grove-tree-catalog.mjs');
   assert.equal(new Set(TREE_SPECIES.map((tree) => tree.id)).size, TREE_SPECIES.length);
-  assert.equal(TREE_SPECIES.length, 49);
+  assert.equal(TREE_SPECIES.length, 97);
   assert.deepEqual([2, 3, 6, 9, 12].map(seasonForMonth), [
     'winter',
     'spring',
@@ -299,4 +299,148 @@ test('celestial fusion consumes two distinct active trees and awards a unique pa
   state = core.fuseCelestialTrees(state, fuse('extra', 'extra1', 'extra2'), at);
   assert.equal(Object.keys(state.constellations).length, CELESTIAL_PATTERNS.length);
   assert.equal(state.events.at(-1).constellationId, undefined);
+});
+
+test('real recipes have complete ingredient sources, real quantities and no fantasy ingredients', async () => {
+  const { PANTRY_TREES, REAL_INGREDIENTS, RECIPES, FANTASY_FLAVOURS } =
+    await import('../../frontend/study/grove-cuisine-catalog.mjs');
+  const { TREE_SPECIES } = await import('../../frontend/study/grove-tree-catalog.mjs');
+  const { SPECIES } = await catalog();
+  const sources = new Set([
+    ...TREE_SPECIES.map((row) => row.materialId),
+    ...SPECIES.map((row) => row.materialId),
+  ]);
+  const real = new Set(REAL_INGREDIENTS.map((row) => row.id));
+  const fantasy = new Set(FANTASY_FLAVOURS.map((row) => row.materialId));
+  assert.equal(PANTRY_TREES.length, 48);
+  assert.equal(PANTRY_TREES.filter((row) => row.category === 'seasoning').length, 27);
+  assert.equal(RECIPES.length, 15);
+  for (const recipe of RECIPES) {
+    assert.ok(recipe.steps.length >= 3);
+    assert.equal(recipe.servings, 2);
+    assert.equal(
+      new Set(recipe.ingredients.map((row) => row.materialId)).size,
+      recipe.ingredients.length,
+    );
+    for (const ingredient of recipe.ingredients) {
+      assert.ok(ingredient.amount && Number.isInteger(ingredient.units) && ingredient.units > 0);
+      assert.ok(sources.has(ingredient.materialId) && real.has(ingredient.materialId));
+      assert.ok(!fantasy.has(ingredient.materialId));
+    }
+  }
+  for (const materialId of fantasy) assert.ok(sources.has(materialId) && !real.has(materialId));
+});
+
+test('harvest uses a single milestone credit, preserves source/time, respects season and no reroll', async () => {
+  const core = await load();
+  const base = core.createEcosystem(scope, 'seed');
+  // Synthetic eligibility and stable tree fixture; the timer adapter will supply real milestones.
+  base.earnedTrees = 4;
+  base.trees = [
+    { id: 'salt', speciesId: 'pantry-salt', island: 0, obtainedAt: at, status: 'active' },
+    { id: 'bamboo', speciesId: 'spring-bamboo', island: 0, obtainedAt: at, status: 'active' },
+  ];
+  base.events = [1, 2].map((ordinal) => ({ type: 'tree', id: 'reward-' + ordinal, at, ordinal }));
+  const event = { scope, id: 'harvest1', at: at + 1, ordinal: 1, treeId: 'salt' };
+  const state = core.harvestTree(base, event, at + 1);
+  assert.equal(state.inventory['ingredient-salt'], 1);
+  assert.deepEqual(state.lots[0], {
+    id: 'tree-lot:harvest1',
+    at: at + 1,
+    sourceType: 'tree',
+    sourceId: 'salt',
+    island: 0,
+    speciesId: 'pantry-salt',
+    rarity: 'common',
+    materialId: 'ingredient-salt',
+    quantity: 1,
+    remaining: 1,
+  });
+  assert.equal(
+    core.harvestTree(state, { ...event, id: 'new-id', treeId: 'bamboo' }, at + 1),
+    state,
+  );
+  assert.throws(
+    () =>
+      core.harvestTree(state, { ...event, id: 'harvest2', ordinal: 2, treeId: 'bamboo' }, at + 1),
+    /季節/,
+  );
+  assert.throws(() => core.harvestTree(state, { ...event, id: 'harvest3', ordinal: 3 }, at + 1));
+  assert.equal(
+    core.ecosystemHistory(state, { type: 'harvest', materialId: 'ingredient-salt' }).length,
+    1,
+  );
+  assert.equal(core.ecosystemDay(state, '2026-12-30').materials[0].id, 'ingredient-salt');
+});
+
+test('selected real recipe checks stock, consumes oldest lots and records dated completed meal/optional fantasy decoration', async () => {
+  const core = await load();
+  const { RECIPES } = await import('../../frontend/study/grove-cuisine-catalog.mjs');
+  const recipe = RECIPES.find((row) => row.id === 'omelet');
+  const initial = core.createEcosystem(scope, 'seed');
+  const event = {
+    scope,
+    id: 'meal1',
+    at: at + 500,
+    recipeId: recipe.id,
+    confirmed: true,
+    flavourId: 'tree-material-star-tree',
+  };
+  assert.ok(core.recipeChecklist(initial, recipe.id).every((row) => !row.ready));
+  assert.throws(() => core.cookRecipe(initial, event, at + 500), /不足/);
+  // Synthetic acquired ingredient lots, including two timestamps for the same egg material.
+  for (const ingredient of recipe.ingredients) {
+    const extra = ingredient.materialId === 'ingredient-egg' ? 1 : 0;
+    initial.inventory[ingredient.materialId] = ingredient.units + extra;
+    initial.lots.push({
+      id: 'old-' + ingredient.materialId,
+      materialId: ingredient.materialId,
+      at,
+      quantity: ingredient.units,
+      remaining: ingredient.units,
+      sourceType: 'tree',
+      sourceId: 'fixture',
+      island: 0,
+    });
+    if (extra)
+      initial.lots.push({
+        id: 'new-egg',
+        materialId: ingredient.materialId,
+        at: at + 100,
+        quantity: extra,
+        remaining: extra,
+        sourceType: 'tree',
+        sourceId: 'fixture2',
+        island: 0,
+      });
+  }
+  assert.ok(core.recipeChecklist(initial, recipe.id).every((row) => row.ready));
+  assert.throws(() => core.cookRecipe(initial, event, at + 500), /不足/);
+  assert.equal(initial.inventory['ingredient-egg'], 3);
+  initial.inventory[event.flavourId] = 1;
+  initial.lots.push({
+    id: 'flair-lot',
+    materialId: event.flavourId,
+    at,
+    quantity: 1,
+    remaining: 1,
+    sourceType: 'tree',
+    sourceId: 'star-tree-fixture',
+    island: 3,
+  });
+  const next = core.cookRecipe(initial, event, at + 500);
+  assert.equal(next.inventory['ingredient-egg'], 1);
+  assert.equal(next.lots.find((lot) => lot.id === 'old-ingredient-egg').remaining, 0);
+  assert.equal(next.lots.find((lot) => lot.id === 'new-egg').remaining, 1);
+  assert.equal(next.meals[0].createdAt, event.at);
+  assert.equal(next.meals[0].fantasyFlavour.effect, 'gold-sparkle');
+  assert.ok(next.meals[0].consumed.some((row) => row.lotId === 'flair-lot'));
+  assert.equal(next.recipeDiscoveries.omelet, event.at);
+  assert.equal(core.cookRecipe(next, event, at + 500), next);
+  assert.equal(core.ecosystemDay(next, '2026-12-30').meals[0], next.meals[0].id);
+  assert.equal(core.ecosystemHistory(next, { type: 'cook', from: at, to: at + 500 }).length, 1);
+  assert.throws(() =>
+    core.cookRecipe(initial, { ...event, id: 'invalid', flavourId: 'ingredient-salt' }, at + 500),
+  );
+  assert.equal(initial.meals.length, 0);
 });

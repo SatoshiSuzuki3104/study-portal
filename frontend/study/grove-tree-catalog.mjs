@@ -1,5 +1,6 @@
 // Fictional grove data. The star patterns are stylized game decorations, not sky maps.
 import { BIOMES } from './grove-catalog.mjs';
+import { PANTRY_TREES } from './grove-cuisine-catalog.mjs';
 
 const NATIVE_TREES = [
   ['oak', '大樫', 'どんぐり'],
@@ -61,13 +62,28 @@ const CELESTIAL_TREES = [
 
 export const TREE_SPECIES = Object.freeze([
   ...NATIVE_TREES.map(([id, name, materialName], index) =>
-    Object.freeze({ id, name, materialName, biomeId: BIOMES[index].id, rarity: 'common' }),
+    Object.freeze({
+      id,
+      name,
+      materialName,
+      materialId: 'tree-material-' + id,
+      biomeId: BIOMES[index].id,
+      rarity: 'common',
+    }),
   ),
   ...SEASONAL_TREES.map(([id, name, materialName, season]) =>
-    Object.freeze({ id, name, materialName, season, rarity: 'common' }),
+    Object.freeze({
+      id,
+      name,
+      materialName,
+      materialId: id === 'spring-bamboo' ? 'ingredient-bamboo-shoot' : 'tree-material-' + id,
+      season,
+      rarity: 'common',
+    }),
   ),
+  ...PANTRY_TREES,
   ...CELESTIAL_TREES.map(([id, name, materialName, rarity]) =>
-    Object.freeze({ id, name, materialName, rarity }),
+    Object.freeze({ id, name, materialName, materialId: 'tree-material-' + id, rarity }),
   ),
 ]);
 
@@ -317,7 +333,11 @@ export function treeCandidates(biomeId, season) {
   // Totals remain 1000. Mythic seed is 1/1000 for every biome, including cosmic.
   const celestialWeights = cosmic ? [60, 40, 20, 1] : [14, 8, 2, 1];
   const pool = [
-    { ...native, weight: cosmic ? 654 : 750 },
+    { ...native, weight: cosmic ? 254 : 350 },
+    ...PANTRY_TREES.map((tree, index) => ({
+      ...tree,
+      weight: Math.floor(400 / PANTRY_TREES.length) + (index < 400 % PANTRY_TREES.length ? 1 : 0),
+    })),
     ...seasonal.map((tree) => ({ ...tree, weight: 225 / seasonal.length })),
   ];
   for (const [index, id] of [
