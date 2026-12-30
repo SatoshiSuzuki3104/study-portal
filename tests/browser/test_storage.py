@@ -223,6 +223,9 @@ def check_home_diary_todo(browser):
     assert shared_date.input_value() == "2027-01-02"
     assert page.locator("#diary418Date").input_value() == "2027-01-02"
 
+    selected = page.locator("#diarySelectedDate")
+    expect(selected).to_be_visible()
+
     def check_date_buttons(yesterday, today, tomorrow):
         for button, expected in (
             ("Tomorrow", tomorrow),
@@ -232,6 +235,9 @@ def check_home_diary_todo(browser):
             page.locator("#world500" + button).click()
             assert shared_date.input_value() == expected
             assert page.locator("#diary418Date").input_value() == expected
+            day = datetime.fromisoformat(expected)
+            weekday = "月火水木金土日"[day.weekday()]
+            expect(selected).to_have_text(f"{day.month}月{day.day}日（{weekday}）")
 
     page.clock.set_fixed_time(datetime.fromisoformat("2026-12-31T18:59:59+00:00"))
     check_date_buttons("2026-12-30", "2026-12-31", "2027-01-01")
@@ -309,7 +315,10 @@ def check_home_diary_todo(browser):
     date = page.locator("#world500Date")
     notes = page.locator("#diary418VoiceNotes")
     assert date.input_value() == "2027-01-01"
+    selected = page.locator("#diarySelectedDate")
+    expect(selected).to_have_text("1月1日（金）")
     page.clock.fast_forward(1000)
+    expect(selected).to_have_text("1月2日（土）")
     assert date.input_value() == "2027-01-02"
     assert page.locator("#diary418Date").input_value() == "2027-01-02"
     assert "今日の日記から登録した予定" in page.locator("#diaryTodoReview").inner_text()
@@ -340,8 +349,10 @@ def check_home_diary_todo(browser):
     assert date.input_value() == "2027-01-06"
     assert page.locator("#diary418Date").input_value() == "2027-01-06"
     date.fill("2026-12-01")
+    expect(selected).to_have_text("12月1日（火）")
     page.clock.fast_forward(86400000)
     assert date.input_value() == "2026-12-01"
+    expect(selected).to_have_text("12月1日（火）")
     page.locator("#world500Today").click()
     assert date.input_value() == "2027-01-07"
     notes.fill("下書き")
