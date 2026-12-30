@@ -2383,7 +2383,11 @@ body:is(
 }
 .world500-nav [aria-pressed='true'] {
   background: var(--accent);
-  color: var(--on-accent, #fff);
+  color: var(--primary-ink);
+  font-weight: 700;
+}
+#world527DiaryDate [aria-pressed='true'] .diary-button-date {
+  color: inherit;
 }
 @media (max-width: 560px) {
   body:is(
