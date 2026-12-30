@@ -230,6 +230,21 @@ TERMS = {
     "schedule": "予定",
     "progress": "進捗",
     "account": "アカウント",
+    "animal": "動物",
+    "grove": "学習の森",
+    "sky": "空",
+    "trees": "木々",
+    "panel": "パネル",
+    "feedback": "フィードバック",
+    "quiz": "一問一答",
+    "selection": "選択内容",
+    "interval": "間隔",
+    "layout": "配置",
+    "message": "メッセージ",
+    "prompt": "指示文",
+    "detail": "詳細",
+    "marker": "目印",
+    "snapshot": "保存時点のデータ",
 }
 VERBS = {
     "render": "を画面に描く",
@@ -764,6 +779,26 @@ def asset_facts(body, path):
         yield 101, "ニュース要約の認証設定を、専用の設定から既存のNEXUS用の設定に切り替えました。"
 
 
+def feature_changes(added):
+    """Prefer connected actions and visible results over incidental styling."""
+    if "function wander(" in added and "drawAnimal(" in added and "visitors" in added:
+        yield 118, "島を訪れる動物を一体ずつ描き、時間の経過に合わせて動き回るようにしました。"
+    if (
+        "日記プロンプトをコピー" in added
+        and "寝る前の一問一答" in added
+        and ".slice(0, 10)" in added
+    ):
+        yield (
+            118,
+            "昨日の日記が未登録ならホームから入力でき、寝る前に最大10問の一問一答に取り組めるようにしました。",
+        )
+    if "function " in added or "def " in added:
+        for name in FUNCTION.findall(added):
+            label = function_label(name)
+            if label and added.count(name + "(") > 1:
+                yield 89, f"{label}「{name}」を定義し、呼び出す箇所も追加しました。"
+
+
 def analyze(path, patch):
     module = next(
         (label for pattern, label in MODULES if pattern.search(path)), PurePosixPath(path).name
@@ -818,6 +853,13 @@ def analyze(path, patch):
                 "大阪の気温データを国際地点番号だけで探す方式から、アメダスの観測所番号62078で選び、地点名なども照合する方式に変えました。",
             )
         )
+    if path.endswith((".js", ".mjs", ".html", ".py")) and not penalty:
+        added = "\n".join(
+            line[1:]
+            for line in patch.decode("utf8", "replace").splitlines()
+            if line.startswith("+") and len(line) < 2049 and not PRIVATE.search(line)
+        )
+        options.extend((score, module, text) for score, text in feature_changes(added))
     for chunk in chunks[1:]:
         _, _, body = chunk.partition("\n")
         if (
@@ -886,7 +928,13 @@ def analyze(path, patch):
         if "old mode" in header:
             return [(10, module, f"「{filename}」の実行権限を変更しました。")]
         options.append((1, module, f"「{filename}」を{mode}しました。"))
-    return sorted(options, key=lambda x: -x[0])[:4]
+    # Keep a CSS property change only once even when both parsers found it.
+    unique = {}
+    for score, area, text in sorted(options, key=lambda x: -x[0]):
+        if path.endswith(".css") and score >= 90:
+            score = 77
+        unique.setdefault(text.replace("「", "").replace("」", ""), (score, area, text))
+    return list(unique.values())[:4]
 
 
 def combine(options):
