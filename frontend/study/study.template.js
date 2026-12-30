@@ -153,6 +153,7 @@ function renderHomeTodo() {
   }
   if (!root.childElementCount)
     root.append(el('p', '人生記録の「明日」に登録された予定はありません。', 'muted'));
+  if (typeof diary418HomeScores === 'function') diary418HomeScores(root, today);
 }
 
 function renderHomeChanges() {

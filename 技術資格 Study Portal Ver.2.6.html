@@ -255,6 +255,8 @@ html:has(#storageStartup:not([hidden])){overflow:hidden}
 }
 
 </style><link rel="stylesheet" href="portal4.css?v=6.0-shared-ui-final-v113-home-lab-ledger1-news-filters1"><link rel="stylesheet" href="frontend/home/observatory.css?v=12-paper-keywords"><script defer src="frontend/home/character-art.js?v=2"></script><script defer src="frontend/home/observatory.js?v=8"></script><style>
+#homeReview > details > summary, #pastExamReview > details > summary { border:0; padding:5px 0; font-size:12px; opacity:.8 }
+#pastExamReview .sp32Face { margin-block:14px }
 #homeReview > h3 { margin: 18px 0 8px }
 #homeReview > .row, #homeReview > .sp32Face { margin-block: 14px }
 #homeReview .reviewMenus { display:flex; flex-wrap:wrap; gap:8px; margin-block:12px }
@@ -1721,27 +1723,23 @@ function setupHomeReview() {
   }
   const originals = el('div');
   const examControls = examCsvControls();
-  const title = answerAction('過去問の一問一答・解説', () => {
-    if (related) examPosition = 0;
-    related = null;
-    originalFace.hidden = !originalFace.hidden;
-    title.setAttribute('aria-expanded', String(!originalFace.hidden));
-    renderOriginals();
-  });
-  title.setAttribute('aria-expanded', 'false');
+  originals.id = 'pastExamReview';
   const originalFace = el('div', '', 'sp32Face');
   originalFace.id = 'pastExamFace';
   originalFace.setAttribute('aria-live', 'polite');
-  originalFace.hidden = true;
-  originals.append(title, originalFace);
+  const examModes = el('div', '', 'row');
+  const examProgress = el('p', '', 'muted');
+  originals.append(el('h3', '過去問一問一答'), examProgress, examModes, originalFace,
+    reviewMenu('CSV入出力', examControls));
   root.append(originals);
   let related = null;
   let examPosition = 0;
+  let examMode = 'due';
+  let revealedExam;
   function showRelated(card) {
     related = card;
     examPosition = 0;
-    originalFace.hidden = false;
-    title.setAttribute('aria-expanded', 'true');
+    revealedExam = null;
     renderOriginals();
     originalFace.tabIndex = -1;
     originalFace.focus({preventScroll: true});
@@ -1749,11 +1747,26 @@ function setupHomeReview() {
   }
   function renderOriginals() {
     const metadata = sp32Read('meta') || {};
-    originals.hidden = !Object.keys(metadata).some(key =>
-      !excluded.has(keyMeta(key).id) && examRows(metadata, [key]).length);
-    if (originals.hidden || originalFace.hidden) return;
-    const rows = examRows(metadata, related ? [related.key] : Object.keys(metadata))
+    const all = examRows(metadata, related ? [related.key] : Object.keys(metadata))
       .filter(row => !excluded.has(keyMeta(row.key).id));
+    const cards = {};
+    for (const row of all) {
+      row.id = 'exam:' + JSON.stringify([row.key, row.index]);
+      if (row.question.a) cards[row.id] = {...row.question, key: row.key, row};
+    }
+    const queue = homeReviewQueue(cards, todayJST(), examMode, sp32CardSchedule);
+    renderModes(examModes, examProgress, queue, examMode, value => {
+      related = revealedExam = null;
+      examMode = value;
+      examPosition = 0;
+      renderOriginals();
+    });
+    let rows = all;
+    if (!related && examMode !== 'all') {
+      rows = queue.active.map(item => item.card.row);
+      if (examMode === 'due' && !queue.reviewCount)
+        rows.push(...all.filter(row => !row.question.a));
+    }
     if (related) {
       const url = chatAnswerUrl(related.url);
       if (url) {
@@ -1766,15 +1779,17 @@ function setupHomeReview() {
       if (related) {
         originalFace.append(el('strong', 'この復習カードの出典（大問単位）'),
           answerAction('全過去問に戻る', () => {
-            related = null;
+            related = revealedExam = null;
             examPosition = 0;
             renderOriginals();
           }));
       }
       if (!rows.length) {
-        originalFace.textContent = '該当する過去問がありません。問題文を含む登録コードを使用してください。';
+        originalFace.append(el('p', !all.length ? '該当する過去問がありません。'
+          : examMode === 'retry' ? '今日の再挑戦はありません。' : '期限が来た過去問はありません。全カードから先取りできます。'));
         return;
       }
+      if (index !== examPosition) revealedExam = null;
       examPosition = (index + rows.length) % rows.length;
       const {key, question} = rows[examPosition];
       const links = answerEntries(key);
@@ -1786,23 +1801,49 @@ function setupHomeReview() {
       const controls = el('div', '', 'row');
       if (rows.length > 1) controls.append(answerAction('前の過去問', () => show(examPosition - 1)),
         answerAction('次の過去問', () => show(examPosition + 1)));
-      if (question?.a) {
-        const answer = el('p', question.a);
-        answer.hidden = true;
-        const toggle = answerAction('答えを表示', () => {
-          answer.hidden = !answer.hidden;
-          toggle.textContent = answer.hidden ? '答えを表示' : '答えを隠す';
+      if (question.a) {
+        const row = rows[examPosition];
+        const token = examToken(row);
+        const answer = el('p');
+        const parts = question.a.split(/(正しくない|正しくありません|不正解|誤っている|誤っています|誤った|間違っている|間違い|誤り|正しい|正解)/g);
+        parts.forEach((part, i) => {
+          if (!(i % 2)) return answer.append(part);
+          const word = el('strong', part);
+          word.style.color = /^(正しい|正解)$/.test(part) ? '#2563eb' : '#dc2626';
+          answer.append(word);
         });
-        originalFace.append(answer);
-        controls.append(toggle);
+        answer.hidden = revealedExam !== token;
+        const ratings = ['分からない', '間違えた', '理解できた'].map(result => {
+          const button = answerAction(result, () => {
+            const current = sp32Read('meta')?.[key]?.exam?.[row.index];
+            if (revealedExam !== token || !current || examToken({...row, question: current}) !== token)
+              return renderOriginals();
+            revealedExam = null;
+            if (related || examMode === 'all' || (examMode === 'retry' && result !== '理解できた'))
+              examPosition++;
+            recordCardReview(row.id, result);
+            sp32RenderCards();
+          }, result === '理解できた' ? 'small primary' : 'small');
+          button.disabled = answer.hidden;
+          return button;
+        });
+        const toggle = answerAction(answer.hidden ? '答えを表示' : '答えを隠す', () => {
+          answer.hidden = !answer.hidden;
+          revealedExam = answer.hidden ? null : token;
+          toggle.textContent = answer.hidden ? '答えを表示' : '答えを隠す';
+          for (const button of ratings) button.disabled = answer.hidden;
+        }, 'small primary');
+        originalFace.append(answer, el('small', '次回 ' + sp32CardSchedule(row.id, cards[row.id]).due));
+        controls.insertBefore(toggle, controls.children[1] || null);
+        controls.append(...ratings);
       }
       if (link) controls.append(bindAnswerLink(el('a', '元の問題へ', 'small primary'), key, link));
       else controls.append(answerAction('解説URLを登録', () => gotoKey(key, true)));
-      originalFace.append(controls, examControls);
+      originalFace.prepend(controls);
     }
     show(examPosition);
   }
-  root.append(el('h3', '復習カード'));
+  root.append(el('h3', 'AI気まぐれ一問一答'));
   function reviewMenu(label, content) {
     const menu = el('details');
     menu.append(el('summary', label), content);
@@ -1813,6 +1854,18 @@ function setupHomeReview() {
   const difficultyMenu = reviewMenu('難易度', filters);
   menus.append(qualificationMenu, difficultyMenu);
   root.append(progress, modes, menus, actions, face, reviewMenu('CSV入出力', cardCsvControls()));
+  function renderModes(modes, progress, { reviewCount, reviewed, due, retry }, mode, select) {
+    const goal = Math.min(5, reviewed + due);
+    progress.textContent = '今日の復習 ' + reviewed + '枚' +
+      (goal ? (reviewed >= goal ? '　✓ 目標達成' : '　あと' + (goal - reviewed) + '枚で目標達成') : '');
+    if (reviewCount) progress.textContent += '　再復習を優先（残り' + reviewCount + '枚）';
+    modes.replaceChildren();
+    for (const [value, label] of [['due', '期限到来 ' + due], ['retry', '今日の再挑戦 ' + retry], ['all', '全カード']]) {
+      const button = answerAction(label, () => select(value), mode === value ? 'small primary' : 'small');
+      button.setAttribute('aria-pressed', String(mode === value));
+      modes.append(button);
+    }
+  }
   function selectMode(value) {
     if ((state.homeReviewMode || 'due') === value) return;
     state.homeReviewMode = value;
@@ -1837,18 +1890,10 @@ function setupHomeReview() {
     const position = !fresh && Number.isSafeInteger(progressState?.position) ? progressState.position : 0;
     const cards = sp32Read('cards');
     updateQualifications(cards);
-    const { active, reviewCount, reviewed, due, retry } = homeReviewQueue(cards, todayJST(), mode, sp32CardSchedule,
+    const queue = homeReviewQueue(cards, todayJST(), mode, sp32CardSchedule,
       levels, excluded, id => homeCardPosition(id, seed));
-    const goal = Math.min(5, reviewed + due);
-    progress.textContent = '今日の復習 ' + reviewed + '枚' +
-      (goal ? (reviewed >= goal ? '　✓ 目標達成' : '　あと' + (goal - reviewed) + '枚で目標達成') : '');
-    if (reviewCount) progress.textContent += '　再復習を優先（残り' + reviewCount + '枚）';
-    modes.replaceChildren();
-    for (const [value, label] of [['due', '期限到来 ' + due], ['retry', '今日の再挑戦 ' + retry], ['all', '全カード']]) {
-      const button = answerAction(label, () => selectMode(value), mode === value ? 'small primary' : 'small');
-      button.setAttribute('aria-pressed', String(mode === value));
-      modes.append(button);
-    }
+    const { active, retry } = queue;
+    renderModes(modes, progress, queue, mode, selectMode);
     face.replaceChildren();
     actions.replaceChildren();
     // A retired or no-longer-due card advances to its successor, wrapping at the end.
@@ -1857,8 +1902,7 @@ function setupHomeReview() {
     if (related && related !== row?.card) {
       related = null;
       examPosition = 0;
-      originalFace.hidden = true;
-      title.setAttribute('aria-expanded', 'false');
+      revealedExam = null;
     }
     renderOriginals();
     if (!row) {
