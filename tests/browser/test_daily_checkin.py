@@ -68,10 +68,49 @@ def check_daily(page):
     expect(home.get_by_label("2026-12-13 の日記")).to_be_hidden()
 
 
+def check_score_only(page):
+    page.clock.set_fixed_time(datetime.fromisoformat("2026-12-31T19:00:00+09:00"))
+    serve_portal(page)
+    sliders = page.locator("#homeTodo").get_by_role("slider")
+    sliders.nth(0).press("Home")
+    sliders.nth(1).click()
+    sliders.nth(2).press("End")
+    scores = {"mood": 0, "fulfillment": 5, "joy": 10}
+    record = "state.diaryStudy.items['2026-12-31']"
+    assert page.evaluate(record + ".self") == scores
+    page.clock.set_fixed_time(datetime.fromisoformat("2027-01-01T10:00:00+09:00"))
+    page.reload()
+    notes = page.get_by_label("2026-12-31 の日記")
+    expect(notes).to_be_visible()
+    page.on("dialog", lambda dialog: dialog.accept())
+    for body in ("本文", "更新した本文"):
+        page.evaluate(
+            """body => {
+          const row = {date:'2026-12-31', verified:true, coverage:'合成テスト', questions:[],
+            summary:{one:body, five:Array(5).fill(body), ten:Array(10).fill(body), full:body}};
+          diary418Commit({url:'https://chatgpt.com/c/mock', meta:{
+            type:'dailyDiary', version:1, mode:'explain', rows:[row]}});
+          refreshHomeReview();
+        }""",
+            body,
+        )
+        expect(notes).to_be_hidden()
+        assert page.evaluate(record + ".summary.full") == body
+        assert page.evaluate(record + ".self") == scores
+    page.evaluate(record + ".deleted = true; refreshHomeReview()")
+    expect(notes).to_be_visible()
+    page.evaluate(record + ".deleted = false; refreshHomeReview()")
+    expect(notes).to_be_hidden()
+    assert page.evaluate(record + ".self") == scores
+
+
 if __name__ == "__main__":
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=which("chromium"))
         check_daily(
+            browser.new_page(service_workers="block", viewport={"width": 390, "height": 844})
+        )
+        check_score_only(
             browser.new_page(service_workers="block", viewport={"width": 390, "height": 844})
         )
         browser.close()

@@ -1626,7 +1626,7 @@ function setupDailyCheckIn() {
     const now = Date.now();
     const yesterday = sp32Shift(diary418Today(new Date(now)), -1);
     const entry = state.diaryStudy?.items?.[yesterday];
-    diary.hidden = !!entry && !entry.deleted;
+    diary.hidden = diary418HasBody(entry);
     if (target !== yesterday && !diary.querySelector("textarea")?.value.trim()) {
       target = yesterday;
       const notes = el('textarea', '');

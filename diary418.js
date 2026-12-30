@@ -494,6 +494,11 @@ function diary418HomeScores(root, date) {
   }
 }
 
+const DIARY_SCORE_ONLY_COVERAGE = '本文未登録';
+function diary418HasBody(entry) {
+  return !!entry && !entry.deleted && (entry.coverage !== DIARY_SCORE_ONLY_COVERAGE || !!entry.url);
+}
+
 function diary418SaveScore(date, key, value) {
   const items = diary418Data().items;
   const old = items[date];
@@ -509,7 +514,7 @@ function diary418SaveScore(date, key, value) {
     url: '',
     revisions: [],
     summary: { one: '自己評価のみ', five: [], ten: [], full: '自己評価のみ' },
-    coverage: '本文未登録',
+    coverage: DIARY_SCORE_ONLY_COVERAGE,
     questions: [],
     good: [],
     bad: [],
