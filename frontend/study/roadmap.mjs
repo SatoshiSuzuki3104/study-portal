@@ -1,4 +1,4 @@
-import { createGroveLocalStore, synchronizeGrove } from './grove-sync.mjs';
+import { createGroveLocalStore, reviewGroveConflict, synchronizeGrove } from './grove-sync.mjs';
 import {
   CHECKPOINT_MS,
   createLedgerRepository,
@@ -388,6 +388,144 @@ function updateState(next) {
   syncResults();
   renderTick();
 }
+function downloadGrove(file, name) {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(file)], { type: 'application/json' }));
+  const link = node('a');
+  link.href = url;
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+function conflictPanel() {
+  const box = node('section');
+  box.id = 'grove-conflict';
+  box.hidden = !groveConflict;
+  const details = node('div');
+  const target = scope;
+  const current = () =>
+    box.isConnected && !box.hidden && target === scope && target === hostScope();
+  const compare = button('競合した森を比較', async () => {
+    if (!current() || waiting || compare.disabled) return;
+    compare.disabled = true;
+    details.replaceChildren();
+    const ticket = node('div');
+    details.append(ticket);
+    try {
+      const remoteStore = window.portalGroveStore?.(target);
+      if (!remoteStore || !navigator.onLine) throw Error('オンラインで再確認してください。');
+      const qualificationIds = qualifications().map((item) => item.id);
+      const localStore = createGroveLocalStore({
+        repository: storage,
+        clock: Date.now,
+        qualificationIds,
+        currentScope: () => (current() && ticket.isConnected && !waiting ? target : null),
+      });
+      const review = await reviewGroveConflict({
+        scope: target,
+        localStore,
+        remoteStore,
+        now: Date.now,
+        qualificationIds,
+      });
+      if (!current()) return;
+      for (const [key, label] of [
+        ['local', 'この端末'],
+        ['shared', 'クラウド'],
+      ]) {
+        const file = review[key];
+        details.append(node('h4', label));
+        if (!file) {
+          details.append(node('p', '森の保存データが見つかりません。'));
+          continue;
+        }
+        const game = file.data.grove?.ecosystem;
+        const harvests = game?.events.filter((event) => event.type === 'harvest') ?? [];
+        const last = harvests.at(-1);
+        details.append(
+          node(
+            'p',
+            '学習 ' +
+              file.data.sessions.length +
+              '件 ・ 樹木 ' +
+              (game?.trees.length ?? 0) +
+              '本 ・ 動物 ' +
+              (game?.animals.length ?? 0) +
+              '匹 ・ 収穫 ' +
+              harvests.length +
+              '回',
+          ),
+        );
+        if (last)
+          details.append(
+            node(
+              'p',
+              '最終収穫 ' +
+                new Date(last.at).toLocaleString('ja-JP') +
+                ' ・ ' +
+                (treeCatalog.find((tree) => tree.materialId === last.materialId)?.materialName ??
+                  last.materialId),
+            ),
+          );
+        details.append(
+          button(label + 'の森を保存', () => {
+            if (current()) downloadGrove(file, 'nexus-grove-' + key + '.json');
+          }),
+        );
+      }
+      if (review.acceptShared) {
+        const input = node('input');
+        input.type = 'file';
+        input.accept = '.json';
+        const apply = button('クラウドの森をこの端末に採用', async () => {
+          if (!current() || apply.disabled || waiting) return;
+          const file = input.files?.[0];
+          if (!file || file.size > GROVE_BACKUP_LIMIT)
+            return feedback('退避した端末のJSONを選択してください。');
+          if (
+            !window.confirm(
+              'この端末の森をクラウドの森に置き換えます。端末だけの収穫結果は退避ファイルに残ります。続けますか？',
+            )
+          )
+            return;
+          apply.disabled = true;
+          try {
+            await review.acceptShared(JSON.parse(await file.text()));
+            if (!current()) return;
+            groveConflict = false;
+            details.replaceChildren();
+            box.hidden = true;
+            feedback('クラウドの森を採用しました。');
+            await syncContext();
+            if (scope === target && dialog.open && panel === 'grove') renderPanel();
+          } catch (error) {
+            if (current()) feedback(error.message);
+          } finally {
+            apply.disabled = false;
+          }
+        });
+        details.append(
+          node(
+            'p',
+            '合算はできません。先にこの端末の森を保存し、退避したファイルを選択してください。',
+          ),
+          field('端末の退避ファイル', input),
+          apply,
+        );
+      } else
+        details.append(node('p', '履歴の欠落や巻き戻りを防ぐため、置き換えを停止しています。'));
+      details.append(button('変更せず保留', () => details.replaceChildren()));
+    } catch (error) {
+      if (current()) feedback(error.message);
+    } finally {
+      compare.disabled = false;
+    }
+  });
+  const card = node('div', '', 'nx-grove-card');
+  card.append(compare, details);
+  box.append(card);
+  return box;
+}
+let groveConflict = false;
 let groveBusy = false;
 let grovePending = false;
 let groveStatus = '';
@@ -398,6 +536,8 @@ function groveStatusText() {
 function displayGroveStatus(text) {
   groveStatus = text;
   const status = document.getElementById('grove-sync-status');
+  const box = document.getElementById('grove-conflict');
+  if (box) box.hidden = !groveConflict;
   if (status) status.textContent = groveStatusText();
 }
 function queueGroveSync() {
@@ -447,6 +587,7 @@ async function runGroveSync() {
     )
       result = await synchronizeGrove(syncOptions);
     if (scope !== target || target !== hostScope()) return;
+    groveConflict = result.action === 'conflict';
     if (result.action === 'synced') {
       const saved = await storage.read(target);
       if (scope !== target || target !== hostScope() || waiting) return;
@@ -497,6 +638,7 @@ async function syncContext() {
   const target = hostScope();
   const ticket = ++contextTicket;
   if (scope !== target) {
+    groveConflict = false;
     lastGroveSync = '';
     groveStatus = '';
     sessions = [];
@@ -1163,7 +1305,7 @@ function renderTimer() {
       'p',
       scope === 'guest'
         ? '学習時間と履歴はこの端末だけに保存されます。'
-        : '保存した学習時間・履歴は同じアカウントの端末間で同期します。計測中のタイマーは開始した端末で停止してください。森と森の日記は端末別です。',
+        : '保存した学習時間・履歴は同じアカウントの端末間で同期します。計測中のタイマーは開始した端末で停止してください。森と森の日記の同期状態は「森で遊ぶ」で確認できます。',
       'muted',
     ),
   );
@@ -1171,7 +1313,10 @@ function renderTimer() {
 function renderGrove() {
   heading.textContent = '学習の森';
   if (!groveDemo && scope !== 'guest')
-    body.append(Object.assign(node('small', groveStatusText()), { id: 'grove-sync-status' }));
+    body.append(
+      Object.assign(node('small', groveStatusText()), { id: 'grove-sync-status' }),
+      conflictPanel(),
+    );
   const groveState = groveDemo ? demoGrove : ledger.grove?.ecosystem;
   const lastEvent = groveState?.events.find(
     (row) =>
@@ -2099,14 +2244,7 @@ function renderHistory() {
           qualifications().map((item) => item.id),
         );
         if (scope !== target || hostScope() !== target) throw Error('保存対象が変わりました');
-        const url = URL.createObjectURL(
-          new Blob([JSON.stringify(file)], { type: 'application/json' }),
-        );
-        const link = node('a');
-        link.href = url;
-        link.download = 'nexus-grove-complete-backup.json';
-        link.click();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        downloadGrove(file, 'nexus-grove-complete-backup.json');
         feedback('森のバックアップを書き出しました。安全な場所に保管してください。');
       } catch (error) {
         feedback(error.message || '森のバックアップができません');

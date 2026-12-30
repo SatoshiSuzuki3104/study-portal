@@ -302,3 +302,63 @@ export function createGroveLocalStore({ repository, currentScope, clock, qualifi
     },
   };
 }
+
+// Only a deliberate, verified local replacement may reconcile two draws
+// against the same harvest credit. Never relax the automatic sync rules.
+function spentHistory(data) {
+  if (!data.grove) return data;
+  const ecosystem = data.grove.ecosystem;
+  const events = ecosystem.events.map((event) =>
+    event.type === 'harvest' ? { type: 'harvest', ordinal: event.ordinal } : event,
+  );
+  return { ...data, grove: { ...data.grove, ecosystem: { ...ecosystem, events } } };
+}
+
+export async function reviewGroveConflict({
+  scope,
+  localStore,
+  remoteStore,
+  now,
+  qualificationIds,
+}) {
+  const local = await localStore.read(scope);
+  if (!local) throw Error('計測と保存が終わってから再確認してください。');
+  const remote = await remoteStore.read(scope);
+  const plan = await planGroveSync({
+    scope,
+    local: local.backup,
+    base: local.base,
+    remote,
+    now: now(),
+    qualificationIds,
+  });
+  if (plan.action !== 'conflict') throw Error('同期状態が変わりました。再同期してください。');
+  const review = { local: local.backup, shared: remote?.backup };
+  if (
+    !['concurrent-changes', 'first-sync-diverged'].includes(plan.reason) ||
+    emptyForest(remote.backup.data) ||
+    !retainsHistory(spentHistory(local.backup.data), spentHistory(remote.backup.data))
+  )
+    return review;
+  return {
+    ...review,
+    async acceptShared(archive) {
+      const saved = await replica(archive, scope, now(), qualificationIds);
+      if (saved.digest !== plan.localDigest)
+        throw Error('この端末の最新のバックアップを選んでください。');
+      const latest = await remoteStore.read(scope);
+      if (
+        latest?.revision !== plan.expectedRevision ||
+        (await replica(latest.backup, scope, now(), qualificationIds)).digest !== plan.remoteDigest
+      )
+        throw Error('クラウドの森が変わりました。もう一度比較してください。');
+      const ok = await localStore.commit(scope, {
+        expectedBackup: local.backup,
+        expectedBase: local.base,
+        nextBackup: latest.backup,
+        confirmedBase: { scope, revision: latest.revision, digest: plan.remoteDigest },
+      });
+      if (!ok) throw Error('端末の森が変わりました。もう一度比較してください。');
+    },
+  };
+}

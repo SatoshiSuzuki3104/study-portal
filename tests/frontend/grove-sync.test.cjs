@@ -241,3 +241,35 @@ test('timer edits retain the original interval and cannot roll back on reconnect
   const confirmed = (await plan(backup, remote)).confirmedBase;
   assert.equal((await plan(local, remote, confirmed)).action, 'conflict');
 });
+
+test('conflict review requires an exact archive and never revives a spent harvest', async () => {
+  const { sync, base, save, changed, local } = await fixture();
+  const phone = await save(changed('phone', 1));
+  const pc = await save(changed('pc', 1));
+  let remote = { revision: 2, backup: await save(changed('other', 2)) };
+  let writes = 0;
+  const review = () =>
+    sync.reviewGroveConflict({
+      scope,
+      now: () => now + 200,
+      qualificationIds,
+      localStore: {
+        read: async () => ({ backup: phone, base }),
+        commit: async () => {
+          writes++;
+          return false;
+        },
+      },
+      remoteStore: { read: async () => remote },
+    });
+  assert.equal((await review()).acceptShared, undefined);
+  remote = { revision: 2, backup: pc };
+  const choice = await review();
+  await assert.rejects(choice.acceptShared(pc), /バックアップ/);
+  remote = { revision: 2, backup: local };
+  await assert.rejects(choice.acceptShared(phone), /クラウド/);
+  assert.equal(writes, 0);
+  remote = { revision: 2, backup: pc };
+  await assert.rejects(choice.acceptShared(phone), /端末の森/);
+  assert.equal(writes, 1);
+});

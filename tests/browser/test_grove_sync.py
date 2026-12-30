@@ -1,6 +1,7 @@
 """Isolated real IDB: synchronization replica application and transaction races."""
 
 import argparse
+import json
 import re
 from copy import deepcopy
 
@@ -236,10 +237,32 @@ def run_two_devices(browser):
         remote = row["payload"]["groveReplica"]
         assert remote["revision"] == 3
         assert remote["backup"]["data"]["grove"]["ecosystem"]["events"][-1]["id"] == "pc-second"
+        phone.get_by_role("button", name="競合した森を比較").click()
+        box = phone.locator("#grove-conflict")
+        with phone.expect_download() as download:
+            box.get_by_text("この端末の森を保存", exact=True).click()
+        archive = download.value.path()
+        assert json.loads(archive.read_text())["data"] == before["data"]
+        box.get_by_label("端末の退避ファイル").set_input_files(archive)
+        phone.on("dialog", lambda dialog: dialog.accept())
+        apply = box.get_by_text("クラウドの森をこの端末に採用")
+        row.update(revision=6, updated_at="v6")
+        remote["revision"] = 4
+        apply.click()
+        phone.get_by_text("クラウドの森が変わりました。", exact=False).first.wait_for(
+            state="attached"
+        )
+        assert phone.evaluate("() => fixtureSnapshot()") == before
+        box.get_by_text("変更せず保留").click()
+        box.get_by_text("競合した森を比較").click()
+        box.get_by_label("端末の退避ファイル").set_input_files(archive)
+        apply.click()
+        box.wait_for(state="hidden")
+        assert phone.evaluate("() => fixtureSnapshot()")["data"] == remote["backup"]["data"]
         # Even a successful legacy row replacement cannot trigger a blind re-upload.
         pc.context.set_offline(True)
         preserved = pc.evaluate("() => fixtureSnapshot()")
-        row.update(revision=6, updated_at="v6", payload={"legacy": "keep"})
+        row.update(revision=7, updated_at="v7", payload={"legacy": "keep"})
         pc.context.set_offline(False)
         pc.locator("#grove-sync-status").filter(has_text="競合").wait_for()
         assert pc.evaluate("() => fixtureSnapshot()") == preserved
