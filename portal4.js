@@ -2640,6 +2640,21 @@ function scheduleDiaryDay() {
   if (!['home', 'diary'].includes(mode40) || typeof diaryDefaultDate !== 'function') return;
   const now = Date.now();
   const today = diaryDefaultDate(now);
+  if (mode40 === 'diary') {
+    for (const [id, offset] of [
+      ['world500Yesterday', -1],
+      ['world500Today', 0],
+      ['world500Tomorrow', 1],
+    ]) {
+      const button = $(id);
+      let label = button.querySelector('.diary-button-date');
+      if (!label) {
+        label = el('small', '', 'diary-button-date');
+        button.append(label);
+      }
+      label.textContent = diaryDateLabel(diary418Shift(today, offset));
+    }
+  }
   const nextReset = Date.parse(today + 'T04:00:00+09:00') + 86400000;
   diaryDayTimer = window.setTimeout(refreshDiaryDay, nextReset - now);
   return today;
