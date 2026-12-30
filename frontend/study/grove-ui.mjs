@@ -36,7 +36,7 @@ const REPO = 'https://github.com/SatoshiSuzuki3104/study-portal';
 const DEV_LOG = [
   [
     '2026-12-30T10:09:53+09:00',
-    '最初の学習の森：25分で木1本・25本で新しい島（PR作成）',
+    '最初のひびの森：25分で木1本・25本で新しい島（PR作成）',
     '/pull/815',
   ],
   [
@@ -857,28 +857,42 @@ export function grovePanel({
   onReset,
 }) {
   const wrapper = node('div', '', 'nx-grove');
-  if (view === 'paper') {
+  if (view === 'paper' || view === 'paper-classic') {
+    const classic = view === 'paper-classic';
     const paperRoot = node('section', '', 'nx-grove-card');
     paperRoot.append(node('p', '紙庭園を読み込んでいます…'));
     const top = node('div', '', 'nx-grove-islandbar');
     top.append(
-      node('h2', 'B11 ペーパークラフト'),
+      node('h2', classic ? 'B11 ペーパークラフト・旧版' : 'B11 ペーパークラフト・新版'),
+      button(classic ? '新版へ切替' : '旧版へ切替', () =>
+        onView(classic ? 'paper' : 'paper-classic'),
+      ),
       button('森へ戻る', () => onView('forest')),
     );
     wrapper.append(top, paperRoot);
     void import('./grove-paper-trial.mjs')
-      .then(({ mountPaperTrial }) => {
-        if (paperRoot.isConnected) mountPaperTrial(paperRoot, applyGroveAction, materialName);
+      .then(async ({ mountPaperTrial }) => {
+        const art = classic
+          ? undefined
+          : await import('./grove-paper-premium.mjs').then(({ loadPremiumPaperArt }) =>
+              loadPremiumPaperArt(),
+            );
+        if (paperRoot.isConnected) mountPaperTrial(paperRoot, applyGroveAction, materialName, art);
       })
       .catch(() => {
         if (paperRoot.isConnected)
           paperRoot.replaceChildren(
-            node('p', '紙庭園を読み込めません。オンラインで再度開いてください。'),
+            node(
+              'p',
+              classic
+                ? '紙庭園を読み込めません。オンラインで再度開いてください。'
+                : '新版の紙庭園を読み込めません。オンラインで再度開くか、旧版へ切り替えてください。',
+            ),
           );
       });
     return wrapper;
   }
-  const label = node('h2', demo ? '試遊の森' : '学習の森・育成');
+  const label = node('h2', demo ? '試遊の森' : 'ひびの森・育成');
   if (demo) {
     let clicks = 0;
     label.addEventListener('click', () => {

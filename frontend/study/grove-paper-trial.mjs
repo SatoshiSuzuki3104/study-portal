@@ -65,14 +65,14 @@ export function createPaperTrial(now) {
   };
 }
 
-export function plantPaperTrial(trial, mode, target, now) {
+export function plantPaperTrial(trial, mode, target, now, plots = PAPER_PLOTS) {
   if (trial.state.scope !== SCOPE) throw Error('試遊専用のステージです');
   if (!trial.remaining) return { trial, treeId: null };
   const cell = plantingSite({
-    cells: PAPER_PLOTS,
+    cells: plots,
     occupied: new Set(Object.values(trial.positions)),
     blocked: new Set(),
-    capacity: PAPER_PLOTS.length,
+    capacity: plots.length,
     autoLimit: 0.8,
     mode,
     target,
@@ -137,16 +137,25 @@ function button(label, action, disabled = false) {
   return result;
 }
 
-export function mountPaperTrial(root, applyAction, materialName) {
+const CLASSIC_ART = {
+  version: 'classic',
+  plots: PAPER_PLOTS,
+  animate: animatePaper,
+  drawTree: drawPaperTree,
+  visitor: paperVisitor,
+};
+
+export function mountPaperTrial(root, applyAction, materialName, art = CLASSIC_ART) {
   let trial = createPaperTrial(Date.now());
   let night = false;
+  let season = '春';
   let newTreeId = null;
   let lastEvent = null;
   const live = element('p', '', 'nx-grove-tip');
   live.setAttribute('role', 'status');
   function plant(mode, target) {
     try {
-      const result = plantPaperTrial(trial, mode, target, Date.now());
+      const result = plantPaperTrial(trial, mode, target, Date.now(), art.plots);
       trial = result.trial;
       newTreeId = result.treeId;
       lastEvent = null;
@@ -176,7 +185,7 @@ export function mountPaperTrial(root, applyAction, materialName) {
     const toolbar = element('div', '', 'nx-grove-islandbar');
     const site = element('select', '');
     site.setAttribute('aria-label', '植樹する空き地');
-    for (const plot of PAPER_PLOTS) {
+    for (const plot of art.plots) {
       if (Object.values(positions).includes(plot.i)) continue;
       const option = element('option', '空き地 ' + (plot.i + 1));
       option.value = String(plot.i);
@@ -206,6 +215,34 @@ export function mountPaperTrial(root, applyAction, materialName) {
         render();
       }),
     );
+    if (art.version === 'premium') {
+      const preview = element('select', '');
+      preview.setAttribute('aria-label', '景色の季節（試遊のみ）');
+      for (const [key, map] of Object.entries(art.landscapes))
+        preview.add(new Option((key === '庭' ? '従来' : key) + '・' + map.name, key));
+      preview.value = season;
+      preview.onchange = async () => {
+        const next = preview.value;
+        preview.disabled = true;
+        try {
+          const landscape = await art.loadSeason(next);
+          if (!root.contains(preview)) return;
+          art = landscape;
+          season = next;
+        } catch {
+          if (!root.contains(preview)) return;
+          preview.value = season;
+          preview.disabled = false;
+          live.textContent = '景色を読み込めませんでした。もう一度お試しください。';
+          return;
+        }
+        newTreeId = lastEvent = null;
+        live.textContent = art.landscapes[season].name + 'です。樹種や収穫条件は変わりません。';
+        render();
+        root.querySelector('.nx-grove-islandbar select:last-child')?.focus();
+      };
+      toolbar.append(preview);
+    }
     const scene = groveScene({
       trees,
       animals: state.animals.filter((animal) => animal.status === 'active'),
@@ -219,12 +256,11 @@ export function mountPaperTrial(root, applyAction, materialName) {
       lastEvent,
       paper: {
         stageId: STAGE_ID,
-        plots: PAPER_PLOTS,
+        ...art,
+        season,
+        harvestId: lastEvent?.type === 'harvest' ? lastEvent.treeId : null,
         positions,
         newTreeId,
-        animate: animatePaper,
-        drawTree: drawPaperTree,
-        visitor: paperVisitor,
         onPlant: remaining ? (plot) => plant('manual', plot) : null,
       },
     });
@@ -239,7 +275,7 @@ export function mountPaperTrial(root, applyAction, materialName) {
     root.replaceChildren(
       element(
         'p',
-        '春の紙庭園・独立試遊。実績には反映されず、画面を離れるとリセットされます。',
+        '独立試遊。学習実績には反映されず、画面を離れる・版を切り替えるとリセットされます。',
         'muted',
       ),
       toolbar,
