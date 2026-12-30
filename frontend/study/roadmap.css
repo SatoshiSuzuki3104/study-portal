@@ -1,0 +1,254 @@
+.nx-roadmap-root {
+  --roadmap-accent: #306fae;
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(18px, calc(env(safe-area-inset-bottom) + 12px));
+  z-index: 90;
+  color: var(--txt, inherit);
+  font-variant-numeric: tabular-nums;
+}
+.nx-roadmap-root[hidden],
+.nx-roadmap-wheel[hidden] {
+  display: none;
+}
+#nx-roadmap-launch {
+  display: grid;
+  place-items: center;
+  min-width: 60px;
+  height: 60px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--roadmap-accent);
+  color: #fff;
+  border: 2px solid #fff;
+  box-shadow: 0 5px 18px #0004;
+  font-size: 1.3rem;
+  font-weight: 700;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#nx-roadmap-launch.is-running {
+  background: #167653;
+  font-size: 1rem;
+}
+.nx-roadmap-wheel {
+  position: absolute;
+  right: 0;
+  bottom: 3px;
+  width: 240px;
+  height: 225px;
+  pointer-events: none;
+}
+.nx-roadmap-wheel button {
+  position: absolute;
+  width: 84px;
+  min-height: 52px;
+  border-radius: 14px;
+  background: #244876;
+  color: #fff;
+  font-size: 12px;
+  pointer-events: auto;
+  box-shadow: 0 3px 10px #0004;
+}
+.nx-roadmap-wheel button:nth-child(1) {
+  right: 0;
+  top: 0;
+}
+.nx-roadmap-wheel button:nth-child(2) {
+  right: 91px;
+  top: 28px;
+}
+.nx-roadmap-wheel button:nth-child(3) {
+  right: 145px;
+  top: 92px;
+}
+.nx-roadmap-wheel button:nth-child(4) {
+  right: 145px;
+  top: 151px;
+}
+.nx-roadmap-wheel button:nth-child(5) {
+  right: 65px;
+  top: 166px;
+  background: #167653;
+}
+.nx-roadmap-wheel button.is-selected {
+  outline: 3px solid #57dba4;
+}
+.nx-roadmap-toast {
+  position: absolute;
+  bottom: 65px;
+  right: 0;
+  max-width: min(280px, 80vw);
+  width: max-content;
+  border-radius: 12px;
+  background: #17364b;
+  color: white;
+  padding: 8px 12px;
+  margin: 0;
+}
+.nx-roadmap-toast:empty {
+  display: none;
+}
+.nx-roadmap-dialog {
+  width: min(650px, calc(100vw - 20px));
+  max-height: 88dvh;
+  padding: 0;
+  border-radius: 18px;
+  border: 1px solid var(--line, #8a9bad);
+  background: var(--panel, var(--card, #fff));
+  color: var(--txt, #172333);
+}
+.nx-roadmap-dialog::backdrop {
+  background: #18263599;
+}
+.nx-roadmap-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 16px;
+  background: inherit;
+  border-bottom: 1px solid #95a6b755;
+}
+.nx-roadmap-header h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+.nx-roadmap-body {
+  display: grid;
+  gap: 10px;
+  padding: 12px 16px 24px;
+}
+.nx-roadmap-body h3,
+.nx-roadmap-body h4,
+.nx-roadmap-body p {
+  margin: 4px 0;
+}
+.nx-roadmap-body label {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+.nx-roadmap-body input:not([type='checkbox']),
+.nx-roadmap-body select {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.nx-roadmap-body button {
+  min-height: 42px;
+}
+.nx-roadmap-notice {
+  margin: 0;
+  padding: 5px 16px;
+  font-size: 0.9rem;
+}
+.nx-roadmap-notice:empty {
+  display: none;
+}
+.nx-roadmap-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+.nx-roadmap-tabs button {
+  font-size: 0.8rem;
+  padding: 5px 2px;
+}
+.nx-roadmap-tabs button[aria-pressed='true'],
+.nx-roadmap-card[aria-pressed='true'] {
+  outline: 2px solid var(--roadmap-accent);
+  outline-offset: -2px;
+}
+.nx-roadmap-clock {
+  text-align: center;
+  font-size: clamp(32px, 9vw, 50px);
+  font-weight: 700;
+  padding: 8px;
+}
+.nx-roadmap-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 8px;
+}
+.nx-roadmap-card {
+  display: grid;
+  text-align: left;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid #95a6b766;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  white-space: normal;
+  min-width: 0;
+}
+.nx-roadmap-card small {
+  font-size: 0.76rem;
+}
+.nx-roadmap-card span {
+  font-size: 0.86rem;
+}
+.nx-roadmap-body progress {
+  width: 100%;
+  height: 10px;
+  accent-color: var(--roadmap-accent);
+}
+.nx-roadmap-section {
+  border-top: 1px solid #95a6b766;
+  padding-top: 10px;
+  display: grid;
+  gap: 8px;
+}
+.nx-roadmap-section details {
+  border: 1px solid #95a6b766;
+  padding: 10px;
+  border-radius: 10px;
+}
+.nx-roadmap-section details > :not(summary) {
+  margin-top: 8px;
+}
+.nx-roadmap-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  gap: 8px;
+}
+.nx-roadmap-bars {
+  display: grid;
+  gap: 5px;
+}
+.nx-roadmap-metric {
+  font-weight: 650;
+}
+@media (max-width: 380px) {
+  .nx-roadmap-root {
+    right: 9px;
+  }
+  .nx-roadmap-dialog {
+    width: calc(100vw - 12px);
+  }
+  .nx-roadmap-body {
+    padding: 10px;
+  }
+}
+
+.nx-roadmap-root.is-left {
+  left: max(16px, env(safe-area-inset-left));
+  right: auto;
+}
+.nx-roadmap-root.is-left .nx-roadmap-wheel {
+  right: auto;
+  left: 0;
+  transform: scaleX(-1);
+}
+.nx-roadmap-root.is-left .nx-roadmap-wheel button {
+  transform: scaleX(-1);
+}
+.nx-roadmap-root.is-left .nx-roadmap-toast {
+  left: 0;
+  right: auto;
+}
