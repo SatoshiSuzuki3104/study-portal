@@ -578,6 +578,16 @@ body.home-mode .nexus-command-center #studyModes .nexus-module[aria-pressed='tru
   font-weight: 700;
 }
 
+#homeDiaryVoice:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 14px;
+  font-weight: 700;
+}
+
 #homeTodo ul,
 #worldIntelligenceDigest > ul {
   display: grid;

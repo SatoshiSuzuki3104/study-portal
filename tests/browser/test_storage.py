@@ -128,6 +128,8 @@ def check_home_diary_todo(browser):
             | row
         )
     seed = json.dumps({"diaryStudy": {"items": rows}})
+    page.add_init_script("""window.voiceStarts = 0;
+        window.SpeechRecognition = class { start() { window.voiceStarts++; } };""")
     page.add_init_script(f"localStorage.setItem('{KEY}', {json.dumps(seed)});")
     serve_portal(page)
     page.locator("#storageStartup").wait_for(state="hidden")
@@ -149,13 +151,19 @@ def check_home_diary_todo(browser):
         todo.locator("span").first.evaluate("e => getComputedStyle(e).textDecorationLine")
         == "line-through"
     )
-    page.locator("#modeDiary").click()
+    shortcut = page.get_by_role("button", name="今日の日記を音声で入力")
+    shortcut.click()
     review = page.locator("#diaryTodoReview")
     review.wait_for(state="visible")
     assert review.locator("input").first.is_checked()
     notes = page.locator("#diary418VoiceNotes")
-    notes.fill("下書き")
     page.wait_for_function("typeof window.world500SetDate === 'function'")
+    expect(notes).to_be_in_viewport()
+    mic = page.get_by_role("button", name="マイク入力開始")
+    expect(mic).to_be_in_viewport()
+    expect(mic).to_be_focused()
+    assert page.evaluate("window.voiceStarts") == 0
+    notes.fill("下書き")
     expect(
         page.locator("#diary418Pane").get_by_text("朝4時までは、前日の日付が自動で選ばれます")
     ).to_be_visible()
@@ -173,6 +181,11 @@ def check_home_diary_todo(browser):
     assert shared_date.input_value() == "2027-01-01"
     assert page.locator("#diary418Date").input_value() == "2027-01-01"
     page.clock.set_fixed_time(datetime.fromisoformat("2027-01-01T19:00:00+00:00"))
+    page.locator("#modeHome").click()
+    shortcut.click()
+    assert shared_date.input_value() == "2027-01-01"
+    assert notes.input_value() == "下書き"
+    assert "下書きが残っている" in page.locator("#diary418Pane").inner_text()
     page.locator("#modeHome").click()
     page.locator("#modeDiary").click()
     assert shared_date.input_value() == "2027-01-01"
@@ -246,6 +259,9 @@ def check_home_diary_todo(browser):
     page.evaluate("window.dispatchEvent(new PageTransitionEvent('pageshow'))")
     assert todo.locator("li").count() == 0
     assert "登録された予定はありません" in todo.inner_text()
+    shortcut.click()
+    assert shared_date.input_value() == "2027-01-03"
+    expect(notes).to_be_in_viewport()
     context.close()
 
     # Simulate a cached diary script from before the 04:00 helper was introduced.
