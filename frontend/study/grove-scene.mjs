@@ -9,15 +9,6 @@ const SCALE = 3.62;
 const ORIGIN_X = 600;
 const ORIGIN_Y = 420;
 const speciesById = new Map(TREE_SPECIES.map((tree) => [tree.id, tree]));
-const palette = {
-  meadow: ['#c9e9d3', '#5faea0', '#b9dc81', '#96c96b', '#587b45', '#a47b55', '#80543e'],
-  desert: ['#fbe3b6', '#d9a768', '#f0d58a', '#e5b96c', '#af864f', '#bd8855', '#945e46'],
-  ocean: ['#bce9ed', '#4598bd', '#a8d7c2', '#76c5b4', '#438780', '#7e9b91', '#477574'],
-  abyss: ['#203e61', '#0f2847', '#78b5b6', '#548799', '#375a7a', '#504d82', '#353457'],
-  volcano: ['#f5c3a2', '#a55e57', '#c7a079', '#96745e', '#695044', '#89564e', '#543b41'],
-  cherry: ['#f5dfe6', '#a6bbbd', '#d5dca1', '#b6ca8d', '#738e61', '#a67c6c', '#77584d'],
-  autumn: ['#f6e0bd', '#b1b5a0', '#ebcd80', '#d3a354', '#976744', '#b57850', '#7d4e38'],
-};
 const plant = {
   normal: ['#185e47', '#2d8755', '#69b867', '#b3df91'],
   tomato: ['#225e42', '#39834c', '#78b354', '#c0d979'],
@@ -294,22 +285,7 @@ function drawTree(ctx, species, x, y, size = 1, shadow = true) {
   ctx.restore();
 }
 // Aquatic locations retain the invisible logical cells; there is no land platform.
-function drawOcean(ctx, night) {
-  ctx.fillStyle = gradient(
-    ctx,
-    0,
-    0,
-    245,
-    night ? ['#131f40', '#314a69', '#58899a'] : ['#8cc9e2', '#d5f4ee', '#addbdf'],
-  );
-  ctx.fillRect(0, 0, W, 245);
-  oval(ctx, 1010, 91, 53, 53, night ? '#d7e5e9' : '#fff2c8');
-  for (let i = 0; i < 5; i++) {
-    const x = 80 + i * 250,
-      y = 72 + seed(i + 6) * 95;
-    oval(ctx, x, y, 72, 10, '#f5ffff35');
-    oval(ctx, x - 20, y - 8, 46, 12, '#f5ffff45');
-  }
+function drawOcean(ctx, night, sunX) {
   ctx.fillStyle = gradient(
     ctx,
     0,
@@ -342,7 +318,7 @@ function drawOcean(ctx, night) {
   }
   for (let i = 0; i < 16; i++) {
     const y = 230 + i * i * 2.15,
-      x = 995 + (seed(i) - 0.5) * (55 + i * 3);
+      x = sunX + (seed(i) - 0.5) * (55 + i * 3);
     line(ctx, night ? '#d9f7ff36' : '#fff6c744', 3, x - 20 - i, y, x + 12 + i, y);
   }
 }
@@ -489,148 +465,619 @@ function drawWaterRoots(ctx, x, y) {
   }
   ctx.restore();
 }
-function drawBackdrop(ctx, biome, night) {
-  if (biome === 'ocean') return drawOcean(ctx, night);
-  if (biome === 'abyss') return drawAbyss(ctx, night);
-  const c = palette[biome] || palette.meadow;
-  ctx.fillStyle = gradient(
-    ctx,
-    0,
-    0,
-    H,
-    night ? ['#101e3b', '#234f62', '#155b5b'] : [c[0], c[1], c[1]],
-  );
+// Osaka, the same location as HOME. NOAA fractional-year approximation,
+// including the conventional 90.833 degree sunrise/sunset zenith.
+export function groveLight(now, data, preview = false) {
+  const local = new Date(now + 9 * 3600000);
+  const year = local.getUTCFullYear();
+  const day = Math.floor((local.getTime() - Date.UTC(year, 0, 1)) / 86400000);
+  const gamma =
+    (2 * Math.PI * day) / ((Date.UTC(year + 1, 0, 1) - Date.UTC(year, 0, 1)) / 86400000);
+  const { sin, cos, acos, PI } = Math;
+  const lat = (34.69 * PI) / 180;
+  const decl =
+    0.006918 -
+    0.399912 * cos(gamma) +
+    0.070257 * sin(gamma) -
+    0.006758 * cos(2 * gamma) +
+    0.000907 * sin(2 * gamma) -
+    0.002697 * cos(3 * gamma) +
+    0.00148 * sin(3 * gamma);
+  const noon =
+    720 +
+    4 * (135 - 135.5) -
+    229.18 *
+      (0.000075 +
+        0.001868 * cos(gamma) -
+        0.032077 * sin(gamma) -
+        0.014615 * cos(2 * gamma) -
+        0.040849 * sin(2 * gamma));
+  const span =
+    (720 / PI) * acos((cos((90.833 * PI) / 180) - sin(lat) * sin(decl)) / (cos(lat) * cos(decl)));
+  const minute = local.getUTCHours() * 60 + local.getUTCMinutes();
+  const height = span - Math.abs(minute - noon);
+  const night = preview || height < -30;
+  const phase = night
+    ? '夜'
+    : height < 55
+      ? minute < noon
+        ? '朝焼け'
+        : '夕焼け'
+      : minute < 600
+        ? '朝'
+        : '昼';
+  const valid =
+    data?.forecastDate === jstDate(now) &&
+    data.forecastSummary &&
+    Number(data.forecastIssued) > 0 &&
+    now >= Number(data.forecastIssued) &&
+    now < Number(data.forecastUntil);
+  const weather = valid && /^[1-4]$/.test(data.forecastWeather) ? Number(data.forecastWeather) : 0;
+  const arc = (minute - noon + span) / (2 * span);
+  return {
+    night,
+    phase,
+    weather,
+    sunrise: noon - span,
+    sunset: noon + span,
+    dusk: preview ? 1 : Math.max(0, Math.min(1, -height / 30)),
+    twilight: night ? 0 : Math.max(0, Math.min(1, (68 - height) / 55)),
+    x: night ? 945 : 140 + 920 * arc,
+    y: night ? 88 : 222 - 166 * sin(PI * arc),
+  };
+}
+
+// Stable detail positions keep the canopy and banks still between frames.
+function noise(i) {
+  const v = Math.sin(i * 78.233 + 4.17) * 43758.5453;
+  return v - Math.floor(v);
+}
+function glow(ctx, x, y, r, color) {
+  const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, color);
+  g.addColorStop(1, color.slice(0, 7) + '00');
+  ctx.fillStyle = g;
+  ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
+}
+function skyLayer(ctx, light, id, t) {
+  const { night, weather, x, y, twilight } = light;
+  const overcast = weather >= 2;
+  const cosmic = ['star', 'moon', 'dream', 'aurora'].includes(id);
+  const stars = night || cosmic;
+  const colors = night
+    ? ['#081732', '#1c3862', '#527697']
+    : cosmic
+      ? ['#302964', '#8d82ca', '#f6c8cb']
+      : overcast
+        ? ['#5385a2', '#98bcc7', '#dee5ce']
+        : ['#419acc', '#8fd7ea', '#fff1bd'];
+  ctx.fillStyle = gradient(ctx, 0, 0, 282, colors);
   ctx.fillRect(0, 0, W, H);
-  if (night) {
-    for (let i = 0; i < 58; i++) {
-      const x = seed(i + 2) * W,
-        y = seed(i * 3 + 18) * 300;
-      star(ctx, x, y, 1.1 + seed(i) * 2, '#e6f9e9' + (i % 2 ? '99' : '55'));
+  if (twilight) {
+    ctx.globalAlpha = twilight * (overcast ? 0.62 : 1);
+    ctx.fillStyle = gradient(ctx, 0, 0, 244, ['#514376', '#de7382', '#ffae60', '#ffe39c']);
+    ctx.fillRect(0, 0, W, H);
+    ctx.globalAlpha = 1;
+  }
+  if (!night && light.dusk) {
+    ctx.globalAlpha = light.dusk;
+    ctx.fillStyle = gradient(ctx, 0, 0, 282, ['#081732', '#1c3862', '#527697']);
+    ctx.fillRect(0, 0, W, H);
+    ctx.globalAlpha = 1;
+  }
+  if (stars) {
+    glow(ctx, 380, 60, 320, '#797cfa45');
+    for (let i = 0; i < 145; i++) {
+      const sx = noise(i) * W,
+        sy = noise(i + 232) * 236;
+      ctx.globalAlpha = 0.58 + 0.38 * Math.sin(t * (0.6 + noise(i)) + i);
+      if (i % 9 === 0) {
+        glow(ctx, sx, sy, 13, '#96e0ff86');
+        star(ctx, sx, sy, 4.8, '#fff7cb');
+      } else oval(ctx, sx, sy, 1.2, 1.2, '#ffffff');
     }
-    oval(ctx, 1010, 108, 39, 39, '#f7edb9');
-    oval(ctx, 1026, 96, 39, 39, '#162944');
-  } else {
-    oval(ctx, 1002, 100, 62, 62, '#fffadc39');
-    oval(ctx, 1002, 100, 46, 46, '#fff2c6aa');
-    for (let i = 0; i < 5; i++) {
-      const x = 95 + i * 245,
-        y = 55 + seed(i) * 95;
-      oval(ctx, x, y, 62, 13, '#ffffed56');
-      oval(ctx, x - 27, y - 9, 36, 15, '#ffffed49');
-      oval(ctx, x + 13, y - 13, 47, 19, '#ffffed60');
+    ctx.globalAlpha = 1;
+    if (id === 'aurora' || id === 'dream' || id === 'star') {
+      for (let i = 0; i < 240; i++) {
+        const h = 82 + 31 * Math.sin(i / 29 + t * 0.3) + 13 * Math.sin(i / 13);
+        ctx.fillStyle = gradient(ctx, 0, h - 90, h + 12, ['#40f2ef00', '#4aefb855', '#7284ff00']);
+        ctx.fillRect(i * 5, h - 90, 5, 102);
+      }
     }
   }
-  if (biome === 'desert') {
-    for (let i = 0; i < 4; i++) {
-      const x = i * 350;
-      oval(ctx, x, 265 + (i % 2) * 35, 260, 51, '#f4d6a050');
-      oval(ctx, x + 80, 275 + (i % 2) * 35, 130, 29, '#b57d4c32');
-    }
-  } else if (biome === 'volcano') {
-    for (let i = 0; i < 3; i++) {
-      const x = 150 + i * 470;
-      poly(ctx, '#6a41447c', [
-        [x - 145, 260],
-        [x - 45, 110],
-        [x + 35, 115],
-        [x + 140, 260],
-      ]);
-      line(ctx, '#ffd48a70', 6, x, 120, x - 13, 175, x + 45, 230);
-    }
-  }
-  // Distant floating landforms and quiet water reflections, not a flat horizon.
-  for (let i = 0; i < 3; i++) {
-    const x = 95 + i * 505,
-      y = 258 + seed(i + 5) * 65;
-    poly(ctx, night ? '#315b68' : '#79b5a5', [
-      [x - 85, y],
-      [x, y - 28],
-      [x + 95, y],
-      [x, y + 30],
-    ]);
-    poly(ctx, night ? '#254652' : '#5e9e91', [
-      [x - 85, y],
-      [x, y + 30],
-      [x + 95, y],
-      [x + 72, y + 42],
-      [x, y + 53],
-      [x - 65, y + 35],
-    ]);
-  }
-  for (let i = 0; i < 93; i++) {
-    let x = seed(i + 13) * W,
-      y = 279 + seed(i * 2 + 41) * H * 0.64;
-    line(ctx, night ? '#9bdfd51f' : '#efffec43', 1.3, x, y, x + 15 + seed(i + 9) * 45, y);
-  }
-  ctx.save();
-  ctx.translate(ORIGIN_X, ORIGIN_Y);
-  ctx.scale(SCALE, SCALE);
-  oval(ctx, 0, 44, 137, 61, '#163e4540');
-  oval(ctx, 4, 36, 126, 52, '#163e452b');
-  const front = [
-    [-145, 0],
-    [0, 66],
-    [145, 0],
-    [145, 20],
-    [0, 90],
-    [-145, 20],
-  ];
-  poly(ctx, c[6], front);
-  poly(ctx, c[5], [
-    [-145, 0],
-    [0, 66],
-    [0, 90],
-    [-145, 20],
-  ]);
-  poly(ctx, c[6], [
-    [0, 66],
-    [145, 0],
-    [145, 20],
-    [0, 90],
-  ]);
-  for (let i = 0; i < 15; i++) {
-    let x = -139 + i * 19,
-      y = 66 - Math.abs(x) * 0.455;
-    line(ctx, '#362e3535', 0.8, x, y + 2, x + 3, y + 14);
-    line(ctx, '#fff3bd25', 1, x + 5, y + 5, x + 14, y + 9);
-  }
-  poly(ctx, c[4], [
-    [0, -68],
-    [148, 0],
-    [0, 68],
-    [-148, 0],
-  ]);
-  for (const { x, y, i } of islandCells()) {
-    poly(ctx, i % 2 ? c[3] : c[2], [
-      [x - 28.5, y],
-      [x, y - 13],
-      [x + 28.5, y],
-      [x, y + 13],
-    ]);
-    line(ctx, '#ffffff27', 0.45, x - 28, y, x, y - 12.8, x + 28, y);
-    line(ctx, '#3e655b2a', 0.46, x - 28, y, x, y + 12.9, x + 28, y);
-    for (let j = 0; j < 4; j++) {
-      let a = x + (seed(i * 5 + j) - 0.5) * 28,
-        b = y + (seed(i + j * 9) - 0.5) * 10;
-      line(ctx, c[4] + '70', 0.75, a, b, a - 1.1, b - 2.4);
-    }
-    if (i % 4 === 0) {
-      oval(ctx, x - 13, y + 1.4, 1.1, 0.8, '#fff8cb');
-      oval(ctx, x - 12.5, y + 1.4, 0.45, 0.5, '#e8ad57');
-    }
-    if (i === 6 || i === 18) {
-      oval(ctx, x + 11, y + 4, 2.9, 1.2, '#4267546e');
-      oval(ctx, x + 10, y + 3.3, 2.3, 1.4, '#d6d6b8');
-    }
-  }
+  ctx.globalAlpha = overcast ? 0.44 : 1;
+  glow(ctx, x, y, night ? 102 : 215, night ? '#a3dcf681' : '#fff1abde');
+  glow(ctx, x, y, 58, '#ffefca99');
+  oval(ctx, x, y, night ? 25 : 32, night ? 25 : 32, night ? '#fff0ce' : '#fffee1');
   if (night)
-    poly(ctx, '#13295339', [
-      [0, -66],
-      [145, 0],
-      [0, 66],
-      [-145, 0],
+    for (let i = 0; i < 8; i++)
+      oval(
+        ctx,
+        x + noise(i) * 30 - 15,
+        y + noise(i + 3) * 30 - 15,
+        2 + (i % 4),
+        2 + (i % 4),
+        '#babaab50',
+      );
+  for (let i = 0; i < (overcast ? 15 : 7); i++) {
+    const cx = ((noise(i + 45) * 1600 + t * (4 + (i % 4) * 2)) % 1600) - 200;
+    const cy = 30 + noise(i + 49) * 155;
+    const size = 0.52 + noise(i) * 0.82;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(size, size);
+    ctx.globalAlpha = night ? 0.18 : overcast ? 0.86 : 0.64;
+    const fill = gradient(
+      ctx,
+      0,
+      -43,
+      12,
+      night
+        ? ['#93b2cc', '#32446a']
+        : twilight > 0.4
+          ? ['#ffe5ae', '#ec947f', '#a15e80']
+          : overcast
+            ? ['#e3edf2', '#adbfce', '#798fa9']
+            : ['#ffffea', '#fffef6', '#cee8ef'],
+    );
+    ctx.beginPath();
+    for (let j = 0; j < 14; j++) {
+      const dx = (j - 7) * 17,
+        r = 13 + noise(i * 40 + j) * 31 * (1 - Math.abs(dx) / 145);
+      ctx.moveTo(dx + 1.55 * r, 3 - r * 0.65);
+      ctx.ellipse(dx, 3 - r * 0.65, 1.55 * r, r * 0.8, 0, 0, Math.PI * 2);
+    }
+    ctx.fillStyle = fill;
+    ctx.fill();
+    oval(ctx, 5, 7, 152, 3, night ? '#8298ba' : '#fff0cc');
+    ctx.restore();
+  }
+  ctx.globalAlpha = 1;
+}
+
+const environments = {
+  meadow: ['#599e76', '#b4d878', '#599e51', '#266747'],
+  desert: ['#c38468', '#ffdc8a', '#e6a555', '#975438'],
+  volcano: ['#834955', '#995348', '#592e40', '#271f36'],
+  cherry: ['#aa7894', '#e2d38a', '#9fc26b', '#45654a'],
+  bamboo: ['#458b79', '#a4cd77', '#44895a', '#174e4b'],
+  autumn: ['#a66751', '#f2c575', '#c87e40', '#704336'],
+  rainforest: ['#457f79', '#87c77a', '#32846b', '#103f40'],
+  oasis: ['#c18962', '#edce78', '#94b864', '#378269'],
+  glacier: ['#78a7c6', '#edffff', '#addaeb', '#4b85aa'],
+  spring: ['#649691', '#bec995', '#86a482', '#42625d'],
+  cloud: ['#9294c9', '#fff1ec', '#c6c6ef', '#8784bb'],
+  sky: ['#639bc4', '#ccecd7', '#69c5b3', '#4f83aa'],
+  thunder: ['#655984', '#a9a5b8', '#68618f', '#342f51'],
+  star: ['#575887', '#8894dc', '#565aa2', '#242858'],
+  moon: ['#706d9a', '#e0dce4', '#ada7cb', '#595580'],
+  sun: ['#d77742', '#ffe572', '#f69b34', '#ae4728'],
+  rainbow: ['#b07dc2', '#f9dd9c', '#75bf8e', '#448888'],
+  crystal: ['#645896', '#c8ace7', '#8a75ba', '#49396e'],
+  fungus: ['#8e6b94', '#c4b470', '#798856', '#364655'],
+  salt: ['#9189ae', '#f4d3da', '#d9a6b8', '#7e8098'],
+  candy: ['#c67596', '#ffdca6', '#ec98a4', '#98618d'],
+  machine: ['#5a7885', '#cab990', '#968579', '#484859'],
+  fossil: ['#996445', '#ddae70', '#b47c55', '#784737'],
+  wetland: ['#437e82', '#92c184', '#549475', '#245864'],
+  aurora: ['#487795', '#cee7ec', '#8fb8cc', '#474981'],
+  dream: ['#a164a3', '#e7bceb', '#ad84d3', '#58539e'],
+};
+function ridge(ctx, id, colors) {
+  const sand = ['desert', 'oasis', 'fossil'].includes(id);
+  for (let layer = 0; layer < 4; layer++) {
+    const points = [[0, H]];
+    for (let x = 0; x <= W; x += 4) {
+      const a = x / 112 + layer * 4.7;
+      const wave = 33 * Math.sin(a) + 18 * Math.cos(a * 1.9) + 12 * Math.sin(a * 0.52);
+      const y =
+        171 +
+        layer * 34 +
+        wave * (sand ? 0.62 : 1) +
+        (sand ? 0 : noise(x + layer) * 9 + 7 * Math.sin(a * 6)) +
+        Math.sin((x / W) * Math.PI) * 29;
+      points.push([x, y]);
+    }
+    ctx.globalAlpha = 0.45 + layer * 0.15;
+    poly(ctx, gradient(ctx, 0, 100, 330, [colors[0], layer < 2 ? '#eed8ab' : colors[3]]), [
+      ...points,
+      [W, H],
     ]);
-  ctx.restore();
+    ctx.globalAlpha = 1;
+    if (!sand && layer >= 2 && id !== 'volcano')
+      for (const [x, y] of points) {
+        const h = 6 + noise(x + layer) * 24;
+        poly(ctx, colors[3] + '88', [
+          [x - 6, y + 6],
+          [x, y - h],
+          [x + 6, y + 6],
+        ]);
+      }
+  }
+}
+function field(ctx, id, light) {
+  const c = environments[id] || environments.meadow;
+  const lava = id === 'volcano';
+  const sand = ['desert', 'fossil', 'moon', 'salt'].includes(id);
+  const snow = ['glacier', 'aurora', 'cloud'].includes(id);
+  ridge(ctx, id, c);
+  if (lava) {
+    poly(ctx, gradient(ctx, 0, 85, 330, ['#542637', '#432333', '#a34e3b']), [
+      [540, 354],
+      [728, 219],
+      [808, 112],
+      [851, 104],
+      [888, 116],
+      [975, 203],
+      [1200, 330],
+      [1200, 400],
+    ]);
+    for (let i = 0; i < 18; i++) {
+      const x = 813 + i * 4;
+      poly(ctx, i % 2 ? '#321d354f' : '#ff9c4c20', [
+        [x, 113],
+        [x + 5, 121],
+        [610 + i * 31, 329],
+      ]);
+    }
+    glow(ctx, 850, 109, 136, '#ff5728d0');
+    oval(ctx, 848, 111, 38, 6, '#fff18a');
+  }
+  // Soft overlapping hills extend through the foreground without a board edge.
+  for (let layer = 0; layer < 4; layer++) {
+    const y = 291 + layer * 127;
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.bezierCurveTo(
+      320,
+      y - 92 * Math.cos(layer * 2),
+      685,
+      y + 72 * Math.cos(layer * 2),
+      1200,
+      y - 35 * Math.cos(layer * 2),
+    );
+    ctx.lineTo(W, H);
+    ctx.lineTo(0, H);
+    ctx.closePath();
+    ctx.fillStyle = gradient(ctx, 0, y - 38, y + 220, [c[1], c[2], c[3]]);
+    ctx.fill();
+  }
+  for (let i = 0; i < 2800; i++) {
+    const x = noise(i + 55) * W,
+      y = 281 + noise(i * 3) * 522;
+    const s = y / H;
+    const color = i % 3 ? '#fff0ae42' : c[3] + '50';
+    if (sand || snow || lava) oval(ctx, x, y, noise(i) * 19 * s, 1.6 * s, color);
+    else line(ctx, color, s * 1.8, x, y, x + 4 * s, y - 6 * s);
+  }
+  for (let i = 0; i < 95; i++) {
+    const x = noise(i + 834) * W,
+      y = 265 + noise(i + 400) * 520;
+    const s = (y - 190) / 520;
+    if (i % 5 === 0 || sand || lava || snow) {
+      oval(ctx, x, y + 2, 22 * s, 6 * s, '#12293744');
+      poly(ctx, c[3], [
+        [x - 16 * s, y],
+        [x - 10 * s, y - 12 * s],
+        [x + 7 * s, y - 16 * s],
+        [x + 14 * s, y],
+      ]);
+      poly(ctx, c[0], [
+        [x - 16 * s, y],
+        [x - 10 * s, y - 12 * s],
+        [x + 7 * s, y - 16 * s],
+        [x, y - 4 * s],
+      ]);
+    } else {
+      for (let j = 0; j < 6; j++) {
+        const dx = x + noise(j + i) * 32,
+          dy = y + noise(i * 6 + j) * 15;
+        line(ctx, c[3], 2 * s, dx, dy, dx - 3 * s, dy - 11 * s);
+        oval(
+          ctx,
+          dx - 3 * s,
+          dy - 11 * s,
+          4 * s,
+          3 * s,
+          ['#fffbd9', '#ffba53', '#ff909d', '#d9b4fd'][i % 4],
+        );
+        oval(ctx, dx - 3 * s, dy - 11 * s, s, s, '#ffbf32');
+      }
+    }
+  }
+  // Foliage, spires and boulders at the perimeter leave all 25 planting sites free.
+  for (let i = 0; i < 100; i++) {
+    const x = i < 52 ? noise(i + 19) * W : (i % 2 ? W : 0) + (i % 2 ? -1 : 1) * noise(i) * 101;
+    const y = i < 52 ? 239 + noise(i + 24) * 67 : 353 + noise(i + 35) * 462;
+    const h = (i < 52 ? 18 : 56) + noise(i + 81) * (i < 52 ? 45 : 125);
+    if (lava && x > 730 && x < 970) continue;
+    if (sand || snow || lava || id === 'crystal') {
+      if (i % 3) continue;
+      const height = sand ? h * 0.54 : h;
+      poly(ctx, c[3], [
+        [x - 0.28 * h, y],
+        [x - height * 0.06, y - height],
+        [x + 0.15 * h, y - height * 0.76],
+        [x + 0.32 * h, y],
+      ]);
+      poly(ctx, c[0], [
+        [x - 0.28 * h, y],
+        [x - height * 0.06, y - height],
+        [x + 0.06 * h, y],
+      ]);
+    } else {
+      oval(ctx, x, y, h * 0.33, h * 0.08, '#15342936');
+      line(ctx, '#604338', h * 0.058, x, y, x, y - h * 0.67);
+      if (['cherry', 'autumn', 'candy', 'rainforest', 'fungus', 'dream'].includes(id)) {
+        const bloom = id === 'cherry' ? '#f791b0' : id === 'autumn' ? '#eb7838' : c[2];
+        for (let j = 0; j < 7; j++)
+          oval(
+            ctx,
+            x + Math.cos(j) * h * 0.2,
+            y - h * (0.58 + 0.17 * Math.sin(j)),
+            h * 0.26,
+            h * 0.23,
+            j < 3 ? c[3] : bloom,
+          );
+        oval(
+          ctx,
+          x - h * 0.08,
+          y - h * 0.83,
+          h * 0.25,
+          h * 0.16,
+          id === 'cherry' ? '#ffd5d8' : c[1],
+        );
+      } else if (id === 'bamboo') {
+        for (let j = -2; j <= 2; j++) {
+          line(ctx, j % 2 ? c[2] : c[3], 5, x + j * 6, y, x + j * 9, y - h);
+          for (let k = 1; k < 5; k++) oval(ctx, x + j * 8, y - (k * h) / 5, 12, 3, c[3], j * 0.38);
+        }
+      } else
+        for (let j = 0; j < 4; j++) {
+          const w = h * (0.3 - j * 0.04),
+            base = y - h * (0.16 + j * 0.16);
+          poly(ctx, j === 3 ? c[2] : c[3], [
+            [x - w, base],
+            [x, base - h * 0.36],
+            [x + w, base],
+          ]);
+          poly(ctx, '#fff7b32b', [
+            [x - w, base],
+            [x, base - h * 0.36],
+            [x - 0.04 * h, base - 0.07 * h],
+          ]);
+        }
+    }
+  }
+  if (light.night || light.twilight || light.weather >= 2) {
+    ctx.globalCompositeOperation = 'source-atop';
+    ctx.fillStyle = light.night ? '#071842a8' : light.twilight > 0.35 ? '#b2443854' : '#31476533';
+    ctx.fillRect(0, 0, W, H);
+    if (!light.night && light.dusk) {
+      ctx.globalAlpha = light.dusk;
+      ctx.fillStyle = '#071842a8';
+      ctx.fillRect(0, 0, W, H);
+      ctx.globalAlpha = 1;
+    }
+    ctx.globalCompositeOperation = 'source-over';
+  }
+}
+function current(id, z) {
+  const lava = id === 'volcano';
+  const y = (lava ? 113 : 258) + (lava ? 742 : 600) * z;
+  const bend = Math.sin(z * 9.6 - 1.42) * (40 + 260 * z) + Math.cos(z * 16) * 32;
+  const x = lava
+    ? 848 + z * (bend - 250 + 14 * Math.sin(z * 58))
+    : 685 + bend + Math.exp(-z * 23) * Math.sin(z * 65) * 84;
+  const width = (lava ? 5 : 2) + (lava ? 52 : 135) * z ** 1.5;
+  return { x, y, width };
+}
+
+function stream(ctx, id, night) {
+  const hot = id === 'volcano';
+  const shore = [],
+    other = [];
+  for (let i = 0; i <= 240; i++) {
+    const { x, y, width } = current(id, i / 240);
+    const ripple = 2 * Math.sin(i / 3) + noise(i) * 3;
+    shore.push([x - width - ripple, y]);
+    other.push([x + width + ripple, y]);
+  }
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = hot ? 21 : 17;
+  const points = shore.concat(other.reverse());
+  poly(ctx, hot ? '#fd5b19' : '#5ca9b5', points, hot ? '#441f2a' : '#496143');
+  ctx.lineWidth = hot ? 7 : 6;
+  poly(
+    ctx,
+    gradient(
+      ctx,
+      0,
+      hot ? 110 : 260,
+      H,
+      hot
+        ? ['#ffef90', '#ff8a13', '#f64512', '#a81f15']
+        : night
+          ? ['#588ba5', '#25527c', '#0b3553']
+          : ['#c5f2ea', '#4bbac3', '#20889f', '#195f7c'],
+    ),
+    points,
+    hot ? '#e94418' : night ? '#54869c' : '#b8e6bb',
+  );
+  for (let i = 0; i < 80; i++) {
+    const z = noise(i + 58),
+      { x, y, width } = current(id, z);
+    const bank = x + (i % 2 ? -1 : 1) * (width + 9 + noise(i) * 23);
+    const r = 3 + z * noise(i + 213) * 18;
+    oval(ctx, bank, y, r, r * 0.63, hot ? '#522740' : night ? '#203556' : '#45635c');
+    oval(
+      ctx,
+      bank - 2,
+      y - r * 0.38,
+      r * 0.85,
+      r * 0.34,
+      hot ? '#be4734' : night ? '#475880' : '#9aa994',
+    );
+  }
+}
+function flowing(ctx, id, t, night) {
+  const lava = id === 'volcano';
+  for (let i = 0; i < 150; i++) {
+    const z = (noise(i) + t * (lava ? 0.048 : 0.084)) % 1;
+    const u = (noise(2 * i + 23) - 0.5) * 1.66;
+    const a = current(id, z),
+      b = current(id, z + 0.006 + noise(i + 52) * 0.012);
+    ctx.globalAlpha = 0.23 + 0.42 * Math.sin(z * Math.PI);
+    if (lava) {
+      line(
+        ctx,
+        i % 4 ? '#ffcf32' : '#fff6a2',
+        2 + z * 8,
+        a.x + a.width * u,
+        a.y,
+        b.x + b.width * u,
+        b.y,
+      );
+    } else {
+      const x = a.x + a.width * u;
+      line(ctx, night ? '#7be5f6' : '#edfffb', 1 + z * 2, x, a.y, x + (5 + 18 * z), a.y - 1);
+    }
+  }
+  ctx.globalAlpha = 1;
+  if (lava) {
+    glow(ctx, 847, 108, 108 + 10 * Math.sin(t * 3), '#ff7b29bc');
+    for (let i = 0; i < 44; i++) {
+      const f = (noise(i) + t * 0.21) % 1;
+      const x = 848 + Math.sin(i * 7 + f * 3) * (24 + 56 * f),
+        y = 110 - f * 115;
+      oval(ctx, x, y, 2, 3, '#ffde61');
+      if (i % 4 === 0) glow(ctx, x, y, 9, '#ff8626e6');
+    }
+  }
+}
+function atmosphere(ctx, id, t, weather) {
+  const deep = id === 'abyss' || id === 'vent';
+  const sea = id === 'ocean' || id === 'coral';
+  const desert = id === 'desert' || id === 'fossil';
+  const snow = weather === 4 || id === 'glacier' || id === 'aurora';
+  const rain = weather === 3 && !snow;
+  for (let i = 0; i < 85; i++) {
+    const p = noise(i + 197),
+      x = noise(i + 56) * W;
+    if (deep) {
+      const y = H - ((p * H + t * (12 + noise(i) * 21)) % H);
+      const bx = x + Math.sin(y * 0.021 + i) * 9;
+      oval(ctx, bx, y, 1 + (i % 4), 1 + (i % 4), '#96f7ff49');
+      if (i % 6 === 0) glow(ctx, bx, y, 16, '#48ffe883');
+    } else if (sea) {
+      const y = 225 + ((p * 575 + t * 14) % 575);
+      const sx = x + Math.sin(t + i) * 19;
+      line(ctx, '#c9fffc75', 1 + y / 480, sx, y, sx + 6 + y / 24, y - 1);
+    } else if (desert) {
+      const sx = (x + t * (32 + p * 36)) % W;
+      line(ctx, '#fff4ca70', 1, sx, 300 + p * 480, sx + 24, 299 + p * 480);
+    } else if (
+      !rain &&
+      !snow &&
+      (id === 'cherry' || id === 'autumn' || id === 'volcano' || i % 3 === 0)
+    ) {
+      const rising = id === 'volcano' || (id !== 'cherry' && id !== 'autumn');
+      const y = (p * 800 + t * (9 + (i % 18))) % 800;
+      const px = x + Math.sin(i + t * 0.7) * 20;
+      if (rising) {
+        const py = 800 - y * 0.68;
+        glow(ctx, px, py, 10, '#ffdb586c');
+        oval(ctx, px, py, 1.8, 1.8, '#ffea86');
+      } else oval(ctx, px, y, 4, 2, id === 'cherry' ? '#ffd6e3' : '#ffb338', t + i);
+    }
+    if (!deep && (snow || rain)) {
+      const y = (p * 830 + t * (rain ? 330 : 28 + (i % 15))) % 830;
+      if (rain) line(ctx, '#e1f6ff66', 1.4, x - y * 0.13 + 50, y, x - y * 0.13 + 47, y + 16);
+      else oval(ctx, x + Math.sin(t + i) * 12, y, 2 + (i % 3), 2 + (i % 3), '#f5faffaf');
+    }
+  }
+}
+
+function animateGrove(stage, canvas, id, preview, renderTrees, patterns, title) {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const water = ['ocean', 'coral'].includes(id),
+    deep = ['abyss', 'vent'].includes(id);
+  const river =
+    !water &&
+    !deep &&
+    !['desert', 'fossil', 'moon', 'salt', 'cloud', 'sky', 'machine'].includes(id);
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const layer = () => {
+    const surface = document.createElement('canvas');
+    surface.width = W;
+    surface.height = H;
+    return surface.getContext('2d');
+  };
+  const land = layer(),
+    trees = layer();
+  renderTrees(trees);
+  let key = '',
+    light,
+    checked = -Infinity;
+  function paint(time) {
+    if (time - checked >= 10000) {
+      checked = time;
+      light = groveLight(Date.now(), document.getElementById('startupWeather')?.dataset, preview);
+    }
+    const { night, phase, weather } = light;
+    const t = reduced.matches ? 0 : time / 1000;
+    const next = [
+      phase,
+      weather,
+      Math.round(light.dusk * 10),
+      Math.round(light.twilight * 8),
+      Math.round(light.x),
+    ].join('/');
+    if (key !== next) {
+      key = next;
+      stage.dataset.phase = deep ? '深海' : phase;
+      stage.dataset.weather = ['未取得', '晴れ', '曇り', '雨', '雪'][weather];
+      title.textContent =
+        stage.dataset.phase +
+        (deep || preview
+          ? ''
+          : weather
+            ? ' ・ 大阪の予報 ' + stage.dataset.weather
+            : ' ・ 大阪時間');
+      if (!deep && !preview) {
+        const minutes = Math.round(light.sunset);
+        title.title =
+          '大阪の日の入り（推定） ' +
+          Math.floor(minutes / 60) +
+          '時' +
+          String(minutes % 60).padStart(2, '0') +
+          '分';
+      }
+      land.clearRect(0, 0, W, H);
+      if (deep) drawAbyss(land, night);
+      else if (water) drawOcean(land, night, light.x);
+      else {
+        field(land, id, light);
+        if (river) stream(land, id, night);
+      }
+    }
+    if (!deep) skyLayer(ctx, light, id, t);
+    ctx.drawImage(land.canvas, 0, 0);
+    if (river) flowing(ctx, id, t, night);
+    if (patterns.length && night && !deep) drawConstellations(ctx, patterns);
+    ctx.drawImage(trees.canvas, 0, 0);
+    atmosphere(ctx, id, t, weather);
+  }
+  // Only the active, visible dialog needs a frame loop.
+
+  function frame() {
+    if (!stage.isConnected || !stage.closest('dialog[open]')) return;
+    if (!document.hidden) paint(performance.now());
+    setTimeout(() => requestAnimationFrame(frame), reduced.matches ? 10000 : 55);
+  }
+  paint(0);
+  requestAnimationFrame(frame);
 }
 function drawConstellations(ctx, patterns) {
   const count = Math.min(patterns.length, 5);
@@ -795,7 +1242,7 @@ export function groveScene({
   animals,
   biome,
   patterns,
-  night,
+  nightPreview,
   credits,
   inventory,
   demo,
@@ -814,15 +1261,12 @@ export function groveScene({
   canvas.className = 'nx-grove-landscape';
   canvas.setAttribute('role', 'img');
   canvas.setAttribute('aria-label', '斜俯瞰の' + biome.name + '・樹木' + trees.length + '本');
-  const ctx = canvas.getContext('2d');
   const cells = islandCells().sort((a, b) => a.order - b.order);
   const entries = trees
     .slice(0, 25)
     .map((tree, i) => ({ tree, cell: cells[i], species: speciesById.get(tree.speciesId) }))
     .filter((e) => e.species);
-  if (ctx) {
-    drawBackdrop(ctx, biome.id, night);
-    if (patterns.length && biome.id !== 'abyss') drawConstellations(ctx, patterns);
+  function renderTrees(ctx) {
     ctx.save();
     ctx.translate(ORIGIN_X, ORIGIN_Y);
     ctx.scale(SCALE, SCALE);
@@ -840,13 +1284,9 @@ export function groveScene({
     stage.append(stars);
   }
   const stageTitle = n('div', '', 'nx-grove-stage-title');
-  stageTitle.append(
-    n('strong', biome.name),
-    n(
-      'small',
-      trees.length + ' / 25 本 ｜ ' + (biome.id === 'abyss' ? '深海' : night ? '夜' : '昼'),
-    ),
-  );
+  const skyLabel = n('small');
+  stageTitle.append(n('strong', biome.name + '　' + trees.length + '/25'), skyLabel);
+  animateGrove(stage, canvas, biome.id, nightPreview, renderTrees, patterns, skyLabel);
   stage.append(stageTitle);
   const basket = button(
     '収穫かご',

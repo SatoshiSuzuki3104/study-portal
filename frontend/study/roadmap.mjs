@@ -1109,12 +1109,16 @@ function renderGrove() {
       },
     }),
   );
-  if (!groveDemo)
-    body.append(
+  if (!groveDemo) {
+    const links = node('nav', '', 'nx-forest-tools');
+    links.setAttribute('aria-label', '森の記録');
+    links.append(
       button('樹木図鑑', () => openPanel('collection')),
       button('運動ログ', () => openPanel('exercise')),
       button('森の日記', () => openPanel('journal')),
     );
+    body.append(links);
+  }
   if (!groveDemo && ledger.grove)
     body.append(
       node(

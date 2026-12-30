@@ -206,7 +206,7 @@ export function grovePanel({
         animals: [],
         biome: islandBiome(0),
         patterns: [],
-        night: false,
+        nightPreview: false,
         credits: [],
         inventory: {},
         demo,
@@ -261,16 +261,14 @@ export function grovePanel({
       ),
     );
     wrapper.append(bar);
-    const sky = Date.now();
-    const nightTime = demo && nightPreview ? Date.parse(jstDate(sky) + 'T20:00:00+09:00') : sky;
-    const hour = Number(new Date(nightTime + 9 * 3600000).toISOString().slice(11, 13));
+    const nightTime = Date.parse(jstDate(Date.now()) + 'T20:00:00+09:00');
     wrapper.append(
       groveScene({
         trees: trees.filter((row) => row.island === island),
         animals: animals.filter((row) => row.island === island),
         biome,
         patterns: nightConstellations(state, nightTime),
-        night: hour >= 18 || hour < 6,
+        nightPreview: demo && nightPreview,
         credits,
         inventory: state.inventory,
         demo,
