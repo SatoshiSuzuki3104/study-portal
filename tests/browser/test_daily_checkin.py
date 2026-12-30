@@ -35,6 +35,7 @@ def check_daily(page):
             if i == 1:
                 expect(notes).to_have_value("合成テスト")
                 at("14T00:01")
+            page.evaluate("portalDB.flush()")
             page.reload()
             expect(night).to_contain_text("途中です")
             expect(night).to_contain_text(f"あと{10 - i}問")
@@ -45,6 +46,7 @@ def check_daily(page):
     expect(night.get_by_text("答えを表示", exact=True)).to_have_count(0)
     expect(night.locator("article strong")).to_have_count(10)
     at("14T03:59")
+    page.evaluate("portalDB.flush()")
     page.reload()
     expect(night.locator("article strong")).to_have_count(10)
     expect(alert).to_have_count(0)
@@ -56,6 +58,32 @@ def check_daily(page):
         "state.diaryStudy.items['2026-12-13'] = {date: '2026-12-13'}; refreshHomeReview()"
     )
     expect(home.get_by_label("2026-12-13 の日記")).to_be_hidden()
+
+    # A daytime rating counts even without a saved bedtime deck.
+    at("14T12:00")
+    page.evaluate("recordCardReview('id0', '分からない')")
+    at("14T22:00")
+    page.evaluate("portalDB.flush()")
+    page.reload()
+    expect(night).to_contain_text("あと9問")
+    for i in range(9):
+        expect(night.locator(".sp32Face h3").first).not_to_have_text("質問0")
+        night.get_by_text("答えを表示", exact=True).click()
+        night.get_by_role("button", name="理解できた").click()
+        if i == 0:
+            page.evaluate("portalDB.flush()")
+            page.reload()
+            expect(night).to_contain_text("あと8問")
+    expect(night.locator("article strong")).to_have_count(10)
+    expect(night.get_by_text("答えを表示", exact=True)).to_have_count(0)
+
+    at("15T12:00")
+    page.evaluate("for (let i = 0; i < 10; i++) recordCardReview('id'+i, '理解できた')")
+    at("15T22:00")
+    page.evaluate("portalDB.flush()")
+    page.reload()
+    expect(night.locator("article strong")).to_have_count(10)
+    expect(night).not_to_contain_text("途中です")
 
 
 if __name__ == "__main__":

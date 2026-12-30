@@ -1660,19 +1660,28 @@ function setupDailyCheckIn() {
     // Keep the original order even if cards are added between launches.
     const saved = sp32Read('bedtimeQuiz').current;
     const resumed = saved?.day === day && Array.isArray(saved.ids);
-    const seed = Number(day.replaceAll('-', ''));
-    const deck = resumed ? saved.ids : events.length ? [] :
-      homeReviewQueue(cards, day, 'all', sp32CardSchedule, null, null, id => homeCardPosition(id, seed))
-        .active.slice(0, 10).map(row => row.id);
-    const pending = deck.filter(id => cards[id]?.q && cards[id].a && !cards[id].retired &&
-      !events.some(event => event.key === id));
-    if (pending.length) {
+    const remaining = Math.max(0, 10 - events.length);
+    const answered = new Set(events.map(event => event.key));
+    const available = id => cards[id]?.q && cards[id].a && !cards[id].retired;
+    let pending = resumed ? saved.ids.filter(id => available(id) && !answered.has(id)) : [];
+    if (remaining && !pending.length) {
+      const seed = Number(day.replaceAll('-', ''));
+      const pool = homeReviewQueue(cards, day, 'all', sp32CardSchedule, null, null,
+        id => homeCardPosition(id, seed)).active.map(row => row.id);
+      pending = pool.filter(id => !answered.has(id));
+      // Small collections can reach ten by revisiting the least recently rated card.
+      if (!pending.length && pool.length) {
+        const last = new Map(events.map((event, index) => [event.key, index]));
+        pending = [pool.reduce((a, b) => last.get(a) < last.get(b) ? a : b)];
+      }
+    }
+    if (remaining && pending.length) {
       const id = pending[0];
       const card = cards[id];
       const face = el('div', '', 'sp32Face');
       const actions = el('div', '', 'row');
       night.append(el('h2', events.length ? '寝る前の一問一答が途中です' : '今日はまだ一問一答を解いていません'),
-        el('p', day + ' ・ あと' + pending.length + '問'), face, actions);
+        el('p', day + ' ・ 今日の合計 ' + events.length + ' / 10問 ・ あと' + remaining + '問'), face, actions);
       face.append(el('h3', card.q));
       actions.append(answerAction('答えを表示', () => {
         face.append(el('strong', card.a), el('p', card.hint || ''));
@@ -1682,13 +1691,13 @@ function setupDailyCheckIn() {
             if (!actions.isConnected || latest?.retired || latest?.q !== card.q || latest.a !== card.a) return refresh();
             if (diaryDefaultDate() !== day) return refresh();
             // Persist the deck and the first rating in the same write.
-            if (!resumed) sp32Write('bedtimeQuiz', 'current', { day, ids: deck });
+            if (!resumed) sp32Write('bedtimeQuiz', 'current', { day, ids: pending.slice(0, remaining) });
             recordCardReview(id, result);
             sp32RenderCards();
           }, result === '理解できた' ? 'primary' : 'small')));
       }, 'primary'));
-    } else if (!events.length) {
-      night.append(el('h2', '今日はまだ一問一答を解いていません'), el('p', '資格学習で暗記カードを追加してください。'));
+    } else if (remaining) {
+      night.append(el('h2', '今日の一問一答はあと' + remaining + '問です'), el('p', '資格学習で暗記カードを追加してください。'));
     }
     if (events.length) {
       night.append(el('h2', '寝る前の復習 ・ ' + day + '（' + events.length + '件）'));
