@@ -251,7 +251,8 @@ def check_home_diary_todo(browser):
             day = datetime.fromisoformat(expected)
             weekday = "月火水木金土日"[day.weekday()]
             label = f"{day.month}月{day.day}日（{weekday}）"
-            expect(selected).to_have_text(label)
+            relative = {"Yesterday": "昨日", "Today": "今日", "Tomorrow": "明日"}[button]
+            expect(selected).to_have_text(f"{label} {relative}" if selected.is_visible() else label)
             if expected == "2026-12-30":
                 expect(review.locator("h3")).to_have_count(0)
             else:
@@ -357,7 +358,7 @@ def check_home_diary_todo(browser):
     notes = page.locator("#diary418VoiceNotes")
     assert date.input_value() == "2027-01-01"
     selected = page.locator("#diarySelectedDate")
-    expect(selected).to_have_text("1月1日（金）")
+    expect(selected).to_have_text("1月1日（金） 今日")
     labels = page.locator("#world527DiaryDate .diary-button-date")
     expect(labels.first).to_be_visible()
     expect(labels).to_have_text(
@@ -368,7 +369,7 @@ def check_home_diary_todo(browser):
         ["1月1日（金）", "1月1日（金）", "1月2日（土）", "1月3日（日）", "1月3日（日）"]
     )
     check_active_day("Today")
-    expect(selected).to_have_text("1月2日（土）")
+    expect(selected).to_have_text("1月2日（土） 今日")
     expect(page.locator("#diaryTodoReview h3")).to_have_text("この日のTODO 1月2日（土）")
     assert date.input_value() == "2027-01-02"
     assert page.locator("#diary418Date").input_value() == "2027-01-02"
@@ -379,6 +380,7 @@ def check_home_diary_todo(browser):
     assert date.input_value() == "2027-01-02"
     assert notes.input_value() == "入力途中"
     check_active_day("Yesterday")
+    expect(selected).to_have_text("1月2日（土） 昨日")
     expect(labels).to_have_text(
         ["1月1日（金）", "1月2日（土）", "1月3日（日）", "1月4日（月）", "1月3日（日）"]
     )
@@ -405,6 +407,7 @@ def check_home_diary_todo(browser):
     assert page.locator("#diary418Date").input_value() == "2027-01-06"
     date.fill("2027-01-07")
     check_active_day("Tomorrow")
+    expect(selected).to_have_text("1月7日（木） 明日")
     date.fill("2026-12-01")
     check_active_day()
     expect(selected).to_have_text("12月1日（火）")
