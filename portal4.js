@@ -2659,6 +2659,7 @@ function renderHomeTodo() {
   const root = $('homeTodo');
   if (!root || typeof diaryDefaultDate !== 'function') return;
   const today = diaryDefaultDate();
+  renderDiaryVoiceHint(today);
   renderDiaryTodo(root, today, '今日');
   const record = state.diaryStudy?.items?.[today];
   if (!record?.deleted && Array.isArray(record?.tomorrow)) {

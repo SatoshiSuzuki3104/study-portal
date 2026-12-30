@@ -151,7 +151,8 @@ def check_home_diary_todo(browser):
     shortcut = page.get_by_role("button", name="今日の日記を音声で入力")
     hint = page.locator("#homeDiaryVoice + #homeDiaryVoiceHint")
     expect(hint).to_be_visible()
-    expect(hint).to_have_text("朝4時までは前日の日記が開きます。")
+    expect(hint).to_contain_text("1月1日の日記を開きます。")
+    expect(hint).to_contain_text("朝4時までは前日の日記が開きます。")
     expect(shortcut).to_have_attribute("aria-describedby", "homeDiaryVoiceHint")
     shortcut.click()
     review = page.locator("#diaryTodoReview")
@@ -183,6 +184,7 @@ def check_home_diary_todo(browser):
     assert page.locator("#diary418Date").input_value() == "2027-01-01"
     page.clock.set_fixed_time(datetime.fromisoformat("2027-01-01T19:00:00+00:00"))
     page.locator("#modeHome").click()
+    expect(hint).to_contain_text("1月1日の下書きを開きます。")
     shortcut.click()
     assert shared_date.input_value() == "2027-01-01"
     assert notes.input_value() == "下書き"
@@ -252,12 +254,15 @@ def check_home_diary_todo(browser):
     assert boxes.first.is_checked()
     page.clock.fast_forward(4 * 3600000 - 1)
     assert "1 / 2 件達成" in todo.inner_text()
+    expect(hint).to_contain_text("1月1日の日記を開きます。")
     page.clock.fast_forward(1)  # 04:00 JST, without navigation
+    expect(hint).to_contain_text("1月2日の日記を開きます。")
     assert todo.locator("h3").all_text_contents() == ["今日"]
     assert todo.locator("li").all_text_contents() == ["今日の日記から登録した予定"]
 
     page.clock.set_fixed_time(datetime.fromisoformat("2027-01-02T19:00:00+00:00"))
     page.evaluate("window.dispatchEvent(new PageTransitionEvent('pageshow'))")
+    expect(hint).to_contain_text("1月3日の日記を開きます。")
     assert todo.locator("li").count() == 0
     assert "登録された予定はありません" in todo.inner_text()
     shortcut.click()
