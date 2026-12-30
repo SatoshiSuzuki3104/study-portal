@@ -1,3 +1,4 @@
+import { createGroveLocalStore, synchronizeGrove } from './grove-sync.mjs';
 import {
   CHECKPOINT_MS,
   createLedgerRepository,
@@ -387,6 +388,77 @@ function updateState(next) {
   syncResults();
   renderTick();
 }
+let groveBusy = false;
+let grovePending = false;
+let groveStatus = '';
+let lastGroveSync = '';
+function groveStatusText() {
+  return [groveStatus, lastGroveSync].filter(Boolean).join(' ・ ');
+}
+function displayGroveStatus(text) {
+  groveStatus = text;
+  const status = document.getElementById('grove-sync-status');
+  if (status) status.textContent = groveStatusText();
+}
+function queueGroveSync() {
+  grovePending = true;
+  if (!groveBusy) void runGroveSync();
+}
+async function runGroveSync() {
+  grovePending = false;
+  const target = scope;
+  if (!target || target === 'guest' || target !== hostScope() || waiting || document.hidden) return;
+  if (ledger.active || navigator.onLine === false) {
+    displayGroveStatus(ledger.active ? '計測終了後に森を同期' : 'オフライン・森の変更は未送信');
+    return;
+  }
+  groveBusy = true;
+  try {
+    const remoteStore = window.portalGroveStore?.(target);
+    if (!remoteStore) {
+      displayGroveStatus('森の同期待ち（端末に保持）');
+      return;
+    }
+    displayGroveStatus('森を同期中');
+    const qualificationIds = qualifications().map((item) => item.id);
+    const localStore = createGroveLocalStore({
+      repository: storage,
+      clock: Date.now,
+      qualificationIds,
+      currentScope: () => (scope === hostScope() && !waiting ? scope : null),
+    });
+    const result = await synchronizeGrove({
+      scope: target,
+      localStore,
+      remoteStore,
+      now: Date.now,
+      qualificationIds,
+    });
+    if (scope !== target || target !== hostScope()) return;
+    if (result.action === 'synced') {
+      const saved = await storage.read(target);
+      if (scope !== target || target !== hostScope() || waiting) return;
+      groveStatus = '';
+      lastGroveSync = '森の最終同期 ' + new Date().toLocaleTimeString('ja-JP');
+      updateState(saved);
+      if (result.reason && dialog.open && panel === 'grove' && !groveDemo) renderPanel();
+    } else if (result.action === 'conflict') {
+      groveStatus =
+        '森の同期が競合しました。両端末で完全バックアップを保存してください。自動上書きは停止中です。';
+    } else {
+      groveStatus = result.action === 'idle' ? '' : '森の同期待ち（端末に保持）';
+    }
+  } catch {
+    if (scope === target) groveStatus = '森の同期を再試行します。端末の記録を保持しています。';
+  } finally {
+    groveBusy = false;
+    displayGroveStatus(groveStatus);
+    if (grovePending) queueMicrotask(queueGroveSync);
+  }
+}
+window.addEventListener('online', queueGroveSync);
+window.addEventListener('offline', queueGroveSync);
+setInterval(queueGroveSync, 60000);
 async function change(update, success, redraw = true) {
   const target = scope;
   if (!target || target !== hostScope() || waiting) {
@@ -397,6 +469,7 @@ async function change(update, success, redraw = true) {
   try {
     const next = await updateLedger(target, update);
     if (scope !== target || hostScope() !== target) return false;
+    queueMicrotask(queueGroveSync);
     if (success) feedback(success);
     updateState(next);
     if (redraw && dialog.open) renderPanel();
@@ -412,6 +485,8 @@ async function syncContext() {
   const target = hostScope();
   const ticket = ++contextTicket;
   if (scope !== target) {
+    lastGroveSync = '';
+    groveStatus = '';
     sessions = [];
     timerConflicts = [];
     editing = null;
@@ -453,6 +528,7 @@ async function syncContext() {
     const next = await updateLedger(target, (saved) => recoverSession(saved, Date.now()));
     if (ticket !== contextTicket || target !== hostScope()) return;
     updateState(next);
+    queueGroveSync();
     root.hidden = false;
   } catch (error) {
     if (ticket !== contextTicket) return;
@@ -1082,6 +1158,8 @@ function renderTimer() {
 }
 function renderGrove() {
   heading.textContent = '学習の森';
+  if (!groveDemo && scope !== 'guest')
+    body.append(Object.assign(node('small', groveStatusText()), { id: 'grove-sync-status' }));
   const groveState = groveDemo ? demoGrove : ledger.grove?.ecosystem;
   const lastEvent = groveState?.events.find(
     (row) =>

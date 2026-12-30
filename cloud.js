@@ -337,7 +337,88 @@
   function canSyncStudy(scope) {
     return scope && scope === accountKey && expOwner() && !restoreInFlight && !rendering;
   }
-  // Keep the timer, active owner, private plans and grove state on the originating device.
+  // Only the server-confirmed replica participates in ordinary account merges.
+  // Bind the write to the exact account row read by this synchronization round.
+  let groveCache = null;
+  window.portalGroveStore = (scope) => {
+    if (!canSyncStudy(scope)) return null;
+    const user = session.user.id;
+    let row;
+    function check(target) {
+      if (
+        target !== scope ||
+        !canSyncStudy(scope) ||
+        session.user.id !== user ||
+        account() !== scope
+      )
+        throw Error('森の保存対象が変わりました');
+    }
+    async function send(target, path, options) {
+      check(target);
+      const access = await token();
+      check(target);
+      const result = await request(path, { ...options, token: access, redirect: 'error' });
+      check(target);
+      return result;
+    }
+    return {
+      async read(target) {
+        row = null;
+        const path = '/rest/v1/study_portal_state?user_id=eq.' + encodeURIComponent(user);
+        const cached = groveCache?.scope === scope ? groveCache.row : null;
+        let rows;
+        if (cached) {
+          const versions = await send(target, path + '&select=revision,updated_at');
+          if (
+            Array.isArray(versions) &&
+            versions.length === 1 &&
+            versions[0]?.revision === cached.revision &&
+            versions[0].updated_at === cached.updated_at
+          )
+            rows = [cached];
+        }
+        rows ??= await send(target, path + '&select=revision,payload,updated_at');
+        if (
+          !Array.isArray(rows) ||
+          rows.length !== 1 ||
+          !plain(rows[0]?.payload) ||
+          !Number.isSafeInteger(rows[0].revision) ||
+          rows[0].revision < 1
+        )
+          return undefined;
+        row = rows[0];
+        groveCache = typeof row.updated_at === 'string' && row.updated_at ? { scope, row } : null;
+        if (!Object.hasOwn(row.payload, 'groveReplica')) return null;
+        if (!plain(row.payload.groveReplica)) throw Error('森の保存形式が不正です');
+        return clone(row.payload.groveReplica);
+      },
+      async cas(target, { expectedRevision, backup }) {
+        const prior = row;
+        row = null;
+        if (
+          !prior ||
+          backup.scope !== scope ||
+          (prior.payload.groveReplica?.revision ?? 0) !== expectedRevision
+        )
+          return { ok: false };
+        const revision = expectedRevision + 1;
+        const payload = { ...prior.payload, groveReplica: { revision, backup } };
+        // Leave room for other study records in the shared 4 MiB row.
+        if (new TextEncoder().encode(JSON.stringify(payload)).length > 3 * 1024 * 1024)
+          throw Error('同期容量を確認してください');
+        const result = await send(target, '/rest/v1/rpc/study_portal_commit', {
+          method: 'POST',
+          body: { p_expected: prior.revision, p_payload: payload },
+        });
+        groveCache = null;
+        confirmedRemote = null;
+        if (!result?.ok || result.revision !== prior.revision + 1) return { ok: false };
+        schedule();
+        return { ok: true, revision };
+      },
+    };
+  };
+
   window.portalTimerHistory = (scope, sessions, onConflict) => {
     if (!canSyncStudy(scope)) return null;
     const current = state.timerHistory ?? {};
@@ -933,6 +1014,10 @@
   }
   function merge(b, l, r, path = [], items = [], choices = {}) {
     if (!path.length && plain(b) && plain(l) && plain(r)) {
+      // A cached account snapshot must never roll back the dedicated CAS writer.
+      l = { ...l };
+      if (Object.hasOwn(r, 'groveReplica')) l.groveReplica = r.groveReplica;
+      else delete l.groveReplica;
       const e = [epoch(b), epoch(l), epoch(r)].sort().at(-1);
       if (e) {
         if (epoch(b) !== e) b = clearHistory(b, e);
