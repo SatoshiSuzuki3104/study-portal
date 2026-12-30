@@ -1048,7 +1048,7 @@ function studyForest(savedMs) {
     selectedIsland = island === latest ? null : island;
     const count = Math.min(ISLAND_SIZE, trees - island * ISLAND_SIZE);
     title.textContent =
-      '学習の森　' +
+      'ひびの森　' +
       trees +
       '本 ｜ ' +
       timeLabel(savedMs + elapsed) +
@@ -1137,7 +1137,7 @@ function renderTimer() {
   body.append(studyForest([...confirmed.values()].reduce((sum, ms) => sum + ms, 0)));
   if (ledger.sessions.some((s) => s.review))
     body.append(node('small', '終了時刻要確認の記録は、履歴で修正すると森に反映されます。'));
-  body.append(button('学習の森で遊ぶ・試遊', () => openPanel('grove'), 'primary'));
+  body.append(button('ひびの森で遊ぶ・試遊', () => openPanel('grove'), 'primary'));
   body.append(
     button('ボタン位置を移動（左右）', () => {
       dialog.close();
@@ -1157,7 +1157,7 @@ function renderTimer() {
   );
 }
 function renderGrove() {
-  heading.textContent = '学習の森';
+  heading.textContent = '🌳 ひびの森';
   if (!groveDemo && scope !== 'guest')
     body.append(Object.assign(node('small', groveStatusText()), { id: 'grove-sync-status' }));
   const groveState = groveDemo ? demoGrove : ledger.grove?.ecosystem;

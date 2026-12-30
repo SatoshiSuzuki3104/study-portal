@@ -1618,9 +1618,42 @@ function setupDailyCheckIn() {
   if (!$('storageStartup')) return () => {};
   const home = $('homePane');
   const diary = el('section', '', 'card');
-  const night = el('section', '', 'card');
+  const night = el('section', '');
+  night.hidden = true;
+  night.style.cssText = 'max-height:60vh;overflow:auto;overflow-wrap:anywhere';
+  const title = $('homeReviewTitle');
+  const header = el('div', '', 'row');
+  header.style.cssText = 'display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px';
+  const toggle = answerAction('寝る前の復習', () => {
+    night.hidden = !night.hidden;
+    toggle.setAttribute('aria-expanded', String(!night.hidden));
+    toggle.textContent = night.hidden ? '寝る前の復習' : '復習を閉じる';
+    if (!night.hidden) {
+      previousDay = null;
+      refresh();
+      night.scrollTop = 0;
+    }
+  });
+  toggle.style.marginLeft = 'auto';
+  toggle.setAttribute('aria-controls', 'bedtimeReview');
+  toggle.setAttribute('aria-expanded', 'false');
+  title.replaceWith(header, night);
+  header.append(title, toggle);
+  function appendDetails(container, card) {
+    if (!card) return;
+    if (card.hint) container.append(el('p', card.hint, 'sp32Notice'));
+    if (card.source) container.append(el('p', card.source, 'muted'));
+    if (!card.key) return;
+    const links = answerEntries(card.key);
+    links.forEach((link, index) => container.append(bindAnswerLink(
+      el('a', links.length === 1 ? '解説を開く' : '解説 ' + (index + 1) + ' ' + (link.title || ''), 'small primary'), card.key, link)));
+    container.append(answerAction('元の問題へ', () => {
+      if (window.portalHasDraft?.() && !confirm('未保存の入力があります。問題を切り替えますか？')) return;
+      gotoKey(card.key, true);
+    }));
+  }
   night.id = 'bedtimeReview';
-  home.prepend(diary, night);
+  home.prepend(diary);
   let target, previousDay, previousCards, previousReviews, previousMeta;
   function refresh() {
     if (home.hidden || !$('storageStartup').hidden || !window.portalDB?.ready) return;
@@ -1647,8 +1680,6 @@ function setupDailyCheckIn() {
           }
         }, 'primary'), status);
     }
-    const hour = new Date(now + 9 * 3600000).getUTCHours();
-    night.hidden = hour >= 4 && hour < 22;
     if (night.hidden) return;
     const day = diaryDefaultDate(now);
     const cards = sp32Read('cards');
@@ -1693,7 +1724,8 @@ function setupDailyCheckIn() {
         el('p', day + ' ・ 今日の合計 ' + events.length + ' / 10問 ・ あと' + remaining + '問'), face, actions);
       face.append(el('h3', card.q));
       actions.append(answerAction('答えを表示', () => {
-        face.append(el('strong', card.a), el('p', card.hint || ''));
+        face.append(el('strong', card.a));
+        appendDetails(face, card);
         actions.replaceChildren(...['分からない', '間違えた', '理解できた'].map(result =>
           answerAction(result, () => {
             const latest = sp32Read('cards')[id];
@@ -1710,12 +1742,13 @@ function setupDailyCheckIn() {
     }
     if (events.length) {
       night.append(el('h2', '寝る前の復習 ・ ' + day + '（' + events.length + '件）'));
-      const exams = new Map(examRows(meta || {}).map(row => [examReviewId(row), row.question]));
+      const exams = new Map(examRows(meta || {}).map(row => [examReviewId(row), {...row.question, key: row.key}]));
       for (const event of events) {
         const card = cards[event.key] || exams.get(event.key);
         const item = el('article', '', 'sp32Face');
         item.append(el('h3', card?.q || '問題データなし'), el('strong', card?.a || '回答データなし'),
           el('p', event.result || (event.correct ? '理解できた' : '不正解'), 'muted'));
+        appendDetails(item, card);
         night.append(item);
       }
     }

@@ -36,7 +36,7 @@ const REPO = 'https://github.com/SatoshiSuzuki3104/study-portal';
 const DEV_LOG = [
   [
     '2026-12-30T10:09:53+09:00',
-    '最初の学習の森：25分で木1本・25本で新しい島（PR作成）',
+    '最初のひびの森：25分で木1本・25本で新しい島（PR作成）',
     '/pull/815',
   ],
   [
@@ -892,7 +892,7 @@ export function grovePanel({
       });
     return wrapper;
   }
-  const label = node('h2', demo ? '試遊の森' : '学習の森・育成');
+  const label = node('h2', demo ? '試遊の森' : 'ひびの森・育成');
   if (demo) {
     let clicks = 0;
     label.addEventListener('click', () => {
