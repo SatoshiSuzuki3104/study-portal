@@ -22,6 +22,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python -m unittest discover -s scripts -p test_origin_summary.py
           python scripts/origin_history.py > "$RUNNER_TEMP/history.json"
           blob=$(git hash-object -w "$RUNNER_TEMP/history.json")
           tree=$(printf '100644 blob %s\thistory.json\n' "$blob" | git mktree)
