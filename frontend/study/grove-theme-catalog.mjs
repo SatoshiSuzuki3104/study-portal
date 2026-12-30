@@ -2,6 +2,7 @@
 // Planting anchors are local to each theme, normalized to its own illustration.
 // A renderer can transform an entire group (e.g. planets) without changing IDs.
 import { BIOMES, SPECIES } from './grove-catalog.mjs';
+import { lookupThemeFact } from './grove-theme-facts.mjs';
 
 // id, name, legacy biome for compatible flora/fauna, stage-specific equipment,
 // terrain groups [id, label, center x/y, radius x/y, capacity], exhibits [id, title].
@@ -389,32 +390,6 @@ const THEME_ROWS = [
   ],
 ];
 
-// Original Japanese summaries of verified source facts. Pending exhibits deliberately
-// contain no factual claim or fake citation. The fictional stage never implies habitability.
-const NASA = 'https://science.nasa.gov/';
-const SPACE_FACTS = Object.freeze({
-  saturn: [
-    '土星の環は、大小さまざまな氷や岩石の粒子の集まりです。環ごとに公転する速さも異なります。',
-    NASA + 'saturn/facts/',
-  ],
-  planet: [
-    '太陽系には8個の惑星があります。冥王星などは準惑星に分類されています。',
-    NASA + 'solar-system/planets/',
-  ],
-  moon: [
-    '衛星は惑星の周りだけでなく、準惑星や小惑星の周りを回るものもあります。',
-    NASA + 'solar-system/solar-system-facts/',
-  ],
-  asteroid: [
-    '小惑星帯には、太陽系の初期に惑星になるまで集合しなかった物質が残っています。',
-    NASA + 'solar-system/solar-system-facts/',
-  ],
-  sun: [
-    '太陽は太陽系唯一の恒星です。その重力が惑星などを太陽系につなぎとめています。',
-    NASA + 'sun/facts/',
-  ],
-});
-
 const LINE_GROUPS = new Set([
   'drawer',
   'roof',
@@ -477,12 +452,12 @@ export const GROVE_THEMES = Object.freeze(
     const groups = Object.freeze(rows.map(groupAnchors));
     const exhibits = Object.freeze(
       exhibitRows.map(([exhibitId, title]) => {
-        const fact = id === 'cosmos' ? SPACE_FACTS[exhibitId] : null;
+        const fact = lookupThemeFact(id, exhibitId);
         return Object.freeze({
           id: exhibitId,
           title,
-          fact: fact ? fact[0] : null,
-          source: fact ? Object.freeze({ publisher: 'NASA', url: fact[1] }) : null,
+          fact: fact?.fact ?? null,
+          source: fact?.source ?? null,
         });
       }),
     );

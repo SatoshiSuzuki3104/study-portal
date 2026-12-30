@@ -111,14 +111,12 @@ if (typeof diaryDefaultDate !== 'function' && typeof diary418Today === 'function
 let homeMetricTimer, diaryDayTimer;
 function scheduleDiaryDay() {
   window.clearTimeout(diaryDayTimer);
-  if (!['home', 'diary'].includes(mode40) || typeof diaryDefaultDate !== 'function') return;
+  if (typeof diaryDefaultDate !== 'function') return;
+  if (mode40 !== 'diary') renderDiaryQuickDays(null);
+  if (!['home', 'diary'].includes(mode40)) return;
   const now = Date.now();
   const today = diaryDefaultDate(now);
-  if (mode40 === 'diary') {
-    renderDiaryButtonDate('world500Yesterday', today, -1);
-    renderDiaryButtonDate('world500Today', today, 0);
-    renderDiaryButtonDate('world500Tomorrow', today, 1);
-  }
+  if (mode40 === 'diary') renderDiaryQuickDays(today);
   const nextReset = Date.parse(today + 'T04:00:00+09:00') + 86400000;
   diaryDayTimer = window.setTimeout(refreshDiaryDay, nextReset - now);
   return today;
@@ -153,6 +151,7 @@ function renderHomeTodo() {
   }
   if (!root.childElementCount)
     root.append(el('p', '人生記録の「明日」に登録された予定はありません。', 'muted'));
+  if (typeof diary418HomeScores === 'function') diary418HomeScores(root, today);
 }
 
 function renderHomeChanges() {

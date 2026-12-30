@@ -298,13 +298,32 @@ function renderDiaryButtonDate(id, date, offset) {
     label = el('small', '', 'diary-button-date');
     button.append(label);
   }
-  label.textContent = date ? diaryDateLabel(diary418Shift(date, offset)) : '';
+  const target = date && diary418Shift(date, offset);
+  label.textContent = target ? diaryDateLabel(target) : '';
+  return target;
+}
+function renderDiaryQuickDays(today) {
+  const selected = $('diary418Date').value;
+  for (const [id, offset] of [
+    ['world500Yesterday', -1],
+    ['world500Today', 0],
+    ['world500Tomorrow', 1],
+  ]) {
+    const button = $(id);
+    if (!button) continue;
+    if (!today) button.removeAttribute('aria-pressed');
+    else {
+      const target = renderDiaryButtonDate(id, today, offset);
+      button.setAttribute('aria-pressed', String(selected === target));
+    }
+  }
 }
 function renderDiaryReview() {
   const date = $('diary418Date').value;
   const selected = $('diarySelectedDate');
   const label = date ? diaryDateLabel(date) : '';
   if (selected) selected.textContent = label;
+  if (!$('diary418Pane')?.hidden) renderDiaryQuickDays(diaryDefaultDate());
   renderDiaryButtonDate('world500Prev', date, -1);
   renderDiaryButtonDate('world500Next', date, 1);
   renderDiaryTodo($('diaryTodoReview'), date, 'この日のTODO ' + label);
@@ -437,6 +456,49 @@ function diary418MetricAverage(values) {
         (values.reduce((sum, value) => sum + value, 0) / values.length).toFixed(1)
     : '記録なし';
 }
+function diary418HomeScores(root, date) {
+  const items = diary418Data().items;
+  if (items[date]?.deleted) return;
+  root.append(
+    el('h3', '感情・生活の自己評価'),
+    el('small', '0〜10で自動保存 ・ 未評価は「—」', 'muted'),
+  );
+  for (const [key, [name, anchor]] of Object.entries(diary418Metrics)) {
+    const label = el('label', name);
+    label.title = anchor;
+    label.style.cssText =
+      'display:grid;grid-template-columns:8em 1fr 2em;align-items:center;gap:8px;margin:6px 0;font-size:13px';
+    const slider = document.createElement('input');
+    slider.type = 'range';
+    slider.min = 0;
+    slider.max = 10;
+    slider.style.cssText = 'width:100%;min-width:0;padding:0;accent-color:var(--accent,#087f74)';
+    const value = el('output');
+    function display(score) {
+      slider.value = score ?? 5;
+      value.textContent = score ?? '—';
+      slider.setAttribute('aria-valuetext', score ?? '未評価');
+    }
+    display(items[date]?.self?.[key]);
+    slider.oninput = () => display(slider.valueAsNumber);
+    slider.onclick = () => {
+      if (value.textContent === '—') slider.onchange();
+    };
+    slider.onchange = () => {
+      if (date !== diaryDefaultDate()) return renderHomeTodo();
+      diary418SaveScore(date, key, slider.valueAsNumber);
+      display(diary418Data().items[date]?.self?.[key]);
+    };
+    label.append(slider, value);
+    root.append(label);
+  }
+}
+
+const DIARY_SCORE_ONLY_COVERAGE = '本文未登録';
+function diary418HasBody(entry) {
+  return !!entry && !entry.deleted && (entry.coverage !== DIARY_SCORE_ONLY_COVERAGE || !!entry.url);
+}
+
 function diary418SaveScore(date, key, value) {
   const items = diary418Data().items;
   const old = items[date];
@@ -452,7 +514,7 @@ function diary418SaveScore(date, key, value) {
     url: '',
     revisions: [],
     summary: { one: '自己評価のみ', five: [], ten: [], full: '自己評価のみ' },
-    coverage: '本文未登録',
+    coverage: DIARY_SCORE_ONLY_COVERAGE,
     questions: [],
     good: [],
     bad: [],

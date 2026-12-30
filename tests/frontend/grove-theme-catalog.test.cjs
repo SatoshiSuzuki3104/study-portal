@@ -66,21 +66,37 @@ test('equipment is presentation-only and depends on the stage and known species'
   assert.equal(themeAnimalEquipment('cosmos', 'unknown'), null);
 });
 
-test('five independently sourced NASA exhibits are displayable and pending topics fail closed', async () => {
+test('all 105 exhibits link to one reviewed fact and source; unknown keys fail closed', async () => {
   const { GROVE_THEMES, themeExhibitFact } = await load();
-  let facts = 0;
+  const { GROVE_THEME_FACTS, lookupThemeFact } =
+    await import('../../frontend/study/grove-theme-facts.mjs');
+  const keys = new Set();
+  const catalogKeys = new Set();
+  assert.equal(GROVE_THEME_FACTS.length, 105);
+  for (const row of GROVE_THEME_FACTS) {
+    const key = row.themeId + ':' + row.exhibitId;
+    assert.ok(!keys.has(key), key);
+    keys.add(key);
+    assert.ok(row.fact.length >= 10, key);
+    assert.ok(row.source.publisher.length > 0, key);
+    assert.equal(new URL(row.source.url).protocol, 'https:', key);
+    assert.ok(Object.isFrozen(row) && Object.isFrozen(row.source));
+  }
   for (const theme of GROVE_THEMES) {
     for (const exhibit of theme.exhibits) {
+      const key = theme.id + ':' + exhibit.id;
+      catalogKeys.add(key);
       const item = themeExhibitFact(theme.id, exhibit.id);
-      if (theme.id === 'cosmos') {
-        assert.ok(item.fact);
-        assert.equal(item.source.publisher, 'NASA');
-        assert.match(item.source.url, /^https:\/\/science\.nasa\.gov\//);
-        facts++;
-      } else assert.equal(item, null);
+      const source = lookupThemeFact(theme.id, exhibit.id);
+      assert.ok(item && source, key);
+      assert.equal(item.fact, source.fact, key);
+      assert.equal(item.source, source.source, key);
+      if (theme.id === 'cosmos') assert.equal(item.source.publisher, 'NASA');
     }
   }
-  assert.equal(facts, 5);
+  assert.deepEqual(keys, catalogKeys);
   assert.equal(themeExhibitFact('cosmos', 'unknown'), null);
   assert.equal(themeExhibitFact('unknown', 'saturn'), null);
+  assert.equal(lookupThemeFact('cosmos:saturn', ''), null);
+  assert.equal(lookupThemeFact(null, 'saturn'), null);
 });
