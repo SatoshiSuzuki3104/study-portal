@@ -63,17 +63,87 @@ function qualifications() {
 function nameOf(id) {
   return qualifications().find((item) => item.id === id)?.name || id;
 }
+function examResults(id) {
+  return (ledger.examResults || [])
+    .filter((row) => row.qualification === id)
+    .reverse()
+    .sort((a, b) => b.year - a.year);
+}
+function resultLabel(row) {
+  return row.year + '年 ' + (row.passed ? '⭕ 合格' : '❌ 不合格');
+}
 function qualificationButtons() {
   const group = node('div', '', 'nx-qualification-buttons');
   group.setAttribute('role', 'group');
   group.setAttribute('aria-label', '学習する資格');
   const caption = node('div');
   const choices = qualifications();
+  const results = node('details');
+  const summary = node('summary');
+  const history = node('div');
+  const currentYear = Number(jstDate(Date.now()).slice(0, 4));
+  const year = input('number', currentYear, { min: 1900, max: currentYear, required: true });
   let selected = currentQualification();
+  function drawResults() {
+    const rows = examResults(selected);
+    summary.textContent =
+      '受験履歴・登録（この端末）' +
+      (rows.length
+        ? '　' + resultLabel(rows[0]) + (rows.length > 1 ? ' ほか' + (rows.length - 1) + '件' : '')
+        : '');
+    history.replaceChildren();
+    for (const row of rows) {
+      const line = node('div', '', 'row');
+      line.append(
+        node('span', resultLabel(row)),
+        button('削除', async () => {
+          if (!confirm(nameOf(row.qualification) + ' ' + resultLabel(row) + 'を削除しますか？'))
+            return;
+          if (
+            await change(
+              (saved) => {
+                saved.examResults = saved.examResults.filter((item) => item.id !== row.id);
+              },
+              '受験記録を削除しました',
+              false,
+            )
+          )
+            drawResults();
+        }),
+      );
+      history.append(line);
+    }
+  }
+  async function record(passed) {
+    if (!year.reportValidity()) return;
+    const row = {
+      id: crypto.randomUUID(),
+      qualification: selected,
+      year: year.valueAsNumber,
+      passed,
+    };
+    if (
+      await change(
+        (saved) => {
+          (saved.examResults ??= []).push(row);
+        },
+        nameOf(selected) + ' ' + resultLabel(row) + 'を記録しました',
+        false,
+      )
+    )
+      drawResults();
+  }
+  const actions = node('div', '', 'row');
+  actions.append(
+    button('⭕ 合格', () => record(true)),
+    button('❌ 不合格', () => record(false)),
+  );
+  results.append(summary, field('受験年（西暦）', year), actions, history);
   function choose(id) {
     selected = id;
     caption.textContent = '学習する資格　' + nameOf(id);
-    for (const option of group.children) {
+    drawResults();
+    for (const option of group.querySelectorAll('button')) {
       option.setAttribute('aria-pressed', String(option.value === id));
     }
   }
@@ -83,8 +153,9 @@ function qualificationButtons() {
     option.title = name;
     group.append(option);
   }
+  groupQualifications(group);
   choose(choices.some((item) => item.id === selected) ? selected : choices[0].id);
-  return { caption, group, value: () => selected };
+  return { caption, group, results, value: () => selected };
 }
 
 function qualificationSelect(value, onChange) {
@@ -341,6 +412,7 @@ function renderTimer() {
     body.append(
       picker.caption,
       picker.group,
+      picker.results,
       button('NEXUS学習を開始', () => start(picker.value(), 'nexus'), 'primary'),
       button('ChatGPT・参考書等の外部学習を開始', () => start(picker.value(), 'external')),
     );
@@ -445,6 +517,8 @@ function renderRoadmap() {
       progress.setAttribute('aria-label', '直近の実力測定得点率');
       card.append(progress);
     }
+    const results = examResults(id);
+    if (results.length) card.append(node('small', results.map(resultLabel).join(' ・ ')));
     list.append(card);
   }
   const add = qualificationSelect(selected);

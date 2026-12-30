@@ -1514,9 +1514,9 @@ const QUALIFICATION_LABELS = {
   den2: '電二二',
   pe: '技一次',
   pe2: '技二次',
-  met: '気象',
+  met: '気象士',
   radio: '一陸技',
-  arch: '一建士',
+  arch: '一建学',
   sekoE: '電施補',
   sekoT: '通施補',
   sekoP: '管施補',
@@ -1538,6 +1538,29 @@ const QUALIFICATION_LABELS = {
 
 function qualificationLabel(id, name) {
   return Object.hasOwn(QUALIFICATION_LABELS, id) ? QUALIFICATION_LABELS[id] : Array.from(name).slice(0, 3).join('');
+}
+
+function groupQualifications(container) {
+  const groups = [
+    ['電気・通信', ['den', 'den2', 'energy', 'radio', 'telechief']],
+    ['建築・設備', ['arch', 'design2', 'buildingCheck', 'bmee', 'shase']],
+    ['施工管理', ['sekoE', 'sekoT', 'sekoP']],
+    ['気象・環境', ['met', 'polA', 'polW']],
+    ['保安・消防', ['gasK', 'gasC', 'fireX']],
+    ['技術・情報', ['pe', 'pe2', 'sc']],
+    ['知財・保険', ['patent', 'act']],
+  ];
+  const pending = new Map([...container.children].map(option => [option.value, option]));
+  for (const [title, ids] of [...groups, ['その他', pending.keys()]]) {
+    const frame = el('fieldset');
+    frame.append(el('legend', title));
+    for (const id of ids) {
+      if (!pending.has(id)) continue;
+      frame.append(pending.get(id));
+      pending.delete(id);
+    }
+    if (frame.childElementCount > 1) container.append(frame);
+  }
 }
 
 function setupHomeReview() {
@@ -1604,7 +1627,7 @@ function setupHomeReview() {
   options.setAttribute('role', 'group');
   options.setAttribute('aria-label', '復習する資格（複数選択可）');
   function setAll(selected) {
-    for (const option of options.children) {
+    for (const option of options.querySelectorAll('button')) {
       if (selected) excluded.delete(option.value);
       else excluded.add(option.value);
     }
@@ -1638,9 +1661,10 @@ function setupHomeReview() {
         option.setAttribute('aria-description', name);
         options.append(option);
       }
+      groupQualifications(options);
     }
     let selected = 0;
-    for (const option of options.children) {
+    for (const option of options.querySelectorAll('button')) {
       const active = !excluded.has(option.value);
       option.setAttribute('aria-pressed', String(active));
       if (active) selected++;
