@@ -307,13 +307,22 @@ export function collectionEntries(state) {
         '）',
       tree.biomeId,
     );
-  for (const species of SPECIES)
+  for (const species of SPECIES) {
+    if (species.protected) continue;
+    if (species.meatId)
+      sourceMaterial(
+        species.meatId,
+        materialName(species.meatId),
+        species.name + 'を食肉加工（同じ島に同種5匹以上）',
+        species.biomeId,
+      );
     sourceMaterial(
       species.materialId,
       materialName(species.materialId),
       species.name + 'から採取',
       species.biomeId,
     );
+  }
   for (const recipe of PROCESSING_RECIPES)
     sourceMaterial(
       recipe.output.materialId,
@@ -848,6 +857,41 @@ export function grovePanel({
   onReset,
 }) {
   const wrapper = node('div', '', 'nx-grove');
+  if (view === 'paper' || view === 'paper-classic') {
+    const classic = view === 'paper-classic';
+    const paperRoot = node('section', '', 'nx-grove-card');
+    paperRoot.append(node('p', '紙庭園を読み込んでいます…'));
+    const top = node('div', '', 'nx-grove-islandbar');
+    top.append(
+      node('h2', classic ? 'B11 ペーパークラフト・旧版' : 'B11 ペーパークラフト・新版'),
+      button(classic ? '新版へ切替' : '旧版へ切替', () =>
+        onView(classic ? 'paper' : 'paper-classic'),
+      ),
+      button('森へ戻る', () => onView('forest')),
+    );
+    wrapper.append(top, paperRoot);
+    void import('./grove-paper-trial.mjs')
+      .then(async ({ mountPaperTrial }) => {
+        const art = classic
+          ? undefined
+          : await import('./grove-paper-premium.mjs').then(({ loadPremiumPaperArt }) =>
+              loadPremiumPaperArt(),
+            );
+        if (paperRoot.isConnected) mountPaperTrial(paperRoot, applyGroveAction, materialName, art);
+      })
+      .catch(() => {
+        if (paperRoot.isConnected)
+          paperRoot.replaceChildren(
+            node(
+              'p',
+              classic
+                ? '紙庭園を読み込めません。オンラインで再度開いてください。'
+                : '新版の紙庭園を読み込めません。オンラインで再度開くか、旧版へ切り替えてください。',
+            ),
+          );
+      });
+    return wrapper;
+  }
   const label = node('h2', demo ? '試遊の森' : 'ひびの森・育成');
   if (demo) {
     let clicks = 0;
@@ -907,6 +951,7 @@ export function grovePanel({
     toolbar.append(
       button(state ? '確定した学習報酬を確認' : '森を開始・学習報酬を受け取る', onClaim),
     );
+  toolbar.append(button('B11 ペーパークラフト（試遊）', () => onView('paper')));
   if (!state) toolbar.append(button('全ステージを一望', () => onView('atlas')));
   if (view === 'atlas') {
     wrapper.append(
