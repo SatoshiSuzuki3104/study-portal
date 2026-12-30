@@ -989,6 +989,20 @@ def science_news(item, source):
     mixed_nhk = source.get("id") == "nhk-science"
     if not title or (source.get("field") != "科学" and not mixed_nhk):
         return False
+    if source.get("id") == "nasa":
+        nasa_url = checked_url(item.get("url"), {"nasa.gov", "www.nasa.gov"})
+        if nasa_url and urlsplit(nasa_url).path.startswith("/organizations/oiir/artemis-accords/"):
+            # NASA publishes international agreement updates separately from research news.
+            return False
+    if re.fullmatch(
+        r"(?:プレスリリース|報道発表|ニュース)\s*(?:一覧|トップ)\s*(?:へ)?(?:\s*[>›»→])*",
+        title.strip(),
+    ):
+        return False
+    if re.search(r"\b(?:interns?|mentors?|internships?)\b", title) and re.search(
+        r"\b(?:recognizes?|recognised|recognized|honou?rs?|awards?)\b", title
+    ):
+        return False
     if re.search(
         r"就職|内定状況|非常勤|職員募集|採用情報|採用試験|採用募集|入札|公募|募集要項|人事異動|開催案内|参加募集|"
         r"(?:報告会|発表会|説明会|講演会|シンポジウム|セミナー|フォーラム)[^。！？]{0,24}(?:開催|参加申込)|"
@@ -997,11 +1011,44 @@ def science_news(item, source):
     ):
         return False
     if mixed_nhk:
-        # This NHK feed also carries historical and cultural articles.
-        subject = f"{title} {normalized(item.get('summary', ''))}"
+        # A historical document remains a cultural story even if found at a science venue.
+        document = r"(?:手紙|書簡|古文書|遺稿|手稿)"
+        discovery = r"(?:発見|見つか)"
+        if re.search(rf"{document}.{{0,12}}{discovery}|{discovery}.{{0,12}}{document}", title):
+            return False
+        summary = normalized(item.get("summary") or "")
+        result_claim = re.compile(r"開発に成功|開発した|実証した")
+        negation = re.compile(
+            r"せず|しなかった|してい(?:ない|ません)|しませんでした|"
+            r"(?:した)?(?:という)?(?:わけ|訳)では(?:な[いく]|ありません)|"
+            r"[^。!?、,]{0,28}(?:(?:を|も)否定|は誤り|は事実では(?:ない|ありません))"
+        )
+
+        def research_claims(text):
+            claims = list(result_claim.finditer(text))
+            for claim, following in zip(claims, claims[1:] + [None]):
+                # A later result starts a separate claim, even in the same sentence.
+                end = following.start() if following else len(text)
+                yield claim.start(), negation.match(text, claim.end(), end) is None
+
+        title_claims = list(research_claims(title))
+        title_denies_result = title_claims and not any(affirmed for _, affirmed in title_claims)
+        if title_denies_result:
+            return False
+        summary_claims = list(research_claims(summary))
+        # A new method needs a reported research result, even outside the observation domains.
+        if re.search(r"新技術|新手法|新素材", title) and any(
+            affirmed
+            and re.search(r"(?:研究グループ|研究チーム|共同研究)[^。!?]{0,100}$", summary[:start])
+            for start, affirmed in summary_claims
+        ):
+            return True
+        if any(not affirmed for _, affirmed in summary_claims):
+            return False
+        subject = f"{title} {summary}"
         return bool(
             re.search(
-                r"探査機|宇宙望遠鏡|観測衛星|観測データ|火星|月面|地震波|気候観測|実験データ|ゲノム",
+                r"探査機|宇宙望遠鏡|観測衛星|観測データ|火星|月面|地震波|気候観測|実験データ|ゲノム|化石",
                 subject,
             )
             and re.search(

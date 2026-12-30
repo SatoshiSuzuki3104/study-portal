@@ -1164,3 +1164,30 @@ body.home-mode .nexus-command-center #studyModes .nexus-module[aria-pressed='tru
     color: CanvasText;
   }
 }
+
+#homeReview {
+  margin: 0 0 16px;
+  min-width: 0;
+}
+#homeReview h2 {
+  font-size: 1.35rem;
+}
+#homeReview button,
+#sp32Cards button[id^='sp32Card'] {
+  min-height: 44px;
+  font-size: 1rem;
+}
+#homeReview .sp32Face,
+#sp32CardFace {
+  padding: clamp(16px, 2vw, 28px);
+  overflow-wrap: anywhere;
+  line-height: 1.65;
+  margin-bottom: 12px;
+}
+#homeReview .sp32Face h3,
+#sp32CardFace h3,
+#homeReview .sp32Face strong,
+#sp32CardFace strong {
+  font-size: clamp(1.2rem, 1rem + 0.7vw, 1.65rem);
+  white-space: pre-wrap;
+}

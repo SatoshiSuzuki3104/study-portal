@@ -1,0 +1,373 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "PWR",
+  "items": {
+    "PWR.17": {
+      "metric_id": "PWR.17",
+      "title_ja": "連系線潮流",
+      "title_en": "Interconnection flow",
+      "unit": "MW",
+      "revision": 1,
+      "updated_at": "2026-12-28",
+      "content_status": "作成中",
+      "qualifications": [
+        {
+          "id": "pe",
+          "name": "技術士",
+          "stars": 3,
+          "theme": "連系線潮流の資料評価"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "PWR.16",
+          "relation": "対象とする量と単位を確認する。"
+        }
+      ],
+      "references": [
+        {
+          "id": "SOURCE",
+          "organization": "関西電力送配電",
+          "title": "連系線潮流の関連公表資料",
+          "url": "https://www.kansai-td.co.jp/denkiyoho/area-performance/index.html",
+          "section": "公表資料の入口・対象系列",
+          "checked_at": "2026-12-28"
+        },
+        {
+          "id": "CAT",
+          "organization": "NEXUS",
+          "title": "観測項目の定義",
+          "url": "https://github.com/SatoshiSuzuki3104/study-portal/blob/0fd8c4fcfcd12c3d8bc46060522d0d0075bea894/world500_catalog.json",
+          "section": "PWR.17 の名称、単位、対象系列",
+          "checked_at": "2026-12-28"
+        }
+      ],
+      "wikipedia": {
+        "summary": "地域を結ぶ送電線を通る電力。向きを決めて集計する。対象地域への流入を正としたとき、流出は差し引く。",
+        "scope": "連系線潮流の基礎概念。英語版は背景資料。日本語版は未確認。",
+        "difference": "符号の規約は隣接地域の資料で逆になり得る。",
+        "ja": null,
+        "en": {
+          "title": "Electric power transmission",
+          "url": "https://en.wikipedia.org/wiki/Electric_power_transmission"
+        },
+        "checked_at": "2026-12-28",
+        "attribution": "独自要約。参照資料は各章に記載。Wikipediaの転載なし。"
+      },
+      "article": {
+        "version": 1,
+        "title": "連系線潮流",
+        "lead": "地域を結ぶ送電線を通る電力。向きを決めて集計する。",
+        "sections": {
+          "basic": [
+            {
+              "title": "B01 連系線潮流の読み方",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "地域を結ぶ送電線を通る電力。向きを決めて集計する。"
+                }
+              ],
+              "refs": [
+                "SOURCE",
+                "CAT"
+              ]
+            },
+            {
+              "title": "B02 関連項目との違い",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "蓄電池充放電（PWR.16）と比べるときは、対象とする量と単位を確認する。"
+                }
+              ],
+              "refs": [
+                "SOURCE",
+                "CAT"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "T01 計算の順序",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "対象地域への流入を正としたとき、流出は差し引く。"
+                },
+                {
+                  "type": "figure",
+                  "id": "flow"
+                }
+              ],
+              "refs": [
+                "SOURCE",
+                "CAT"
+              ]
+            },
+            {
+              "title": "T02 計算条件",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "台帳単位はMW。地域間融通を検討するときは運用容量も確認する。欠測をゼロとせず、資料の対象時刻と更新日を分けて記録する。"
+                }
+              ],
+              "refs": [
+                "SOURCE",
+                "CAT"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "E01 練習用の仮定値",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "流入80 MWと流出110 MWと仮定する。80−110＝−30 MWで純流出。"
+                },
+                {
+                  "type": "figure",
+                  "id": "case"
+                }
+              ],
+              "refs": [
+                "SOURCE",
+                "CAT"
+              ]
+            },
+            {
+              "title": "E02 読み違えやすい点",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "符号の規約は隣接地域の資料で逆になり得る。"
+                }
+              ],
+              "refs": [
+                "SOURCE",
+                "CAT"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "P01 現場での確認",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "地域間融通を検討するときは運用容量も確認する。"
+                }
+              ],
+              "refs": [
+                "SOURCE",
+                "CAT"
+              ]
+            },
+            {
+              "title": "P02 自分で確かめる",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "次の問いは学習用の独自問題です。計算の前に対象を確かめ、判断の理由まで説明してみましょう。"
+                },
+                {
+                  "type": "quiz",
+                  "question": "流入80 MWと流出110 MWの場合、どのように解釈できるか。",
+                  "answer": "80−110＝−30 MWで純流出。"
+                }
+              ],
+              "refs": [
+                "SOURCE",
+                "CAT"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "flow": {
+            "path": "figures/PWR.17/flow.svg",
+            "alt": "連系線潮流 → 地域間融通を検討するときは運用容量も確認する → 符号の規約は隣接地域の資料で逆になり得る",
+            "caption": "計算の順序。対象と条件をそろえてから比較。",
+            "source": "自作図。関西電力送配電 の資料と項目定義に基づく。"
+          },
+          "case": {
+            "path": "figures/PWR.17/case.svg",
+            "alt": "流入80 MWと流出110 MW → 80−110＝−30 MWで純流出",
+            "caption": "練習用の仮定値。計算例・公表値ではありません。",
+            "source": "自作図。資料取得を確認。"
+          }
+        }
+      },
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "地域を結ぶ送電線を通る電力。向きを決めて集計する。",
+            "符号の規約は隣接地域の資料で逆になり得る。",
+            "符号の規約は隣接地域の資料で逆になり得る。"
+          ],
+          "figures": [
+            "flow"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 連系線潮流の読み方"
+            }
+          ],
+          "refs": [
+            "SOURCE",
+            "CAT"
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "対象地域への流入を正としたとき、流出は差し引く。",
+            "台帳単位はMW。地域間融通を検討するときは運用容量も確認する。欠測をゼロとせず、資料の対象時刻と更新日を分けて記録する。",
+            "流入80 MWと流出110 MWと仮定する。80−110＝−30 MWで純流出。",
+            "地域間融通を検討するときは運用容量も確認する。"
+          ],
+          "figures": [
+            "flow",
+            "case"
+          ],
+          "chapters": [
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 計算の順序"
+            },
+            {
+              "tab": "evaluation",
+              "index": 0,
+              "title": "E01 練習用の仮定値"
+            }
+          ],
+          "refs": [
+            "SOURCE",
+            "CAT"
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "B01 連系線潮流の読み方",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "B02 関連項目との違い",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "T01 計算の順序",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "T02 計算条件",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 0,
+              "title": "E01 練習用の仮定値",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 1,
+              "title": "E02 読み違えやすい点",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 0,
+              "title": "P01 現場での確認",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "P02 自分で確かめる",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

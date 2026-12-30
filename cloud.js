@@ -827,6 +827,21 @@
       Number.isFinite(state.homeReviewProgress?.updated) ? state.homeReviewProgress.updated : 0;
     return updated(local) > updated(remote) ? local : remote;
   }
+  function reviewDeck(state) {
+    const mode = ['all', 'retry'].includes(state.homeReviewMode) ? state.homeReviewMode : 'due';
+    const filters = state.homeReviewFilters;
+    const defaultLevels =
+      typeof difficultyColors === 'undefined' ? [] : Object.keys(difficultyColors);
+    const levels =
+      Array.isArray(filters?.levels) &&
+      filters.levels.every((level) => defaultLevels.includes(level))
+        ? defaultLevels.filter((level) => filters.levels.includes(level))
+        : defaultLevels;
+    const excluded = Array.isArray(filters?.excluded)
+      ? [...new Set(filters.excluded.filter((id) => typeof id === 'string'))].sort()
+      : [];
+    return [mode, levels, excluded];
+  }
   function merge(b, l, r, path = [], items = [], choices = {}) {
     if (!path.length && plain(b) && plain(l) && plain(r)) {
       const e = [epoch(b), epoch(l), epoch(r)].sort().at(-1);
@@ -839,6 +854,17 @@
     if (eq(l, r)) return clone(l);
     if (eq(l, b)) return clone(r);
     if (eq(r, b)) return clone(l);
+    // Each device increments its own cumulative counter. Adding replicas counts shared views twice.
+    if (
+      path.length === 6 &&
+      path[0] === 'v15' &&
+      path[1] === 'sp32' &&
+      path[2] === 'cards' &&
+      path[4] === 'viewCounts' &&
+      [l, r].every((count) => Number.isSafeInteger(count) && count >= 0)
+    ) {
+      return Math.max(l, r);
+    }
     // Keep shuffle seed and cursor together. Navigation must not block learning sync.
     if (path.length === 1 && path[0] === 'homeReviewProgress' && plain(l) && plain(r)) {
       return clone(l.updated > r.updated ? l : r);
@@ -883,13 +909,39 @@
       Boolean(l?.deleted) !== Boolean(r?.deleted);
     if (!atomicRecord && !diaryDeletion && plain(l) && plain(r) && (plain(b) || b === undefined)) {
       let out = {};
-      const navigation = !path.length && reviewNavigationWinner(b, l, r);
+      const root = !path.length;
+      const navigation = root && reviewNavigationWinner(b, l, r);
       for (const k of new Set([...Object.keys(b || {}), ...Object.keys(l), ...Object.keys(r)])) {
+        if (root && k === 'homeReviewProgress') continue;
         const v =
-          navigation && (k === 'homeReviewMode' || k === 'homeReviewProgress')
+          navigation && k === 'homeReviewMode'
             ? clone(navigation[k])
             : merge(b?.[k], l[k], r[k], [...path, k], items, choices);
         if (v !== undefined) out[k] = v;
+      }
+      if (root) {
+        const deck = reviewDeck(out);
+        const localMatches = eq(reviewDeck(l), deck);
+        const remoteMatches = eq(reviewDeck(r), deck);
+        // A combined filter selection may create a deck neither device has seen.
+        const progress =
+          localMatches && remoteMatches
+            ? merge(
+                b?.homeReviewProgress,
+                l.homeReviewProgress,
+                r.homeReviewProgress,
+                ['homeReviewProgress'],
+                items,
+                choices,
+              )
+            : clone(
+                localMatches
+                  ? l.homeReviewProgress
+                  : remoteMatches
+                    ? r.homeReviewProgress
+                    : undefined,
+              );
+        if (progress !== undefined) out.homeReviewProgress = progress;
       }
       return out;
     }
@@ -1009,9 +1061,55 @@
     }
     return extensionContext;
   };
-  window.sp140Register = async (packets, batch, context) => {
+  // Recheck the source on the exact revision used by study_portal_append.
+  // A stale preview must never recreate a deleted link or replace another device's work.
+  function planPastExams(draft, packets) {
+    const study = (draft.v15.sp32 ??= {});
+    const meta = (study.meta ??= {});
+    if (!plain(study) || !plain(meta)) throw Error('過去問の保存先を確認してください。');
+    const outcomes = [];
+    for (const packet of packets) {
+      const { key, url, exam } = JSON.parse(packet);
+      const links = draft.answers?.[key];
+      const old = meta[key];
+      if (
+        typeof key !== 'string' ||
+        key.split('|').length !== 4 ||
+        !url ||
+        chatAnswerUrl(url) !== url ||
+        !Array.isArray(links) ||
+        !links.some((link) => chatAnswerUrl(link?.url) === url) ||
+        (old !== undefined && (!plain(old) || Object.hasOwn(old, 'exam')))
+      )
+        throw Error('登録状況が変化しました。同期して再調査してください。');
+      if (!Array.isArray(exam) || !exam.length || exam.length > 30)
+        throw Error('大問ごとに1〜30件を選択してください。');
+      const seen = new Set();
+      const entries = exam.map(({ q, a }) => {
+        if (
+          typeof q !== 'string' ||
+          !q.trim() ||
+          q.length > 160 ||
+          typeof a !== 'string' ||
+          a.length > 240 ||
+          seen.has(q.trim())
+        )
+          throw Error('問題文の重複または文字数を確認してください。');
+        seen.add(q.trim());
+        return { q: q.trim(), a: a.trim(), url };
+      });
+      meta[key] = { ...old, exam: entries };
+      outcomes.push({ kind: 'checked', added: 1, skipped: 0 });
+    }
+    return { outcomes, firstTarget: true };
+  }
+  window.sp140Register = (packets, batch, context) =>
+    registerExtension(packets, batch, context, sp140Plan);
+  window.registerPastExams = (packets, context) =>
+    registerExtension(packets, false, context, planPastExams);
+  async function registerExtension(packets, batch, context, plan) {
     const currentContext = window.sp140Context();
-    if (batch && context !== currentContext)
+    if ((batch || plan === planPastExams) && context !== currentContext)
       throw Error('登録先のPortalまたはアカウントが変わりました。新しい同期を開始してください。');
     const unavailable = () =>
       window.sp414RegistrationBlock() ||
@@ -1051,7 +1149,7 @@
       let report;
       if (!session) {
         staged = clone(state);
-        report = sp140Plan(staged, packets, false);
+        report = plan(staged, packets, false);
         appendExtensionChanges(local, snapshot(staged), local, {});
         if (report.firstTarget) {
           persistMeta({}, staged);
@@ -1088,7 +1186,7 @@
         requireCurrent();
         staged = full(row.payload, state.sel);
         const before = snapshot(staged);
-        report = sp140Plan(staged, packets, batch);
+        report = plan(staged, packets, batch);
         let payload = row.payload;
         let confirmed = row;
         if (report.firstTarget) {
@@ -1130,7 +1228,7 @@
         verifiedCloud = true;
       }
       let navigated = false;
-      if (!batch && report.firstTarget) {
+      if (plan !== planPastExams && !batch && report.firstTarget) {
         // Use the same rendering mode as cloud adoption so opening the saved
         // target does not change the user's recent-study list or enqueue a write.
         window.portalRemoteRender = true;
@@ -1151,7 +1249,7 @@
       if (verifiedCloud) label('同期済み', '拡張機能の登録結果をクラウドと端末で確認しました。');
       restoreTimer();
     }
-  };
+  }
   async function sync(manual = false) {
     if (restoreInFlight) {
       restoreSyncPending = true;

@@ -64,3 +64,139 @@ test('cached portal without shuffle helper keeps paper cards in original order',
     ['second', 'first'],
   );
 });
+
+test('card CSV preserves formulas as text and rejects malformed batches before saving', () => {
+  const html = fs.readFileSync('技術資格 Study Portal Ver.2.6.html', 'utf8');
+  const code = html.slice(
+    html.indexOf('function cardCsvCell'),
+    html.indexOf('function cardCsvControls'),
+  );
+  const state = { v15: { sp32: { cards: {} } } };
+  let saves = 0;
+  const api = vm.runInNewContext(
+    code + '\n({cardCsvCell, parseCardCsv, importCardCsv, CARD_CSV_FORMAT})',
+    {
+      TextEncoder,
+      state,
+      sp32Read: () => state.v15.sp32.cards,
+      sp32Data: () => state.v15.sp32,
+      recordKey: () => 'test',
+      sp32CardKey: (...args) => JSON.stringify(args),
+      keyMeta: () => ({ sel: { id: 'x', sub: 0, year: '2024', q: 1 } }),
+      data: [{ id: 'x' }],
+      years: () => ['2024'],
+      scopeQuestionCount: () => 1,
+      recommendKey: () => 'test',
+      activityDateLabel: () => 'test',
+      difficultyColors: { 未分類: '' },
+      confirm: () => true,
+      persist() {
+        saves++;
+      },
+      sp32RenderCards() {},
+      toast() {},
+    },
+  );
+  const fields = ['問い,"例"\n次の行', '=1+1', "'+5"];
+  const csv =
+    '\uFEFF問題,答え,ヒント,' +
+    api.CARD_CSV_FORMAT +
+    '\r\n' +
+    [...fields, ''].map(api.cardCsvCell).join(',');
+  assert.ok(csv.includes("'=1+1"));
+  assert.throws(() => api.importCardCsv(csv + '\n空欄,,'));
+  assert.throws(() => api.importCardCsv(csv + '\n"unfinished'));
+  const header = '問題,答え,ヒント\n';
+  for (const invalid of [
+    '問'.repeat(161) + ',A,',
+    'Q,' + '答'.repeat(241) + ',',
+    'Q,A,' + 'ヒ'.repeat(241),
+  ]) {
+    assert.throws(() => api.importCardCsv(header + '先行行,先行答え,\n' + invalid), /文字数/);
+  }
+  assert.throws(() => api.importCardCsv(header + 'Q,A,\n'.repeat(1001)), /1000枚/);
+  assert.throws(() => api.importCardCsv(header + 'あ'.repeat(700_000) + ',A,'), /2 MiB/);
+  assert.deepEqual(state.v15.sp32.cards, {});
+  assert.equal(saves, 0);
+  api.importCardCsv(csv);
+  api.importCardCsv(csv);
+  assert.equal(Object.keys(state.v15.sp32.cards).length, 1);
+  assert.deepEqual(
+    Object.values(state.v15.sp32.cards).map((card) => [card.q, card.a, card.hint]),
+    [fields],
+  );
+  api.importCardCsv(header + "外部,'=1+1,''文字");
+  api.importCardCsv(header + ['旧形式', '+2', "'文字"].map(api.cardCsvCell).join(','), true);
+  api.importCardCsv(header + ['問'.repeat(160), '答'.repeat(240), 'ヒ'.repeat(240)].join(','));
+  const cards = Object.values(state.v15.sp32.cards);
+  assert.deepEqual(
+    cards.filter((card) => card.q === '外部').map((card) => [card.a, card.hint]),
+    [["'=1+1", "''文字"]],
+  );
+  assert.deepEqual(
+    cards.filter((card) => card.q === '旧形式').map((card) => [card.a, card.hint]),
+    [['+2', "'文字"]],
+  );
+  assert.equal(cards.length, 4);
+  const before = JSON.stringify(state.v15.sp32.cards);
+  assert.throws(
+    () => api.importCardCsv(header + '先行行,A,\n' + '問'.repeat(200_000) + ',A,'),
+    /文字数/,
+  );
+  assert.equal(JSON.stringify(state.v15.sp32.cards), before);
+  assert.equal(api.parseCardCsv(header + 'Q,A,\n'.repeat(1000)).length, 1001);
+  assert.equal(saves, 4);
+
+  const template = '資格名,資格ID,科目名,年度,問題番号,問題キー,問題,答え,ヒント,難易度\r\n';
+  const prefix = '試験,x,科目,2024,1,test,';
+  const blanks = (prefix + ',,,\r\n').repeat(41413);
+  const filled = Array.from({ length: 1001 }, (_, i) => prefix + '問題' + i + ',解答,,\r\n').join(
+    '',
+  );
+  const batch = template + blanks + filled;
+  assert.throws(() => api.importCardCsv(batch + prefix + '片方のみ,,,'), /42416 行目/);
+  assert.throws(() => api.importCardCsv(template + '試験,x,科目,2024,1,,Q,A,,'), /問題キー/);
+  assert.equal(JSON.stringify(state.v15.sp32.cards), before);
+  let resume;
+  let message;
+  function report(text, next) {
+    message = text;
+    resume = next;
+  }
+  api.importCardCsv(batch, false, report);
+  assert.equal(saves, 5);
+  assert.match(message, /残り 1枚/);
+  assert.equal(Object.keys(state.v15.sp32.cards).length, 1004);
+  resume();
+  assert.equal(saves, 6);
+  assert.match(message, /未入力 41413行/);
+  api.importCardCsv(batch, false, report);
+  assert.match(message, /重複 1001枚/);
+  assert.equal(saves, 6);
+  assert.equal(Object.keys(state.v15.sp32.cards).length, 1005);
+});
+
+test('past exam display removes combination instructions but keeps the subject and references', () => {
+  const html = fs.readFileSync('技術資格 Study Portal Ver.2.6.html', 'utf8');
+  const compact = vm.runInNewContext(
+    html.slice(
+      html.indexOf('function compactExamQuestion'),
+      html.indexOf('function setupHomeReview'),
+    ) + '\ncompactExamQuestion',
+  );
+  const subject = '気象庁で作成しているレーダー・アメダス解析雨量（以下「解析雨量」という）';
+  const guide =
+    'について述べた次の文章(a)〜(d)の正誤について、下記の①〜⑤の中から正しいものを一つ選べ。';
+  const claim = '解析雨量を用いる。';
+  assert.equal(compact('問11　' + subject + guide + '(a) ' + claim), subject + '　' + claim);
+  assert.equal(compact('次の記述（Ａ）-（Ｄ）の正誤について、①-⑤から一つ選べ。①' + claim), claim);
+  assert.equal(compact('（b） ' + claim), claim);
+  for (const text of [
+    '図(a)〜(d)の差を求めよ。',
+    '地点①〜⑤の気温を比較する。',
+    '(a) + (b) = 5',
+    '①と②を比較する。',
+    guide,
+  ])
+    assert.equal(compact(text), text);
+});

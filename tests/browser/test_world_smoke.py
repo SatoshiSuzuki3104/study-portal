@@ -34,6 +34,7 @@ def check_home_review(browser, document):
           return Object.assign(el('button', label), {onclick});
         }
         const db = {cards: {x: {key:'x', difficulty:'難問', q:'Q1', a:'A1'}, y: {key:'y', q:'Q2', a:'A2'}}, cardReviews:{}};
+        const sp32Events = (name, key) => Object.values(db[name]).filter(e => e.key === key);
         const sp32Read = name => db[name];
         const sp32Write = (name, key, value) => db[name][key] = value;
         const sp32Id = () => String(Object.keys(db.cardReviews).length);
@@ -82,36 +83,100 @@ def check_home_review(browser, document):
     expect(page.get_by_text("Q2", exact=True)).to_be_visible()
     button("前へ").click()
     expect(page.get_by_text("Q1", exact=True)).to_be_visible()
-    expect(button("覚えた")).to_be_disabled()
-    position = button("覚えた").bounding_box()
+    expect(button("理解できた")).to_be_disabled()
+    position = button("理解できた").bounding_box()
+    expect(page.locator("#homeReview")).to_contain_text("総閲覧回数 1")
     button("答えを表示").click()
-    assert button("覚えた").bounding_box() == position
+    assert button("理解できた").bounding_box() == position
+    expect(page.locator("#homeReview")).to_contain_text("総閲覧回数 1")
     expect(page.get_by_text("A1", exact=True)).to_be_visible()
     page.reload()
     page.add_script_tag(content=script)
     expect(page.get_by_text("A1", exact=True)).to_be_visible()
-    expect(button("覚えた")).to_be_enabled()
+    expect(button("理解できた")).to_be_enabled()
     button("答えを隠す").click()
     page.reload()
     page.add_script_tag(content=script)
     expect(page.get_by_text("A1", exact=True)).to_have_count(0)
-    expect(button("覚えた")).to_be_disabled()
+    expect(button("理解できた")).to_be_disabled()
     button("答えを表示").click()
     page.evaluate("db.cards.x.a = 'edited'; refreshHomeReview()")
     expect(page.get_by_text("edited", exact=True)).to_have_count(0)
-    expect(button("覚えた")).to_be_disabled()
+    expect(button("理解できた")).to_be_disabled()
     button("答えを表示").click()
-    button("覚えていない").click()
+    button("分からない").click()
     expect(page.get_by_text("Q2", exact=True)).to_be_visible()
     button("今日の再挑戦 1").click()
-    expect(button("覚えた")).to_be_disabled()
+    expect(button("理解できた")).to_be_disabled()
     button("答えを表示").click()
-    button("覚えた").click()
+    button("理解できた").click()
     expect(button("今日の再挑戦 0")).to_be_visible()
     expect(page.locator("#homeReview")).to_contain_text("今日の復習 1枚")
     page.reload()
     page.add_script_tag(content=script)
     expect(button("今日の再挑戦 0")).to_have_attribute("aria-pressed", "true")
+    button("全カード").click()
+    if page.get_by_text("Q2", exact=True).is_visible():
+        button("次へ").click()
+    button("答えを表示").click()
+    button("間違えた").click()
+    assert page.evaluate("cardStats('x', db.cards.x).解いた回数") == 1
+    assert page.evaluate("Object.values(db.cardReviews).map(e => e.result)") == [
+        "間違えた",
+    ]
+    button("今日の再挑戦 1").click()
+    # Synthetic exam packet, including a legacy link without stored question text.
+    page.add_script_tag(
+        content=(
+            html[html.index("function sp32CleanMeta") : html.index("function sp32Groups")]
+            + """
+            const sp32Text = (v,n) => typeof v === 'string' ? v.trim().slice(0,n) : '';
+            const chatAnswerUrl = url => url;
+            const answerEntries = key => state.answers[key] || [];
+            const bindAnswerLink = (a,k,e) => Object.assign(a, {href:e.url});
+            const genreFor = () => ({topic:'旧論点'});
+            const url = 'https://chatgpt.com/c/mock';
+            state.answers = {x:[{url}], y:[{url:url+'2'}]};
+            db.meta = {};
+            const extra = {cards:[
+              {kind:'exam',q:'原文の設問',a:'正答'},
+              {kind:'reference',q:'電流を求めよ',a:'解説参照'}
+            ]};
+            sp32Ingest('x',{extra},url,'');
+            sp32Ingest('x',{extra},url,'');
+            """
+        )
+    )
+    assert page.evaluate("db.meta.x.exam.length") == 2
+    assert page.evaluate("Object.keys(db.cards).length") == 2
+    button("過去問の一問一答・解説").click()
+    face = page.locator("#pastExamFace")
+    expect(face).to_contain_text("原文の設問")
+    face.get_by_text("答えを表示").click()
+    expect(face.get_by_text("正答")).to_be_visible()
+    button("次の過去問").click()
+    expect(face).to_contain_text("電流を求めよ（一部省略）")
+    expect(face.get_by_text("答えを表示")).to_have_count(0)
+    expect(face.get_by_role("link")).to_have_attribute("href", "https://chatgpt.com/c/mock")
+    button("次の過去問").click()
+    expect(face).to_contain_text("旧論点（問題文未保存）")
+    button("過去問の一問一答・解説").click()
+    button("元の過去問を表示").click()
+    expect(face).to_be_visible()
+    expect(face).to_contain_text("1 / 2")
+    expect(face).to_contain_text("原文の設問")
+    button("前の過去問").click()
+    expect(face).to_contain_text("電流を求めよ")
+    button("全過去問に戻る").click()
+    expect(face).to_contain_text("1 / 3")
+    button("元の過去問を表示").click()
+    button("全カード").click()
+    if page.get_by_text("Q1", exact=True).is_visible():
+        button("次へ").click()
+    expect(face).to_be_hidden()
+    button("元の過去問を表示").click()
+    expect(face).to_contain_text("旧論点（問題文未保存）")
+    expect(face.get_by_role("link")).to_have_attribute("href", "https://chatgpt.com/c/mock2")
     page.close()
 
 
@@ -654,6 +719,7 @@ def check_module_scroll(browser, width=390, touch=False):
         content="""
         let mode40 = 'qual';
         let homeMetricTimer;
+        const scheduleDiaryDay = () => {};
         const homePane = document.createElement('section');
         const paperSetMode = () => {};
         const expansionPortal = { modeChanged() {} };

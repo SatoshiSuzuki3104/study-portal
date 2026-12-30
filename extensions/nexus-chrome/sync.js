@@ -87,14 +87,14 @@ function releaseCrawlerTab(tabId) {
 chrome.tabs.onActivated.addListener(({ tabId }) => releaseCrawlerTab(tabId));
 chrome.tabs.onDetached.addListener(releaseCrawlerTab);
 
-async function onCrawlerTab(url, operation) {
+async function onCrawlerTab(url, operation, job = batchJob) {
   const tab = await chrome.tabs.create({ active: false, url: 'about:blank' });
   const owned = { id: tab.id, released: false };
   crawlerTab = owned;
   try {
     await chrome.tabs.update(tab.id, { url });
     for (let attempt = 0; attempt < 48; attempt++) {
-      if (batchJob.cancel || owned.released) throw Error('巡回を中断しました。');
+      if (job.cancel || owned.released) throw Error('巡回を中断しました。');
       const current = await chrome.tabs.get(tab.id);
       if (current.active) {
         owned.released = true;

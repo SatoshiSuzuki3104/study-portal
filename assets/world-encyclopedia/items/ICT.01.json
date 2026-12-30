@@ -1,0 +1,520 @@
+{
+  "version": "5.2.4",
+  "contract_version": 1,
+  "category": "ICT",
+  "items": {
+    "ICT.01": {
+      "metric_id": "ICT.01",
+      "title_ja": "日本 人口百人当たり携帯電話契約数（年次）",
+      "unit": "契約/百人",
+      "revision": 1,
+      "title_en": "Mobile cellular subscriptions (per 100 people)",
+      "content_status": "作成中",
+      "updated_at": "2026-12-27",
+      "wikipedia": {
+        "ja": {
+          "title": "携帯電話",
+          "url": "https://ja.wikipedia.org/wiki/%E6%90%BA%E5%B8%AF%E9%9B%BB%E8%A9%B1"
+        },
+        "en": {
+          "title": "Mobile phone",
+          "url": "https://en.wikipedia.org/wiki/Mobile_phone"
+        },
+        "summary": "公共の移動電話サービスへの加入を契約単位で集計する。仕事と私用の回線を分ける人もいるため、利用者一人と一契約は対応しない。音声通話を提供するかなど集計範囲も確認する。 防災連絡網は回線数と実際に連絡できる人数を別に点検する。",
+        "scope": "携帯電話の概念を補う背景資料。",
+        "difference": "世界銀行の日本系列 IT.CEL.SETS.P2 で単位は 契約/百人。公表値の年を使用し、サイトの更新日 2026-12-16 と区別する。",
+        "checked_at": "2026-12-27",
+        "attribution": "Wikipedia各言語版への参照。解説と演習は独自作成。"
+      },
+      "article": {
+        "version": 1,
+        "title": "日本 人口百人当たり携帯電話契約数（年次）",
+        "lead": "携帯電話契約が人口100人当たり100を超えるのはなぜか。",
+        "sections": {
+          "basic": [
+            {
+              "title": "問いと対象",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "携帯電話契約が人口100人当たり100を超えるのはなぜか。"
+                },
+                {
+                  "type": "text",
+                  "text": "公共の移動電話サービスへの加入を契約単位で集計する。仕事と私用の回線を分ける人もいるため、利用者一人と一契約は対応しない。音声通話を提供するかなど集計範囲も確認する。"
+                }
+              ],
+              "refs": [
+                "DEF",
+                "WDI",
+                "SOURCE"
+              ]
+            },
+            {
+              "title": "年ごとの位置",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "日本の公表値（契約/百人）は2020年 154.43221、2021年 159.51612、2022年 168.60294、2023年 178.43244、2025年 190.18634。2024年は欠測。ゼロで補わず図から除外した。"
+                },
+                {
+                  "type": "figure",
+                  "id": "level"
+                }
+              ],
+              "refs": [
+                "DEF",
+                "WDI",
+                "SOURCE"
+              ]
+            },
+            {
+              "title": "隣の指標との境界",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "関連項目 SOC.26「日本 インターネット利用人口割合（年次）」の単位は %。対象範囲と基準年が一致するか原表を確認してから比較する。"
+                }
+              ],
+              "refs": [
+                "DEF",
+                "WDI",
+                "SOURCE"
+              ]
+            }
+          ],
+          "theory": [
+            {
+              "title": "計算の仕組み",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "Sは移動電話契約、Nは人口。"
+                },
+                {
+                  "type": "math",
+                  "latex": "100S/N",
+                  "note": "Sは移動電話契約、Nは人口。"
+                }
+              ],
+              "refs": [
+                "DEF",
+                "WDI",
+                "SOURCE"
+              ]
+            },
+            {
+              "title": "基準年を固定する",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "2025年と2020年の差は35.75413 契約/百人。表示用に丸める前の値で計算した。"
+                },
+                {
+                  "type": "figure",
+                  "id": "change"
+                }
+              ],
+              "refs": [
+                "DEF",
+                "WDI",
+                "SOURCE"
+              ]
+            },
+            {
+              "title": "変化の速さ",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "隣り合う掲載年について後の値から前の値を引き、経過年数で割る。年当たりの変化は2020→2021年 5.08392、2021→2022年 9.08682、2022→2023年 9.8295、2023→2025年 5.87695（契約/百人/年）。"
+                },
+                {
+                  "type": "math",
+                  "latex": "(x_b-x_a)/(b-a)",
+                  "note": "a、bは前後の年、xは年次値。比率の伸び率とは異なる。"
+                }
+              ],
+              "refs": [
+                "DEF",
+                "WDI",
+                "SOURCE"
+              ]
+            }
+          ],
+          "evaluation": [
+            {
+              "title": "原表の照合",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "世界銀行の日本系列 IT.CEL.SETS.P2 で単位は 契約/百人。公表値の年を使用し、サイトの更新日 2026-12-16 と区別する。"
+                }
+              ],
+              "refs": [
+                "DEF",
+                "WDI",
+                "SOURCE"
+              ]
+            },
+            {
+              "title": "高低の読み方",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "この5点の最大は190.18634（2025年）、最小は154.43221（2020年）。"
+                },
+                {
+                  "type": "text",
+                  "text": "2024年は欠測。ゼロで補わず図から除外した。"
+                }
+              ],
+              "refs": [
+                "DEF",
+                "WDI",
+                "SOURCE"
+              ]
+            },
+            {
+              "title": "数値の確認",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "quiz",
+                  "question": "2020年から2025年にかけてどれだけ変化したか。",
+                  "answer": "2025年と2020年の差は35.75413 契約/百人。表示用に丸める前の値で計算した。"
+                }
+              ],
+              "refs": [
+                "DEF",
+                "WDI",
+                "SOURCE"
+              ]
+            }
+          ],
+          "practice": [
+            {
+              "title": "現場への適用",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "防災連絡網は回線数と実際に連絡できる人数を別に点検する。"
+                }
+              ],
+              "refs": [
+                "DEF",
+                "WDI",
+                "SOURCE"
+              ]
+            },
+            {
+              "title": "仮定を置いた独自演習",
+              "depth": "標準",
+              "blocks": [
+                {
+                  "type": "quiz",
+                  "question": "80人が1回線、20人が2回線を契約すると？",
+                  "answer": "100人で120契約。全員が使っていても値は120になる。"
+                }
+              ],
+              "refs": [
+                "DEF",
+                "WDI",
+                "SOURCE"
+              ]
+            }
+          ]
+        },
+        "figures": {
+          "level": {
+            "path": "figures/ICT.01/level.svg",
+            "alt": "2020年 154.43221、2021年 159.51612、2022年 168.60294、2023年 178.43244、2025年 190.18634（契約/百人）",
+            "caption": "年次値。縦線はゼロ。数値は小数第5位まで表示。",
+            "source": "World Bank, WDI IT.CEL.SETS.P2 (CC BY 4.0) から独自作図"
+          },
+          "change": {
+            "path": "figures/ICT.01/change.svg",
+            "alt": "2020年 0、2021年 5.08392、2022年 14.17074、2023年 24.00023、2025年 35.75413（契約/百人）",
+            "caption": "2020年との差。縦線はゼロ。各年の値から初年値を差し引いた計算図。",
+            "source": "World Bank, WDI IT.CEL.SETS.P2 (CC BY 4.0) から独自作図"
+          }
+        }
+      },
+      "references": [
+        {
+          "id": "DEF",
+          "url": "https://api.worldbank.org/v2/indicator/IT.CEL.SETS.P2?format=json",
+          "organization": "World Bank, World Development Indicators",
+          "title": "Mobile cellular subscriptions (per 100 people)",
+          "section": "sourceNote・sourceOrganization",
+          "checked_at": "2026-12-27"
+        },
+        {
+          "id": "WDI",
+          "url": "https://api.worldbank.org/v2/country/JPN/indicator/IT.CEL.SETS.P2?format=json",
+          "organization": "World Bank, World Development Indicators",
+          "title": "Mobile cellular subscriptions (per 100 people)",
+          "section": "JPN 2020〜2025年、更新 2026-12-16",
+          "checked_at": "2026-12-27"
+        },
+        {
+          "id": "SOURCE",
+          "url": "https://data.worldbank.org/indicator/IT.CEL.SETS.P2",
+          "organization": "World Bank, World Development Indicators",
+          "title": "Mobile cellular subscriptions (per 100 people)",
+          "section": "License CC BY 4.0",
+          "checked_at": "2026-12-27"
+        }
+      ],
+      "related_metrics": [
+        {
+          "id": "SOC.26",
+          "relation": "関連項目 SOC.26「日本 インターネット利用人口割合（年次）」の単位は %。対象範囲と基準年が一致するか原表を確認してから比較する。"
+        }
+      ],
+      "qualifications": [],
+      "learning_depth": {
+        "version": 1,
+        "L1": {
+          "seconds": 30,
+          "paragraphs": [
+            "携帯電話契約が人口100人当たり100を超えるのはなぜか。",
+            "公共の移動電話サービスへの加入を契約単位で集計する。仕事と私用の回線を分ける人もいるため、利用者一人と一契約は対応しない。音声通話を提供するかなど集計範囲も確認する。",
+            "2025年と2020年の差は35.75413 契約/百人。表示用に丸める前の値で計算した。"
+          ],
+          "figures": [
+            "level"
+          ],
+          "refs": [
+            "DEF",
+            "WDI"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "問いと対象"
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "年ごとの位置"
+            }
+          ]
+        },
+        "L2": {
+          "seconds": 180,
+          "paragraphs": [
+            "公共の移動電話サービスへの加入を契約単位で集計する。仕事と私用の回線を分ける人もいるため、利用者一人と一契約は対応しない。音声通話を提供するかなど集計範囲も確認する。",
+            "日本の公表値（契約/百人）は2020年 154.43221、2021年 159.51612、2022年 168.60294、2023年 178.43244、2025年 190.18634。2024年は欠測。ゼロで補わず図から除外した。",
+            "2025年と2020年の差は35.75413 契約/百人。表示用に丸める前の値で計算した。",
+            "隣り合う掲載年について後の値から前の値を引き、経過年数で割る。年当たりの変化は2020→2021年 5.08392、2021→2022年 9.08682、2022→2023年 9.8295、2023→2025年 5.87695（契約/百人/年）。",
+            "防災連絡網は回線数と実際に連絡できる人数を別に点検する。"
+          ],
+          "figures": [
+            "level",
+            "change"
+          ],
+          "refs": [
+            "DEF",
+            "WDI"
+          ],
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "問いと対象"
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "年ごとの位置"
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "隣の指標との境界"
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "計算の仕組み"
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "基準年を固定する"
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "変化の速さ"
+            }
+          ]
+        },
+        "L3": {
+          "seconds": 900,
+          "chapters": [
+            {
+              "tab": "basic",
+              "index": 0,
+              "title": "問いと対象",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 1,
+              "title": "年ごとの位置",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "basic",
+              "index": 2,
+              "title": "隣の指標との境界",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 0,
+              "title": "計算の仕組み",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 1,
+              "title": "基準年を固定する",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "figure"
+                }
+              ]
+            },
+            {
+              "tab": "theory",
+              "index": 2,
+              "title": "変化の速さ",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "math"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 0,
+              "title": "原表の照合",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 1,
+              "title": "高低の読み方",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                },
+                {
+                  "index": 1,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "evaluation",
+              "index": 2,
+              "title": "数値の確認",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "quiz"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 0,
+              "title": "現場への適用",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "text"
+                }
+              ]
+            },
+            {
+              "tab": "practice",
+              "index": 1,
+              "title": "仮定を置いた独自演習",
+              "blocks": [
+                {
+                  "index": 0,
+                  "type": "quiz"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "evaluation_rules": {
+        "scalar": false,
+        "description": "世界銀行の日本系列 IT.CEL.SETS.P2 で単位は 契約/百人。公表値の年を使用し、サイトの更新日 2026-12-16 と区別する。2024年は欠測。ゼロで補わず図から除外した。"
+      }
+    }
+  }
+}

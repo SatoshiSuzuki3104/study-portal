@@ -56,7 +56,7 @@ def setup_page(browser, width, successful_photo_urls, automatic=True, *, context
                 content_type="text/html",
                 body='<button id="nx-discovery-open">日々の発見</button>',
             )
-        elif url == "https://fixture.test/nexus-discovery-catalog.json?v=25":
+        elif url == "https://fixture.test/nexus-discovery-catalog.json?v=27":
             route.fulfill(content_type="application/json", body=CATALOG)
         elif url.split("/")[-1] in {
             "nexus-nature-photos.json?v=final03-photos3",
@@ -421,6 +421,8 @@ def run(browser, width):
     assert len(requests) == 3, requests
     # All three catalogs use the same attributed photo renderer.
     items = json.loads(CATALOG)
+    photos = {"P30", "P36", "P40", "P59", "P89", "P91", "P94", "P95", "P96"}
+    assert photos <= {item["id"] for item in items if item.get("photo")}
     for name, kind in (("技術探訪", "T"), ("現象図鑑", "P")):
         panel.get_by_role("button", name=name, exact=True).click()
         expected = [item for item in items if item["id"].startswith(kind) and item.get("photo")]
@@ -675,6 +677,23 @@ def run(browser, width):
                     credit = card.locator(".nx-discovery-photo-credit")
                     assert credit.is_visible()
                     assert item["photo"]["credit"] in credit.inner_text()
+                    if item["id"] in {"P10", "P18", "P27", "P28", "P90"}:
+                        source = credit.get_by_role("link", name="画像原典・クレジット")
+                        assert source.get_attribute("href") == item["photo"]["source"]
+                        terms = credit.get_by_role("link", name=item["photo"]["license"])
+                        assert terms.get_attribute("href") == (
+                            "https://creativecommons.org/licenses/by/4.0/"
+                            if item["id"] == "P18"
+                            else "https://science.nasa.gov/earth/faq/"
+                        )
+                    if item["id"] in photos:
+                        image = card.locator(".nx-discovery-photo")
+                        assert image.get_attribute("alt") == item["title"] + " の実写真"
+                        if item["photo"]["source"].startswith("https://www.flickr.com/"):
+                            assert (
+                                card.locator(".nx-discovery-art a").get_attribute("href")
+                                == item["photo"]["source"]
+                            )
                     if item["id"] == "P35":
                         license_link = credit.get_by_role("link", name="CC BY 2.0", exact=True)
                         assert (
@@ -687,6 +706,12 @@ def run(browser, width):
                         state="visible"
                     )
                     assert card.locator(".nx-discovery-art svg").count() == 1
+                    if item["id"] == "P18":
+                        origin = card.get_by_role("link", name="写真の原典（ESA/Webb）")
+                        expect(origin).to_be_visible()
+                        expect(origin).to_have_attribute("href", item["photo"]["source"])
+                        nasa = card.get_by_role("link", name="公式資料・画像を見る")
+                        expect(nasa).to_have_attribute("href", item["url"])
                 assert unquote(item["photo"]["url"]) in {unquote(url) for url in requests}
             panel.get_by_role("button", name="閉じる").click()
             panel.wait_for(state="detached")
@@ -1377,8 +1402,8 @@ def verify_cosmos(browser, width):
     assets = {
         "cosmos/index.html": "text/html",
         "cosmos/atlas.css?v=693": "text/css",
-        "cosmos/atlas.mjs?v=final04-2": "text/javascript",
-        "cosmos/catalog.mjs?v=final04-2": "text/javascript",
+        "cosmos/atlas.mjs?v=final04-3": "text/javascript",
+        "cosmos/catalog.mjs?v=final04-3": "text/javascript",
         "assets/cosmos/apollo17-blue-marble.webp": "image/webp",
         "assets/exoplanets/gallery/eso1821a.webp": "image/webp",
     }
@@ -1422,6 +1447,13 @@ def verify_cosmos(browser, width):
         page.locator(f'[data-topic-id="{topic_id}"] button').click()
         detail = page.locator("#topic-detail")
         assert detail.get_by_text("科学的根拠：", exact=False).is_visible()
+        figure = detail.locator("figure")
+        source = figure.get_by_role("link", name="画像原典", exact=True)
+        assert source.is_visible() and source.get_attribute("href").startswith("https://")
+        label, credit = figure.locator("figcaption").inner_text().rsplit("｜", 1)
+        assert label.strip() and credit.strip()
+        if not figure.locator("img").count():
+            assert figure.get_by_text("画像未収録（原典へのリンクのみ）", exact=True).is_visible()
         if topic_id in new_images:
             photo = detail.locator("figure img")
             assert (

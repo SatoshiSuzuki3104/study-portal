@@ -86,6 +86,11 @@ export const topics = [
     en: 'Great Attractor',
     kind: '重力流の収束領域',
     body: '近傍銀河の固有運動を説明する質量集中領域。単一の天体やブラックホールではない。',
+    media: {
+      label: '図1｜橙色がグレート・アトラクター領域。黒線は再構成した速度場の流線',
+      credit: 'Tully et al. (2014)',
+      source: 'https://arxiv.org/pdf/1409.0880#page=6',
+    },
     refs: [
       'https://www.nature.com/articles/nature13674',
       'https://www.nature.com/articles/s41550-024-02370-0',
@@ -146,6 +151,11 @@ export const topics = [
     body: '天の川銀河、アンドロメダ銀河などを含む近傍の銀河群。',
     scale: 10000000,
     measure: '代表直径 約1000万光年',
+    media: {
+      label: '図1｜銀河座標で見た局所銀河群。上段は天の川の衛星銀河、中段はM31群と孤立銀河',
+      credit: 'Alan W. McConnachie',
+      source: 'https://arxiv.org/pdf/1204.1562#page=77',
+    },
     refs: [
       'https://science.nasa.gov/universe/galaxies/',
       'https://science.nasa.gov/earth/earth-observatory/the-galaxy-next-door/',
@@ -173,6 +183,13 @@ export const topics = [
     en: 'Virgo Cluster',
     kind: '銀河団',
     body: '近傍の銀河団。局所銀河群はその外側に位置する。おとめ座超銀河団と同一ではない。',
+    media: {
+      label: '銀河団中心部のM87とジェット。銀河団の一部を捉えたハッブル観測像',
+      credit:
+        'NASA, ESA and the Hubble Heritage Team (STScI/AURA). Acknowledgment: P. Cote and E. Baltz',
+      source:
+        'https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-87/',
+    },
     refs: [
       'https://science.nasa.gov/universe/galaxies/',
       'https://science.nasa.gov/universe/galaxies/large-scale-structures/',
@@ -202,6 +219,11 @@ export const topics = [
     body: '銀河分布の地図に現れる巨大な壁状構造。規模は構造の定義に依存する。',
     scale: 1370000000,
     measure: '2005年論文の長さ 約13.7億光年（採用した宇宙モデルによる）',
+    media: {
+      label: '図9｜共動座標で比較した銀河分布。SDSSの切片幅は4度、CfA2は12度',
+      credit: 'Gott et al., A Map of the Universe',
+      source: 'https://arxiv.org/pdf/astro-ph/0310571#page=51',
+    },
     refs: ['https://arxiv.org/abs/astro-ph/0310571'],
   },
   {
@@ -221,6 +243,11 @@ export const topics = [
     en: 'Cosmic Web',
     kind: '一般概念',
     body: '銀河団やフィラメント、壁状構造と低密度のボイドからなる大規模な物質分布。',
+    media: {
+      label: 'Cosmic Web Imagerによるクエーサー1549+19周辺の観測像。左下にガスのフィラメント',
+      credit: 'Christopher Martin (Caltech), Robert Hurt (Caltech)',
+      source: 'https://science.nasa.gov/universe/galaxies/large-scale-structures/',
+    },
     refs: [
       'https://science.nasa.gov/universe/galaxies/',
       'https://science.nasa.gov/universe/galaxies/large-scale-structures/',
@@ -243,6 +270,11 @@ export const topics = [
     en: 'Cosmic Void',
     kind: '一般概念',
     body: '銀河などの物質密度が周辺より低い広大な領域。完全な真空という意味ではない。',
+    media: {
+      label: '図2と拡張図3a｜密度図の青は低密度域。拡張図の暗い帯は天の川による観測の遮蔽',
+      credit: 'Tully et al. (2014)',
+      source: 'https://arxiv.org/pdf/1409.0880#page=7',
+    },
     refs: [
       'https://science.nasa.gov/universe/galaxies/',
       'https://science.nasa.gov/universe/galaxies/large-scale-structures/',
@@ -327,6 +359,11 @@ export const topics = [
     scale: 3475 / KM_PER_LIGHT_YEAR,
     measure: '赤道直径 約3,475 km',
     extra: '質量 約0.073 × 10²⁴ kg（NASA表の丸め値）',
+    media: {
+      label: '月探査機LROが撮影した月面のピエラッツォ・クレーター',
+      credit: 'NASA/GSFC/Arizona State University',
+      source: 'https://science.nasa.gov/moon/',
+    },
     refs: ['https://science.nasa.gov/moon/facts/', PLANET_FACTS, PLANET_FACTS_NOTES],
     lessons: [
       [
@@ -354,6 +391,11 @@ export const topics = [
     scale: 6792 / KM_PER_LIGHT_YEAR,
     measure: '赤道直径 約6,792 km',
     extra: '質量 約0.642 × 10²⁴ kg／太陽を基準とする軌道長半径 約228.0 × 10⁶ km（NASA表の丸め値）',
+    media: {
+      label: '火星探査車パーサヴィアランスがAirey Hillから撮影した993枚の全周合成像',
+      credit: 'NASA/JPL-Caltech/ASU/MSSS',
+      source: 'https://science.nasa.gov/mission/mars-2020-perseverance/science/',
+    },
     refs: ['https://science.nasa.gov/mars/facts/', PLANET_FACTS, PLANET_FACTS_NOTES],
     lessons: [
       [
@@ -381,6 +423,11 @@ export const topics = [
     scale: 142984 / KM_PER_LIGHT_YEAR,
     measure: '赤道直径 約142,984 km',
     extra: '質量 約1898 × 10²⁴ kg／太陽を基準とする軌道長半径 約778.5 × 10⁶ km（NASA表の丸め値）',
+    media: {
+      label: '2019年2月12日にジュノーが撮影した大赤斑。3枚を用いた色強調画像',
+      credit: 'Kevin M. Gill (CC-BY), NASA/JPL-Caltech/SwRI/MSSS',
+      source: 'https://science.nasa.gov/jupiter/facts/',
+    },
     refs: ['https://science.nasa.gov/jupiter/facts/', PLANET_FACTS, PLANET_FACTS_NOTES],
     lessons: [
       [
@@ -408,6 +455,11 @@ export const topics = [
     scale: 120536 / KM_PER_LIGHT_YEAR,
     measure: '赤道直径 約120,536 km',
     extra: '質量 約568 × 10²⁴ kg／太陽を基準とする軌道長半径 約1432.0 × 10⁶ km（NASA表の丸め値）',
+    media: {
+      label: '2016年10月28日のカッシーニ観測による土星と主な環',
+      credit: 'NASA/JPL-Caltech/Space Science Institute',
+      source: 'https://science.nasa.gov/saturn/facts/',
+    },
     refs: ['https://science.nasa.gov/saturn/facts/', PLANET_FACTS, PLANET_FACTS_NOTES],
     lessons: [
       [
@@ -435,6 +487,12 @@ export const topics = [
     scale: 4879 / KM_PER_LIGHT_YEAR,
     measure: '赤道直径 約4,879 km',
     extra: '質量 約0.330 × 10²⁴ kg／太陽を基準とする軌道長半径 約57.9 × 10⁶ km（NASA表の丸め値）',
+    media: {
+      label: 'メッセンジャーが撮影した水星。下部にドビュッシー・クレーター',
+      credit:
+        'NASA/Johns Hopkins University Applied Physics Laboratory/Carnegie Institution of Washington',
+      source: 'https://science.nasa.gov/mercury/facts/',
+    },
     refs: ['https://science.nasa.gov/mercury/facts/', PLANET_FACTS, PLANET_FACTS_NOTES],
     lessons: [
       [
@@ -562,6 +620,11 @@ export const topics = [
     en: 'Asteroids',
     kind: '小天体',
     body: '既知の小惑星の多くは、火星と木星の軌道の間にある小惑星帯で太陽を回る。',
+    media: {
+      label: '2019年3月7日にOSIRIS-RExのPolyCamが撮影したベンヌ南半球の岩塊',
+      credit: 'NASA',
+      source: 'https://science.nasa.gov/solar-system/asteroids/101955-bennu/',
+    },
     refs: ['https://science.nasa.gov/solar-system/asteroids/facts/'],
     lessons: [
       [
@@ -586,6 +649,11 @@ export const topics = [
     en: 'Comets',
     kind: '小天体',
     body: '太陽に近づくと核の氷からガスが出て、ちりとともに核の周囲にコマをつくる。',
+    media: {
+      label: '2005年7月4日、ディープ・インパクトの衝突実験から67秒後のテンペル第1彗星',
+      credit: 'NASA/JPL-Caltech/UMD',
+      source: 'https://science.nasa.gov/solar-system/comets/facts/',
+    },
     refs: ['https://science.nasa.gov/solar-system/comets/facts/'],
     lessons: [
       [
@@ -614,6 +682,11 @@ export const topics = [
     measure: '赤道直径 約2,376 km',
     extra:
       '質量 約0.0130 × 10²⁴ kg／太陽を基準とする軌道長半径 約5906.4 × 10⁶ km（NASA表の丸め値）',
+    media: {
+      label: 'ニューホライズンズが2015年7月13日に撮影した冥王星のハート形の地域',
+      credit: 'NASA/JHUAPL/SwRI',
+      source: 'https://science.nasa.gov/dwarf-planets/pluto/facts/',
+    },
     refs: ['https://science.nasa.gov/dwarf-planets/pluto/facts/', PLANET_FACTS, PLANET_FACTS_NOTES],
     lessons: [
       [
@@ -684,6 +757,11 @@ export const topics = [
     en: 'Sun',
     kind: '恒星',
     body: '太陽系の中心にある恒星。',
+    media: {
+      label: '太陽の極端紫外線像（SDO/AIA、17.1 nm）。2015年1月11日〜2016年1月21日の23枚を合成',
+      credit: 'NASA Goddard Space Flight Center/SDO/S. Wiessinger',
+      source: 'https://svs.gsfc.nasa.gov/12144/',
+    },
     refs: [
       'https://science.nasa.gov/sun/facts/',
       'https://nssdc.gsfc.nasa.gov/planetary/factsheet/ves.html',
@@ -742,6 +820,11 @@ export const topics = [
     en: 'Neutron Star',
     kind: '恒星残骸',
     body: '大質量星の進化末期に形成され得る高密度のコンパクト天体。',
+    media: {
+      label: '中性子星の一例、ほ座パルサー。チャンドラ観測像の中央の白い点',
+      credit: 'NASA/CXC/Univ of Toronto/M. Durant et al.',
+      source: 'https://science.nasa.gov/universe/stars/types/',
+    },
     refs: ['https://science.nasa.gov/universe/stars/types/'],
   },
   {
@@ -761,6 +844,11 @@ export const topics = [
     en: 'Pulsar',
     kind: '中性子星',
     body: '回転に伴い放射ビームが観測者の方向を周期的に通過する中性子星。',
+    media: {
+      label: 'ほ座パルサーとジェット。チャンドラのX線データを青で表示',
+      credit: 'NASA/CXC/Univ of Toronto/M. Durant et al.',
+      source: 'https://chandra.harvard.edu/photo/2013/vela/',
+    },
     refs: ['https://science.nasa.gov/universe/stars/types/'],
   },
   {
@@ -806,6 +894,11 @@ export const topics = [
     en: 'Coma Cluster',
     kind: '銀河団',
     body: '1000個を超える銀河を含む代表的な銀河団。NASAの解説では2000万光年を超える広がり。',
+    media: {
+      label: '図9｜CfA2グレートウォール中央のかみのけ座銀河団。銀河の分布図',
+      credit: 'Gott et al., A Map of the Universe',
+      source: 'https://arxiv.org/pdf/astro-ph/0310571#page=51',
+    },
     refs: ['https://science.nasa.gov/universe/galaxies/large-scale-structures/'],
     measure: '広がり 2000万光年超（下限表現のため比較軸から除外）',
   },
@@ -831,6 +924,11 @@ export const topics = [
     en: 'Shapley Supercluster',
     kind: '超銀河団・重力流域研究',
     body: 'シャプレー方向の銀河の集中域。2024年の研究で推定されたシャプレー重力流域の境界と、銀河の密度で定義する超銀河団の境界は定義が異なる。',
+    media: {
+      label: '図5｜速度場から推定したシャプレーなどの流域と流線の終点。質量集中の輪郭とは異なる',
+      credit: 'Valade et al. (2024)',
+      source: 'https://arxiv.org/pdf/2409.17261#page=12',
+    },
     refs: ['https://www.nature.com/articles/s41550-024-02370-0'],
   },
   {
@@ -855,6 +953,12 @@ export const topics = [
     en: 'Cosmic Microwave Background',
     kind: '一般概念',
     body: '宇宙誕生から約38万年後に光が物質とほぼ分離した時代に由来する放射。現在の温度は約2.7 K。',
+    media: {
+      label: 'WMAPの5周波数の地図を重み付け合成し、銀河系の前景放射を抑えた背景放射の温度ゆらぎ',
+      credit: 'NASA, LAMBDA Archive Team',
+      source:
+        'https://science.nasa.gov/astrophysics/programs/physics-of-the-cosmos/big-bang-and-the-evolution-of-the-universe/',
+    },
     refs: [
       'https://science.nasa.gov/astrophysics/programs/physics-of-the-cosmos/big-bang-and-the-evolution-of-the-universe/',
     ],
@@ -881,6 +985,13 @@ export const topics = [
     en: 'Dark Matter',
     kind: '一般概念',
     body: '光との相互作用で直接検出することが難しく、重力効果から存在が推定される物質成分。暗黒エネルギーとは別の概念。',
+    media: {
+      label:
+        '銀河団Abell 2744。赤はX線を放つガス、青は重力レンズから推定した暗黒物質を含む総質量分布',
+      credit:
+        'NASA, ESA, J. Merten (Institute for Theoretical Astrophysics, Heidelberg/Astronomical Observatory of Bologna), and D. Coe (STScI)',
+      source: 'https://science.nasa.gov/dark-energy/',
+    },
     refs: ['https://science.nasa.gov/dark-matter/'],
   },
   {
@@ -902,6 +1013,11 @@ export const topics = [
     en: 'Virgo Supercluster',
     kind: '局所超銀河団',
     body: 'おとめ座銀河団を中心に局所銀河群まで広がる銀河の分布に基づく呼称。銀河の固有運動から境界を推定したラニアケアとは定義が異なる。',
+    media: {
+      label: '図1｜緑が従来の局所超銀河団。外側の境界面はラニアケアの流域',
+      credit: 'Tully et al. (2014)',
+      source: 'https://arxiv.org/pdf/1409.0880#page=6',
+    },
     refs: ['https://arxiv.org/abs/1409.0880'],
   },
   {
@@ -930,6 +1046,11 @@ export const topics = [
       '粒子地平線は因果的な限界。宇宙背景放射が最後に散乱した面はその内側にあり、宇宙全体の端ではない。',
     scale: 92e9,
     measure: '現在の粒子地平線の推定直径 約920億光年（宇宙モデル依存）',
+    media: {
+      label: '図1｜粒子地平線と過去の光円錐を時空図で比較したモデル（ΩM＝0.3、ΩΛ＝0.7）',
+      credit: 'Davis & Lineweaver, Expanding Confusion',
+      source: 'https://arxiv.org/pdf/astro-ph/0310808#page=3',
+    },
     refs: [
       'https://www.nasa.gov/science-research/astrophysics/how-big-is-space-we-asked-a-nasa-expert-episode-61/',
       'https://arxiv.org/abs/astro-ph/0310808',
@@ -979,6 +1100,11 @@ export const topics = [
     en: 'Galaxy Morphology',
     kind: '分類',
     body: '銀河の形態は渦巻、楕円、不規則などに分けられる。観測方向や銀河同士の相互作用によっても見かけは変化する。',
+    media: {
+      label: '銀河の形態の一例。ハッブル宇宙望遠鏡による楕円銀河NGC 2865の観測像',
+      credit: 'ESA/Hubble & NASA',
+      source: 'https://science.nasa.gov/universe/galaxies/types/',
+    },
     refs: ['https://science.nasa.gov/universe/galaxies/types/'],
     lessons: [
       [
@@ -1004,6 +1130,12 @@ export const topics = [
     kind: '時空の波動',
     body: '一般相対性理論が予測する時空の変化の伝播。合体するブラックホールや中性子星などが発生源となり、レーザー干渉計で微小な相対距離変化を調べる。',
     extra: '2015年のGW150914はLIGOによる初の直接検出事例で、連星ブラックホールの合体と解釈された。',
+    media: {
+      label:
+        '図1｜GW150914。上段はフィルター処理した2検出器の観測波形、2段目の実線は数値相対論の波形',
+      credit: 'B. P. Abbott et al. (LIGO Scientific Collaboration and Virgo Collaboration)',
+      source: 'https://arxiv.org/pdf/1602.03837#page=2',
+    },
     refs: [
       'https://www.ligo.caltech.edu/page/what-are-gw',
       'https://www.ligo.caltech.edu/page/press-release-gw150914',
@@ -1032,6 +1164,11 @@ export const topics = [
     en: 'Dark Energy',
     kind: '宇宙論のモデル成分',
     body: '宇宙の加速膨張を説明するために導入される成分。宇宙定数などのモデルがあるが、その物理的正体は未解明。',
+    media: {
+      label: '図5｜超新星の等級と赤方偏移。観測値と宇宙定数を含む複数の膨張モデルの予測を比較',
+      credit: 'Davis & Lineweaver, Expanding Confusion',
+      source: 'https://arxiv.org/pdf/astro-ph/0310808#page=14',
+    },
     refs: ['https://science.nasa.gov/dark-energy/'],
     lessons: [
       ['導入', '遠方のIa型超新星の明るさと赤方偏移を調べると、宇宙の膨張史を制約できます。'],

@@ -1,0 +1,8 @@
+{
+  "contract_version": 1,
+  "metric_id": "PWR.09",
+  "title_ja": "風力発電出力",
+  "unit": "MW",
+  "revision": 1,
+  "status": "作成中"
+}

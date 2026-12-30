@@ -100,3 +100,96 @@ test('different review modes keep the winning cursor and both learning edits', (
   );
   assert.deepEqual(conflicts, []);
 });
+
+test('a filter edit takes its own cursor over navigation in the previous deck', () => {
+  const base = {
+    homeReviewMode: 'due',
+    homeReviewFilters: select(),
+    homeReviewProgress: { seed: 5, position: 1, updated: 100 },
+    records: {},
+  };
+  const filtered = {
+    ...base,
+    homeReviewFilters: select(all.slice(1)),
+    homeReviewProgress: { seed: 6, position: 0, revealed: null, updated: 200 },
+    records: { left: { status: 'done' } },
+  };
+  const moved = {
+    ...base,
+    homeReviewProgress: { seed: 5, position: 54321, revealed: 'previous-deck', updated: 300 },
+    records: { right: { status: 'done' } },
+  };
+  for (const [local, remote] of [
+    [filtered, moved],
+    [moved, filtered],
+  ]) {
+    const conflicts = [];
+    const merged = JSON.parse(JSON.stringify(merge(base, local, remote, [], conflicts)));
+    assert.deepEqual(conflicts, []);
+    assert.deepEqual(merged.homeReviewFilters, filtered.homeReviewFilters);
+    assert.deepEqual(merged.homeReviewProgress, filtered.homeReviewProgress);
+    assert.deepEqual(merged.records, { ...filtered.records, ...moved.records });
+  }
+});
+
+test('independently edited review filters keep both changes and start the combined deck fresh', () => {
+  const base = { homeReviewMode: 'due', homeReviewFilters: select(), records: {} };
+  const local = {
+    ...base,
+    homeReviewFilters: select(all.slice(1)),
+    homeReviewProgress: { seed: 6, position: 25, revealed: 'left', updated: 200 },
+    records: { left: { status: 'done' } },
+  };
+  const remote = {
+    ...base,
+    homeReviewFilters: select(all, ['sekoP']),
+    homeReviewProgress: { seed: 7, position: 49, revealed: 'right', updated: 300 },
+    records: { right: { status: 'done' } },
+  };
+  for (const [first, second] of [
+    [local, remote],
+    [remote, local],
+  ]) {
+    const conflicts = [];
+    const merged = JSON.parse(JSON.stringify(merge(base, first, second, [], conflicts)));
+    assert.deepEqual(conflicts, []);
+    assert.deepEqual(merged.homeReviewFilters, select(all.slice(1), ['sekoP']));
+    assert.equal(merged.homeReviewProgress, undefined);
+    assert.deepEqual(merged.records, { ...local.records, ...remote.records });
+  }
+});
+
+test('card views converge by device and review events survive repeated sync', () => {
+  const snapshot = (viewCounts, cardReviews) => ({
+    v15: { sp32: { cards: { sample: { viewCounts } }, cardReviews } },
+  });
+  const shared = { common: { key: 'sample', correct: true } };
+  const pc = { pc: { key: 'sample', correct: false } };
+  const phone = { phone: { key: 'sample', correct: true } };
+  const base = snapshot({ same: 0 }, shared);
+  const left = snapshot({ same: 4, phone: 2 }, { ...shared, ...phone });
+  const right = snapshot({ same: 1, pc: 3 }, { ...shared, ...pc });
+  const expected = snapshot({ same: 4, phone: 2, pc: 3 }, { ...shared, ...phone, ...pc });
+  for (const [a, b] of [
+    [left, right],
+    [right, left],
+    [expected, right],
+  ]) {
+    const conflicts = [];
+    const result = merge(base, a, b, [], conflicts);
+    assert.deepEqual(conflicts, []);
+    assert.deepEqual(JSON.parse(JSON.stringify(result)), expected);
+  }
+});
+
+test('invalid counters, deletion conflicts and unrelated fields still require a choice', () => {
+  const path = ['v15', 'sp32', 'cards', 'sample', 'viewCounts', 'device'];
+  for (const value of [undefined, -1, 1.5, '1', Number.MAX_SAFE_INTEGER + 1]) {
+    const conflicts = [];
+    merge(2, 4, value, path, conflicts);
+    assert.equal(conflicts.length, 1);
+  }
+  const conflicts = [];
+  merge(0, 4, 1, ['v15', 'sp32', 'cards', 'sample', 'answer', 'device'], conflicts);
+  assert.equal(conflicts.length, 1);
+});

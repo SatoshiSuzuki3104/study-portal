@@ -548,7 +548,14 @@
     "category": "海洋生物",
     "body": "生物自身の化学反応で光が生じます。深海ではコミュニケーションや捕食などに関係します。",
     "url": "https://oceanexplorer.noaa.gov/ocean-fact/bioluminescence/",
-    "credit": "NOAA"
+    "credit": "NOAA",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/imagerecords/149000/149017/indonesia_vir_2019216.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/earth/earth-observatory/hunting-milky-seas-by-satellite-149017/",
+      "credit": "NASA Earth Observatory images by Joshua Stevens, using VIIRS day-night band data from the Suomi National Polar-orbiting Partnership, MODIS data from NASA's Ocean Color Web, and data courtesy of Miller, S. D., et al. (2021).",
+      "license": "NASA Earth Science reuse policy"
+    },
+    "summary": "2019年8月4日、Suomi NPP衛星のVIIRSがジャワ島南方の海に広がる淡い光を観測しました。海面が乳白色に光る「ミルキーシー」の例です。発光した生物の種類は画像だけでは特定できません。"
   },
   {
     "id": "P11",
@@ -661,7 +668,14 @@
     "category": "天文",
     "body": "赤外線の波長によってガスや塵の見え方が異なります。星形成の環境を知る手段です。",
     "url": "https://science.nasa.gov/asset/webb/pillars-of-creation-nircam-and-miri-composite-image/",
-    "credit": "NASA"
+    "credit": "NASA",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/missions/webb/outreach/migrated/2022/STScI-01GK2KMYS6HADS6ND8NRHG53RP.png?fit=clip&h=300&w=320",
+      "source": "https://esawebb.org/images/pillarsofcreation_composite/",
+      "credit": "NASA, ESA, CSA, STScI, J. DePasquale (STScI), A. Pagan (STScI), A. M. Koekemoer (STScI)",
+      "license": "CC BY 4.0"
+    },
+    "summary": "約6,500光年先のわし星雲にある「創造の柱」です。ウェッブ宇宙望遠鏡の近赤外線カメラと中間赤外線装置の観測を合成し、星の分布と塵の構造を色分けして示しています。"
   },
   {
     "id": "P19",
@@ -1041,7 +1055,14 @@
     "category": "海洋",
     "body": "海面付近の水の移動に伴い、深層の冷たい水が上がる現象です。海水温の分布や栄養塩供給に関係します。",
     "url": "https://oceanservice.noaa.gov/education/tutorial_currents/03coastal4.html",
-    "credit": "NOAA"
+    "credit": "NOAA",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/imagerecords/5000/5147/tehuantepec_tmo_2005004.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/earth/earth-observatory/cold-water-upwelling-in-the-gulf-of-tehuantepec-5147/",
+      "credit": "NASA Earth Observatory. Images courtesy Norman Kuring, MODIS Ocean Color Team",
+      "license": "NASA Earth Science reuse policy"
+    },
+    "summary": "2005年1月4日、Aqua衛星のMODISがメキシコのテワンテペク湾を観測しました。上は海面水温、下はクロロフィル濃度です。強風で表層の海水が移動すると、下から冷たく栄養塩の多い水が湧き上がります。"
   },
   {
     "id": "P28",
@@ -1049,7 +1070,14 @@
     "category": "海洋",
     "body": "海水内部の密度成層を境に波が伝わる現象です。海面の波とは異なる海洋内部の運動を調べる入口です。",
     "url": "https://oceanservice.noaa.gov/ocean/five-ocean-terms.html",
-    "credit": "NOAA"
+    "credit": "NOAA",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/imagerecords/44000/44567/internal_ali_2007065.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/earth/earth-observatory/internal-waves-in-the-indian-ocean-44567/",
+      "credit": "NASA Earth Observatory image created by Jesse Allen and Robert Simmon, using EO-1 ALI data provided courtesy of the NASA EO-1 team.",
+      "license": "NASA Earth Science reuse policy"
+    },
+    "summary": "2007年3月6日、衛星EO-1がアンダマン諸島付近を撮影しました。海中の密度の異なる層の境界を進む内部波が海面の細かな波を変え、太陽光の反射に明暗の帯が現れています。"
   },
   {
     "id": "P29",
@@ -1072,7 +1100,14 @@
     "category": "海洋",
     "body": "ファンディ湾周辺の狭い水路で潮流が地形の影響を受け、大きな渦が形成されます。流れと地形の関係を示す事例です。",
     "url": "https://oceanservice.noaa.gov/facts/old-sow.html",
-    "credit": "NOAA"
+    "credit": "NOAA",
+    "photo": {
+      "source": "https://oceanservice.noaa.gov/facts/old-sow.html",
+      "url": "https://oceanservice.noaa.gov/facts/oldsow.jpg",
+      "credit": "NOAA / National Ocean Service（改変なし）",
+      "license": "Public Domain"
+    },
+    "summary": "ファンディ湾周辺の狭い水路で潮流が地形の影響を受け、大きな渦が形成されます。流れと地形の関係を示す事例です。 写真はオールド・ソウの渦潮が作る乱流の一部です。渦全体の形は写っていません。"
   },
   {
     "id": "V26",
@@ -1431,7 +1466,14 @@
     "category": "海洋・水文",
     "body": "閉じた水域や半閉鎖水域で水位が周期的に振動する現象。風や気圧などの外力と水域の形状が関係します。",
     "url": "https://oceanservice.noaa.gov/facts/seiche.html?lv=true",
-    "credit": "NOAA"
+    "credit": "NOAA",
+    "photo": {
+      "source": "https://www.flickr.com/photos/noaa_glerl/8740815269/",
+      "url": "https://live.staticflickr.com/7284/8740815269_8ea778a722_z.jpg",
+      "credit": "J. Chaffin, OSU / NOAA GLERL, 3627（改変なし）",
+      "license": "CC BY-SA 2.0"
+    },
+    "summary": "閉じた水域や半閉鎖水域で水位が周期的に振動する現象。風や気圧などの外力と水域の形状が関係します。 2013年2月19日、エリー湖のプットインベイで副振動により水位が下がった場面です。"
   },
   {
     "id": "P37",
@@ -1477,7 +1519,14 @@
     "category": "雪氷",
     "body": "海氷の表面で水蒸気が氷として付着し、花のような結晶を形成することがあります。相変化と結晶成長に注目します。",
     "url": "https://nsidc.org/learn/parts-cryosphere/sea-ice/science-sea-ice",
-    "credit": "米国雪氷データセンター"
+    "credit": "米国雪氷データセンター",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Frostflowers2.png",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/archive/e/ef/20130922145732%21Frostflowers2.png",
+      "credit": "Triboy123 / Frostflowers2.png, Wikimedia Commons（2010年初版）（改変なし）",
+      "license": "Public Domain"
+    },
+    "summary": "海氷の表面で水蒸気が氷として付着し、花のような結晶を形成することがあります。相変化と結晶成長に注目します。 2005年3月1日、北極の若い海氷の表面に成長した霜の花です。"
   },
   {
     "id": "V36",
@@ -2486,7 +2535,14 @@
     "category": "気象",
     "body": "雷雨が帯状に連なる組織化した対流。強風や雷、激しい降水を伴うため安全な場所で情報を確認します。",
     "url": "https://www.weather.gov/owlie/weird-weather",
-    "credit": "米国国立気象局"
+    "credit": "米国国立気象局",
+    "photo": {
+      "source": "https://www.flickr.com/photos/esa_events/49272973253/",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ea/Squall_line_%2849272973253%29.jpg/500px-Squall_line_%2849272973253%29.jpg",
+      "credit": "Squall line, ESA-L.Parmitano (ESA_events), 461B4062-1（Wikimedia Commons配信の縮小版）",
+      "license": "CC BY-SA 2.0"
+    },
+    "summary": "雷雨が帯状に連なる組織化した対流。強風や雷、激しい降水を伴うため安全な場所で情報を確認します。 2019年8月30日、国際宇宙ステーションから撮影した米国カロライナ上空のスコールラインです。"
   },
   {
     "id": "P60",
@@ -3882,7 +3938,14 @@
     "category": "気象",
     "body": "極低温の空気中に微小な氷粒子が浮遊して視程を低下させる現象。",
     "url": "https://forecast.weather.gov/glossary.php?word=fog",
-    "credit": "米国国立気象局"
+    "credit": "米国国立気象局",
+    "photo": {
+      "source": "https://commons.wikimedia.org/wiki/File:Ice_Fog_in_Fairbanks_Alaska.webp",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/e/e8/Ice_Fog_in_Fairbanks_Alaska.webp",
+      "credit": "Akbettyplatt / Ice Fog in Fairbanks Alaska（改変なし）",
+      "license": "CC0 1.0"
+    },
+    "summary": "極低温の空気中に微小な氷粒子が浮遊して視程を低下させる現象。 2026年1月2日、アラスカ州フェアバンクスで氷霧を通して見た太陽です。"
   },
   {
     "id": "P90",
@@ -3890,7 +3953,14 @@
     "category": "気象",
     "body": "夜間の放射冷却で地表付近の空気が露点まで冷えて生じる霧。",
     "url": "https://forecast.weather.gov/glossary.php?word=fog",
-    "credit": "米国国立気象局"
+    "credit": "米国国立気象局",
+    "photo": {
+      "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/imagerecords/144000/144150/blueridge_vir_2018297.jpg?fit=clip&h=150&w=150",
+      "source": "https://science.nasa.gov/earth/earth-observatory/its-valley-fog-season-144150/",
+      "credit": "NASA Earth Observatory images by Joshua Stevens, using MODIS data from NASA EOSDIS/LANCE and GIBS/Worldview and VIIRS day-night band data from the Suomi National Polar-orbiting Partnership.",
+      "license": "NASA Earth Science reuse policy"
+    },
+    "summary": "2018年10月24日未明、Suomi NPP衛星のVIIRSが米国ウェストバージニア州の谷霧を観測しました。夜間に地表が熱を放出し、冷えた空気が谷に集まって露点に達すると霧が生じます。"
   },
   {
     "id": "P91",
@@ -3898,7 +3968,14 @@
     "category": "気象",
     "body": "暖かい雨から供給された水蒸気が冷たい空気中で凝結する現象。",
     "url": "https://forecast.weather.gov/glossary.php?word=fog",
-    "credit": "米国国立気象局"
+    "credit": "米国国立気象局",
+    "photo": {
+      "source": "https://www.flickr.com/photos/nicholas_t/14925943820/",
+      "url": "https://live.staticflickr.com/3863/14925943820_43a1b1a5b2_b.jpg",
+      "credit": "Nicholas_T / Rider Park (3)（改変なし）",
+      "license": "CC BY 2.0"
+    },
+    "summary": "暖かい雨から供給された水蒸気が冷たい空気中で凝結する現象。 2014年8月31日、ライダー公園の雨霧です。撮影者は長く続いた強い雨に加え、地形による空気の上昇も霧の発生に寄与したと説明しています。"
   },
   {
     "id": "P92",
@@ -3936,7 +4013,14 @@
     "category": "気象",
     "body": "湿った空気が斜面を上昇して断熱冷却し、凝結する現象。",
     "url": "https://forecast.weather.gov/glossary.php?word=fog",
-    "credit": "米国国立気象局"
+    "credit": "米国国立気象局",
+    "photo": {
+      "source": "https://www.flickr.com/photos/noaaphotolib/19590678498/",
+      "url": "https://live.staticflickr.com/332/19590678498_22a65209ee_b.jpg",
+      "credit": "CST Tami Beduhn / Crew and Officers of NOAA Ship FAIRWEATHER / NOAA Photo Library, NWS Collection, wea04719（改変なし）",
+      "license": "CC BY 2.0"
+    },
+    "summary": "湿った空気が斜面を上昇して断熱冷却し、凝結する現象。 2010年7月28日、島の斜面を空気が上昇して生じた滑昇霧です。風は写真の左から右へ吹いています。"
   },
   {
     "id": "P95",
@@ -3944,7 +4028,14 @@
     "category": "気象",
     "body": "雷雨の強い下降気流が地表に達して広がる現象。強風に注意し屋内で学びます。",
     "url": "https://www.weather.gov/oun/stormspotting",
-    "credit": "米国国立気象局"
+    "credit": "米国国立気象局",
+    "photo": {
+      "source": "https://www.weather.gov/spotterguide/downbursts",
+      "url": "https://www.weather.gov/images/spotterguide/down_wetburst1.jpg",
+      "credit": "NOAA / National Weather Service, Downbursts（改変なし）",
+      "license": "Public Domain"
+    },
+    "summary": "雷雨の強い下降気流が地表に達して広がる現象。強風に注意し屋内で学びます。 降水を伴う湿潤型ダウンバーストの一例です。米国立気象局はこの写真を湿潤型マイクロバーストとして紹介しています。"
   },
   {
     "id": "P96",
@@ -3952,7 +4043,14 @@
     "category": "気象",
     "body": "局地的な下降気流による強い吹き出し。航空や地上の安全に関係します。",
     "url": "https://www.weather.gov/spotterguide/downbursts",
-    "credit": "米国国立気象局"
+    "credit": "米国国立気象局",
+    "photo": {
+      "source": "https://www.weather.gov/spotterguide/downbursts",
+      "url": "https://www.weather.gov/images/spotterguide/down_burst1.jpg",
+      "credit": "NOAA / National Weather Service, Downbursts（改変なし）",
+      "license": "Public Domain"
+    },
+    "summary": "局地的な下降気流による強い吹き出し。航空や地上の安全に関係します。 米国立気象局のマイクロバーストの連続写真からの一コマです。現象の規模はこの一枚だけでは判定できません。"
   },
   {
     "id": "P97",
