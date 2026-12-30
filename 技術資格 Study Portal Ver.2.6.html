@@ -1614,7 +1614,7 @@ function setupDailyCheckIn() {
   const night = el('section', '', 'card');
   night.id = 'bedtimeReview';
   home.prepend(diary, night);
-  let target, deck, previousDay, previousCards, previousReviews;
+  let target, previousDay, previousCards, previousReviews;
   function refresh() {
     if (home.hidden || !$('storageStartup').hidden || !window.portalDB?.ready) return;
     const now = Date.now();
@@ -1647,7 +1647,6 @@ function setupDailyCheckIn() {
     const cards = sp32Read('cards');
     const reviews = sp32Read('cardReviews');
     if (previousDay === day && cards === previousCards && reviews === previousReviews) return;
-    if (previousDay !== day) deck = null;
     previousDay = day;
     previousCards = cards;
     previousReviews = reviews;
@@ -1658,18 +1657,21 @@ function setupDailyCheckIn() {
       return Number.isFinite(time) ? time >= start && time <= now : event.date === day;
     }).sort((a, b) => Date.parse(a.time) - Date.parse(b.time));
     night.replaceChildren();
-    if (!events.length && !deck?.length) {
-      deck = homeReviewQueue(cards, day, 'all', sp32CardSchedule, null, null, cardRank)
+    // Keep the original order even if cards are added between launches.
+    const saved = sp32Read('bedtimeQuiz').current;
+    const resumed = saved?.day === day && Array.isArray(saved.ids);
+    const seed = Number(day.replaceAll('-', ''));
+    const deck = resumed ? saved.ids : events.length ? [] :
+      homeReviewQueue(cards, day, 'all', sp32CardSchedule, null, null, id => homeCardPosition(id, seed))
         .active.slice(0, 10).map(row => row.id);
-    }
-    const pending = deck?.filter(id => cards[id]?.q && cards[id].a && !cards[id].retired &&
-      !events.some(event => event.key === id)) || [];
+    const pending = deck.filter(id => cards[id]?.q && cards[id].a && !cards[id].retired &&
+      !events.some(event => event.key === id));
     if (pending.length) {
       const id = pending[0];
       const card = cards[id];
       const face = el('div', '', 'sp32Face');
       const actions = el('div', '', 'row');
-      night.append(el('h2', events.length ? '寝る前の一問一答' : '今日はまだ一問一答を解いていません'),
+      night.append(el('h2', events.length ? '寝る前の一問一答が途中です' : '今日はまだ一問一答を解いていません'),
         el('p', day + ' ・ あと' + pending.length + '問'), face, actions);
       face.append(el('h3', card.q));
       actions.append(answerAction('答えを表示', () => {
@@ -1678,6 +1680,9 @@ function setupDailyCheckIn() {
           answerAction(result, () => {
             const latest = sp32Read('cards')[id];
             if (!actions.isConnected || latest?.retired || latest?.q !== card.q || latest.a !== card.a) return refresh();
+            if (diaryDefaultDate() !== day) return refresh();
+            // Persist the deck and the first rating in the same write.
+            if (!resumed) sp32Write('bedtimeQuiz', 'current', { day, ids: deck });
             recordCardReview(id, result);
             sp32RenderCards();
           }, result === '理解できた' ? 'primary' : 'small')));
