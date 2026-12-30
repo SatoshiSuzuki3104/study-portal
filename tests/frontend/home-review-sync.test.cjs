@@ -193,3 +193,20 @@ test('invalid counters, deletion conflicts and unrelated fields still require a 
   merge(0, 4, 1, ['v15', 'sp32', 'cards', 'sample', 'answer', 'device'], conflicts);
   assert.equal(conflicts.length, 1);
 });
+
+test('first exam sync merges independent attempts and keeps a deletion over an old device copy', () => {
+  const exam = { id: 'old', year: 2025, qualification: 'met', passed: false };
+  const desktop = { examHistory: { 'exam:old': null, 'exam:a': { ...exam, id: 'a' } } };
+  const phone = { examHistory: { 'exam:old': exam, 'exam:b': { ...exam, id: 'b', passed: true } } };
+  for (const [local, remote] of [
+    [desktop, phone],
+    [phone, desktop],
+  ]) {
+    const conflicts = [];
+    const result = merge({}, local, remote, [], conflicts);
+    assert.deepEqual(conflicts, []);
+    assert.equal(result.examHistory['exam:old'], null);
+    assert.equal(result.examHistory['exam:a'].passed, false);
+    assert.equal(result.examHistory['exam:b'].passed, true);
+  }
+});

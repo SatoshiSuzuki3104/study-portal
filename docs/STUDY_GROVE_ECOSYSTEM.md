@@ -1,0 +1,122 @@
+# Study Grove ecosystem — phase 1 (#818)
+
+This is a testable game-state foundation for the follow-up to #815. It is **not
+yet loaded by the browser**. There are no changes to the existing timer,
+roadmap storage, diary, service worker, backend, or production data. Link the
+new module to the host only after the current grove UI is integrated.
+
+## Catalog and state contract
+
+- 30 island environments in stable unlock order; append new biome entries,
+  never reorder existing ones. Island index 0 is the starter meadow. Confirmed
+  lifetime earned trees unlock another island every 25 trees. Physical
+  tree fusion does not decrease lifetime progress.
+- 92 animal species, 5 color variants per species (460 combinations). Each
+  has a fictional material and HP/ATK; ATK is reserved for future gameplay.
+  Normal/pale/dark/gold/special weights are 80/9/6/4/1. Special colors are
+  different per environment. Food animals require five active individuals of
+  the same species on the same island before processing one.
+- 49 tree definitions include 30 native trees, eight seasonal trees,
+  and 11 celestial trees. Each draw has total weight 1000 and the mythic
+  constellation seed occupies one unit. Cosmic environments increase
+  other celestial tree odds. Fusion uses distinct active tree IDs and
+  consumes both atomically in the returned state. The final celestial level
+  discovers one of 15 stylized patterns (14 constellations and one asterism).
+  There is no real-sky claim. Patterns are eligible for background rendering
+  from 18:00 to 06:00 JST. They are plain normalized point data; no UI yet.
+- Seasonal tree drops and food recipes, non-celestial tree fusion, physical
+  animations, inventory UI, and a complete encyclopedia are later phases.
+
+## Integration checklist
+
+The host must:
+
+1. Work from the current #815 timer branch after its integration. Reuse the
+   existing account scope, finished-session validation and atomic repository
+   transaction. Never award from active timer projection or manual edits.
+2. Persist a stable account-associated random seed and schema-1 grove state,
+   using deliberately reviewed storage migration/backup integration. This
+   draft has no new persistent keys or database schema.
+3. Convert confirmed cumulative 25-minute milestones to immutable ordinals.
+   Establish the historical migration baseline once, avoiding reissuing past
+   rewards on reload/import. Supply trusted progress to recordIslandProgress
+   and rewardStudyTree. The state transition is pure; no external write
+   happens without the host transaction.
+4. Connect a real confirmed exercise-log source. The exercise event source
+   ID must be immutable across edits/import. Daily limit and duplicate source
+   checks exist in the reducer; an unverified user-provided event is not
+   proof of real exercise. Do not create reward-only workout records.
+5. Invoke state transitions against the **latest persisted account state**
+   inside a read-write transaction, not a stale tab copy. Persist the results
+   with event keys, HP, inventory, discovery and tree status together. Render
+   only after commit. Use a stable confirmed action ID for any retried
+   operation. This is still client-side integrity, not tamper-proof security.
+6. Integrate the diary via ecosystemDay using the verified existing date
+   boundary (default 04:00 JST in this adapter). Distinguish actual study
+   and exercise records from game rewards. Do not overwrite diary prose.
+7. Wire the timer UI and grove renderer to catalog data; leave existing
+   progress/record/backup flows intact. Add scoped multi-tab, reload,
+   migration, offline PWA and browser regression tests before deployment.
+
+Pure-state unit fixtures are synthetic. This phase does not verify browser,
+persistent multi-tab behavior, real workout records, or public deployment.
+
+## Culinary and provenance foundation (draft extension)
+
+- Added 48 pantry trees (27 seasoning trees) with stable real ingredient IDs,
+  15 original two-serving home-cooking recipes with ingredient quantities and
+  steps, six separate fantasy visual effects, and a catalogue checklist.
+- Tree harvest consumes one already-issued milestone credit across the entire
+  grove; seasonal trees require their harvest season. Every material award is
+  a dated source lot. Cooking consumes oldest eligible lots (FIFO), checks
+  available inventory, records a unique completed meal including the
+  ingredients/lot IDs, optional fantasy effect and completion timestamp.
+- The game-unit count is intentionally distinct from the display quantities
+  in the real recipe. Fantasy effects are game-only, not edible or real
+  ingredients. Image rendering and the actual cooking/warehouse/history UI
+  are not yet connected.
+- The event timeline supports type, island, material, and time filtering;
+  the diary reducer includes meals and material events. No independent
+  writes or actual exercise/diary/backup integration have been introduced.
+
+## Functional MVP and trial grove
+
+The preceding phase-1 sections describe the original isolated engine. This
+follow-up connects the timer, a small interactive garden, warehouse, tomato
+processing, simple recipes, HP collection, constellation fusion, animated
+icons, history and a diary-copy summary.
+
+- The trial garden is intentionally synthetic, starts with 20 harvest
+  credits, tomato/rice/egg/water/oil/salt/star trees, a gold rabbit and two
+  constellation-IV trees. It exists only in module memory; no demo operation
+  enters the account-scoped ledger, real progress, diary or backups. Reset
+  simply replaces the demo state. Switch demo/real from the grove panel.
+- Tomato processing consumes three tracked tomato units and creates a
+  ketchup lot with its parent input lots. The omelet-rice recipe displays
+  general real ingredients/steps separately from fictional decoration.
+- Optional fields `groveStudyQueue` and `grove` are introduced in the existing
+  account-scoped IDB ledger object (no DB/object-store name, root schema,
+  timer-session shape or other storage key changes). Explicit live timer
+  finalization enqueues a source; hidden-tab valid NEXUS completion also
+  enqueues. Manual, imported, stale/review-required and preexisting sessions
+  are not credited. Claims validate the current session interval against
+  the queued source, count each unique ID once and commit grove state together
+  with queue/claim status by the existing read-write repository. Timer records
+  are never edited by grove. Source queue and game state remain account scoped.
+- Export includes optional grove fields. Existing study merge-backup preserves
+  local grove state and intentionally does not restore imported grove state;
+  the UI discloses this MVP limitation. A future reviewed validation and
+  conflict-resolution policy is needed before grove imports/merging.
+- Real exercise is explicitly self-reported, with a confirmation and
+  three-reward daily cap. It is not sensor verified. Local tampering cannot be
+  completely prevented. Diary copy is manual: no automatic editing of diary
+  prose in the MVP.
+- Hidden development chronicle: in the trial grove, click its heading five
+  consecutive times (keyboard Enter also works). Actual prior GitHub
+  timestamps and links are shown; the timeline points to the live PR commit
+  list. Future changes should append verified prior commit records; a commit
+  cannot truthfully contain its own SHA. Rollback of this UI hides the optional
+  fields but preserves them; old timer code continues to use the existing
+  ledger data contract.
+- Cache revision includes the new module dependencies and roadmap v2 assets;
+  PWA regression asserts that all grove modules are precached.

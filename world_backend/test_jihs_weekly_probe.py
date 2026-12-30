@@ -4,8 +4,22 @@ import hashlib
 import csv
 import io
 import unittest
+import tempfile
+import json
+from pathlib import Path
+from unittest.mock import patch
 
-from jihs_weekly_probe import DISEASES, MAX_BYTES, PREFECTURES, TITLE, inspect, source_url
+from jihs_weekly_preview import preview, snapshot
+
+from jihs_weekly_probe import (
+    DISEASES,
+    MAX_BYTES,
+    PREFECTURES,
+    TITLE,
+    inspect,
+    main,
+    source_url,
+)
 
 
 def synthetic_table():
@@ -32,6 +46,79 @@ def validate(rows):
 
 
 class TestWeeklyProbe(unittest.TestCase):
+    def test_offline_cli_validates_and_writes_only_processed_evidence(self):
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder) / "evidence.json"
+            args = ["probe", "--year", "2026", "--week", "48", "--output", str(target)]
+            raw = encode(synthetic_table())
+            with patch("sys.argv", args), patch("urllib.request.urlopen") as request:
+                response = request.return_value.__enter__.return_value
+                response.status = 200
+                response.geturl.return_value = source_url(2026, 48)
+                response.read.return_value = raw
+                main()
+                request.assert_called_once()
+                self.assertEqual(request.call_args.args[0].full_url, source_url(2026, 48))
+                response.read.assert_called_once_with(MAX_BYTES + 1)
+            report = json.loads(target.read_text(encoding="utf-8"))
+            self.assertNotIn("first_rows", report)
+            self.assertEqual(report["sha256"], hashlib.sha256(raw).hexdigest())
+            self.assertEqual(report["semantic_validation"], "validated")
+            self.assertTrue(report["source_attribution"] and report["processing_note"])
+            self.assertEqual(len(preview([report])["points"]), 12)
+
+    def test_unused_columns_reject_notes(self):
+        rows = synthetic_table()
+        for i, row in enumerate(rows):
+            row.extend(
+                {2: ["対象外", ""], 3: ["報告", "定当"]}.get(
+                    i, ["1", "0.10"] if 4 <= i < len(rows) - 1 else ["", ""]
+                )
+            )
+        validate(rows)
+        for i, j, note in [(2, -2, "対象外（注）"), (4, -1, "※"), (-2, -2, "転載不可")]:
+            old = rows[i][j]
+            rows[i][j] = note
+            with self.assertRaisesRegex(ValueError, "注記候補"):
+                validate(rows)
+            rows[i][j] = old
+        rows[4][-1] = "※"
+        rows.insert(4, [])
+        with self.assertRaisesRegex(ValueError, "先頭R6C9"):
+            validate(rows)
+
+    def test_previous_evidence_never_emits_points(self):
+        report = dict(
+            validate(synthetic_table()),
+            requested_year=2026,
+            requested_week=48,
+            source_url=source_url(2026, 48),
+            fetched_at="2026-12-03T00:00:00Z",
+        )
+        old = snapshot(report, preview([report])["points"])
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "synthetic.json"
+
+            def check(expected):
+                raw = json.dumps(old).encode()
+                path.write_bytes(raw)
+                pin = hashlib.sha256(raw).hexdigest()
+                result = preview([report], previous_evidence=(path, pin))
+                self.assertEqual(result["points"], [])
+                self.assertIn(expected, result["decision"])
+                self.assertEqual(path.read_bytes(), raw)
+
+            check("同一・重複なし")
+            old["sha"] = "a" * 64
+            check("原本のみ変更")
+            old["key"][0] = "https://example.invalid/old"
+            check("同週URL変更")
+            path.unlink()
+            self.assertEqual(
+                preview([report], previous_evidence=(path, "a" * 64))["decision"],
+                "履歴紛失",
+            )
+
     def test_utf8_bom(self):
         raw = "地域,報告数\n大阪,0\n".encode("utf-8-sig")
         result = inspect(raw)

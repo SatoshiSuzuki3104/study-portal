@@ -17,7 +17,46 @@ async function letterKey(password, salt) {
   );
 }
 
-export function openOrigin(days, key, completed, valid) {
+// Only extend the original f40bb900 response after cloud.js verifies the owner.
+export function originHistory(days, { merges, revision } = {}) {
+  const legacy = [16, 13, 124, 923, 692, 330, 75, 42, 94, 165];
+  if (
+    revision != null ||
+    merges != null ||
+    days.length !== legacy.length ||
+    !legacy.every((count, i) => days[i][0] === count)
+  ) {
+    return { days, merges, revision };
+  }
+  // Later merges also brought in commits dated before December 15.
+  const counts = [16, 13, 124, 1010, 818, 339, 75, 44, 100, 294];
+  return {
+    revision: '0883719a',
+    merges: 1186,
+    days: [
+      ...days.map(([, sha, title], i) => [counts[i], sha, title]),
+      [50, 'ec33f20f', 'PWAのキャッシュと参照バージョンを統一'],
+      [83, 'dbb754da', 'チャット教材のHTML表示に対応'],
+      [7, 'c2509442', 'ブラウザ間で教材の表示寸法を比較'],
+      [0, '', 'コミットなし'],
+      [0, '', 'コミットなし'],
+      [0, '', 'コミットなし'],
+      [2, '928f5c22', '学習教材の参考画像の枚数を検査'],
+      [85, '71239e63', '世界銀行の観測データのヘッダーに対応'],
+      [58, '57aee1d4', 'スクショから選択肢別の解説付き問題を生成'],
+      [29, '5aebd5e1', '論文探求に4色のキーワード検索を追加'],
+      [3, '91be0ee1', '論文の根拠表示をブラウザで検証'],
+      [57, '09619fff', '資格の一問一答を難易度別に拡充'],
+      [40, 'abbe50d6', 'COSMOSの26テーマに研究機関の図を案内'],
+      [29, '0fc23613', 'カードCSVの読み込み量を制限'],
+      [37, 'b17b2c60', '復習カードから同じ大問の過去問を開く'],
+      [28, 'be54a609', 'JIHSの収集処理をオフラインで検証'],
+    ],
+  };
+}
+
+export function openOrigin(rows, key, completed, valid, archive) {
+  const { days, merges, revision } = originHistory(rows, archive);
   if (!document.querySelector('link[data-origin]')) {
     const style = el('link', '');
     style.rel = 'stylesheet';
@@ -48,8 +87,17 @@ export function openOrigin(days, key, completed, valid) {
   const total = days.reduce((sum, [count]) => sum + count, 0);
   git.append(
     el('strong', total.toLocaleString('ja-JP') + ' commits'),
-    el('p', '実測 · うちマージ 804 件。全参加者の合計。'),
-    el('small', '2026.12.05 — 12.14 ｜ main @ f40bb900'),
+    el(
+      'p',
+      merges == null
+        ? '全参加者の合計。'
+        : `実測 · うちマージ ${merges.toLocaleString('ja-JP')} 件。全参加者の合計。`,
+    ),
+    el(
+      'small',
+      `2026.12.05 — 12.${String(days.length + 4).padStart(2, '0')}` +
+        (revision ? ' ｜ main @ ' + revision : ''),
+    ),
   );
   const study = exhibit('02　学習実績');
   study.append(
@@ -58,8 +106,8 @@ export function openOrigin(days, key, completed, valid) {
   );
   const history = exhibit('03　開発年代記');
   history.classList.add('origin-wide');
-  history.append(el('p', '初期14日間 ｜ 実測 · コミット日別の件数と代表リビジョン'));
-  for (let day = 0; day < 14; day++) {
+  history.append(el('p', '開発初日から ｜ 実測 · コミット日別の件数と代表リビジョン'));
+  for (let day = 0; day < Math.max(14, days.length); day++) {
     const [count, sha, title] = days[day] || [];
     const row = el('div', '', 'origin-day');
     row.append(
@@ -72,7 +120,7 @@ export function openOrigin(days, key, completed, valid) {
   }
   const value = exhibit('04　資産価値試算');
   value.classList.add('origin-wide');
-  // Snapshot at fdb2227e. Person-days are assumptions, not Git-derived time.
+  // Snapshot at 0883719a. Person-days are assumptions, not Git-derived time.
   const work = [
     ['学習・実務・研究・文献（4モード）', 60],
     ['世界知識・観測・解析（3モード）とデータ収集', 130],
@@ -114,7 +162,7 @@ export function openOrigin(days, key, completed, valid) {
   basis.append(
     el(
       'p',
-      '2026年12月14日時点（fdb2227e）。主要JSの行数は学習3,996行、世界観測・解析14,594行、百科事典5,277行、同期・保存・オフライン2,286行。',
+      '2026年12月30日時点（0883719a）。主要JSの行数は学習4,308行、世界観測・解析15,052行、百科事典5,281行、同期・保存・オフライン2,770行。',
     ),
     el(
       'small',

@@ -16,6 +16,8 @@ import {
   checkpoint,
   timeByDay,
 } from './roadmap-core.mjs';
+import { enqueueGroveStudy, claimGroveStudy, createGroveDemo } from './grove-mvp.mjs';
+import { grovePanel, applyGroveAction } from './grove-ui.mjs';
 
 const repository = createLedgerRepository(window.indexedDB);
 const owner = crypto.randomUUID();
@@ -27,6 +29,12 @@ let editing = null;
 let waiting = false;
 let message = '';
 let contextTicket = 0;
+let groveDemo = false;
+let demoGrove = null;
+let groveView = 'forest';
+let groveIsland = 0;
+let groveNight = false;
+let groveDev = false;
 
 function node(tag, text = '', className = '') {
   const element = document.createElement(tag);
@@ -63,6 +71,144 @@ function qualifications() {
 function nameOf(id) {
   return qualifications().find((item) => item.id === id)?.name || id;
 }
+let accountResults = {};
+let refreshResults;
+let resultsReady = false;
+function visibleResults() {
+  const rows = new Map((ledger.examResults || []).map((row) => [row.id, row]));
+  for (const [key, row] of Object.entries(accountResults)) {
+    if (!key.startsWith('exam:')) continue;
+    const id = key.slice(5);
+    if (row === null) rows.delete(id);
+    else if (row?.id === id && typeof row.passed === 'boolean' && Number.isInteger(row.year))
+      rows.set(id, row);
+  }
+  for (const id of ledger.removedExamIds || []) rows.delete(id);
+  return [...rows.values()];
+}
+function syncResults() {
+  if (!scope || scope === 'guest' || scope !== hostScope()) return;
+  try {
+    const next = window.portalExamHistory?.(
+      scope,
+      ledger.examResults || [],
+      ledger.removedExamIds || [],
+    );
+    if (
+      resultsReady === !!next &&
+      (!next || JSON.stringify(next) === JSON.stringify(accountResults))
+    )
+      return;
+    resultsReady = !!next;
+    if (next) accountResults = next;
+    if (dialog.open) refreshResults?.();
+  } catch (error) {
+    resultsReady = false;
+    feedback('受験履歴は端末保存のみです。' + error.message);
+  }
+}
+function examResults(id) {
+  return visibleResults()
+    .filter((row) => row.qualification === id)
+    .reverse()
+    .sort((a, b) => b.year - a.year);
+}
+function resultLabel(row) {
+  return row.year + '年 ' + (row.passed ? '⭕ 合格' : '❌ 不合格');
+}
+function qualificationButtons() {
+  const group = node('div', '', 'nx-qualification-buttons');
+  group.setAttribute('role', 'group');
+  group.setAttribute('aria-label', '学習する資格');
+  const caption = node('div');
+  const choices = qualifications();
+  const results = node('details');
+  const summary = node('summary');
+  const history = node('div');
+  const currentYear = Number(jstDate(Date.now()).slice(0, 4));
+  const year = input('number', currentYear, { min: 1900, max: currentYear, required: true });
+  let selected = currentQualification();
+  function drawResults() {
+    const rows = examResults(selected);
+    summary.textContent =
+      (scope === 'guest'
+        ? '受験履歴・登録（この端末）'
+        : resultsReady
+          ? '受験履歴・登録（アカウント同期）'
+          : '受験履歴・登録（同期待ち）') +
+      (rows.length
+        ? '　' + resultLabel(rows[0]) + (rows.length > 1 ? ' ほか' + (rows.length - 1) + '件' : '')
+        : '');
+    history.replaceChildren();
+    for (const row of rows) {
+      const line = node('div', '', 'row');
+      line.append(
+        node('span', resultLabel(row)),
+        button('削除', async () => {
+          if (!confirm(nameOf(row.qualification) + ' ' + resultLabel(row) + 'を削除しますか？'))
+            return;
+          const signedIn = scope !== 'guest';
+          if (
+            await change(
+              (saved) => {
+                saved.examResults = (saved.examResults || []).filter((item) => item.id !== row.id);
+                if (signedIn) (saved.removedExamIds ??= []).push(row.id);
+              },
+              '受験記録を削除しました',
+              false,
+            )
+          )
+            drawResults();
+        }),
+      );
+      history.append(line);
+    }
+  }
+  async function record(passed) {
+    if (!year.reportValidity()) return;
+    const row = {
+      id: crypto.randomUUID(),
+      qualification: selected,
+      year: year.valueAsNumber,
+      passed,
+    };
+    if (
+      await change(
+        (saved) => {
+          (saved.examResults ??= []).push(row);
+        },
+        nameOf(selected) + ' ' + resultLabel(row) + 'を記録しました',
+        false,
+      )
+    )
+      drawResults();
+  }
+  const actions = node('div', '', 'row');
+  actions.append(
+    button('⭕ 合格', () => record(true)),
+    button('❌ 不合格', () => record(false)),
+  );
+  refreshResults = drawResults;
+  results.append(summary, field('受験年（西暦）', year), actions, history);
+  function choose(id) {
+    selected = id;
+    caption.textContent = '学習する資格　' + nameOf(id);
+    drawResults();
+    for (const option of group.querySelectorAll('button')) {
+      option.setAttribute('aria-pressed', String(option.value === id));
+    }
+  }
+  for (const { id, name } of choices) {
+    const option = button(qualificationLabel(id, name), () => choose(id));
+    option.value = id;
+    option.title = name;
+    group.append(option);
+  }
+  groupQualifications(group);
+  choose(choices.some((item) => item.id === selected) ? selected : choices[0].id);
+  return { caption, group, results, value: () => selected };
+}
+
 function qualificationSelect(value, onChange) {
   const select = node('select');
   for (const item of qualifications()) select.append(new Option(item.name, item.id));
@@ -146,10 +292,12 @@ function renderTick() {
   launch.classList.toggle('is-running', !!active);
   launch.setAttribute('aria-label', active ? '学習計測中 ' + label : '学習タイマー・クイック操作');
   const clock = body.querySelector('[data-study-clock]');
+  if (active && dialog.open) body.querySelector('.nx-study-forest')?.refreshForest();
   if (clock) clock.textContent = active ? label : '00:00:00';
 }
 function updateState(next) {
   ledger = next;
+  syncResults();
   renderTick();
 }
 async function change(update, success, redraw = true) {
@@ -162,8 +310,8 @@ async function change(update, success, redraw = true) {
   try {
     const next = await repository.update(target, update);
     if (scope !== target || hostScope() !== target) return false;
-    updateState(next);
     if (success) feedback(success);
+    updateState(next);
     if (redraw && dialog.open) renderPanel();
     return true;
   } catch (error) {
@@ -176,6 +324,12 @@ async function change(update, success, redraw = true) {
 async function syncContext() {
   const target = hostScope();
   const ticket = ++contextTicket;
+  if (scope !== target) {
+    accountResults = {};
+    resultsReady = false;
+    refreshResults = null;
+    message = '';
+  }
   if (!target) {
     scope = null;
     updateState(emptyLedger());
@@ -186,6 +340,12 @@ async function syncContext() {
   const changed = previousScope !== target;
   const scopeChanged = scope !== target;
   if (scopeChanged) {
+    groveDemo = false;
+    demoGrove = null;
+    groveView = 'forest';
+    groveIsland = 0;
+    groveNight = false;
+    groveDev = false;
     scope = target;
     root.hidden = true;
     updateState(emptyLedger());
@@ -219,11 +379,13 @@ function openPanel(next) {
   renderPanel();
 }
 function renderPanel() {
+  refreshResults = null;
   body.replaceChildren();
   notice.textContent = message;
   const nav = node('div', '', 'nx-roadmap-tabs');
   for (const [key, label] of [
     ['timer', 'タイマー'],
+    ['grove', '森で遊ぶ'],
     ['roadmap', 'ロードマップ'],
     ['history', '学習履歴'],
     ['sections', '目次'],
@@ -234,6 +396,7 @@ function renderPanel() {
   }
   body.append(nav);
   if (panel === 'timer') renderTimer();
+  if (panel === 'grove') renderGrove();
   if (panel === 'roadmap') renderRoadmap();
   if (panel === 'history') renderHistory();
   if (panel === 'sections') renderSections();
@@ -272,6 +435,7 @@ async function stop() {
       return feedback('24時間以内の実際の終了時刻を確認してください');
     await change((saved) => {
       if (!finishSession(saved, active.id, correctedEnd)) throw Error('計測対象が変更されました');
+      enqueueGroveStudy(saved, active.id);
     }, '学習時間を保存しました');
     return;
   }
@@ -289,8 +453,128 @@ async function stop() {
   await change((saved) => {
     if (!finishSession(saved, active.id, stale ? active.checkedAt : now, stale))
       throw Error('計測対象が変更されました');
+    enqueueGroveStudy(saved, active.id);
   }, '学習時間を保存しました');
 }
+const TREE_MS = 25 * 60_000;
+const ISLAND_SIZE = 25;
+
+function drawIsland(canvas, island, count, progress) {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  ctx.setTransform(3, 0, 0, 3, 480, 354);
+  ctx.clearRect(-160, -118, 320, 214);
+  function oval(x, y, w, h, color) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.ellipse(x, y, w, h, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  function polygon(color, ...points) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    for (const [x, y] of points) ctx.lineTo(x, y);
+    ctx.fill();
+  }
+  oval(0, 28, 129, 57, '#072c324d');
+  for (let y = 18; y >= 0; y--) {
+    polygon(y > 5 ? '#a27448' : '#63973c', [0, y - 66], [145, y], [0, y + 66], [-145, y]);
+  }
+  polygon('#ffffff25', [-145, 0], [0, 66], [0, 84], [-145, 18]);
+  const cells = [];
+  for (let i = 0; i < ISLAND_SIZE; i++) {
+    const row = Math.floor(i / 5);
+    const col = i % 5;
+    const x = (col - row) * 29;
+    const y = (col + row - 4) * 13.2;
+    // A coprime stride scatters consecutive trees, starting in the center.
+    cells.push({ x, y, order: ((i + 13) * 7) % ISLAND_SIZE });
+    polygon(i % 2 ? '#a9d969' : '#b5df74', [x - 29, y], [x, y - 13.5], [x + 29, y], [x, y + 13.5]);
+    oval(x - 9, y + 3, 2, 1, '#86bd52');
+    oval(x - 6, y + 1, 1.2, 1.8, i % 3 ? '#fff4bc' : '#ff995c');
+  }
+  for (const { x, y, order } of cells.sort((a, b) => a.y - b.y)) {
+    if (order > count) continue;
+    const growing = order === count;
+    const kind = (order + Math.floor(order / 5) + island * 3) % 5;
+    ctx.save();
+    ctx.translate(x, y + 3);
+    const size = growing ? 0.32 + progress * 0.6 : 1;
+    ctx.scale(size, size);
+    oval(3, 0, 15, 4, '#40663055');
+    ctx.fillStyle = '#865639';
+    ctx.fillRect(-2, -21, 4, 21);
+    if (kind % 2) {
+      for (let i = 0; i < 3; i++) {
+        const w = 16 - 3 * i;
+        const base = -7 - i * 9;
+        polygon(['#13534b', '#187361', '#2b9775'][i], [-w, base], [0, base - 21], [w, base]);
+        polygon('#daffad45', [-w, base], [0, base - 21], [-3, base - 4]);
+      }
+    } else {
+      const [dark, mid, light] =
+        kind === 4
+          ? ['#ce6271', '#ff9995', '#ffd2b4']
+          : kind === 2
+            ? ['#28845c', '#59ae51', '#a6dc58']
+            : ['#146058', '#22947a', '#66c68b'];
+      oval(0, -22, 16, 14, dark);
+      oval(-7, -24, 11, 11, mid);
+      oval(7, -26, 10, 11, mid);
+      oval(-2, -33, 11, 9, light);
+      oval(-10, -28, 5, 4, light);
+    }
+    ctx.restore();
+  }
+}
+
+function studyForest(savedMs) {
+  const card = node('section', '', 'nx-study-forest');
+  const title = node('strong');
+  const canvas = node('canvas');
+  canvas.width = 960;
+  canvas.height = 642;
+  canvas.setAttribute('role', 'img');
+  const meter = node('progress');
+  meter.max = TREE_MS;
+  meter.setAttribute('aria-label', '次の木の成長');
+  const caption = node('div');
+  const nav = node('div');
+  let selectedIsland = null;
+  let lastFrame = '';
+  const previous = button('前の島', () => update(-1));
+  const next = button('次の島', () => update(1));
+  const page = node('span');
+  nav.append(previous, page, next);
+  card.append(title, canvas, nav, meter, caption);
+  function update(step = 0) {
+    const elapsed = ledger.active ? Math.max(0, Date.now() - ledger.active.start) : 0;
+    const total = savedMs + elapsed;
+    const trees = Math.floor(total / TREE_MS);
+    const remainder = total % TREE_MS;
+    const latest = Math.max(0, Math.ceil(total / (TREE_MS * ISLAND_SIZE)) - 1);
+    const island = Math.min(latest, Math.max(0, (selectedIsland ?? latest) + step));
+    selectedIsland = island === latest ? null : island;
+    const count = Math.min(ISLAND_SIZE, trees - island * ISLAND_SIZE);
+    title.textContent =
+      '学習の森　' + trees + '本 ｜ ' + timeLabel(total) + (ledger.active ? '（計測中）' : '');
+    nav.hidden = latest === 0;
+    previous.disabled = island === 0;
+    next.disabled = island === latest;
+    page.textContent = '島 ' + (island + 1) + ' / ' + (latest + 1);
+    meter.value = remainder;
+    caption.textContent = '25分で1本　次の木まで ' + timeLabel(TREE_MS - remainder + 999);
+    const frame = [island, count, Math.floor(remainder / 60000)].join('/');
+    if (frame === lastFrame) return;
+    lastFrame = frame;
+    canvas.setAttribute('aria-label', island + 1 + '番目の島に成木が' + count + '本');
+    drawIsland(canvas, island, count, remainder / TREE_MS);
+  }
+  card.refreshForest = update;
+  update();
+  return card;
+}
+
 function renderTimer() {
   heading.textContent = '学習タイマー';
   const active = ledger.active;
@@ -313,13 +597,18 @@ function renderTimer() {
       button('停止・登録', stop, 'primary'),
     );
   } else {
-    const qualSelect = qualificationSelect(currentQualification());
+    const picker = qualificationButtons();
     body.append(
-      field('学習する資格', qualSelect),
-      button('NEXUS学習を開始', () => start(qualSelect.value, 'nexus'), 'primary'),
-      button('ChatGPT・参考書等の外部学習を開始', () => start(qualSelect.value, 'external')),
+      picker.caption,
+      picker.group,
+      picker.results,
+      button('NEXUS学習を開始', () => start(picker.value(), 'nexus'), 'primary'),
+      button('ChatGPT・参考書等の外部学習を開始', () => start(picker.value(), 'external')),
     );
   }
+  const totals = timeByDay(ledger.sessions);
+  body.append(studyForest([...totals.values()].reduce((sum, ms) => sum + ms, 0)));
+  body.append(button('学習の森で遊ぶ・試遊', () => openPanel('grove'), 'primary'));
   body.append(
     button('ボタン位置を移動（左右）', () => {
       dialog.close();
@@ -327,7 +616,6 @@ function renderTimer() {
       feedback('ボタンを左右にドラッグしてください');
     }),
   );
-  const totals = timeByDay(ledger.sessions);
   body.append(
     node(
       'p',
@@ -341,6 +629,86 @@ function renderTimer() {
     ),
   );
 }
+function renderGrove() {
+  heading.textContent = '学習の森';
+  body.append(
+    grovePanel({
+      state: groveDemo ? demoGrove : ledger.grove?.ecosystem,
+      demo: groveDemo,
+      view: groveView,
+      island: groveIsland,
+      nightPreview: groveNight,
+      devOpen: groveDev,
+      onMode: (demo) => {
+        groveDemo = demo;
+        groveView = 'forest';
+        groveIsland = 0;
+        if (demo && !demoGrove) demoGrove = createGroveDemo(Date.now());
+        renderPanel();
+      },
+      onView: (view) => {
+        groveView = view;
+        renderPanel();
+      },
+      onIsland: (island) => {
+        groveIsland = island;
+        renderPanel();
+      },
+      onNight: () => {
+        groveNight = !groveNight;
+        renderPanel();
+      },
+      onDev: () => {
+        groveDev = !groveDev;
+        renderPanel();
+      },
+      onReset: () => {
+        demoGrove = createGroveDemo(Date.now());
+        groveIsland = 0;
+        renderPanel();
+      },
+      onClaim: () => {
+        const target = scope;
+        void change(
+          (saved) => claimGroveStudy(saved, target, crypto.randomUUID(), Date.now()),
+          '学習報酬を確認しました',
+        );
+      },
+      onAction: (action) => {
+        const id = crypto.randomUUID();
+        const now = Date.now();
+        if (groveDemo) {
+          try {
+            demoGrove = applyGroveAction(demoGrove, action, now, id);
+            feedback('試遊の操作が完了しました');
+            renderPanel();
+          } catch (error) {
+            feedback(error.message || '試遊の操作に失敗しました');
+          }
+        } else {
+          const target = scope;
+          void change((saved) => {
+            const game = claimGroveStudy(saved, target, crypto.randomUUID(), now);
+            game.ecosystem = applyGroveAction(game.ecosystem, action, now, id);
+          }, '森の記録を保存しました');
+        }
+      },
+    }),
+  );
+  if (!groveDemo && ledger.grove)
+    body.append(
+      node(
+        'p',
+        '確定学習の累計：' +
+          timeLabel(ledger.grove.ms) +
+          ' ｜ 育成本数 ' +
+          ledger.grove.ecosystem.earnedTrees +
+          '。森のデータは端末・アカウント別に保存されます。バックアップの書き出しには含まれますが、森の復元は現在未対応です。',
+        'muted',
+      ),
+    );
+}
+
 function information(id) {
   const plan = ledger.plans[id] || {};
   const exam = plan.exam || hostPlan(id).exam || '';
@@ -383,6 +751,13 @@ function renderRoadmap() {
     ),
   );
   const list = node('div', '', 'nx-roadmap-list');
+  const summaries = new Map();
+  refreshResults = () => {
+    for (const [id, summary] of summaries) {
+      summary.textContent = examResults(id).map(resultLabel).join(' ・ ');
+      summary.hidden = !summary.textContent;
+    }
+  };
   for (const id of ledger.targets) {
     const info = information(id);
     const latest = info.estimate.latest;
@@ -420,8 +795,12 @@ function renderRoadmap() {
       progress.setAttribute('aria-label', '直近の実力測定得点率');
       card.append(progress);
     }
+    const summary = node('small');
+    summaries.set(id, summary);
+    card.append(summary);
     list.append(card);
   }
+  refreshResults();
   const add = qualificationSelect(selected);
   body.append(
     list,
@@ -980,7 +1359,16 @@ function renderHistory() {
   body.append(
     button('端末学習記録をJSONで書き出す', () => {
       const url = URL.createObjectURL(
-        new Blob([JSON.stringify(ledger, null, 2)], { type: 'application/json' }),
+        new Blob(
+          [
+            JSON.stringify(
+              { ...ledger, examResults: visibleResults(), removedExamIds: undefined },
+              null,
+              2,
+            ),
+          ],
+          { type: 'application/json' },
+        ),
       );
       const link = node('a');
       link.href = url;
@@ -1179,7 +1567,8 @@ async function onHidden() {
       const now = Date.now();
       if (active.mode === 'nexus') {
         const stale = now - saved.active.checkedAt > 90_000;
-        finishSession(saved, active.id, stale ? saved.active.checkedAt : now, stale);
+        if (finishSession(saved, active.id, stale ? saved.active.checkedAt : now, stale))
+          enqueueGroveStudy(saved, active.id);
       } else checkpoint(saved, active.id, owner, now);
     });
     if (scope === target) updateState(next);
@@ -1194,6 +1583,7 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('pagehide', () => void onHidden());
 window.addEventListener('nexus-discovery-context', () => {
   if (hostScope() !== scope) void syncContext();
+  else queueMicrotask(syncResults);
 });
 setInterval(renderTick, 1000);
 setInterval(async () => {

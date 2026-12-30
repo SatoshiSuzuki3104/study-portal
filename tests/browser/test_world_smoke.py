@@ -35,7 +35,7 @@ def check_home_review(browser, document):
         }
         const db = {cards: {x: {key:'x', difficulty:'難問', q:'Q1', a:'A1'}, y: {key:'y', q:'Q2', a:'A2'}}, cardReviews:{}};
         const sp32Events = (name, key) => Object.values(db[name]).filter(e => e.key === key);
-        const sp32Read = name => db[name];
+        const sp32Read = name => (state.v15?.sp32 || db)[name];
         const sp32Write = (name, key, value) => db[name][key] = value;
         const sp32Id = () => String(Object.keys(db.cardReviews).length);
         const todayJST = () => '2026-12-26';
@@ -61,19 +61,23 @@ def check_home_review(browser, document):
     hard = page.get_by_role("checkbox", name="難問")
     hard.uncheck()
     expect(page.get_by_text("Q2", exact=True)).to_be_visible()
-    page.locator("#homeReview summary").click()
-    qualification = page.get_by_role("checkbox", name="資格y")
-    qualification.uncheck()
+    qualification = button("資格y")
+    qualification.click()
     expect(button("期限到来 0")).to_be_visible()
     page.reload()
     page.add_script_tag(content=script)
-    page.locator("#homeReview summary").click()
     expect(hard).not_to_be_checked()
-    expect(qualification).not_to_be_checked()
+    expect(qualification).to_have_attribute("aria-pressed", "false")
     expect(button("期限到来 0")).to_be_visible()
     hard.check()
     expect(button("期限到来 1")).to_be_visible()
-    qualification.check()
+    qualification.click()
+    expect(button("期限到来 2")).to_be_visible()
+    button("全解除").click()
+    expect(button("期限到来 0")).to_be_visible()
+    button("全選択").click()
+    expect(button("資格x")).to_have_attribute("aria-pressed", "true")
+    expect(qualification).to_have_attribute("aria-pressed", "true")
     if page.get_by_text("Q2", exact=True).is_visible():
         button("次へ").click()
     button("次へ").click()
@@ -125,6 +129,7 @@ def check_home_review(browser, document):
         "間違えた",
     ]
     button("今日の再挑戦 1").click()
+    expect(button("過去問の一問一答・解説")).to_have_count(0)
     # Synthetic exam packet, including a legacy link without stored question text.
     page.add_script_tag(
         content=(
@@ -137,6 +142,8 @@ def check_home_review(browser, document):
             const genreFor = () => ({topic:'旧論点'});
             const url = 'https://chatgpt.com/c/mock';
             state.answers = {x:[{url}], y:[{url:url+'2'}]};
+            state.v15 = {sp32: db};
+            const sp32Data = () => state.v15.sp32;
             db.meta = {};
             const extra = {cards:[
               {kind:'exam',q:'原文の設問',a:'正答'},
@@ -148,6 +155,7 @@ def check_home_review(browser, document):
         )
     )
     assert page.evaluate("db.meta.x.exam.length") == 2
+    page.evaluate("refreshHomeReview()")
     assert page.evaluate("Object.keys(db.cards).length") == 2
     button("過去問の一問一答・解説").click()
     face = page.locator("#pastExamFace")
@@ -159,7 +167,7 @@ def check_home_review(browser, document):
     expect(face.get_by_text("答えを表示")).to_have_count(0)
     expect(face.get_by_role("link")).to_have_attribute("href", "https://chatgpt.com/c/mock")
     button("次の過去問").click()
-    expect(face).to_contain_text("旧論点（問題文未保存）")
+    expect(face).to_contain_text("1 / 2")
     button("過去問の一問一答・解説").click()
     button("元の過去問を表示").click()
     expect(face).to_be_visible()
@@ -168,15 +176,27 @@ def check_home_review(browser, document):
     button("前の過去問").click()
     expect(face).to_contain_text("電流を求めよ")
     button("全過去問に戻る").click()
-    expect(face).to_contain_text("1 / 3")
+    expect(face).to_contain_text("1 / 2")
     button("元の過去問を表示").click()
     button("全カード").click()
     if page.get_by_text("Q1", exact=True).is_visible():
         button("次へ").click()
     expect(face).to_be_hidden()
-    button("元の過去問を表示").click()
-    expect(face).to_contain_text("旧論点（問題文未保存）")
-    expect(face.get_by_role("link")).to_have_attribute("href", "https://chatgpt.com/c/mock2")
+    expect(button("元の過去問を表示")).to_have_count(0)
+    button("過去問の一問一答・解説").click()
+    with page.expect_download() as download:
+        button("全過去問をCSV出力").click()
+    csv = download.value.path().read_text(encoding="utf-8-sig")
+    assert "旧論点" not in csv
+    edited = csv.replace('"原文の設問","正答"', '"編集,設問","新しい答え"')
+    upload = {"name": "exam.csv", "mimeType": "text/csv", "buffer": edited.encode()}
+    page.once("dialog", lambda prompt: prompt.accept())
+    face.locator("input").set_input_files(upload)
+    expect(face).to_contain_text("編集,設問")
+    face.get_by_text("答えを表示").click()
+    expect(face.get_by_text("新しい答え")).to_be_visible()
+    face.locator("input").set_input_files(upload)
+    expect(face).to_contain_text("登録内容と一致しません")
     page.close()
 
 

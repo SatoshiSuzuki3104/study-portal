@@ -25,6 +25,27 @@ function diary418Today(d = new Date()) {
 function diaryDefaultDate(now = Date.now()) {
   return diary418Today(new Date(now - 4 * 3600000));
 }
+function diaryVoiceTarget(today) {
+  const notes = $('diary418VoiceNotes');
+  return (notes?.value.trim() && notes.dataset.date) || today;
+}
+function diaryDateLabel(target) {
+  const [, month, day] = target.split('-').map(Number);
+  const weekday = '日月火水木金土'[new Date(target + 'T00:00:00Z').getUTCDay()];
+  return `${month}月${day}日（${weekday}）`;
+}
+function renderDiaryVoiceHint(today) {
+  const hint = $('homeDiaryVoiceHint');
+  if (!hint) return;
+  const target = diaryVoiceTarget(today);
+  const label = diaryDateLabel(target);
+  const message = target === today ? label + 'の日記を開きます。' : label + 'の下書きを開きます。';
+  hint.replaceChildren(
+    el('strong', message),
+    document.createElement('br'),
+    '朝4時までは前日の日記が開きます。',
+  );
+}
 function diary418Date(v) {
   if (
     typeof v !== 'string' ||
@@ -270,7 +291,10 @@ function renderDiaryTodo(root, date, title) {
 }
 
 function renderDiaryReview() {
-  renderDiaryTodo($('diaryTodoReview'), $('diary418Date').value, 'この日のTODO');
+  const date = $('diary418Date').value;
+  const selected = $('diarySelectedDate');
+  if (selected) selected.textContent = date ? diaryDateLabel(date) : '';
+  renderDiaryTodo($('diaryTodoReview'), date, 'この日のTODO');
 }
 
 function diary418Prompt(date, notes, topics) {
@@ -2463,6 +2487,7 @@ function diary418VoiceSetup() {
         if (parts.length) {
           notes.value = [notes.value.trimEnd(), ...parts].filter(Boolean).join('\n');
           notes.dataset.date = date;
+          renderDiaryVoiceHint(diaryDefaultDate());
         }
       };
       recognition.onerror = (event) => {
@@ -2531,6 +2556,27 @@ function diary418VoiceSetup() {
   review.setAttribute('aria-live', 'polite');
   window.addEventListener('nexus-exp-world-date', renderDiaryReview);
   root.append(review, label, notes, row, status, info);
+  const shortcut = $('homeDiaryVoice');
+  if (shortcut) {
+    shortcut.hidden = false;
+    shortcut.onclick = async () => {
+      const today = diaryDefaultDate();
+      const draftDate = diaryVoiceTarget(today);
+      setMode40('diary');
+      if (draftDate !== today) {
+        window.world500OpenDiary?.(draftDate);
+        status.textContent = draftDate + ' の下書きが残っているため、その日付を開きました。';
+      } else {
+        $('world500Today').click();
+      }
+      const target = start.disabled ? notes : start;
+      target.focus({ preventScroll: true });
+      notes.scrollIntoView({ block: 'center' });
+      await window.nexusExpansionWorldReady?.();
+      if (!pane.hidden && document.activeElement === target)
+        notes.scrollIntoView({ block: 'center' });
+    };
+  }
   parent.parentElement.insertBefore(root, parent);
 }
 if (typeof document !== 'undefined' && typeof window !== 'undefined') diary418VoiceSetup();

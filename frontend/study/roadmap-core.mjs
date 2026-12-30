@@ -38,6 +38,7 @@ export function emptyLedger() {
     sessions: [],
     plans: {},
     assessments: [],
+    examResults: [],
     bookmarks: [],
     targets: DEFAULT_TARGETS.slice(),
     budget: { weekday: 1.5, holiday: 3, weeks: 48 },
@@ -280,6 +281,29 @@ export function mergeBackup(ledger, backup, qualificationIds, now, { restoreBudg
   const validQual = (id) => qualificationIds.includes(id);
   const validText = (value, limit) => typeof value === 'string' && value.length <= limit;
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  if (backup.examResults !== undefined) {
+    if (!Array.isArray(backup.examResults)) throw Error('受験履歴の形式が不正です');
+    const current = (ledger.examResults ??= []);
+    const known = new Map(current.map((row) => [row.id, row]));
+    for (const row of backup.examResults) {
+      if (
+        !row?.id ||
+        !validText(row.id, 100) ||
+        !validQual(row.qualification) ||
+        !Number.isInteger(row.year) ||
+        row.year < 1900 ||
+        row.year > Number(jstDate(now).slice(0, 4)) ||
+        typeof row.passed !== 'boolean'
+      )
+        throw Error('受験履歴の内容が不正です');
+      const old = known.get(row.id);
+      if (old && !same(old, row)) throw Error('受験履歴の内容が競合しています');
+      if (!old) {
+        current.push(structuredClone(row));
+        known.set(row.id, row);
+      }
+    }
+  }
   for (const row of backup.sessions) {
     if (
       !row ||
