@@ -290,11 +290,23 @@ function renderDiaryTodo(root, date, title) {
   }
 }
 
+function renderDiaryButtonDate(id, date, offset) {
+  const button = $(id);
+  if (!button) return;
+  let label = button.querySelector('.diary-button-date');
+  if (!label) {
+    label = el('small', '', 'diary-button-date');
+    button.append(label);
+  }
+  label.textContent = date ? diaryDateLabel(diary418Shift(date, offset)) : '';
+}
 function renderDiaryReview() {
   const date = $('diary418Date').value;
   const selected = $('diarySelectedDate');
   const label = date ? diaryDateLabel(date) : '';
   if (selected) selected.textContent = label;
+  renderDiaryButtonDate('world500Prev', date, -1);
+  renderDiaryButtonDate('world500Next', date, 1);
   renderDiaryTodo($('diaryTodoReview'), date, 'この日のTODO ' + label);
 }
 
