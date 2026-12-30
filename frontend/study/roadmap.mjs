@@ -241,6 +241,7 @@ function renderTick() {
   launch.classList.toggle('is-running', !!active);
   launch.setAttribute('aria-label', active ? '学習計測中 ' + label : '学習タイマー・クイック操作');
   const clock = body.querySelector('[data-study-clock]');
+  if (active && dialog.open) body.querySelector('.nx-study-forest')?.refreshForest();
   if (clock) clock.textContent = active ? label : '00:00:00';
 }
 function updateState(next) {
@@ -386,6 +387,125 @@ async function stop() {
       throw Error('計測対象が変更されました');
   }, '学習時間を保存しました');
 }
+const TREE_MS = 25 * 60_000;
+const ISLAND_SIZE = 25;
+
+function drawIsland(canvas, island, count, progress) {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  ctx.setTransform(3, 0, 0, 3, 480, 354);
+  ctx.clearRect(-160, -118, 320, 214);
+  function oval(x, y, w, h, color) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.ellipse(x, y, w, h, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  function polygon(color, ...points) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    for (const [x, y] of points) ctx.lineTo(x, y);
+    ctx.fill();
+  }
+  oval(0, 28, 129, 57, '#072c324d');
+  for (let y = 18; y >= 0; y--) {
+    polygon(y > 5 ? '#a27448' : '#63973c', [0, y - 66], [145, y], [0, y + 66], [-145, y]);
+  }
+  polygon('#ffffff25', [-145, 0], [0, 66], [0, 84], [-145, 18]);
+  const cells = [];
+  for (let i = 0; i < ISLAND_SIZE; i++) {
+    const row = Math.floor(i / 5);
+    const col = i % 5;
+    const x = (col - row) * 29;
+    const y = (col + row - 4) * 13.2;
+    // A coprime stride scatters consecutive trees, starting in the center.
+    cells.push({ x, y, order: ((i + 13) * 7) % ISLAND_SIZE });
+    polygon(i % 2 ? '#a9d969' : '#b5df74', [x - 29, y], [x, y - 13.5], [x + 29, y], [x, y + 13.5]);
+    oval(x - 9, y + 3, 2, 1, '#86bd52');
+    oval(x - 6, y + 1, 1.2, 1.8, i % 3 ? '#fff4bc' : '#ff995c');
+  }
+  for (const { x, y, order } of cells.sort((a, b) => a.y - b.y)) {
+    if (order > count) continue;
+    const growing = order === count;
+    const kind = (order + Math.floor(order / 5) + island * 3) % 5;
+    ctx.save();
+    ctx.translate(x, y + 3);
+    const size = growing ? 0.32 + progress * 0.6 : 1;
+    ctx.scale(size, size);
+    oval(3, 0, 15, 4, '#40663055');
+    ctx.fillStyle = '#865639';
+    ctx.fillRect(-2, -21, 4, 21);
+    if (kind % 2) {
+      for (let i = 0; i < 3; i++) {
+        const w = 16 - 3 * i;
+        const base = -7 - i * 9;
+        polygon(['#13534b', '#187361', '#2b9775'][i], [-w, base], [0, base - 21], [w, base]);
+        polygon('#daffad45', [-w, base], [0, base - 21], [-3, base - 4]);
+      }
+    } else {
+      const [dark, mid, light] =
+        kind === 4
+          ? ['#ce6271', '#ff9995', '#ffd2b4']
+          : kind === 2
+            ? ['#28845c', '#59ae51', '#a6dc58']
+            : ['#146058', '#22947a', '#66c68b'];
+      oval(0, -22, 16, 14, dark);
+      oval(-7, -24, 11, 11, mid);
+      oval(7, -26, 10, 11, mid);
+      oval(-2, -33, 11, 9, light);
+      oval(-10, -28, 5, 4, light);
+    }
+    ctx.restore();
+  }
+}
+
+function studyForest(savedMs) {
+  const card = node('section', '', 'nx-study-forest');
+  const title = node('strong');
+  const canvas = node('canvas');
+  canvas.width = 960;
+  canvas.height = 642;
+  canvas.setAttribute('role', 'img');
+  const meter = node('progress');
+  meter.max = TREE_MS;
+  meter.setAttribute('aria-label', '次の木の成長');
+  const caption = node('div');
+  const nav = node('div');
+  let selectedIsland = null;
+  let lastFrame = '';
+  const previous = button('前の島', () => update(-1));
+  const next = button('次の島', () => update(1));
+  const page = node('span');
+  nav.append(previous, page, next);
+  card.append(title, canvas, nav, meter, caption);
+  function update(step = 0) {
+    const elapsed = ledger.active ? Math.max(0, Date.now() - ledger.active.start) : 0;
+    const total = savedMs + elapsed;
+    const trees = Math.floor(total / TREE_MS);
+    const remainder = total % TREE_MS;
+    const latest = Math.max(0, Math.ceil(total / (TREE_MS * ISLAND_SIZE)) - 1);
+    const island = Math.min(latest, Math.max(0, (selectedIsland ?? latest) + step));
+    selectedIsland = island === latest ? null : island;
+    const count = Math.min(ISLAND_SIZE, trees - island * ISLAND_SIZE);
+    title.textContent =
+      '学習の森　' + trees + '本 ｜ ' + timeLabel(total) + (ledger.active ? '（計測中）' : '');
+    nav.hidden = latest === 0;
+    previous.disabled = island === 0;
+    next.disabled = island === latest;
+    page.textContent = '島 ' + (island + 1) + ' / ' + (latest + 1);
+    meter.value = remainder;
+    caption.textContent = '25分で1本　次の木まで ' + timeLabel(TREE_MS - remainder + 999);
+    const frame = [island, count, Math.floor(remainder / 60000)].join('/');
+    if (frame === lastFrame) return;
+    lastFrame = frame;
+    canvas.setAttribute('aria-label', island + 1 + '番目の島に成木が' + count + '本');
+    drawIsland(canvas, island, count, remainder / TREE_MS);
+  }
+  card.refreshForest = update;
+  update();
+  return card;
+}
+
 function renderTimer() {
   heading.textContent = '学習タイマー';
   const active = ledger.active;
@@ -417,6 +537,8 @@ function renderTimer() {
       button('ChatGPT・参考書等の外部学習を開始', () => start(picker.value(), 'external')),
     );
   }
+  const totals = timeByDay(ledger.sessions);
+  body.append(studyForest([...totals.values()].reduce((sum, ms) => sum + ms, 0)));
   body.append(
     button('ボタン位置を移動（左右）', () => {
       dialog.close();
@@ -424,7 +546,6 @@ function renderTimer() {
       feedback('ボタンを左右にドラッグしてください');
     }),
   );
-  const totals = timeByDay(ledger.sessions);
   body.append(
     node(
       'p',

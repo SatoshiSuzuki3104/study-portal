@@ -285,3 +285,28 @@
 #homeReview .nx-qualification-buttons {
   margin-block: 6px;
 }
+
+.nx-study-forest {
+  text-align: center;
+  background: radial-gradient(ellipse at 50% 58%, #397f6c, #133f40);
+  color: #f2ffeb;
+  border-radius: 18px;
+  padding: 14px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.nx-study-forest canvas {
+  display: block;
+  width: 100%;
+  max-width: 360px;
+  margin: auto;
+}
+.nx-study-forest div:not([hidden]):has(button) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.nx-study-forest progress {
+  accent-color: #b6ef87;
+  margin: 10px 0 6px;
+}
