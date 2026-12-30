@@ -254,7 +254,16 @@ html:has(#storageStartup:not([hidden])){overflow:hidden}
   :root[data-nexus-layout="research"] .layout main{max-width:none}
 }
 
-</style><link rel="stylesheet" href="portal4.css?v=6.0-shared-ui-final-v113-home-lab-ledger1-news-filters1"><link rel="stylesheet" href="frontend/home/observatory.css?v=12-paper-keywords"><script defer src="frontend/home/character-art.js?v=2"></script><script defer src="frontend/home/observatory.js?v=8"></script></head><body><div id="storageStartup"><div class="nexus-startup-content"><div class="nexus-startup-brand"><img src="icon-192.png?v=20261209-watercolor" alt="" width="64" height="64"><div class="nexus-startup-title">NEXUS</div><div role="status" aria-live="polite"><div class="nexus-startup-spinner" aria-hidden="true"></div><p class="nexus-startup-message">起動しています<br>端末の保存データと配色設定を読み込んでいます。</p></div></div><section id="startupWeather" class="nx-startup-weather" aria-label="大阪の天気">
+</style><link rel="stylesheet" href="portal4.css?v=6.0-shared-ui-final-v113-home-lab-ledger1-news-filters1"><link rel="stylesheet" href="frontend/home/observatory.css?v=12-paper-keywords"><script defer src="frontend/home/character-art.js?v=2"></script><script defer src="frontend/home/observatory.js?v=8"></script><style>
+#homeReview > h3 { margin: 18px 0 8px }
+#homeReview > .row, #homeReview > .sp32Face { margin-block: 14px }
+#homeReview .reviewMenus { display:flex; flex-wrap:wrap; gap:8px; margin-block:12px }
+#homeReview .reviewMenus details[open] { width:100% }
+#homeReview summary { cursor:pointer; width:fit-content; padding:9px 12px; border:1px solid #94a3b8; border-radius:8px }
+#homeReview details[open] > summary { margin-bottom:10px }
+#homeReview .sp32Face h3 { margin-block:12px; line-height:1.5 }
+</style>
+</head><body><div id="storageStartup"><div class="nexus-startup-content"><div class="nexus-startup-brand"><img src="icon-192.png?v=20261209-watercolor" alt="" width="64" height="64"><div class="nexus-startup-title">NEXUS</div><div role="status" aria-live="polite"><div class="nexus-startup-spinner" aria-hidden="true"></div><p class="nexus-startup-message">起動しています<br>端末の保存データと配色設定を読み込んでいます。</p></div></div><section id="startupWeather" class="nx-startup-weather" aria-label="大阪の天気">
   <div class="nx-startup-weather-head"><b>大阪の天気</b><span data-weather-current>現在気温 取得中</span></div>
   <div class="nx-startup-weather-days">
     <div data-weather-day><strong>今日</strong> <span data-weather-icon aria-hidden="true"></span> <span data-weather-summary></span><div data-weather-temperatures></div><div data-weather-pop></div></div>
@@ -1399,9 +1408,16 @@ function renderCardFace(face, id, c, shown, open) {
   const level = cardDifficulty(c);
   const badge = el('small', level);
   badge.style.cssText = 'display:inline-block;margin:4px 8px;padding:3px 9px;border-radius:12px;color:white;background:' + difficultyColors[level];
-  face.append(badge, el('div', activityDateLabel(c.key), 'muted'), el('h3', c.q));
+  const { last, due } = sp32CardSchedule(id, c);
+  const today = todayJST();
+  face.append(badge);
+  if (last?.date && due <= today) {
+    const days = (Date.parse(today) - Date.parse(last.date)) / 86400000;
+    if (days > 0) face.append(el('small', days + '日ぶりの再復習'));
+  }
+  face.append(el('div', activityDateLabel(c.key), 'muted'), el('h3', c.q));
   if (shown) face.append(el('strong', c.a), el('p', c.hint || '', 'sp32Notice'));
-  face.append(el('p', (c.source || '出典未確認') + '｜次回 ' + sp32CardSchedule(id, c).due, 'muted'),
+  face.append(el('p', (c.source || '出典未確認') + '｜次回 ' + due, 'muted'),
     answerAction('元の問題へ', open));
   watchCard(face, id, c);
 }
@@ -1645,7 +1661,7 @@ function setupHomeReview() {
       const { id, qualification } = keyMeta(card.key);
       names.set(id, qualification);
     }
-    qualifications.hidden = !names.size;
+    qualificationMenu.hidden = !names.size;
     const signature = JSON.stringify([...names]);
     if (signature !== previousOptions) {
       previousOptions = signature;
@@ -1669,7 +1685,9 @@ function setupHomeReview() {
       option.setAttribute('aria-pressed', String(active));
       if (active) selected++;
     }
-    summary.textContent = '資格（複数選択可） ' + selected + ' / ' + names.size;
+    summary.textContent = '複数選択可';
+    qualificationMenu.firstChild.textContent = '資格 ' + selected + ' / ' + names.size;
+    difficultyMenu.firstChild.textContent = '難易度 ' + levels.size + ' / ' + levelBoxes.size;
     selectAll.disabled = selected === names.size;
     clearAll.disabled = selected === 0;
   }
@@ -1757,7 +1775,16 @@ function setupHomeReview() {
     show(examPosition);
   }
   root.append(el('h3', '復習カード'));
-  root.append(progress, modes, qualifications, filters, actions, face, cardCsvControls());
+  function reviewMenu(label, content) {
+    const menu = el('details');
+    menu.append(el('summary', label), content);
+    return menu;
+  }
+  const menus = el('div', '', 'reviewMenus');
+  const qualificationMenu = reviewMenu('資格', qualifications);
+  const difficultyMenu = reviewMenu('難易度', filters);
+  menus.append(qualificationMenu, difficultyMenu);
+  root.append(progress, modes, menus, actions, face, reviewMenu('CSV入出力', cardCsvControls()));
   function selectMode(value) {
     if ((state.homeReviewMode || 'due') === value) return;
     state.homeReviewMode = value;
