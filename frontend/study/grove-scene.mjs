@@ -1545,7 +1545,7 @@ function drawAnimal(canvas, species, appearance, t, id, light, size) {
 function projection(cell) {
   return [(cell.x / W) * 100, (cell.y / H) * 100];
 }
-function fusionResult(left, right) {
+export function fusionResult(left, right) {
   const recipe = CELESTIAL_FUSIONS.find(
     ([a, b]) =>
       (a === left.speciesId && b === right.speciesId) ||
