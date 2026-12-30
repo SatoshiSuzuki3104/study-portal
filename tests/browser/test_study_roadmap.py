@@ -320,8 +320,16 @@ def run_grove(browser, width):
     assert paper.get_by_text("収穫権：7回", exact=True).is_visible()
     dialog.get_by_role("button", name="夜にする", exact=True).click()
     assert paper.get_attribute("data-phase") == "夜"
+    seasons = dialog.get_by_label("景色の季節（試遊のみ）")
+    for season in "夏秋冬春":
+        seasons.select_option(season)
+        assert paper.get_attribute("data-season") == season
+        assert paper.get_attribute("data-phase") == "夜"
+        assert paper.locator(".nx-grove-tree-hit").count() == 8
+        assert dialog.get_by_text("桜蜜 × 1", exact=True).is_visible()
     dialog.get_by_role("button", name="旧版へ切替", exact=True).click()
     dialog.locator('[data-art-version="classic"]').wait_for()
+    assert seasons.count() == 0
     assert paper.locator(".nx-grove-tree-hit").count() == 6
     assert paper.get_by_text("収穫権：6回", exact=True).is_visible()
     dialog.get_by_role("button", name="新版へ切替", exact=True).click()

@@ -148,6 +148,7 @@ const CLASSIC_ART = {
 export function mountPaperTrial(root, applyAction, materialName, art = CLASSIC_ART) {
   let trial = createPaperTrial(Date.now());
   let night = false;
+  let season = '春';
   let newTreeId = null;
   let lastEvent = null;
   const live = element('p', '', 'nx-grove-tip');
@@ -210,10 +211,25 @@ export function mountPaperTrial(root, applyAction, materialName, art = CLASSIC_A
         newTreeId = null;
         lastEvent = null;
         night = false;
+        season = '春';
         live.textContent = '試遊だけをリセットしました。';
         render();
       }),
     );
+    if (art.version === 'premium') {
+      const preview = element('select', '');
+      preview.setAttribute('aria-label', '景色の季節（試遊のみ）');
+      for (const name of ['春', '夏', '秋', '冬']) preview.add(new Option(name + 'の景色', name));
+      preview.value = season;
+      preview.onchange = () => {
+        season = preview.value;
+        newTreeId = lastEvent = null;
+        live.textContent = season + 'の景色です。樹種や収穫条件は変わりません。';
+        render();
+        root.querySelector('.nx-grove-islandbar select:last-child')?.focus();
+      };
+      toolbar.append(preview);
+    }
     const scene = groveScene({
       trees,
       animals: state.animals.filter((animal) => animal.status === 'active'),
@@ -228,6 +244,8 @@ export function mountPaperTrial(root, applyAction, materialName, art = CLASSIC_A
       paper: {
         stageId: STAGE_ID,
         ...art,
+        season,
+        harvestId: lastEvent?.type === 'harvest' ? lastEvent.treeId : null,
         positions,
         newTreeId,
         onPlant: remaining ? (plot) => plant('manual', plot) : null,

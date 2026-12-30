@@ -3,7 +3,54 @@
 const WIDTH = 1200;
 const HEIGHT = 800;
 const CELL = 384;
-const SCALE = 3.62;
+const SCALE = 3.35;
+const SEASONS = {
+  春: ['#ffd9bc12', '#ffdfdc', 10],
+  夏: ['#258d783b', '#dcff94', 4],
+  秋: ['#e479224a', '#e78030', 14],
+  冬: ['#d3edff73', '#ffffff', 19],
+};
+
+// Short bands follow the two exposed bends, avoiding the bridge deck.
+function reflections(ctx, time, night) {
+  ctx.save();
+  ctx.fillStyle = night ? '#c9ecff' : '#fffee2';
+  for (const [x, y, w] of [
+    [552, 240, 12],
+    [531, 274, 18],
+    [593, 442, 24],
+    [628, 480, 18],
+    [578, 555, 29],
+    [532, 611, 20],
+    [595, 666, 36],
+  ]) {
+    const phase = time * 1.6 + y;
+    ctx.globalAlpha = 0.32 + 0.25 * Math.sin(phase);
+    ctx.beginPath();
+    ctx.ellipse(x + 9 * Math.sin(phase), y + 2 * Math.cos(phase), w, 1.7, -0.09, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function scatter(ctx, time, color) {
+  ctx.globalAlpha = 1 - time;
+  ctx.fillStyle = color;
+  for (let i = 0; i < 7; i++) {
+    const angle = i * 2.4;
+    ctx.beginPath();
+    ctx.ellipse(
+      Math.cos(angle) * (9 + time * 16),
+      -32 - time * (24 + 10 * Math.sin(angle)),
+      0.8,
+      1.8,
+      angle + time * 3,
+      0,
+      Math.PI * 2,
+    );
+    ctx.fill();
+  }
+}
 const ASSETS = {
   garden: new URL('../../assets/grove/paper-garden-v2.webp', import.meta.url),
   models: new URL('../../assets/grove/paper-models-v2.webp', import.meta.url),
@@ -69,25 +116,43 @@ function contactShadow(ctx, x, y, width, height) {
   ctx.restore();
 }
 
-function treeRenderer(atlas) {
+// Grade the atlas once, so a full garden needs no per-frame filter passes.
+function modelSource(atlas) {
+  let moonlit;
+  return (night) => {
+    if (!night) return atlas;
+    if (moonlit) return moonlit;
+    const sheet = document.createElement('canvas');
+    sheet.width = atlas.naturalWidth;
+    sheet.height = atlas.naturalHeight;
+    const ctx = sheet.getContext('2d');
+    if (!ctx) return atlas;
+    ctx.filter = 'brightness(0.78) saturate(0.8) hue-rotate(12deg)';
+    ctx.drawImage(atlas, 0, 0);
+    moonlit = sheet;
+    return sheet;
+  };
+}
+
+function treeRenderer(models) {
   return (ctx, species, x, y, size = 1, unfolding = 1, night = false, flip = false) => {
     const spread = Math.max(0.12, unfolding);
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(size, size);
-    contactShadow(ctx, 5, 1, 22 * spread, 6);
+    contactShadow(ctx, night ? -8 : 9, 1, 24 * spread, 5);
+    contactShadow(ctx, 0, -1, 9 * spread, 3);
     ctx.save();
     ctx.scale(flip ? -spread : spread, Math.max(0.35, spread));
     // Flat source cells contain precisely cut alpha silhouettes; bottom edge
     // is anchored to the plot. Tree variants use three distinct paper forms.
-    if (night) ctx.filter = 'brightness(0.78) saturate(0.8) hue-rotate(12deg)';
-    sprite(ctx, atlas, premiumTreeModel(species), -29, -58, 58);
+    sprite(ctx, models(night), premiumTreeModel(species), -29, -58, 58);
     ctx.restore();
     ctx.restore();
   };
 }
 
-function visitorRenderer(atlas) {
+function visitorRenderer(models) {
   return (button, canvas, species, index) => {
     const ctx = canvas.getContext('2d');
     const key = SPRITES[species.id] ? species.id : 'white-eye';
@@ -103,10 +168,10 @@ function visitorRenderer(atlas) {
         ? 315 + Math.cos(time * 0.39) * 22
         : butterfly
           ? 465 + Math.cos(time * 0.43 + index) * 20
-          : 545 + Math.cos(time * 0.32) * 13;
+          : 515 + Math.cos(time * 0.32) * 13;
       button.style.left = (x / WIDTH) * 100 + '%';
       button.style.top = (y / HEIGHT) * 100 + '%';
-      button.style.width = (bird ? 7.4 : butterfly ? 6.4 : 11) + '%';
+      button.style.width = (bird ? 5.2 : butterfly ? 4 : 9.5) + '%';
       if (!ctx) return;
       ctx.clearRect(0, 0, 80, 80);
       if (!bird && !butterfly) contactShadow(ctx, 40, 73, 20, 5);
@@ -114,15 +179,24 @@ function visitorRenderer(atlas) {
       ctx.translate(40, 40);
       if (butterfly) ctx.scale(0.85 + Math.cos(time * 8) * 0.15, 1);
       if (bird) ctx.rotate(Math.sin(time * 1.8) * 0.035);
-      if (night) ctx.filter = 'brightness(0.76) saturate(0.75) hue-rotate(12deg)';
-      sprite(ctx, atlas, key, -36, -36, 72);
+      sprite(ctx, models(night), key, -36, -36, 72);
       ctx.restore();
     };
   };
 }
 
 function sceneRenderer(garden, drawTree) {
-  return ({ stage, canvas, entries, visitors, title, nightPreview, newTreeId }) => {
+  return ({
+    stage,
+    canvas,
+    entries,
+    visitors,
+    title,
+    nightPreview,
+    newTreeId,
+    harvestId,
+    season = '春',
+  }) => {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     const surface = document.createElement('canvas');
@@ -131,6 +205,10 @@ function sceneRenderer(garden, drawTree) {
     const bg = surface.getContext('2d');
     if (!bg) return;
     bg.drawImage(garden, 0, 0, WIDTH, HEIGHT);
+    const [tint, fleck, speed] = SEASONS[season];
+    stage.dataset.season = season;
+    bg.fillStyle = tint;
+    bg.fillRect(0, 0, WIDTH, HEIGHT);
     if (nightPreview) {
       // A cool, single photographic grade, cached for every frame. Keep the
       // paper contours visible rather than obscuring the scene with black.
@@ -151,29 +229,33 @@ function sceneRenderer(garden, drawTree) {
     function paint(now) {
       const time = reduced.matches ? 0 : (now - start) / 1000;
       ctx.drawImage(surface, 0, 0);
+      reflections(ctx, time, nightPreview);
+      const wind = Math.sin(time * 0.72) + 0.38 * Math.sin(time * 1.7);
       for (const { cell, species, tree } of ordered) {
         const progress =
-          tree.id === newTreeId && !reduced.matches ? Math.min(1, time * 1.8 + 0.12) : 1;
-        const unfolding = 1 - (1 - progress) ** 2;
+          tree.id === newTreeId && !reduced.matches ? Math.min(1, time * 1.25 + 0.12) : 1;
+        const unfolding = 1 - (1 - progress) ** 2 + 0.08 * Math.sin(progress * Math.PI);
         ctx.save();
         ctx.translate(cell.x, cell.y);
         ctx.scale(SCALE * cell.size, SCALE * cell.size);
-        ctx.transform(1, 0, Math.sin(time * 0.85 + cell.x / 220) * 0.012, 1, 0, 0);
+        ctx.transform(1, 0, (wind + Math.sin(time * 0.85 + cell.x / 220)) * 0.013, 1, 0, 0);
         drawTree(ctx, species, 0, 0, 1, unfolding, nightPreview, cell.i % 2 === 1);
+        if (!reduced.matches && time < 1 && (tree.id === harvestId || tree.id === newTreeId))
+          scatter(ctx, time, tree.id === harvestId ? '#ffde83' : fleck);
         ctx.restore();
       }
       for (const visitor of visitors) visitor(time, nightPreview);
       // A few floating paper petals, not a particle veil.
       if (!reduced.matches) {
         for (let i = 0; i < 9; i++) {
-          const x = (110 + i * 139 + time * (6 + (i % 3) * 3)) % WIDTH;
-          const y = 155 + ((i * 79 + time * 9) % 490);
+          const x = (110 + wind * 14 + i * 139 + time * (6 + (i % 3) * 3)) % WIDTH;
+          const y = 155 + ((i * 79 + time * speed) % 490);
           ctx.save();
           ctx.translate(x, y);
           ctx.rotate(time * 0.4 + i);
-          ctx.fillStyle = nightPreview ? '#d4b9d4bc' : '#f9d6d1da';
+          ctx.fillStyle = fleck;
           ctx.beginPath();
-          ctx.ellipse(0, 0, 2.2, 4.1, 0, 0, Math.PI * 2);
+          ctx.ellipse(0, 0, 2.2, season === '冬' ? 2.2 : 4.1, 0, 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
         }
@@ -195,13 +277,14 @@ let loading;
 export function loadPremiumPaperArt() {
   loading ??= Promise.all([decode(ASSETS.garden, WIDTH, HEIGHT), decode(ASSETS.models, 1152, 768)])
     .then(([garden, atlas]) => {
-      const drawTree = treeRenderer(atlas);
+      const models = modelSource(atlas);
+      const drawTree = treeRenderer(models);
       return {
         version: 'premium',
         plots: PREMIUM_PLOTS,
         drawTree,
         animate: sceneRenderer(garden, drawTree),
-        visitor: visitorRenderer(atlas),
+        visitor: visitorRenderer(models),
       };
     })
     .catch((error) => {
