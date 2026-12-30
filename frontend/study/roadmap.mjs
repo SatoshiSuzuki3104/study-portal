@@ -63,8 +63,44 @@ function qualifications() {
 function nameOf(id) {
   return qualifications().find((item) => item.id === id)?.name || id;
 }
+let accountResults = {};
+let refreshResults;
+let resultsReady = false;
+function visibleResults() {
+  const rows = new Map((ledger.examResults || []).map((row) => [row.id, row]));
+  for (const [key, row] of Object.entries(accountResults)) {
+    if (!key.startsWith('exam:')) continue;
+    const id = key.slice(5);
+    if (row === null) rows.delete(id);
+    else if (row?.id === id && typeof row.passed === 'boolean' && Number.isInteger(row.year))
+      rows.set(id, row);
+  }
+  for (const id of ledger.removedExamIds || []) rows.delete(id);
+  return [...rows.values()];
+}
+function syncResults() {
+  if (!scope || scope === 'guest' || scope !== hostScope()) return;
+  try {
+    const next = window.portalExamHistory?.(
+      scope,
+      ledger.examResults || [],
+      ledger.removedExamIds || [],
+    );
+    if (
+      resultsReady === !!next &&
+      (!next || JSON.stringify(next) === JSON.stringify(accountResults))
+    )
+      return;
+    resultsReady = !!next;
+    if (next) accountResults = next;
+    if (dialog.open) refreshResults?.();
+  } catch (error) {
+    resultsReady = false;
+    feedback('受験履歴は端末保存のみです。' + error.message);
+  }
+}
 function examResults(id) {
-  return (ledger.examResults || [])
+  return visibleResults()
     .filter((row) => row.qualification === id)
     .reverse()
     .sort((a, b) => b.year - a.year);
@@ -87,7 +123,11 @@ function qualificationButtons() {
   function drawResults() {
     const rows = examResults(selected);
     summary.textContent =
-      '受験履歴・登録（この端末）' +
+      (scope === 'guest'
+        ? '受験履歴・登録（この端末）'
+        : resultsReady
+          ? '受験履歴・登録（アカウント同期）'
+          : '受験履歴・登録（同期待ち）') +
       (rows.length
         ? '　' + resultLabel(rows[0]) + (rows.length > 1 ? ' ほか' + (rows.length - 1) + '件' : '')
         : '');
@@ -99,10 +139,12 @@ function qualificationButtons() {
         button('削除', async () => {
           if (!confirm(nameOf(row.qualification) + ' ' + resultLabel(row) + 'を削除しますか？'))
             return;
+          const signedIn = scope !== 'guest';
           if (
             await change(
               (saved) => {
-                saved.examResults = saved.examResults.filter((item) => item.id !== row.id);
+                saved.examResults = (saved.examResults || []).filter((item) => item.id !== row.id);
+                if (signedIn) (saved.removedExamIds ??= []).push(row.id);
               },
               '受験記録を削除しました',
               false,
@@ -138,6 +180,7 @@ function qualificationButtons() {
     button('⭕ 合格', () => record(true)),
     button('❌ 不合格', () => record(false)),
   );
+  refreshResults = drawResults;
   results.append(summary, field('受験年（西暦）', year), actions, history);
   function choose(id) {
     selected = id;
@@ -246,6 +289,7 @@ function renderTick() {
 }
 function updateState(next) {
   ledger = next;
+  syncResults();
   renderTick();
 }
 async function change(update, success, redraw = true) {
@@ -258,8 +302,8 @@ async function change(update, success, redraw = true) {
   try {
     const next = await repository.update(target, update);
     if (scope !== target || hostScope() !== target) return false;
-    updateState(next);
     if (success) feedback(success);
+    updateState(next);
     if (redraw && dialog.open) renderPanel();
     return true;
   } catch (error) {
@@ -272,6 +316,12 @@ async function change(update, success, redraw = true) {
 async function syncContext() {
   const target = hostScope();
   const ticket = ++contextTicket;
+  if (scope !== target) {
+    accountResults = {};
+    resultsReady = false;
+    refreshResults = null;
+    message = '';
+  }
   if (!target) {
     scope = null;
     updateState(emptyLedger());
@@ -315,6 +365,7 @@ function openPanel(next) {
   renderPanel();
 }
 function renderPanel() {
+  refreshResults = null;
   body.replaceChildren();
   notice.textContent = message;
   const nav = node('div', '', 'nx-roadmap-tabs');
@@ -601,6 +652,13 @@ function renderRoadmap() {
     ),
   );
   const list = node('div', '', 'nx-roadmap-list');
+  const summaries = new Map();
+  refreshResults = () => {
+    for (const [id, summary] of summaries) {
+      summary.textContent = examResults(id).map(resultLabel).join(' ・ ');
+      summary.hidden = !summary.textContent;
+    }
+  };
   for (const id of ledger.targets) {
     const info = information(id);
     const latest = info.estimate.latest;
@@ -638,10 +696,12 @@ function renderRoadmap() {
       progress.setAttribute('aria-label', '直近の実力測定得点率');
       card.append(progress);
     }
-    const results = examResults(id);
-    if (results.length) card.append(node('small', results.map(resultLabel).join(' ・ ')));
+    const summary = node('small');
+    summaries.set(id, summary);
+    card.append(summary);
     list.append(card);
   }
+  refreshResults();
   const add = qualificationSelect(selected);
   body.append(
     list,
@@ -1200,7 +1260,16 @@ function renderHistory() {
   body.append(
     button('端末学習記録をJSONで書き出す', () => {
       const url = URL.createObjectURL(
-        new Blob([JSON.stringify(ledger, null, 2)], { type: 'application/json' }),
+        new Blob(
+          [
+            JSON.stringify(
+              { ...ledger, examResults: visibleResults(), removedExamIds: undefined },
+              null,
+              2,
+            ),
+          ],
+          { type: 'application/json' },
+        ),
       );
       const link = node('a');
       link.href = url;
@@ -1414,6 +1483,7 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('pagehide', () => void onHidden());
 window.addEventListener('nexus-discovery-context', () => {
   if (hostScope() !== scope) void syncContext();
+  else queueMicrotask(syncResults);
 });
 setInterval(renderTick, 1000);
 setInterval(async () => {
