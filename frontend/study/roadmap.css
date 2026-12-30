@@ -436,59 +436,6 @@
   border-bottom: 1px solid var(--line, #8a9bad);
   padding-bottom: 6px;
 }
-.nx-grove-scene {
-  min-height: 160px;
-  border-radius: 12px;
-  position: relative;
-  background: linear-gradient(#a7dce5 0 52%, #a3d17e 52% 100%);
-  overflow: hidden;
-}
-.nx-grove-scene[data-biome='desert'] {
-  background: linear-gradient(#e6ad77 0 52%, #e3c77b 52% 100%);
-}
-.nx-grove-scene[data-biome='abyss'],
-.nx-grove-scene[data-biome='ocean'] {
-  background: linear-gradient(#326aa7, #102d61 80%);
-}
-.nx-grove-scene[data-biome='volcano'] {
-  background: linear-gradient(#784a4e, #b2452e 60%, #ee8f44);
-}
-.nx-grove-scene.is-night {
-  background: linear-gradient(#091834, #163752 62%, #386754);
-}
-.nx-grove-scene canvas {
-  position: absolute;
-  top: 0;
-  width: 100%;
-  height: 90px;
-}
-.nx-grove-figures {
-  position: absolute;
-  inset: auto 8px 8px;
-  display: flex;
-  align-items: end;
-  justify-content: center;
-  gap: 4px;
-  flex-wrap: wrap;
-  font-size: clamp(24px, 6vw, 42px);
-}
-.nx-grove-creature {
-  display: inline-block;
-  animation: nx-grove-walk 2s ease-in-out infinite alternate;
-}
-.nx-grove-creature[data-motion='fly'] {
-  animation: nx-grove-fly 3s ease-in-out infinite alternate;
-}
-@keyframes nx-grove-walk {
-  to {
-    transform: translateX(12px);
-  }
-}
-@keyframes nx-grove-fly {
-  to {
-    transform: translate(16px, -32px);
-  }
-}
 .nx-grove-plate {
   padding: 14px;
   border-radius: 22px;
@@ -502,7 +449,760 @@
   box-shadow: inset 0 0 12px #fff8bc;
 }
 @media (prefers-reduced-motion: reduce) {
-  .nx-grove-creature {
+  .nx-grove-animal-hit {
     animation: none;
   }
+}
+
+/* Full-size grove world. The other roadmap panels retain their existing dialog. */
+.nx-roadmap-dialog.nx-grove-full {
+  --grove-ink: #eaf5e8;
+  --grove-muted: #b7d1c5;
+  --grove-panel: #1c3837;
+  --grove-border: #59807766;
+  width: min(1500px, calc(100vw - 24px));
+  max-width: none;
+  max-height: calc(100dvh - 24px);
+  background: #102c2d;
+  color: var(--grove-ink);
+  border: 1px solid #67968c;
+  border-radius: 18px;
+  box-shadow: 0 20px 90px #041c2277;
+}
+.nx-grove-full .nx-roadmap-header {
+  background: #163534;
+  color: var(--grove-ink);
+  z-index: 300;
+}
+.nx-grove-full .nx-roadmap-body {
+  padding: 12px 18px 18px;
+  gap: 9px;
+}
+.nx-grove-full .nx-roadmap-tabs {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  max-width: 730px;
+}
+.nx-grove-full .nx-roadmap-notice {
+  color: #b9efba;
+}
+.nx-grove-full .nx-roadmap-tabs button,
+.nx-grove-full .nx-grove button:not(.nx-grove-tree-hit):not(.nx-grove-animal-hit),
+.nx-grove-full .nx-roadmap-header button,
+.nx-grove-full select {
+  background: #254848;
+  color: #effaf0;
+  border: 1px solid #71938a77;
+  border-radius: 9px;
+}
+.nx-grove-full .nx-grove button:disabled {
+  opacity: 0.52;
+}
+.nx-grove-full .nx-grove .muted,
+.nx-grove-full .muted {
+  color: var(--grove-muted);
+}
+.nx-grove-full .nx-grove-nav [aria-pressed='true'],
+.nx-grove-full .nx-roadmap-tabs [aria-pressed='true'] {
+  background: #d7e8b0;
+  color: #21433b;
+  border-color: #eaf6c1;
+  font-weight: 700;
+  outline: none;
+}
+.nx-grove-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.nx-grove-toolbar h2 {
+  font-size: clamp(17px, 2.4vw, 23px);
+  margin-right: 10px;
+}
+.nx-grove-toolbar p {
+  flex: 1;
+  min-width: min(260px, 100%);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.nx-grove-toolbar button,
+.nx-grove-islandbar button {
+  padding: 6px 12px;
+}
+.nx-grove-full .nx-grove {
+  gap: 9px;
+}
+.nx-grove-full .nx-grove-card {
+  border-color: var(--grove-border);
+  background: var(--grove-panel);
+}
+.nx-grove-full .nx-grove-nav {
+  gap: 6px;
+}
+.nx-grove-full .nx-grove-nav button {
+  min-height: 36px;
+  padding: 5px 14px;
+}
+.nx-grove-islandbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.nx-grove-islandbar select {
+  flex: 1 1 190px;
+  width: auto !important;
+  max-width: 400px;
+}
+.nx-grove-world {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 270px);
+  gap: 12px;
+  align-items: stretch;
+}
+.nx-grove-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3/2;
+  align-self: start;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid #7daca3;
+  border-radius: 16px;
+  background: #61a397;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.nx-grove-landscape {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  position: absolute;
+  inset: 0;
+}
+.nx-grove-stage-title {
+  position: absolute;
+  z-index: 200;
+  left: 16px;
+  top: 14px;
+  display: grid;
+  padding: 9px 14px;
+  background: #142f35d9;
+  color: #f4faea;
+  border: 1px solid #c7e5d361;
+  border-radius: 11px;
+  pointer-events: none;
+  box-shadow: 0 5px 18px #17393925;
+}
+.nx-grove-stage-title strong {
+  font-size: clamp(13px, 1.5vw, 19px);
+}
+.nx-grove-stage-title small {
+  font-size: 11px;
+  color: #c8e4d2;
+}
+.nx-grove-full .nx-grove .nx-grove-basket {
+  position: absolute;
+  z-index: 210;
+  right: 14px;
+  bottom: 14px;
+  padding: 10px 17px;
+  min-width: 122px;
+  display: grid;
+  text-align: center;
+  background: #174345e8;
+  color: #f6ffdf;
+  border: 1px solid #cde8be;
+  box-shadow: 0 4px 18px #16393444;
+  font-weight: 700;
+}
+.nx-grove-basket:before {
+  content: '＋';
+  display: block;
+  margin: auto;
+  width: 30px;
+  height: 25px;
+  font-size: 19px;
+  border: 1px dashed #cce5bd;
+  border-radius: 6px 6px 11px 11px;
+}
+.nx-grove-basket small {
+  font-size: 11px;
+  color: #d8edc8;
+}
+.nx-grove-full .nx-grove .nx-grove-basket.is-target {
+  background: #e5ecb1;
+  color: #183933;
+  box-shadow: 0 0 0 4px #fffad181;
+}
+.nx-grove-basket.is-target small {
+  color: #183933;
+}
+.nx-grove-stage .nx-grove-tree-hit {
+  position: absolute;
+  width: 10.8%;
+  height: 20%;
+  min-height: 0;
+  transform: translate(-50%, -91%);
+  touch-action: none;
+  cursor: grab;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  outline: 0;
+  border-radius: 46%;
+  box-shadow: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.nx-grove-stage .nx-grove-tree-hit:is(:hover, :focus-visible, .is-selected, .is-target) {
+  outline: 2px solid #fff9cb;
+  background: radial-gradient(ellipse, #fff3c725, transparent 70%);
+  box-shadow: 0 0 20px #fff1ad66;
+}
+.nx-grove-stage .nx-grove-tree-hit.is-compatible {
+  outline: 2px dashed #e8e5ff;
+  box-shadow: 0 0 13px #bfbdff;
+}
+.nx-grove-stage .nx-grove-tree-hit.is-target {
+  outline: 3px solid #ffeaa4;
+  box-shadow: 0 0 23px #fff1ad;
+}
+.nx-grove-tree-tag {
+  display: none;
+  position: absolute;
+  bottom: 104%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 5px 8px;
+  white-space: nowrap;
+  background: #103231eb;
+  color: #f4ffdf;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.1;
+  border-radius: 7px;
+  border: 1px solid #e1f5c987;
+  pointer-events: none;
+}
+.nx-grove-tree-hit:is(:hover, :focus-visible, .is-selected, .is-target) .nx-grove-tree-tag {
+  display: block;
+}
+.nx-grove-stage.is-dragging,
+.nx-grove-stage.is-dragging .nx-grove-tree-hit {
+  cursor: grabbing;
+}
+.nx-grove-drag-ghost {
+  pointer-events: none;
+  width: clamp(70px, 12%, 130px);
+  position: absolute;
+  z-index: 260;
+  transform: translate(-50%, -83%);
+  filter: drop-shadow(0 6px 6px #1d393c85);
+}
+.nx-grove-scene-live {
+  pointer-events: none;
+  position: absolute;
+  z-index: 210;
+  bottom: 18px;
+  left: 16px;
+  max-width: 65%;
+  padding: 8px 12px;
+  background: #163b3ae6;
+  color: #eefbdc;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 4px 16px #15343344;
+  border: 1px solid #a3c7a57a;
+  border-radius: 9px;
+}
+.nx-grove-scene-live:empty {
+  display: none;
+}
+.nx-grove-animal-hit {
+  position: absolute;
+  z-index: 175;
+  width: 7%;
+  min-height: 0 !important;
+  background: none !important;
+  border: 0 !important;
+  padding: 0 !important;
+  transform: translate(-50%, -50%);
+  animation: nx-grove-trot 3s ease-in-out infinite alternate;
+  cursor: pointer;
+}
+.nx-grove-animal-hit canvas {
+  width: 100%;
+  display: block;
+}
+.nx-grove-animal-hit[data-motion='fly'] {
+  animation: nx-grove-trot 3s ease-in-out infinite alternate;
+}
+@keyframes nx-grove-trot {
+  to {
+    transform: translate(-20%, -60%);
+  }
+}
+.nx-grove-inspector {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 9px;
+  border: 1px solid #6d998875;
+  border-radius: 16px;
+  background: linear-gradient(160deg, #254b47, #172e33);
+  padding: 16px;
+  min-width: 0;
+}
+.nx-grove-inspect-kicker {
+  color: #a8d4b1;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+.nx-grove-inspector h3 {
+  color: #f5fbdc;
+  font-size: 20px;
+  line-height: 1.25;
+  margin: 0 !important;
+}
+.nx-grove-inspector small,
+.nx-grove-tip {
+  color: #c5ded2;
+  line-height: 1.5;
+  font-size: 12px;
+}
+.nx-grove-tree-preview {
+  width: min(132px, 75%);
+  aspect-ratio: 1;
+  align-self: center;
+  background: radial-gradient(ellipse, #8bba9b40, transparent 68%);
+}
+.nx-grove-material {
+  display: grid;
+  grid-template-columns: 43px minmax(0, 1fr);
+  align-items: center;
+  gap: 0 8px;
+  background: #143636b8;
+  padding: 9px;
+  border: 1px solid #75a18c65;
+  border-radius: 10px;
+}
+.nx-grove-material canvas {
+  grid-row: span 2;
+  width: 43px;
+  background: #80ad8d36;
+  border-radius: 9px;
+}
+.nx-grove-material div {
+  font-weight: 700;
+  font-size: 15px;
+}
+.nx-grove-full .nx-grove .nx-grove-harvest {
+  background: #dbe9a9;
+  color: #254335;
+  border: 1px solid #eef7c5;
+  font-weight: 750;
+  min-height: 44px;
+}
+.nx-grove-fusion-preview {
+  display: grid;
+  gap: 5px;
+  border: 1px solid #c6b7ef80;
+  background: #282f48;
+  border-radius: 10px;
+  padding: 10px;
+}
+.nx-grove-fusion-preview p {
+  color: #e8defc;
+  font-size: 13px;
+}
+.nx-grove-gain {
+  position: absolute;
+  z-index: 240;
+  transform: translate(-50%, -50%);
+  color: #fff9bb;
+  background: #21554be8;
+  border: 1px solid #edf8bb;
+  border-radius: 9px;
+  padding: 6px 10px;
+  font-size: clamp(10px, 1.1vw, 14px);
+  font-weight: 800;
+  text-shadow: 0 1px 4px #153b39;
+  pointer-events: none;
+  white-space: nowrap;
+  animation: nx-grove-gain 1.65s ease-out both;
+}
+@keyframes nx-grove-gain {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 0) scale(0.8);
+  }
+  18%,
+  72% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -130%);
+  }
+}
+.nx-grove-pocket {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  font-size: 12px;
+  color: #d9ebd5;
+}
+.nx-grove-pocket span {
+  padding: 6px 10px;
+  background: #254b43;
+  border: 1px solid #6d9a7c6d;
+  border-radius: 8px;
+}
+.nx-grove-pocket button {
+  margin-left: auto;
+  min-height: 34px;
+}
+.nx-grove-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media (max-width: 760px) {
+  .nx-roadmap-dialog.nx-grove-full {
+    width: 100vw;
+    max-height: 100dvh;
+    margin: 0;
+    border-radius: 0;
+    border: 0;
+  }
+  .nx-grove-full .nx-roadmap-body {
+    padding: 8px 8px max(12px, env(safe-area-inset-bottom));
+  }
+  .nx-grove-full .nx-roadmap-header {
+    padding: 8px 12px;
+  }
+  .nx-grove-full .nx-grove-nav {
+    gap: 4px;
+  }
+  .nx-grove-full .nx-grove-nav button {
+    font-size: 11px;
+    padding: 5px 7px;
+  }
+  .nx-grove-toolbar {
+    gap: 5px;
+  }
+  .nx-grove-toolbar h2 {
+    margin-right: 2px;
+  }
+  .nx-grove-toolbar p {
+    font-size: 11px;
+    flex-basis: 100%;
+  }
+  .nx-grove-world {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .nx-grove-islandbar {
+    gap: 5px;
+  }
+  .nx-grove-islandbar select {
+    flex-basis: 140px;
+    min-width: 0;
+    max-width: none;
+  }
+  .nx-grove-islandbar button {
+    font-size: 11px;
+    padding: 4px 7px;
+    min-height: 36px;
+  }
+  .nx-grove-stage {
+    border-radius: 12px;
+  }
+  .nx-grove-stage-title {
+    top: 7px;
+    left: 7px;
+    padding: 5px 8px;
+  }
+  .nx-grove-stage-title small {
+    font-size: 9px;
+  }
+  .nx-grove-full .nx-grove .nx-grove-basket {
+    right: 6px;
+    bottom: 6px;
+    min-width: 87px;
+    font-size: 11px;
+    padding: 5px 8px;
+  }
+  .nx-grove-basket:before {
+    width: 20px;
+    height: 17px;
+    font-size: 12px;
+  }
+  .nx-grove-scene-live {
+    bottom: 7px;
+    left: 7px;
+    font-size: 10px;
+    padding: 5px 6px;
+  }
+  .nx-grove-inspector {
+    display: grid;
+    grid-template-columns: 80px minmax(0, 1fr);
+    gap: 7px 10px;
+    padding: 11px;
+  }
+  .nx-grove-inspect-kicker {
+    grid-column: 1/-1;
+  }
+  .nx-grove-tree-preview {
+    width: 76px;
+    grid-row: span 3;
+  }
+  .nx-grove-inspector h3 {
+    font-size: 16px;
+  }
+  .nx-grove-inspector button,
+  .nx-grove-inspector > .nx-grove-tip,
+  .nx-grove-inspector > .nx-grove-fusion-preview {
+    grid-column: 1/-1;
+  }
+  .nx-grove-inspector > small:last-child {
+    grid-column: 1/-1;
+  }
+  .nx-grove-material {
+    padding: 5px;
+    grid-template-columns: 30px minmax(0, 1fr);
+  }
+  .nx-grove-material canvas {
+    width: 30px;
+  }
+  .nx-grove-material div {
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nx-grove-gain,
+  .nx-grove-animal-hit {
+    animation: none;
+  }
+}
+@media (min-width: 761px) {
+  .nx-grove-full .nx-roadmap-header {
+    padding: 8px 16px;
+  }
+  .nx-grove-full .nx-roadmap-tabs button {
+    min-height: 34px;
+  }
+  .nx-grove-full .nx-grove-toolbar button {
+    min-height: 34px;
+  }
+  .nx-grove-full .nx-grove-islandbar button {
+    min-height: 34px;
+  }
+  .nx-grove-stage {
+    width: min(100%, max(420px, calc(150dvh - 456px)));
+    margin-inline: auto;
+  }
+  .nx-grove-world {
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 270px);
+  }
+}
+@media (max-width: 760px) {
+  .nx-grove-full .nx-roadmap-tabs button {
+    min-height: 32px;
+    font-size: 10px;
+  }
+  .nx-grove-toolbar > button {
+    order: 2;
+    font-size: 10px;
+    min-height: 33px;
+    padding: 4px 7px;
+  }
+  .nx-grove-toolbar p {
+    order: 3;
+  }
+  .nx-grove-full .nx-roadmap-header button {
+    min-height: 34px;
+  }
+  .nx-grove-full .nx-grove {
+    gap: 6px;
+  }
+}
+
+.nx-roadmap-dialog.nx-grove-full {
+  height: calc(100dvh - 24px);
+}
+.nx-grove-full .nx-grove .nx-grove-inspector button.nx-grove-harvest {
+  background: #dbe9a9;
+  color: #254335;
+  border: 1px solid #eef7c5;
+}
+.nx-grove-full .nx-grove .nx-grove-nav button[aria-pressed='true'] {
+  background: #d7e8b0;
+  color: #21433b;
+  border-color: #eaf6c1;
+}
+@media (max-width: 760px) {
+  .nx-roadmap-dialog.nx-grove-full {
+    height: 100dvh;
+  }
+}
+/* Animate the sprite inside a stable touch target, rather than moving the target. */
+.nx-grove-animal-hit,
+.nx-grove-animal-hit[data-motion='fly'] {
+  animation: none;
+}
+.nx-grove-animal-hit canvas {
+  animation: nx-grove-sprite 2.6s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+@keyframes nx-grove-sprite {
+  to {
+    transform: translate(12%, -8%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nx-grove-animal-hit canvas {
+    animation: none;
+  }
+}
+.nx-grove-side {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  min-width: 0;
+}
+.nx-grove-map {
+  display: grid;
+  gap: 8px;
+  border: 1px solid #77a79585;
+  border-radius: 14px;
+  background: #193a3c;
+  padding: 12px;
+}
+.nx-grove-map-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 5px;
+  color: #ecf6df;
+}
+.nx-grove-map-header strong {
+  font-size: 16px;
+}
+.nx-grove-map-header small,
+.nx-grove-room-info small {
+  font-size: 10px;
+  color: #c0d8cb;
+}
+.nx-grove-map-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20px minmax(0, 1fr);
+  grid-template-rows: 53px 18px 53px;
+  align-items: stretch;
+  background: #0d282d;
+  padding: 10px;
+  border: 1px solid #688b7a55;
+  border-radius: 10px;
+}
+.nx-grove-full .nx-grove button.nx-grove-room {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  min-height: 0;
+  gap: 2px;
+  padding: 3px;
+  font-size: 11px;
+  border: 1px solid #9cb7a383;
+  border-radius: 4px;
+  background: #35594d;
+  color: #f0f8e0;
+  min-width: 0;
+}
+.nx-grove-full .nx-grove button.nx-grove-room[data-biome='desert'] {
+  background: #7a6442;
+}
+.nx-grove-full .nx-grove button.nx-grove-room[data-biome='ocean'] {
+  background: #315d7a;
+}
+.nx-grove-full .nx-grove button.nx-grove-room[data-biome='abyss'] {
+  background: #2b3966;
+}
+.nx-grove-full .nx-grove button.nx-grove-room[data-biome='volcano'] {
+  background: #784b48;
+}
+.nx-grove-full .nx-grove button.nx-grove-room[data-biome='cherry'] {
+  background: #79566b;
+}
+.nx-grove-full .nx-grove button.nx-grove-room[aria-pressed='true'] {
+  outline: 2px solid #f6e8a4;
+  box-shadow: 0 0 13px #e5e6b068;
+  color: #fffbd9;
+}
+.nx-grove-room small {
+  font-size: 9px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+.nx-grove-corridor {
+  align-self: center;
+  justify-self: center;
+  background: #9cc8ae80;
+}
+.nx-grove-corridor.h {
+  width: 100%;
+  height: 4px;
+}
+.nx-grove-corridor.v {
+  width: 4px;
+  height: 100%;
+}
+.nx-grove-room-info {
+  display: grid;
+  gap: 3px;
+  font-size: 12px;
+}
+.nx-grove-floor-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.nx-grove-full .nx-grove-floor-nav button {
+  min-height: 32px;
+  font-size: 11px;
+}
+@media (max-width: 760px) {
+  .nx-grove-map-grid {
+    grid-template-rows: 38px 12px 38px;
+  }
+  .nx-grove-map {
+    padding: 9px;
+  }
+  .nx-grove-islandbar button {
+    flex: 1 1 auto;
+  }
+}
+.nx-grove-animal-tag {
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: #142c2de8;
+  color: #fff;
+  font-size: 10px;
+  opacity: 0;
+  pointer-events: none;
+}
+.nx-grove-animal-hit:hover .nx-grove-animal-tag,
+.nx-grove-animal-hit:focus-visible .nx-grove-animal-tag {
+  opacity: 1;
 }

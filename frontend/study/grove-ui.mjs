@@ -1,4 +1,6 @@
-import { SPECIES, variantAppearance } from './grove-catalog.mjs';
+import { SPECIES } from './grove-catalog.mjs';
+import { groveScene } from './grove-scene.mjs';
+import { explorationMap, harvestRoom, harvestableRoomTrees } from './grove-explore.mjs';
 import { TREE_SPECIES, CELESTIAL_PATTERNS } from './grove-tree-catalog.mjs';
 import {
   RECIPES,
@@ -84,40 +86,12 @@ function timeLabel(time) {
   return new Date(time + 9 * 3_600_000).toISOString().slice(0, 19).replace('T', ' ') + ' JST';
 }
 
-function drawStars(canvas, patterns) {
-  const ctx = canvas.getContext('2d');
-  if (!ctx || !patterns.length) return;
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  const columns = Math.min(5, patterns.length);
-  const rows = Math.ceil(patterns.length / columns);
-  const width = canvas.width / columns;
-  const height = canvas.height / rows;
-  ctx.strokeStyle = '#a3d9ec';
-  ctx.fillStyle = '#fff7c0';
-  ctx.lineWidth = 2;
-  for (const [index, pattern] of patterns.entries()) {
-    const x0 = (index % columns) * width;
-    const y0 = Math.floor(index / columns) * height;
-    const points = pattern.points.map(([x, y]) => [
-      x0 + 8 + (x * (width - 16)) / 100,
-      y0 + 4 + (y * (height - 10)) / 100,
-    ]);
-    ctx.beginPath();
-    points.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
-    ctx.stroke();
-    for (const [x, y] of points) {
-      ctx.beginPath();
-      ctx.arc(x, y, 2, 0, 2 * Math.PI);
-      ctx.fill();
-    }
-  }
-}
-
 // The UI is intentionally independent of the host repository. All mutations go
 // through the host transaction (or the explicitly isolated demo state).
 export function applyGroveAction(state, action, now, id) {
   const event = { ...action.data, scope: state.scope, id, at: now, confirmed: true };
   if (action.type === 'harvest') return harvestTree(state, event, now);
+  if (action.type === 'auto-harvest') return harvestRoom(state, event, now);
   if (action.type === 'process') return processMaterial(state, event, now);
   if (action.type === 'cook') return cookRecipe(state, event, now);
   if (action.type === 'collect') return collectAnimalMaterial(state, event, now);
@@ -158,6 +132,7 @@ export function grovePanel({
   island,
   nightPreview,
   devOpen,
+  lastEvent,
   onMode,
   onView,
   onIsland,
@@ -179,14 +154,16 @@ export function grovePanel({
       if (event.key === 'Enter' && ++clicks === 5) onDev();
     });
   }
-  wrapper.append(label);
+  const toolbar = node('div', '', 'nx-grove-toolbar');
+  toolbar.append(label);
+  wrapper.append(toolbar);
   const modes = node('div', '', 'nx-grove-nav');
   modes.append(
     button('実際の森', () => onMode(false), !demo),
     button('試遊の森', () => onMode(true), demo),
   );
-  wrapper.append(
-    modes,
+  toolbar.append(modes);
+  toolbar.append(
     node(
       'p',
       demo
@@ -196,7 +173,7 @@ export function grovePanel({
     ),
   );
   if (demo) {
-    wrapper.append(button('試遊をリセット', onReset));
+    toolbar.append(button('試遊をリセット', onReset));
     if (devOpen) {
       const chronicle = section('開発記念館');
       for (const [at, title, path] of DEV_LOG) {
@@ -219,10 +196,25 @@ export function grovePanel({
       wrapper.append(chronicle);
     }
   } else
-    wrapper.append(
+    toolbar.append(
       button(state ? '確定した学習報酬を確認' : '森を開始・学習報酬を受け取る', onClaim),
     );
-  if (!state) return wrapper;
+  if (!state) {
+    wrapper.append(
+      groveScene({
+        trees: [],
+        animals: [],
+        biome: islandBiome(0),
+        patterns: [],
+        night: false,
+        credits: [],
+        inventory: {},
+        demo,
+        run: () => {},
+      }),
+    );
+    return wrapper;
+  }
 
   const tabs = node('div', '', 'nx-grove-nav');
   for (const [id, name] of [
@@ -244,117 +236,60 @@ export function grovePanel({
   island = Math.min(island, unlockedIslandCount(state) - 1);
   const biome = islandBiome(island);
   if (view === 'forest') {
-    const card = section(biome.name);
+    const bar = node('div', '', 'nx-grove-islandbar');
     const islands = Array.from({ length: Math.min(unlockedIslandCount(state), 1000) }, (_, i) => [
       i,
       i + 1 + '｜' + islandBiome(i).name,
     ]);
-    card.append(select('島を選択', islands, island, (value) => onIsland(Number(value))));
-    const scene = node('div', '', 'nx-grove-scene');
-    scene.dataset.biome = biome.id;
-    const sky = Date.now();
-    const nightTime = demo && nightPreview ? Date.parse(jstDate(sky) + 'T20:00:00+09:00') : sky;
-    const patterns = nightConstellations(state, nightTime);
-    if (patterns.length || (demo && nightPreview)) {
-      scene.classList.add('is-night');
-      const canvas = node('canvas');
-      canvas.width = 480;
-      canvas.height = 125;
-      canvas.setAttribute('role', 'img');
-      canvas.setAttribute(
-        'aria-label',
-        '獲得した星空 ' + patterns.map((row) => row.name).join('、'),
-      );
-      scene.append(canvas);
-      drawStars(canvas, patterns);
-    }
-    const figures = node('div', '', 'nx-grove-figures');
-    const treeIcon = ['abyss', 'ocean', 'coral', 'vent'].includes(biome.id)
-      ? '🪸'
-      : biome.id === 'desert'
-        ? '🌵'
-        : biome.id === 'volcano'
-          ? '🌋'
-          : '🌳';
-    for (const tree of trees.filter((row) => row.island === island).slice(0, 15)) {
-      figures.append(node('span', tree.speciesId.includes('constellation') ? '🌟' : treeIcon));
-    }
-    for (const animal of animals.filter((row) => row.island === island).slice(0, 8)) {
-      const species = SPECIES.find((row) => row.id === animal.speciesId);
-      const figure = node(
-        'span',
-        species.motion === 'fly'
-          ? '🐦'
-          : species.motion === 'swim'
-            ? '🐟'
-            : species.id === 'rabbit'
-              ? '🐇'
-              : '🐾',
-        'nx-grove-creature',
-      );
-      figure.title = species.name;
-      figure.dataset.motion = species.motion;
-      figures.append(figure);
-    }
-    if (!figures.children.length) figures.append(node('span', treeIcon));
-    scene.append(figures);
-    card.append(scene, node('p', '収穫権：' + credits.length + '回'));
-    if (demo) card.append(button(nightPreview ? '昼夜自動表示' : '夜空を試す', onNight));
-    for (const tree of trees.filter((row) => row.island === island)) {
-      const species = TREE_SPECIES.find((row) => row.id === tree.speciesId);
-      const line = node('div', '', 'nx-grove-line');
-      line.append(
-        node('span', species.name + ' ｜ ' + species.materialName),
-        button(
-          species.name + 'を収穫',
-          () => run('harvest', { treeId: tree.id, ordinal: credits[0] }),
-          !credits.length,
-        ),
-      );
-      card.append(line);
-    }
-    wrapper.append(card);
-    const fauna = section('動物');
-    fauna.append(
+    bar.append(select('島を選択', islands, island, (value) => onIsland(Number(value))));
+    if (demo) bar.append(button(nightPreview ? '昼夜自動表示' : '夜空を試す', onNight));
+    bar.append(
       button(demo ? '体験用の動物を呼ぶ' : '筋トレを記録（自己申告）', () => {
         if (demo || window.confirm('実際に完了した筋トレを1件だけ記録しますか？'))
           run('exercise', { island });
       }),
     );
-    if (!demo)
-      fauna.append(
-        node('small', '自己申告です。1日3回まで。運動の実施自体を自動確認する機能はありません。'),
-      );
-    for (const animal of animals.filter((row) => row.island === island)) {
-      const species = SPECIES.find((row) => row.id === animal.speciesId);
-      const appearance = variantAppearance(species.biomeId, animal.variantId);
-      const line = node('div', '', 'nx-grove-line');
-      const info = node('div');
-      const name = node('strong', species.name + '・' + appearance.name);
-      if (appearance.color) name.style.borderLeft = '6px solid ' + appearance.color;
-      const hp = node('progress');
-      hp.max = animal.maxHp;
-      hp.value = animal.hp;
-      hp.setAttribute('aria-label', species.name + 'のHP');
-      info.append(
-        name,
-        node('small', 'HP ' + animal.hp + '/' + animal.maxHp + ' ／ ATK ' + animal.attack),
-        hp,
-      );
-      line.append(
-        info,
-        button(
-          species.name + 'の素材採取',
-          () => {
-            if (!species.food || window.confirm('ゲーム内の個体から素材を加工しますか？'))
-              run('collect', { animalId: animal.id });
-          },
-          animal.status !== 'active',
-        ),
-      );
-      fauna.append(line);
+    const autoCount = Math.min(
+      credits.length,
+      harvestableRoomTrees(state, island, Date.now()).length,
+    );
+    bar.append(
+      button(
+        '自動採取（' + autoCount + '本）',
+        () => run('auto-harvest', { island }),
+        autoCount === 0,
+      ),
+    );
+    wrapper.append(bar);
+    const sky = Date.now();
+    const nightTime = demo && nightPreview ? Date.parse(jstDate(sky) + 'T20:00:00+09:00') : sky;
+    const hour = Number(new Date(nightTime + 9 * 3600000).toISOString().slice(11, 13));
+    wrapper.append(
+      groveScene({
+        trees: trees.filter((row) => row.island === island),
+        animals: animals.filter((row) => row.island === island),
+        biome,
+        patterns: nightConstellations(state, nightTime),
+        night: hour >= 18 || hour < 6,
+        credits,
+        inventory: state.inventory,
+        demo,
+        run,
+        lastEvent,
+        map: explorationMap(state, island, onIsland),
+      }),
+    );
+    const pocket = node('div', '', 'nx-grove-pocket');
+    pocket.append(node('strong', '最近の素材'));
+    for (const [id, quantity] of Object.entries(state.inventory)
+      .filter(([, q]) => q > 0)
+      .slice(-8)) {
+      pocket.append(node('span', materialName(id) + ' × ' + quantity));
     }
-    wrapper.append(fauna);
+    if (!Object.values(state.inventory).some((q) => q > 0))
+      pocket.append(node('small', '木から収穫した素材がここに入ります。'));
+    pocket.append(button('倉庫を開く', () => onView('inventory')));
+    wrapper.append(pocket);
   } else if (view === 'inventory') {
     const card = section('素材倉庫');
     const entries = Object.entries(state.inventory).filter(([, quantity]) => quantity > 0);
