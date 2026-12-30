@@ -258,6 +258,7 @@ html:has(#storageStartup:not([hidden])){overflow:hidden}
 #homeReview > details > summary, #pastExamReview > details > summary { border:0; padding:5px 0; font-size:12px; opacity:.8 }
 #pastExamReview .sp32Face { margin-block:14px }
 #pastExamFace p strong { display:inline; font-size:inherit; margin:0 }
+#homeReview button[aria-controls="bedtimeReview"]::before { content:"☾"; margin-right:8px; color:#ffe49b; font-size:1.15em }
 #homeReview > h3 { margin: 18px 0 8px }
 #homeReview > .row, #homeReview > .sp32Face { margin-block: 14px }
 #homeReview .reviewMenus { display:flex; flex-wrap:wrap; gap:8px; margin-block:12px }
@@ -1620,7 +1621,7 @@ function setupDailyCheckIn() {
   const diary = el('section', '', 'card');
   const night = el('section', '');
   night.hidden = true;
-  night.style.cssText = 'max-height:60vh;overflow:auto;overflow-wrap:anywhere';
+  night.style.cssText = 'max-height:60vh;overflow:auto;overflow-wrap:anywhere;margin-block:16px 24px;padding-right:8px';
   const title = $('homeReviewTitle');
   const header = el('div', '', 'row');
   header.style.cssText = 'display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px';
@@ -1634,7 +1635,26 @@ function setupDailyCheckIn() {
       night.scrollTop = 0;
     }
   });
-  toggle.style.marginLeft = 'auto';
+  toggle.style.cssText = 'margin-left:auto;background:#24345b;color:#fff;border:1px solid #7386b6;border-radius:20px;padding:8px 15px';
+  toggle.title = '日本時間 22:00〜翌4:00';
+  let boundaryTimer;
+  function syncNightButton() {
+    const jst = new Date(Date.now() + 9 * 3600000);
+    const hour = jst.getUTCHours();
+    toggle.hidden = hour >= 4 && hour < 22;
+    if (toggle.hidden) {
+      night.hidden = true;
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.textContent = '寝る前の復習';
+    }
+    const nextHour = hour < 4 ? 4 : hour < 22 ? 22 : 28;
+    const delay = new Date(jst).setUTCHours(nextHour, 0, 0, 0) - jst.getTime();
+    clearTimeout(boundaryTimer);
+    boundaryTimer = setTimeout(syncNightButton, delay);
+  }
+  syncNightButton();
+  document.addEventListener('visibilitychange', syncNightButton);
+  window.addEventListener('pageshow', syncNightButton);
   toggle.setAttribute('aria-controls', 'bedtimeReview');
   toggle.setAttribute('aria-expanded', 'false');
   title.replaceWith(header, night);
@@ -1645,9 +1665,12 @@ function setupDailyCheckIn() {
     if (card.source) container.append(el('p', card.source, 'muted'));
     if (!card.key) return;
     const links = answerEntries(card.key);
-    links.forEach((link, index) => container.append(bindAnswerLink(
+    const controls = el('div', '');
+    controls.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:14px';
+    container.append(controls);
+    links.forEach((link, index) => controls.append(bindAnswerLink(
       el('a', links.length === 1 ? '解説を開く' : '解説 ' + (index + 1) + ' ' + (link.title || ''), 'small primary'), card.key, link)));
-    container.append(answerAction('元の問題へ', () => {
+    controls.append(answerAction('元の問題へ', () => {
       if (window.portalHasDraft?.() && !confirm('未保存の入力があります。問題を切り替えますか？')) return;
       gotoKey(card.key, true);
     }));

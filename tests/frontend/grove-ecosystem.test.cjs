@@ -177,7 +177,7 @@ test('all biome and season pools total 1000 with 0.1% mythic seed and native exc
   const { TREE_SPECIES, treeCandidates, seasonForMonth, CELESTIAL_FUSIONS, CELESTIAL_PATTERNS } =
     await import('../../frontend/study/grove-tree-catalog.mjs');
   assert.equal(new Set(TREE_SPECIES.map((tree) => tree.id)).size, TREE_SPECIES.length);
-  assert.equal(TREE_SPECIES.length, 97);
+  assert.equal(TREE_SPECIES.length, 104);
   assert.deepEqual([2, 3, 6, 9, 12].map(seasonForMonth), [
     'winter',
     'spring',
@@ -314,7 +314,8 @@ test('real recipes have complete ingredient sources, real quantities and no fant
   const fantasy = new Set(FANTASY_FLAVOURS.map((row) => row.materialId));
   assert.equal(PANTRY_TREES.length, 48);
   assert.equal(PANTRY_TREES.filter((row) => row.category === 'seasoning').length, 27);
-  assert.equal(RECIPES.length, 19);
+  assert.equal(RECIPES.length, 50);
+  assert.equal(new Set(RECIPES.map((r) => r.id)).size, RECIPES.length);
   for (const species of SPECIES.filter((s) => s.food || s.meatId))
     assert.ok(
       RECIPES.some((r) =>
@@ -675,5 +676,59 @@ test('every species has a clear path on a full island', async () => {
           start - 42 * size >= cell.x + 94 * cell.size - 0.001,
         species.id,
       );
+  }
+});
+
+test('every breeding pair previews and produces one distinct tree in either order without new credits', async () => {
+  const { CELESTIAL_FUSIONS } = await import('../../frontend/study/grove-tree-catalog.mjs');
+  const { fusionResult } = await import('../../frontend/study/grove-scene.mjs');
+  const core = await load();
+  assert.equal(new Set(CELESTIAL_FUSIONS.map((row) => row[2])).size, 15);
+  for (const [a, b, expected] of CELESTIAL_FUSIONS) {
+    const state = core.createEcosystem(scope, 'breeding');
+    state.trees = [a, b].map((speciesId, index) => ({
+      speciesId,
+      id: 'parent' + index,
+      island: 0,
+      status: 'active',
+      obtainedAt: at,
+    }));
+    for (const [left, right] of [state.trees, [...state.trees].reverse()]) {
+      assert.equal(fusionResult(left, right).id, expected);
+      const event = {
+        id: 'breed',
+        at,
+        scope,
+        island: 0,
+        confirmed: true,
+        leftId: left.id,
+        rightId: right.id,
+      };
+      const next = core.fuseCelestialTrees(state, event, at);
+      assert.equal(next.trees.at(-1).speciesId, expected);
+      assert.equal(next.trees.filter((t) => t.status === 'active').length, 1);
+      assert.equal(next.earnedTrees, state.earnedTrees);
+      assert.equal(core.fuseCelestialTrees(next, event, at), next);
+    }
+  }
+});
+
+test('each recipe spends the exact inventory once, including autumn chestnuts', async () => {
+  const { RECIPES } = await import('../../frontend/study/grove-cuisine-catalog.mjs');
+  const core = await load();
+  for (const recipe of RECIPES) {
+    const state = core.createEcosystem(scope, 'recipe');
+    const event = { scope, id: 'cook', at, recipeId: recipe.id, confirmed: true };
+    assert.throws(() => core.cookRecipe(state, event, at), /材料/);
+    for (const { materialId, units } of recipe.ingredients) {
+      state.inventory[materialId] = units;
+      state.lots.push({ id: materialId, materialId, quantity: units, remaining: units, at });
+    }
+    const done = core.cookRecipe(state, event, at);
+    assert.equal(done.meals.length, 1);
+    assert.equal(done.recipeDiscoveries[recipe.id], at);
+    assert.ok(done.lots.every((lot) => lot.remaining === 0));
+    assert.ok(Object.values(done.inventory).every((q) => q === 0));
+    assert.equal(core.cookRecipe(done, event, at), done);
   }
 });
