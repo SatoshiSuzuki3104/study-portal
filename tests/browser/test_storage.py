@@ -96,6 +96,36 @@ def check_device_download(page):
         page.evaluate("window.restoreBackupTestTransaction()")
 
 
+def check_home_touch(browser):
+    page = browser.new_page(
+        viewport={"width": 390, "height": 844},
+        is_mobile=True,
+        has_touch=True,
+        service_workers="block",
+    )
+    page.clock.set_fixed_time(datetime.fromisoformat("2027-01-01T10:00:00+09:00"))
+    serve_portal(page)
+    sliders = page.locator("#homeTodo input[type=range]")
+    expect(sliders).to_have_count(12)
+    for index, ratio in enumerate((0.01, 0.5, 0.99)):
+        slider = sliders.nth(index)
+        box = slider.bounding_box()
+        slider.tap(position={"x": box["width"] * ratio, "y": box["height"] / 2})
+    page.evaluate("portalDB.flush()")
+    page.reload()
+    expect(page.locator("#homeTodo output")).to_have_text(["0", "5", "10"] + ["—"] * 9)
+    page.evaluate("""() => {
+      sp32Write('meta', 'den|理論|2024|7', {exam:[{q:'確認問題', a:'正しい。逆は誤りです。'}]});
+      refreshHomeReview();
+    }""")
+    face = page.locator("#pastExamFace")
+    face.get_by_text("答えを表示", exact=True).tap()
+    answer = face.locator("p").filter(has_text="正しい")
+    assert answer.inner_text() == "正しい。逆は誤りです。"
+    expect(answer.locator("strong")).to_have_text(["正しい", "誤り"])
+    page.context.close()
+
+
 def check_home_diary_todo(browser):
     context = browser.new_context(
         viewport={"width": 390, "height": 844}, service_workers="block", timezone_id="UTC"
@@ -1705,6 +1735,7 @@ def main():
             KEY,
         )
         context.close()
+        check_home_touch(browser)
         check_home_diary_todo(browser)
         check_startup_screen(browser)
         check_startup_gallery(browser)
