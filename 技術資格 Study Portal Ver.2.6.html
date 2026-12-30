@@ -1607,7 +1607,101 @@ function groupQualifications(container) {
   }
 }
 
+function setupDailyCheckIn() {
+  if (!$('storageStartup')) return () => {};
+  const home = $('homePane');
+  const diary = el('section', '', 'card');
+  const night = el('section', '', 'card');
+  night.id = 'bedtimeReview';
+  home.prepend(diary, night);
+  let target, deck, previousDay, previousCards, previousReviews;
+  function refresh() {
+    if (home.hidden || !$('storageStartup').hidden || !window.portalDB?.ready) return;
+    const now = Date.now();
+    const yesterday = sp32Shift(diary418Today(new Date(now)), -1);
+    const entry = state.diaryStudy?.items?.[yesterday];
+    diary.hidden = !!entry && !entry.deleted;
+    if (target !== yesterday && !diary.querySelector("textarea")?.value.trim()) {
+      target = yesterday;
+      const notes = el('textarea', '');
+      notes.rows = 4;
+      notes.placeholder = '昨日の出来事や気持ちを一言から…';
+      notes.setAttribute('aria-label', yesterday + ' の日記');
+      const status = el('p', 'コピーした内容をChatGPTに貼り付け、生成された日記を「教材登録・検索」で保存します。', 'muted');
+      status.setAttribute('role', 'status');
+      diary.replaceChildren(el('h2', '昨日（' + yesterday + '）の日記が未登録です'), notes,
+        answerAction('日記プロンプトをコピー', () => {
+          if (!notes.value.trim()) return notes.focus();
+          try {
+            copyGenreText(diary418Prompt(yesterday, notes.value, []));
+            status.textContent = 'ChatGPTに貼り付け、生成された日記を「教材登録・検索」で保存してください。';
+          } catch (error) {
+            status.textContent = error.message;
+          }
+        }, 'primary'), status);
+    }
+    const hour = new Date(now + 9 * 3600000).getUTCHours();
+    night.hidden = hour >= 4 && hour < 22;
+    if (night.hidden) return;
+    const day = diaryDefaultDate(now);
+    const cards = sp32Read('cards');
+    const reviews = sp32Read('cardReviews');
+    if (previousDay === day && cards === previousCards && reviews === previousReviews) return;
+    if (previousDay !== day) deck = null;
+    previousDay = day;
+    previousCards = cards;
+    previousReviews = reviews;
+    const start = Date.parse(day + 'T04:00:00+09:00');
+    const events = Object.values(reviews).filter(event => {
+      if (!event || event.cancelled || typeof event.correct !== 'boolean' || !sp32Date(event.date)) return false;
+      const time = Date.parse(event.time);
+      return Number.isFinite(time) ? time >= start && time <= now : event.date === day;
+    }).sort((a, b) => Date.parse(a.time) - Date.parse(b.time));
+    night.replaceChildren();
+    if (!events.length && !deck?.length) {
+      deck = homeReviewQueue(cards, day, 'all', sp32CardSchedule, null, null, cardRank)
+        .active.slice(0, 10).map(row => row.id);
+    }
+    const pending = deck?.filter(id => cards[id]?.q && cards[id].a && !cards[id].retired &&
+      !events.some(event => event.key === id)) || [];
+    if (pending.length) {
+      const id = pending[0];
+      const card = cards[id];
+      const face = el('div', '', 'sp32Face');
+      const actions = el('div', '', 'row');
+      night.append(el('h2', events.length ? '寝る前の一問一答' : '今日はまだ一問一答を解いていません'),
+        el('p', day + ' ・ あと' + pending.length + '問'), face, actions);
+      face.append(el('h3', card.q));
+      actions.append(answerAction('答えを表示', () => {
+        face.append(el('strong', card.a), el('p', card.hint || ''));
+        actions.replaceChildren(...['分からない', '間違えた', '理解できた'].map(result =>
+          answerAction(result, () => {
+            const latest = sp32Read('cards')[id];
+            if (!actions.isConnected || latest?.retired || latest?.q !== card.q || latest.a !== card.a) return refresh();
+            recordCardReview(id, result);
+            sp32RenderCards();
+          }, result === '理解できた' ? 'primary' : 'small')));
+      }, 'primary'));
+    } else if (!events.length) {
+      night.append(el('h2', '今日はまだ一問一答を解いていません'), el('p', '資格学習で暗記カードを追加してください。'));
+    }
+    if (events.length) {
+      night.append(el('h2', '寝る前の復習 ・ ' + day + '（' + events.length + '件）'));
+      for (const event of events) {
+        const card = cards[event.key];
+        const item = el('article', '', 'sp32Face');
+        item.append(el('h3', card?.q || '問題データなし'), el('strong', card?.a || '回答データなし'),
+          el('p', event.result || (event.correct ? '理解できた' : '不正解'), 'muted'));
+        night.append(item);
+      }
+    }
+  }
+  new MutationObserver(refresh).observe($('storageStartup'), { attributes: true, attributeFilter: ['hidden'] });
+  return refresh;
+}
+
 function setupHomeReview() {
+  const refreshDailyCheckIn = setupDailyCheckIn();
   const pane = $('homePane');
   const root = $('homeReview');
   if (!root || !pane) return;
@@ -1828,6 +1922,7 @@ function setupHomeReview() {
     state.homeReviewProgress = { seed, position, revealed, updated: Date.now() };
   }
   function renderReview(newSeed) {
+    refreshDailyCheckIn();
     if (pane.hidden) { resetPresentation(face); return; }
     const mode = ['all', 'retry'].includes(state.homeReviewMode) ? state.homeReviewMode : 'due';
     restoreFilters();
