@@ -56,11 +56,11 @@ def check_home_review(browser, document):
     page.add_script_tag(content=script)
 
     def button(name):
-        return page.get_by_role("button", name=name, exact=True)
+        return page.get_by_role("button", name=name, exact=True).last
 
     hard = page.get_by_role("checkbox", name="難問")
     expect(hard).to_be_hidden()
-    csv = page.locator("#homeReview summary").filter(has_text="CSV入出力")
+    csv = page.locator("#homeReview summary").filter(has_text="CSV入出力").last
     expect(button("入力用CSVを出力")).to_be_hidden()
     csv.click()
     expect(button("入力用CSVを出力")).to_be_visible()
@@ -178,7 +178,6 @@ def check_home_review(browser, document):
     assert page.evaluate("db.meta.x.exam.length") == 2
     page.evaluate("refreshHomeReview()")
     assert page.evaluate("Object.keys(db.cards).length") == 2
-    button("過去問の一問一答・解説").click()
     face = page.locator("#pastExamFace")
     expect(face).to_contain_text("原文の設問")
     face.get_by_text("答えを表示").click()
@@ -189,7 +188,6 @@ def check_home_review(browser, document):
     expect(face.get_by_role("link")).to_have_attribute("href", "https://chatgpt.com/c/mock")
     button("次の過去問").click()
     expect(face).to_contain_text("1 / 2")
-    button("過去問の一問一答・解説").click()
     button("元の過去問を表示").click()
     expect(face).to_be_visible()
     expect(face).to_contain_text("1 / 2")
@@ -199,12 +197,13 @@ def check_home_review(browser, document):
     button("全過去問に戻る").click()
     expect(face).to_contain_text("1 / 2")
     button("元の過去問を表示").click()
-    button("全カード").click()
+    button("全カード").last.click()
     if page.get_by_text("Q1", exact=True).is_visible():
         button("次へ").click()
-    expect(face).to_be_hidden()
+    expect(face).to_be_visible()
     expect(button("元の過去問を表示")).to_have_count(0)
-    button("過去問の一問一答・解説").click()
+    exam = page.locator("#pastExamReview")
+    exam.locator("summary").click()
     with page.expect_download() as download:
         button("全過去問をCSV出力").click()
     csv = download.value.path().read_text(encoding="utf-8-sig")
@@ -212,12 +211,46 @@ def check_home_review(browser, document):
     edited = csv.replace('"原文の設問","正答"', '"編集,設問","新しい答え"')
     upload = {"name": "exam.csv", "mimeType": "text/csv", "buffer": edited.encode()}
     page.once("dialog", lambda prompt: prompt.accept())
-    face.locator("input").set_input_files(upload)
+    exam.locator("input").set_input_files(upload)
     expect(face).to_contain_text("編集,設問")
     face.get_by_text("答えを表示").click()
     expect(face.get_by_text("新しい答え")).to_be_visible()
-    face.locator("input").set_input_files(upload)
-    expect(face).to_contain_text("登録内容と一致しません")
+    exam.locator("input").set_input_files(upload)
+    expect(exam).to_contain_text("登録内容と一致しません")
+    page.evaluate("state.v15.sp32.meta.x.exam[0].a = '正しい、誤り'; refreshHomeReview()")
+    toggle = face.get_by_text("答えを表示")
+    bounds = toggle.bounding_box()
+    toggle.click()
+    assert bounds == face.get_by_text("答えを隠す").bounding_box()
+    expect(face.locator("strong")).to_have_text(["正しい", "誤り"])
+    face.get_by_text("間違えた").click()
+    exam.get_by_text("今日の再挑戦 1").click()
+    expect(face).to_contain_text("編集,設問")
+    diary = (ROOT / "diary418.js").read_text()
+    page.add_script_tag(
+        content=(
+            diary[: diary.index("function diaryVoiceTarget")]
+            + """
+            const items = {};
+            const diary418Data = () => ({items});
+            """
+            + diary[
+                diary.index("function diary418HomeScores") : diary.index(
+                    "function diary418ScoreEditor"
+                )
+            ]
+            + "diary418HomeScores(document.body, diaryDefaultDate());"
+        )
+    )
+    sliders = page.get_by_role("slider")
+    expect(sliders).to_have_count(12)
+    expect(sliders.first).to_have_attribute("aria-valuetext", "未評価")
+    sliders.first.click()
+    assert page.evaluate("items[diaryDefaultDate()].self") == {"mood": 5}
+    sliders.first.press("Home")
+    assert page.evaluate("items[diaryDefaultDate()].self") == {"mood": 0}
+    sliders.first.press("ArrowRight")
+    assert page.evaluate("items[diaryDefaultDate()].self") == {"mood": 1}
     page.close()
 
 
