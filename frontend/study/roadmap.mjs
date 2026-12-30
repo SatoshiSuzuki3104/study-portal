@@ -1,3 +1,4 @@
+import { createGroveLocalStore, synchronizeGrove } from './grove-sync.mjs';
 import {
   CHECKPOINT_MS,
   createLedgerRepository,
@@ -11,12 +12,20 @@ import {
   masteryLevel,
   mergeBackup,
   recoverSession,
+  resolveTimerConflict,
   saveManualSession,
   startSession,
   checkpoint,
   timeByDay,
+  timerRecord,
 } from './roadmap-core.mjs';
 import { enqueueGroveStudy, claimGroveStudy, createGroveDemo } from './grove-mvp.mjs';
+import {
+  createGroveBackup,
+  verifyGroveBackup,
+  restoreVerifiedGroveBackup,
+  GROVE_BACKUP_LIMIT,
+} from './grove-backup.mjs';
 import { grovePanel, applyGroveAction } from './grove-ui.mjs';
 import { islandCells } from './grove-scene.mjs';
 
@@ -118,7 +127,53 @@ function visibleResults() {
   for (const id of ledger.removedExamIds || []) rows.delete(id);
   return [...rows.values()];
 }
+let sessions = [];
+let timerConflicts = [];
+let historyDirty = false;
+let refreshTime;
+function syncSessions() {
+  let next = ledger.sessions;
+  try {
+    if (scope && scope !== 'guest' && scope === hostScope()) {
+      const conflicts = [];
+      const account = window.portalTimerHistory?.(
+        scope,
+        ledger.sessions.map(timerRecord),
+        (local, shared) => conflicts.push({ local, shared: timerRecord(shared) }),
+      );
+      if (account) {
+        next = account.map(timerRecord);
+        if (JSON.stringify(timerConflicts) !== JSON.stringify(conflicts)) {
+          timerConflicts = conflicts;
+          if (conflicts.length)
+            feedback('学習履歴の修正が競合しています。学習履歴で両方を確認してください。');
+          if (dialog.open && panel === 'history' && !waiting && !editing && !historyDirty)
+            renderPanel();
+        }
+      } else {
+        // Keep already received rows visible during a temporary sync pause.
+        const known = new Map(sessions.map((row) => [row.id, row]));
+        for (const row of ledger.sessions) {
+          const prior = known.get(row.id);
+          if (!prior || (row.revisions?.length || 0) > (prior.revisions?.length || 0))
+            known.set(row.id, row);
+        }
+        next = [...known.values()];
+      }
+    }
+    if (JSON.stringify(sessions) === JSON.stringify(next)) return;
+    sessions = next;
+    if (!dialog.open || waiting) return;
+    refreshTime?.();
+    if (panel === 'history' && !editing && !historyDirty) renderPanel();
+    else if (panel === 'history' || panel === 'roadmap')
+      feedback('学習履歴を受信しました。タブを開き直すと最新の集計を確認できます。');
+  } catch (error) {
+    feedback('学習履歴の同期を確認してください。' + error.message);
+  }
+}
 function syncResults() {
+  syncSessions();
   if (!scope || scope === 'guest' || scope !== hostScope()) return;
   try {
     const next = window.portalExamHistory?.(
@@ -333,6 +388,77 @@ function updateState(next) {
   syncResults();
   renderTick();
 }
+let groveBusy = false;
+let grovePending = false;
+let groveStatus = '';
+let lastGroveSync = '';
+function groveStatusText() {
+  return [groveStatus, lastGroveSync].filter(Boolean).join(' ・ ');
+}
+function displayGroveStatus(text) {
+  groveStatus = text;
+  const status = document.getElementById('grove-sync-status');
+  if (status) status.textContent = groveStatusText();
+}
+function queueGroveSync() {
+  grovePending = true;
+  if (!groveBusy) void runGroveSync();
+}
+async function runGroveSync() {
+  grovePending = false;
+  const target = scope;
+  if (!target || target === 'guest' || target !== hostScope() || waiting || document.hidden) return;
+  if (ledger.active || navigator.onLine === false) {
+    displayGroveStatus(ledger.active ? '計測終了後に森を同期' : 'オフライン・森の変更は未送信');
+    return;
+  }
+  groveBusy = true;
+  try {
+    const remoteStore = window.portalGroveStore?.(target);
+    if (!remoteStore) {
+      displayGroveStatus('森の同期待ち（端末に保持）');
+      return;
+    }
+    displayGroveStatus('森を同期中');
+    const qualificationIds = qualifications().map((item) => item.id);
+    const localStore = createGroveLocalStore({
+      repository: storage,
+      clock: Date.now,
+      qualificationIds,
+      currentScope: () => (scope === hostScope() && !waiting ? scope : null),
+    });
+    const result = await synchronizeGrove({
+      scope: target,
+      localStore,
+      remoteStore,
+      now: Date.now,
+      qualificationIds,
+    });
+    if (scope !== target || target !== hostScope()) return;
+    if (result.action === 'synced') {
+      const saved = await storage.read(target);
+      if (scope !== target || target !== hostScope() || waiting) return;
+      groveStatus = '';
+      lastGroveSync = '森の最終同期 ' + new Date().toLocaleTimeString('ja-JP');
+      updateState(saved);
+      if (result.reason && dialog.open && panel === 'grove' && !groveDemo) renderPanel();
+    } else if (result.action === 'conflict') {
+      groveStatus =
+        '森の同期が競合しました。両端末で完全バックアップを保存してください。自動上書きは停止中です。';
+    } else {
+      groveStatus = result.action === 'idle' ? '' : '森の同期待ち（端末に保持）';
+    }
+  } catch {
+    if (scope === target) groveStatus = '森の同期を再試行します。端末の記録を保持しています。';
+  } finally {
+    groveBusy = false;
+    displayGroveStatus(groveStatus);
+    if (grovePending) queueMicrotask(queueGroveSync);
+  }
+}
+window.addEventListener('online', queueGroveSync);
+window.addEventListener('offline', queueGroveSync);
+setInterval(queueGroveSync, 60000);
 async function change(update, success, redraw = true) {
   const target = scope;
   if (!target || target !== hostScope() || waiting) {
@@ -343,6 +469,7 @@ async function change(update, success, redraw = true) {
   try {
     const next = await updateLedger(target, update);
     if (scope !== target || hostScope() !== target) return false;
+    queueMicrotask(queueGroveSync);
     if (success) feedback(success);
     updateState(next);
     if (redraw && dialog.open) renderPanel();
@@ -358,6 +485,11 @@ async function syncContext() {
   const target = hostScope();
   const ticket = ++contextTicket;
   if (scope !== target) {
+    lastGroveSync = '';
+    groveStatus = '';
+    sessions = [];
+    timerConflicts = [];
+    editing = null;
     accountResults = {};
     resultsReady = false;
     refreshResults = null;
@@ -396,6 +528,7 @@ async function syncContext() {
     const next = await updateLedger(target, (saved) => recoverSession(saved, Date.now()));
     if (ticket !== contextTicket || target !== hostScope()) return;
     updateState(next);
+    queueGroveSync();
     root.hidden = false;
   } catch (error) {
     if (ticket !== contextTicket) return;
@@ -415,6 +548,8 @@ function openPanel(next) {
 }
 function renderPanel() {
   refreshResults = null;
+  refreshTime = null;
+  historyDirty = false;
   dialog.classList.toggle('nx-grove-full', panel === 'grove');
   body.replaceChildren();
   notice.textContent = message;
@@ -980,7 +1115,14 @@ function renderTimer() {
       button('ChatGPT・参考書等の外部学習を開始', () => start(picker.value(), 'external')),
     );
   }
-  const totals = timeByDay(ledger.sessions);
+  if (timerConflicts.length)
+    body.append(button('学習履歴の競合を確認', () => openPanel('history')));
+  const metric = node('p', '', 'nx-roadmap-metric');
+  refreshTime = () => {
+    const totals = timeByDay(sessions);
+    metric.textContent = '本日（JST）：' + hoursLabel(totals.get(jstDate(Date.now())) || 0);
+  };
+  refreshTime();
   if (ledger.groveLog && !validGrove(ledger.groveLog)) {
     body.append(
       node(
@@ -990,6 +1132,7 @@ function renderTimer() {
     );
     return;
   }
+  // Forest rewards and the local 04:00 journal stay on their original device.
   const confirmed = timeByDay(ledger.sessions.filter((s) => !s.review && s.end <= Date.now()));
   body.append(studyForest([...confirmed.values()].reduce((sum, ms) => sum + ms, 0)));
   if (ledger.sessions.some((s) => s.review))
@@ -1003,20 +1146,20 @@ function renderTimer() {
     }),
   );
   body.append(
+    metric,
     node(
       'p',
-      '本日（JST）：' + hoursLabel(totals.get(jstDate(Date.now())) || 0),
-      'nx-roadmap-metric',
-    ),
-    node(
-      'p',
-      '学習時間はこの端末・アカウント別に保存されます。NEXUSの既存クラウド学習履歴とは別管理です。外部学習はアカウントを切り替えても元のアカウントで継続し、停止時の確認が必要です。',
+      scope === 'guest'
+        ? '学習時間と履歴はこの端末だけに保存されます。'
+        : '保存した学習時間・履歴は同じアカウントの端末間で同期します。計測中のタイマーは開始した端末で停止してください。森と森の日記は端末別です。',
       'muted',
     ),
   );
 }
 function renderGrove() {
   heading.textContent = '学習の森';
+  if (!groveDemo && scope !== 'guest')
+    body.append(Object.assign(node('small', groveStatusText()), { id: 'grove-sync-status' }));
   const groveState = groveDemo ? demoGrove : ledger.grove?.ecosystem;
   const lastEvent = groveState?.events.find(
     (row) =>
@@ -1117,6 +1260,7 @@ function renderGrove() {
       button('樹木図鑑', () => openPanel('collection')),
       button('運動ログ', () => openPanel('exercise')),
       button('森の日記', () => openPanel('journal')),
+      button('完全バックアップ', () => openPanel('history')),
     );
     body.append(links);
   }
@@ -1128,7 +1272,7 @@ function renderGrove() {
           timeLabel(ledger.grove.ms) +
           ' ｜ 育成本数 ' +
           ledger.grove.ecosystem.earnedTrees +
-          '。森のデータは端末・アカウント別に保存されます。復元できるのは図鑑・運動ログの履歴です。アイテムや収穫権は復元されません。',
+          '。森のデータは端末・アカウント別に保存されます。学習履歴の「森の完全バックアップ・復元」で在庫・収穫権も移行できます。従来の追加復元は履歴のみです。',
         'muted',
       ),
     );
@@ -1137,10 +1281,10 @@ function renderGrove() {
 function information(id) {
   const plan = ledger.plans[id] || {};
   const exam = plan.exam || hostPlan(id).exam || '';
-  const hours = hoursThrough(ledger.sessions, id);
+  const hours = hoursThrough(sessions, id);
   const weekly =
     hoursThrough(
-      ledger.sessions.filter((session) => session.end >= Date.now() - 28 * 86_400_000),
+      sessions.filter((session) => session.end >= Date.now() - 28 * 86_400_000),
       id,
     ) / 4;
   const stage = plan.stage || '総合';
@@ -1171,7 +1315,7 @@ function renderRoadmap() {
       'p',
       '対象資格：' +
         ledger.targets.length +
-        '件 ／ 端末記録に基づく推定。試験日・目標は手入力です。',
+        '件 ／ 学習記録に基づく推定。試験日・目標は手入力です。',
       'muted',
     ),
   );
@@ -1484,7 +1628,7 @@ function renderDetail(id) {
             at: now,
             score: Number(score.value),
             count: Number(sample.value),
-            hours: hoursThrough(saved.sessions, id, now),
+            hours: hoursThrough(sessions, id, now),
           });
         }, '実力測定を保存しました'),
       'primary',
@@ -1664,9 +1808,64 @@ function renderRecommendations() {
     );
   body.append(section);
 }
+function renderTimerConflict(pair) {
+  const { local, shared } = pair;
+  const box = node('div', '', 'nx-roadmap-card');
+  box.append(
+    node('strong', '学習履歴の競合（集計には同期先を使用）'),
+    node('small', '両方の候補をJSONに保存できます。採用後も変更前の内容を修正履歴に残します。'),
+  );
+  for (const [label, row] of [
+    ['この端末', local],
+    ['同期先', shared],
+  ]) {
+    box.append(
+      node(
+        'p',
+        label +
+          '　' +
+          nameOf(row.qualification) +
+          '　' +
+          row.subject +
+          '　' +
+          dateTime(row.start) +
+          ' ～ ' +
+          dateTime(row.end),
+      ),
+      button(label + 'を採用', async () => {
+        if (!confirm(label + 'の内容を採用して同期しますか？')) return;
+        await change((saved) => {
+          const index = saved.sessions.findIndex((item) => item.id === local.id);
+          if (
+            !timerConflicts.includes(pair) ||
+            index < 0 ||
+            JSON.stringify(timerRecord(saved.sessions[index])) !== JSON.stringify(local)
+          )
+            throw Error('候補が変わりました。学習履歴を開き直してください');
+          saved.sessions[index] = resolveTimerConflict(
+            pair,
+            row === local ? 'local' : 'shared',
+            qualifications().map((item) => item.id),
+            Date.now(),
+          );
+        }, '修正内容を選択しました');
+      }),
+    );
+  }
+  return box;
+}
+
 function renderHistory() {
   heading.textContent = '学習時間・履歴';
-  const all = timeByDay(ledger.sessions);
+  for (const pair of timerConflicts) body.append(renderTimerConflict(pair));
+  const all = timeByDay(sessions);
+  if (scope !== 'guest')
+    body.append(
+      node(
+        'small',
+        '同じアカウントの学習履歴を表示しています。重なる時間は合計で一度だけ数えます。',
+      ),
+    );
   const today = jstDate(Date.now());
   const month = today.slice(0, 7);
   const year = today.slice(0, 4);
@@ -1708,10 +1907,8 @@ function renderHistory() {
     bars.append(node('small', label), progress);
   }
   body.append(node('h3', '直近7日'), bars, node('h3', '資格別の累計'));
-  for (const id of new Set(ledger.sessions.map((session) => session.qualification)))
-    body.append(
-      node('p', nameOf(id) + ' ｜ ' + hoursThrough(ledger.sessions, id).toFixed(1) + 'h'),
-    );
+  for (const id of new Set(sessions.map((session) => session.qualification)))
+    body.append(node('p', nameOf(id) + ' ｜ ' + hoursThrough(sessions, id).toFixed(1) + 'h'));
   body.append(node('h3', '記録の追加・修正'));
   const select = qualificationSelect(editing?.qualification || currentQualification());
   const from = input(
@@ -1720,6 +1917,10 @@ function renderHistory() {
   );
   const to = input('datetime-local', editing ? dateTime(editing.end) : dateTime(Date.now()));
   const subject = input('text', editing?.subject || '', { maxLength: 120, placeholder: '任意' });
+  for (const control of [select, from, to, subject])
+    control.addEventListener('input', () => {
+      historyDirty = true;
+    });
   body.append(
     field('資格', select),
     field('科目・内容', subject),
@@ -1730,8 +1931,15 @@ function renderHistory() {
       async () => {
         const id = editing?.id || crypto.randomUUID();
         const ok = await change(
-          (saved) =>
-            saveManualSession(saved, {
+          (saved) => {
+            const rows = new Map(saved.sessions.map((row) => [row.id, row]));
+            for (const row of sessions) rows.set(row.id, row);
+            if (timerConflicts.some((pair) => pair.local.id === id))
+              throw Error('先に競合する記録を確認してください');
+            if (editing && JSON.stringify(rows.get(id)) !== JSON.stringify(editing))
+              throw Error('別の端末で修正されました。修正をキャンセルして履歴を確認してください');
+            const view = { active: saved.active, sessions: [...rows.values()] };
+            saveManualSession(view, {
               id,
               qualification: select.value,
               subject: subject.value,
@@ -1739,7 +1947,11 @@ function renderHistory() {
               end: parseTime(to.value),
               now: Date.now(),
               edit: !!editing,
-            }),
+            });
+            const updated = view.sessions.find((row) => row.id === id);
+            saved.sessions = saved.sessions.filter((row) => row.id !== id);
+            saved.sessions.push(updated);
+          },
           '記録を保存しました',
           false,
         );
@@ -1759,7 +1971,7 @@ function renderHistory() {
       }),
     );
   body.append(node('h3', '最新の記録（30件）'));
-  for (const session of [...ledger.sessions].sort((a, b) => b.start - a.start).slice(0, 30)) {
+  for (const session of [...sessions].sort((a, b) => b.start - a.start).slice(0, 30)) {
     const row = node('div', '', 'nx-roadmap-card');
     row.append(
       node(
@@ -1771,6 +1983,7 @@ function renderHistory() {
         dateTime(session.start).replace('T', ' ') +
           ' ～ ' +
           dateTime(session.end).replace('T', ' ') +
+          (session.subject ? ' ｜ ' + session.subject : '') +
           (session.review ? ' ｜ 終了時刻要確認' : ''),
       ),
       button('修正', () => {
@@ -1787,7 +2000,13 @@ function renderHistory() {
         new Blob(
           [
             JSON.stringify(
-              { ...ledger, examResults: visibleResults(), removedExamIds: undefined },
+              {
+                ...ledger,
+                sessions,
+                timerConflicts: timerConflicts.length ? timerConflicts : undefined,
+                examResults: visibleResults(),
+                removedExamIds: undefined,
+              },
               null,
               2,
             ),
@@ -1824,6 +2043,14 @@ function renderHistory() {
       const target = scope;
       try {
         const backup = JSON.parse(await file.text());
+        let timerChoice;
+        if (backup.timerConflicts?.length) {
+          const choice = prompt(
+            '学習履歴に競合があります。端末側を復元するには「1」、同期先を復元するには「2」と入力してください。',
+          );
+          if (choice !== '1' && choice !== '2') return feedback('復元を中止しました');
+          timerChoice = choice === '1' ? 'local' : 'shared';
+        }
         if (scope !== target || hostScope() !== target) return feedback('保存対象が変わりました');
         await change((saved) => {
           mergeBackup(
@@ -1831,7 +2058,7 @@ function renderHistory() {
             backup,
             qualifications().map((item) => item.id),
             Date.now(),
-            { restoreBudget },
+            { restoreBudget, timerChoice },
           );
           restoreGrove(saved, backup, target, Date.now());
         }, '追加復元しました');
@@ -1840,6 +2067,71 @@ function renderHistory() {
       }
     }),
   );
+  const fullGroveInput = input('file', '', { accept: 'application/json,.json' });
+  const groveBackup = node('section', '', 'nx-grove-card');
+  groveBackup.append(
+    node('h3', '森の完全バックアップ・復元'),
+    node(
+      'p',
+      '樹木・動物・在庫・収穫権などを同じ保存対象へ完全移行します。既存の異なる森は上書きしません。端末間の自動同期ではありません。',
+    ),
+    button('森を完全バックアップ（JSON）', async () => {
+      const target = scope;
+      try {
+        if (!target || target !== hostScope() || waiting) throw Error('保存対象を確認してください');
+        const saved = await storage.read(target);
+        const file = await createGroveBackup(
+          saved,
+          target,
+          Date.now(),
+          qualifications().map((item) => item.id),
+        );
+        if (scope !== target || hostScope() !== target) throw Error('保存対象が変わりました');
+        const url = URL.createObjectURL(
+          new Blob([JSON.stringify(file)], { type: 'application/json' }),
+        );
+        const link = node('a');
+        link.href = url;
+        link.download = 'nexus-grove-complete-backup.json';
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        feedback('森のバックアップを書き出しました。安全な場所に保管してください。');
+      } catch (error) {
+        feedback(error.message || '森のバックアップができません');
+      }
+    }),
+    field('森の完全バックアップJSON', fullGroveInput),
+    button('森を完全復元', async () => {
+      const file = fullGroveInput.files?.[0];
+      if (!file || file.size > GROVE_BACKUP_LIMIT)
+        return feedback('50MB以内の森の完全バックアップJSONを選択してください');
+      const target = scope;
+      try {
+        if (!target || target !== hostScope() || waiting) throw Error('保存対象を確認してください');
+        const ids = qualifications().map((item) => item.id);
+        const data = await verifyGroveBackup(
+          JSON.parse(await file.text()),
+          target,
+          Date.now(),
+          ids,
+        );
+        if (scope !== target || hostScope() !== target) throw Error('保存対象が変わりました');
+        if (
+          !window.confirm(
+            '同じ保存対象へ森を完全復元します。既存の異なる森は上書きしません。他の端末に新しい森がある場合は復元せず、先に最新のバックアップを作ってください。',
+          )
+        )
+          return;
+        await change(
+          (saved) => restoreVerifiedGroveBackup(saved, data, target, Date.now(), ids),
+          '森の完全復元を確認しました',
+        );
+      } catch (error) {
+        feedback(error.message || '森のバックアップを読めません');
+      }
+    }),
+  );
+  body.append(groveBackup);
   body.append(node('h3', 'ブックマークした問題'));
   for (const key of ledger.bookmarks || []) {
     body.append(

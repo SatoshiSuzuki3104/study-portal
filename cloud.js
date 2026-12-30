@@ -334,10 +334,148 @@
       ? target.user
       : null;
   }
-  // Publish only immutable exam results, never the rest of the device timer ledger.
+  function canSyncStudy(scope) {
+    return scope && scope === accountKey && expOwner() && !restoreInFlight && !rendering;
+  }
+  // Only the server-confirmed replica participates in ordinary account merges.
+  // Bind the write to the exact account row read by this synchronization round.
+  let groveCache = null;
+  window.portalGroveStore = (scope) => {
+    if (!canSyncStudy(scope)) return null;
+    const user = session.user.id;
+    let row;
+    function check(target) {
+      if (
+        target !== scope ||
+        !canSyncStudy(scope) ||
+        session.user.id !== user ||
+        account() !== scope
+      )
+        throw Error('森の保存対象が変わりました');
+    }
+    async function send(target, path, options) {
+      check(target);
+      const access = await token();
+      check(target);
+      const result = await request(path, { ...options, token: access, redirect: 'error' });
+      check(target);
+      return result;
+    }
+    return {
+      async read(target) {
+        row = null;
+        const path = '/rest/v1/study_portal_state?user_id=eq.' + encodeURIComponent(user);
+        const cached = groveCache?.scope === scope ? groveCache.row : null;
+        let rows;
+        if (cached) {
+          const versions = await send(target, path + '&select=revision,updated_at');
+          if (
+            Array.isArray(versions) &&
+            versions.length === 1 &&
+            versions[0]?.revision === cached.revision &&
+            versions[0].updated_at === cached.updated_at
+          )
+            rows = [cached];
+        }
+        rows ??= await send(target, path + '&select=revision,payload,updated_at');
+        if (
+          !Array.isArray(rows) ||
+          rows.length !== 1 ||
+          !plain(rows[0]?.payload) ||
+          !Number.isSafeInteger(rows[0].revision) ||
+          rows[0].revision < 1
+        )
+          return undefined;
+        row = rows[0];
+        groveCache = typeof row.updated_at === 'string' && row.updated_at ? { scope, row } : null;
+        if (!Object.hasOwn(row.payload, 'groveReplica')) return null;
+        if (!plain(row.payload.groveReplica)) throw Error('森の保存形式が不正です');
+        return clone(row.payload.groveReplica);
+      },
+      async cas(target, { expectedRevision, backup }) {
+        const prior = row;
+        row = null;
+        if (
+          !prior ||
+          backup.scope !== scope ||
+          (prior.payload.groveReplica?.revision ?? 0) !== expectedRevision
+        )
+          return { ok: false };
+        const revision = expectedRevision + 1;
+        const payload = { ...prior.payload, groveReplica: { revision, backup } };
+        // Leave room for other study records in the shared 4 MiB row.
+        if (new TextEncoder().encode(JSON.stringify(payload)).length > 3 * 1024 * 1024)
+          throw Error('同期容量を確認してください');
+        const result = await send(target, '/rest/v1/rpc/study_portal_commit', {
+          method: 'POST',
+          body: { p_expected: prior.revision, p_payload: payload },
+        });
+        groveCache = null;
+        confirmedRemote = null;
+        if (!result?.ok || result.revision !== prior.revision + 1) return { ok: false };
+        schedule();
+        return { ok: true, revision };
+      },
+    };
+  };
+
+  window.portalTimerHistory = (scope, sessions, onConflict) => {
+    if (!canSyncStudy(scope)) return null;
+    const current = state.timerHistory ?? {};
+    if (!plain(current)) throw Error('学習履歴の形式を確認してください');
+    const next = { ...current };
+    let changed = false;
+    // Each edit appends the entire previous interval. Counts alone cannot distinguish forks.
+    function descendsFrom(record, base) {
+      const chain = record.revisions || [];
+      const prefix = base.revisions || [];
+      if (record.mode !== base.mode || chain.length <= prefix.length) return false;
+      function matches(offset) {
+        const prior = chain[offset + prefix.length];
+        return (
+          ['start', 'end', 'subject', 'qualification', 'review'].every(
+            (field) => prior[field] === base[field],
+          ) && eq(chain.slice(offset, offset + prefix.length), prefix)
+        );
+      }
+      // Each resolved candidate ends with a snapshot tagged with its own history length.
+      // Relative lengths survive nesting when a third device reconnects.
+      return (
+        matches(0) ||
+        chain.some(
+          ({ branchLength }, index) =>
+            Number.isSafeInteger(branchLength) &&
+            branchLength >= prefix.length &&
+            branchLength < index &&
+            matches(index - branchLength),
+        )
+      );
+    }
+    for (const session of sessions) {
+      const key = 'session:' + session.id;
+      const old = current[key];
+      if (old) {
+        if (eq(old, session) || descendsFrom(old, session)) continue;
+        if (!descendsFrom(session, old)) {
+          if (!onConflict) throw Error('学習履歴の修正が競合しています');
+          onConflict(session, clone(old));
+          continue;
+        }
+      }
+      next[key] = session;
+      changed = true;
+    }
+    if (changed) {
+      store({ ...state, timerHistory: next });
+      state.timerHistory = next;
+      if (!busy) label('同期待ち', '学習履歴を端末に保存しました。');
+    }
+    return Object.values(next);
+  };
+  // Publish only immutable exam results.
   // A null entry prevents an older device from re-importing a deleted result.
   window.portalExamHistory = (scope, rows, removed) => {
-    if (!scope || scope !== accountKey || !expOwner() || restoreInFlight || rendering) return null;
+    if (!canSyncStudy(scope)) return null;
     const current = state.examHistory ?? {};
     if (!plain(current)) throw Error('受験履歴の保存形式を確認してください');
     const next = { ...current };
@@ -876,6 +1014,10 @@
   }
   function merge(b, l, r, path = [], items = [], choices = {}) {
     if (!path.length && plain(b) && plain(l) && plain(r)) {
+      // A cached account snapshot must never roll back the dedicated CAS writer.
+      l = { ...l };
+      if (Object.hasOwn(r, 'groveReplica')) l.groveReplica = r.groveReplica;
+      else delete l.groveReplica;
       const e = [epoch(b), epoch(l), epoch(r)].sort().at(-1);
       if (e) {
         if (epoch(b) !== e) b = clearHistory(b, e);
@@ -932,9 +1074,10 @@
       return clone([...m.values()].slice(0, 15));
     }
     const atomicRecord =
-      path.length === 3 &&
-      ((path[0] === 'practiceStudy' && path[1] === 'expCheckpoints') ||
-        (path[0] === 'paperStudy' && path[1] === 'discoveryNotes'));
+      (path.length === 2 && path[0] === 'timerHistory') ||
+      (path.length === 3 &&
+        ((path[0] === 'practiceStudy' && path[1] === 'expCheckpoints') ||
+          (path[0] === 'paperStudy' && path[1] === 'discoveryNotes')));
     // A field-level merge could hide the chosen edit behind the other device's deletion.
     const diaryDeletion =
       path.length === 3 &&

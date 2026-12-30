@@ -1091,7 +1091,7 @@ function treesFor(entries, id, light) {
       drawTree(g, species, 0, 0, 1, false);
       g.restore();
       lighting(g, id, light, cell.size);
-      return (ctx, t) => {
+      return (ctx, t, tilt) => {
         ctx.save();
         ctx.translate(cell.x, cell.y);
         ctx.scale(cell.size, cell.size);
@@ -1105,6 +1105,7 @@ function treesFor(entries, id, light) {
           oval(ctx, shift / 2, 3, 54 + Math.abs(shift) * 0.42, 13, '#102b383d', -shift * 0.003);
           oval(ctx, 0, 1, 24, 7, '#15282e57');
         }
+        if (tilt) ctx.rotate(tilt(cell.x));
         const wind = Math.sin(t * 1.45 + cell.x / 230) + 0.42 * Math.sin(t * 2.8 + cell.y / 42);
         ctx.transform(1, 0, wind * (light.weather === 3 ? 0.055 : 0.032), 1, 0, 0);
         ctx.drawImage(sprite, -96, -196);
@@ -1207,6 +1208,7 @@ function animateGrove(
   title,
   visitors,
   still = false,
+  trial,
 ) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
@@ -1275,7 +1277,11 @@ function animateGrove(
     ctx.drawImage(land.canvas, 0, 0, W, H);
     if (river) flowing(ctx, id, t, night);
     if (patterns.length && night && !deep) drawConstellations(ctx, patterns);
-    for (const tree of trees) tree(ctx, t);
+    const player = trial?.player;
+    const effect = player?.update(time, reduced.matches);
+    const tilt = effect ? (x) => player.treeTilt(effect, x) : null;
+    for (const tree of trees) tree(ctx, t, tilt);
+    if (effect) player.paint(ctx, effect);
     for (const move of visitors) move(t, light);
     atmosphere(ctx, id, t, weather);
   }
@@ -1286,6 +1292,11 @@ function animateGrove(
     if (!document.hidden && !stage.hidden) paint(performance.now());
     setTimeout(() => requestAnimationFrame(frame), reduced.matches ? 10000 : 55);
   }
+  if (trial)
+    trial.refresh = () => {
+      if (reduced.matches && stage.isConnected && !document.hidden && !stage.hidden)
+        paint(performance.now());
+    };
   paint(0);
   if (!still) requestAnimationFrame(frame);
 }
@@ -1994,6 +2005,7 @@ export function groveScene({
     a.append(art, n('span', species.name, 'nx-grove-animal-tag'));
     stage.append(a);
   }
+  const trial = demo && !paper ? {} : null;
   if (paper)
     paper.animate({
       stage,
@@ -2006,7 +2018,19 @@ export function groveScene({
       season: paper.season,
       harvestId: paper.harvestId,
     });
-  else animateGrove(stage, canvas, biome.id, nightPreview, entries, patterns, skyLabel, visitors);
+  else
+    animateGrove(
+      stage,
+      canvas,
+      biome.id,
+      nightPreview,
+      entries,
+      patterns,
+      skyLabel,
+      visitors,
+      false,
+      trial,
+    );
   if (lastEvent?.type === 'harvest') {
     const e = entries.find((e) => e.tree.id === lastEvent.treeId);
     if (e) {
@@ -2034,6 +2058,21 @@ export function groveScene({
   mark();
   const side = n('div', '', 'nx-grove-side');
   if (map) side.append(map);
+  if (trial) {
+    import('./grove-phenomena.mjs')
+      .then(({ trialPlayer }) => {
+        trial.player = trialPlayer(
+          biome.id,
+          { n, button, oval, line, gradient, star },
+          nightPreview,
+          trial.refresh,
+        );
+        if (trial.player) side.prepend(trial.player.panel);
+      })
+      .catch(() => {
+        /* Optional trial may be unavailable offline. */
+      });
+  }
   side.append(inspector);
   root.append(stage, side);
   return root;
