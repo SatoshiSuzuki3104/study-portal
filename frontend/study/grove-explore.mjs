@@ -269,3 +269,38 @@ export function explorationMap(state, island, onIsland) {
   root.append(nav, roomIllustration(island, state.scope === 'grove-demo'));
   return root;
 }
+
+// Called inside the scoped ledger transaction. The switch is device-local,
+// while the spent ordinal and its material lot travel with the existing forest.
+export function harvestFromHome(saved, scope, now) {
+  const target = saved.homeHarvestTarget;
+  const game = saved.grove;
+  const state = game?.ecosystem;
+  if (
+    !state ||
+    state.scope !== scope ||
+    scope === 'grove-demo' ||
+    saved.active ||
+    (target !== 'all' &&
+      (!Number.isSafeInteger(target) || target < 0 || target >= unlockedIslandCount(state)))
+  )
+    return 0;
+  const credits = availableHarvestOrdinals(state);
+  if (!credits.length || state.events.some((row) => row.at > now)) return 0;
+  const islands =
+    target === 'all' ? [...new Set(state.trees.map((tree) => tree.island))] : [target];
+  const trees = islands.flatMap((i) => harvestableRoomTrees(state, i, now));
+  if (!trees.length) return 0;
+  let next = state;
+  const count = Math.min(credits.length, 25);
+  for (const ordinal of credits.slice(0, count)) {
+    const tree = trees[(ordinal - 1) % trees.length];
+    next = harvestTree(
+      next,
+      { scope, at: now, confirmed: true, ordinal, id: 'home-harvest:' + ordinal, treeId: tree.id },
+      now,
+    );
+  }
+  game.ecosystem = next;
+  return count;
+}
