@@ -171,8 +171,11 @@ def run_two_devices(browser):
               const localStore = sync.createGroveLocalStore({
                 repository, currentScope:() => scope, clock, qualificationIds
               });
-              window.portalDiscoveryContext = () => ({scope});
-              window.dispatchEvent(new Event('nexus-discovery-context'));
+              window.fixtureAccount = (target = scope) => {
+                window.portalDiscoveryContext = () => ({scope: target});
+                window.dispatchEvent(new Event('nexus-discovery-context'));
+              };
+              fixtureAccount();
               window.fixtureSnapshot = async () => {
                 const saved = await localStore.read(scope);
                 return {data:saved.backup.data, base:saved.base};
@@ -246,6 +249,38 @@ def run_two_devices(browser):
         box.get_by_label("端末の退避ファイル").set_input_files(archive)
         phone.on("dialog", lambda dialog: dialog.accept())
         apply = box.get_by_text("クラウドの森をこの端末に採用")
+        # Pause after explicit confirmation but before the archive has been read.
+        # Closing the dialog or changing accounts must invalidate that choice.
+        for switch_account in (False, True):
+            phone.evaluate("""() => {
+              const input = document.querySelector('#grove-conflict input');
+              const file = input.files[0];
+              const button = input.closest('section').querySelectorAll('button');
+              window.pendingApply = [...button].find(el => el.textContent.includes('採用'));
+              file.text = () => new Promise(resolve => {
+                window.resumeFile = () => resolve(File.prototype.text.call(file));
+              });
+            }""")
+            apply.click()
+            phone.wait_for_function("typeof window.resumeFile === 'function'")
+            if switch_account:
+                phone.evaluate("() => fixtureAccount('another-account')")
+                phone.locator("#nx-roadmap-launch").wait_for()
+                assert box.count() == 0
+                phone.evaluate("() => fixtureAccount()")
+            else:
+                phone.locator("#nx-roadmap-dialog").get_by_role(
+                    "button", name="閉じる", exact=True
+                ).first.click()
+            phone.evaluate("() => { resumeFile(); delete window.resumeFile; }")
+            phone.wait_for_function("!window.pendingApply.disabled")
+            assert phone.evaluate("() => fixtureSnapshot()") == before
+            phone.locator("#nx-roadmap-launch").click()
+            phone.locator("#nx-roadmap-dialog").get_by_role(
+                "button", name="森で遊ぶ", exact=True
+            ).click()
+            box.get_by_text("競合した森を比較").click()
+            box.get_by_label("端末の退避ファイル").set_input_files(archive)
         row.update(revision=6, updated_at="v6")
         remote["revision"] = 4
         apply.click()

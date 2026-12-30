@@ -396,6 +396,14 @@ function downloadGrove(file, name) {
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+// Closing a dialog leaves its DOM connected. Discard the archive input and
+// pending choice before another account or a later visit can reuse them.
+function clearGroveReview() {
+  document.getElementById('grove-conflict')?.remove();
+}
+dialog.addEventListener('close', () => {
+  if (!dialog.open) clearGroveReview();
+});
 function conflictPanel() {
   const box = node('section');
   box.id = 'grove-conflict';
@@ -403,13 +411,14 @@ function conflictPanel() {
   const details = node('div');
   const target = scope;
   const current = () =>
-    box.isConnected && !box.hidden && target === scope && target === hostScope();
+    dialog.open && box.isConnected && !box.hidden && target === scope && target === hostScope();
   const compare = button('競合した森を比較', async () => {
     if (!current() || waiting || compare.disabled) return;
     compare.disabled = true;
     details.replaceChildren();
     const ticket = node('div');
     details.append(ticket);
+    const reviewing = () => current() && ticket.isConnected;
     try {
       const remoteStore = window.portalGroveStore?.(target);
       if (!remoteStore || !navigator.onLine) throw Error('オンラインで再確認してください。');
@@ -418,7 +427,7 @@ function conflictPanel() {
         repository: storage,
         clock: Date.now,
         qualificationIds,
-        currentScope: () => (current() && ticket.isConnected && !waiting ? target : null),
+        currentScope: () => (reviewing() && !waiting ? target : null),
       });
       const review = await reviewGroveConflict({
         scope: target,
@@ -427,7 +436,7 @@ function conflictPanel() {
         now: Date.now,
         qualificationIds,
       });
-      if (!current()) return;
+      if (!reviewing()) return;
       for (const [key, label] of [
         ['local', 'この端末'],
         ['shared', 'クラウド'],
@@ -468,7 +477,7 @@ function conflictPanel() {
           );
         details.append(
           button(label + 'の森を保存', () => {
-            if (current()) downloadGrove(file, 'nexus-grove-' + key + '.json');
+            if (reviewing()) downloadGrove(file, 'nexus-grove-' + key + '.json');
           }),
         );
       }
@@ -477,7 +486,7 @@ function conflictPanel() {
         input.type = 'file';
         input.accept = '.json';
         const apply = button('クラウドの森をこの端末に採用', async () => {
-          if (!current() || apply.disabled || waiting) return;
+          if (!reviewing() || apply.disabled || waiting) return;
           const file = input.files?.[0];
           if (!file || file.size > GROVE_BACKUP_LIMIT)
             return feedback('退避した端末のJSONを選択してください。');
@@ -489,8 +498,10 @@ function conflictPanel() {
             return;
           apply.disabled = true;
           try {
-            await review.acceptShared(JSON.parse(await file.text()));
-            if (!current()) return;
+            const content = await file.text();
+            if (!reviewing()) return;
+            await review.acceptShared(JSON.parse(content));
+            if (!reviewing()) return;
             groveConflict = false;
             details.replaceChildren();
             box.hidden = true;
@@ -498,7 +509,12 @@ function conflictPanel() {
             await syncContext();
             if (scope === target && dialog.open && panel === 'grove') renderPanel();
           } catch (error) {
-            if (current()) feedback(error.message);
+            if (reviewing())
+              feedback(
+                error instanceof SyntaxError
+                  ? '退避ファイルの形式を確認してください。'
+                  : error.message,
+              );
           } finally {
             apply.disabled = false;
           }
@@ -515,7 +531,7 @@ function conflictPanel() {
         details.append(node('p', '履歴の欠落や巻き戻りを防ぐため、置き換えを停止しています。'));
       details.append(button('変更せず保留', () => details.replaceChildren()));
     } catch (error) {
-      if (current()) feedback(error.message);
+      if (reviewing()) feedback(error.message);
     } finally {
       compare.disabled = false;
     }
@@ -638,6 +654,7 @@ async function syncContext() {
   const target = hostScope();
   const ticket = ++contextTicket;
   if (scope !== target) {
+    clearGroveReview();
     groveConflict = false;
     lastGroveSync = '';
     groveStatus = '';
