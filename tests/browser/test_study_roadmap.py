@@ -290,6 +290,21 @@ def run_grove(browser, width):
     dialog.get_by_role("button", name="B11 ペーパークラフト（試遊）", exact=True).click()
     paper = dialog.locator('[data-stage-id="b11:cherry:0"]')
     paper.wait_for()
+    assert paper.get_attribute("data-art-version") == "premium"
+    # The decoded photograph and transparent model atlas must both render.
+    # The top-left pixel is the warm paper backing, not a blank canvas.
+    assert paper.locator("canvas.nx-grove-landscape").evaluate(
+        """c => {
+          const [r,g,b,a] = c.getContext('2d').getImageData(8,8,1,1).data;
+          return a === 255 && r > g && g > b && r > 120;
+        }"""
+    )
+    assert paper.locator(".nx-grove-animal-hit canvas").first.evaluate(
+        """c => {
+          const pixels = c.getContext('2d').getImageData(0,0,80,80).data;
+          return pixels[3] === 0 && pixels.some((v,i) => i % 4 === 3 && v > 200);
+        }"""
+    )
     assert paper.locator(".nx-grove-tree-hit").count() == 6
     assert paper.locator(".nx-grove-animal-hit").count() == 3
     assert paper.get_by_text("収穫権：6回", exact=True).is_visible()
@@ -305,6 +320,14 @@ def run_grove(browser, width):
     assert paper.get_by_text("収穫権：7回", exact=True).is_visible()
     dialog.get_by_role("button", name="夜にする", exact=True).click()
     assert paper.get_attribute("data-phase") == "夜"
+    dialog.get_by_role("button", name="旧版へ切替", exact=True).click()
+    dialog.locator('[data-art-version="classic"]').wait_for()
+    assert paper.locator(".nx-grove-tree-hit").count() == 6
+    assert paper.get_by_text("収穫権：6回", exact=True).is_visible()
+    dialog.get_by_role("button", name="新版へ切替", exact=True).click()
+    dialog.locator('[data-art-version="premium"]').wait_for()
+    assert paper.locator(".nx-grove-tree-hit").count() == 6
+    assert paper.get_attribute("data-phase") == "昼"
     dialog.get_by_role("button", name="森へ戻る", exact=True).click()
     assert stage.locator(".nx-grove-tree-hit").count() == 9
     assert stage.get_by_text("収穫権：20回", exact=True).is_visible()

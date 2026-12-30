@@ -1571,7 +1571,10 @@ export function groveScene({
   const root = n('div', '', 'nx-grove-world');
   const stage = n('div', '', 'nx-grove-stage');
   stage.dataset.biome = biome.id;
-  if (paper) stage.dataset.stageId = paper.stageId;
+  if (paper) {
+    stage.dataset.stageId = paper.stageId;
+    stage.dataset.artVersion = paper.version;
+  }
   stage.dataset.terrain =
     biome.id === 'ocean' ? 'open-water' : biome.id === 'abyss' ? 'seafloor' : 'island';
   const canvas = n('canvas');
@@ -1633,6 +1636,12 @@ export function groveScene({
         'position:absolute;z-index:95;transform:translate(-50%,-50%);border-radius:50%;' +
         'min-width:28px;min-height:28px;padding:0;background:#fff9dc;color:#54754f;' +
         'border:1px dashed #78996d;';
+      if (paper.version === 'premium') {
+        spot.style.background = '#f7efd6cf';
+        spot.style.color = '#3e4c2c';
+        spot.style.border = '1px solid #6e7756';
+        spot.style.boxShadow = '0 1px 4px #49432b36';
+      }
       spot.style.left = (cell.x / W) * 100 + '%';
       spot.style.top = (cell.y / H) * 100 + '%';
       stage.append(spot);

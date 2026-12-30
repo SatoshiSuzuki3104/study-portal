@@ -130,3 +130,24 @@ test('紙の木・背景を2Dの別レイヤーとして描画しReduced Motion�
     [global.document, global.matchMedia, global.requestAnimationFrame] = originals;
   }
 });
+
+test('新版の全12区画は旧版と同じ永続しない植樹IDを持ち、模型を分類する', async () => {
+  const { createPaperTrial, plantPaperTrial, PAPER_PLOTS } = await load();
+  const { PREMIUM_PLOTS, premiumTreeModel } =
+    await import('../../frontend/study/grove-paper-premium.mjs');
+  assert.deepEqual(
+    PREMIUM_PLOTS.map(({ i }) => i),
+    PAPER_PLOTS.map(({ i }) => i),
+  );
+  assert.ok(PREMIUM_PLOTS.every(({ x }) => x < 450 || x > 750));
+  assert.equal(premiumTreeModel({ id: 'cherry-tree' }), 'blossom');
+  assert.equal(premiumTreeModel({ id: 'pantry-apple' }), 'fruit');
+  assert.equal(premiumTreeModel({ id: 'constellation-i' }), 'celestial');
+  let trial = createPaperTrial(NOW);
+  for (const { i } of PREMIUM_PLOTS) {
+    if (Object.values(trial.positions).includes(i)) continue;
+    trial = plantPaperTrial(trial, 'manual', i, NOW, PREMIUM_PLOTS).trial;
+  }
+  assert.equal(trial.remaining, 0);
+  assert.equal(new Set(Object.values(trial.positions)).size, 12);
+});
