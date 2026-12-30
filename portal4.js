@@ -2660,14 +2660,17 @@ function renderHomeTodo() {
   if (!root || typeof diaryDefaultDate !== 'function') return;
   const today = diaryDefaultDate();
   renderDiaryVoiceHint(today);
-  renderDiaryTodo(root, today, '今日');
+  renderDiaryTodo(root, today, '今日 ' + diaryDateLabel(today));
   const record = state.diaryStudy?.items?.[today];
   if (!record?.deleted && Array.isArray(record?.tomorrow)) {
     const list = el('ul', '');
     for (const task of record.tomorrow) {
       if (typeof task === 'string' && task.trim()) list.append(el('li', task));
     }
-    if (list.childElementCount) root.append(el('h3', '明日'), list);
+    if (list.childElementCount) {
+      const tomorrow = diary418Shift(today, 1);
+      root.append(el('h3', '明日 ' + diaryDateLabel(tomorrow)), list);
+    }
   }
   if (!root.childElementCount)
     root.append(el('p', '人生記録の「明日」に登録された予定はありません。', 'muted'));
