@@ -7,6 +7,7 @@ import unittest
 import tempfile
 import json
 from pathlib import Path
+from unittest.mock import patch
 
 from jihs_weekly_preview import preview, snapshot
 
@@ -16,6 +17,7 @@ from jihs_weekly_probe import (
     PREFECTURES,
     TITLE,
     inspect,
+    main,
     source_url,
 )
 
@@ -44,6 +46,27 @@ def validate(rows):
 
 
 class TestWeeklyProbe(unittest.TestCase):
+    def test_offline_cli_validates_and_writes_only_processed_evidence(self):
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder) / "evidence.json"
+            args = ["probe", "--year", "2026", "--week", "48", "--output", str(target)]
+            raw = encode(synthetic_table())
+            with patch("sys.argv", args), patch("urllib.request.urlopen") as request:
+                response = request.return_value.__enter__.return_value
+                response.status = 200
+                response.geturl.return_value = source_url(2026, 48)
+                response.read.return_value = raw
+                main()
+                request.assert_called_once()
+                self.assertEqual(request.call_args.args[0].full_url, source_url(2026, 48))
+                response.read.assert_called_once_with(MAX_BYTES + 1)
+            report = json.loads(target.read_text(encoding="utf-8"))
+            self.assertNotIn("first_rows", report)
+            self.assertEqual(report["sha256"], hashlib.sha256(raw).hexdigest())
+            self.assertEqual(report["semantic_validation"], "validated")
+            self.assertTrue(report["source_attribution"] and report["processing_note"])
+            self.assertEqual(len(preview([report])["points"]), 12)
+
     def test_unused_columns_reject_notes(self):
         rows = synthetic_table()
         for i, row in enumerate(rows):

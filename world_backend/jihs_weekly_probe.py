@@ -200,6 +200,8 @@ def main():
     args = parser.parse_args()
     url = source_url(args.year, args.week)
     evidence = inspect(fetch(url), year=args.year, week=args.week)
+    # Keep the diagnostic sample in memory only, out of shared CLI artifacts.
+    del evidence["first_rows"]
     evidence.update(
         source_url=url,
         requested_year=args.year,
