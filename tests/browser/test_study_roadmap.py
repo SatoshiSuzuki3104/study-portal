@@ -286,6 +286,20 @@ def run_grove(browser, width):
     stage = dialog.locator(".nx-grove-stage")
     assert stage.is_visible() and stage.locator("canvas.nx-grove-landscape").is_visible()
     assert stage.locator(".nx-grove-tree-hit").count() == 9
+    dialog.get_by_role("button", name="全ステージを一望").click()
+    atlas = dialog.locator(".nx-grove-panorama")
+    assert atlas.locator("canvas").count() == 30
+    assert atlas.locator("button").last.is_disabled()
+    atlas.locator("button").nth(1).click()
+    assert stage.get_attribute("data-biome") == "desert"
+    dialog.get_by_role("button", name="全ステージを一望").click()
+    atlas.locator("button").first.click()
+    assert stage.get_attribute("data-biome") == "meadow"
+    rabbit = stage.get_by_role("button", name="ウサギを調べる", exact=True)
+    page.mouse.move(1, 1)
+    before = rabbit.get_attribute("style")
+    page.wait_for_timeout(450)
+    assert rabbit.get_attribute("style") != before
     assert dialog.bounding_box()["width"] >= width * 0.94
     tomato = stage.get_by_role("button", name="トマトの木を選択", exact=True)
     tomato.hover()

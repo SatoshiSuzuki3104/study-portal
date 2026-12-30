@@ -33,3 +33,18 @@ test('HOMEの有効な当日予報だけを反映する', async () => {
   ])
     assert.equal(groveLight(now, { ...data, ...patch }).weather, 0);
 });
+
+test('全環境で植栽点が画面内に収まり、手前ほど大きい', async () => {
+  const { forestPlots } = await import('../../frontend/study/grove-scene.mjs');
+  const { BIOMES } = await import('../../frontend/study/grove-catalog.mjs');
+  for (const { id } of BIOMES) {
+    const plots = forestPlots(id).sort((a, b) => a.y - b.y);
+    assert.equal(new Set(plots.map((p) => p.order)).size, 25);
+    assert.ok(plots[0].size < plots.at(-1).size);
+    for (const [i, p] of plots.entries()) {
+      assert.ok(p.x > 85 && p.x < 1115 && p.y > 270 && p.y < 735, id);
+      if (i) assert.ok(p.size >= plots[i - 1].size);
+      for (const q of plots.slice(i + 1)) assert.ok(Math.hypot(q.x - p.x, q.y - p.y) > 85, id);
+    }
+  }
+});
