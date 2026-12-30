@@ -9,7 +9,7 @@ const MAPS = {
     image: 'mill-spring',
     color: '#ffd4df',
     speed: 22,
-    deer: [645, 530],
+    deer: [441, 520, 710],
     roots: [
       [548, 225],
       [820, 168],
@@ -35,7 +35,7 @@ const MAPS = {
     image: 'mill-summer',
     color: '#fff9a5',
     speed: 9,
-    deer: [470, 520],
+    deer: [255, 583, 738],
     roots: [
       [398, 227],
       [565, 267],
@@ -62,7 +62,7 @@ const MAPS = {
     image: 'mill-autumn',
     color: '#bd4920',
     speed: 31,
-    deer: [526, 527],
+    deer: [100, 285, 741],
     roots: [
       [119, 271],
       [332, 294],
@@ -84,7 +84,7 @@ const MAPS = {
     image: 'mill-winter',
     color: '#fff',
     speed: 37,
-    deer: [625, 535],
+    deer: [429, 530, 699],
     roots: [
       [491, 279],
       [719, 268],
@@ -110,7 +110,7 @@ const MAPS = {
     image: 'paper-garden-v2',
     color: '#ffd4df',
     speed: 12,
-    deer: [287, 515],
+    deer: [125, 374, 650],
     ripples: [
       [552, 240],
       [593, 442],
@@ -129,6 +129,146 @@ function reflections(ctx, time, night, map) {
     ctx.beginPath();
     ctx.ellipse(x + 9 * Math.sin(phase), y + 2 * Math.cos(phase), 22, 1.7, -0.09, 0, Math.PI * 2);
     ctx.fill();
+  }
+  ctx.restore();
+}
+
+// Move the glass bell and its paper strip on two different pivots. The
+// original textures come from the selected, already colour-graded landscape.
+function beachProps(surface) {
+  const base = document.createElement('canvas');
+  base.width = 1200;
+  base.height = 800;
+  const ctx = base.getContext('2d');
+  ctx.drawImage(surface, 0, 0);
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(340, 109, 22, 0, Math.PI * 2);
+  ctx.moveTo(335, 125);
+  ctx.lineTo(351, 125);
+  ctx.lineTo(368, 170);
+  ctx.lineTo(352, 177);
+  ctx.closePath();
+  ctx.clip();
+  ctx.drawImage(surface, 301, 91, 15, 89, 317, 85, 52, 96);
+  ctx.restore();
+  return base;
+}
+
+function beachWind(ctx, source, t, wind) {
+  ctx.save();
+  ctx.translate(340, 74);
+  ctx.rotate(0.13 * wind + 0.07 * Math.sin(t * 4));
+  ctx.strokeStyle = '#b29866';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(0, 24);
+  ctx.stroke();
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(0, 35, 20.5, 0, Math.PI * 2);
+  ctx.clip();
+  ctx.drawImage(source, 318, 87, 44, 44, -22, 13, 44, 44);
+  ctx.restore();
+  ctx.translate(2, 54);
+  ctx.rotate(0.32 * wind + 0.17 * Math.sin(t * 3.7));
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(2, 10);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(-4, 9);
+  ctx.lineTo(10, 6);
+  ctx.lineTo(24, 43);
+  ctx.lineTo(11, 48);
+  ctx.closePath();
+  ctx.clip();
+  ctx.drawImage(source, 337, 132, 31, 46, -5, 4, 31, 46);
+  ctx.restore();
+  // Flowers pivot about their own stems with a travelling phase delay.
+  for (const [x, y, r] of [
+    [927, 727, 42],
+    [1002, 698, 43],
+    [36, 330, 38],
+    [57, 587, 38],
+  ]) {
+    ctx.save();
+    ctx.translate(x, y + r * 0.9);
+    ctx.rotate(0.108 * wind + 0.045 * Math.sin(t * 2.2 + x));
+    ctx.translate(0, -r * 0.9);
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.drawImage(source, x - r, y - r, 2 * r, 2 * r, -r, -r, 2 * r, 2 * r);
+    ctx.restore();
+  }
+}
+
+function scenery(ctx, source, season, t, wind) {
+  ctx.save();
+  if (season === '夏') {
+    beachWind(ctx, source, t, wind);
+    // Receding foam follows the two open sections either side of the pier.
+    for (const [x, y, angle, length] of [
+      [643, 142, 0.57, 210],
+      [889, 443, 1.02, 165],
+      [981, 583, 0.66, 94],
+    ]) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      for (let n = 0; n < 3; n++) {
+        const age = (t * 0.31 + n / 3) % 1;
+        ctx.globalAlpha = 0.74 * Math.sin(age * Math.PI);
+        ctx.strokeStyle = '#fffcf0';
+        ctx.lineWidth = 1 + age * 3;
+        ctx.beginPath();
+        for (let k = 0; k <= length; k += 4) {
+          const edge = -42 + age * 39 + Math.sin(k / 13 + t) * 4 + Math.cos(k / 6 - t) * 1.7;
+          ctx.lineTo(k, edge);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  } else if (season === '冬') {
+    for (let i = 0; i < 4; i++) {
+      const age = (t * 0.24 + i / 4) % 1;
+      const x = 142 + i * 37 + Math.sin(t + i) * 13,
+        y = 325 - age * 158;
+      const mist = ctx.createRadialGradient(x, y, 1, x, y, 25 + age * 37);
+      mist.addColorStop(0, '#fffdf2');
+      mist.addColorStop(1, '#ffffff00');
+      ctx.globalAlpha = 0.44 * Math.sin(age * Math.PI);
+      ctx.fillStyle = mist;
+      ctx.fillRect(x - 65, y - 65, 130, 130);
+    }
+  } else if (season === '春') {
+    ctx.strokeStyle = '#f9ffff';
+    ctx.lineWidth = 2;
+    for (let i = 0; i < 14; i++) {
+      const age = (t * 1.25 + i * 0.37) % 1;
+      const x = 86 + i * 5 - 14 * age,
+        y = 536 + age * 69;
+      ctx.globalAlpha = 0.65 * Math.sin(age * Math.PI);
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x - 4, y + 12);
+      ctx.stroke();
+    }
+  } else if (season === '秋') {
+    ctx.strokeStyle = '#fff0a4';
+    ctx.lineWidth = 2;
+    for (let i = 0; i < 66; i++) {
+      const x = 385 + i * 6,
+        y = 77 + Math.sin(i * 0.76) * 6;
+      ctx.globalAlpha = 0.45 + 0.23 * Math.sin(t * 2 - i / 8);
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.quadraticCurveTo(x + 1, y - 9, x + wind * 5 + 3 * Math.sin(t * 2 - i / 6), y - 16);
+      ctx.stroke();
+    }
   }
   ctx.restore();
 }
@@ -304,51 +444,140 @@ function treeRenderer(models, cherry) {
   };
 }
 
-function visitorRenderer(models, map) {
+// Each lane bounds the entire motion, including the turn. Reserve it even
+// before planting so adding the last tree cannot displace a visitor.
+const AIR = {
+  春: [
+    [482, 670, 51],
+    [112, 240, 361],
+  ],
+  夏: [
+    [753, 986, 104],
+    [886, 1010, 420],
+  ],
+  秋: [
+    [585, 800, 124],
+    [1025, 1134, 428],
+  ],
+  冬: [
+    [504, 795, 91],
+    [112, 261, 295],
+  ],
+  庭: [
+    [536, 688, 133],
+    [538, 669, 389],
+  ],
+};
+
+export function visitorPose(season, key, time) {
+  const walking = key === 'sakura-deer';
+  const bird = key === 'white-eye';
+  const [left, right, level] = walking ? MAPS[season].deer : AIR[season][bird ? 0 : 1];
+  const phase = time * (walking ? 0.48 : bird ? 0.83 : 0.64);
+  const distance = ((right - left) * (1 - Math.cos(phase))) / 2;
+  const direction = Math.sin(phase) < 0 ? -1 : 1;
+  const size = walking ? 94 : bird ? 64 : 50;
+  return {
+    x: left + distance,
+    y: level + (walking ? 0 : Math.sin(phase * 2) * (bird ? 12 : 17)),
+    direction,
+    size,
+    // One gait cycle per 44 scene pixels. Feet stop with the body at each turn.
+    stride: (direction * distance * Math.PI) / 22,
+  };
+}
+
+// Hinged cut-paper limbs. Separate front/back legs at the belly seam and
+// swing diagonal pairs in opposition. The planted hoof stays at ground level.
+function walkingDeer(ctx, atlas, stride) {
+  const lift = Math.abs(Math.sin(stride)) * 1.45;
+  const legs = [
+    [35, 83, 61, 1],
+    [86, 152, 108, -1],
+    [177, 219, 199, -1],
+    [219, 273, 233, 1],
+  ];
+  for (const [left, right, hip, side] of legs) {
+    const swing = side * Math.sin(stride);
+    ctx.save();
+    ctx.translate((hip - 192) * 0.18, 11 - lift);
+    ctx.rotate(0.34 * swing);
+    ctx.scale(1, 1 + lift / 23 - 0.16 * Math.max(0, -side * Math.cos(stride)));
+    ctx.drawImage(
+      atlas,
+      CELL + left,
+      CELL + 249,
+      right - left,
+      119,
+      (left - hip) * 0.18,
+      -1,
+      (right - left) * 0.18,
+      21.42,
+    );
+    ctx.restore();
+  }
+  ctx.drawImage(atlas, CELL, CELL, CELL, 255, -34.56, -34.56 - lift, 69.12, 45.9);
+}
+
+function flyingBird(ctx, atlas, time) {
+  const flap = Math.sin(time * 12);
+  ctx.rotate(0.08 * Math.sin(time * 3));
+  // Pivot the folded wing at the shoulder. The tail and head stay level.
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(-35, -36);
+  ctx.lineTo(3, -36);
+  ctx.lineTo(9, -4);
+  ctx.lineTo(-9, 6);
+  ctx.lineTo(-35, 6);
+  ctx.closePath();
+  ctx.clip();
+  ctx.translate(5, -2);
+  ctx.rotate(flap * 0.25);
+  ctx.translate(-5, 2);
+  sprite(ctx, atlas, 'white-eye', -36, -36, 72);
+  ctx.restore();
+  ctx.beginPath();
+  ctx.rect(-36, -36, 72, 72);
+  ctx.moveTo(-36, -36);
+  ctx.lineTo(2, -36);
+  ctx.lineTo(8, -5);
+  ctx.lineTo(-9, 5);
+  ctx.lineTo(-36, 5);
+  ctx.closePath();
+  ctx.clip('evenodd');
+  sprite(ctx, atlas, 'white-eye', -36, -36, 72);
+}
+
+function visitorRenderer(models, season) {
   return (button, canvas, species, index) => {
     const ctx = canvas.getContext('2d');
     const key = SPRITES[species.id] ? species.id : 'white-eye';
     return (time, night = false) => {
-      const bird = key === 'white-eye';
-      const butterfly = key === 'petal-butterfly';
-      const x = bird
-        ? 660 + Math.sin(time * 0.45) * 115
-        : butterfly
-          ? 466 + Math.sin(time * 0.55 + index) * 72
-          : map.deer[0] + Math.sin(time * 0.38 + 1) * 37;
-      const y = bird
-        ? 315 + Math.cos(time * 0.39) * 22
-        : butterfly
-          ? 465 + Math.cos(time * 0.43 + index) * 20
-          : map.deer[1] + Math.cos(time * 0.32) * 13;
+      const { x, y, size, direction, stride } = visitorPose(season, key, time);
       button.style.left = (x / WIDTH) * 100 + '%';
       button.style.top = (y / HEIGHT) * 100 + '%';
-      button.style.width = (bird ? 5.2 : butterfly ? 4 : 9.5) + '%';
+      button.style.width = (size / WIDTH) * 100 + '%';
       if (!ctx) return;
       ctx.clearRect(0, 0, 80, 80);
-      if (!bird && !butterfly) contactShadow(ctx, 40, 73, 20, 5);
+      if (key === 'sakura-deer') contactShadow(ctx, 40, 72, 22, 5);
       ctx.save();
       ctx.translate(40, 40);
-      if (butterfly) ctx.scale(0.85 + Math.cos(time * 8) * 0.15, 1);
-      if (bird) ctx.rotate(Math.sin(time * 1.8) * 0.035);
-      sprite(ctx, models(night), key, -36, -36, 72);
+      ctx.scale(direction, 1);
+      if (key === 'sakura-deer') walkingDeer(ctx, models(night), stride);
+      else if (key === 'white-eye') flyingBird(ctx, models(night), time);
+      else {
+        ctx.rotate(Math.sin(time * 3) * 0.18);
+        ctx.scale(0.66 + Math.cos(time * 10) * 0.33, 1);
+        sprite(ctx, models(night), key, -36, -36, 72);
+      }
       ctx.restore();
     };
   };
 }
 
-function sceneRenderer(garden, drawTree) {
-  return ({
-    stage,
-    canvas,
-    entries,
-    visitors,
-    title,
-    nightPreview,
-    newTreeId,
-    harvestId,
-    season = '春',
-  }) => {
+function sceneRenderer(garden, drawTree, season) {
+  return ({ stage, canvas, entries, visitors, title, nightPreview, newTreeId, harvestId }) => {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     const surface = document.createElement('canvas');
@@ -360,6 +589,10 @@ function sceneRenderer(garden, drawTree) {
     const map = MAPS[season];
     const fleck = map.color;
     stage.dataset.season = season;
+    // Older cached scene shells may still supply a spring-only heading.
+    const heading = title.parentElement?.querySelector('.nx-grove-stage-title strong');
+    if (heading) heading.textContent = 'B11　' + entries.length + '/12';
+    canvas.setAttribute('aria-label', map.name + '・樹木' + entries.length + '本');
 
     if (nightPreview) {
       // A cool, single photographic grade, cached for every frame. Keep the
@@ -373,6 +606,7 @@ function sceneRenderer(garden, drawTree) {
       bg.fillStyle = light;
       bg.fillRect(0, 0, WIDTH, HEIGHT);
     }
+    const background = season === '夏' ? beachProps(surface) : surface;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const ordered = [...entries].sort((a, b) => a.cell.y - b.cell.y);
     const start = performance.now();
@@ -380,9 +614,10 @@ function sceneRenderer(garden, drawTree) {
     stage.dataset.phase = nightPreview ? '夜' : '昼';
     function paint(now) {
       const time = reduced.matches ? 0 : (now - start) / 1000;
-      ctx.drawImage(surface, 0, 0);
+      ctx.drawImage(background, 0, 0);
       reflections(ctx, time, nightPreview, map);
       const wind = Math.sin(time * 0.72) + 0.38 * Math.sin(time * 1.7);
+      scenery(ctx, surface, season, time, wind);
       for (const { cell, species, tree } of ordered) {
         const progress =
           tree.id === newTreeId && !reduced.matches ? Math.min(1, time * 1.25 + 0.12) : 1;
@@ -390,7 +625,7 @@ function sceneRenderer(garden, drawTree) {
         ctx.save();
         ctx.translate(cell.x, cell.y);
         ctx.scale(SCALE * cell.size, SCALE * cell.size);
-        ctx.transform(1, 0, (wind + Math.sin(time * 0.85 + cell.x / 220)) * 0.013, 1, 0, 0);
+        ctx.transform(1, 0, (wind + Math.sin(time * 0.85 + cell.x / 220)) * 0.031, 1, 0, 0);
         drawTree(ctx, species, 0, 0, 1, unfolding, nightPreview, cell.i % 2 === 1);
         if (!reduced.matches && time < 1 && (tree.id === harvestId || tree.id === newTreeId))
           scatter(ctx, time, tree.id === harvestId ? '#ffde83' : fleck);
@@ -430,8 +665,8 @@ export async function loadPremiumPaperArt(season = '春') {
     version: 'premium',
     plots: seasonalPlots(season),
     drawTree,
-    animate: sceneRenderer(garden, drawTree),
-    visitor: visitorRenderer(models, map),
+    animate: sceneRenderer(garden, drawTree, season),
+    visitor: visitorRenderer(models, season),
     landscapes: MAPS,
     loadSeason: loadPremiumPaperArt,
   };

@@ -326,6 +326,9 @@ def run_grove(browser, width):
         seasons.select_option(season)
         dialog.locator(f'[data-season="{season}"]').wait_for()
         assert paper.get_attribute("data-season") == season
+        if season == "夏":
+            heading = paper.locator(".nx-grove-stage-title").inner_text()
+            assert "ひまわりの入江" in heading and "春" not in heading and "桜" not in heading
         assert paper.get_attribute("data-phase") == "夜"
         assert paper.locator(".nx-grove-tree-hit").count() == 8
         assert dialog.get_by_text("桜蜜 × 1", exact=True).is_visible()

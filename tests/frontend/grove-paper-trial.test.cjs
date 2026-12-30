@@ -167,3 +167,29 @@ test('四季の植樹区画は地図ごとに異なり、同じ12本を収容で
     }
   }
 });
+
+test('全6景の満植時に動物の全身が揺れる樹冠・根・画面端を避ける', async () => {
+  const { visitorPose, seasonalPlots } =
+    await import('../../frontend/study/grove-paper-premium.mjs');
+  const { classicPose, PAPER_PLOTS } = await load();
+  for (const season of '春夏秋冬庭旧') {
+    const classic = season === '旧';
+    const cells = classic ? PAPER_PLOTS : seasonalPlots(season);
+    for (const id of ['sakura-deer', 'white-eye', 'petal-butterfly']) {
+      for (let frame = 0; frame < 480; frame++) {
+        const time = frame / 24;
+        const { x, y, size } = classic ? classicPose({ id }, time) : visitorPose(season, id, time);
+        const r = size / 2;
+        assert.ok(x >= r && x + r <= 1200 && y >= r && y + r <= 800);
+        for (const cell of cells) {
+          assert.ok(
+            Math.abs(cell.x - x) >= r + 117 * cell.size ||
+              y + r <= cell.y - (classic ? 225 : 210) * cell.size ||
+              y - r >= cell.y + 12,
+            season + ' ' + id + ' / ' + cell.i + ' / ' + frame,
+          );
+        }
+      }
+    }
+  }
+});
