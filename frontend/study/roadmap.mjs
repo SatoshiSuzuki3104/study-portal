@@ -18,6 +18,7 @@ import {
 } from './roadmap-core.mjs';
 import { enqueueGroveStudy, claimGroveStudy, createGroveDemo } from './grove-mvp.mjs';
 import { grovePanel, applyGroveAction } from './grove-ui.mjs';
+import { islandCells } from './grove-scene.mjs';
 
 const repository = createLedgerRepository(window.indexedDB);
 const owner = crypto.randomUUID();
@@ -35,6 +36,7 @@ let groveView = 'forest';
 let groveIsland = 0;
 let groveNight = false;
 let groveDev = false;
+let groveLastEvent = null;
 
 function node(tag, text = '', className = '') {
   const element = document.createElement(tag);
@@ -380,6 +382,7 @@ function openPanel(next) {
 }
 function renderPanel() {
   refreshResults = null;
+  dialog.classList.toggle('nx-grove-full', panel === 'grove');
   body.replaceChildren();
   notice.textContent = message;
   const nav = node('div', '', 'nx-roadmap-tabs');
@@ -481,14 +484,8 @@ function drawIsland(canvas, island, count, progress) {
     polygon(y > 5 ? '#a27448' : '#63973c', [0, y - 66], [145, y], [0, y + 66], [-145, y]);
   }
   polygon('#ffffff25', [-145, 0], [0, 66], [0, 84], [-145, 18]);
-  const cells = [];
-  for (let i = 0; i < ISLAND_SIZE; i++) {
-    const row = Math.floor(i / 5);
-    const col = i % 5;
-    const x = (col - row) * 29;
-    const y = (col + row - 4) * 13.2;
-    // A coprime stride scatters consecutive trees, starting in the center.
-    cells.push({ x, y, order: ((i + 13) * 7) % ISLAND_SIZE });
+  const cells = islandCells();
+  for (const { x, y, i } of cells) {
     polygon(i % 2 ? '#a9d969' : '#b5df74', [x - 29, y], [x, y - 13.5], [x + 29, y], [x, y + 13.5]);
     oval(x - 9, y + 3, 2, 1, '#86bd52');
     oval(x - 6, y + 1, 1.2, 1.8, i % 3 ? '#fff4bc' : '#ff995c');
@@ -631,9 +628,13 @@ function renderTimer() {
 }
 function renderGrove() {
   heading.textContent = '学習の森';
+  const groveState = groveDemo ? demoGrove : ledger.grove?.ecosystem;
+  const lastEvent = groveState?.events.find((row) => row.id === groveLastEvent);
+  groveLastEvent = null;
   body.append(
     grovePanel({
-      state: groveDemo ? demoGrove : ledger.grove?.ecosystem,
+      state: groveState,
+      lastEvent,
       demo: groveDemo,
       view: groveView,
       island: groveIsland,
@@ -680,6 +681,7 @@ function renderGrove() {
         if (groveDemo) {
           try {
             demoGrove = applyGroveAction(demoGrove, action, now, id);
+            groveLastEvent = id;
             feedback('試遊の操作が完了しました');
             renderPanel();
           } catch (error) {
@@ -690,6 +692,7 @@ function renderGrove() {
           void change((saved) => {
             const game = claimGroveStudy(saved, target, crypto.randomUUID(), now);
             game.ecosystem = applyGroveAction(game.ecosystem, action, now, id);
+            groveLastEvent = id;
           }, '森の記録を保存しました');
         }
       },

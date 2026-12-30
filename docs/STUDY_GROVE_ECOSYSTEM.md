@@ -120,3 +120,17 @@ icons, history and a diary-copy summary.
   ledger data contract.
 - Cache revision includes the new module dependencies and roadmap v2 assets;
   PWA regression asserts that all grove modules are precached.
+
+## Isometric world interaction
+
+The grove now uses the original timer's five-by-five diamond projection (shared
+`islandCells`) in a full-size, responsive view. Original Canvas art draws the
+island, fruit-bearing trees and celestial trees, with separate DOM hit targets.
+Hover previews a material; click/tap or keyboard selects a tree; an explicit
+harvest action or dragging onto the basket spends one real harvest credit.
+Dragging two trees together previews the actual existing fusion recipe, then
+requires an explicit confirmation. Hover or a cancelled drag never mutates
+state. The same existing reducers and scoped IDB transaction are authoritative.
+The new scene does not add saved fields, dependencies or network assets.
+Art remains a stylized illustration, with several biome palettes and shared
+procedural tree styles, not unique art for all 97 species and 30 environments.
