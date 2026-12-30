@@ -38,7 +38,7 @@ def check_home_review(browser, document):
         const sp32Read = name => (state.v15?.sp32 || db)[name];
         const sp32Write = (name, key, value) => db[name][key] = value;
         const sp32Id = () => String(Object.keys(db.cardReviews).length);
-        const todayJST = () => '2026-12-26';
+        let today = '2026-12-26'; const todayJST = () => today;
         const keyMeta = id => ({id, qualification: '資格' + id});
         const activityDateLabel = key => key;
         function sp32CardSchedule(id) {
@@ -59,13 +59,23 @@ def check_home_review(browser, document):
         return page.get_by_role("button", name=name, exact=True)
 
     hard = page.get_by_role("checkbox", name="難問")
+    expect(hard).to_be_hidden()
+    csv = page.locator("#homeReview summary").filter(has_text="CSV入出力")
+    expect(button("入力用CSVを出力")).to_be_hidden()
+    csv.click()
+    expect(button("入力用CSVを出力")).to_be_visible()
+    csv.click()
+    page.locator("#homeReview summary").filter(has_text="難易度").click()
     hard.uncheck()
     expect(page.get_by_text("Q2", exact=True)).to_be_visible()
+    page.locator("#homeReview summary").filter(has_text="資格").click()
     qualification = button("資格y")
     qualification.click()
     expect(button("期限到来 0")).to_be_visible()
     page.reload()
     page.add_script_tag(content=script)
+    for label in ("資格", "難易度"):
+        page.locator("#homeReview summary").filter(has_text=label).click()
     expect(hard).not_to_be_checked()
     expect(qualification).to_have_attribute("aria-pressed", "false")
     expect(button("期限到来 0")).to_be_visible()
@@ -115,6 +125,14 @@ def check_home_review(browser, document):
     button("答えを表示").click()
     button("理解できた").click()
     expect(button("今日の再挑戦 0")).to_be_visible()
+    expect(button("期限到来 1")).to_be_visible()
+    page.evaluate("today = '2026-12-29'; refreshHomeReview()")
+    button("期限到来 2").click()
+    if page.get_by_text("Q2", exact=True).is_visible():
+        button("次へ").click()
+    expect(page.get_by_text("3日ぶりの再復習")).to_be_visible()
+    button("今日の再挑戦 0").click()
+    page.evaluate("today = '2026-12-26'; refreshHomeReview()")
     expect(page.locator("#homeReview")).to_contain_text("今日の復習 1枚")
     page.reload()
     page.add_script_tag(content=script)

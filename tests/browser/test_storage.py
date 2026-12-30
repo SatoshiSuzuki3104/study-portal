@@ -1057,11 +1057,15 @@ def check_filter_sync(desktop, phone):
         sp32RenderCards();
     }""")
     selector = '#homeReview button[value="den"]'
+    for label in ("資格", "難易度"):
+        desktop.locator("#homeReview summary").filter(has_text=label).click()
     desktop.locator(selector).click()
     with desktop.expect_response(lambda r: r.url.endswith("/rpc/study_portal_commit")):
         desktop.get_by_role("checkbox", name="難問", exact=True).uncheck()
     expect(desktop.locator("#syncBadge")).to_have_text("同期済み")
     sync_device(phone)
+    for label in ("資格", "難易度"):
+        phone.locator("#homeReview summary").filter(has_text=label).click()
     qualification = phone.locator(selector)
     hard = phone.get_by_role("checkbox", name="難問", exact=True)
     expect(qualification).to_have_attribute("aria-pressed", "false")
