@@ -310,3 +310,81 @@
   accent-color: #b6ef87;
   margin: 10px 0 6px;
 }
+.nx-roadmap-body {
+  grid-template-columns: minmax(0, 1fr);
+}
+.nx-study-forest .nx-grove-links {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 12px 0;
+}
+.nx-study-forest .nx-grove-links button {
+  background: #edffe9;
+  color: #154d41;
+  border: none;
+  border-radius: 12px;
+  padding: 5px;
+  font-weight: 700;
+  font-size: 13px;
+}
+.nx-study-forest details {
+  font-size: 12px;
+  line-height: 1.8;
+}
+.nx-study-forest details p {
+  max-height: 160px;
+  overflow: auto;
+  text-align: left;
+}
+.nx-grove-list {
+  display: grid;
+  gap: 8px;
+}
+.nx-grove-list > details,
+.nx-grove-list > section,
+.nx-grove-journal {
+  padding: 12px;
+  border: 1px solid #739c9277;
+  border-radius: 12px;
+  background: #69bca611;
+  overflow-wrap: anywhere;
+}
+.nx-grove-journal {
+  margin-block: 10px;
+}
+.nx-grove-journal p {
+  white-space: pre-line;
+  line-height: 1.8;
+}
+.nx-grove-journal label {
+  display: grid;
+  gap: 5px;
+  margin-block: 8px;
+}
+.nx-grove-journal input,
+.nx-grove-journal select {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.nx-grove-list summary,
+.nx-study-forest summary {
+  cursor: pointer;
+}
+.nx-grove-list small,
+.nx-grove-journal small,
+.nx-study-forest small {
+  display: block;
+  margin-top: 6px;
+}
+.nx-tree-icon {
+  display: inline-block;
+  width: 42px;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+
+.nx-tree-icon.unseen {
+  filter: brightness(0) opacity(0.38);
+}
