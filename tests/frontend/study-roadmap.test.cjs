@@ -375,3 +375,39 @@ test('a third offline edit can be resolved after choosing a later end on another
     }
   }
 });
+
+test('restored overlapping device histories do not duplicate commemorative grove trees', async () => {
+  const core = await load();
+  const { syncTrees, TREE_MS } = await import('../../frontend/study/grove-log.mjs');
+  const now = base + 4 * hour;
+  const source = core.emptyLedger();
+  const minute = 60_000;
+  const intervals = [
+    [0, 60],
+    [0, 60],
+    [30, 90],
+    [100, 125],
+  ];
+  source.sessions = intervals.map(([start, end], index) => ({
+    id: 'device-' + index,
+    qualification: 'met',
+    subject: '',
+    mode: 'external',
+    review: false,
+    start: base + start * minute,
+    end: base + end * minute,
+  }));
+  const ledger = core.emptyLedger();
+  core.mergeBackup(ledger, source, ['met'], now);
+  syncTrees(ledger, 'account', now);
+  const expected = Math.floor((115 * minute) / TREE_MS);
+  assert.equal(ledger.groveLog.plants.length, expected);
+  assert.equal(ledger.groveLog.plants[2].sourceId, 'device-2');
+  assert.equal(ledger.groveLog.plants[3].sourceId, 'device-3');
+  const first = structuredClone(ledger.groveLog.plants);
+  core.mergeBackup(ledger, source, ['met'], now);
+  syncTrees(ledger, 'account', now);
+  assert.deepEqual(ledger.groveLog.plants, first);
+  assert.equal(ledger.grove, undefined);
+  assert.equal(ledger.groveStudyQueue, undefined);
+});
