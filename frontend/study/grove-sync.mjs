@@ -44,6 +44,40 @@ function emptyForest(data) {
       serialize(createEcosystem(game.ecosystem.scope, game.ecosystem.seed))
   );
 }
+// verifyGroveBackup has already replayed the ecosystem HP, status and lot
+// transitions. syncTrees mirrors those animals into otherwise immutable workouts.
+function retainsWorkouts(previous, next) {
+  const before = previous.groveLog?.workouts ?? [];
+  const after = next.groveLog?.workouts ?? [];
+  if (before.length > after.length) return false;
+  const oldGame = previous.grove?.ecosystem;
+  const game = next.grove?.ecosystem;
+  const oldAnimals = new Map(oldGame?.animals.map((animal) => [animal.id, animal]));
+  const animals = new Map(game?.animals.map((animal) => [animal.id, animal]));
+  const collected = new Set();
+  for (const event of game?.events.slice(oldGame?.events.length ?? 0) ?? [])
+    if (event.type === 'collect') collected.add(event.animalId);
+  return before.every((workout, index) => {
+    const updated = after[index];
+    const id = workout.animal?.id;
+    if (!id || !collected.has(id)) return serialize(workout) === serialize(updated);
+    const animal = animals.get(id);
+    if (
+      !animal ||
+      id !== 'animal:' + workout.id ||
+      serialize(oldAnimals.get(id)) !== serialize(workout.animal) ||
+      serialize(animal) !== serialize(updated.animal)
+    )
+      return false;
+    return (
+      serialize({
+        ...workout,
+        animal: { ...workout.animal, hp: animal.hp, status: animal.status },
+      }) === serialize(updated)
+    );
+  });
+}
+
 // A newer transport revision can still contain an older offline snapshot.
 function retainsHistory(previous, next) {
   const prefix = (before = [], after = []) =>
@@ -59,7 +93,8 @@ function retainsHistory(previous, next) {
       return false;
   }
   if (!prefix(previous.groveStudyQueue, next.groveStudyQueue)) return false;
-  for (const key of ['plants', 'workouts', 'archive', 'archivedSources'])
+  if (!retainsWorkouts(previous, next)) return false;
+  for (const key of ['plants', 'archive', 'archivedSources'])
     if (!prefix(previous.groveLog?.[key], next.groveLog?.[key])) return false;
   const rows = new Map(next.sessions.map((row) => [row.id, row]));
   return previous.sessions.every((row) => {

@@ -241,3 +241,92 @@ test('timer edits retain the original interval and cannot roll back on reconnect
   const confirmed = (await plan(backup, remote)).confirmedBase;
   assert.equal((await plan(local, remote, confirmed)).action, 'conflict');
 });
+
+test('verified animal collections sync both ways without reviving spent HP or changing workouts', async () => {
+  const { sync, initial, save, plan, empty } = await fixture();
+  const [, , , , ecosystem, log] = await modules;
+  log.logExercise(
+    initial,
+    scope,
+    { id: 'run0', at: now, kind: '筋トレ', amount: 1, unit: '件' },
+    now,
+    0,
+  );
+  const animal = initial.grove.ecosystem.animals[0];
+  assert.equal(animal.hp, 20);
+  const original = await save(initial);
+  const { localStore, remoteStore } = stores();
+  const pc = localStore(original);
+  const phone = localStore(empty);
+  const run = (localStore) =>
+    sync.synchronizeGrove({ scope, localStore, remoteStore, now: now + 200, qualificationIds });
+  for (const device of [pc, phone]) assert.equal((await run(device)).action, 'synced');
+  for (const [step, source, destination] of [
+    [1, phone, pc],
+    [2, pc, phone],
+  ]) {
+    initial.grove.ecosystem = ecosystem.collectAnimalMaterial(
+      initial.grove.ecosystem,
+      { id: 'collect-' + step, scope, animalId: animal.id, at: now + step },
+      now + step,
+    );
+    log.syncTrees(initial, scope, now + step);
+    const file = await save(initial);
+    source.edit(file);
+    for (const device of [source, destination, source, destination]) {
+      assert.equal((await run(device)).action, 'synced');
+      assert.deepEqual((await device.read(scope)).backup.data, file.data);
+    }
+    const remote = await remoteStore.read(scope);
+    assert.equal(remote.revision, step + 1);
+    const game = remote.backup.data.grove.ecosystem;
+    assert.equal(game.animals[0].hp, step === 1 ? 10 : 0);
+    assert.equal(game.animals[0].status, step === 1 ? 'active' : 'resting');
+    assert.deepEqual(Object.values(game.inventory), step === 1 ? [] : [1]);
+    const { base } = await source.read(scope);
+    assert.equal((await plan(original, remote, base)).reason, 'history-regression');
+    assert.equal(
+      (await plan(file, { revision: step + 2, backup: original }, base)).reason,
+      'history-regression',
+    );
+    for (const mutate of [
+      (rows) => rows.pop(),
+      (rows) => rows[0].amount++,
+      (rows) => rows[0].animal.hp++,
+      (rows) => (rows[0].animal.id = 'animal:other'),
+    ]) {
+      const changed = structuredClone(initial);
+      changed.groveLog.workouts = structuredClone(changed.groveLog.workouts);
+      mutate(changed.groveLog.workouts);
+      assert.equal((await plan(await save(changed), remote, base)).reason, 'history-regression');
+    }
+  }
+});
+
+test('HOME cannot reissue credits after offline edits or a stale nonempty snapshot', async () => {
+  const { sync, initial, save, local, changed } = await fixture();
+  const { harvestFromHome } = await import('../../frontend/study/grove-explore.mjs');
+  const { localStore, remoteStore } = stores();
+  const pc = localStore(local);
+  const phone = localStore(local);
+  const run = (localStore) =>
+    sync.synchronizeGrove({ scope, localStore, remoteStore, now: now + 200, qualificationIds });
+  for (const device of [pc, phone]) assert.equal((await run(device)).action, 'synced');
+  const offline = await save(changed('offline', 1));
+  phone.edit(offline);
+  initial.homeHarvestTarget = 'all';
+  assert.equal(harvestFromHome(initial, scope, now + 1), 3);
+  const spent = await save(initial);
+  pc.edit(spent);
+  assert.equal((await run(pc)).action, 'synced');
+  assert.equal((await run(phone)).reason, 'concurrent-changes');
+  assert.deepEqual((await phone.read(scope)).backup, offline);
+  pc.edit(local);
+  assert.equal((await run(pc)).reason, 'history-regression');
+  assert.deepEqual(await remoteStore.read(scope), { revision: 2, backup: spent });
+  phone.edit(local);
+  assert.equal((await run(phone)).action, 'synced');
+  const received = (await phone.read(scope)).backup.data;
+  assert.equal(harvestFromHome({ ...received, homeHarvestTarget: 'all' }, scope, now + 2), 0);
+  assert.deepEqual(received, spent.data);
+});
