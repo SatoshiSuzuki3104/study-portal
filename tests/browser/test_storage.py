@@ -1469,6 +1469,42 @@ def check_timer_sync(desktop, phone, read_remote):
     finally:
         fresh.close()
 
+    # Reconnect a device with its own correction of the same original record.
+    desktop.evaluate(
+        """async account => {
+          const {createLedgerRepository,saveManualSession} = await import('./frontend/study/roadmap-core.mjs');
+          await createLedgerRepository(indexedDB).update(account, saved => {
+            const original = saved.sessions.find(row => row.id === 'legacy');
+            saveManualSession(saved, {...original, subject:'PCのオフライン修正', edit:true, now:Date.now()});
+          });
+        }""",
+        ACCOUNT,
+    )
+    desktop.reload(wait_until="domcontentloaded")
+    sync_device(desktop)
+    dialog = history(desktop)
+    expect(dialog).to_contain_text("学習履歴の競合")
+    expect(dialog).to_contain_text("PCのオフライン修正")
+    expect(dialog).to_contain_text("スマホで修正")
+    with desktop.expect_download() as event:
+        dialog.get_by_text("端末学習記録をJSONで書き出す", exact=True).click()
+    fork = json.loads(event.value.path().read_bytes())
+    assert len(fork["sessions"]) == 4
+    pair = fork["timerConflicts"][0]
+    assert pair["local"]["subject"] == "PCのオフライン修正"
+    assert pair["shared"]["subject"] == "スマホで修正"
+    dialog.get_by_text("この端末を採用", exact=True).click()
+    expect(dialog.get_by_text("この端末を採用", exact=True)).to_have_count(0)
+    close(dialog)
+    sync_device(desktop)
+    sync_device(phone)
+    dialog = history(phone)
+    expect(dialog).to_contain_text("PCのオフライン修正")
+    expect(dialog.get_by_text("この端末を採用", exact=True)).to_have_count(0)
+    close(dialog)
+    resolved = read_remote()["payload"]["timerHistory"]["session:legacy"]
+    assert any(rev["subject"] == "スマホで修正" for rev in resolved["revisions"])
+
 
 def check_cloud_restore(browser):
     checks = []

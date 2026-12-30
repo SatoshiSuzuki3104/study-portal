@@ -338,26 +338,36 @@
     return scope && scope === accountKey && expOwner() && !restoreInFlight && !rendering;
   }
   // Keep the timer, active owner, private plans and grove state on the originating device.
-  window.portalTimerHistory = (scope, sessions) => {
+  window.portalTimerHistory = (scope, sessions, onConflict) => {
     if (!canSyncStudy(scope)) return null;
     const current = state.timerHistory ?? {};
     if (!plain(current)) throw Error('学習履歴の形式を確認してください');
     const next = { ...current };
     let changed = false;
+    // Each edit appends the entire previous interval. Counts alone cannot distinguish forks.
+    function descendsFrom(record, base) {
+      const chain = record.revisions || [];
+      const prefix = base.revisions || [];
+      const prior = chain[prefix.length];
+      return (
+        record.mode === base.mode &&
+        prior &&
+        eq(chain.slice(0, prefix.length), prefix) &&
+        ['start', 'end', 'subject', 'qualification', 'review'].every(
+          (field) => prior[field] === base[field],
+        )
+      );
+    }
     for (const session of sessions) {
       const key = 'session:' + session.id;
       const old = current[key];
       if (old) {
-        // Never replay an old device copy over a correction from another device.
-        const index = old.revisions?.length || 0;
-        const previous = session.revisions?.[index];
-        if (
-          !previous ||
-          !['start', 'end', 'subject', 'qualification', 'review'].every(
-            (field) => previous[field] === old[field],
-          )
-        )
+        if (eq(old, session) || descendsFrom(old, session)) continue;
+        if (!descendsFrom(session, old)) {
+          if (!onConflict) throw Error('学習履歴の修正が競合しています');
+          onConflict(session, clone(old));
           continue;
+        }
       }
       next[key] = session;
       changed = true;

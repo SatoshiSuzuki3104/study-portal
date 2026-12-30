@@ -220,3 +220,54 @@ test('timer edits on both devices require a whole-record choice', () => {
     ['["timerHistory","session:id"]'],
   );
 });
+
+test('offline timer forks survive reconnect while older copies cannot undo a correction', () => {
+  const state = {};
+  const publish = vm.runInNewContext(
+    [
+      cloud.slice(cloud.indexOf('  const clone'), cloud.indexOf('  function clean(')),
+      cloud.slice(
+        cloud.indexOf('  function canSyncStudy('),
+        cloud.indexOf('  // Publish only immutable exam results.'),
+      ),
+      'window.portalTimerHistory',
+    ].join('\n'),
+    {
+      window: {},
+      state,
+      accountKey: 'A',
+      expOwner: () => true,
+      restoreInFlight: false,
+      rendering: false,
+      busy: true,
+      store() {},
+    },
+  );
+  const original = {
+    id: 'x',
+    mode: 'manual',
+    subject: 'original',
+    start: 1,
+    end: 100,
+    review: false,
+    qualification: 'met',
+  };
+  const revision = ({ id, mode, revisions, ...data }) => ({ ...data, changedAt: 101 });
+  const phone = { ...original, subject: 'phone', revisions: [revision(original)] };
+  const desktop = { ...phone, subject: 'desktop' };
+  const later = {
+    ...desktop,
+    subject: 'later',
+    revisions: [...desktop.revisions, revision(desktop)],
+  };
+  assert.equal(publish('B', [phone]), null);
+  publish('A', [phone]);
+  assert.equal(publish('A', [original])[0].subject, 'phone');
+  for (const local of [desktop, later]) {
+    const pairs = [];
+    const rows = publish('A', [local], (left, right) => pairs.push([left.subject, right.subject]));
+    assert.deepEqual(pairs, [[local.subject, 'phone']]);
+    assert.equal(rows[0].subject, 'phone');
+    assert.throws(() => publish('A', [local]), /競合/);
+  }
+});

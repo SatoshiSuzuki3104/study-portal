@@ -128,17 +128,21 @@ function syncSessions() {
   try {
     if (scope && scope !== 'guest' && scope === hostScope()) {
       const conflicts = [];
-      const account = window.portalTimerHistory?.(scope, ledger.sessions.map(timerRecord),
-        (local, shared) => conflicts.push({local, shared:timerRecord(shared)}));
+      const account = window.portalTimerHistory?.(
+        scope,
+        ledger.sessions.map(timerRecord),
+        (local, shared) => conflicts.push({ local, shared: timerRecord(shared) }),
+      );
       if (account) {
         next = account.map(timerRecord);
         if (JSON.stringify(timerConflicts) !== JSON.stringify(conflicts)) {
           timerConflicts = conflicts;
-          if (conflicts.length) feedback('学習履歴の修正が競合しています。学習履歴で両方を確認してください。');
-          if (dialog.open && panel === 'history' && !waiting && !editing && !historyDirty) renderPanel();
+          if (conflicts.length)
+            feedback('学習履歴の修正が競合しています。学習履歴で両方を確認してください。');
+          if (dialog.open && panel === 'history' && !waiting && !editing && !historyDirty)
+            renderPanel();
         }
-      }
-      else {
+      } else {
         // Keep already received rows visible during a temporary sync pause.
         const known = new Map(sessions.map((row) => [row.id, row]));
         for (const row of ledger.sessions) {
@@ -1028,7 +1032,8 @@ function renderTimer() {
       button('ChatGPT・参考書等の外部学習を開始', () => start(picker.value(), 'external')),
     );
   }
-  if (timerConflicts.length) body.append(button('学習履歴の競合を確認', () => openPanel('history')));
+  if (timerConflicts.length)
+    body.append(button('学習履歴の競合を確認', () => openPanel('history')));
   const metric = node('p', '', 'nx-roadmap-metric');
   refreshTime = () => {
     const totals = timeByDay(sessions);
@@ -1717,26 +1722,60 @@ function renderRecommendations() {
   body.append(section);
 }
 function renderTimerConflict(pair) {
-  const {local,shared} = pair;
-  const box = node('div','','nx-roadmap-card');
-  box.append(node('strong','学習履歴の競合（集計には同期先を使用）'),
-    node('small','両方の候補をJSONに保存できます。採用後も変更前の内容を修正履歴に残します。'));
-  for (const [label,row] of [['この端末',local],['同期先',shared]]) {
-    box.append(node('p',label + '　' + nameOf(row.qualification) + '　' + row.subject +
-      '　' + dateTime(row.start) + ' ～ ' + dateTime(row.end)),
+  const { local, shared } = pair;
+  const box = node('div', '', 'nx-roadmap-card');
+  box.append(
+    node('strong', '学習履歴の競合（集計には同期先を使用）'),
+    node('small', '両方の候補をJSONに保存できます。採用後も変更前の内容を修正履歴に残します。'),
+  );
+  for (const [label, row] of [
+    ['この端末', local],
+    ['同期先', shared],
+  ]) {
+    box.append(
+      node(
+        'p',
+        label +
+          '　' +
+          nameOf(row.qualification) +
+          '　' +
+          row.subject +
+          '　' +
+          dateTime(row.start) +
+          ' ～ ' +
+          dateTime(row.end),
+      ),
       button(label + 'を採用', async () => {
         if (!confirm(label + 'の内容を採用して同期しますか？')) return;
-        await change(saved => {
-          const index = saved.sessions.findIndex(item => item.id === local.id);
-          if (!timerConflicts.includes(pair) || index < 0 ||
-              JSON.stringify(timerRecord(saved.sessions[index])) !== JSON.stringify(local))
+        await change((saved) => {
+          const index = saved.sessions.findIndex((item) => item.id === local.id);
+          if (
+            !timerConflicts.includes(pair) ||
+            index < 0 ||
+            JSON.stringify(timerRecord(saved.sessions[index])) !== JSON.stringify(local)
+          )
             throw Error('候補が変わりました。学習履歴を開き直してください');
-          const revision = ({start,end,subject,qualification,review}) =>
-            ({start,end,subject,qualification,review,changedAt:Date.now()});
-          saved.sessions[index] = {...row, mode:shared.mode, revisions:[
-            ...(shared.revisions || []),revision(shared),...(local.revisions || []),revision(local)]};
-        },'修正内容を選択しました');
-      }));
+          const revision = ({ start, end, subject, qualification, review }) => ({
+            start,
+            end,
+            subject,
+            qualification,
+            review,
+            changedAt: Date.now(),
+          });
+          saved.sessions[index] = {
+            ...row,
+            mode: shared.mode,
+            revisions: [
+              ...(shared.revisions || []),
+              revision(shared),
+              ...(local.revisions || []),
+              revision(local),
+            ],
+          };
+        }, '修正内容を選択しました');
+      }),
+    );
   }
   return box;
 }
@@ -1820,7 +1859,8 @@ function renderHistory() {
           (saved) => {
             const rows = new Map(saved.sessions.map((row) => [row.id, row]));
             for (const row of sessions) rows.set(row.id, row);
-            if (timerConflicts.some(pair => pair.local.id === id)) throw Error('先に競合する記録を確認してください');
+            if (timerConflicts.some((pair) => pair.local.id === id))
+              throw Error('先に競合する記録を確認してください');
             if (editing && JSON.stringify(rows.get(id)) !== JSON.stringify(editing))
               throw Error('別の端末で修正されました。修正をキャンセルして履歴を確認してください');
             const view = { active: saved.active, sessions: [...rows.values()] };
@@ -1885,7 +1925,13 @@ function renderHistory() {
         new Blob(
           [
             JSON.stringify(
-              { ...ledger, sessions, timerConflicts: timerConflicts.length ? timerConflicts : undefined, examResults: visibleResults(), removedExamIds: undefined },
+              {
+                ...ledger,
+                sessions,
+                timerConflicts: timerConflicts.length ? timerConflicts : undefined,
+                examResults: visibleResults(),
+                removedExamIds: undefined,
+              },
               null,
               2,
             ),
@@ -1923,10 +1969,13 @@ function renderHistory() {
       try {
         const backup = JSON.parse(await file.text());
         if (backup.timerConflicts?.length) {
-          const useLocal = confirm('競合のあるバックアップです。OKで端末側、キャンセルで同期先の候補を復元します。');
-          if (useLocal) {
-            const local = new Map(backup.timerConflicts.map(pair => [pair.local.id,pair.local]));
-            backup.sessions = backup.sessions.map(row => local.get(row.id) || row);
+          const choice = prompt(
+            '学習履歴に競合があります。端末側を復元するには「1」、同期先を復元するには「2」と入力してください。',
+          );
+          if (choice !== '1' && choice !== '2') return feedback('復元を中止しました');
+          if (choice === '1') {
+            const local = new Map(backup.timerConflicts.map((pair) => [pair.local.id, pair.local]));
+            backup.sessions = backup.sessions.map((row) => local.get(row.id) || row);
           }
         }
         if (scope !== target || hostScope() !== target) return feedback('保存対象が変わりました');
