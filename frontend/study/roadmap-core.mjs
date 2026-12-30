@@ -183,6 +183,9 @@ export function forecast(assessments, target, currentHours, weeklyHours, now, st
     .filter(
       (row) =>
         row.stage === stage &&
+        Number.isSafeInteger(row.at) &&
+        row.at > 0 &&
+        row.at <= now &&
         Number.isFinite(row.score) &&
         row.score >= 0 &&
         row.score <= 100 &&
@@ -193,7 +196,12 @@ export function forecast(assessments, target, currentHours, weeklyHours, now, st
   const latest = rows.at(-1);
   if (!latest || !Number.isFinite(target) || target <= 0 || target > 100)
     return { status: 'insufficient', latest, rows };
-  if (currentHours - latest.hours > 10 || now - latest.at > 30 * DAY_MS)
+  if (
+    !Number.isFinite(currentHours) ||
+    currentHours + 1e-9 < latest.hours ||
+    currentHours - latest.hours > 10 ||
+    now - latest.at > 30 * DAY_MS
+  )
     return { status: 'stale', latest, rows };
   if (latest.score >= target) return { status: 'target', latest, rows, remaining: 0 };
   if (
@@ -205,9 +213,12 @@ export function forecast(assessments, target, currentHours, weeklyHours, now, st
   const slopes = [];
   for (let i = 1; i < rows.length; i++) {
     const hours = rows[i].hours - rows[i - 1].hours;
-    if (hours > 0) slopes.push((rows[i].score - rows[i - 1].score) / hours);
+    // Recorded cumulative hours are snapshots: corrections/imports can make
+    // them nonmonotonic. Do not silently skip such intervals or rewrite history.
+    if (hours <= 0 || rows[i].at <= rows[i - 1].at) return { status: 'uncertain', latest, rows };
+    slopes.push((rows[i].score - rows[i - 1].score) / hours);
   }
-  if (slopes.length < 2 || slopes.some((slope) => slope <= 0))
+  if (slopes.length < 2 || slopes.some((slope) => !Number.isFinite(slope) || slope <= 0))
     return { status: 'uncertain', latest, rows };
   const missing = target - latest.score;
   const remaining = Math.ceil(
@@ -216,9 +227,19 @@ export function forecast(assessments, target, currentHours, weeklyHours, now, st
   const low = Math.ceil(missing / Math.max(...slopes));
   const high = Math.ceil(missing / Math.min(...slopes));
   // Never pretend later time improved the score if no further measurement.
+  if (![remaining, low, high].every((value) => Number.isFinite(value) && value > 0))
+    return { status: 'uncertain', latest, rows };
+  if (remaining < low || remaining > high) return { status: 'uncertain', latest, rows };
   if (high > 2000) return { status: 'stale', latest, rows };
+  const arrival = now + Math.ceil((remaining / weeklyHours) * 7) * DAY_MS;
   const date =
-    weeklyHours > 0 ? jstDate(now + Math.ceil((remaining / weeklyHours) * 7) * DAY_MS) : null;
+    Number.isFinite(weeklyHours) &&
+    weeklyHours > 0 &&
+    Number.isFinite(arrival) &&
+    arrival >= now &&
+    arrival < Date.UTC(9999, 11, 31)
+      ? jstDate(arrival)
+      : null;
   return { status: 'estimated', latest, rows, remaining, low, high, date };
 }
 
@@ -236,12 +257,26 @@ export function masteryLevel({ checked, completed, attempts, supported = false }
 }
 
 // Import is additive and atomic. Conflicting IDs/intervals are not overwritten.
-export function mergeBackup(ledger, backup, qualificationIds, now) {
+export function mergeBackup(ledger, backup, qualificationIds, now, { restoreBudget = false } = {}) {
   if (ledger.active) throw Error('計測を停止してから復元してください');
   if (backup?.schema !== 1 || !Array.isArray(backup.sessions) || !Array.isArray(backup.assessments))
     throw Error('学習記録のバックアップ形式が不正です');
   if (backup.active)
     throw Error('計測中のバックアップです。計測を停止したファイルを使用してください');
+  if (restoreBudget) {
+    const budget = backup.budget;
+    const validDaily = (value) =>
+      Number.isFinite(value) && value >= 0 && value <= 24 && Number.isInteger(value * 2);
+    if (
+      !budget ||
+      !validDaily(budget.weekday) ||
+      !validDaily(budget.holiday) ||
+      !Number.isInteger(budget.weeks) ||
+      budget.weeks < 1 ||
+      budget.weeks > 52
+    )
+      throw Error('復元する時間予算が不正です');
+  }
   const validQual = (id) => qualificationIds.includes(id);
   const validText = (value, limit) => typeof value === 'string' && value.length <= limit;
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -326,6 +361,10 @@ export function mergeBackup(ledger, backup, qualificationIds, now) {
       continue;
     const bookmarks = (ledger.bookmarks ??= []);
     if (!bookmarks.includes(key)) bookmarks.push(key);
+  }
+  if (restoreBudget) {
+    const { weekday, holiday, weeks } = backup.budget;
+    ledger.budget = { weekday, holiday, weeks };
   }
 }
 

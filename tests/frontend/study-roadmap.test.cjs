@@ -147,3 +147,96 @@ test('backup restore adds unique records, rejects conflicting IDs and overlappin
     /重複/,
   );
 });
+
+test('forecast rejects corrected/reordered hours and never emits inconsistent remaining hours or dates', async () => {
+  const core = await load();
+  const stage = '総合';
+  const now = base + 4 * hour;
+  const rows = (pairs) =>
+    pairs.map(([hours, score], i) => ({
+      hours,
+      score,
+      stage,
+      count: 15,
+      at: base + i * hour,
+    }));
+  for (const pairs of [
+    [
+      [0, 90],
+      [10, 95],
+      [5, 30],
+      [20, 40],
+    ],
+    [
+      [0, 40],
+      [10, 50],
+      [5, 20],
+      [15, 30],
+    ],
+    [
+      [0, 40],
+      [10, 50],
+      [10, 55],
+      [20, 60],
+    ],
+  ]) {
+    const result = core.forecast(rows(pairs), 75, pairs.at(-1)[0], 10, now, stage);
+    assert.equal(result.status, 'uncertain');
+    assert.equal(result.remaining, undefined);
+    assert.equal(result.date, undefined);
+  }
+  const consistent = rows([
+    [0, 40],
+    [10, 50],
+    [20, 60],
+  ]);
+  assert.equal(core.forecast(consistent, 75, 19, 10, now, stage).status, 'stale');
+  for (const weekly of [0, null, Infinity, Number.MIN_VALUE]) {
+    const result = core.forecast(consistent, 75, 20, weekly, now, stage);
+    assert.equal(result.remaining, 15);
+    assert.equal(result.date, null);
+  }
+  const result = core.forecast(consistent, 75, 20, 10, now, stage);
+  assert.ok(result.low <= result.remaining && result.remaining <= result.high);
+  assert.ok(core.dateMs(result.date) >= core.dateMs(core.jstDate(now)));
+});
+
+test('budget restoration is explicit, validates ranges, and preserves zero and existing plans', async () => {
+  const core = await load();
+  const backup = core.emptyLedger();
+  backup.budget = { weekday: 0, holiday: 6, weeks: 40 };
+  const plan = {
+    exam: '',
+    start: '',
+    applyStart: '',
+    applyEnd: '',
+    stage: '総合',
+    target: 75,
+    weeklyHours: 0,
+    year: null,
+    status: 'studying',
+    memo: '',
+  };
+  backup.plans.met = plan;
+  const restored = core.emptyLedger();
+  const original = structuredClone(restored.budget);
+  core.mergeBackup(restored, backup, ['met'], base);
+  assert.deepEqual(restored.budget, original);
+  assert.equal(restored.plans.met.weeklyHours, 0);
+  restored.plans.met.weeklyHours = null;
+  core.mergeBackup(restored, backup, ['met'], base, { restoreBudget: true });
+  assert.deepEqual(restored.budget, backup.budget);
+  assert.equal(restored.plans.met.weeklyHours, null);
+  assert.throws(
+    () =>
+      core.mergeBackup(
+        restored,
+        { ...backup, budget: { ...backup.budget, weeks: 53 } },
+        ['met'],
+        base,
+        { restoreBudget: true },
+      ),
+    /時間予算/,
+  );
+  assert.deepEqual(restored.budget, backup.budget);
+});

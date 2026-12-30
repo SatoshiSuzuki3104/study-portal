@@ -3,6 +3,7 @@
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 import argparse
+import json
 
 from playwright.sync_api import sync_playwright
 
@@ -104,6 +105,116 @@ def run_browser(browser, width):
     context.close()
 
 
+def run_context_regression(browser):
+    context = browser.new_context(viewport={"width": 390, "height": 850}, service_workers="block")
+    context.route("**/*", serve_local)
+    page = context.new_page()
+    page.goto(ORIGIN, wait_until="domcontentloaded")
+    launch = page.locator("#nx-roadmap-launch")
+    launch.wait_for(timeout=30000)
+    # Test-only account context and clock; the actual app, IDB and event handlers run.
+    page.evaluate("""async () => {
+      const core = await import('/frontend/study/roadmap-core.mjs');
+      window.testLedger = core.createLedgerRepository(indexedDB);
+      window.testScope = 'fixture-a';
+      window.portalDiscoveryContext = () => ({scope: window.testScope});
+      window.testClock = Date.now();
+      Date.now = () => window.testClock;
+      window.dispatchEvent(new Event('nexus-discovery-context'));
+    }""")
+    launch.wait_for()
+    dialog = page.locator("#nx-roadmap-dialog")
+
+    def switch(scope):
+        page.evaluate(
+            """scope => {
+          window.testScope = scope;
+          window.dispatchEvent(new Event('nexus-discovery-context'));
+        }""",
+            scope,
+        )
+        launch.wait_for()
+
+    def read(scope):
+        return page.evaluate("scope => window.testLedger.read(scope)", scope)
+
+    for seconds in (15, 45):
+        launch.click()
+        dialog.get_by_text("ChatGPT・参考書等の外部学習を開始", exact=True).click()
+        page.wait_for_function(
+            "document.querySelector('#nx-roadmap-launch').classList.contains('is-running')"
+        )
+        before = read("fixture-a")["active"]
+        if seconds == 45:
+            page.evaluate("window.testClock += 30000; window.dispatchEvent(new Event('pagehide'))")
+            page.wait_for_function(
+                "async () => (await testLedger.read('fixture-a')).active.checkedAt === testClock"
+            )
+            page.evaluate("window.testClock += 15000")
+        else:
+            page.evaluate("window.testClock += 15000")
+        switch("fixture-b")
+        assert read("fixture-b")["active"] is None
+        assert read("fixture-b")["sessions"] == []
+        assert read("fixture-a")["active"]["id"] == before["id"]
+        switch("fixture-a")
+        launch.click()
+        dialog.get_by_text("外部学習中（アプリ移動後も開始時刻から計算）").wait_for()
+        page.once("dialog", lambda prompt: prompt.accept())
+        dialog.get_by_text("停止・登録", exact=True).click()
+        dialog.get_by_text("学習時間を保存しました", exact=True).wait_for()
+        saved = read("fixture-a")
+        assert saved["active"] is None
+        assert saved["sessions"][-1]["end"] - saved["sessions"][-1]["start"] == seconds * 1000
+        dialog.get_by_text("閉じる", exact=True).click()
+        page.evaluate("window.testClock += 1000")
+
+    switch("fixture-b")
+    # Populate an isolated account with regular assessments and study hours.
+    page.evaluate("""() => testLedger.update('fixture-b', saved => {
+      const h = 3600000, day = 24*h, now = testClock;
+      saved.sessions = [0, 1].map(i => ({id: 'study'+i, qualification: 'met',
+        subject: '', mode: 'manual', start: now-(10-i*4)*day,
+        end: now-(10-i*4)*day+10*h, review: false}));
+      saved.assessments = [40,50,60].map((score,i) => ({id:'sample'+i, qualification:'met',
+        stage:'総合', score, count:15, hours:i*10, at:now-(12-i*4)*day}));
+      saved.plans.met = {exam:'', start:'', applyStart:'', applyEnd:'', stage:'総合',
+        target:75, weeklyHours:0, year:null, status:'studying', memo:''};
+    })""")
+    switch("fixture-a")
+    switch("fixture-b")
+    launch.click()
+    dialog.get_by_role("button", name="ロードマップ", exact=True).click()
+    assert dialog.get_by_text("残り推定 15時間（15〜15時間）", exact=True).count() >= 1
+    assert dialog.get_by_text("合格圏の目標得点に到達する予測日：", exact=False).count() == 0
+    for weekly in ("", "10"):
+        dialog.get_by_text("試験日・計画・取得状況を編集", exact=True).click()
+        dialog.get_by_label("この資格の週あたり時間", exact=True).fill(weekly)
+        dialog.get_by_text("計画を保存", exact=True).click()
+        dialog.get_by_text("計画を保存しました", exact=True).wait_for()
+        assert dialog.get_by_text("合格圏の目標得点に到達する予測日：", exact=False).count() == 1
+    dialog.get_by_role("button", name="学習履歴", exact=True).click()
+    backup = read("fixture-b")
+    original = backup["budget"]
+    backup["budget"] = {"weekday": 3, "holiday": 6, "weeks": 40}
+    for restore in (False, True):
+        dialog.get_by_label("バックアップを追加復元", exact=True).set_input_files(
+            {
+                "name": "fixture.json",
+                "mimeType": "application/json",
+                "buffer": json.dumps(backup).encode(),
+            }
+        )
+        if restore:
+            dialog.get_by_label("時間予算も復元（現在の時間予算を置き換える）").check()
+        page.once("dialog", lambda prompt: prompt.accept())
+        dialog.get_by_text("選択したJSONを追加（既存データ保持）", exact=True).click()
+        dialog.get_by_text("追加復元しました", exact=True).wait_for()
+        assert read("fixture-b")["budget"] == (backup["budget"] if restore else original)
+        assert read("fixture-a")["budget"] == original
+    context.close()
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--engine", choices=("chromium", "webkit"), default="chromium")
@@ -114,4 +225,6 @@ if __name__ == "__main__":
         for viewport_width in (390, 1280):
             run_browser(browser, viewport_width)
             print(f"{args.engine} {viewport_width}px: roadmap, timer, reload and gesture passed")
+        run_context_regression(browser)
+        print(f"{args.engine}: real IDB account switch, zero-hour plan, budget restore passed")
         browser.close()

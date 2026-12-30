@@ -194,7 +194,7 @@ async function syncContext() {
   try {
     if (changed && previousScope) {
       await repository.update(previousScope, (saved) => {
-        if (saved.active?.owner === owner)
+        if (saved.active?.owner === owner && saved.active.mode === 'nexus')
           finishSession(saved, saved.active.id, saved.active.checkedAt, true);
       });
     }
@@ -336,7 +336,7 @@ function renderTimer() {
     ),
     node(
       'p',
-      '学習時間はこの端末・アカウント別に保存されます。NEXUSの既存クラウド学習履歴とは別管理です。外部学習は停止時の確認が必要です。',
+      '学習時間はこの端末・アカウント別に保存されます。NEXUSの既存クラウド学習履歴とは別管理です。外部学習はアカウントを切り替えても元のアカウントで継続し、停止時の確認が必要です。',
       'muted',
     ),
   );
@@ -355,7 +355,7 @@ function information(id) {
     ledger.assessments.filter((row) => row.qualification === id),
     plan.target,
     hours,
-    plan.weeklyHours || weekly,
+    plan.weeklyHours ?? weekly,
     Date.now(),
     stage,
   );
@@ -990,13 +990,23 @@ function renderHistory() {
     }),
   );
   const backupInput = input('file', '', { accept: 'application/json,.json' });
+  const budgetOptIn = input('checkbox');
   body.append(
     field('バックアップを追加復元', backupInput),
+    field('時間予算も復元（現在の時間予算を置き換える）', budgetOptIn),
     button('選択したJSONを追加（既存データ保持）', async () => {
       const file = backupInput.files?.[0];
       if (!file || file.size > 10_000_000)
         return feedback('10MB以内のバックアップJSONを選択してください');
-      if (!window.confirm('この端末・アカウントの記録に追加します。既存の記録は上書きしません。'))
+      const restoreBudget = budgetOptIn.checked;
+      if (
+        !window.confirm(
+          'この端末・アカウントの記録に追加します。既存の記録・資格別計画は上書きしません。' +
+            (restoreBudget
+              ? ' 時間予算はバックアップの値に置き換えます。'
+              : ' 現在の時間予算は保持します。'),
+        )
+      )
         return;
       const target = scope;
       try {
@@ -1009,6 +1019,7 @@ function renderHistory() {
               backup,
               qualifications().map((item) => item.id),
               Date.now(),
+              { restoreBudget },
             ),
           '追加復元しました',
         );
