@@ -463,10 +463,11 @@
         const { openOrigin } = await import('./frontend/origin/archive.mjs');
         if (!valid()) return;
         archiveDialog = openOrigin(
-          archive,
+          archive.days,
           scope.key + '.origin',
           window.portalDiscoveryContext()?.completed,
           valid,
+          archive,
         );
       } catch (error) {
         if (!valid()) return;

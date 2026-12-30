@@ -17,10 +17,7 @@ async function letterKey(password, salt) {
   );
 }
 
-export function openOrigin(archive, key, completed, valid) {
-  // Cached callers may still pass the original array.
-  const days = Array.isArray(archive) ? archive : archive.days;
-  const { merges, revision } = archive;
+export function openOrigin(days, key, completed, valid, { merges, revision } = {}) {
   if (!document.querySelector('link[data-origin]')) {
     const style = el('link', '');
     style.rel = 'stylesheet';
