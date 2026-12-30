@@ -10,6 +10,7 @@ import json
 import os
 import re
 import statistics
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -257,8 +258,8 @@ def save_rows(rows, source, write=c.db_request, read=db_get, env=None):
     return verify_saved(rows, read)
 
 
-def audit(now, days, read=db_get):
-    """Count validated saved records in a bounded window, not daily completeness."""
+def audit(now, days, read=db_get, *, strict=False):
+    """Check window coverage only. Strict CLI audits exit 1 on gaps or rejected rows."""
     from nexus_catalog import load_catalog
 
     units = {m["id"]: m["unit"] for m in load_catalog()["metrics"] if m["id"] in METRICS}
@@ -268,17 +269,32 @@ def audit(now, days, read=db_get):
     saved = {metric: set() for metric in METRICS}
     rejected = 0
     for offset in range(0, 50000, 500):
-        rows = read(
-            {
-                "select": "record_id,metric_id,source_id,data_type,location_id,local_date,payload",
-                "metric_id": "in.(" + ",".join(sorted(METRICS)) + ")",
-                "local_date": "gte." + str(start),
-                "and": "(local_date.lte." + str(end) + ")",
-                "order": "record_id.asc",
-                "limit": 500,
-                "offset": offset,
-            }
-        )
+        try:
+            rows = read(
+                {
+                    "select": "record_id,metric_id,source_id,data_type,location_id,local_date,payload",
+                    "metric_id": "in.(" + ",".join(sorted(METRICS)) + ")",
+                    "local_date": "gte." + str(start),
+                    "and": "(local_date.lte." + str(end) + ")",
+                    # Match world500_records_day, with a unique tie-breaker.
+                    "order": "local_date.asc,metric_id.asc,data_type.asc,record_id.asc",
+                    "limit": 500,
+                    "offset": offset,
+                }
+            )
+        except (OSError, ValueError) as exc:
+            if not strict:
+                raise
+            reason = (
+                f"HTTP {exc.code}"
+                if isinstance(exc, urllib.error.HTTPError)
+                else type(exc).__name__
+            )
+            # Never log request URLs, credentials or a partial coverage count.
+            print(
+                "DB audit read failed", reason, "offset", offset, "coverage unverified", flush=True
+            )
+            raise SystemExit(1) from None
         for row in rows:
             p = row["payload"]
             metric = row["metric_id"]
@@ -306,6 +322,9 @@ def audit(now, days, read=db_get):
     missing = sorted(metric for metric, series in saved.items() if not series)
     print("DB coverage", len(METRICS) - len(missing), "/", len(METRICS), "window", start, end)
     print("DB missing", missing, "rejected records", rejected, flush=True)
+    if strict and (missing or rejected):
+        # Coverage cannot identify provider delays or prove a failed write.
+        raise SystemExit(1)
     return missing
 
 
@@ -320,7 +339,7 @@ def main():
         parser.error("days must be 1–366")
     now = dt.datetime.now(c.UTC)
     if args.source == "audit":
-        audit(now, args.days)
+        audit(now, args.days, read=db_get, strict=True)
         return
     source = MODEL if args.source == "vertical" else IGRA
     if args.mode == "collect" and not allowed(source, os.environ):

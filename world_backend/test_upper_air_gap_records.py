@@ -1,14 +1,21 @@
 """Regression tests for gap-record conversion, write gates and verified readback."""
 
 import datetime as dt
+import io
 import unittest
-from unittest.mock import Mock
+import urllib.error
+from contextlib import redirect_stdout
+from unittest.mock import Mock, patch
+
+from nexus_catalog import load_catalog
 
 from upper_air_gap_records import (
     IGRA,
     JST,
     MODEL,
+    METRICS,
     igra_records,
+    main,
     model_records,
     save_rows,
     verify_saved,
@@ -57,6 +64,72 @@ def sounding():
 
 
 class GapRecordTests(unittest.TestCase):
+    def test_audit_cli_requires_coverage_and_no_rejections(self):
+        # Synthetic rows exercise coverage only, not provider availability.
+        rows = []
+        for metric in load_catalog()["metrics"]:
+            if metric["id"] not in METRICS:
+                continue
+            row = {
+                "metric_id": metric["id"],
+                "source_id": "fixture",
+                "data_type": "OBS",
+                "location_id": "fixture",
+                "local_date": "2026-01-01",
+            }
+            row["payload"] = {
+                **row,
+                "canonical_unit": metric["unit"],
+                "value_numeric": 0,
+                "source_url": "https://example.org/fixture",
+                "raw_hash": "a" * 64,
+            }
+            rows.append(row)
+        self.assertEqual(len(rows), 59)
+        invalid = dict(rows[0], payload=dict(rows[0]["payload"], raw_hash="bad"))
+        for sample, covered, rejected in (
+            ([], 0, 0),
+            (rows[:1], 1, 0),
+            (rows, 59, 0),
+            (rows + [invalid], 59, 1),
+            (rows[1:] + [invalid], 58, 1),
+        ):
+            with (
+                self.subTest(covered=covered, rejected=rejected),
+                patch("sys.argv", ["audit", "--source", "audit"]),
+                patch("upper_air_gap_records.db_get", return_value=sample) as read,
+                redirect_stdout(io.StringIO()) as output,
+            ):
+                if covered == 59 and not rejected:
+                    self.assertIsNone(main())
+                else:
+                    with self.assertRaises(SystemExit) as failure:
+                        main()
+                    self.assertEqual(failure.exception.code, 1)
+                read.assert_called_once()
+                self.assertIn(f"DB coverage {covered} / 59", output.getvalue())
+                self.assertIn(f"rejected records {rejected}", output.getvalue())
+
+    def test_audit_cli_read_failure_is_not_missing_coverage(self):
+        error = urllib.error.HTTPError("https://example.org/private", 500, "private", {}, None)
+        with (
+            patch("sys.argv", ["audit", "--source", "audit"]),
+            patch("upper_air_gap_records.db_get", side_effect=error) as read,
+            redirect_stdout(io.StringIO()) as output,
+            self.assertRaises(SystemExit) as failure,
+        ):
+            main()
+        self.assertEqual(failure.exception.code, 1)
+        read.assert_called_once()
+        params = read.call_args.args[0]
+        self.assertEqual(
+            params["order"], "local_date.asc,metric_id.asc,data_type.asc,record_id.asc"
+        )
+        self.assertEqual(params["limit"], 500)
+        self.assertEqual(
+            output.getvalue().strip(), "DB audit read failed HTTP 500 offset 0 coverage unverified"
+        )
+
     def test_complete_forecast(self):
         row = model_records(forecast(), NOW)[0]
         self.assertEqual(row["data_type"], "FCST")
