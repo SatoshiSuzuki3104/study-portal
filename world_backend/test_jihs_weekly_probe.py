@@ -59,6 +59,10 @@ class TestWeeklyProbe(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "注記候補"):
                 validate(rows)
             rows[i][j] = old
+        rows[4][-1] = "※"
+        rows.insert(4, [])
+        with self.assertRaisesRegex(ValueError, "先頭R6C9"):
+            validate(rows)
 
     def test_previous_evidence_never_emits_points(self):
         report = dict(
