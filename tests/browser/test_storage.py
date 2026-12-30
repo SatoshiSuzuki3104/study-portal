@@ -164,6 +164,11 @@ def check_home_diary_todo(browser):
             "「昨日・今日・明日」ボタンで選ばれる日付も、毎朝4時に切り替わります。"
         )
     ).to_be_visible()
+    expect(
+        page.locator("#diary418Pane").get_by_text(
+            "画面を開いたまま朝4時になると、日付は自動で当日に切り替わります。入力途中（音声入力中を含む）や、手動で日付を選んだ場合は切り替わりません。"
+        )
+    ).to_be_visible()
     shared_date = page.locator("#world500Date")
     assert shared_date.input_value() == "2027-01-01"
     assert page.locator("#diary418Date").input_value() == "2027-01-01"
@@ -241,6 +246,89 @@ def check_home_diary_todo(browser):
     page.evaluate("window.dispatchEvent(new PageTransitionEvent('pageshow'))")
     assert todo.locator("li").count() == 0
     assert "登録された予定はありません" in todo.inner_text()
+    context.close()
+
+    # Simulate a cached diary script from before the 04:00 helper was introduced.
+    context = browser.new_context(service_workers="block", timezone_id="UTC")
+    page = context.new_page()
+    page.add_init_script(f"localStorage.setItem('{KEY}', {json.dumps(seed)});")
+    page.clock.set_fixed_time(datetime.fromisoformat("2027-01-01T16:00:00+00:00"))
+    serve_portal(page)
+    page.locator("#storageStartup").wait_for(state="hidden")
+    legacy = (
+        (ROOT / "diary418.js")
+        .read_text()
+        .replace("diaryDefaultDate()", "diary418Today()")
+        .replace("function diaryDefaultDate(", "function unusedDate(")
+    )
+    page.route(
+        "**/diary418.js*",
+        lambda route: route.fulfill(content_type="application/javascript", body=legacy),
+    )
+    page.reload()
+    page.locator("#storageStartup").wait_for(state="hidden")
+    assert page.evaluate("typeof unusedDate") == "function"
+    assert "昨年の日記から引き継いだ予定" in page.locator("#homeTodo").inner_text()
+    page.locator("#modeDiary").click()
+    page.wait_for_function("typeof window.world500SetDate === 'function'")
+    assert page.locator("#world500Date").input_value() == "2027-01-01"
+    context.close()
+
+    # Stay on the diary across 04:00 JST, including a sleeping tab and protected input.
+    context = browser.new_context(service_workers="block", timezone_id="UTC")
+    page = context.new_page()
+    page.add_init_script(f"localStorage.setItem('{KEY}', {json.dumps(seed)});")
+    page.clock.install(time=datetime.fromisoformat("2027-01-01T18:58:00+00:00"))
+    serve_portal(page)
+    page.locator("#storageStartup").wait_for(state="hidden")
+    page.locator("#modeDiary").click()
+    page.wait_for_function("typeof window.world500SetDate === 'function'")
+    page.clock.pause_at(datetime.fromisoformat("2027-01-01T18:59:59+00:00"))
+    date = page.locator("#world500Date")
+    notes = page.locator("#diary418VoiceNotes")
+    assert date.input_value() == "2027-01-01"
+    page.clock.fast_forward(1000)
+    assert date.input_value() == "2027-01-02"
+    assert page.locator("#diary418Date").input_value() == "2027-01-02"
+    assert "今日の日記から登録した予定" in page.locator("#diaryTodoReview").inner_text()
+    assert "2027-01-02" in page.locator("#world502DiarySummary").inner_text()
+    notes.fill("入力途中")
+    page.clock.fast_forward(86400000)
+    assert date.input_value() == "2027-01-02"
+    assert notes.input_value() == "入力途中"
+    notes.fill("")
+    notes.evaluate("e => e.readOnly = true")
+    page.clock.fast_forward(86400000)
+    assert date.input_value() == "2027-01-02"
+    notes.evaluate("e => e.readOnly = false")
+    page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+    assert date.input_value() == "2027-01-04"
+    page.locator("#world500Yesterday").click()
+    page.clock.fast_forward(86400000)
+    assert date.input_value() == "2027-01-03"
+    expect(
+        page.locator("#diary418Pane").get_by_text(
+            "「今日」を押すと、朝4時の自動切り替えが再開します。"
+        )
+    ).to_be_visible()
+    page.clock.fast_forward(86400000 - 1000)
+    page.locator("#world500Today").click()
+    assert date.input_value() == "2027-01-05"
+    page.clock.fast_forward(1000)
+    assert date.input_value() == "2027-01-06"
+    assert page.locator("#diary418Date").input_value() == "2027-01-06"
+    date.fill("2026-12-01")
+    page.clock.fast_forward(86400000)
+    assert date.input_value() == "2026-12-01"
+    page.locator("#world500Today").click()
+    assert date.input_value() == "2027-01-07"
+    notes.fill("下書き")
+    page.clock.fast_forward(86400000)
+    assert date.input_value() == "2027-01-07"
+    assert notes.input_value() == "下書き"
+    notes.fill("")
+    page.clock.fast_forward(86400000)
+    assert date.input_value() == "2027-01-09"
     context.close()
 
 
@@ -956,6 +1044,37 @@ def check_filter_sync(desktop, phone):
     expect(desktop.locator("#homeReview")).to_contain_text("Question")
 
 
+def check_card_view_sync(desktop, phone, read_remote):
+    for page, device, count in [(desktop, "pc", 1), (phone, "phone", 4)]:
+        page.context.set_offline(True)
+        page.evaluate(
+            """([device, count]) => {
+              sp32Write('cards', 'counter', {
+                key: 'den|理論|2024|1', q: 'Synthetic', a: 'Answer', retired: true,
+                viewCounts: {shared: count, [device]: 2}
+              });
+              sp32Write('cardReviews', device, {
+                key: 'counter', correct: device === 'pc', date: '2026-12-29', time: '12:00'
+              });
+              persist();
+            }""",
+            [device, count],
+        )
+    for page in (desktop, phone):
+        page.context.set_offline(False)
+        sync_device(page)
+    sync_device(desktop)
+    for page in (desktop, phone):
+        expect(page.locator("#syncConflict")).to_be_hidden()
+        assert page.evaluate("sp32Read('cards').counter.viewCounts") == {
+            "shared": 4,
+            "pc": 2,
+            "phone": 2,
+        }
+    history = read_remote()["payload"]["v15"]["sp32"]["cardReviews"]
+    assert history["pc"]["correct"] is True and history["phone"]["correct"] is False
+
+
 def check_concurrent_review_modes(desktop, phone, read_remote):
     for page in (desktop, phone):
         page.context.set_offline(True)
@@ -1301,6 +1420,7 @@ def check_cloud_restore(browser):
             check_review_resume(desktop, phone)
             check_concurrent_review_modes(desktop, phone, lambda: deepcopy(remote))
             check_concurrent_review_filters(desktop, phone, lambda: deepcopy(remote))
+            check_card_view_sync(desktop, phone, lambda: deepcopy(remote))
             check_diary_sync(desktop, phone, lambda: deepcopy(remote))
         finally:
             phone_context.close()

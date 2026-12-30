@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ja">
+  <meta charset="utf-8" /><title>NEXUS｜過去問の追加</title>
+  <style>
+    body{max-width:820px;margin:4em auto;padding:0 20px;font:16px/1.7 system-ui;color:#17344a}button{background:#006b60;color:white;border:none;padding:10px 18px;border-radius:8px;margin:4px;cursor:pointer}button:disabled{opacity:.45}section{padding:14px 0;border-top:1px solid #cedade}label{display:block;white-space:pre-wrap;overflow-wrap:anywhere;padding:10px}label:has(:checked){background:#e4f7f2}input{margin-right:10px}a{color:#00675e}small{color:#44617a}
+  </style>
+  <h1>登録済みの解説から過去問を追加</h1>
+  <p>
+    Study
+    Portalを1タブだけ開き、同期を完了してください。ChatGPTにログインした状態で開始すると、過去問が未登録の解説を1件ずつ開きます。1回150会話まで。巡回でChatGPT側の閲覧状態が変わる場合があります。
+  </p>
+  <p>
+    本文からの候補は、元の解説で問題と答えの対応を確認してください。同じ大問の追加は一度にまとめて選んでください。既存の過去問は変更しません。
+  </p>
+  <button id="scan">登録リンクを調べる</button
+  ><button id="stop" disabled>巡回を停止</button>
+  <button id="next" disabled>次の150会話</button>
+  <p id="status" role="status"></p>
+  <button id="select" disabled>登録コード由来をまとめて選択</button>
+  <button id="save" disabled>選んだ過去問を追加</button>
+  <div id="results"></div>
+  <script src="history.js"></script>
+</html>

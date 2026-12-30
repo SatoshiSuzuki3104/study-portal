@@ -146,4 +146,57 @@ test('card CSV preserves formulas as text and rejects malformed batches before s
   assert.equal(JSON.stringify(state.v15.sp32.cards), before);
   assert.equal(api.parseCardCsv(header + 'Q,A,\n'.repeat(1000)).length, 1001);
   assert.equal(saves, 4);
+
+  const template = '資格名,資格ID,科目名,年度,問題番号,問題キー,問題,答え,ヒント,難易度\r\n';
+  const prefix = '試験,x,科目,2024,1,test,';
+  const blanks = (prefix + ',,,\r\n').repeat(41413);
+  const filled = Array.from({ length: 1001 }, (_, i) => prefix + '問題' + i + ',解答,,\r\n').join(
+    '',
+  );
+  const batch = template + blanks + filled;
+  assert.throws(() => api.importCardCsv(batch + prefix + '片方のみ,,,'), /42416 行目/);
+  assert.throws(() => api.importCardCsv(template + '試験,x,科目,2024,1,,Q,A,,'), /問題キー/);
+  assert.equal(JSON.stringify(state.v15.sp32.cards), before);
+  let resume;
+  let message;
+  function report(text, next) {
+    message = text;
+    resume = next;
+  }
+  api.importCardCsv(batch, false, report);
+  assert.equal(saves, 5);
+  assert.match(message, /残り 1枚/);
+  assert.equal(Object.keys(state.v15.sp32.cards).length, 1004);
+  resume();
+  assert.equal(saves, 6);
+  assert.match(message, /未入力 41413行/);
+  api.importCardCsv(batch, false, report);
+  assert.match(message, /重複 1001枚/);
+  assert.equal(saves, 6);
+  assert.equal(Object.keys(state.v15.sp32.cards).length, 1005);
+});
+
+test('past exam display removes combination instructions but keeps the subject and references', () => {
+  const html = fs.readFileSync('技術資格 Study Portal Ver.2.6.html', 'utf8');
+  const compact = vm.runInNewContext(
+    html.slice(
+      html.indexOf('function compactExamQuestion'),
+      html.indexOf('function setupHomeReview'),
+    ) + '\ncompactExamQuestion',
+  );
+  const subject = '気象庁で作成しているレーダー・アメダス解析雨量（以下「解析雨量」という）';
+  const guide =
+    'について述べた次の文章(a)〜(d)の正誤について、下記の①〜⑤の中から正しいものを一つ選べ。';
+  const claim = '解析雨量を用いる。';
+  assert.equal(compact('問11　' + subject + guide + '(a) ' + claim), subject + '　' + claim);
+  assert.equal(compact('次の記述（Ａ）-（Ｄ）の正誤について、①-⑤から一つ選べ。①' + claim), claim);
+  assert.equal(compact('（b） ' + claim), claim);
+  for (const text of [
+    '図(a)〜(d)の差を求めよ。',
+    '地点①〜⑤の気温を比較する。',
+    '(a) + (b) = 5',
+    '①と②を比較する。',
+    guide,
+  ])
+    assert.equal(compact(text), text);
 });

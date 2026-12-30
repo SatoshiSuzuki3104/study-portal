@@ -107,6 +107,10 @@ jobs:
         run: |
           python tests/browser/test_study_gallery.py --engine chromium
           python tests/browser/test_study_gallery.py --engine webkit
+      - name: Study roadmap and timer (isolated browser)
+        run: |
+          python tests/browser/test_study_roadmap.py --engine chromium
+          python tests/browser/test_study_roadmap.py --engine webkit
       - name: World view smoke test (no live DB)
         env:
           NEXUS_ANALYSIS_AUDIT_DIR: /tmp/nexus-analysis-audit
