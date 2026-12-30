@@ -9,7 +9,7 @@ from pathlib import PurePosixPath
 # Match specific features before the broader modules that contain them.
 FEATURES = {
     r"(?:^|/)origin(?:[./_-]|$)": "開発年代記",
-    "study-grove|forest|grove": "学習の森",
+    "study-grove|forest|grove": "ひびの森",
     "jma_temperature": "気象庁の気温データ",
     "todo": "やることリスト",
     "roadmap": "学習計画",
@@ -231,7 +231,7 @@ TERMS = {
     "progress": "進捗",
     "account": "アカウント",
     "animal": "動物",
-    "grove": "学習の森",
+    "grove": "ひびの森",
     "sky": "空",
     "trees": "木々",
     "panel": "パネル",
@@ -494,7 +494,7 @@ def small_change(old, new, path):
             "復習待ちのカードがあるときは、それらを先に並べ、なくなったら通常のカードに戻るようにしました。",
         )
     if "function groveLight" in new and "朝焼け" in new:
-        yield 115, "学習の森で時間帯に応じて空の明るさや朝焼けを切り替える処理を追加しました。"
+        yield 115, "ひびの森で時間帯に応じて空の明るさや朝焼けを切り替える処理を追加しました。"
     if "chart" in path.lower() or "dashboard" in path.lower():
         if "hitLeft" in new and "hitRight" in new and "local.x" in new:
             yield (

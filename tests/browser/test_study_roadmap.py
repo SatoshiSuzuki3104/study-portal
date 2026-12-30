@@ -210,7 +210,7 @@ def run_context_regression(browser):
     switch("fixture-a")
     switch("fixture-b")
     launch.click()
-    dialog.get_by_text("学習の森　48本", exact=False).wait_for()
+    dialog.get_by_text("ひびの森　48本", exact=False).wait_for()
     assert dialog.get_by_label("2番目の島に成木が23本").is_visible()
     dialog.get_by_text("前の島", exact=True).click()
     assert dialog.get_by_label("1番目の島に成木が25本").is_visible()
@@ -278,7 +278,8 @@ def run_grove(browser, width):
     launch.wait_for(timeout=30000)
     launch.click()
     dialog = page.locator("#nx-roadmap-dialog")
-    dialog.get_by_role("button", name="学習の森で遊ぶ・試遊", exact=True).click()
+    dialog.get_by_role("button", name="ひびの森で遊ぶ・試遊", exact=True).click()
+    dialog.get_by_role("heading", name="🌳 ひびの森", exact=True).wait_for()
     tools = dialog.locator(".nx-forest-tools button")
     assert tools.all_text_contents() == ["樹木図鑑", "運動ログ", "森の日記", "完全バックアップ"]
     assert tools.first.evaluate("e => getComputedStyle(e).backgroundColor !== 'rgb(255, 255, 255)'")
