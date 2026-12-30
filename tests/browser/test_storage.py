@@ -231,6 +231,12 @@ def check_home_diary_todo(browser):
     selected = page.locator("#diarySelectedDate")
     expect(selected).to_be_visible()
 
+    def check_active_day(name=None):
+        active = page.locator("#world527DateNav button[aria-pressed=true]")
+        expect(active).to_have_count(1 if name else 0)
+        if name:
+            expect(active).to_have_id("world500" + name)
+
     def check_date_buttons(yesterday, today, tomorrow):
         for button, expected in (
             ("Tomorrow", tomorrow),
@@ -238,6 +244,7 @@ def check_home_diary_todo(browser):
             ("Today", today),
         ):
             page.locator("#world500" + button).click()
+            check_active_day(button if selected.is_visible() else None)
             assert shared_date.input_value() == expected
             assert page.locator("#diary418Date").input_value() == expected
             day = datetime.fromisoformat(expected)
@@ -265,9 +272,11 @@ def check_home_diary_todo(browser):
     page.clock.set_fixed_time(datetime.fromisoformat("2026-12-31T19:00:00+00:00"))
     check_date_buttons("2026-12-31", "2027-01-01", "2027-01-02")
     shared_date.fill("2026-12-31")
+    check_active_day("Yesterday")
     expect(review.locator("h3")).to_have_text("この日のTODO 12月31日（木）")
     expect(review).to_contain_text("古い予定")
     page.locator("#modeWorld").click()
+    check_active_day()
     expect(prev_date).to_be_hidden()
     expect(next_date).to_be_hidden()
     expect(page.locator("#world500Today .diary-button-date")).to_be_hidden()
@@ -357,6 +366,7 @@ def check_home_diary_todo(browser):
     expect(labels).to_have_text(
         ["1月1日（金）", "1月1日（金）", "1月2日（土）", "1月3日（日）", "1月3日（日）"]
     )
+    check_active_day("Today")
     expect(selected).to_have_text("1月2日（土）")
     expect(page.locator("#diaryTodoReview h3")).to_have_text("この日のTODO 1月2日（土）")
     assert date.input_value() == "2027-01-02"
@@ -367,6 +377,7 @@ def check_home_diary_todo(browser):
     page.clock.fast_forward(86400000)
     assert date.input_value() == "2027-01-02"
     assert notes.input_value() == "入力途中"
+    check_active_day("Yesterday")
     expect(labels).to_have_text(
         ["1月1日（金）", "1月2日（土）", "1月3日（日）", "1月4日（月）", "1月3日（日）"]
     )
@@ -391,7 +402,10 @@ def check_home_diary_todo(browser):
     page.clock.fast_forward(1000)
     assert date.input_value() == "2027-01-06"
     assert page.locator("#diary418Date").input_value() == "2027-01-06"
+    date.fill("2027-01-07")
+    check_active_day("Tomorrow")
     date.fill("2026-12-01")
+    check_active_day()
     expect(selected).to_have_text("12月1日（火）")
     page.clock.fast_forward(86400000)
     assert date.input_value() == "2026-12-01"

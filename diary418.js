@@ -298,13 +298,32 @@ function renderDiaryButtonDate(id, date, offset) {
     label = el('small', '', 'diary-button-date');
     button.append(label);
   }
-  label.textContent = date ? diaryDateLabel(diary418Shift(date, offset)) : '';
+  const target = date && diary418Shift(date, offset);
+  label.textContent = target ? diaryDateLabel(target) : '';
+  return target;
+}
+function renderDiaryQuickDays(today) {
+  const selected = $('diary418Date').value;
+  for (const [id, offset] of [
+    ['world500Yesterday', -1],
+    ['world500Today', 0],
+    ['world500Tomorrow', 1],
+  ]) {
+    const button = $(id);
+    if (!button) continue;
+    if (!today) button.removeAttribute('aria-pressed');
+    else {
+      const target = renderDiaryButtonDate(id, today, offset);
+      button.setAttribute('aria-pressed', String(selected === target));
+    }
+  }
 }
 function renderDiaryReview() {
   const date = $('diary418Date').value;
   const selected = $('diarySelectedDate');
   const label = date ? diaryDateLabel(date) : '';
   if (selected) selected.textContent = label;
+  if (!$('diary418Pane')?.hidden) renderDiaryQuickDays(diaryDefaultDate());
   renderDiaryButtonDate('world500Prev', date, -1);
   renderDiaryButtonDate('world500Next', date, 1);
   renderDiaryTodo($('diaryTodoReview'), date, 'この日のTODO ' + label);
