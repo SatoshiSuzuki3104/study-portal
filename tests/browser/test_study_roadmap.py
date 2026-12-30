@@ -210,7 +210,7 @@ def run_context_regression(browser):
     switch("fixture-a")
     switch("fixture-b")
     launch.click()
-    dialog.get_by_text("学習の森　48本", exact=False).wait_for()
+    dialog.get_by_text("ひびの森　48本", exact=False).wait_for()
     assert dialog.get_by_label("2番目の島に成木が23本").is_visible()
     dialog.get_by_text("前の島", exact=True).click()
     assert dialog.get_by_label("1番目の島に成木が25本").is_visible()
@@ -278,7 +278,8 @@ def run_grove(browser, width):
     launch.wait_for(timeout=30000)
     launch.click()
     dialog = page.locator("#nx-roadmap-dialog")
-    dialog.get_by_role("button", name="学習の森で遊ぶ・試遊", exact=True).click()
+    dialog.get_by_role("button", name="ひびの森で遊ぶ・試遊", exact=True).click()
+    dialog.get_by_role("heading", name="🌳 ひびの森", exact=True).wait_for()
     tools = dialog.locator(".nx-forest-tools button")
     assert tools.all_text_contents() == ["樹木図鑑", "運動ログ", "森の日記", "完全バックアップ"]
     assert tools.first.evaluate("e => getComputedStyle(e).backgroundColor !== 'rgb(255, 255, 255)'")
@@ -290,6 +291,21 @@ def run_grove(browser, width):
     dialog.get_by_role("button", name="B11 ペーパークラフト（試遊）", exact=True).click()
     paper = dialog.locator('[data-stage-id="b11:cherry:0"]')
     paper.wait_for()
+    assert paper.get_attribute("data-art-version") == "premium"
+    # The decoded photograph and transparent model atlas must both render.
+    # Sample the pink blossoms above the watermill.
+    assert paper.locator("canvas.nx-grove-landscape").evaluate(
+        """c => {
+          const [r,g,b,a] = c.getContext('2d').getImageData(120,42,1,1).data;
+          return a === 255 && r > g && r > 150 && b > 100;
+        }"""
+    )
+    assert paper.locator(".nx-grove-animal-hit canvas").first.evaluate(
+        """c => {
+          const pixels = c.getContext('2d').getImageData(0,0,80,80).data;
+          return pixels[3] === 0 && pixels.some((v,i) => i % 4 === 3 && v > 200);
+        }"""
+    )
     assert paper.locator(".nx-grove-tree-hit").count() == 6
     assert paper.locator(".nx-grove-animal-hit").count() == 3
     assert paper.get_by_text("収穫権：6回", exact=True).is_visible()
@@ -305,6 +321,26 @@ def run_grove(browser, width):
     assert paper.get_by_text("収穫権：7回", exact=True).is_visible()
     dialog.get_by_role("button", name="夜にする", exact=True).click()
     assert paper.get_attribute("data-phase") == "夜"
+    seasons = dialog.get_by_label("景色の季節（試遊のみ）")
+    for season in "夏秋冬庭春":
+        seasons.select_option(season)
+        dialog.locator(f'[data-season="{season}"]').wait_for()
+        assert paper.get_attribute("data-season") == season
+        if season == "夏":
+            heading = paper.locator(".nx-grove-stage-title").inner_text()
+            assert "ひまわりの入江" in heading and "春" not in heading and "桜" not in heading
+        assert paper.get_attribute("data-phase") == "夜"
+        assert paper.locator(".nx-grove-tree-hit").count() == 8
+        assert dialog.get_by_text("桜蜜 × 1", exact=True).is_visible()
+    dialog.get_by_role("button", name="旧版へ切替", exact=True).click()
+    dialog.locator('[data-art-version="classic"]').wait_for()
+    assert seasons.count() == 0
+    assert paper.locator(".nx-grove-tree-hit").count() == 6
+    assert paper.get_by_text("収穫権：6回", exact=True).is_visible()
+    dialog.get_by_role("button", name="新版へ切替", exact=True).click()
+    dialog.locator('[data-art-version="premium"]').wait_for()
+    assert paper.locator(".nx-grove-tree-hit").count() == 6
+    assert paper.get_attribute("data-phase") == "昼"
     dialog.get_by_role("button", name="森へ戻る", exact=True).click()
     assert stage.locator(".nx-grove-tree-hit").count() == 9
     assert stage.get_by_text("収穫権：20回", exact=True).is_visible()

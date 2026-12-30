@@ -130,3 +130,66 @@ test('紙の木・背景を2Dの別レイヤーとして描画しReduced Motion�
     [global.document, global.matchMedia, global.requestAnimationFrame] = originals;
   }
 });
+
+test('新版の全12区画は旧版と同じ永続しない植樹IDを持ち、模型を分類する', async () => {
+  const { createPaperTrial, plantPaperTrial, PAPER_PLOTS } = await load();
+  const { PREMIUM_PLOTS, premiumTreeModel } =
+    await import('../../frontend/study/grove-paper-premium.mjs');
+  assert.deepEqual(
+    PREMIUM_PLOTS.map(({ i }) => i),
+    PAPER_PLOTS.map(({ i }) => i),
+  );
+  assert.ok(PREMIUM_PLOTS.every(({ x }) => x < 450 || x > 750));
+  assert.equal(premiumTreeModel({ id: 'cherry-tree' }), 'blossom');
+  assert.equal(premiumTreeModel({ id: 'pantry-apple' }), 'fruit');
+  assert.equal(premiumTreeModel({ id: 'constellation-i' }), 'celestial');
+  let trial = createPaperTrial(NOW);
+  for (const { i } of PREMIUM_PLOTS) {
+    if (Object.values(trial.positions).includes(i)) continue;
+    trial = plantPaperTrial(trial, 'manual', i, NOW, PREMIUM_PLOTS).trial;
+  }
+  assert.equal(trial.remaining, 0);
+  assert.equal(new Set(Object.values(trial.positions)).size, 12);
+});
+
+test('四季の植樹区画は地図ごとに異なり、同じ12本を収容できる', async () => {
+  const { seasonalPlots } = await import('../../frontend/study/grove-paper-premium.mjs');
+  const maps = [...'春夏秋冬庭'].map(seasonalPlots);
+  assert.equal(new Set(maps.map((cells) => JSON.stringify(cells))).size, maps.length);
+  for (const cells of maps) {
+    assert.equal(cells.length, 12);
+    for (const [index, cell] of cells.entries()) {
+      assert.equal(cell.i, index);
+      assert.ok(cell.x > 60 && cell.x < 1140 && cell.y > 110 && cell.y < 740);
+      for (const other of cells.slice(index + 1)) {
+        assert.ok(Math.hypot(cell.x - other.x, cell.y - other.y) > 100);
+      }
+    }
+  }
+});
+
+test('全6景の満植時に動物の全身が揺れる樹冠・根・画面端を避ける', async () => {
+  const { visitorPose, seasonalPlots } =
+    await import('../../frontend/study/grove-paper-premium.mjs');
+  const { classicPose, PAPER_PLOTS } = await load();
+  for (const season of '春夏秋冬庭旧') {
+    const classic = season === '旧';
+    const cells = classic ? PAPER_PLOTS : seasonalPlots(season);
+    for (const id of ['sakura-deer', 'white-eye', 'petal-butterfly']) {
+      for (let frame = 0; frame < 480; frame++) {
+        const time = frame / 24;
+        const { x, y, size } = classic ? classicPose({ id }, time) : visitorPose(season, id, time);
+        const r = size / 2;
+        assert.ok(x >= r && x + r <= 1200 && y >= r && y + r <= 800);
+        for (const cell of cells) {
+          assert.ok(
+            Math.abs(cell.x - x) >= r + 117 * cell.size ||
+              y + r <= cell.y - (classic ? 225 : 210) * cell.size ||
+              y - r >= cell.y + 12,
+            season + ' ' + id + ' / ' + cell.i + ' / ' + frame,
+          );
+        }
+      }
+    }
+  }
+});

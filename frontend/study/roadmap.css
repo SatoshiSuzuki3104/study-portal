@@ -1271,3 +1271,44 @@
   background: linear-gradient(115deg, #0e2a39ea, #193c47ba);
   box-shadow: none;
 }
+
+/* The photographic B11 trial keeps its museum-style paper label and small
+   harvest control clear of the actual diorama, including on narrow screens. */
+.nx-grove-full .nx-grove-stage[data-art-version='premium'] .nx-grove-stage-title {
+  background: #fff4dfeb;
+  color: #493c30;
+  border: 1px solid #bda984;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 3px 7px;
+  border-radius: 6px;
+  left: 10px;
+  top: 5px;
+}
+.nx-grove-full .nx-grove-stage[data-art-version='premium'] .nx-grove-stage-title strong {
+  font-size: clamp(11px, 1.2vw, 16px);
+}
+.nx-grove-full .nx-grove .nx-grove-stage[data-art-version='premium'] .nx-grove-stage-title small {
+  color: #594e40;
+  font-size: clamp(10px, 0.95vw, 12px);
+}
+.nx-grove-full .nx-grove .nx-grove-stage[data-art-version='premium'] .nx-grove-basket {
+  background: #4a5540;
+  border: 1px solid #e4d9b6;
+  color: #fff4df;
+  border-radius: 8px;
+  min-width: 0;
+  padding: 6px 11px;
+  bottom: 8px;
+  right: 8px;
+  box-shadow: 0 2px 7px #302c2355;
+}
+.nx-grove-stage[data-art-version='premium'] .nx-grove-basket:before {
+  display: none;
+}
+.nx-grove-full .nx-grove .nx-grove-stage[data-art-version='premium'] .nx-grove-basket.is-target {
+  background: #e5ecb1;
+  color: #183933;
+  box-shadow: 0 0 0 4px #fffad181;
+}

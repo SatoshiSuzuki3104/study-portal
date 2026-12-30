@@ -505,7 +505,7 @@ export function drawPaperTree(ctx, species, x, y, size = 1, unfolding = 1) {
   ctx.restore();
 }
 
-function paperAnimal(canvas, species, time) {
+function paperAnimal(canvas, species, time, stride) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   ctx.clearRect(0, 0, 80, 80);
@@ -642,16 +642,18 @@ function paperAnimal(canvas, species, time) {
       ],
       '#f0d3be',
     );
-    for (const x of [-15, 11])
+    for (const x of [-15, 11]) {
+      const step = Math.sin(stride) * Math.sign(x);
       polygon(
         ctx,
         [
           [x, -5],
           [x + 5, -6],
-          [x + 2, 8],
+          [x + 2 + 6 * step, 8 - Math.max(0, Math.cos(stride) * Math.sign(x)) * 3],
         ],
         '#a37967',
       );
+    }
     sheet(
       ctx,
       [
@@ -729,18 +731,25 @@ function paperAnimal(canvas, species, time) {
   ctx.restore();
 }
 
-export function paperVisitor(button, canvas, species, index) {
+// Clear strips above the canopy and below the last row of the original garden.
+export function classicPose(species, time) {
+  const bird = species.id === 'white-eye';
+  const deer = species.id === 'sakura-deer';
+  const phase = time * (deer ? 0.52 : 0.87);
+  const direction = Math.sin(phase) < 0 ? -1 : 1;
+  const x = (deer ? 256 : bird ? 653 : 987) - Math.cos(phase) * (deer ? 114 : 101);
+  const y = deer ? 749 : 104 + Math.sin(phase * 2) * 16;
+  return { x, y, direction, size: deer ? 84 : 66 };
+}
+
+export function paperVisitor(button, canvas, species) {
   return (time) => {
-    const flying = species.motion === 'fly';
-    const x = flying
-      ? 600 + Math.sin(time * 0.3 + index) * 320
-      : 285 + (index % 2) * 600 + Math.sin(time * 0.25 + index) * 95;
-    const y = flying
-      ? 220 + Math.cos(time * 0.27 + index) * 40
-      : 590 + 40 * Math.cos(time * 0.2 + index);
+    const { x, y, direction, size } = classicPose(species, time);
     button.style.left = (x / WIDTH) * 100 + '%';
     button.style.top = (y / HEIGHT) * 100 + '%';
-    paperAnimal(canvas, species, time);
+    button.style.width = (size / WIDTH) * 100 + '%';
+    canvas.style.transform = 'scaleX(' + direction + ')';
+    paperAnimal(canvas, species, time, (direction * x * Math.PI) / 22);
   };
 }
 
