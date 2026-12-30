@@ -37,6 +37,23 @@ def run_browser(browser, width):
     picker = dialog.get_by_role("group", name="学習する資格")
     labels = picker.get_by_role("button").all_text_contents()
     assert len(labels) == len(set(labels)) and all(1 <= len(label) <= 3 for label in labels)
+    assert picker.locator("fieldset").count() == 7
+    assert picker.evaluate("group => group.scrollWidth <= group.clientWidth")
+    for label in ("一建学", "気象士"):
+        picker.get_by_text(label, exact=True).click()
+    results = dialog.locator("details").filter(has_text="受験履歴・登録")
+    results.locator("summary").click()
+    results.get_by_label("受験年（西暦）").fill("2024")
+    for outcome in ("❌ 不合格", "⭕ 合格"):
+        results.get_by_text(outcome, exact=True).click()
+        results.get_by_text("2024年 " + outcome, exact=True).wait_for()
+    picker.get_by_text("一建学", exact=True).click()
+    assert results.get_by_text("削除").count() == 0
+    picker.get_by_text("気象士", exact=True).click()
+    assert results.get_by_text("削除").count() == 2
+    page.once("dialog", lambda prompt: prompt.accept())
+    results.get_by_text("削除").first.click()
+    results.get_by_text("2024年 ⭕ 合格", exact=True).wait_for(state="detached")
     for label in ("高甲機", "二建製"):
         choice = picker.get_by_text(label, exact=True)
         choice.click()

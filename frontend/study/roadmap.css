@@ -252,18 +252,38 @@
   left: 0;
   right: auto;
 }
-.nx-timer-qualifications {
+.nx-qualification-buttons {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(4.4em, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
   gap: 5px;
 }
-.nx-timer-qualifications button {
+.nx-qualification-buttons fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 4px 6px 7px;
+  border: 1px solid #95a6b788;
+  border-radius: 8px;
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.nx-qualification-buttons legend {
+  padding: 0 4px;
+  font-size: 0.8rem;
+}
+.nx-qualification-buttons button {
+  min-width: 4.1em;
+  flex: 1 0 auto;
+  min-height: 42px;
   padding: 4px;
 }
-.nx-timer-qualifications button[aria-pressed='true'] {
+.nx-qualification-buttons button[aria-pressed='true'] {
   background: var(--roadmap-accent, #306fae);
   color: white;
   font-weight: bold;
+}
+#homeReview .nx-qualification-buttons {
+  margin-block: 6px;
 }
 
 .nx-study-forest {

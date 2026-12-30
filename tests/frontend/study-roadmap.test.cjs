@@ -240,3 +240,25 @@ test('budget restoration is explicit, validates ranges, and preserves zero and e
   );
   assert.deepEqual(restored.budget, backup.budget);
 });
+
+test('exam results preserve repeat attempts, reject conflicts and restore older backups', async () => {
+  const core = await load();
+  const ledger = core.emptyLedger();
+  delete ledger.examResults;
+  const backup = structuredClone(ledger);
+  const restore = () => core.mergeBackup(ledger, backup, ['met'], base);
+  restore();
+  backup.examResults = [false, true].map((passed, index) => ({
+    id: String(index),
+    year: 2025,
+    qualification: 'met',
+    passed,
+  }));
+  restore();
+  restore();
+  assert.deepEqual(ledger.examResults, backup.examResults);
+  backup.examResults[0].passed = true;
+  assert.throws(restore, /競合/);
+  backup.examResults[0].year = 2027;
+  assert.throws(restore, /不正/);
+});
