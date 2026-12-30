@@ -1,0 +1,147 @@
+// Host adapter: only an explicit live timer finalization may enqueue real credit.
+// Demo is a totally separate state; its fixture never enters the study ledger.
+import { createEcosystem, recordIslandProgress, rewardStudyTree } from './grove-ecosystem.mjs';
+
+const TREE_MS = 25 * 60_000;
+
+export function enqueueGroveStudy(ledger, sessionId) {
+  const row = ledger.sessions.find((session) => session.id === sessionId);
+  if (
+    !row ||
+    row.review ||
+    !['nexus', 'external'].includes(row.mode) ||
+    !Number.isSafeInteger(row.end - row.start) ||
+    row.end <= row.start
+  )
+    return false;
+  if (ledger.groveStudyQueue !== undefined && !Array.isArray(ledger.groveStudyQueue)) return false;
+  const queue = (ledger.groveStudyQueue ??= []);
+  if (queue.some((entry) => entry.id === row.id)) return false;
+  queue.push({ id: row.id, start: row.start, end: row.end, mode: row.mode });
+  return true;
+}
+
+export function claimGroveStudy(ledger, scope, seed, now) {
+  const current = ledger.grove ?? {
+    schema: 1,
+    ms: 0,
+    claimed: [],
+    ecosystem: createEcosystem(scope, seed),
+  };
+  if (
+    current.schema !== 1 ||
+    current.ecosystem?.scope !== scope ||
+    !Number.isSafeInteger(current.ms) ||
+    current.ms < 0 ||
+    !Array.isArray(current.claimed) ||
+    (ledger.groveStudyQueue !== undefined && !Array.isArray(ledger.groveStudyQueue))
+  )
+    throw Error('森の保存形式が不明です。上書きしません');
+  const next = structuredClone(current);
+  for (const entry of ledger.groveStudyQueue || []) {
+    if (next.claimed.includes(entry.id) || entry.end > now) continue;
+    const row = ledger.sessions.find((session) => session.id === entry.id);
+    // A manually corrected/imported/removed source cannot generate a second reward.
+    next.claimed.push(entry.id);
+    if (
+      !row ||
+      row.review ||
+      row.start !== entry.start ||
+      row.end !== entry.end ||
+      row.mode !== entry.mode ||
+      !['nexus', 'external'].includes(row.mode) ||
+      row.end <= row.start ||
+      row.end - row.start > 86_400_000
+    )
+      continue;
+    const oldCount = Math.floor(next.ms / TREE_MS);
+    next.ms += row.end - row.start;
+    const count = Math.floor(next.ms / TREE_MS);
+    if (count <= oldCount) continue;
+    next.ecosystem = recordIslandProgress(
+      next.ecosystem,
+      {
+        id: 'study-progress:' + entry.id,
+        scope,
+        at: now,
+        earnedTrees: count,
+      },
+      now,
+    );
+    for (let ordinal = oldCount + 1; ordinal <= count; ordinal++) {
+      const island = Math.floor((ordinal - 1) / 25);
+      next.ecosystem = rewardStudyTree(
+        next.ecosystem,
+        {
+          id: 'study-tree:' + ordinal,
+          scope,
+          at: now,
+          ordinal,
+          island,
+          confirmed: true,
+        },
+        now,
+      );
+    }
+  }
+  ledger.grove = next;
+  return next;
+}
+
+export function availableHarvestOrdinals(state) {
+  const used = new Set(
+    state.events.filter((row) => row.type === 'harvest').map((row) => row.ordinal),
+  );
+  return state.events
+    .filter((row) => row.type === 'tree' && !used.has(row.ordinal))
+    .map((row) => row.ordinal);
+}
+
+// The sample garden has independently labelled synthetic source trees and credits.
+// It is never exported or persisted as real study history.
+export function createGroveDemo(now) {
+  const state = createEcosystem('grove-demo', 'grove-demo');
+  // Three visual biomes available for browsing; sample plant/credit counts are not study records.
+  state.earnedTrees = 50;
+  const speciesIds = [
+    'pantry-rice',
+    'pantry-water',
+    'pantry-egg',
+    'pantry-tomato',
+    'pantry-oil',
+    'pantry-salt',
+    'star-tree',
+    'constellation-iv',
+    'constellation-iv',
+  ];
+  state.trees = speciesIds.map((speciesId, index) => ({
+    id: 'demo-tree:' + index,
+    speciesId,
+    island: 0,
+    obtainedAt: now,
+    status: 'active',
+  }));
+  state.treeDiscoveries = Object.fromEntries(speciesIds.map((id) => [id, now]));
+  state.events = Array.from({ length: 20 }, (_, index) => ({
+    type: 'tree',
+    id: 'demo-credit:' + index,
+    ordinal: index + 1,
+    at: now,
+    treeId: state.trees[index % state.trees.length].id,
+  }));
+  state.animals = [
+    {
+      id: 'demo-rabbit',
+      speciesId: 'rabbit',
+      variantId: 'gold',
+      island: 0,
+      hp: 22,
+      maxHp: 22,
+      attack: 4,
+      obtainedAt: now,
+      status: 'active',
+    },
+  ];
+  state.discoveries['rabbit:gold'] = now;
+  return state;
+}

@@ -29,13 +29,16 @@ function diaryVoiceTarget(today) {
   const notes = $('diary418VoiceNotes');
   return (notes?.value.trim() && notes.dataset.date) || today;
 }
+function diaryDateLabel(target) {
+  const [, month, day] = target.split('-').map(Number);
+  const weekday = '日月火水木金土'[new Date(target + 'T00:00:00Z').getUTCDay()];
+  return `${month}月${day}日（${weekday}）`;
+}
 function renderDiaryVoiceHint(today) {
   const hint = $('homeDiaryVoiceHint');
   if (!hint) return;
   const target = diaryVoiceTarget(today);
-  const [, month, day] = target.split('-').map(Number);
-  const weekday = '日月火水木金土'[new Date(target + 'T00:00:00Z').getUTCDay()];
-  const label = `${month}月${day}日（${weekday}）`;
+  const label = diaryDateLabel(target);
   const message = target === today ? label + 'の日記を開きます。' : label + 'の下書きを開きます。';
   hint.replaceChildren(
     el('strong', message),
@@ -288,7 +291,10 @@ function renderDiaryTodo(root, date, title) {
 }
 
 function renderDiaryReview() {
-  renderDiaryTodo($('diaryTodoReview'), $('diary418Date').value, 'この日のTODO');
+  const date = $('diary418Date').value;
+  const selected = $('diarySelectedDate');
+  if (selected) selected.textContent = date ? diaryDateLabel(date) : '';
+  renderDiaryTodo($('diaryTodoReview'), date, 'この日のTODO');
 }
 
 function diary418Prompt(date, notes, topics) {

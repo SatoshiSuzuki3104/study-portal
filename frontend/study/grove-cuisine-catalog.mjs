@@ -93,7 +93,35 @@ export const FANTASY_FLAVOURS = Object.freeze([
 
 // Ingredient rows contain pantry key (or explicit animal material), display
 // amount for the real recipe, and game inventory units (default one).
+export const PROCESSING_RECIPES = Object.freeze([
+  Object.freeze({
+    id: 'tomato-ketchup',
+    name: 'ケチャップ',
+    inputs: Object.freeze([Object.freeze({ materialId: 'ingredient-tomato', units: 3 })]),
+    output: Object.freeze({ materialId: 'ingredient-ketchup', units: 1 }),
+    note: 'ゲーム内加工：トマト3個でケチャップ1個。実際のケチャップには酢・糖・塩なども使います。',
+  }),
+]);
+
 const RECIPE_ROWS = [
+  [
+    'omurice',
+    'ケチャップオムライス',
+    '洋食',
+    [
+      ['rice', '1合'],
+      ['water', '炊飯用'],
+      ['egg', '4個', 2],
+      ['ketchup', '大さじ3'],
+      ['oil', '大さじ1'],
+      ['salt', '少々'],
+    ],
+    [
+      '米を炊く。',
+      'フライパンでご飯とケチャップを炒め、塩で調える。',
+      '溶き卵を油で焼き、ケチャップライスを包むか上にのせる。',
+    ],
+  ],
   [
     'bamboo-rice',
     'たけのこご飯',

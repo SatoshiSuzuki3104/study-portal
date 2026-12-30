@@ -1,4 +1,5 @@
 // Optional extension of the account's ledger, committed in the same IDB transaction.
+import { claimGroveStudy } from './grove-mvp.mjs';
 import { jstDate, timeByDay } from './roadmap-core.mjs';
 import {
   createEcosystem,
@@ -18,6 +19,7 @@ export const EXERCISES = [
   'スクワット',
   '腕立て伏せ',
   '腹筋',
+  '筋トレ',
   'その他',
 ];
 export const seasons = { spring: '春', summer: '夏', autumn: '秋', winter: '冬' };
@@ -29,11 +31,7 @@ export function candidates(island, at) {
   if (!pools.has(key)) pools.set(key, treeCandidates(biome.id, season));
   return pools.get(key);
 }
-const attainable = new Set();
-for (const biome of BIOMES)
-  for (const season of Object.keys(seasons))
-    for (const tree of treeCandidates(biome.id, season)) attainable.add(tree.id);
-export const trees = TREE_SPECIES.filter((tree) => attainable.has(tree.id));
+export const trees = TREE_SPECIES;
 const names = new Map(trees.map((tree) => [tree.id, tree.name]));
 export function animalName(row) {
   const species = SPECIES.find((item) => item.id === row.animal.speciesId);
@@ -50,7 +48,29 @@ export function validGrove(game) {
 export function syncTrees(saved, scope, now) {
   const game = (saved.groveLog ??= emptyGrove());
   if (!validGrove(game)) return;
-  const records = saved.sessions.filter((s) => s.end <= now && !s.review);
+  // The playable ecosystem owns all live rewards. The older timer display retains
+  // commemorative trees for history that never entered the real credit queue.
+  const queue = new Set((saved.groveStudyQueue || []).map((e) => e.id));
+  for (const id of game.archivedSources || []) queue.add(id);
+  const real = saved.grove?.ecosystem;
+  if (real) {
+    const logged = new Set(game.workouts.map((w) => w.id));
+    const animals = new Map(real.animals.map((a) => [a.id, a]));
+    for (const event of real.events) {
+      if (event.type !== 'exercise' || logged.has(event.sourceId)) continue;
+      game.workouts.push({
+        id: event.sourceId,
+        at: event.at,
+        kind: '筋トレ',
+        amount: 1,
+        unit: '件',
+        animal: animals.get(event.animalId) ?? null,
+      });
+    }
+    for (const w of game.workouts)
+      if (w.animal && animals.has(w.animal.id)) w.animal = animals.get(w.animal.id);
+  }
+  const records = saved.sessions.filter((s) => !queue.has(s.id) && s.end <= now && !s.review);
   const total = [...timeByDay(records).values()].reduce((a, b) => a + b, 0);
   if (total < (game.plants.length + 1) * TREE_MS) return;
   let elapsed = 0;
@@ -77,13 +97,24 @@ export function syncTrees(saved, scope, now) {
   }
 }
 
-export function logExercise(
-  game,
-  scope,
-  entry,
-  now,
-  island = Math.floor(game.plants.length / TREES_PER_ISLAND),
-) {
+export function collection(game, ecosystem) {
+  const history = game.plants.map((plant, i) => ({
+    ...plant,
+    island: Math.floor(i / TREES_PER_ISLAND),
+  }));
+  for (const tree of [...(ecosystem?.trees || []), ...(game.archive || [])])
+    history.push({
+      speciesId: tree.speciesId,
+      at: tree.obtainedAt,
+      island: tree.island,
+      mode: tree.id.startsWith('tree:fusion:') ? 'fusion' : 'timer',
+      status: tree.status,
+    });
+  return history.sort((a, b) => a.at - b.at);
+}
+
+export function logExercise(saved, scope, entry, now, island) {
+  const game = (saved.groveLog ??= emptyGrove());
   const { id, at, kind, amount, unit } = entry;
   if (
     !validGrove(game) ||
@@ -91,7 +122,7 @@ export function logExercise(
     at <= 0 ||
     at > now ||
     !EXERCISES.includes(kind) ||
-    !['分', '回'].includes(unit) ||
+    !['分', '回', '件'].includes(unit) ||
     !Number.isSafeInteger(amount) ||
     amount < 1 ||
     amount > (unit === '分' ? 1440 : 99999)
@@ -105,17 +136,18 @@ export function logExercise(
   if (game.workouts.some((w) => w.at === at && w.kind === kind))
     throw Error('同じ日時・種目の記録があります');
 
-  const context = createEcosystem(scope, 'exercise.' + at);
-  context.earnedTrees = game.plants.length;
-  context.events = game.workouts
-    .filter((w) => w.animal && jstDate(w.at) === jstDate(at))
-    .map((w) => ({ type: 'exercise', sourceId: w.id, id: w.id, at: w.at, animalId: w.animal.id }));
-  const result = rewardExerciseAnimal(
-    context,
-    { id, sourceId: id, scope, at, island, confirmed: true },
+  const real = claimGroveStudy(saved, scope, crypto.randomUUID(), now);
+  const current = real.ecosystem;
+  const destination = island ?? Math.floor(current.earnedTrees / TREES_PER_ISLAND);
+  const next = rewardExerciseAnimal(
+    current,
+    { id, sourceId: id, scope, at, island: destination, confirmed: true },
     now,
   );
-  game.workouts.push({ id, at, kind, amount, unit, animal: result.animals[0] ?? null });
+  if (next === current) return;
+  real.ecosystem = next;
+  const animal = next.animals.find((a) => a.id === next.events.at(-1).animalId) ?? null;
+  game.workouts.push({ id, at, kind, amount, unit, animal });
 }
 
 export function restoreGrove(saved, backup, scope, now) {
@@ -152,15 +184,71 @@ export function restoreGrove(saved, backup, scope, now) {
     if (i >= game.plants.length)
       game.plants.push({ sourceId: row.id, mode: row.mode, at: p.at, speciesId: p.speciesId });
   }
-  for (const row of source.workouts) {
-    const island = row.animal?.island ?? 0;
+  // A backup carries discovery history, never spendable stock or harvest credits.
+  const key = (tree) => [tree.id, tree.obtainedAt, tree.speciesId].join('/');
+  const active = saved.grove?.ecosystem?.trees || [];
+  const seen = new Set([...active, ...(game.archive || [])].map(key));
+  const archivedSources = new Set(game.archivedSources || []);
+  for (const id of [
+    ...(source.archivedSources || []),
+    ...(backup.groveStudyQueue || []).map((e) => e.id),
+  ]) {
+    if (records.has(id) && !saved.groveStudyQueue?.some((e) => e.id === id))
+      archivedSources.add(id);
+  }
+  if (archivedSources.size) game.archivedSources = [...archivedSources];
+  for (const tree of [...(source.archive || []), ...(backup.grove?.ecosystem?.trees || [])]) {
+    const { id, obtainedAt, speciesId, island, status } = tree;
     if (
+      typeof id !== 'string' ||
+      !id.startsWith('tree:') ||
+      !Number.isSafeInteger(obtainedAt) ||
+      obtainedAt <= 0 ||
+      obtainedAt > now ||
+      !names.has(speciesId) ||
       !Number.isSafeInteger(island) ||
       island < 0 ||
-      island * TREES_PER_ISLAND > game.plants.length
+      !['active', 'fused'].includes(status)
     )
-      throw Error('運動記録の島を確認してください');
-    logExercise(game, scope, row, now, island);
+      throw Error('図鑑の記録を確認してください');
+    if (seen.has(key(tree))) continue;
+    (game.archive ??= []).push({ id, obtainedAt, speciesId, island, status });
+    seen.add(key(tree));
+  }
+  // Archive imported encounters for the diary. Never replay gameplay or issue animals on import.
+  const known = new Set(game.workouts.map((w) => w.id));
+  for (const row of source.workouts) {
+    if (known.has(row.id)) continue;
+    const { id, at, kind, unit, amount, animal } = row;
+    if (
+      typeof id !== 'string' ||
+      !id ||
+      !Number.isSafeInteger(at) ||
+      at <= 0 ||
+      at > now ||
+      !EXERCISES.includes(kind) ||
+      !['件', '回', '分'].includes(unit) ||
+      !Number.isSafeInteger(amount) ||
+      amount <= 0
+    )
+      throw Error('運動の履歴を確認してください');
+    if (animal) {
+      if (
+        !Number.isSafeInteger(animal.island) ||
+        animal.island < 0 ||
+        !SPECIES.some(
+          (s) =>
+            s.id === animal.speciesId && s.biomeId === BIOMES[animal.island % BIOMES.length].id,
+        ) ||
+        !Number.isInteger(animal.hp) ||
+        animal.hp < 0 ||
+        animal.hp > animal.maxHp
+      )
+        throw Error('動物の履歴を確認してください');
+      animalName(row);
+    }
+    game.workouts.push({ id, at, kind, amount, unit, animal: animal ?? null });
+    known.add(id);
   }
 }
 
@@ -170,7 +258,16 @@ export function dailyLog(saved) {
   const days = new Map();
   const day = (date) => {
     if (!days.has(date))
-      days.set(date, { ms: 0, workouts: 0, plants: 0, animals: [], discoveries: [] });
+      days.set(date, {
+        ms: 0,
+        workouts: 0,
+        plants: 0,
+        fusions: 0,
+        harvests: 0,
+        meals: 0,
+        animals: [],
+        discoveries: [],
+      });
     return days.get(date);
   };
   for (const [date, ms] of timeByDay(
@@ -178,9 +275,10 @@ export function dailyLog(saved) {
   ))
     day(date).ms = ms;
   const seen = new Set();
-  for (const plant of saved.groveLog.plants) {
+  for (const plant of collection(saved.groveLog, saved.grove?.ecosystem)) {
     const row = day(diaryDay(plant.at));
-    row.plants++;
+    if (plant.mode === 'fusion') row.fusions++;
+    else row.plants++;
     if (!seen.has(plant.speciesId)) row.discoveries.push(names.get(plant.speciesId));
     seen.add(plant.speciesId);
   }
@@ -188,6 +286,10 @@ export function dailyLog(saved) {
     const row = day(diaryDay(w.at));
     row.workouts++;
     if (w.animal) row.animals.push(animalName(w));
+  }
+  for (const event of saved.grove?.ecosystem.events || []) {
+    if (event.type === 'cook') day(diaryDay(event.at)).meals++;
+    if (event.type === 'harvest') day(diaryDay(event.at)).harvests++;
   }
   return days;
 }

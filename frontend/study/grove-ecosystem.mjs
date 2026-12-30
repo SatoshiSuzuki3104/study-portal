@@ -10,7 +10,12 @@ import {
   treeCandidates,
   TREE_SPECIES,
 } from './grove-tree-catalog.mjs';
-import { RECIPES, REAL_INGREDIENTS, FANTASY_FLAVOURS } from './grove-cuisine-catalog.mjs';
+import {
+  RECIPES,
+  REAL_INGREDIENTS,
+  FANTASY_FLAVOURS,
+  PROCESSING_RECIPES,
+} from './grove-cuisine-catalog.mjs';
 
 export const TREES_PER_ISLAND = 25;
 export const DAILY_ANIMAL_LIMIT = 3;
@@ -450,6 +455,38 @@ function consumeMaterial(state, materialId, units, at) {
   if (needed) throw Error('在庫と取得履歴が一致しません');
   state.inventory[materialId] = available - units;
   return consumed;
+}
+
+export function processMaterial(state, event, now) {
+  assertEvent(state, event, now);
+  if (findEvent(state, 'process', event.id)) return state;
+  if (event.confirmed !== true) throw Error('加工を確認してください');
+  const recipe = PROCESSING_RECIPES.find((row) => row.id === event.processingId);
+  if (!recipe) throw Error('加工方法が不明です');
+  const next = structuredClone(state);
+  const consumed = recipe.inputs.flatMap((row) =>
+    consumeMaterial(next, row.materialId, row.units, event.at),
+  );
+  const lotId = 'processed-lot:' + event.id;
+  addMaterial(next, recipe.output.materialId, recipe.output.units, {
+    id: lotId,
+    at: event.at,
+    sourceType: 'processing',
+    sourceId: event.id,
+    processingId: recipe.id,
+    parentLots: consumed,
+  });
+  next.events.push({
+    type: 'process',
+    id: event.id,
+    at: event.at,
+    processingId: recipe.id,
+    materialId: recipe.output.materialId,
+    quantity: recipe.output.units,
+    lotId,
+    consumed,
+  });
+  return next;
 }
 
 // One completed meal per action ID. All material lots are consumed in one

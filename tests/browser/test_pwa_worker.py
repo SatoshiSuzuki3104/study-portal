@@ -3,6 +3,7 @@
 The local HTTP origin serves synthetic app assets. No production DB or network.
 """
 
+import argparse
 from collections import Counter
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import hashlib
@@ -63,7 +64,7 @@ class FixtureHandler(BaseHTTPRequestHandler):
                 else "/* old study chart */"
             )
             mime = "application/javascript"
-        elif path.endswith(".js"):
+        elif path.endswith((".js", ".mjs")):
             body, mime = "/* offline fixture asset */", "application/javascript"
         else:
             body, mime = "fixture", "text/plain"
@@ -94,6 +95,20 @@ def check_asset_payload_traffic(browser, validators=False):
             assert re.fullmatch(r"'[^']+'", token), token
             urls.append(token[1:-1])
     assert len(urls) == len(set(urls))
+    for asset in (
+        "roadmap.css?v=2",
+        "roadmap.mjs?v=2",
+        "roadmap-core.mjs",
+        "grove-catalog.mjs",
+        "grove-tree-catalog.mjs",
+        "grove-cuisine-catalog.mjs",
+        "grove-ecosystem.mjs",
+        "grove-mvp.mjs",
+        "grove-ui.mjs",
+        "grove-log.mjs",
+    ):
+        assert "./frontend/study/" + asset in urls, asset
+
     bodies = {}
     for url in urls:
         path = unquote(urlsplit(url).path.removeprefix("./"))
@@ -357,7 +372,7 @@ def check_asset_payload_traffic(browser, validators=False):
         thread.join(timeout=5)
 
 
-def main():
+def main(executable_path=None):
     server = ThreadingHTTPServer(("127.0.0.1", 0), FixtureHandler)
     server.unavailable = False
     server.worker = (
@@ -370,7 +385,7 @@ def main():
     base = f"http://127.0.0.1:{server.server_port}{PREFIX}"
     try:
         with sync_playwright() as p:
-            browser = p.chromium.launch(headless=True)
+            browser = p.chromium.launch(headless=True, executable_path=executable_path)
             page = browser.new_page()
             page.goto(base + "fixture.html")
             page.evaluate(
@@ -447,6 +462,13 @@ def main():
                 INTELLIGENCE_SCRIPT,
                 DISCOVERY_SCRIPT,
                 "chart-layers.js?v=3",
+                "frontend/study/grove-catalog.mjs",
+                "frontend/study/grove-tree-catalog.mjs",
+                "frontend/study/grove-cuisine-catalog.mjs",
+                "frontend/study/grove-ecosystem.mjs",
+                "frontend/study/grove-mvp.mjs",
+                "frontend/study/grove-ui.mjs",
+                "frontend/study/grove-log.mjs",
                 "memory-loader.js?v=1",
                 "memory.js?v=6.0-voice11",
                 world_loader,
@@ -476,4 +498,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--executable-path", default=None)
+    main(parser.parse_args().executable_path)

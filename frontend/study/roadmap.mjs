@@ -16,6 +16,8 @@ import {
   checkpoint,
   timeByDay,
 } from './roadmap-core.mjs';
+import { enqueueGroveStudy, claimGroveStudy, createGroveDemo } from './grove-mvp.mjs';
+import { grovePanel, applyGroveAction } from './grove-ui.mjs';
 
 import { TREES_PER_ISLAND as ISLAND_SIZE, islandBiome } from './grove-ecosystem.mjs';
 import { BIOMES, SPECIES, variantAppearance } from './grove-catalog.mjs';
@@ -26,6 +28,7 @@ import {
   validGrove,
   emptyGrove,
   syncTrees,
+  collection,
   logExercise,
   restoreGrove,
   animalName,
@@ -39,6 +42,11 @@ const storage = createLedgerRepository(window.indexedDB);
 function updateLedger(target, update) {
   return storage.update(target, (saved) => {
     update(saved);
+    if (
+      saved.groveStudyQueue?.length &&
+      saved.groveStudyQueue.length !== (saved.grove?.claimed?.length ?? 0)
+    )
+      claimGroveStudy(saved, target, crypto.randomUUID(), Date.now());
     syncTrees(saved, target, Date.now());
   });
 }
@@ -51,6 +59,12 @@ let editing = null;
 let waiting = false;
 let message = '';
 let contextTicket = 0;
+let groveDemo = false;
+let demoGrove = null;
+let groveView = 'forest';
+let groveIsland = 0;
+let groveNight = false;
+let groveDev = false;
 
 function node(tag, text = '', className = '') {
   const element = document.createElement(tag);
@@ -87,8 +101,44 @@ function qualifications() {
 function nameOf(id) {
   return qualifications().find((item) => item.id === id)?.name || id;
 }
+let accountResults = {};
+let refreshResults;
+let resultsReady = false;
+function visibleResults() {
+  const rows = new Map((ledger.examResults || []).map((row) => [row.id, row]));
+  for (const [key, row] of Object.entries(accountResults)) {
+    if (!key.startsWith('exam:')) continue;
+    const id = key.slice(5);
+    if (row === null) rows.delete(id);
+    else if (row?.id === id && typeof row.passed === 'boolean' && Number.isInteger(row.year))
+      rows.set(id, row);
+  }
+  for (const id of ledger.removedExamIds || []) rows.delete(id);
+  return [...rows.values()];
+}
+function syncResults() {
+  if (!scope || scope === 'guest' || scope !== hostScope()) return;
+  try {
+    const next = window.portalExamHistory?.(
+      scope,
+      ledger.examResults || [],
+      ledger.removedExamIds || [],
+    );
+    if (
+      resultsReady === !!next &&
+      (!next || JSON.stringify(next) === JSON.stringify(accountResults))
+    )
+      return;
+    resultsReady = !!next;
+    if (next) accountResults = next;
+    if (dialog.open) refreshResults?.();
+  } catch (error) {
+    resultsReady = false;
+    feedback('受験履歴は端末保存のみです。' + error.message);
+  }
+}
 function examResults(id) {
-  return (ledger.examResults || [])
+  return visibleResults()
     .filter((row) => row.qualification === id)
     .reverse()
     .sort((a, b) => b.year - a.year);
@@ -111,7 +161,11 @@ function qualificationButtons() {
   function drawResults() {
     const rows = examResults(selected);
     summary.textContent =
-      '受験履歴・登録（この端末）' +
+      (scope === 'guest'
+        ? '受験履歴・登録（この端末）'
+        : resultsReady
+          ? '受験履歴・登録（アカウント同期）'
+          : '受験履歴・登録（同期待ち）') +
       (rows.length
         ? '　' + resultLabel(rows[0]) + (rows.length > 1 ? ' ほか' + (rows.length - 1) + '件' : '')
         : '');
@@ -123,10 +177,12 @@ function qualificationButtons() {
         button('削除', async () => {
           if (!confirm(nameOf(row.qualification) + ' ' + resultLabel(row) + 'を削除しますか？'))
             return;
+          const signedIn = scope !== 'guest';
           if (
             await change(
               (saved) => {
-                saved.examResults = saved.examResults.filter((item) => item.id !== row.id);
+                saved.examResults = (saved.examResults || []).filter((item) => item.id !== row.id);
+                if (signedIn) (saved.removedExamIds ??= []).push(row.id);
               },
               '受験記録を削除しました',
               false,
@@ -162,6 +218,7 @@ function qualificationButtons() {
     button('⭕ 合格', () => record(true)),
     button('❌ 不合格', () => record(false)),
   );
+  refreshResults = drawResults;
   results.append(summary, field('受験年（西暦）', year), actions, history);
   function choose(id) {
     selected = id;
@@ -271,6 +328,7 @@ function renderTick() {
 function updateState(next) {
   ledger = next;
   updateJournal();
+  syncResults();
   renderTick();
 }
 async function change(update, success, redraw = true) {
@@ -283,8 +341,8 @@ async function change(update, success, redraw = true) {
   try {
     const next = await updateLedger(target, update);
     if (scope !== target || hostScope() !== target) return false;
-    updateState(next);
     if (success) feedback(success);
+    updateState(next);
     if (redraw && dialog.open) renderPanel();
     return true;
   } catch (error) {
@@ -297,6 +355,12 @@ async function change(update, success, redraw = true) {
 async function syncContext() {
   const target = hostScope();
   const ticket = ++contextTicket;
+  if (scope !== target) {
+    accountResults = {};
+    resultsReady = false;
+    refreshResults = null;
+    message = '';
+  }
   if (!target) {
     scope = null;
     updateState(emptyLedger());
@@ -307,6 +371,12 @@ async function syncContext() {
   const changed = previousScope !== target;
   const scopeChanged = scope !== target;
   if (scopeChanged) {
+    groveDemo = false;
+    demoGrove = null;
+    groveView = 'forest';
+    groveIsland = 0;
+    groveNight = false;
+    groveDev = false;
     scope = target;
     root.hidden = true;
     updateState(emptyLedger());
@@ -342,11 +412,13 @@ function openPanel(next) {
   renderPanel();
 }
 function renderPanel() {
+  refreshResults = null;
   body.replaceChildren();
   notice.textContent = message;
   const nav = node('div', '', 'nx-roadmap-tabs');
   for (const [key, label] of [
     ['timer', 'タイマー'],
+    ['grove', '森で遊ぶ'],
     ['roadmap', 'ロードマップ'],
     ['history', '学習履歴'],
     ['sections', '目次'],
@@ -366,6 +438,7 @@ function renderPanel() {
       journalView(),
     );
   }
+  if (panel === 'grove') renderGrove();
   if (panel === 'roadmap') renderRoadmap();
   if (panel === 'history') renderHistory();
   if (panel === 'sections') renderSections();
@@ -404,6 +477,7 @@ async function stop() {
       return feedback('24時間以内の実際の終了時刻を確認してください');
     await change((saved) => {
       if (!finishSession(saved, active.id, correctedEnd)) throw Error('計測対象が変更されました');
+      enqueueGroveStudy(saved, active.id);
     }, '学習時間を保存しました');
     return;
   }
@@ -421,6 +495,7 @@ async function stop() {
   await change((saved) => {
     if (!finishSession(saved, active.id, stale ? active.checkedAt : now, stale))
       throw Error('計測対象が変更されました');
+    enqueueGroveStudy(saved, active.id);
   }, '学習時間を保存しました');
 }
 function grove() {
@@ -440,6 +515,7 @@ function renderExercise() {
   const unit = selectOptions(['分', '回']);
   const when = input('datetime-local', dateTime(Date.now()));
   const id = crypto.randomUUID();
+  const target = scope;
   const game = grove();
   const animals = game.workouts.filter((w) => w.animal);
   body.append(
@@ -484,7 +560,7 @@ function renderExercise() {
         )
           return;
         await change(
-          (saved) => logExercise(saved.groveLog, scope, event, Date.now()),
+          (saved) => logExercise(saved, target, event, Date.now()),
           '運動を記録しました',
         );
       },
@@ -540,7 +616,7 @@ function renderExercise() {
           }, '数量を修正しました'),
         ),
       );
-      card.append(edit);
+      if (w.unit !== '件') card.append(edit);
       list.append(card);
     }
     offset += 20;
@@ -550,12 +626,24 @@ function renderExercise() {
   body.append(list, more);
 }
 
+import { CELESTIAL_FUSIONS } from './grove-tree-catalog.mjs';
+function fusionHint(tree) {
+  const recipe = CELESTIAL_FUSIONS.find((r) => r[2] === tree.id);
+  return recipe
+    ? '合成 ' +
+        recipe
+          .slice(0, 2)
+          .map((k) => treeCatalog.find((t) => t.id === k).name)
+          .join(' × ')
+    : '';
+}
 function renderCollection() {
   heading.textContent = '樹木図鑑';
   const records = new Map();
-  grove().plants.forEach((plant, index) => {
+  const history = collection(grove(), ledger.grove?.ecosystem);
+  history.forEach((plant) => {
     if (!records.has(plant.speciesId)) records.set(plant.speciesId, []);
-    records.get(plant.speciesId).push({ ...plant, island: Math.floor(index / ISLAND_SIZE) });
+    records.get(plant.speciesId).push(plant);
   });
   const query = input('search', '', { placeholder: '樹木・季節・島で検索' });
   const filter = selectOptions(['すべて', '発見済み', '未発見']);
@@ -568,18 +656,12 @@ function renderCollection() {
     button('森へ戻る', () => openPanel('timer')),
     node(
       'strong',
-      '発見 ' +
-        records.size +
-        ' / ' +
-        treeCatalog.length +
-        '種　・　累計 ' +
-        grove().plants.length +
-        '本',
+      '発見 ' + records.size + ' / ' + treeCatalog.length + '種　・　累計 ' + history.length + '本',
     ),
     score,
     node(
       'small',
-      '保存済みの学習25分ごとに1本。手入力と復元も含み、履歴を短くしても発見は残ります。架空の木を含むゲーム図鑑です。',
+      '確定タイマーで育てた木と合成した木を収録。旧履歴・手入力・復元分は収穫できない記念樹です。幻想種を含みます。',
     ),
     field('図鑑検索', query),
     field('表示する木', filter),
@@ -591,7 +673,7 @@ function renderCollection() {
       (a, b) => Number(records.has(b.id)) - Number(records.has(a.id)),
     )) {
       const rows = records.get(tree.id);
-      const habitat = BIOMES.find((b) => b.id === tree.biomeId)?.name || '全島';
+      const habitat = fusionHint(tree) || BIOMES.find((b) => b.id === tree.biomeId)?.name || '全島';
       const hint =
         habitat +
         ' ・ ' +
@@ -633,7 +715,14 @@ function renderCollection() {
                   ' JST　島' +
                   (row.island + 1) +
                   '　' +
-                  ({ manual: '手入力', external: '外部', nexus: 'NEXUS' }[row.mode] || '学習'),
+                  ({
+                    manual: '記念樹・手入力',
+                    external: '記念樹・外部',
+                    nexus: '記念樹・NEXUS',
+                    timer: 'タイマー',
+                    fusion: '合成',
+                  }[row.mode] || '学習') +
+                  (row.status === 'fused' ? '（合成済み）' : ''),
               ),
             );
         };
@@ -655,6 +744,9 @@ function dayText(row) {
     '件\n森　植樹 ' +
     row.plants +
     '本' +
+    (row.fusions ? '　合成 ' + row.fusions + '本' : '') +
+    (row.harvests ? '　収穫 ' + row.harvests + '回' : '') +
+    (row.meals ? '　料理 ' + row.meals + '皿' : '') +
     (row.discoveries.length ? '　初発見 ' + row.discoveries.join('、') : '') +
     (row.animals.length ? '　仲間 ' + row.animals.join('、') : '')
   );
@@ -673,9 +765,19 @@ function journalView() {
     const rows = [...days]
       .filter(([key]) => dateMs(key) >= start && dateMs(key) <= end)
       .map(([, row]) => row);
-    const total = { ms: 0, workouts: 0, plants: 0, animals: [], discoveries: [] };
+    const total = {
+      ms: 0,
+      workouts: 0,
+      plants: 0,
+      fusions: 0,
+      harvests: 0,
+      meals: 0,
+      animals: [],
+      discoveries: [],
+    };
     for (const row of rows) {
-      for (const key of ['ms', 'workouts', 'plants']) total[key] += row[key];
+      for (const key of ['ms', 'workouts', 'plants', 'fusions', 'meals', 'harvests'])
+        total[key] += row[key];
       total.animals.push(...row.animals);
       total.discoveries.push(...row.discoveries);
     }
@@ -703,6 +805,8 @@ function updateJournal() {
     ledger.sessions.map((s) => [s.id, s.start, s.end]),
     grove().workouts.map((w) => w.id),
     grove().plants.length,
+    grove().archive?.length,
+    ledger.grove?.ecosystem.events.length,
   ]);
   if (revision === diaryRevision) return;
   diaryRevision = revision;
@@ -712,7 +816,7 @@ function updateJournal() {
   diaryList.before(diaryView);
 }
 
-function drawIsland(canvas, island, count, progress) {
+function drawIsland(canvas, island, count, progress, plants) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   ctx.setTransform(3, 0, 0, 3, 480, 354);
@@ -738,7 +842,7 @@ function drawIsland(canvas, island, count, progress) {
   for (const { x, y, order } of cells.sort((a, b) => a.y - b.y)) {
     if (order > count) continue;
     const growing = order === count;
-    const plant = grove().plants[island * ISLAND_SIZE + order];
+    const plant = plants[island * ISLAND_SIZE + order];
     ctx.save();
     ctx.translate(x, y + 3);
     drawTree(
@@ -767,7 +871,9 @@ function drawIsland(canvas, island, count, progress) {
 
 function studyForest(savedMs) {
   const card = node('section', '', 'nx-study-forest');
-  const discoveries = new Set(grove().plants.map((t) => t.speciesId));
+  const history = collection(grove(), ledger.grove?.ecosystem);
+  const plants = history.filter((t) => t.mode !== 'fusion');
+  const discoveries = new Set(history.map((t) => t.speciesId));
   const found = discoveries.size;
   const latestTree = treeCatalog.find((t) => t.id === [...discoveries].at(-1));
   const title = node('strong');
@@ -801,7 +907,8 @@ function studyForest(savedMs) {
   function update(step = 0) {
     const elapsed = ledger.active ? Math.max(0, Date.now() - ledger.active.start) : 0;
     const game = grove();
-    const total = Math.max(game.plants.length * TREE_MS, savedMs + elapsed);
+    const progressMs = ((ledger.grove?.ms ?? 0) % TREE_MS) + elapsed;
+    const total = plants.length * TREE_MS + progressMs;
     const trees = Math.floor(total / TREE_MS);
     const remainder = total % TREE_MS;
     const latest = Math.max(0, Math.floor(trees / ISLAND_SIZE));
@@ -819,8 +926,7 @@ function studyForest(savedMs) {
     next.disabled = island === latest;
     page.textContent = '島 ' + (island + 1) + ' / ' + (latest + 1);
     meter.value = remainder;
-    caption.textContent =
-      '25分で1本　次の木まで ' + timeLabel((trees + 1) * TREE_MS - savedMs - elapsed + 999);
+    caption.textContent = 'タイマー25分で1本　次の木まで ' + timeLabel(TREE_MS - remainder + 999);
     habitat.textContent =
       islandBiome(island).name + '　・　発見 ' + found + '/' + treeCatalog.length + '種';
     const frame = [island, count, Math.floor(remainder / 60000)].join('/');
@@ -830,13 +936,16 @@ function studyForest(savedMs) {
     residents.textContent = animals.length
       ? '島の仲間 ' + animals.length + '匹　' + animals.slice(-3).map(animalName).join('、')
       : '運動を記録すると動物が仲間になります';
-    const pool = candidates(Math.floor(game.plants.length / ISLAND_SIZE), Date.now());
+    const pool = candidates(
+      Math.floor((ledger.grove?.ecosystem.earnedTrees ?? 0) / ISLAND_SIZE),
+      Date.now(),
+    );
     odds.replaceChildren(
       node('summary', '次の木の候補と確率（現在の季節）'),
       node('p', pool.map((t) => t.name + ' ' + t.weight / 10 + '%').join(' ・ ')),
     );
     canvas.setAttribute('aria-label', island + 1 + '番目の島に成木が' + count + '本');
-    drawIsland(canvas, island, count, remainder / TREE_MS);
+    drawIsland(canvas, island, count, remainder / TREE_MS, plants);
   }
   card.refreshForest = update;
   update();
@@ -888,6 +997,7 @@ function renderTimer() {
   body.append(studyForest([...confirmed.values()].reduce((sum, ms) => sum + ms, 0)));
   if (ledger.sessions.some((s) => s.review))
     body.append(node('small', '終了時刻要確認の記録は、履歴で修正すると森に反映されます。'));
+  body.append(button('学習の森で遊ぶ・試遊', () => openPanel('grove'), 'primary'));
   body.append(
     button('ボタン位置を移動（左右）', () => {
       dialog.close();
@@ -908,6 +1018,102 @@ function renderTimer() {
     ),
   );
 }
+function renderGrove() {
+  heading.textContent = '学習の森';
+  body.append(
+    grovePanel({
+      state: groveDemo ? demoGrove : ledger.grove?.ecosystem,
+      demo: groveDemo,
+      view: groveView,
+      island: groveIsland,
+      nightPreview: groveNight,
+      devOpen: groveDev,
+      onMode: (demo) => {
+        groveDemo = demo;
+        groveView = 'forest';
+        groveIsland = 0;
+        if (demo && !demoGrove) demoGrove = createGroveDemo(Date.now());
+        renderPanel();
+      },
+      onView: (view) => {
+        groveView = view;
+        renderPanel();
+      },
+      onIsland: (island) => {
+        groveIsland = island;
+        renderPanel();
+      },
+      onNight: () => {
+        groveNight = !groveNight;
+        renderPanel();
+      },
+      onDev: () => {
+        groveDev = !groveDev;
+        renderPanel();
+      },
+      onReset: () => {
+        demoGrove = createGroveDemo(Date.now());
+        groveIsland = 0;
+        renderPanel();
+      },
+      onClaim: () => {
+        const target = scope;
+        void change(
+          (saved) => claimGroveStudy(saved, target, crypto.randomUUID(), Date.now()),
+          '学習報酬を確認しました',
+        );
+      },
+      onAction: (action) => {
+        const id = crypto.randomUUID();
+        const now = Date.now();
+        if (groveDemo) {
+          try {
+            demoGrove = applyGroveAction(demoGrove, action, now, id);
+            feedback('試遊の操作が完了しました');
+            renderPanel();
+          } catch (error) {
+            feedback(error.message || '試遊の操作に失敗しました');
+          }
+        } else {
+          const target = scope;
+          void change((saved) => {
+            if (action.type === 'exercise') {
+              logExercise(
+                saved,
+                target,
+                { id, at: now, kind: '筋トレ', amount: 1, unit: '件' },
+                now,
+                action.data.island,
+              );
+            } else {
+              const game = claimGroveStudy(saved, target, crypto.randomUUID(), now);
+              game.ecosystem = applyGroveAction(game.ecosystem, action, now, id);
+            }
+          }, '森の記録を保存しました');
+        }
+      },
+    }),
+  );
+  if (!groveDemo)
+    body.append(
+      button('樹木図鑑', () => openPanel('collection')),
+      button('運動ログ', () => openPanel('exercise')),
+      button('森の日記', () => openPanel('journal')),
+    );
+  if (!groveDemo && ledger.grove)
+    body.append(
+      node(
+        'p',
+        '確定学習の累計：' +
+          timeLabel(ledger.grove.ms) +
+          ' ｜ 育成本数 ' +
+          ledger.grove.ecosystem.earnedTrees +
+          '。森のデータは端末・アカウント別に保存されます。復元できるのは図鑑・運動ログの履歴です。アイテムや収穫権は復元されません。',
+        'muted',
+      ),
+    );
+}
+
 function information(id) {
   const plan = ledger.plans[id] || {};
   const exam = plan.exam || hostPlan(id).exam || '';
@@ -950,6 +1156,13 @@ function renderRoadmap() {
     ),
   );
   const list = node('div', '', 'nx-roadmap-list');
+  const summaries = new Map();
+  refreshResults = () => {
+    for (const [id, summary] of summaries) {
+      summary.textContent = examResults(id).map(resultLabel).join(' ・ ');
+      summary.hidden = !summary.textContent;
+    }
+  };
   for (const id of ledger.targets) {
     const info = information(id);
     const latest = info.estimate.latest;
@@ -987,10 +1200,12 @@ function renderRoadmap() {
       progress.setAttribute('aria-label', '直近の実力測定得点率');
       card.append(progress);
     }
-    const results = examResults(id);
-    if (results.length) card.append(node('small', results.map(resultLabel).join(' ・ ')));
+    const summary = node('small');
+    summaries.set(id, summary);
+    card.append(summary);
     list.append(card);
   }
+  refreshResults();
   const add = qualificationSelect(selected);
   body.append(
     list,
@@ -1549,7 +1764,16 @@ function renderHistory() {
   body.append(
     button('端末学習記録をJSONで書き出す', () => {
       const url = URL.createObjectURL(
-        new Blob([JSON.stringify(ledger, null, 2)], { type: 'application/json' }),
+        new Blob(
+          [
+            JSON.stringify(
+              { ...ledger, examResults: visibleResults(), removedExamIds: undefined },
+              null,
+              2,
+            ),
+          ],
+          { type: 'application/json' },
+        ),
       );
       const link = node('a');
       link.href = url;
@@ -1747,7 +1971,8 @@ async function onHidden() {
       const now = Date.now();
       if (active.mode === 'nexus') {
         const stale = now - saved.active.checkedAt > 90_000;
-        finishSession(saved, active.id, stale ? saved.active.checkedAt : now, stale);
+        if (finishSession(saved, active.id, stale ? saved.active.checkedAt : now, stale))
+          enqueueGroveStudy(saved, active.id);
       } else checkpoint(saved, active.id, owner, now);
     });
     if (scope === target) updateState(next);
@@ -1762,6 +1987,7 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('pagehide', () => void onHidden());
 window.addEventListener('nexus-discovery-context', () => {
   if (hostScope() !== scope) void syncContext();
+  else queueMicrotask(syncResults);
 });
 setInterval(renderTick, 1000);
 setInterval(async () => {

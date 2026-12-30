@@ -388,3 +388,121 @@
 .nx-tree-icon.unseen {
   filter: brightness(0) opacity(0.38);
 }
+
+.nx-grove {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.nx-grove h2,
+.nx-grove h3,
+.nx-grove p {
+  margin: 0;
+}
+.nx-grove-nav {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.nx-grove-nav [aria-pressed='true'] {
+  background: #23734c;
+  color: #fff;
+}
+.nx-grove-card {
+  display: grid;
+  gap: 8px;
+  border: 1px solid var(--line, #8a9bad);
+  border-radius: 14px;
+  padding: 12px;
+}
+.nx-grove-card select {
+  min-width: 0;
+  width: 100%;
+}
+.nx-grove-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.nx-grove-line small,
+.nx-grove-log small {
+  display: block;
+}
+.nx-grove-log {
+  display: grid;
+  gap: 4px;
+  border-bottom: 1px solid var(--line, #8a9bad);
+  padding-bottom: 6px;
+}
+.nx-grove-scene {
+  min-height: 160px;
+  border-radius: 12px;
+  position: relative;
+  background: linear-gradient(#a7dce5 0 52%, #a3d17e 52% 100%);
+  overflow: hidden;
+}
+.nx-grove-scene[data-biome='desert'] {
+  background: linear-gradient(#e6ad77 0 52%, #e3c77b 52% 100%);
+}
+.nx-grove-scene[data-biome='abyss'],
+.nx-grove-scene[data-biome='ocean'] {
+  background: linear-gradient(#326aa7, #102d61 80%);
+}
+.nx-grove-scene[data-biome='volcano'] {
+  background: linear-gradient(#784a4e, #b2452e 60%, #ee8f44);
+}
+.nx-grove-scene.is-night {
+  background: linear-gradient(#091834, #163752 62%, #386754);
+}
+.nx-grove-scene canvas {
+  position: absolute;
+  top: 0;
+  width: 100%;
+  height: 90px;
+}
+.nx-grove-figures {
+  position: absolute;
+  inset: auto 8px 8px;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  font-size: clamp(24px, 6vw, 42px);
+}
+.nx-grove-creature {
+  display: inline-block;
+  animation: nx-grove-walk 2s ease-in-out infinite alternate;
+}
+.nx-grove-creature[data-motion='fly'] {
+  animation: nx-grove-fly 3s ease-in-out infinite alternate;
+}
+@keyframes nx-grove-walk {
+  to {
+    transform: translateX(12px);
+  }
+}
+@keyframes nx-grove-fly {
+  to {
+    transform: translate(16px, -32px);
+  }
+}
+.nx-grove-plate {
+  padding: 14px;
+  border-radius: 22px;
+  background: #f8e3a3;
+  color: #583916;
+  font-weight: 700;
+  text-align: center;
+}
+.nx-grove-plate.has-flair {
+  border: 3px dotted #af8520;
+  box-shadow: inset 0 0 12px #fff8bc;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nx-grove-creature {
+    animation: none;
+  }
+}
