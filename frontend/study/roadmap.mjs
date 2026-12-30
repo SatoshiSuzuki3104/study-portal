@@ -1103,6 +1103,7 @@ function renderGrove() {
         renderPanel();
       },
       onIsland: (island) => {
+        if (groveView === 'atlas') groveView = 'forest';
         groveIsland = island;
         renderPanel();
       },
