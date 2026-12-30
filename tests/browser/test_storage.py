@@ -1267,6 +1267,62 @@ def check_review_resume(desktop, phone):
     assert current(phone) == current(desktop) == order[0]
 
 
+def check_exam_sync(desktop, phone, read_remote):
+    # Old device ledgers remain separate. Only the signed-in owner's results migrate.
+    desktop.evaluate(
+        """async account => {
+          const {createLedgerRepository} = await import('./frontend/study/roadmap-core.mjs');
+          const db = createLedgerRepository(indexedDB);
+          for (const scope of [account,'guest']) await db.update(scope, saved => {
+            saved.examResults = [{id:scope==='guest'?'private':'legacy',qualification:'met',
+              year:2023,passed:false}];
+          });
+        }""",
+        ACCOUNT,
+    )
+    desktop.reload(wait_until="domcontentloaded")
+    desktop.wait_for_function("state.examHistory?.['exam:legacy']?.year === 2023")
+    sync_device(desktop)
+    sync_device(phone)
+
+    def open_results(page):
+        page.locator("#nx-roadmap-launch").click(timeout=10000)
+        dialog = page.locator("#nx-roadmap-dialog")
+        dialog.get_by_text("気象士", exact=True).click()
+        results = dialog.locator("details").filter(has_text="受験履歴・登録")
+        results.locator("summary").click()
+        return results
+
+    def record(page, outcome):
+        results = open_results(page)
+        results.get_by_label("受験年（西暦）").fill("2024")
+        results.get_by_text(outcome, exact=True).click()
+        expect(results.get_by_text("2024年 " + outcome, exact=True)).to_be_visible()
+        page.locator("#nx-roadmap-dialog").get_by_text("閉じる", exact=True).click()
+
+    record(desktop, "❌ 不合格")
+    record(phone, "⭕ 合格")
+    sync_device(desktop)
+    sync_device(phone)
+    sync_device(desktop)
+    rows = read_remote()["payload"]["examHistory"]
+    assert len(rows) == 3 and "exam:private" not in rows
+    assert all(set(row) == {"id", "qualification", "year", "passed"} for row in rows.values())
+    results = open_results(phone)
+    expect(results.get_by_text("削除")).to_have_count(3)
+    results.get_by_text("2023年 ❌ 不合格", exact=True).locator("..").get_by_text("削除").click()
+    expect(results.get_by_text("削除")).to_have_count(2)
+    phone.locator("#nx-roadmap-dialog").get_by_text("閉じる", exact=True).click()
+    sync_device(phone)
+    sync_device(desktop)
+    desktop.reload(wait_until="domcontentloaded")
+    sync_device(desktop)
+    results = open_results(desktop)
+    expect(results.get_by_text("削除")).to_have_count(2)
+    assert read_remote()["payload"]["examHistory"]["exam:legacy"] is None
+    desktop.locator("#nx-roadmap-dialog").get_by_text("閉じる", exact=True).click()
+
+
 def check_cloud_restore(browser):
     checks = []
     remote = {
@@ -1446,6 +1502,7 @@ def check_cloud_restore(browser):
             assert archive.evaluate("node => node.scrollWidth <= node.clientWidth")
             archive.get_by_text("閉じる", exact=True).tap()
             archive.wait_for(state="detached")
+            check_exam_sync(desktop, phone, lambda: deepcopy(remote))
             check_filter_sync(desktop, phone)
             check_review_navigation(desktop, phone)
             check_concurrent_filter_sync(desktop, phone, lambda: deepcopy(remote))

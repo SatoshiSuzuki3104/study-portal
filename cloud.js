@@ -334,6 +334,37 @@
       ? target.user
       : null;
   }
+  // Publish only immutable exam results, never the rest of the device timer ledger.
+  // A null entry prevents an older device from re-importing a deleted result.
+  window.portalExamHistory = (scope, rows, removed) => {
+    if (!scope || scope !== accountKey || !expOwner() || restoreInFlight || rendering) return null;
+    const current = state.examHistory ?? {};
+    if (!plain(current)) throw Error('受験履歴の保存形式を確認してください');
+    const next = { ...current };
+    for (const id of removed) next['exam:' + id] = null;
+    for (const { id, qualification, year, passed } of rows) {
+      if (
+        typeof id !== 'string' ||
+        !id ||
+        id.length > 100 ||
+        typeof qualification !== 'string' ||
+        !Number.isInteger(year) ||
+        typeof passed !== 'boolean'
+      )
+        throw Error('受験記録を確認してください');
+      const key = 'exam:' + id;
+      const entry = { id, qualification, year, passed };
+      if (!Object.hasOwn(next, key)) next[key] = entry;
+      else if (next[key] !== null && !eq(next[key], entry))
+        throw Error('同じ受験記録IDの内容が異なります');
+    }
+    if (!eq(current, next)) {
+      store({ ...state, examHistory: next });
+      state.examHistory = next;
+      if (!busy) label('同期待ち', '受験履歴を端末に保存しました。');
+    }
+    return clone(next);
+  };
   function expReadableOwner() {
     return !restoreInFlight && !window.portalDB.stats().pending ? expOwner() : null;
   }
@@ -855,6 +886,8 @@
     if (eq(l, r)) return clone(l);
     if (eq(l, b)) return clone(r);
     if (eq(r, b)) return clone(l);
+    // Concurrent first sync of an old copy and a deletion: deletion wins.
+    if (path.length === 2 && path[0] === 'examHistory' && (l === null || r === null)) return null;
     // Each device increments its own cumulative counter. Adding replicas counts shared views twice.
     if (
       path.length === 6 &&
