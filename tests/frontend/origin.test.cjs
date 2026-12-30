@@ -66,3 +66,16 @@ test('ORIGIN only serves a Supabase-verified owner and does not call AI or the d
   assert.equal((await request('creator')).status, 403);
   assert.deepEqual(calls, Array(4).fill('https://fixture.test/auth/v1/user'));
 });
+
+test('ORIGIN counts every commit across years and rejects duplicate or missing revisions', async () => {
+  const { summarizeHistory } = await import('../../frontend/origin/archive.mjs');
+  const revision = 'a'.repeat(40);
+  const days = [
+    ['2026-12-31', [['b'.repeat(40), 'initial', false]]],
+    ['2027-01-01', []],
+    ['2027-01-02', [[revision, 'merge', true]]],
+  ];
+  assert.deepEqual(summarizeHistory({ revision, days }), { total: 2, merges: 1 });
+  assert.throws(() => summarizeHistory({ revision, days: days.slice(0, 1) }));
+  assert.throws(() => summarizeHistory({ revision, days: [...days, days[2]] }));
+});

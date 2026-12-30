@@ -6,7 +6,7 @@ import statistics
 import time
 from datetime import datetime, timezone
 from pathlib import Path
-from urllib.parse import unquote
+from urllib.parse import unquote, urljoin
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -56,7 +56,7 @@ def setup_page(browser, width, successful_photo_urls, automatic=True, *, context
                 content_type="text/html",
                 body='<button id="nx-discovery-open">日々の発見</button>',
             )
-        elif url == "https://fixture.test/nexus-discovery-catalog.json?v=27":
+        elif url == "https://fixture.test/nexus-discovery-catalog.json?v=28":
             route.fulfill(content_type="application/json", body=CATALOG)
         elif url.split("/")[-1] in {
             "nexus-nature-photos.json?v=final03-photos3",
@@ -72,6 +72,13 @@ def setup_page(browser, width, successful_photo_urls, automatic=True, *, context
             route.fulfill(content_type="application/json", body=PLANETS)
         elif url == "https://fixture.test/nexus-discovery-lab.mjs?v=1":
             route.fulfill(content_type="text/javascript", body=LAB)
+        elif (
+            url.startswith("https://fixture.test/assets/discovery/")
+            and url in successful_photo_urls
+        ):
+            route.fulfill(
+                path=ROOT / "assets/discovery" / url.rsplit("/", 1)[1], content_type="image/webp"
+            )
         elif unquote(url) in {unquote(value) for value in successful_photo_urls}:
             route.fulfill(
                 content_type="image/svg+xml",
@@ -646,7 +653,11 @@ def run(browser, width):
     for success in (False, True):
         for name, kind in (("技術探訪", "T"), ("現象図鑑", "P")):
             added = [item for item in items if item["id"].startswith(kind) and item.get("photo")]
-            urls = {item["photo"]["url"] for item in added} if success else set()
+            urls = (
+                {urljoin("https://fixture.test/", item["photo"]["url"]) for item in added}
+                if success
+                else set()
+            )
             page, launch, panel, requests = setup_page(browser, width, urls)
             page.evaluate("""() => {
                 fixture.photoObservers = new Set();
@@ -712,7 +723,8 @@ def run(browser, width):
                         expect(origin).to_have_attribute("href", item["photo"]["source"])
                         nasa = card.get_by_role("link", name="公式資料・画像を見る")
                         expect(nasa).to_have_attribute("href", item["url"])
-                assert unquote(item["photo"]["url"]) in {unquote(url) for url in requests}
+                expected_url = urljoin("https://fixture.test/", item["photo"]["url"])
+                assert unquote(expected_url) in {unquote(url) for url in requests}
             panel.get_by_role("button", name="閉じる").click()
             panel.wait_for(state="detached")
             page.close()
