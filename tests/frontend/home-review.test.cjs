@@ -175,3 +175,28 @@ test('card CSV preserves formulas as text and rejects malformed batches before s
   assert.equal(saves, 6);
   assert.equal(Object.keys(state.v15.sp32.cards).length, 1005);
 });
+
+test('past exam display removes combination instructions but keeps the subject and references', () => {
+  const html = fs.readFileSync('技術資格 Study Portal Ver.2.6.html', 'utf8');
+  const compact = vm.runInNewContext(
+    html.slice(
+      html.indexOf('function compactExamQuestion'),
+      html.indexOf('function setupHomeReview'),
+    ) + '\ncompactExamQuestion',
+  );
+  const subject = '気象庁で作成しているレーダー・アメダス解析雨量（以下「解析雨量」という）';
+  const guide =
+    'について述べた次の文章(a)〜(d)の正誤について、下記の①〜⑤の中から正しいものを一つ選べ。';
+  const claim = '解析雨量を用いる。';
+  assert.equal(compact('問11　' + subject + guide + '(a) ' + claim), subject + '　' + claim);
+  assert.equal(compact('次の記述（Ａ）-（Ｄ）の正誤について、①-⑤から一つ選べ。①' + claim), claim);
+  assert.equal(compact('（b） ' + claim), claim);
+  for (const text of [
+    '図(a)〜(d)の差を求めよ。',
+    '地点①〜⑤の気温を比較する。',
+    '(a) + (b) = 5',
+    '①と②を比較する。',
+    guide,
+  ])
+    assert.equal(compact(text), text);
+});

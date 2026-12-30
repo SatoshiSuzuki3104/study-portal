@@ -91,12 +91,38 @@ def run_extension(playwright):
             "answers": {QUAL + "|2": [old_link]},
             "records": {QUAL + "|3": old_record},
             "legacyField": {"retain": ["元データ"]},
+            "v15": {
+                "sp32": {
+                    "meta": {QUAL + "|2": {"tags": ["既存"], "unknown": "keep"}},
+                    "cards": {
+                        "saved": {
+                            "key": QUAL + "|2",
+                            "q": "既存",
+                            "a": "答",
+                            "viewCounts": {"phone": 4, "pc": 1},
+                        }
+                    },
+                    "cardReviews": {
+                        "old": {"key": "saved", "date": "2026-12-15", "correct": False}
+                    },
+                    "reviews": {"r": {"key": QUAL + "|2", "date": "2026-12-16", "correct": True}},
+                }
+            },
         },
     }
     exams = qualification(1, 2, 3)
     exams["rows"][0]["cards"] = [
         {"q": f"質問{i}", "a": "答え", "difficulty": ["基礎", "応用", "難問"][i % 3]}
         for i in range(15)
+    ]
+    originals = [
+        {"kind": "exam", "q": "原文の問い", "a": "正答"},
+        {"kind": "reference", "q": "計算（一部省略）", "a": "解説参照"},
+    ]
+    exams["rows"][0]["cards"] = originals + exams["rows"][0]["cards"]
+    mixed = qualification(12)
+    mixed["rows"][0]["cards"] = originals + [
+        {"q": f"合成{i}", "a": "答え", "difficulty": "基礎"} for i in range(30)
     ]
     fixtures = {
         "exams": turn(exams, timestamp=TODAY - timedelta(days=4), long=True),
@@ -110,6 +136,7 @@ def run_extension(playwright):
         "offline": turn(qualification(9)),
         "one-diary": turn(diary("2020-02-29", "個別日記")),
         "one-exam": turn(qualification(10)),
+        "mixed": turn(mixed).replace("</div></article>", turn(qualification(13)).split("</h2>")[1]),
         "diary-success": turn(diary("2020-03-01", "日記の個別登録と遷移")),
         "draft": turn(qualification(11))
         + '<form><textarea id="prompt-textarea">重要な未送信</textarea></form>',
@@ -171,6 +198,8 @@ def run_extension(playwright):
 
     def serve(route):
         address = urlsplit(route.request.url)
+        if address.scheme == "chrome-extension" and address.path == "/history.js":
+            return route.continue_()
         if address.netloc == urlsplit(PROJECT).netloc:
             return serve_cloud(route, address)
         if address.netloc == "chatgpt.com":
@@ -219,7 +248,7 @@ def run_extension(playwright):
                 if browser.service_workers
                 else browser.wait_for_event("serviceworker")
             )
-            assert worker.evaluate("chrome.runtime.getManifest().version") == "1.6.0"
+            assert worker.evaluate("chrome.runtime.getManifest().version") == "1.7.0"
             assert worker.evaluate("recentPeriod(new Date('2026-01-01T14:59:59Z'))") == {
                 "start": "2025-12-28",
                 "end": "2026-01-01",
@@ -272,6 +301,9 @@ def run_extension(playwright):
             assert visits.count("exams") == 1
             delta = sent_additions[0]
             cards = delta["v15"]["sp32"]["cards"]
+            stored = delta["v15"]["sp32"]["meta"][QUAL + "|1"]["exam"]
+            assert [item["a"] for item in stored] == ["正答", ""]
+            assert all(item["url"] == CHAT + "/c/exams" for item in stored)
             assert len(cards) == 15
             assert sum(c["difficulty"] == "難問" for c in cards.values()) == 5
             assert "legacyField" not in delta
@@ -326,6 +358,9 @@ def run_extension(playwright):
             assert len(commits) == 3
             individual.close()
 
+            preview = toolbar("/c/mixed")
+            expect(preview.locator("#sp263-panel")).to_contain_text("過去問2件 基礎30")
+            preview.close()
             single_exam = toolbar("/c/one-exam", auto_close=True)
             if not single_exam.is_closed():
                 single_exam.wait_for_event("close")
@@ -348,6 +383,85 @@ def run_extension(playwright):
                 remote["payload"]["diaryStudy"]["items"]["2020-03-01"]["summary"]["one"]
                 == "日記の個別登録と遷移"
             )
+            # Only registered links are visited. Existing answers and reviews must survive.
+            previous = deepcopy(remote["payload"])
+            for links in previous["answers"].values():
+                for entry in links:
+                    name = entry["url"].split("/")[-1]
+                    fixtures[name] = turn(heading="問題文：水の化学式は？<br>正答：H2O")
+            mixed = qualification(10)
+            # Synthetic five-choice packet repeated twice in the same response.
+            choices = [
+                {
+                    "kind": "exam",
+                    "q": f"次の記述で誤りはどれか。（{i}）{i}は5未満である。",
+                    "a": f"正しい。{i}は5より小さい。"
+                    if i < 5
+                    else "誤り。5は5と等しく、5未満ではない。",
+                }
+                for i in range(1, 6)
+            ]
+            mixed["rows"][0]["cards"] = choices + choices + [{"q": "復習", "a": "混ぜない"}]
+            fixtures["one-exam"] = turn(mixed)
+            page = browser.new_page()
+            page.goto(worker.evaluate("chrome.runtime.getURL('history.html')"))
+            page.on("dialog", lambda dialog: dialog.accept())
+            status = page.locator("#status")
+            page.locator("#scan").click()
+            expect(status).to_contain_text("候補", timeout=90000)
+            old = page.locator("section").filter(has=page.locator("a[href$='/old-qual']"))
+            old.locator("input").check(timeout=5000)
+            page.locator("#select").click()
+            expect(page.locator("input:checked")).to_have_count(6)
+            save = page.locator("#save")
+            count = len(commits)
+
+            # Simulate changes on the other device after preview, before the append.
+            for change in ("deleted", "added"):
+                remote["revision"] += 1
+                if change == "deleted":
+                    del remote["payload"]["answers"][QUAL + "|10"]
+                else:
+                    remote["payload"]["v15"]["sp32"]["meta"][QUAL + "|10"] = {
+                        "exam": [{"q": "他端末", "a": "既存"}]
+                    }
+                concurrent = deepcopy(remote["payload"])
+                save.click()
+                expect(status).to_contain_text("登録状況が変化", timeout=15000)
+                assert len(commits) == count and remote["payload"] == concurrent
+                remote["payload"] = deepcopy(previous)
+
+            remote["revision"] += 1
+            save.click()
+            expect(status).to_contain_text("2 大問に6枚追加", timeout=15000)
+            assert len(commits) == count + 1
+            actual = deepcopy(remote["payload"])
+            meta = actual["v15"]["sp32"]["meta"]
+            assert meta[QUAL + "|2"].pop("exam") == [
+                {"q": "水の化学式は？", "a": "H2O", "url": old_link["url"]}
+            ]
+            assert meta.pop(QUAL + "|10")["exam"] == [
+                {"q": item["q"], "a": item["a"], "url": CHAT + "/c/one-exam"} for item in choices
+            ]
+            assert actual == previous
+            # A new crawl must exclude both saved questions.
+            visits.clear()
+            page.locator("#scan").click()
+            expect(status).to_contain_text("候補", timeout=90000)
+            assert "old-qual" not in visits and "one-exam" not in visits
+            expect(page.locator("input:checked")).to_have_count(0)
+            # Lost acknowledgement after commit must not append twice on retry.
+            faults["drop_write_response"] = True
+            page.locator("section").filter(has=page.locator("a[href$='/draft']")).locator(
+                "input"
+            ).check()
+            save.click()
+            expect(status).to_contain_text("再試行前", timeout=15000)
+            saved = deepcopy(remote["payload"])
+            assert saved["v15"]["sp32"]["meta"][QUAL + "|11"]["exam"][0]["a"] == "H2O"
+            save.click()
+            expect(status).to_contain_text("登録状況が変化", timeout=15000)
+            assert remote["payload"] == saved and len(commits) == count + 2
             print("PASS: registrations, restart safety, data preservation, and owned-tab cleanup")
         finally:
             browser.close()

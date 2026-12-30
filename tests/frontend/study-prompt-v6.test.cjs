@@ -105,6 +105,13 @@ test('Ver.7.0.10 prompt preserves live selection, source policy and registration
     assert.ok(prompt.includes('https://example.org/reference'));
     assert.ok(prompt.includes('事前照合で停止'));
     assert.ok(prompt.includes('学習解説・ここから回答'));
+    assert.ok(prompt.includes('"kind":"exam"'));
+    assert.ok(prompt.includes('"kind":"reference"'));
+    assert.ok(prompt.includes('一部省略'));
+    assert.ok(prompt.includes('全選択肢を必ず1肢1枚'));
+    assert.ok(prompt.includes('①〜⑤から選べ等の解答指示は省く'));
+    assert.ok(!prompt.includes('共通設問の原文、肢番号'));
+    assert.ok(prompt.includes('その記述自体の「正しい／誤り」と短い根拠'));
     assert.ok(prompt.includes('空のrowsの出力'));
     assert.ok(prompt.includes('知識体系マップ'));
     assert.ok(prompt.includes('芋づる式展開'));

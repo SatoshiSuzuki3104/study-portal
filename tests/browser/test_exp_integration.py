@@ -177,6 +177,8 @@ def check_browser(browser, width):
         "typeof globalThis.nexusIntelligenceReadNewsArchive === 'function' && "
         "window.portalExpansionAccount?.readableOwner() === 'synthetic'"
     )
+    # The diary date is initialized by the lazy world bundle.
+    page.wait_for_function("document.getElementById('world500Date').value !== ''")
     assert not archive_reads
     archive_day = page.locator("#world500Date").input_value()
     timeline.get_by_role("button", name="保存済みデータを確認").click()
