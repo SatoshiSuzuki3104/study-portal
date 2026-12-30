@@ -34,7 +34,8 @@ function renderDiaryVoiceHint(today) {
   if (!hint) return;
   const target = diaryVoiceTarget(today);
   const [, month, day] = target.split('-').map(Number);
-  const label = month + '月' + day + '日';
+  const weekday = '日月火水木金土'[new Date(target + 'T00:00:00Z').getUTCDay()];
+  const label = `${month}月${day}日（${weekday}）`;
   const message = target === today ? label + 'の日記を開きます。' : label + 'の下書きを開きます。';
   hint.replaceChildren(
     el('strong', message),
