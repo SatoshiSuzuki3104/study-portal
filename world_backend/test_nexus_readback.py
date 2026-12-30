@@ -9,11 +9,11 @@ from nexus_readback import ingest_verified, verify_saved_rows
 from nexus_records import build_record
 
 
-def station_record(now, raw_hash):
+def station_record(now, raw_hash, day=dt.date(2026, 12, 7)):
     return build_record(
         "osaka_air_all_obs",
         "AIR.07",
-        dt.date(2026, 12, 7),
+        day,
         "OBS",
         5.24,
         "μg/m³",
@@ -45,6 +45,26 @@ class ReadbackTests(unittest.TestCase):
         # setup.sql retains old fetch/hash metadata when a different station
         # changed the shared raw source document but this row did not change.
         self.assertEqual(verify_saved_rows([self.new], saved(self.old)), 1)
+
+    def test_mixed_days_require_actual_scientific_revisions(self):
+        # Synthetic two-day replay: yesterday is fetched again unchanged,
+        # today's shared document changes, then a station value is revised.
+        today = dt.date(2026, 12, 8)
+        now = dt.datetime(2026, 12, 8, 12, tzinfo=JST)
+        later = now + dt.timedelta(hours=1)
+        prior = station_record(later, self.old["raw_hash"])
+        first = station_record(now, "c" * 64, today)
+        current = station_record(later, "d" * 64, today)
+        original = saved(first) + saved(self.old)
+        self.assertEqual(verify_saved_rows([prior, current], original), 2)
+        revised = dict(current, value_numeric=6.25, raw_value=6.25)
+        with self.assertRaisesRegex(ValueError, "payload mismatch"):
+            verify_saved_rows([prior, revised], original)
+        self.assertEqual(verify_saved_rows([prior, revised], saved(revised) + saved(self.old)), 2)
+        # A persistent discrepancy on yesterday's row must still fail the batch.
+        stale = dict(self.old, value_numeric=999)
+        with self.assertRaisesRegex(ValueError, "payload mismatch"):
+            verify_saved_rows([prior, revised], saved(revised) + saved(stale))
 
     def test_unchanged_ingest_requires_only_existing_readback(self):
         with (
