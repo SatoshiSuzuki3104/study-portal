@@ -79,3 +79,11 @@ class OriginSummaryTests(unittest.TestCase):
         text = combine(sorted(style + logic, key=lambda t: -t[0]))
         self.assertIn("一問一答", text)
         self.assertNotIn("9%", text)
+
+    def test_examples_are_not_product_changes(self):
+        sample = b"--- a/a\n+++ b/a\n@@ -0,0 +1,2 @@\n+function wander(a) {drawAnimal(a);}\n+const visitors = [];"
+        for path in ("scripts/origin_summary.py", "scripts/test_origin_summary.py", "other.py"):
+            self.assertNotIn("島を訪れる", combine(analyze(path, sample)))
+        self.assertIn("島を訪れる", combine(analyze("frontend/study/grove-scene.mjs", sample)))
+        rules = b"--- a/a\n+++ b/a\n@@ -0,0 +1,2 @@\n+def feature_changes(added):\n+        unique.setdefault(key, fact)"
+        self.assertIn("重複", combine(analyze("scripts/origin_summary.py", rules)))

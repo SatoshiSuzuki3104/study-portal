@@ -779,12 +779,18 @@ def asset_facts(body, path):
         yield 101, "ニュース要約の認証設定を、専用の設定から既存のNEXUS用の設定に切り替えました。"
 
 
-def feature_changes(added):
+def feature_changes(path, added):
     """Prefer connected actions and visible results over incidental styling."""
-    if "function wander(" in added and "drawAnimal(" in added and "visitors" in added:
+    if (
+        path.endswith("/grove-scene.mjs")
+        and re.search(r"(?m)^function wander\(", added)
+        and "drawAnimal(" in added
+        and "visitors" in added
+    ):
         yield 118, "島を訪れる動物を一体ずつ描き、時間の経過に合わせて動き回るようにしました。"
     if (
-        "日記プロンプトをコピー" in added
+        path.endswith(".html")
+        and "日記プロンプトをコピー" in added
         and "寝る前の一問一答" in added
         and ".slice(0, 10)" in added
     ):
@@ -799,7 +805,27 @@ def feature_changes(added):
                 yield 89, f"{label}「{name}」を定義し、呼び出す箇所も追加しました。"
 
 
+def rule_changes(patch):
+    """Read changes to the analyzer itself without interpreting its sample strings."""
+    definitions = set(re.findall(rb"(?m)^\+def (\w+)\(", patch))
+    if b"rule_changes" in definitions:
+        return "要約ルール自身の変更を別に判定し、コード中の説明例をアプリの機能変更として扱わないようにしました。"
+    if b"feature_changes" in definitions and b"+        unique.setdefault(" in patch:
+        return (
+            "画面の機能に関する変更を優先し、引用符だけが違う重複した説明をまとめるようにしました。"
+        )
+    if b"summaries" in definitions and b"--diff-merges=first-parent" in patch:
+        return "取り込み先の直前の版と比較し、追加行と削除行から変更点を抽出するようにしました。"
+    if b"describe" in definitions:
+        return "コミットの件名と変更されたファイルから日本語の説明を作る処理を追加しました。"
+    return "コードの差分から要約に載せる内容を選ぶルールを変更しました。"
+
+
 def analyze(path, patch):
+    if path == "scripts/origin_summary.py":
+        return [(100, "開発年代記", rule_changes(patch))]
+    if path == "scripts/test_origin_summary.py":
+        return [(35, "開発年代記", "コードの変更例と日本語の要約を照合するテストを更新しました。")]
     module = next(
         (label for pattern, label in MODULES if pattern.search(path)), PurePosixPath(path).name
     )
@@ -859,7 +885,7 @@ def analyze(path, patch):
             for line in patch.decode("utf8", "replace").splitlines()
             if line.startswith("+") and len(line) < 2049 and not PRIVATE.search(line)
         )
-        options.extend((score, module, text) for score, text in feature_changes(added))
+        options.extend((score, module, text) for score, text in feature_changes(path, added))
     for chunk in chunks[1:]:
         _, _, body = chunk.partition("\n")
         if (
