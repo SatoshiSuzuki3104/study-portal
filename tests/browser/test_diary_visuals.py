@@ -147,7 +147,10 @@ def main():
         page.locator("#diary418Metric").select_option("all")
         page.evaluate("diary418Render()")
         chart = page.locator("#diary418Chart")
-        chart.get_by_label("今日の自己評価の項目").select_option("stress")
+        assert chart.locator("select").count() == 0
+        stress = chart.get_by_role("button", name="ストレス", exact=True)
+        stress.click()
+        assert stress.get_attribute("aria-pressed") == "true"
         strip = chart.locator("rect[fill-opacity]")
         strip.scroll_into_view_if_needed()
         box = strip.bounding_box()
@@ -160,8 +163,8 @@ def main():
 
         touch("touchStart", [{"x": x, "y": y}])
         touch("touchMove", [{"x": x - 50, "y": box["y"]}])
-        chart.get_by_text("10 / 10", exact=True).wait_for(timeout=3000)
-        assert chart.locator("strong").inner_text() == "10 / 10"
+        chart.get_by_text("10 / 10").wait_for(timeout=3000)
+        assert "ストレス 10 / 10" in chart.locator("strong").inner_text()
         assert chart.locator("circle[cy='35']").count() == 1
         assert page.evaluate("state.diaryStudy.items") == rows
         touch("touchEnd", [])
@@ -175,9 +178,54 @@ def main():
         page.evaluate("date => {delete state.diaryStudy.items[date]; diary418Render()}", dates[0])
         strip.scroll_into_view_if_needed()
         box = strip.bounding_box()
-        page.mouse.click(box["x"] + box["width"] / 2, box["y"] + box["height"] - 1)
+        page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+        page.mouse.down()
+        page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] - 1)
+        page.mouse.up()
         assert page.evaluate("date => state.diaryStudy.items[date].self", dates[0]) == {"stress": 0}
         assert "0 / 10" in chart.inner_text()
+        joy = chart.get_by_role("button", name="楽しさ", exact=True)
+        joy.scroll_into_view_if_needed()
+        button = joy.bounding_box()
+        x, y = button["x"] + 12, button["y"] + 15
+        touch("touchStart", [{"x": x, "y": y}])
+        touch("touchMove", [{"x": x, "y": y - 24}])
+        chart.get_by_text("楽しさ 7 / 10").wait_for(timeout=3000)
+        touch("touchEnd", [])
+        page.wait_for_function("d => state.diaryStudy.items[d].self.joy === 7", arg=dates[0])
+        strip.scroll_into_view_if_needed()
+        box = strip.bounding_box()
+        x = box["x"] - box["width"] / 2
+        y = box["y"] + box["height"] / 2
+        touch("touchStart", [{"x": x, "y": y}])
+        touch("touchMove", [{"x": x - 60, "y": box["y"]}])
+        chart.get_by_text(dates[1] + "　楽しさ 10 / 10").wait_for(timeout=3000)
+        assert page.evaluate("d => state.diaryStudy.items[d]", dates[1]) == rows[dates[1]]
+        touch("touchEnd", [])
+        page.wait_for_function("d => state.diaryStudy.items[d].self.joy === 10", arg=dates[1])
+        rows[dates[1]]["self"]["joy"] = 10
+        yesterday = page.evaluate("d => state.diaryStudy.items[d]", dates[1])
+        assert yesterday.pop("updated")
+        assert yesterday == rows[dates[1]]
+        assert page.evaluate("d => state.diaryStudy.items[d].self.joy", dates[0]) == 7
+        chart.get_by_role("button", name="前日").click()
+        past = (today - timedelta(days=2)).isoformat()
+        assert past in chart.locator("strong").inner_text()
+        button = stress.bounding_box()
+        page.mouse.move(button["x"] + 15, button["y"] + 10)
+        page.mouse.down()
+        page.mouse.move(button["x"] + 15, button["y"] + 34)
+        page.mouse.up()
+        assert page.evaluate("d => state.diaryStudy.items[d].self", past) == {"stress": 3}
+        before = page.evaluate("state.diaryStudy.items")
+        box = strip.bounding_box()
+        x, y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+        touch("touchStart", [{"x": x, "y": y}])
+        touch("touchMove", [{"x": x, "y": box["y"]}])
+        chart.get_by_text("ストレス 10 / 10").wait_for(timeout=3000)
+        touch("touchCancel", [])
+        chart.get_by_text("ストレス 3 / 10").wait_for(timeout=3000)
+        assert page.evaluate("state.diaryStudy.items") == before
         browser.close()
 
 
