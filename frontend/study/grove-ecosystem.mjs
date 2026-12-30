@@ -307,7 +307,11 @@ export function collectAnimalMaterial(state, event, now) {
   const species = speciesById.get(original.speciesId);
   if (!species) throw Error('動物の種類が不明です');
   const remainingHp = Math.max(0, original.hp - MATERIAL_COLLECTION_STEP);
-  if (species.food) {
+  if (species.protected) throw Error('フェネックは観察のみです');
+  const meat = event.processMeat === true && species.meatId;
+  const food = species.food || Boolean(meat);
+  const materialId = meat || species.materialId;
+  if (food) {
     const population = state.animals.filter(
       (animal) =>
         animal.island === original.island &&
@@ -330,8 +334,8 @@ export function collectAnimalMaterial(state, event, now) {
     afterHp: remainingHp,
   };
   if (remainingHp === 0) {
-    animal.status = species.food ? 'processed' : 'resting';
-    addMaterial(next, species.materialId, 1, {
+    animal.status = food ? 'processed' : 'resting';
+    addMaterial(next, materialId, 1, {
       id: 'animal-lot:' + event.id,
       at: event.at,
       sourceType: 'animal',
@@ -340,7 +344,7 @@ export function collectAnimalMaterial(state, event, now) {
       speciesId: species.id,
       variantId: animal.variantId,
     });
-    log.materialId = species.materialId;
+    log.materialId = materialId;
     log.quantity = 1;
     log.lotId = 'animal-lot:' + event.id;
   }

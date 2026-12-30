@@ -307,13 +307,22 @@ export function collectionEntries(state) {
         '）',
       tree.biomeId,
     );
-  for (const species of SPECIES)
+  for (const species of SPECIES) {
+    if (species.protected) continue;
+    if (species.meatId)
+      sourceMaterial(
+        species.meatId,
+        materialName(species.meatId),
+        species.name + 'を食肉加工（同じ島に同種5匹以上）',
+        species.biomeId,
+      );
     sourceMaterial(
       species.materialId,
       materialName(species.materialId),
       species.name + 'から採取',
       species.biomeId,
     );
+  }
   for (const recipe of PROCESSING_RECIPES)
     sourceMaterial(
       recipe.output.materialId,
