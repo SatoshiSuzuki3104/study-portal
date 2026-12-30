@@ -17,7 +17,46 @@ async function letterKey(password, salt) {
   );
 }
 
-export function openOrigin(days, key, completed, valid, { merges, revision } = {}) {
+// Only extend the original f40bb900 response after cloud.js verifies the owner.
+export function originHistory(days, { merges, revision } = {}) {
+  const legacy = [16, 13, 124, 923, 692, 330, 75, 42, 94, 165];
+  if (
+    revision != null ||
+    merges != null ||
+    days.length !== legacy.length ||
+    !legacy.every((count, i) => days[i][0] === count)
+  ) {
+    return { days, merges, revision };
+  }
+  // Later merges also brought in commits dated before December 15.
+  const counts = [16, 13, 124, 1010, 818, 339, 75, 44, 100, 294];
+  return {
+    revision: '0883719a',
+    merges: 1186,
+    days: [
+      ...days.map(([, sha, title], i) => [counts[i], sha, title]),
+      [50, 'ec33f20f', 'PWAのキャッシュと参照バージョンを統一'],
+      [83, 'dbb754da', 'チャット教材のHTML表示に対応'],
+      [7, 'c2509442', 'ブラウザ間で教材の表示寸法を比較'],
+      [0, '', 'コミットなし'],
+      [0, '', 'コミットなし'],
+      [0, '', 'コミットなし'],
+      [2, '928f5c22', '学習教材の参考画像の枚数を検査'],
+      [85, '71239e63', '世界銀行の観測データのヘッダーに対応'],
+      [58, '57aee1d4', 'スクショから選択肢別の解説付き問題を生成'],
+      [29, '5aebd5e1', '論文探求に4色のキーワード検索を追加'],
+      [3, '91be0ee1', '論文の根拠表示をブラウザで検証'],
+      [57, '09619fff', '資格の一問一答を難易度別に拡充'],
+      [40, 'abbe50d6', 'COSMOSの26テーマに研究機関の図を案内'],
+      [29, '0fc23613', 'カードCSVの読み込み量を制限'],
+      [37, 'b17b2c60', '復習カードから同じ大問の過去問を開く'],
+      [28, 'be54a609', 'JIHSの収集処理をオフラインで検証'],
+    ],
+  };
+}
+
+export function openOrigin(rows, key, completed, valid, archive) {
+  const { days, merges, revision } = originHistory(rows, archive);
   if (!document.querySelector('link[data-origin]')) {
     const style = el('link', '');
     style.rel = 'stylesheet';

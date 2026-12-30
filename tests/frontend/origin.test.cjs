@@ -52,6 +52,16 @@ test('ORIGIN only serves a Supabase-verified owner and does not call AI or the d
     archive.days.slice(13, 16).map(([count]) => count),
     [0, 0, 0],
   );
+  const { originHistory } = await import('../../frontend/origin/archive.mjs');
+  const legacy = [16, 13, 124, 923, 692, 330, 75, 42, 94, 165].map((count, i) => [
+    count,
+    ...archive.days[i].slice(1),
+  ]);
+  const { days, merges, revision } = archive;
+  assert.deepEqual(originHistory(legacy), { days, merges, revision });
+  assert.equal(originHistory(days, archive).days, days);
+  assert.equal(originHistory(legacy, { revision: 'future' }).days, legacy);
+  assert.equal(originHistory(legacy.slice(1)).days.length, 9);
   delete env.NEXUS_AI_OWNER_ID;
   assert.equal((await request('creator')).status, 403);
   assert.deepEqual(calls, Array(4).fill('https://fixture.test/auth/v1/user'));
