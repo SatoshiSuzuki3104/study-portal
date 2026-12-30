@@ -147,11 +147,12 @@ def check_home_diary_todo(browser):
     assert boxes.count() == 2
     boxes.first.check()
     assert "1 / 2 件達成" in todo.inner_text()
-    assert (
-        todo.locator("span").first.evaluate("e => getComputedStyle(e).textDecorationLine")
-        == "line-through"
-    )
+    expect(todo.locator("span").first).to_have_css("text-decoration-line", "line-through")
     shortcut = page.get_by_role("button", name="今日の日記を音声で入力")
+    hint = page.locator("#homeDiaryVoice + #homeDiaryVoiceHint")
+    expect(hint).to_be_visible()
+    expect(hint).to_have_text("朝4時までは前日の日記が開きます。")
+    expect(shortcut).to_have_attribute("aria-describedby", "homeDiaryVoiceHint")
     shortcut.click()
     review = page.locator("#diaryTodoReview")
     review.wait_for(state="visible")
