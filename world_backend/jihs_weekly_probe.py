@@ -45,7 +45,9 @@ def inspect(raw, *, year=None, week=None):
     if "\x00" in decoded or decoded.lstrip().startswith("<"):
         raise ValueError("unexpected content")
     rows = list(csv.reader(io.StringIO(decoded, newline=""), strict=True))
-    nonempty = [row for row in rows if any(cell.strip() for cell in row)]
+    # Keep CSV record positions even when empty records are skipped for validation.
+    positions = [i for i, row in enumerate(rows, 1) if any(cell.strip() for cell in row)]
+    nonempty = [rows[i - 1] for i in positions]
     if len(nonempty) < 2 or max(map(len, nonempty)) < 2:
         raise ValueError("not a tabular CSV")
     evidence = {
@@ -60,7 +62,7 @@ def inspect(raw, *, year=None, week=None):
     if year is not None or week is not None:
         if year is None or week is None:
             raise ValueError("year and week are both required")
-        evidence.update(validate_sentinels(nonempty, year, week))
+        evidence.update(validate_sentinels(nonempty, year, week, positions))
     return evidence
 
 
@@ -85,7 +87,7 @@ def parse_pair(count, rate):
     return result
 
 
-def validate_sentinels(rows, year, week):
+def validate_sentinels(rows, year, week, positions=None):
     """Verify source period, disease/column semantics and all 47 prefectures."""
     start = dt.date.fromisocalendar(year, week, 1)
     end = dt.date.fromisocalendar(year, week, 7)
@@ -126,6 +128,22 @@ def validate_sentinels(rows, year, week):
         columns[label] = index
     if not set(DISEASES.values()).issubset(columns):
         raise ValueError("required disease column absent")
+    # Check note markers in unused columns without retaining their contents.
+    flags = []
+    for name, j in columns.items():
+        if name in DISEASES.values():
+            continue
+        if re.search(r"※|[＊*†‡]|[（(]注|利用条件|転載|[\r\n]", name):
+            flags.append((3, j + 1))
+        for i, row in enumerate(region_rows, 5):
+            for k, pattern in ((j, r"[0-9]+"), (j + 1, r"[0-9]+(?:[.][0-9]+)?")):
+                if row[k] not in ("", "-") and not re.fullmatch(pattern, row[k]):
+                    flags.append((i, k + 1))
+    if flags:
+        i, j = min(flags)
+        if positions is not None:
+            i = positions[i - 1]
+        raise ValueError(f"注記候補{len(flags)}件・先頭R{i}C{j}・出力0")
     regions = {row[0]: row for row in region_rows}
     if len(regions) != len(region_rows) or set(regions) != PREFECTURES | {"総数"}:
         raise ValueError("missing, duplicate or unknown prefecture")
@@ -182,6 +200,8 @@ def main():
     args = parser.parse_args()
     url = source_url(args.year, args.week)
     evidence = inspect(fetch(url), year=args.year, week=args.week)
+    # Keep the diagnostic sample in memory only, out of shared CLI artifacts.
+    del evidence["first_rows"]
     evidence.update(
         source_url=url,
         requested_year=args.year,
