@@ -210,3 +210,13 @@ test('first exam sync merges independent attempts and keeps a deletion over an o
     assert.equal(result.examHistory['exam:b'].passed, true);
   }
 });
+
+test('timer edits on both devices require a whole-record choice', () => {
+  const payload = (start, end) => ({ timerHistory: { 'session:id': { start, end } } });
+  const conflicts = [];
+  merge(payload(1, 4), payload(3, 4), payload(1, 2), [], conflicts);
+  assert.deepEqual(
+    conflicts.map((row) => row.id),
+    ['["timerHistory","session:id"]'],
+  );
+});

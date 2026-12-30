@@ -262,3 +262,23 @@ test('exam results preserve repeat attempts, reject conflicts and restore older 
   backup.examResults[0].year = 2027;
   assert.throws(restore, /不正/);
 });
+
+test('two devices retain overlapping sessions but count elapsed time once across JST midnight', async () => {
+  const core = await load();
+  const rows = [
+    { qualification: 'met', start: base + hour, end: base + 3 * hour },
+    { qualification: 'met', start: base, end: base + 2 * hour },
+    { qualification: 'arch', start: base, end: base + hour },
+  ];
+  assert.deepEqual(
+    [...core.timeByDay(rows)],
+    [
+      ['2026-12-30', 60000],
+      ['2026-12-31', 3 * hour - 60000],
+    ],
+  );
+  assert.equal(core.hoursThrough(rows, 'met'), 3);
+  assert.equal(core.hoursThrough(rows, 'met', base + 2 * hour), 2);
+  assert.equal(core.hoursThrough(rows, 'arch'), 1);
+  assert.equal(rows.length, 3);
+});

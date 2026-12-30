@@ -153,15 +153,62 @@ export function saveManualSession(
   } else ledger.sessions.push(next);
 }
 
+// Sync only finalized study fields, including the correction lineage.
+export function timerRecord(row) {
+  function interval(value) {
+    const { start, end, qualification, subject, review } = value;
+    if (
+      !validInterval(start, end) ||
+      typeof qualification !== 'string' ||
+      !qualification ||
+      typeof subject !== 'string' ||
+      subject.length > 120 ||
+      typeof review !== 'boolean'
+    )
+      throw Error('学習記録を確認してください');
+    return { start, end, qualification, subject, review };
+  }
+  const { id, mode, revisions } = row;
+  if (
+    !id ||
+    typeof id !== 'string' ||
+    id.length > 100 ||
+    !['manual', 'nexus', 'external'].includes(mode)
+  )
+    throw Error('学習記録の形式が不正です');
+  const record = { id, mode, ...interval(row) };
+  if (revisions)
+    record.revisions = revisions.map((item) => {
+      if (!Number.isSafeInteger(item.changedAt)) throw Error('修正時刻が不正です');
+      return { ...interval(item), changedAt: item.changedAt };
+    });
+  return record;
+}
+
+// Keep both histories when offline timers overlap, but count each elapsed millisecond once.
+function* studyIntervals(sessions, qualification) {
+  let through = 0;
+  const ordered = sessions
+    .filter(
+      (row) =>
+        (!qualification || row.qualification === qualification) &&
+        validInterval(row.start, row.end),
+    )
+    .sort((a, b) => a.start - b.start);
+  for (const { start, end } of ordered) {
+    if (end <= through) continue;
+    yield [Math.max(through, start), end];
+    through = end;
+  }
+}
+
 export function timeByDay(sessions, qualification = null) {
   const totals = new Map();
-  for (const session of sessions) {
-    if (qualification && session.qualification !== qualification) continue;
-    if (!validInterval(session.start, session.end)) continue;
-    let time = session.start;
-    while (time < session.end) {
+  for (const [start, stop] of studyIntervals(sessions, qualification)) {
+    let time = start;
+    while (time < stop) {
       const day = jstDate(time);
-      const end = Math.min(session.end, dateMs(day) + DAY_MS);
+      const end = Math.min(stop, dateMs(day) + DAY_MS);
       totals.set(day, (totals.get(day) || 0) + end - time);
       time = end;
     }
@@ -170,11 +217,12 @@ export function timeByDay(sessions, qualification = null) {
 }
 
 export function hoursThrough(sessions, qualification, time = Infinity) {
-  return sessions.reduce((sum, session) => {
-    if (session.qualification !== qualification || !validInterval(session.start, session.end))
-      return sum;
-    return sum + Math.max(0, Math.min(session.end, time) - session.start) / HOUR_MS;
-  }, 0);
+  let total = 0;
+  for (const [start, end] of studyIntervals(sessions, qualification)) {
+    if (start >= time) break;
+    total += Math.min(end, time) - start;
+  }
+  return total / HOUR_MS;
 }
 
 // Comparable, manually recorded timed mock assessments only. A score is not
@@ -319,11 +367,12 @@ export function mergeBackup(ledger, backup, qualificationIds, now, { restoreBudg
       throw Error('不正な学習時間が含まれています');
     const old = ledger.sessions.find((item) => item.id === row.id);
     if (old) {
-      if (!same(old, row)) throw Error('同じ記録IDの内容が異なります。既存記録を保持します');
+      if (!same(timerRecord(old), timerRecord(row)))
+        throw Error('同じ記録IDの内容が異なります。既存記録を保持します');
     } else {
       if (overlaps(ledger.sessions, row.start, row.end))
         throw Error('既存の学習時間と重複しています');
-      ledger.sessions.push(structuredClone(row));
+      ledger.sessions.push(timerRecord(row));
     }
   }
   for (const row of backup.assessments) {

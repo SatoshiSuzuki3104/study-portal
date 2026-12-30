@@ -1274,6 +1274,9 @@ def check_exam_sync(desktop, phone, read_remote):
           const {createLedgerRepository} = await import('./frontend/study/roadmap-core.mjs');
           const db = createLedgerRepository(indexedDB);
           for (const scope of [account,'guest']) await db.update(scope, saved => {
+            saved.sessions = [{id:scope==='guest'?'private':'legacy',qualification:'met',
+              start:Date.parse('2024-02-01T10:00:00+09:00'),end:Date.parse('2024-02-01T11:00:00+09:00'),
+              subject:'旧端末の学習',mode:'external',review:false}];
             saved.examResults = [{id:scope==='guest'?'private':'legacy',qualification:'met',
               year:2023,passed:false}];
           });
@@ -1321,6 +1324,61 @@ def check_exam_sync(desktop, phone, read_remote):
     expect(results.get_by_text("削除")).to_have_count(2)
     assert read_remote()["payload"]["examHistory"]["exam:legacy"] is None
     desktop.locator("#nx-roadmap-dialog").get_by_text("閉じる", exact=True).click()
+
+
+def check_timer_sync(desktop, phone, read_remote):
+    def history(page):
+        page.locator("#nx-roadmap-launch").click(timeout=10000)
+        dialog = page.locator("#nx-roadmap-dialog")
+        dialog.get_by_role("button", name="学習履歴", exact=True).click()
+        return dialog
+
+    def close(dialog):
+        dialog.get_by_text("閉じる", exact=True).click()
+
+    dialog = history(phone)
+    expect(dialog.get_by_text("旧端末の学習", exact=False)).to_have_count(1)
+    expect(dialog.get_by_text("修正", exact=True)).to_have_count(1)
+    dialog.get_by_text("修正", exact=True).click()
+    dialog.get_by_label("科目・内容").fill("スマホで修正")
+    dialog.get_by_label("終了（JST）").fill("2024-02-01T11:30")
+    dialog.get_by_text("修正を保存", exact=True).click()
+    expect(dialog.get_by_text("スマホで修正", exact=False)).to_have_count(1)
+    close(dialog)
+    sync_device(phone)
+    sync_device(desktop)
+    dialog = history(desktop)
+    expect(dialog).to_contain_text("累計 1.5時間")
+    expect(dialog).to_contain_text("スマホで修正")
+    dialog.get_by_label("開始（JST）").fill("2024-02-02T10:00")
+    dialog.get_by_label("終了（JST）").fill("2024-02-02T11:00")
+    dialog.get_by_label("科目・内容").fill("PCの手入力")
+    dialog.get_by_text("学習時間を追加", exact=True).click()
+    expect(dialog).to_contain_text("累計 2.5時間")
+    close(dialog)
+    sync_device(desktop)
+    sync_device(phone)
+    dialog = history(phone)
+    expect(dialog).to_contain_text("累計 2.5時間")
+    expect(dialog).to_contain_text("PCの手入力")
+    dialog.get_by_role("button", name="タイマー", exact=True).click()
+    dialog.get_by_text("NEXUS学習を開始", exact=True).click()
+    dialog.get_by_text("停止・登録", exact=True).click()
+    expect(dialog).to_contain_text("学習時間を保存しました")
+    close(dialog)
+    sync_device(phone)
+    sync_device(desktop)
+    desktop.reload(wait_until="domcontentloaded")
+    sync_device(desktop)
+    dialog = history(desktop)
+    expect(dialog.get_by_text("修正", exact=True)).to_have_count(3)
+    expect(dialog).to_contain_text("スマホで修正")
+    close(dialog)
+    records = read_remote()["payload"]["timerHistory"]
+    assert len(records) == 3 and "session:private" not in records
+    assert len(records["session:legacy"]["revisions"]) == 1
+    assert any(row["mode"] == "nexus" for row in records.values())
+    assert all("owner" not in row and "active" not in row for row in records.values())
 
 
 def check_cloud_restore(browser):
@@ -1503,6 +1561,7 @@ def check_cloud_restore(browser):
             archive.get_by_text("閉じる", exact=True).tap()
             archive.wait_for(state="detached")
             check_exam_sync(desktop, phone, lambda: deepcopy(remote))
+            check_timer_sync(desktop, phone, lambda: deepcopy(remote))
             check_filter_sync(desktop, phone)
             check_review_navigation(desktop, phone)
             check_concurrent_filter_sync(desktop, phone, lambda: deepcopy(remote))

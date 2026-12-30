@@ -15,6 +15,7 @@ import {
   startSession,
   checkpoint,
   timeByDay,
+  timerRecord,
 } from './roadmap-core.mjs';
 import { enqueueGroveStudy, claimGroveStudy, createGroveDemo } from './grove-mvp.mjs';
 import { grovePanel, applyGroveAction } from './grove-ui.mjs';
@@ -86,7 +87,39 @@ function visibleResults() {
   for (const id of ledger.removedExamIds || []) rows.delete(id);
   return [...rows.values()];
 }
+let sessions = [];
+let historyDirty = false;
+let refreshTime;
+function syncSessions() {
+  let next = ledger.sessions;
+  try {
+    if (scope && scope !== 'guest' && scope === hostScope()) {
+      const account = window.portalTimerHistory?.(scope, ledger.sessions.map(timerRecord));
+      if (account) next = account.map(timerRecord);
+      else {
+        // Keep already received rows visible during a temporary sync pause.
+        const known = new Map(sessions.map((row) => [row.id, row]));
+        for (const row of ledger.sessions) {
+          const prior = known.get(row.id);
+          if (!prior || (row.revisions?.length || 0) > (prior.revisions?.length || 0))
+            known.set(row.id, row);
+        }
+        next = [...known.values()];
+      }
+    }
+    if (JSON.stringify(sessions) === JSON.stringify(next)) return;
+    sessions = next;
+    if (!dialog.open || waiting) return;
+    refreshTime?.();
+    if (panel === 'history' && !editing && !historyDirty) renderPanel();
+    else if (panel === 'history' || panel === 'roadmap')
+      feedback('学習履歴を受信しました。タブを開き直すと最新の集計を確認できます。');
+  } catch (error) {
+    feedback('学習履歴の同期を確認してください。' + error.message);
+  }
+}
 function syncResults() {
+  syncSessions();
   if (!scope || scope === 'guest' || scope !== hostScope()) return;
   try {
     const next = window.portalExamHistory?.(
@@ -325,6 +358,8 @@ async function syncContext() {
   const target = hostScope();
   const ticket = ++contextTicket;
   if (scope !== target) {
+    sessions = [];
+    editing = null;
     accountResults = {};
     resultsReady = false;
     refreshResults = null;
@@ -380,6 +415,8 @@ function openPanel(next) {
 }
 function renderPanel() {
   refreshResults = null;
+  refreshTime = null;
+  historyDirty = false;
   body.replaceChildren();
   notice.textContent = message;
   const nav = node('div', '', 'nx-roadmap-tabs');
@@ -606,8 +643,17 @@ function renderTimer() {
       button('ChatGPT・参考書等の外部学習を開始', () => start(picker.value(), 'external')),
     );
   }
-  const totals = timeByDay(ledger.sessions);
-  body.append(studyForest([...totals.values()].reduce((sum, ms) => sum + ms, 0)));
+  const metric = node('p', '', 'nx-roadmap-metric');
+  let forest = node('div');
+  body.append(forest);
+  refreshTime = () => {
+    const totals = timeByDay(sessions);
+    metric.textContent = '本日（JST）：' + hoursLabel(totals.get(jstDate(Date.now())) || 0);
+    const next = studyForest([...totals.values()].reduce((sum, ms) => sum + ms, 0));
+    forest.replaceWith(next);
+    forest = next;
+  };
+  refreshTime();
   body.append(button('学習の森で遊ぶ・試遊', () => openPanel('grove'), 'primary'));
   body.append(
     button('ボタン位置を移動（左右）', () => {
@@ -617,14 +663,12 @@ function renderTimer() {
     }),
   );
   body.append(
+    metric,
     node(
       'p',
-      '本日（JST）：' + hoursLabel(totals.get(jstDate(Date.now())) || 0),
-      'nx-roadmap-metric',
-    ),
-    node(
-      'p',
-      '学習時間はこの端末・アカウント別に保存されます。NEXUSの既存クラウド学習履歴とは別管理です。外部学習はアカウントを切り替えても元のアカウントで継続し、停止時の確認が必要です。',
+      scope === 'guest'
+        ? '学習時間と履歴はこの端末だけに保存されます。'
+        : '保存した学習時間・履歴は同じアカウントの端末間で同期します。計測中のタイマーは開始した端末で停止してください。',
       'muted',
     ),
   );
@@ -712,10 +756,10 @@ function renderGrove() {
 function information(id) {
   const plan = ledger.plans[id] || {};
   const exam = plan.exam || hostPlan(id).exam || '';
-  const hours = hoursThrough(ledger.sessions, id);
+  const hours = hoursThrough(sessions, id);
   const weekly =
     hoursThrough(
-      ledger.sessions.filter((session) => session.end >= Date.now() - 28 * 86_400_000),
+      sessions.filter((session) => session.end >= Date.now() - 28 * 86_400_000),
       id,
     ) / 4;
   const stage = plan.stage || '総合';
@@ -746,7 +790,7 @@ function renderRoadmap() {
       'p',
       '対象資格：' +
         ledger.targets.length +
-        '件 ／ 端末記録に基づく推定。試験日・目標は手入力です。',
+        '件 ／ 学習記録に基づく推定。試験日・目標は手入力です。',
       'muted',
     ),
   );
@@ -1059,7 +1103,7 @@ function renderDetail(id) {
             at: now,
             score: Number(score.value),
             count: Number(sample.value),
-            hours: hoursThrough(saved.sessions, id, now),
+            hours: hoursThrough(sessions, id, now),
           });
         }, '実力測定を保存しました'),
       'primary',
@@ -1241,7 +1285,14 @@ function renderRecommendations() {
 }
 function renderHistory() {
   heading.textContent = '学習時間・履歴';
-  const all = timeByDay(ledger.sessions);
+  const all = timeByDay(sessions);
+  if (scope !== 'guest')
+    body.append(
+      node(
+        'small',
+        '同じアカウントの学習履歴を表示しています。重なる時間は合計で一度だけ数えます。',
+      ),
+    );
   const today = jstDate(Date.now());
   const month = today.slice(0, 7);
   const year = today.slice(0, 4);
@@ -1283,10 +1334,8 @@ function renderHistory() {
     bars.append(node('small', label), progress);
   }
   body.append(node('h3', '直近7日'), bars, node('h3', '資格別の累計'));
-  for (const id of new Set(ledger.sessions.map((session) => session.qualification)))
-    body.append(
-      node('p', nameOf(id) + ' ｜ ' + hoursThrough(ledger.sessions, id).toFixed(1) + 'h'),
-    );
+  for (const id of new Set(sessions.map((session) => session.qualification)))
+    body.append(node('p', nameOf(id) + ' ｜ ' + hoursThrough(sessions, id).toFixed(1) + 'h'));
   body.append(node('h3', '記録の追加・修正'));
   const select = qualificationSelect(editing?.qualification || currentQualification());
   const from = input(
@@ -1295,6 +1344,10 @@ function renderHistory() {
   );
   const to = input('datetime-local', editing ? dateTime(editing.end) : dateTime(Date.now()));
   const subject = input('text', editing?.subject || '', { maxLength: 120, placeholder: '任意' });
+  for (const control of [select, from, to, subject])
+    control.addEventListener('input', () => {
+      historyDirty = true;
+    });
   body.append(
     field('資格', select),
     field('科目・内容', subject),
@@ -1305,8 +1358,13 @@ function renderHistory() {
       async () => {
         const id = editing?.id || crypto.randomUUID();
         const ok = await change(
-          (saved) =>
-            saveManualSession(saved, {
+          (saved) => {
+            const rows = new Map(saved.sessions.map((row) => [row.id, row]));
+            for (const row of sessions) rows.set(row.id, row);
+            if (editing && JSON.stringify(rows.get(id)) !== JSON.stringify(editing))
+              throw Error('別の端末で修正されました。修正をキャンセルして履歴を確認してください');
+            const view = { active: saved.active, sessions: [...rows.values()] };
+            saveManualSession(view, {
               id,
               qualification: select.value,
               subject: subject.value,
@@ -1314,7 +1372,11 @@ function renderHistory() {
               end: parseTime(to.value),
               now: Date.now(),
               edit: !!editing,
-            }),
+            });
+            const updated = view.sessions.find((row) => row.id === id);
+            saved.sessions = saved.sessions.filter((row) => row.id !== id);
+            saved.sessions.push(updated);
+          },
           '記録を保存しました',
           false,
         );
@@ -1334,7 +1396,7 @@ function renderHistory() {
       }),
     );
   body.append(node('h3', '最新の記録（30件）'));
-  for (const session of [...ledger.sessions].sort((a, b) => b.start - a.start).slice(0, 30)) {
+  for (const session of [...sessions].sort((a, b) => b.start - a.start).slice(0, 30)) {
     const row = node('div', '', 'nx-roadmap-card');
     row.append(
       node(
@@ -1346,6 +1408,7 @@ function renderHistory() {
         dateTime(session.start).replace('T', ' ') +
           ' ～ ' +
           dateTime(session.end).replace('T', ' ') +
+          (session.subject ? ' ｜ ' + session.subject : '') +
           (session.review ? ' ｜ 終了時刻要確認' : ''),
       ),
       button('修正', () => {
@@ -1362,7 +1425,7 @@ function renderHistory() {
         new Blob(
           [
             JSON.stringify(
-              { ...ledger, examResults: visibleResults(), removedExamIds: undefined },
+              { ...ledger, sessions, examResults: visibleResults(), removedExamIds: undefined },
               null,
               2,
             ),

@@ -334,10 +334,45 @@
       ? target.user
       : null;
   }
-  // Publish only immutable exam results, never the rest of the device timer ledger.
+  function canSyncStudy(scope) {
+    return scope && scope === accountKey && expOwner() && !restoreInFlight && !rendering;
+  }
+  // Keep the timer, active owner, private plans and grove state on the originating device.
+  window.portalTimerHistory = (scope, sessions) => {
+    if (!canSyncStudy(scope)) return null;
+    const current = state.timerHistory ?? {};
+    if (!plain(current)) throw Error('学習履歴の形式を確認してください');
+    const next = { ...current };
+    let changed = false;
+    for (const session of sessions) {
+      const key = 'session:' + session.id;
+      const old = current[key];
+      if (old) {
+        // Never replay an old device copy over a correction from another device.
+        const index = old.revisions?.length || 0;
+        const previous = session.revisions?.[index];
+        if (
+          !previous ||
+          !['start', 'end', 'subject', 'qualification', 'review'].every(
+            (field) => previous[field] === old[field],
+          )
+        )
+          continue;
+      }
+      next[key] = session;
+      changed = true;
+    }
+    if (changed) {
+      store({ ...state, timerHistory: next });
+      state.timerHistory = next;
+      if (!busy) label('同期待ち', '学習履歴を端末に保存しました。');
+    }
+    return Object.values(next);
+  };
+  // Publish only immutable exam results.
   // A null entry prevents an older device from re-importing a deleted result.
   window.portalExamHistory = (scope, rows, removed) => {
-    if (!scope || scope !== accountKey || !expOwner() || restoreInFlight || rendering) return null;
+    if (!canSyncStudy(scope)) return null;
     const current = state.examHistory ?? {};
     if (!plain(current)) throw Error('受験履歴の保存形式を確認してください');
     const next = { ...current };
@@ -932,9 +967,10 @@
       return clone([...m.values()].slice(0, 15));
     }
     const atomicRecord =
-      path.length === 3 &&
-      ((path[0] === 'practiceStudy' && path[1] === 'expCheckpoints') ||
-        (path[0] === 'paperStudy' && path[1] === 'discoveryNotes'));
+      (path.length === 2 && path[0] === 'timerHistory') ||
+      (path.length === 3 &&
+        ((path[0] === 'practiceStudy' && path[1] === 'expCheckpoints') ||
+          (path[0] === 'paperStudy' && path[1] === 'discoveryNotes')));
     // A field-level merge could hide the chosen edit behind the other device's deletion.
     const diaryDeletion =
       path.length === 3 &&
