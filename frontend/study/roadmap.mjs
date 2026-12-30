@@ -17,6 +17,12 @@ import {
   timeByDay,
 } from './roadmap-core.mjs';
 import { enqueueGroveStudy, claimGroveStudy, createGroveDemo } from './grove-mvp.mjs';
+import {
+  createGroveBackup,
+  verifyGroveBackup,
+  restoreVerifiedGroveBackup,
+  GROVE_BACKUP_LIMIT,
+} from './grove-backup.mjs';
 import { grovePanel, applyGroveAction } from './grove-ui.mjs';
 import { islandCells } from './grove-scene.mjs';
 
@@ -1117,6 +1123,7 @@ function renderGrove() {
       button('樹木図鑑', () => openPanel('collection')),
       button('運動ログ', () => openPanel('exercise')),
       button('森の日記', () => openPanel('journal')),
+      button('完全バックアップ', () => openPanel('history')),
     );
     body.append(links);
   }
@@ -1128,7 +1135,7 @@ function renderGrove() {
           timeLabel(ledger.grove.ms) +
           ' ｜ 育成本数 ' +
           ledger.grove.ecosystem.earnedTrees +
-          '。森のデータは端末・アカウント別に保存されます。復元できるのは図鑑・運動ログの履歴です。アイテムや収穫権は復元されません。',
+          '。森のデータは端末・アカウント別に保存されます。学習履歴の「森の完全バックアップ・復元」で在庫・収穫権も移行できます。従来の追加復元は履歴のみです。',
         'muted',
       ),
     );
@@ -1840,6 +1847,71 @@ function renderHistory() {
       }
     }),
   );
+  const fullGroveInput = input('file', '', { accept: 'application/json,.json' });
+  const groveBackup = node('section', '', 'nx-grove-card');
+  groveBackup.append(
+    node('h3', '森の完全バックアップ・復元'),
+    node(
+      'p',
+      '樹木・動物・在庫・収穫権などを同じ保存対象へ完全移行します。既存の異なる森は上書きしません。端末間の自動同期ではありません。',
+    ),
+    button('森を完全バックアップ（JSON）', async () => {
+      const target = scope;
+      try {
+        if (!target || target !== hostScope() || waiting) throw Error('保存対象を確認してください');
+        const saved = await storage.read(target);
+        const file = await createGroveBackup(
+          saved,
+          target,
+          Date.now(),
+          qualifications().map((item) => item.id),
+        );
+        if (scope !== target || hostScope() !== target) throw Error('保存対象が変わりました');
+        const url = URL.createObjectURL(
+          new Blob([JSON.stringify(file)], { type: 'application/json' }),
+        );
+        const link = node('a');
+        link.href = url;
+        link.download = 'nexus-grove-complete-backup.json';
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        feedback('森のバックアップを書き出しました。安全な場所に保管してください。');
+      } catch (error) {
+        feedback(error.message || '森のバックアップができません');
+      }
+    }),
+    field('森の完全バックアップJSON', fullGroveInput),
+    button('森を完全復元', async () => {
+      const file = fullGroveInput.files?.[0];
+      if (!file || file.size > GROVE_BACKUP_LIMIT)
+        return feedback('50MB以内の森の完全バックアップJSONを選択してください');
+      const target = scope;
+      try {
+        if (!target || target !== hostScope() || waiting) throw Error('保存対象を確認してください');
+        const ids = qualifications().map((item) => item.id);
+        const data = await verifyGroveBackup(
+          JSON.parse(await file.text()),
+          target,
+          Date.now(),
+          ids,
+        );
+        if (scope !== target || hostScope() !== target) throw Error('保存対象が変わりました');
+        if (
+          !window.confirm(
+            '同じ保存対象へ森を完全復元します。既存の異なる森は上書きしません。他の端末に新しい森がある場合は復元せず、先に最新のバックアップを作ってください。',
+          )
+        )
+          return;
+        await change(
+          (saved) => restoreVerifiedGroveBackup(saved, data, target, Date.now(), ids),
+          '森の完全復元を確認しました',
+        );
+      } catch (error) {
+        feedback(error.message || '森のバックアップを読めません');
+      }
+    }),
+  );
+  body.append(groveBackup);
   body.append(node('h3', 'ブックマークした問題'));
   for (const key of ledger.bookmarks || []) {
     body.append(
