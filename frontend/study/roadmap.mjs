@@ -19,7 +19,13 @@ import {
   timeByDay,
   timerRecord,
 } from './roadmap-core.mjs';
-import { enqueueGroveStudy, claimGroveStudy, createGroveDemo } from './grove-mvp.mjs';
+import { harvestFromHome } from './grove-explore.mjs';
+import {
+  availableHarvestOrdinals,
+  enqueueGroveStudy,
+  claimGroveStudy,
+  createGroveDemo,
+} from './grove-mvp.mjs';
 import {
   createGroveBackup,
   verifyGroveBackup,
@@ -29,7 +35,11 @@ import {
 import { grovePanel, applyGroveAction } from './grove-ui.mjs';
 import { islandCells } from './grove-scene.mjs';
 
-import { TREES_PER_ISLAND as ISLAND_SIZE, islandBiome } from './grove-ecosystem.mjs';
+import {
+  TREES_PER_ISLAND as ISLAND_SIZE,
+  islandBiome,
+  unlockedIslandCount,
+} from './grove-ecosystem.mjs';
 import { BIOMES, SPECIES, variantAppearance } from './grove-catalog.mjs';
 import {
   TREE_MS,
@@ -382,8 +392,91 @@ function renderTick() {
   if (active && dialog.open) body.querySelector('.nx-study-forest')?.refreshForest();
   if (clock) clock.textContent = active ? label : '00:00:00';
 }
+const homeHarvest = node('section', '', 'card');
+homeHarvest.id = 'homeGroveHarvest';
+homeHarvest.hidden = true;
+document.getElementById('homeStudy')?.after(homeHarvest);
+const harvestChoice = node('select');
+const harvestInfo = node('p', '', 'muted');
+harvestInfo.setAttribute('role', 'status');
+homeHarvest.append(
+  node('h2', '🌳 ひびの森'),
+  field('自動採取（この端末）', harvestChoice),
+  node(
+    'small',
+    'オンにすると未使用の収穫権も使い、旬の木から倉庫に届けます。手動で採取する場合はオフにしてください。',
+  ),
+  harvestInfo,
+);
+harvestChoice.addEventListener('change', async () => {
+  const value = harvestChoice.value;
+  harvestChoice.disabled = true;
+  try {
+    const ok = await change(
+      (saved) => {
+        if (value === 'off') delete saved.homeHarvestTarget;
+        else saved.homeHarvestTarget = value === 'all' ? value : Number(value);
+      },
+      '',
+      false,
+    );
+    if (!ok) {
+      renderHomeHarvest();
+      harvestInfo.textContent = '設定を保存できませんでした。再度お試しください。';
+    }
+  } finally {
+    harvestChoice.disabled = false;
+  }
+});
+function renderHomeHarvest() {
+  homeHarvest.hidden = !scope || scope !== hostScope();
+  if (homeHarvest.hidden) return;
+  const game = ledger.grove?.ecosystem;
+  const count = game ? unlockedIslandCount(game) : 1;
+  if (harvestChoice.options.length !== count + 2) {
+    harvestChoice.replaceChildren(new Option('オフ', 'off'), new Option('全島', 'all'));
+    for (let i = 0; i < count; i++)
+      harvestChoice.add(new Option(i + 1 + '｜' + islandBiome(i).name, String(i)));
+  }
+  harvestChoice.value = String(ledger.homeHarvestTarget ?? 'off');
+  const remaining = game ? availableHarvestOrdinals(game).length : 0;
+  const collected =
+    game?.events.filter((e) => e.type === 'harvest' && e.id.startsWith('home-harvest:')).length ??
+    0;
+  harvestInfo.textContent =
+    '残り収穫権 ' +
+    remaining +
+    '回 ・ 自動採取累計 ' +
+    collected +
+    '回' +
+    (ledger.homeHarvestTarget != null && scope !== 'guest' ? '（同期確認後に採取）' : '');
+}
+async function collectAtHome(target, snapshot) {
+  if (
+    snapshot.homeHarvestTarget == null ||
+    !snapshot.grove ||
+    !availableHarvestOrdinals(snapshot.grove.ecosystem).length
+  )
+    return snapshot;
+  let collected = 0;
+  const saved = await storage.update(target, (current) => {
+    if (
+      target !== scope ||
+      target !== hostScope() ||
+      waiting ||
+      document.hidden ||
+      current.homeHarvestTarget !== snapshot.homeHarvestTarget ||
+      JSON.stringify(current.grove) !== JSON.stringify(snapshot.grove)
+    )
+      return;
+    collected = harvestFromHome(current, target, Date.now());
+  });
+  if (collected) grovePending = true;
+  return saved;
+}
 function updateState(next) {
   ledger = next;
+  renderHomeHarvest();
   updateJournal();
   syncResults();
   renderTick();
@@ -407,7 +500,21 @@ function queueGroveSync() {
 async function runGroveSync() {
   grovePending = false;
   const target = scope;
-  if (!target || target === 'guest' || target !== hostScope() || waiting || document.hidden) return;
+  if (!target || target !== hostScope() || waiting || document.hidden) return;
+  if (target === 'guest') {
+    if (ledger.homeHarvestTarget == null || ledger.active) return;
+    groveBusy = true;
+    try {
+      const saved = await collectAtHome(target, ledger);
+      if (target === scope && target === hostScope() && !waiting) updateState(saved);
+    } catch {
+      if (target === scope) harvestInfo.textContent = '自動採取を保留しました。';
+    } finally {
+      groveBusy = false;
+      if (grovePending) queueMicrotask(queueGroveSync);
+    }
+    return;
+  }
   if (ledger.active || navigator.onLine === false) {
     displayGroveStatus(ledger.active ? '計測終了後に森を同期' : 'オフライン・森の変更は未送信');
     return;
@@ -436,7 +543,7 @@ async function runGroveSync() {
     });
     if (scope !== target || target !== hostScope()) return;
     if (result.action === 'synced') {
-      const saved = await storage.read(target);
+      const saved = await collectAtHome(target, await storage.read(target));
       if (scope !== target || target !== hostScope() || waiting) return;
       groveStatus = '';
       lastGroveSync = '森の最終同期 ' + new Date().toLocaleTimeString('ja-JP');
