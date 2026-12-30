@@ -97,7 +97,7 @@ def check_asset_payload_traffic(browser, validators=False):
     assert len(urls) == len(set(urls))
     for asset in (
         "roadmap.css?v=3",
-        "roadmap.mjs?v=3",
+        "roadmap.mjs?v=4",
         "roadmap-core.mjs",
         "grove-catalog.mjs",
         "grove-tree-catalog.mjs",
@@ -108,6 +108,7 @@ def check_asset_payload_traffic(browser, validators=False):
         "grove-scene.mjs",
         "grove-explore.mjs",
         "grove-log.mjs",
+        "grove-backup.mjs",
     ):
         assert "./frontend/study/" + asset in urls, asset
 
@@ -473,6 +474,7 @@ def main(executable_path=None):
                 "frontend/study/grove-scene.mjs",
                 "frontend/study/grove-explore.mjs",
                 "frontend/study/grove-log.mjs",
+                "frontend/study/grove-backup.mjs",
                 "memory-loader.js?v=1",
                 "memory.js?v=6.0-voice11",
                 world_loader,

@@ -280,7 +280,7 @@ def run_grove(browser, width):
     dialog = page.locator("#nx-roadmap-dialog")
     dialog.get_by_role("button", name="学習の森で遊ぶ・試遊", exact=True).click()
     tools = dialog.locator(".nx-forest-tools button")
-    assert tools.count() == 3
+    assert tools.all_text_contents() == ["樹木図鑑", "運動ログ", "森の日記", "完全バックアップ"]
     assert tools.first.evaluate("e => getComputedStyle(e).backgroundColor !== 'rgb(255, 255, 255)'")
     dialog.get_by_role("button", name="試遊の森", exact=True).click()
     stage = dialog.locator(".nx-grove-stage")
@@ -440,6 +440,34 @@ def run_grove(browser, width):
     dialog.get_by_role("button", name="森へ戻る").click()
     dialog.get_by_role("button", name="樹木図鑑", exact=True).click()
     assert dialog.get_by_text("累計 1本", exact=False).is_visible()
+    # Export the actual confirmed forest, never the demo. Re-import on an
+    # isolated fresh browser context and verify the exact same snapshot.
+    dialog.get_by_role("button", name="学習履歴", exact=True).click()
+    with page.expect_download() as downloaded:
+        dialog.get_by_text("森を完全バックアップ（JSON）", exact=True).click()
+    payload = downloaded.value.path().read_bytes()
+    original = json.loads(payload)
+    assert original["data"]["grove"]["ecosystem"]["earnedTrees"] == 1
+    assert len(original["data"]["grove"]["ecosystem"]["animals"]) == 1
+    other = browser.new_context(viewport={"width": width, "height": 850}, service_workers="block")
+    other.route("**/*", serve_local)
+    new_page = other.new_page()
+    new_page.goto(ORIGIN, wait_until="domcontentloaded")
+    new_page.locator("#nx-roadmap-launch").click(timeout=30000)
+    destination = new_page.locator("#nx-roadmap-dialog")
+    destination.get_by_role("button", name="学習履歴", exact=True).click()
+    for _ in range(2):
+        destination.get_by_label("森の完全バックアップJSON").set_input_files(
+            {"name": "forest.json", "mimeType": "application/json", "buffer": payload}
+        )
+        new_page.once("dialog", lambda prompt: prompt.accept())
+        destination.get_by_role("button", name="森を完全復元", exact=True).click()
+        destination.get_by_text("森の完全復元を確認しました", exact=True).wait_for()
+    with new_page.expect_download() as repeated:
+        destination.get_by_text("森を完全バックアップ（JSON）", exact=True).click()
+    restored = json.loads(repeated.value.path().read_bytes())
+    assert restored["data"] == original["data"]
+    other.close()
     context.close()
 
 
