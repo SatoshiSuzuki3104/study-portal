@@ -20,7 +20,37 @@ import { enqueueGroveStudy, claimGroveStudy, createGroveDemo } from './grove-mvp
 import { grovePanel, applyGroveAction } from './grove-ui.mjs';
 import { islandCells } from './grove-scene.mjs';
 
-const repository = createLedgerRepository(window.indexedDB);
+import { TREES_PER_ISLAND as ISLAND_SIZE, islandBiome } from './grove-ecosystem.mjs';
+import { BIOMES, SPECIES, variantAppearance } from './grove-catalog.mjs';
+import {
+  TREE_MS,
+  EXERCISES,
+  trees as treeCatalog,
+  validGrove,
+  emptyGrove,
+  syncTrees,
+  collection,
+  logExercise,
+  restoreGrove,
+  animalName,
+  seasons,
+  candidates,
+  dailyLog,
+  diaryDay,
+} from './grove-log.mjs';
+
+const storage = createLedgerRepository(window.indexedDB);
+function updateLedger(target, update) {
+  return storage.update(target, (saved) => {
+    update(saved);
+    if (
+      saved.groveStudyQueue?.length &&
+      saved.groveStudyQueue.length !== (saved.grove?.claimed?.length ?? 0)
+    )
+      claimGroveStudy(saved, target, crypto.randomUUID(), Date.now());
+    syncTrees(saved, target, Date.now());
+  });
+}
 const owner = crypto.randomUUID();
 let scope = null;
 let previousScope = null;
@@ -299,6 +329,7 @@ function renderTick() {
 }
 function updateState(next) {
   ledger = next;
+  updateJournal();
   syncResults();
   renderTick();
 }
@@ -310,7 +341,7 @@ async function change(update, success, redraw = true) {
   }
   waiting = true;
   try {
-    const next = await repository.update(target, update);
+    const next = await updateLedger(target, update);
     if (scope !== target || hostScope() !== target) return false;
     if (success) feedback(success);
     updateState(next);
@@ -355,14 +386,14 @@ async function syncContext() {
   }
   try {
     if (changed && previousScope) {
-      await repository.update(previousScope, (saved) => {
+      await updateLedger(previousScope, (saved) => {
         if (saved.active?.owner === owner && saved.active.mode === 'nexus')
           finishSession(saved, saved.active.id, saved.active.checkedAt, true);
       });
     }
     if (ticket !== contextTicket || target !== hostScope()) return;
     previousScope = target;
-    const next = await repository.update(target, (saved) => recoverSession(saved, Date.now()));
+    const next = await updateLedger(target, (saved) => recoverSession(saved, Date.now()));
     if (ticket !== contextTicket || target !== hostScope()) return;
     updateState(next);
     root.hidden = false;
@@ -376,7 +407,9 @@ function openPanel(next) {
   if (!scope || root.hidden) return;
   hideWheel();
   if (next !== 'history') editing = null;
+  if (panel !== next) message = '';
   panel = next;
+  dialog.scrollTop = 0;
   if (!dialog.open) dialog.showModal();
   renderPanel();
 }
@@ -399,6 +432,15 @@ function renderPanel() {
   }
   body.append(nav);
   if (panel === 'timer') renderTimer();
+  if (panel === 'collection') renderCollection();
+  if (panel === 'exercise') renderExercise();
+  if (panel === 'journal') {
+    heading.textContent = '森の日記';
+    body.append(
+      button('森へ戻る', () => openPanel('timer')),
+      journalView(),
+    );
+  }
   if (panel === 'grove') renderGrove();
   if (panel === 'roadmap') renderRoadmap();
   if (panel === 'history') renderHistory();
@@ -459,26 +501,330 @@ async function stop() {
     enqueueGroveStudy(saved, active.id);
   }, '学習時間を保存しました');
 }
-const TREE_MS = 25 * 60_000;
-const ISLAND_SIZE = 25;
+function grove() {
+  return validGrove(ledger.groveLog) ? ledger.groveLog : emptyGrove();
+}
 
-function drawIsland(canvas, island, count, progress) {
+function selectOptions(values) {
+  const select = node('select');
+  for (const value of values) select.append(new Option(value, value));
+  return select;
+}
+
+function renderExercise() {
+  heading.textContent = '運動ログ';
+  const kind = selectOptions(EXERCISES);
+  const amount = input('number', '', { min: 1, step: 1, placeholder: '数量' });
+  const unit = selectOptions(['分', '回']);
+  const when = input('datetime-local', dateTime(Date.now()));
+  const id = crypto.randomUUID();
+  const target = scope;
+  const game = grove();
+  const animals = game.workouts.filter((w) => w.animal);
+  body.append(
+    button('森へ戻る', () => openPanel('timer')),
+    node('strong', '運動 ' + game.workouts.length + '件　・　動物 ' + animals.length + '匹'),
+    node(
+      'p',
+      '実施した運動を記録すると、最新の島に動物がやってきます。日本時間の1日につき最初の3件まで。休養日も大切に。',
+    ),
+    field('実施日時（JST）', when),
+    field('運動種目', kind),
+    field('時間・回数', amount),
+    field('単位', unit),
+    button(
+      '運動を記録',
+      async () => {
+        const event = {
+          id,
+          at: parseTime(when.value),
+          kind: kind.value,
+          amount: Number(amount.value),
+          unit: unit.value,
+        };
+        if (
+          !Number.isSafeInteger(event.at) ||
+          event.at <= 0 ||
+          event.at > Date.now() ||
+          !Number.isInteger(event.amount) ||
+          event.amount < 1
+        )
+          return feedback('実施済みの日時と正の整数を入力してください');
+        if (
+          !confirm(
+            dateTime(event.at).replace('T', ' ') +
+              '　' +
+              event.kind +
+              ' ' +
+              event.amount +
+              event.unit +
+              ' を記録しますか？',
+          )
+        )
+          return;
+        await change(
+          (saved) => logExercise(saved, target, event, Date.now()),
+          '運動を記録しました',
+        );
+      },
+      'primary',
+    ),
+  );
+  const list = node('div', '', 'nx-grove-list');
+  const rows = [...game.workouts].sort((a, b) => b.at - a.at);
+  let offset = 0;
+  const more = button('続きを表示', appendRows);
+  function appendRows() {
+    for (const w of rows.slice(offset, offset + 20)) {
+      const card = node('section');
+      card.append(
+        node('strong', w.kind + ' ' + w.amount + w.unit),
+        node('small', dateTime(w.at).replace('T', ' ') + ' JST'),
+      );
+      const a = w.animal;
+      card.append(
+        node(
+          'div',
+          a
+            ? animalName(w) +
+                ' ・島' +
+                (a.island + 1) +
+                '　HP ' +
+                a.hp +
+                '/' +
+                a.maxHp +
+                '　ATK ' +
+                a.attack
+            : '記録のみ（当日上限）',
+        ),
+      );
+      const edit = node('details');
+      const value = input('number', w.amount, { min: 1, step: 1 });
+      edit.append(
+        node('summary', '数量を修正'),
+        field(w.unit, value),
+        button('数量を保存', () =>
+          change((saved) => {
+            const row = saved.groveLog.workouts.find((item) => item.id === w.id);
+            const n = Number(value.value);
+            if (
+              !row ||
+              row.amount !== w.amount ||
+              !Number.isSafeInteger(n) ||
+              n < 1 ||
+              n > (row.unit === '分' ? 1440 : 99999)
+            )
+              throw Error('数量と最新の記録を確認してください');
+            row.amount = n;
+          }, '数量を修正しました'),
+        ),
+      );
+      if (w.unit !== '件') card.append(edit);
+      list.append(card);
+    }
+    offset += 20;
+    more.hidden = offset >= rows.length;
+  }
+  appendRows();
+  body.append(list, more);
+}
+
+import { CELESTIAL_FUSIONS } from './grove-tree-catalog.mjs';
+function fusionHint(tree) {
+  const recipe = CELESTIAL_FUSIONS.find((r) => r[2] === tree.id);
+  return recipe
+    ? '合成 ' +
+        recipe
+          .slice(0, 2)
+          .map((k) => treeCatalog.find((t) => t.id === k).name)
+          .join(' × ')
+    : '';
+}
+function renderCollection() {
+  heading.textContent = '樹木図鑑';
+  const records = new Map();
+  const history = collection(grove(), ledger.grove?.ecosystem);
+  history.forEach((plant) => {
+    if (!records.has(plant.speciesId)) records.set(plant.speciesId, []);
+    records.get(plant.speciesId).push(plant);
+  });
+  const query = input('search', '', { placeholder: '樹木・季節・島で検索' });
+  const filter = selectOptions(['すべて', '発見済み', '未発見']);
+  const list = node('div', '', 'nx-grove-list');
+  const score = node('progress');
+  score.max = treeCatalog.length;
+  score.value = records.size;
+  score.setAttribute('aria-label', '樹木図鑑の達成度');
+  body.append(
+    button('森へ戻る', () => openPanel('timer')),
+    node(
+      'strong',
+      '発見 ' + records.size + ' / ' + treeCatalog.length + '種　・　累計 ' + history.length + '本',
+    ),
+    score,
+    node(
+      'small',
+      '確定タイマーで育てた木と合成した木を収録。旧履歴・手入力・復元分は収穫できない記念樹です。幻想種を含みます。',
+    ),
+    field('図鑑検索', query),
+    field('表示する木', filter),
+    list,
+  );
+  function draw() {
+    list.replaceChildren();
+    for (const tree of [...treeCatalog].sort(
+      (a, b) => Number(records.has(b.id)) - Number(records.has(a.id)),
+    )) {
+      const rows = records.get(tree.id);
+      const habitat = fusionHint(tree) || BIOMES.find((b) => b.id === tree.biomeId)?.name || '全島';
+      const hint =
+        habitat +
+        ' ・ ' +
+        (seasons[tree.season] || '通年') +
+        ' ・ ' +
+        { common: '普通', rare: '希少', legendary: '伝説', mythic: '神話' }[tree.rarity];
+      if (
+        (filter.selectedIndex === 1 && !rows) ||
+        (filter.selectedIndex === 2 && rows) ||
+        !(hint + tree.name).includes(query.value.trim())
+      )
+        continue;
+      const card = node('details');
+      const summary = node('summary');
+      const icon = node('canvas', '', 'nx-tree-icon');
+      icon.width = 96;
+      icon.height = 112;
+      const context = icon.getContext('2d');
+      if (context) {
+        context.setTransform(2, 0, 0, 2, 48, 98);
+        drawTree(context, treeCatalog.indexOf(tree), 1);
+      }
+      if (!rows) icon.classList.add('unseen');
+      summary.append(
+        icon,
+        node('strong', rows ? tree.name + ' × ' + rows.length : '未発見'),
+        node('small', hint),
+      );
+      card.append(summary);
+      if (rows) {
+        card.append(node('p', '初発見 ' + jstDate(rows[0].at) + '　・　' + tree.materialName));
+        card.ontoggle = () => {
+          if (!card.open || card.childElementCount > 2) return;
+          for (const row of rows)
+            card.append(
+              node(
+                'small',
+                dateTime(row.at).replace('T', ' ') +
+                  ' JST　島' +
+                  (row.island + 1) +
+                  '　' +
+                  ({
+                    manual: '記念樹・手入力',
+                    external: '記念樹・外部',
+                    nexus: '記念樹・NEXUS',
+                    timer: 'タイマー',
+                    fusion: '合成',
+                  }[row.mode] || '学習') +
+                  (row.status === 'fused' ? '（合成済み）' : ''),
+              ),
+            );
+        };
+      } else card.append(node('small', 'ヒント　' + tree.name[0] + '…'));
+      list.append(card);
+    }
+    if (!list.childElementCount) list.textContent = '該当する木はありません';
+  }
+  query.oninput = filter.onchange = draw;
+  draw();
+}
+
+function dayText(row) {
+  return (
+    '実績　学習 ' +
+    timeLabel(row.ms) +
+    ' ・ 運動 ' +
+    row.workouts +
+    '件\n森　植樹 ' +
+    row.plants +
+    '本' +
+    (row.fusions ? '　合成 ' + row.fusions + '本' : '') +
+    (row.harvests ? '　収穫 ' + row.harvests + '回' : '') +
+    (row.meals ? '　料理 ' + row.meals + '皿' : '') +
+    (row.discoveries.length ? '　初発見 ' + row.discoveries.join('、') : '') +
+    (row.animals.length ? '　仲間 ' + row.animals.join('、') : '')
+  );
+}
+function journalView() {
+  const days = dailyLog({ ...ledger, groveLog: grove() });
+  const view = node('section', '', 'nx-grove-journal');
+  const date = input('date', diaryDay(Date.now()));
+  const summary = node('p');
+  const period = selectOptions(['1日', '直近7日', '累計']);
+  function show() {
+    const end = dateMs(date.value);
+    if (end === null) return;
+    const start =
+      period.selectedIndex === 2 ? 0 : end - (period.selectedIndex === 1 ? 6 : 0) * 86400000;
+    const rows = [...days]
+      .filter(([key]) => dateMs(key) >= start && dateMs(key) <= end)
+      .map(([, row]) => row);
+    const total = {
+      ms: 0,
+      workouts: 0,
+      plants: 0,
+      fusions: 0,
+      harvests: 0,
+      meals: 0,
+      animals: [],
+      discoveries: [],
+    };
+    for (const row of rows) {
+      for (const key of ['ms', 'workouts', 'plants', 'fusions', 'meals', 'harvests'])
+        total[key] += row[key];
+      total.animals.push(...row.animals);
+      total.discoveries.push(...row.discoveries);
+    }
+    summary.textContent = dayText(total);
+  }
+  period.onchange = date.onchange = show;
+  view.append(
+    node('strong', '森の日記'),
+    node('small', '朝4時区切り（JST）・端末の記録から自動集計'),
+    field('日記の日付', date),
+    field('集計期間', period),
+    summary,
+  );
+  show();
+  return view;
+}
+const diaryList = document.getElementById('diary418List');
+let diaryView;
+let diaryRevision = '';
+function updateJournal() {
+  if (!diaryList) return;
+  const revision = JSON.stringify([
+    scope,
+    diaryDay(Date.now()),
+    ledger.sessions.map((s) => [s.id, s.start, s.end]),
+    grove().workouts.map((w) => w.id),
+    grove().plants.length,
+    grove().archive?.length,
+    ledger.grove?.ecosystem.events.length,
+  ]);
+  if (revision === diaryRevision) return;
+  diaryRevision = revision;
+  diaryView?.remove();
+  if (!scope || (!ledger.sessions.length && !grove().workouts.length)) return;
+  diaryView = journalView();
+  diaryList.before(diaryView);
+}
+
+function drawIsland(canvas, island, count, progress, plants) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   ctx.setTransform(3, 0, 0, 3, 480, 354);
   ctx.clearRect(-160, -118, 320, 214);
-  function oval(x, y, w, h, color) {
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.ellipse(x, y, w, h, 0, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  function polygon(color, ...points) {
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    for (const [x, y] of points) ctx.lineTo(x, y);
-    ctx.fill();
-  }
+  const { oval, polygon } = brushes(ctx);
   oval(0, 28, 129, 57, '#072c324d');
   for (let y = 18; y >= 0; y--) {
     polygon(y > 5 ? '#a27448' : '#63973c', [0, y - 66], [145, y], [0, y + 66], [-145, y]);
@@ -493,40 +839,40 @@ function drawIsland(canvas, island, count, progress) {
   for (const { x, y, order } of cells.sort((a, b) => a.y - b.y)) {
     if (order > count) continue;
     const growing = order === count;
-    const kind = (order + Math.floor(order / 5) + island * 3) % 5;
+    const plant = plants[island * ISLAND_SIZE + order];
     ctx.save();
     ctx.translate(x, y + 3);
-    const size = growing ? 0.32 + progress * 0.6 : 1;
-    ctx.scale(size, size);
-    oval(3, 0, 15, 4, '#40663055');
-    ctx.fillStyle = '#865639';
-    ctx.fillRect(-2, -21, 4, 21);
-    if (kind % 2) {
-      for (let i = 0; i < 3; i++) {
-        const w = 16 - 3 * i;
-        const base = -7 - i * 9;
-        polygon(['#13534b', '#187361', '#2b9775'][i], [-w, base], [0, base - 21], [w, base]);
-        polygon('#daffad45', [-w, base], [0, base - 21], [-3, base - 4]);
-      }
-    } else {
-      const [dark, mid, light] =
-        kind === 4
-          ? ['#ce6271', '#ff9995', '#ffd2b4']
-          : kind === 2
-            ? ['#28845c', '#59ae51', '#a6dc58']
-            : ['#146058', '#22947a', '#66c68b'];
-      oval(0, -22, 16, 14, dark);
-      oval(-7, -24, 11, 11, mid);
-      oval(7, -26, 10, 11, mid);
-      oval(-2, -33, 11, 9, light);
-      oval(-10, -28, 5, 4, light);
-    }
+    drawTree(
+      ctx,
+      plant ? treeCatalog.findIndex((t) => t.id === plant.speciesId) : 0,
+      growing ? 0.32 + progress * 0.6 : 1,
+    );
     ctx.restore();
+  }
+  const visitors = grove()
+    .workouts.filter((w) => w.animal?.island === island)
+    .slice(-5);
+  for (const [i, { animal }] of visitors.entries()) {
+    const species = SPECIES.find((s) => s.id === animal.speciesId);
+    const color = variantAppearance(species.biomeId, animal.variantId).color || '#d68d55';
+    const x = (i - 2) * 37;
+    const y = species.motion === 'fly' ? -79 : 56 - Math.abs(x) * 0.45;
+    oval(x, y + 2, 10, 6, '#17473a55');
+    oval(x, y, 9, 6, color);
+    oval(x + 6, y - 5, 6, 6, color);
+    oval(x + 8, y - 6, 1.5, 1.5, '#122934');
+    if (species.motion === 'fly') polygon('#ffe7ad', [x - 6, y], [x - 12, y - 12], [x + 2, y - 3]);
+    else for (const dx of [3, 7]) oval(x + dx, y - 11, 1.8, 4, color);
   }
 }
 
 function studyForest(savedMs) {
   const card = node('section', '', 'nx-study-forest');
+  const history = collection(grove(), ledger.grove?.ecosystem);
+  const plants = history.filter((t) => t.mode !== 'fusion');
+  const discoveries = new Set(history.map((t) => t.speciesId));
+  const found = discoveries.size;
+  const latestTree = treeCatalog.find((t) => t.id === [...discoveries].at(-1));
   const title = node('strong');
   const canvas = node('canvas');
   canvas.width = 960;
@@ -543,29 +889,60 @@ function studyForest(savedMs) {
   const next = button('次の島', () => update(1));
   const page = node('span');
   nav.append(previous, page, next);
-  card.append(title, canvas, nav, meter, caption);
+  const habitat = node('div');
+  const residents = node('small');
+  const odds = node('details');
+  const links = node('div', '', 'nx-grove-links');
+  links.append(
+    button('樹木図鑑', () => openPanel('collection')),
+    button('運動ログ', () => openPanel('exercise')),
+    button('森の日記', () => openPanel('journal')),
+  );
+  card.append(title, habitat, canvas, nav, meter, caption);
+  if (latestTree) card.append(node('small', '最近の発見　' + latestTree.name));
+  card.append(residents, links, odds);
   function update(step = 0) {
     const elapsed = ledger.active ? Math.max(0, Date.now() - ledger.active.start) : 0;
-    const total = savedMs + elapsed;
+    const game = grove();
+    const progressMs = ((ledger.grove?.ms ?? 0) % TREE_MS) + elapsed;
+    const total = plants.length * TREE_MS + progressMs;
     const trees = Math.floor(total / TREE_MS);
     const remainder = total % TREE_MS;
-    const latest = Math.max(0, Math.ceil(total / (TREE_MS * ISLAND_SIZE)) - 1);
+    const latest = Math.max(0, Math.floor(trees / ISLAND_SIZE));
     const island = Math.min(latest, Math.max(0, (selectedIsland ?? latest) + step));
     selectedIsland = island === latest ? null : island;
     const count = Math.min(ISLAND_SIZE, trees - island * ISLAND_SIZE);
     title.textContent =
-      '学習の森　' + trees + '本 ｜ ' + timeLabel(total) + (ledger.active ? '（計測中）' : '');
+      '学習の森　' +
+      trees +
+      '本 ｜ ' +
+      timeLabel(savedMs + elapsed) +
+      (ledger.active ? '（予想）' : '');
     nav.hidden = latest === 0;
     previous.disabled = island === 0;
     next.disabled = island === latest;
     page.textContent = '島 ' + (island + 1) + ' / ' + (latest + 1);
     meter.value = remainder;
-    caption.textContent = '25分で1本　次の木まで ' + timeLabel(TREE_MS - remainder + 999);
+    caption.textContent = 'タイマー25分で1本　次の木まで ' + timeLabel(TREE_MS - remainder + 999);
+    habitat.textContent =
+      islandBiome(island).name + '　・　発見 ' + found + '/' + treeCatalog.length + '種';
     const frame = [island, count, Math.floor(remainder / 60000)].join('/');
     if (frame === lastFrame) return;
     lastFrame = frame;
+    const animals = game.workouts.filter((w) => w.animal?.island === island);
+    residents.textContent = animals.length
+      ? '島の仲間 ' + animals.length + '匹　' + animals.slice(-3).map(animalName).join('、')
+      : '運動を記録すると動物が仲間になります';
+    const pool = candidates(
+      Math.floor((ledger.grove?.ecosystem.earnedTrees ?? 0) / ISLAND_SIZE),
+      Date.now(),
+    );
+    odds.replaceChildren(
+      node('summary', '次の木の候補と確率（現在の季節）'),
+      node('p', pool.map((t) => t.name + ' ' + t.weight / 10 + '%').join(' ・ ')),
+    );
     canvas.setAttribute('aria-label', island + 1 + '番目の島に成木が' + count + '本');
-    drawIsland(canvas, island, count, remainder / TREE_MS);
+    drawIsland(canvas, island, count, remainder / TREE_MS, plants);
   }
   card.refreshForest = update;
   update();
@@ -604,7 +981,19 @@ function renderTimer() {
     );
   }
   const totals = timeByDay(ledger.sessions);
-  body.append(studyForest([...totals.values()].reduce((sum, ms) => sum + ms, 0)));
+  if (ledger.groveLog && !validGrove(ledger.groveLog)) {
+    body.append(
+      node(
+        'p',
+        '森の保存形式を確認できません。学習履歴からJSONを書き出し、対応するバージョンで開いてください。',
+      ),
+    );
+    return;
+  }
+  const confirmed = timeByDay(ledger.sessions.filter((s) => !s.review && s.end <= Date.now()));
+  body.append(studyForest([...confirmed.values()].reduce((sum, ms) => sum + ms, 0)));
+  if (ledger.sessions.some((s) => s.review))
+    body.append(node('small', '終了時刻要確認の記録は、履歴で修正すると森に反映されます。'));
   body.append(button('学習の森で遊ぶ・試遊', () => openPanel('grove'), 'primary'));
   body.append(
     button('ボタン位置を移動（左右）', () => {
@@ -698,9 +1087,19 @@ function renderGrove() {
           const target = scope;
           void change(
             (saved) => {
-              const game = claimGroveStudy(saved, target, crypto.randomUUID(), now);
-              game.ecosystem = applyGroveAction(game.ecosystem, action, now, id);
-              groveLastEvent = id;
+              if (action.type === 'exercise') {
+                logExercise(
+                  saved,
+                  target,
+                  { id, at: now, kind: '筋トレ', amount: 1, unit: '件' },
+                  now,
+                  action.data.island,
+                );
+              } else {
+                const game = claimGroveStudy(saved, target, crypto.randomUUID(), now);
+                game.ecosystem = applyGroveAction(game.ecosystem, action, now, id);
+                groveLastEvent = id;
+              }
             },
             action.type === 'auto-harvest'
               ? 'この部屋の自動採取を保存しました'
@@ -710,6 +1109,12 @@ function renderGrove() {
       },
     }),
   );
+  if (!groveDemo)
+    body.append(
+      button('樹木図鑑', () => openPanel('collection')),
+      button('運動ログ', () => openPanel('exercise')),
+      button('森の日記', () => openPanel('journal')),
+    );
   if (!groveDemo && ledger.grove)
     body.append(
       node(
@@ -718,7 +1123,7 @@ function renderGrove() {
           timeLabel(ledger.grove.ms) +
           ' ｜ 育成本数 ' +
           ledger.grove.ecosystem.earnedTrees +
-          '。森のデータは端末・アカウント別に保存されます。バックアップの書き出しには含まれますが、森の復元は現在未対応です。',
+          '。森のデータは端末・アカウント別に保存されます。復元できるのは図鑑・運動ログの履歴です。アイテムや収穫権は復元されません。',
         'muted',
       ),
     );
@@ -1415,17 +1820,16 @@ function renderHistory() {
       try {
         const backup = JSON.parse(await file.text());
         if (scope !== target || hostScope() !== target) return feedback('保存対象が変わりました');
-        await change(
-          (saved) =>
-            mergeBackup(
-              saved,
-              backup,
-              qualifications().map((item) => item.id),
-              Date.now(),
-              { restoreBudget },
-            ),
-          '追加復元しました',
-        );
+        await change((saved) => {
+          mergeBackup(
+            saved,
+            backup,
+            qualifications().map((item) => item.id),
+            Date.now(),
+            { restoreBudget },
+          );
+          restoreGrove(saved, backup, target, Date.now());
+        }, '追加復元しました');
       } catch (error) {
         feedback(error.message || 'バックアップを読めません');
       }
@@ -1577,7 +1981,7 @@ async function onHidden() {
   const active = ledger.active;
   if (!target || !active || active.owner !== owner) return;
   try {
-    const next = await repository.update(target, (saved) => {
+    const next = await updateLedger(target, (saved) => {
       if (saved.active?.id !== active.id || saved.active.owner !== owner) return;
       const now = Date.now();
       if (active.mode === 'nexus') {
@@ -1605,7 +2009,7 @@ setInterval(async () => {
   const target = scope;
   if (!target || document.hidden || waiting || target !== hostScope()) return;
   try {
-    const next = await repository.update(target, (saved) => {
+    const next = await updateLedger(target, (saved) => {
       recoverSession(saved, Date.now());
       if (saved.active?.owner === owner) checkpoint(saved, saved.active.id, owner, Date.now());
     });
@@ -1615,3 +2019,52 @@ setInterval(async () => {
   }
 }, CHECKPOINT_MS);
 void syncContext();
+
+function brushes(ctx) {
+  function oval(x, y, w, h, color) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.ellipse(x, y, w, h, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  function polygon(color, ...points) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    for (const [x, y] of points) ctx.lineTo(x, y);
+    ctx.fill();
+  }
+  return { oval, polygon };
+}
+function drawTree(ctx, index, size) {
+  const { oval, polygon } = brushes(ctx);
+  const kind = index % 5;
+  ctx.save();
+  ctx.scale(size, size);
+  oval(3, 0, 15, 4, '#40663055');
+  ctx.fillStyle = '#865639';
+  ctx.fillRect(-2, -21, 4, 21);
+  if (kind % 2) {
+    for (let i = 0; i < 3; i++) {
+      const w = 16 - 3 * i;
+      const base = -7 - i * 9;
+      polygon(['#13534b', '#187361', '#2b9775'][i], [-w, base], [0, base - 21], [w, base]);
+      polygon('#daffad45', [-w, base], [0, base - 21], [-3, base - 4]);
+    }
+  } else {
+    const [dark, mid, light] =
+      kind === 4
+        ? ['#ce6271', '#ff9995', '#ffd2b4']
+        : kind === 2
+          ? ['#28845c', '#59ae51', '#a6dc58']
+          : ['#146058', '#22947a', '#66c68b'];
+    oval(0, -22, 16, 14, dark);
+    oval(-7, -24, 11, 11, mid);
+    oval(7, -26, 10, 11, mid);
+    oval(-2, -33, 11, 9, light);
+    oval(-10, -28, 5, 4, light);
+  }
+  const fruit = 'hsl(' + ((index * 137) % 360) + ' 90% 73%)';
+  for (let i = 0; i < 2 + (index % 4); i++)
+    oval(-10 + i * 5, -20 - ((i * 7 + index) % 11), 2, 2, fruit);
+  ctx.restore();
+}

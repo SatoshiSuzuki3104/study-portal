@@ -153,3 +153,11 @@ in the selected room, one confirmed harvest ordinal per item, with season and
 source checks and replay protection. Every harvest is recorded individually
 through the existing state reducer, and persisted by the existing host
 transaction. This is not an unattended background farming mode.
+
+### Aquatic terrain
+The sea forest uses a continuous water surface and visible ripples around
+tree roots rather than a floating land tile. The abyss uses a continuous
+sediment basin, rock formations, aquatic plants, subtle particles and
+bioluminescent trees; it has no sky, sun, moon or floating platform. Logical
+positions, hit targets and harvesting rules are unchanged. The astronomical
+background is shown in sky-bearing locations rather than underwater.

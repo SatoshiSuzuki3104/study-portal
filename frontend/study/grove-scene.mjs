@@ -188,7 +188,24 @@ function drawTree(ctx, species, x, y, size = 1, shadow = true) {
   ]);
   line(ctx, '#785b42', 2.6, 0, -12, -9, -23);
   line(ctx, '#785b42', 2.3, 1, -16, 8, -28);
-  if (kind === 'palm') {
+  if (species.id === 'glow-tree') {
+    for (const [a, b] of [
+      [-18, -34],
+      [-8, -46],
+      [5, -48],
+      [18, -33],
+      [12, -22],
+      [-15, -18],
+    ]) {
+      line(ctx, '#295c70', 4.4, 0, -4, a * 0.45, b * 0.5, a, b);
+      line(ctx, '#70bfbe', 1.7, 0, -4, a * 0.45, b * 0.5, a, b);
+      oval(ctx, a, b, 6.2, 6.2, '#70fadb29');
+      oval(ctx, a, b, 3.4, 4, '#9af9e8');
+      oval(ctx, a - 0.6, b - 1, 1.5, 1.7, '#f1ffee');
+      line(ctx, '#65bfbd', 1.6, a * 0.7, b * 0.7, a * 0.7 - 6, b * 0.7 - 5);
+    }
+    oval(ctx, 0, -5, 10, 3, '#5dcdb078');
+  } else if (kind === 'palm') {
     line(ctx, '#906649', 5, 0, 0, -1, -21, 2, -40);
     for (let j = 0; j < 7; j++) {
       const x = (j - 3) * 6;
@@ -276,7 +293,205 @@ function drawTree(ctx, species, x, y, size = 1, shadow = true) {
   }
   ctx.restore();
 }
+// Aquatic locations retain the invisible logical cells; there is no land platform.
+function drawOcean(ctx, night) {
+  ctx.fillStyle = gradient(
+    ctx,
+    0,
+    0,
+    245,
+    night ? ['#131f40', '#314a69', '#58899a'] : ['#8cc9e2', '#d5f4ee', '#addbdf'],
+  );
+  ctx.fillRect(0, 0, W, 245);
+  oval(ctx, 1010, 91, 53, 53, night ? '#d7e5e9' : '#fff2c8');
+  for (let i = 0; i < 5; i++) {
+    const x = 80 + i * 250,
+      y = 72 + seed(i + 6) * 95;
+    oval(ctx, x, y, 72, 10, '#f5ffff35');
+    oval(ctx, x - 20, y - 8, 46, 12, '#f5ffff45');
+  }
+  ctx.fillStyle = gradient(
+    ctx,
+    0,
+    220,
+    H,
+    night ? ['#477788', '#225966', '#112f49'] : ['#8bcfd6', '#3b9eb6', '#146881'],
+  );
+  ctx.fillRect(0, 220, W, H - 220);
+  line(ctx, night ? '#b1d2e04d' : '#e8ffffa0', 1.6, 0, 220, W, 220);
+  // Perspective-scaled wavelets: continuous sea, no checkerboard or islands.
+  for (let i = 0; i < 128; i++) {
+    const y = 225 + seed(i * 3 + 9) * 560;
+    const x = seed(i * 7 + 4) * (W + 100) - 50;
+    const depth = (y - 220) / 580;
+    const length = 11 + depth * (38 + seed(i) * 65);
+    const color = i % 4 === 0 ? '#d9ffff70' : '#c5f6f337';
+    line(
+      ctx,
+      color,
+      0.8 + depth * 2,
+      x,
+      y,
+      x + length * 0.28,
+      y - 2 - depth * 4,
+      x + length * 0.68,
+      y + depth * 3,
+      x + length,
+      y,
+    );
+  }
+  for (let i = 0; i < 16; i++) {
+    const y = 230 + i * i * 2.15,
+      x = 995 + (seed(i) - 0.5) * (55 + i * 3);
+    line(ctx, night ? '#d9f7ff36' : '#fff6c744', 3, x - 20 - i, y, x + 12 + i, y);
+  }
+}
+function kelp(ctx, x, y, size, bright) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(size, size);
+  for (let i = 0; i < 5; i++) {
+    const offset = (i - 2) * 8,
+      h = 30 + seed(i + Math.round(x)) * 32;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.bezierCurveTo(offset * 2, -h * 0.35, -offset * 0.9, -h * 0.7, offset, -h);
+    ctx.strokeStyle = bright ? '#53bdb7' : '#2e747f';
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+    for (let j = 1; j < 5; j++) {
+      const y = (-h * j) / 5;
+      oval(
+        ctx,
+        offset * (j / 5) + (j % 2 ? 6 : -6),
+        y,
+        8,
+        2.5,
+        bright ? '#469e9b' : '#245c6c',
+        j % 2 ? -0.5 : 0.5,
+      );
+    }
+  }
+  ctx.restore();
+}
+function drawAbyss(ctx, night) {
+  ctx.fillStyle = gradient(
+    ctx,
+    0,
+    0,
+    H,
+    night ? ['#07162c', '#102c43', '#071f31'] : ['#113a59', '#09273e', '#071e2f'],
+  );
+  ctx.fillRect(0, 0, W, H);
+  // Dim diffuse light filtering from far above, never a surface sky or sun.
+  for (let i = 0; i < 5; i++) {
+    const x = 110 + i * 210;
+    poly(ctx, night ? '#4ebbc307' : '#67d9de0d', [
+      [x, 0],
+      [x + 38, 0],
+      [x + 220, 490],
+      [x + 95, 455],
+    ]);
+  }
+  poly(ctx, '#102b3d', [
+    [0, 270],
+    [90, 233],
+    [180, 300],
+    [303, 238],
+    [445, 300],
+    [590, 248],
+    [732, 280],
+    [895, 220],
+    [1050, 285],
+    [1200, 240],
+    [1200, 800],
+    [0, 800],
+  ]);
+  // A continuous sediment basin fills the bottom of the frame.
+  ctx.beginPath();
+  ctx.moveTo(0, 365);
+  ctx.bezierCurveTo(205, 259, 370, 309, 570, 286);
+  ctx.bezierCurveTo(805, 265, 1038, 321, 1200, 280);
+  ctx.lineTo(W, H);
+  ctx.lineTo(0, H);
+  ctx.closePath();
+  ctx.fillStyle = gradient(ctx, 0, 285, H, ['#175268', '#174256', '#102e40']);
+  ctx.fill();
+  for (let i = 0; i < 122; i++) {
+    const x = seed(i * 7 + 3) * W,
+      y = 325 + seed(i * 11 + 10) * 475;
+    oval(ctx, x, y, 1 + seed(i) * 5, 0.6 + seed(i + 1) * 2, '#6bafa72b');
+  }
+  // Rock contours and patches of coral on the edges, leaving harvest targets unobscured.
+  for (const [x, y, r] of [
+    [65, 480, 70],
+    [1145, 520, 64],
+    [80, 710, 95],
+    [1080, 740, 82],
+    [250, 763, 57],
+    [980, 350, 41],
+    [240, 350, 39],
+  ]) {
+    oval(ctx, x, y + 12, r * 1.25, r * 0.25, '#071c2b9c');
+    poly(ctx, '#295267', [
+      [x - r, y],
+      [x - r * 0.55, y - r * 0.55],
+      [x + r * 0.15, y - r * 0.72],
+      [x + r * 0.75, y - r * 0.28],
+      [x + r, y + 8],
+      [x, y + r * 0.24],
+    ]);
+    poly(ctx, '#3f6c78', [
+      [x - r * 0.55, y - r * 0.55],
+      [x + r * 0.15, y - r * 0.72],
+      [x + r * 0.75, y - r * 0.28],
+      [x - r * 0.03, y - r * 0.11],
+    ]);
+    kelp(ctx, x - r * 0.45, y - r * 0.2, r / 65, true);
+  }
+  for (let i = 0; i < 31; i++) {
+    const x = seed(i * 11 + 4) * W,
+      y = seed(i * 13 + 17) * H;
+    ctx.beginPath();
+    ctx.arc(x, y, 1.6 + seed(i + 6) * 5, 0, Math.PI * 2);
+    ctx.strokeStyle = '#a7e9ee38';
+    ctx.lineWidth = 1.1;
+    ctx.stroke();
+  }
+  for (let i = 0; i < 22; i++) {
+    const x = seed(i * 17 + 10) * W,
+      y = seed(i * 9 + 5) * H;
+    oval(ctx, x, y, 2, 2, '#a3f7e931');
+    oval(ctx, x, y, 0.9, 0.9, '#c5ffeea0');
+  }
+}
+function drawWaterRoots(ctx, x, y) {
+  ctx.save();
+  ctx.translate(x, y);
+  oval(ctx, 0, 1, 20, 7, '#154b6570');
+  for (const [a, b] of [
+    [-12, 1],
+    [-6, 7],
+    [9, 4],
+    [15, 0],
+  ])
+    line(ctx, '#315c676f', 2, 0, -1, a, b);
+  for (const [rx, ry] of [
+    [12, 3.6],
+    [18, 5.8],
+    [24, 8],
+  ]) {
+    ctx.beginPath();
+    ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+    ctx.strokeStyle = '#c1faff99';
+    ctx.lineWidth = 0.7;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
 function drawBackdrop(ctx, biome, night) {
+  if (biome === 'ocean') return drawOcean(ctx, night);
+  if (biome === 'abyss') return drawAbyss(ctx, night);
   const c = palette[biome] || palette.meadow;
   ctx.fillStyle = gradient(
     ctx,
@@ -310,16 +525,6 @@ function drawBackdrop(ctx, biome, night) {
       const x = i * 350;
       oval(ctx, x, 265 + (i % 2) * 35, 260, 51, '#f4d6a050');
       oval(ctx, x + 80, 275 + (i % 2) * 35, 130, 29, '#b57d4c32');
-    }
-  } else if (biome === 'abyss' || biome === 'ocean') {
-    for (let i = 0; i < 26; i++) {
-      const x = seed(i) * W,
-        y = seed(i + 26) * H;
-      ctx.beginPath();
-      ctx.arc(x, y, 2 + seed(i + 1) * 8, 0, Math.PI * 2);
-      ctx.strokeStyle = '#b9f3ff69';
-      ctx.lineWidth = 1.3;
-      ctx.stroke();
     }
   } else if (biome === 'volcano') {
     for (let i = 0; i < 3; i++) {
@@ -601,6 +806,8 @@ export function groveScene({
   const root = n('div', '', 'nx-grove-world');
   const stage = n('div', '', 'nx-grove-stage');
   stage.dataset.biome = biome.id;
+  stage.dataset.terrain =
+    biome.id === 'ocean' ? 'open-water' : biome.id === 'abyss' ? 'seafloor' : 'island';
   const canvas = n('canvas');
   canvas.width = W;
   canvas.height = H;
@@ -615,16 +822,18 @@ export function groveScene({
     .filter((e) => e.species);
   if (ctx) {
     drawBackdrop(ctx, biome.id, night);
-    if (patterns.length) drawConstellations(ctx, patterns);
+    if (patterns.length && biome.id !== 'abyss') drawConstellations(ctx, patterns);
     ctx.save();
     ctx.translate(ORIGIN_X, ORIGIN_Y);
     ctx.scale(SCALE, SCALE);
-    for (const { cell, species } of [...entries].sort((a, b) => a.cell.y - b.cell.y))
-      drawTree(ctx, species, cell.x, cell.y + 3, 0.93);
+    for (const { cell, species } of [...entries].sort((a, b) => a.cell.y - b.cell.y)) {
+      if (biome.id === 'ocean') drawWaterRoots(ctx, cell.x, cell.y + 3);
+      drawTree(ctx, species, cell.x, cell.y + 3, 0.93, biome.id !== 'ocean');
+    }
     ctx.restore();
   }
   stage.append(canvas);
-  if (patterns.length) {
+  if (patterns.length && biome.id !== 'abyss') {
     const stars = n('span', '', 'nx-grove-sr');
     stars.setAttribute('role', 'img');
     stars.setAttribute('aria-label', '獲得した星空 ' + patterns.map((p) => p.name).join('、'));
@@ -633,7 +842,10 @@ export function groveScene({
   const stageTitle = n('div', '', 'nx-grove-stage-title');
   stageTitle.append(
     n('strong', biome.name),
-    n('small', trees.length + ' / 25 本 ｜ ' + (night ? '夜' : '昼')),
+    n(
+      'small',
+      trees.length + ' / 25 本 ｜ ' + (biome.id === 'abyss' ? '深海' : night ? '夜' : '昼'),
+    ),
   );
   stage.append(stageTitle);
   const basket = button(

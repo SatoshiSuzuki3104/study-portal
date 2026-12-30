@@ -125,6 +125,11 @@ test('install caches all declared app files and preserves compatibility entrypoi
     'frontend/home/character-art.js',
     'frontend/home/observatory.css',
     'frontend/home/observatory.js',
+    'frontend/study/grove-log.mjs',
+    'frontend/study/grove-ecosystem.mjs',
+    'frontend/study/grove-tree-catalog.mjs',
+    'frontend/study/grove-catalog.mjs',
+    'frontend/study/grove-cuisine-catalog.mjs',
   ]) {
     const response = await w.fetchEvent(scope + asset);
     assert.equal(await response.text(), 'app', asset);
