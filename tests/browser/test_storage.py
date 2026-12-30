@@ -172,7 +172,8 @@ def check_home_diary_todo(browser):
     ).to_be_visible()
     expect(
         page.locator("#diary418Pane").get_by_text(
-            "「昨日・今日・明日」ボタンで選ばれる日付も、毎朝4時に切り替わります。"
+            "「前日・翌日」は選択中の日付を基準に、1日ずつ移動します。"
+            "「昨日・今日・明日」の日付は毎朝4時（日本時間）に切り替わります。"
         )
     ).to_be_visible()
     expect(
