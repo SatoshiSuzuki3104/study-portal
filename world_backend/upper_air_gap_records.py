@@ -10,6 +10,7 @@ import json
 import os
 import re
 import statistics
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -268,17 +269,32 @@ def audit(now, days, read=db_get, *, strict=False):
     saved = {metric: set() for metric in METRICS}
     rejected = 0
     for offset in range(0, 50000, 500):
-        rows = read(
-            {
-                "select": "record_id,metric_id,source_id,data_type,location_id,local_date,payload",
-                "metric_id": "in.(" + ",".join(sorted(METRICS)) + ")",
-                "local_date": "gte." + str(start),
-                "and": "(local_date.lte." + str(end) + ")",
-                "order": "record_id.asc",
-                "limit": 500,
-                "offset": offset,
-            }
-        )
+        try:
+            rows = read(
+                {
+                    "select": "record_id,metric_id,source_id,data_type,location_id,local_date,payload",
+                    "metric_id": "in.(" + ",".join(sorted(METRICS)) + ")",
+                    "local_date": "gte." + str(start),
+                    "and": "(local_date.lte." + str(end) + ")",
+                    # Match world500_records_day, with a unique tie-breaker.
+                    "order": "local_date.asc,metric_id.asc,data_type.asc,record_id.asc",
+                    "limit": 500,
+                    "offset": offset,
+                }
+            )
+        except (OSError, ValueError) as exc:
+            if not strict:
+                raise
+            reason = (
+                f"HTTP {exc.code}"
+                if isinstance(exc, urllib.error.HTTPError)
+                else type(exc).__name__
+            )
+            # Never log request URLs, credentials or a partial coverage count.
+            print(
+                "DB audit read failed", reason, "offset", offset, "coverage unverified", flush=True
+            )
+            raise SystemExit(1) from None
         for row in rows:
             p = row["payload"]
             metric = row["metric_id"]

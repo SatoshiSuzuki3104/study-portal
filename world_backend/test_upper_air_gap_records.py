@@ -3,6 +3,7 @@
 import datetime as dt
 import io
 import unittest
+import urllib.error
 from contextlib import redirect_stdout
 from unittest.mock import Mock, patch
 
@@ -108,6 +109,26 @@ class GapRecordTests(unittest.TestCase):
                 read.assert_called_once()
                 self.assertIn(f"DB coverage {covered} / 59", output.getvalue())
                 self.assertIn(f"rejected records {rejected}", output.getvalue())
+
+    def test_audit_cli_read_failure_is_not_missing_coverage(self):
+        error = urllib.error.HTTPError("https://example.org/private", 500, "private", {}, None)
+        with (
+            patch("sys.argv", ["audit", "--source", "audit"]),
+            patch("upper_air_gap_records.db_get", side_effect=error) as read,
+            redirect_stdout(io.StringIO()) as output,
+            self.assertRaises(SystemExit) as failure,
+        ):
+            main()
+        self.assertEqual(failure.exception.code, 1)
+        read.assert_called_once()
+        params = read.call_args.args[0]
+        self.assertEqual(
+            params["order"], "local_date.asc,metric_id.asc,data_type.asc,record_id.asc"
+        )
+        self.assertEqual(params["limit"], 500)
+        self.assertEqual(
+            output.getvalue().strip(), "DB audit read failed HTTP 500 offset 0 coverage unverified"
+        )
 
     def test_complete_forecast(self):
         row = model_records(forecast(), NOW)[0]
