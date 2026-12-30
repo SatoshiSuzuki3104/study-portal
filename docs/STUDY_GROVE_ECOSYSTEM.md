@@ -78,3 +78,45 @@ persistent multi-tab behavior, real workout records, or public deployment.
 - The event timeline supports type, island, material, and time filtering;
   the diary reducer includes meals and material events. No independent
   writes or actual exercise/diary/backup integration have been introduced.
+
+## Functional MVP and trial grove
+
+The preceding phase-1 sections describe the original isolated engine. This
+follow-up connects the timer, a small interactive garden, warehouse, tomato
+processing, simple recipes, HP collection, constellation fusion, animated
+icons, history and a diary-copy summary.
+
+- The trial garden is intentionally synthetic, starts with 20 harvest
+  credits, tomato/rice/egg/water/oil/salt/star trees, a gold rabbit and two
+  constellation-IV trees. It exists only in module memory; no demo operation
+  enters the account-scoped ledger, real progress, diary or backups. Reset
+  simply replaces the demo state. Switch demo/real from the grove panel.
+- Tomato processing consumes three tracked tomato units and creates a
+  ketchup lot with its parent input lots. The omelet-rice recipe displays
+  general real ingredients/steps separately from fictional decoration.
+- Optional fields `groveStudyQueue` and `grove` are introduced in the existing
+  account-scoped IDB ledger object (no DB/object-store name, root schema,
+  timer-session shape or other storage key changes). Explicit live timer
+  finalization enqueues a source; hidden-tab valid NEXUS completion also
+  enqueues. Manual, imported, stale/review-required and preexisting sessions
+  are not credited. Claims validate the current session interval against
+  the queued source, count each unique ID once and commit grove state together
+  with queue/claim status by the existing read-write repository. Timer records
+  are never edited by grove. Source queue and game state remain account scoped.
+- Export includes optional grove fields. Existing study merge-backup preserves
+  local grove state and intentionally does not restore imported grove state;
+  the UI discloses this MVP limitation. A future reviewed validation and
+  conflict-resolution policy is needed before grove imports/merging.
+- Real exercise is explicitly self-reported, with a confirmation and
+  three-reward daily cap. It is not sensor verified. Local tampering cannot be
+  completely prevented. Diary copy is manual: no automatic editing of diary
+  prose in the MVP.
+- Hidden development chronicle: in the trial grove, click its heading five
+  consecutive times (keyboard Enter also works). Actual prior GitHub
+  timestamps and links are shown; the timeline points to the live PR commit
+  list. Future changes should append verified prior commit records; a commit
+  cannot truthfully contain its own SHA. Rollback of this UI hides the optional
+  fields but preserves them; old timer code continues to use the existing
+  ledger data contract.
+- Cache revision includes the new module dependencies and roadmap v2 assets;
+  PWA regression asserts that all grove modules are precached.

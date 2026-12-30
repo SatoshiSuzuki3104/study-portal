@@ -314,7 +314,7 @@ test('real recipes have complete ingredient sources, real quantities and no fant
   const fantasy = new Set(FANTASY_FLAVOURS.map((row) => row.materialId));
   assert.equal(PANTRY_TREES.length, 48);
   assert.equal(PANTRY_TREES.filter((row) => row.category === 'seasoning').length, 27);
-  assert.equal(RECIPES.length, 15);
+  assert.equal(RECIPES.length, 16);
   for (const recipe of RECIPES) {
     assert.ok(recipe.steps.length >= 3);
     assert.equal(recipe.servings, 2);
@@ -443,4 +443,101 @@ test('selected real recipe checks stock, consumes oldest lots and records dated 
     core.cookRecipe(initial, { ...event, id: 'invalid', flavourId: 'ingredient-salt' }, at + 500),
   );
   assert.equal(initial.meals.length, 0);
+});
+
+test('real timer queue claims only explicitly finalized eligible sessions, once, and demo is isolated', async () => {
+  const core = await load();
+  const adapter = await import('../../frontend/study/grove-mvp.mjs');
+  const { emptyLedger, startSession, finishSession } =
+    await import('../../frontend/study/roadmap-core.mjs');
+  const ledger = emptyLedger();
+  startSession(ledger, {
+    id: 'timer',
+    qualification: 'met',
+    mode: 'external',
+    now: at - 25 * 60_000,
+    owner: 'tab',
+  });
+  finishSession(ledger, 'timer', at);
+  assert.equal(adapter.enqueueGroveStudy(ledger, 'timer'), true);
+  assert.equal(adapter.enqueueGroveStudy(ledger, 'timer'), false);
+  ledger.sessions.push({ id: 'manual', mode: 'manual', start: at, end: at + 25 * 60_000 });
+  assert.equal(adapter.enqueueGroveStudy(ledger, 'manual'), false);
+  const game = adapter.claimGroveStudy(ledger, scope, 'seed', at);
+  assert.equal(game.ms, 25 * 60_000);
+  assert.equal(game.ecosystem.trees.length, 1);
+  assert.equal(adapter.claimGroveStudy(ledger, scope, 'seed', at).ecosystem.trees.length, 1);
+  const demo = adapter.createGroveDemo(at);
+  assert.notEqual(demo.scope, game.ecosystem.scope);
+  assert.equal(adapter.availableHarvestOrdinals(demo).length, 20);
+  assert.equal(game.ecosystem.earnedTrees, 1);
+  assert.throws(() => adapter.claimGroveStudy(ledger, 'other', 'seed', at));
+});
+
+test('three harvested tomatoes create one ketchup and a real-provenance omurice', async () => {
+  const core = await load();
+  const { createGroveDemo, availableHarvestOrdinals } =
+    await import('../../frontend/study/grove-mvp.mjs');
+  let state = createGroveDemo(at);
+  const demoScope = state.scope;
+  const tomato = state.trees.find((row) => row.speciesId === 'pantry-tomato');
+  let index = 0;
+  const harvest = (tree) => {
+    state = core.harvestTree(
+      state,
+      {
+        scope: demoScope,
+        id: 'harvest-' + index++,
+        at,
+        treeId: tree.id,
+        ordinal: availableHarvestOrdinals(state)[0],
+      },
+      at,
+    );
+  };
+  const process = {
+    scope: demoScope,
+    id: 'ketchup',
+    at,
+    processingId: 'tomato-ketchup',
+    confirmed: true,
+  };
+  assert.throws(() => core.processMaterial(state, process, at), /不足/);
+  for (let i = 0; i < 3; i++) harvest(tomato);
+  state = core.processMaterial(state, process, at);
+  assert.equal(state.inventory['ingredient-tomato'], 0);
+  assert.equal(state.inventory['ingredient-ketchup'], 1);
+  assert.equal(
+    state.lots.find((row) => row.materialId === 'ingredient-ketchup').parentLots.length,
+    3,
+  );
+  assert.equal(core.processMaterial(state, process, at), state);
+  for (const id of [
+    'pantry-egg',
+    'pantry-egg',
+    'pantry-rice',
+    'pantry-water',
+    'pantry-oil',
+    'pantry-salt',
+    'star-tree',
+  ]) {
+    harvest(state.trees.find((row) => row.speciesId === id));
+  }
+  assert.ok(core.recipeChecklist(state, 'omurice').every((row) => row.ready));
+  state = core.cookRecipe(
+    state,
+    {
+      scope: demoScope,
+      id: 'omurice',
+      at,
+      recipeId: 'omurice',
+      confirmed: true,
+      flavourId: 'tree-material-star-tree',
+    },
+    at,
+  );
+  assert.equal(state.meals.length, 1);
+  assert.equal(state.inventory['ingredient-ketchup'], 0);
+  assert.ok(state.meals[0].consumed.some((row) => row.lotId === 'processed-lot:ketchup'));
+  assert.equal(state.meals[0].createdAt, at);
 });

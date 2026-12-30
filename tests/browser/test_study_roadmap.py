@@ -37,6 +37,23 @@ def run_browser(browser, width):
     picker = dialog.get_by_role("group", name="学習する資格")
     labels = picker.get_by_role("button").all_text_contents()
     assert len(labels) == len(set(labels)) and all(1 <= len(label) <= 3 for label in labels)
+    assert picker.locator("fieldset").count() == 7
+    assert picker.evaluate("group => group.scrollWidth <= group.clientWidth")
+    for label in ("一建学", "気象士"):
+        picker.get_by_text(label, exact=True).click()
+    results = dialog.locator("details").filter(has_text="受験履歴・登録")
+    results.locator("summary").click()
+    results.get_by_label("受験年（西暦）").fill("2024")
+    for outcome in ("❌ 不合格", "⭕ 合格"):
+        results.get_by_text(outcome, exact=True).click()
+        results.get_by_text("2024年 " + outcome, exact=True).wait_for()
+    picker.get_by_text("一建学", exact=True).click()
+    assert results.get_by_text("削除").count() == 0
+    picker.get_by_text("気象士", exact=True).click()
+    assert results.get_by_text("削除").count() == 2
+    page.once("dialog", lambda prompt: prompt.accept())
+    results.get_by_text("削除").first.click()
+    results.get_by_text("2024年 ⭕ 合格", exact=True).wait_for(state="detached")
     for label in ("高甲機", "二建製"):
         choice = picker.get_by_text(label, exact=True)
         choice.click()
@@ -230,6 +247,76 @@ def run_context_regression(browser):
     context.close()
 
 
+def run_grove(browser, width):
+    context = browser.new_context(viewport={"width": width, "height": 850}, service_workers="block")
+    context.route("**/*", serve_local)
+    page = context.new_page()
+    page.goto(ORIGIN, wait_until="domcontentloaded")
+    launch = page.locator("#nx-roadmap-launch")
+    launch.wait_for(timeout=30000)
+    launch.click()
+    dialog = page.locator("#nx-roadmap-dialog")
+    dialog.get_by_role("button", name="学習の森で遊ぶ・試遊", exact=True).click()
+    dialog.get_by_role("button", name="試遊の森", exact=True).click()
+    for _ in range(3):
+        dialog.get_by_role("button", name="トマトの木を収穫", exact=True).click()
+    for name in ("米", "水", "卵", "卵", "サラダ油", "塩", "星の木"):
+        label = name + ("を収穫" if name == "星の木" else "の木を収穫")
+        dialog.get_by_role("button", name=label, exact=True).click()
+    for _ in range(3):
+        dialog.get_by_role("button", name="ウサギの素材採取", exact=True).click()
+    dialog.get_by_role("button", name="倉庫・加工", exact=True).click()
+    assert dialog.get_by_text("トマト × 3", exact=True).is_visible()
+    dialog.get_by_role("button", name="ケチャップを作る", exact=True).click()
+    assert dialog.get_by_text("ケチャップ × 1", exact=True).is_visible()
+    assert dialog.get_by_role("button", name="ケチャップを作る", exact=True).is_disabled()
+    dialog.get_by_role("button", name="料理", exact=True).click()
+    dialog.get_by_label("幻想の隠し味・装飾（ゲーム内）").select_option("tree-material-star-tree")
+    dialog.get_by_role("button", name="料理を完成", exact=True).click()
+    assert dialog.get_by_text("🍳 ケチャップオムライス", exact=False).is_visible()
+    dialog.get_by_role("button", name="合成・星座", exact=True).click()
+    dialog.get_by_role("button", name="2本を合成", exact=True).click()
+    assert dialog.locator(".nx-grove-card p").filter(has_text="✨").count() == 1
+    dialog.get_by_role("button", name="森・動物", exact=True).click()
+    dialog.get_by_role("button", name="夜空を試す", exact=True).click()
+    assert dialog.get_by_role("img", name="獲得した星空", exact=False).is_visible()
+    title = dialog.get_by_role("heading", name="試遊の森", exact=True)
+    for _ in range(5):
+        title.click()
+    assert dialog.get_by_role("heading", name="開発記念館", exact=True).is_visible()
+    dialog.get_by_role("button", name="図鑑・履歴", exact=True).click()
+    assert dialog.get_by_text("ケチャップオムライス 完成", exact=True).is_visible()
+    dialog.get_by_role("button", name="実際の森", exact=True).click()
+    dialog.get_by_role("button", name="森を開始・学習報酬を受け取る", exact=True).click()
+    dialog.get_by_text("学習報酬を確認しました", exact=True).wait_for()
+    assert dialog.get_by_text("収穫権：0回", exact=True).is_visible()
+    # The actual external timer is controlled with a synthetic clock, not injected
+    # game credits; the exercise verifies persistent IDB state and reload.
+    dialog.get_by_role("button", name="タイマー", exact=True).click()
+    page.evaluate("window.groveClock = Date.now()-26*60000; Date.now = () => window.groveClock")
+    dialog.get_by_text("ChatGPT・参考書等の外部学習を開始", exact=True).click()
+    page.wait_for_function(
+        "document.querySelector('#nx-roadmap-launch').classList.contains('is-running')"
+    )
+    page.evaluate("window.groveClock += 26*60000")
+    page.once("dialog", lambda prompt: prompt.accept())
+    dialog.get_by_text("停止・登録", exact=True).click()
+    dialog.get_by_text("学習時間を保存しました", exact=True).wait_for()
+    dialog.get_by_role("button", name="森で遊ぶ", exact=True).click()
+    dialog.get_by_role("button", name="確定した学習報酬を確認", exact=True).click()
+    dialog.get_by_text("収穫権：1回", exact=True).wait_for()
+    page.reload(wait_until="domcontentloaded")
+    launch.wait_for(timeout=30000)
+    launch.click()
+    dialog.get_by_role("button", name="森で遊ぶ", exact=True).click()
+    assert dialog.get_by_text("収穫権：1回", exact=True).is_visible()
+    dialog.get_by_role("button", name="確定した学習報酬を確認", exact=True).click()
+    dialog.get_by_text("学習報酬を確認しました", exact=True).wait_for()
+    assert dialog.get_by_text("収穫権：1回", exact=True).is_visible()
+    assert dialog.bounding_box()["width"] <= width
+    context.close()
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--engine", choices=("chromium", "webkit"), default="chromium")
@@ -239,7 +326,10 @@ if __name__ == "__main__":
         browser = getattr(playwright, args.engine).launch(executable_path=args.executable_path)
         for viewport_width in (390, 1280):
             run_browser(browser, viewport_width)
-            print(f"{args.engine} {viewport_width}px: roadmap, timer, reload and gesture passed")
+            run_grove(browser, viewport_width)
+            print(
+                f"{args.engine} {viewport_width}px: roadmap, timer, reload, gesture, grove demo, processing and persistence passed"
+            )
         run_context_regression(browser)
         print(f"{args.engine}: real IDB account switch, zero-hour plan, budget restore passed")
         browser.close()
