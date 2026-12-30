@@ -105,6 +105,7 @@ def check_asset_payload_traffic(browser, validators=False):
         "grove-ecosystem.mjs",
         "grove-mvp.mjs",
         "grove-ui.mjs",
+        "grove-log.mjs",
     ):
         assert "./frontend/study/" + asset in urls, asset
 
@@ -467,6 +468,7 @@ def main(executable_path=None):
                 "frontend/study/grove-ecosystem.mjs",
                 "frontend/study/grove-mvp.mjs",
                 "frontend/study/grove-ui.mjs",
+                "frontend/study/grove-log.mjs",
                 "memory-loader.js?v=1",
                 "memory.js?v=6.0-voice11",
                 world_loader,

@@ -216,6 +216,25 @@ def run_context_regression(browser):
     assert dialog.get_by_label("1番目の島に成木が25本").is_visible()
     dialog.get_by_text("次の島", exact=True).click()
     assert dialog.get_by_label("2番目の島に成木が23本").is_visible()
+    dialog.get_by_role("button", name="樹木図鑑").click()
+    assert dialog.get_by_text("累計 48本", exact=False).is_visible()
+    dialog.get_by_label("表示する木").select_option(label="発見済み")
+    assert dialog.locator(".nx-grove-list details").count() > 0
+    dialog.get_by_role("button", name="森へ戻る").click()
+    dialog.get_by_role("button", name="運動ログ").click()
+    dialog.get_by_label("時間・回数").fill("12")
+    page.once("dialog", lambda prompt: prompt.accept())
+    dialog.get_by_role("button", name="運動を記録").click()
+    dialog.get_by_text("運動 1件　・　動物 1匹").wait_for()
+    assert read("fixture-a")["groveLog"]["workouts"] == []
+    assert "運動 1件" in page.locator("#diary418List").evaluate(
+        "e => e.previousElementSibling.textContent"
+    )
+    dialog.get_by_role("button", name="森へ戻る").click()
+    dialog.get_by_role("button", name="森の日記").click()
+    assert "運動 1件" in dialog.locator(".nx-grove-journal").inner_text()
+    dialog.get_by_label("集計期間").select_option(label="累計")
+    assert "植樹 48本" in dialog.locator(".nx-grove-journal").inner_text()
     dialog.get_by_role("button", name="ロードマップ", exact=True).click()
     assert dialog.get_by_text("残り推定 15時間（15〜15時間）", exact=True).count() >= 1
     assert dialog.get_by_text("合格圏の目標得点に到達する予測日：", exact=False).count() == 0
@@ -242,6 +261,7 @@ def run_context_regression(browser):
         page.once("dialog", lambda prompt: prompt.accept())
         dialog.get_by_text("選択したJSONを追加（既存データ保持）", exact=True).click()
         dialog.get_by_text("追加復元しました", exact=True).wait_for()
+        assert read("fixture-b")["groveLog"] == backup["groveLog"]
         assert read("fixture-b")["budget"] == (backup["budget"] if restore else original)
         assert read("fixture-a")["budget"] == original
     context.close()
@@ -314,6 +334,14 @@ def run_grove(browser, width):
     dialog.get_by_text("学習報酬を確認しました", exact=True).wait_for()
     assert dialog.get_by_text("収穫権：1回", exact=True).is_visible()
     assert dialog.bounding_box()["width"] <= width
+    page.once("dialog", lambda prompt: prompt.accept())
+    dialog.get_by_role("button", name="筋トレを記録（自己申告）", exact=True).click()
+    dialog.get_by_text("森の記録を保存しました", exact=True).wait_for()
+    dialog.get_by_role("button", name="運動ログ", exact=True).click()
+    assert dialog.get_by_text("運動 1件　・　動物 1匹").is_visible()
+    dialog.get_by_role("button", name="森へ戻る").click()
+    dialog.get_by_role("button", name="樹木図鑑", exact=True).click()
+    assert dialog.get_by_text("累計 1本", exact=False).is_visible()
     context.close()
 
 
