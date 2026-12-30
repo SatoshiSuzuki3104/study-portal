@@ -79,6 +79,7 @@
     if (!Number.isInteger(o.sel.sub) || !a.subjects[o.sel.sub]) o.sel.sub = 0;
     if (typeof o.common !== 'string') throw Error('共通プロンプトの形式が不正です');
     o.opts = { ...d.opts, ...(plain(o.opts) ? o.opts : {}) };
+    if (o.birdSightings !== undefined) o.birdSightings = birdMap(o.birdSightings);
     o.v15 = normalizeV15(o.v15);
     o.paperStudy = normalizePaperStudy(o.paperStudy);
     o.practiceStudy = normalizePractice(o.practiceStudy);
@@ -400,6 +401,29 @@
       });
       return expOwner() === scope && result ? result : { status: 'unavailable' };
     },
+  };
+  // Immutable bird sightings use the existing account payload and normal sync schedule.
+  // Device-local guest sightings are never published automatically.
+  window.portalBirdHistory = (scope, rows) => {
+    if (!scope || scope !== accountKey || !expOwner() || restoreInFlight || rendering || busy)
+      return null;
+    if (!Array.isArray(rows)) throw Error('野鳥観察記録の形式が不正です');
+    const current = birdMap(state.birdSightings);
+    const next = { ...current };
+    for (const row of rows) {
+      if (row?.scope !== scope) throw Error('観察記録の保存先が異なります');
+      const key = 'bird:' + row?.id;
+      const entry = birdEntry(key, row);
+      if (next[key] && next[key].species !== entry.species)
+        throw Error('同じ観察IDの野鳥が異なります');
+      if (!next[key] || entry.foundAt < next[key].foundAt) next[key] = entry;
+    }
+    if (!eq(current, next)) {
+      store({ ...state, birdSightings: next });
+      state.birdSightings = next;
+      if (!busy) label('同期待ち', '野鳥観察記録を端末に保存しました。');
+    }
+    return clone(Object.values(next));
   };
   // Seven consecutive HOME activations. Never trust cached user claims.
   const brand = document.querySelector('.sp41brand');
@@ -843,6 +867,28 @@
     o.historyEpoch = e;
     return o;
   }
+  function birdEntry(key, row) {
+    if (
+      !plain(row) ||
+      typeof row.id !== 'string' ||
+      !/^[A-Za-z0-9_-]{1,100}$/.test(row.id) ||
+      key !== 'bird:' + row.id ||
+      typeof row.species !== 'string' ||
+      !/^[A-Za-z][A-Za-z0-9_-]{0,39}$/.test(row.species) ||
+      !Number.isSafeInteger(row.foundAt) ||
+      row.foundAt < 0 ||
+      row.foundAt > 8640000000000000
+    )
+      throw Error('野鳥観察記録の形式が不正です');
+    return { id: row.id, species: row.species, foundAt: row.foundAt };
+  }
+  function birdMap(value) {
+    if (value === undefined) return {};
+    if (!plain(value)) throw Error('野鳥観察記録の形式が不正です');
+    return Object.fromEntries(
+      Object.entries(value).map(([key, row]) => [key, birdEntry(key, row)]),
+    );
+  }
   function reviewNavigationWinner(base, local, remote) {
     if (local.homeReviewMode === remote.homeReviewMode) return undefined;
     const baseMode = base?.homeReviewMode ?? 'due';
@@ -882,6 +928,49 @@
         if (epoch(l) !== e) l = clearHistory(l, e);
         if (epoch(r) !== e) r = clearHistory(r, e);
       }
+      // Carry the append-only map through root fast paths, including old backups
+      // that omit the optional field. All other fields retain their prior semantics.
+      if ([b, l, r].some((value) => value.birdSightings !== undefined)) {
+        const birdSightings = merge(
+          b.birdSightings,
+          l.birdSightings,
+          r.birdSightings,
+          ['birdSightings'],
+          items,
+          choices,
+        );
+        b = { ...b, birdSightings };
+        l = { ...l, birdSightings };
+        r = { ...r, birdSightings };
+      }
+    }
+    // Append-only sightings converge by immutable ID, not by adding counters.
+    if (path.length === 1 && path[0] === 'birdSightings') {
+      const maps = [b, l, r].map(birdMap);
+      const out = {};
+      for (const key of new Set(maps.flatMap(Object.keys))) {
+        const entries = maps.map((map) => map[key]).filter(Boolean);
+        if (entries.every((entry) => entry.species === entries[0].species)) {
+          out[key] = entries.reduce((first, row) => (row.foundAt < first.foundAt ? row : first));
+        } else {
+          // Conflicting species under the same ID indicate corrupted or incompatible records.
+          // Preserve the existing explicit conflict-selection flow.
+          const local = maps[1][key] || maps[0][key];
+          const remote = maps[2][key] || maps[0][key];
+          const itemPath = [...path, key];
+          const id = JSON.stringify(itemPath);
+          if (!Object.hasOwn(choices, id))
+            items.push({
+              id,
+              path: itemPath,
+              base: clone(maps[0][key]),
+              local: clone(local),
+              remote: clone(remote),
+            });
+          out[key] = clone((choices[id] === 'remote' ? remote : local) || entries[0]);
+        }
+      }
+      return out;
     }
     if (eq(l, r)) return clone(l);
     if (eq(l, b)) return clone(r);
@@ -1583,6 +1672,7 @@
     if (
       ![
         incoming.records,
+        incoming.birdSightings,
         incoming.answers,
         incoming.answerViews,
         incoming.dailyActivity,

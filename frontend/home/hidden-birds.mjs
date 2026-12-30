@@ -1,8 +1,5 @@
-// Original pixel sprites for HOME's optional, device-local bird sightings (#842).
-const SPECIES = {
-  woodcock: { name: 'アメリカヤマシギ' },
-  tit: { name: 'シマエナガ' },
-};
+// Original pixel sprites for HOME's optional, account-scoped bird sightings (#842).
+import { SPECIES, chooseSpecies, drawBird, specialMotion } from './hidden-bird-art.mjs?v=1';
 const START_CHANCE = 0.35;
 const OPEN_CHANCE = 0.15;
 const SIZE = 44;
@@ -18,72 +15,6 @@ function element(tag, text, className) {
   return node;
 }
 
-// Pixel coordinates, not scaled/vector silhouettes: feet and torsos move on different phases.
-function drawBird(canvas, species, phase = 0) {
-  const ctx = canvas.getContext('2d');
-  const rect = (color, x, y, w, h) => {
-    ctx.fillStyle = color;
-    ctx.fillRect(x, y, w, h);
-  };
-  ctx.clearRect(0, 0, 32, 28);
-  const dark = '#392d30';
-  if (species === 'woodcock') {
-    const step = [0, 1, 1, 0, 0, -1, -1, 0][phase % 8];
-    const foot = phase % 8 >= 4 ? 1 : -1;
-    rect('#916b50', 10 + foot, 21, 2, 5);
-    rect(dark, 9 + foot, 25, 4, 1);
-    rect('#76513b', 16 - foot, 21, 2, 5);
-    rect(dark, 15 - foot, 25, 4, 1);
-    ctx.save();
-    ctx.translate(step, phase % 4 === 2 ? -1 : 0);
-    rect(dark, 3, 13, 5, 4);
-    rect(dark, 5, 10, 17, 9);
-    rect(dark, 7, 8, 14, 13);
-    rect(dark, 10, 7, 9, 15);
-    rect('#a16842', 6, 11, 15, 7);
-    rect('#c69461', 8, 9, 12, 11);
-    rect('#edc18b', 9, 18, 11, 3);
-    rect('#85563f', 6, 11, 4, 6);
-    rect('#724635', 10, 11, 9, 5);
-    rect('#d29b67', 11, 10, 7, 2);
-    rect('#b27c52', 12, 13, 6, 2);
-    rect('#e0aa75', 9, 16, 5, 2);
-    rect(dark, 18, 5, 6, 10);
-    rect(dark, 19, 4, 4, 1);
-    rect(dark, 24, 7, 1, 5);
-    rect('#bd8350', 19, 5, 5, 9);
-    rect('#f1c991', 20, 8, 4, 4);
-    rect('#66432c', 19, 7, 5, 1);
-    rect(dark, 23, 9, 2, 2);
-    rect('#fff3c8', 23, 9, 1, 1);
-    rect('#79544a', 24, 12, 3, 2);
-    rect('#a98269', 27, 13, 2, 1);
-    rect('#a98269', 29, 14, 2, 1);
-    rect(dark, 30, 15, 1, 1);
-    ctx.restore();
-  } else {
-    const hop = [0, 0, -2, -4, -2, 0, 0, 0][phase % 8];
-    rect('#74575a', 16, 23 + hop, 2, 3);
-    rect('#74575a', 21, 23 + hop, 2, 3);
-    ctx.save();
-    ctx.translate(0, hop);
-    rect(dark, 1, 12, 13, 3);
-    rect('#797686', 3, 12, 9, 1);
-    rect(dark, 10, 8, 17, 14);
-    rect(dark, 14, 5, 10, 3);
-    rect(dark, 13, 22, 11, 2);
-    rect('#c8c8d0', 11, 9, 15, 13);
-    rect('#fffdf5', 14, 6, 10, 16);
-    rect('#fffdf5', 12, 10, 14, 9);
-    rect('#9a8c97', 11, 15, 6, 4);
-    rect('#ddd2cf', 12, 18, 6, 3);
-    rect('#f4e2da', 19, 20, 5, 2);
-    rect(dark, 23, 10, 2, phase % 8 === 6 ? 1 : 2);
-    rect(dark, 27, 13, 2, 1);
-    ctx.restore();
-  }
-}
-
 function currentScope() {
   return window.portalDiscoveryContext?.()?.scope || null;
 }
@@ -96,7 +27,7 @@ function savedDraw(scope, slot, chance) {
     if (existing !== null) return JSON.parse(existing);
     const encounter =
       Math.random() < chance
-        ? { id: crypto.randomUUID(), species: Math.random() < 0.65 ? 'woodcock' : 'tit' }
+        ? { id: crypto.randomUUID(), species: chooseSpecies(Math.random()) }
         : null;
     sessionStorage.setItem(key, JSON.stringify(encounter));
     return encounter;
@@ -155,6 +86,58 @@ async function record(scope, encounter) {
   });
 }
 
+// First commit to the original per-scope IndexedDB, then publish through the existing cloud
+// account envelope. Failed/offline attempts never remove local events; the next context
+// notification, local discovery, or journal opening retries without an extra network endpoint.
+const syncQueue = new Map();
+function synchronizeSightings(scope) {
+  if (!scope || scope === 'guest' || typeof window.portalBirdHistory !== 'function')
+    return Promise.resolve(false);
+  const previous = syncQueue.get(scope) || Promise.resolve();
+  const next = previous
+    .catch(() => false)
+    .then(async () => {
+      try {
+        const local = await sightings(scope);
+        if (currentScope() !== scope) return false;
+        const remote = window.portalBirdHistory(scope, local);
+        if (!Array.isArray(remote) || currentScope() !== scope) return false;
+        const byId = new Map(local.map((row) => [row.id, row]));
+        const missing = remote.filter(
+          (row) => !byId.has(row.id) || row.foundAt < byId.get(row.id).foundAt,
+        );
+        if (missing.length) {
+          const db = await openDatabase();
+          if (currentScope() !== scope) return false;
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction('sightings', 'readwrite');
+            const store = tx.objectStore('sightings');
+            for (const row of missing) {
+              const request = store.get([scope, row.id]);
+              request.onsuccess = () => {
+                if (currentScope() !== scope) return tx.abort();
+                const existing = request.result;
+                if (existing && existing.species !== row.species) return tx.abort();
+                if (!existing || row.foundAt < existing.foundAt)
+                  store.put({ id: row.id, species: row.species, foundAt: row.foundAt, scope });
+              };
+            }
+            tx.oncomplete = resolve;
+            tx.onabort = () => reject(tx.error);
+          });
+        }
+        return currentScope() === scope;
+      } catch {
+        return false;
+      }
+    });
+  syncQueue.set(scope, next);
+  next.finally(() => {
+    if (syncQueue.get(scope) === next) syncQueue.delete(scope);
+  });
+  return next;
+}
+
 function disabled() {
   try {
     return localStorage.getItem(OFF_KEY) === '1';
@@ -204,9 +187,25 @@ collection.addEventListener('click', async () => {
   document.body.append(dialog);
   dialog.showModal();
   try {
+    await synchronizeSightings(scope);
     const rows = await sightings(scope);
     if (!dialog.open || currentScope() !== scope) return dialog.close();
-    status.textContent = '累計 ' + rows.length + '回（この端末の観察記録）';
+    status.textContent =
+      '累計 ' +
+      rows.length +
+      (scope === 'guest' ? '回（この端末の観察記録）' : '回（アカウント同期対象・端末に保存）');
+    list.append(
+      element(
+        'p',
+        '発見種 ' +
+          Object.keys(SPECIES).filter((id) => rows.some((row) => row.species === id)).length +
+          '/' +
+          Object.keys(SPECIES).length +
+          ' · レアモーション ' +
+          rows.filter((row) => specialMotion(row.id)).length +
+          '回（ゲーム内）',
+      ),
+    );
     const date = new Intl.DateTimeFormat('ja-JP', {
       timeZone: 'Asia/Tokyo',
       dateStyle: 'medium',
@@ -227,12 +226,16 @@ collection.addEventListener('click', async () => {
           found.length
             ? species.name +
                 ' · ' +
+                species.rarity +
+                ' · ' +
+                species.motion +
+                ' · ' +
                 found.length +
                 '回\n初発見：' +
                 date.format(found[0].foundAt) +
                 '\n最終発見：' +
                 date.format(found.at(-1).foundAt)
-            : '？？？ 未発見',
+            : '？？？ 未発見 · ' + species.rarity,
         ),
       );
       list.append(item);
@@ -263,8 +266,11 @@ let seenScope;
 let animation;
 let redrawPending = false;
 let scopeGeneration = 0;
+let layoutObserver;
 
 function removeBird() {
+  layoutObserver?.disconnect();
+  layoutObserver = undefined;
   active?.button.remove();
   active = null;
   clearInterval(animation);
@@ -322,7 +328,11 @@ function findFreeSpot(anchor, bird) {
     for (const x of offset ? [preferred - offset, preferred + offset] : [preferred]) {
       if (x < left || x + SIZE > right || y + SIZE > innerHeight) continue;
       const candidate = { left: x - 3, top: y - 2, right: x + SIZE + 3, bottom: y + SIZE + 2 };
-      if (!occupied.some((box) => overlaps(candidate, box))) return { x, y };
+      if (occupied.some((box) => overlaps(candidate, box))) continue;
+      // A visually empty rectangle can still be covered by a sticky header or another panel.
+      // Accept only an unobstructed anchor (or the bird already occupying this spot).
+      const hit = document.elementFromPoint(x + SIZE / 2, y + SIZE / 2);
+      if (hit && (anchor.contains(hit) || hit === bird || bird?.contains(hit))) return { x, y };
     }
   }
   return null;
@@ -340,11 +350,30 @@ function place() {
     (!dialog || dialog.contains(active.anchor)) &&
     !document.hidden &&
     document.getElementById('storageStartup')?.hidden;
-  const position = canShow ? findFreeSpot(active.anchor, button) : null;
+  let position = canShow ? findFreeSpot(active.anchor, button) : null;
+  // A start encounter may have other valid locations after a late HOME layout change.
+  if (canShow && !position && active.start) {
+    for (const get of startAnchors) {
+      const anchor = get();
+      position = findFreeSpot(anchor, button);
+      if (!position) continue;
+      active.anchor = anchor;
+      layoutObserver?.observe(anchor);
+      break;
+    }
+  }
   button.hidden = !position;
   if (position) {
     button.style.left = position.x + 'px';
     button.style.top = position.y + 'px';
+    // The fixed layer itself must be the element receiving the tap; never cover other UI.
+    const hit = document.elementFromPoint(position.x + SIZE / 2, position.y + SIZE / 2);
+    if (hit !== button && !button.contains(hit)) {
+      button.hidden = true;
+      clearInterval(animation);
+      animation = undefined;
+      return;
+    }
     if (active.frame && !active.finished && animation === undefined) {
       active.frame();
       animation = setInterval(active.frame, 150);
@@ -369,7 +398,8 @@ async function encounterAt(slot, anchors, chance) {
   if (active || pending || !scope || disabled() || !document.body.classList.contains('home-mode'))
     return;
   const draw = savedDraw(scope, slot, chance);
-  if (!draw || !SPECIES[draw.species]) return;
+  if (!draw || !Object.hasOwn(SPECIES, draw.species) || !/^[A-Za-z0-9_-]{1,100}$/.test(draw.id))
+    return;
   pending = true;
   const generation = scopeGeneration;
   try {
@@ -387,18 +417,27 @@ async function encounterAt(slot, anchors, chance) {
     canvas.setAttribute('aria-hidden', 'true');
     button.append(canvas);
     (anchor.closest('dialog') || document.body).append(button);
-    active = { scope, anchor, button };
+    active = { scope, anchor, button, start: slot === 'start' };
+    layoutObserver = new ResizeObserver(schedulePlace);
+    for (const target of [
+      anchor,
+      document.querySelector('header.nexus-command-center'),
+      document.getElementById('homePane'),
+    ]) {
+      if (target) layoutObserver.observe(target);
+    }
     place();
     const start = performance.now();
     let last = -1;
+    const special = specialMotion(draw.id);
     function frame() {
       if (active?.button !== button || !button.isConnected || document.hidden || button.hidden)
         return;
-      const tick = Math.floor((performance.now() - start) / 150);
-      const index = tick % 16;
+      const tick = Math.floor((performance.now() - start) / (special ? 110 : 150));
+      const index = tick % (special ? 24 : 16);
       canvas.style.transform =
         !reduceMotion.matches && Math.floor(tick / 16) % 2 ? 'scaleX(-1)' : '';
-      const phase = reduceMotion.matches || index >= 8 ? 0 : index;
+      const phase = reduceMotion.matches || index >= (special ? 16 : 8) ? 0 : index % 8;
       if (phase !== last) {
         drawBird(canvas, draw.species, phase);
         last = phase;
@@ -412,6 +451,7 @@ async function encounterAt(slot, anchors, chance) {
       button.disabled = true;
       try {
         const added = await record(scope, draw);
+        if (added) void synchronizeSightings(scope);
         if (active?.button !== button || currentScope() !== scope) return;
         if (!added) return removeBird();
         const rows = await sightings(scope);
@@ -429,6 +469,7 @@ async function encounterAt(slot, anchors, chance) {
             ' +1 · 累計 ' +
             rows.length +
             '回' +
+            (special ? ' · レアモーション発見！' : '') +
             (award ? ' · ' + award[1] + ' 獲得！' : ''),
           'nx-bird-toast',
         );
@@ -464,7 +505,10 @@ function activate() {
   );
 }
 
-window.addEventListener('nexus-discovery-context', activate);
+window.addEventListener('nexus-discovery-context', () => {
+  activate();
+  void synchronizeSightings(currentScope());
+});
 window.addEventListener('resize', schedulePlace);
 window.addEventListener('scroll', schedulePlace, true);
 document.addEventListener('visibilitychange', () => {
@@ -508,6 +552,7 @@ new MutationObserver(() => {
   attributeFilter: ['class'],
 });
 activate();
+void synchronizeSightings(currentScope());
 
 const themePicker = document.getElementById('themePicker');
 if (themePicker) {

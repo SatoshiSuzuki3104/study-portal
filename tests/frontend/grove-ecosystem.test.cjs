@@ -308,13 +308,19 @@ test('real recipes have complete ingredient sources, real quantities and no fant
   const { SPECIES } = await catalog();
   const sources = new Set([
     ...TREE_SPECIES.map((row) => row.materialId),
-    ...SPECIES.map((row) => row.materialId),
+    ...SPECIES.flatMap((row) => [row.materialId, row.meatId]),
   ]);
   const real = new Set(REAL_INGREDIENTS.map((row) => row.id));
   const fantasy = new Set(FANTASY_FLAVOURS.map((row) => row.materialId));
   assert.equal(PANTRY_TREES.length, 48);
   assert.equal(PANTRY_TREES.filter((row) => row.category === 'seasoning').length, 27);
-  assert.equal(RECIPES.length, 16);
+  assert.equal(RECIPES.length, 19);
+  for (const species of SPECIES.filter((s) => s.food || s.meatId))
+    assert.ok(
+      RECIPES.some((r) =>
+        r.ingredients.some((item) => item.materialId === (species.meatId || species.materialId)),
+      ),
+    );
   for (const recipe of RECIPES) {
     assert.ok(recipe.steps.length >= 3);
     assert.equal(recipe.servings, 2);
@@ -558,4 +564,116 @@ test('exploration room timestamps and automatic harvest stay within the current 
   assert.ok(collected.every((row) => row.island === 1));
   assert.equal(harvestRoom(next, event, now), next);
   assert.throws(() => harvestRoom(state, { ...event, island: 99 }, now));
+});
+
+test('stage addresses preserve legacy islands, isolate floors and reject noncanonical IDs', async () => {
+  const core = await load();
+  const { BIOMES } = await catalog();
+  const state = core.createEcosystem(scope, 'stage-seed');
+  state.earnedTrees = 750;
+  const ids = new Set();
+  for (const floor of core.GROVE_FLOORS)
+    for (const biome of BIOMES) ids.add(core.groveStageId(floor, biome.id));
+  assert.equal(ids.size, 360);
+  for (let island = 0; island < 31; island++) {
+    const id = core.legacyStageId(island);
+    assert.equal(id, 'ground:' + BIOMES[island % 30].id + ':' + Math.floor(island / 30));
+    assert.equal(core.resolveGroveStage(state, scope, id).island, island);
+  }
+  assert.equal(core.resolveGroveStage(state, scope, 'ground:desert:1').unlocked, false);
+  assert.equal(core.resolveGroveStage(state, scope, 'b02:meadow:0').unlocked, false);
+  assert.equal(core.resolveGroveStage(state, scope, 'b05:meadow:0').unlocked, false);
+  for (const invalid of ['ground:meadow:00', 'b12:meadow:0', 'b02:other:0', 'ground:meadow:-1'])
+    assert.throws(() => core.resolveGroveStage(state, scope, invalid));
+  assert.throws(() => core.resolveGroveStage(state, 'other', 'ground:meadow:0'));
+});
+
+test('scoped stage layout migration only adds metadata, preserving legacy rewards and history', async () => {
+  const core = await load();
+  const adapter = await import('../../frontend/study/grove-mvp.mjs');
+  const { emptyLedger } = await import('../../frontend/study/roadmap-core.mjs');
+  const ledger = emptyLedger();
+  const old = core.createEcosystem(scope, 'stage-seed');
+  delete old.stageLayout;
+  old.earnedTrees = 1;
+  const event = { scope, id: 'study-tree:1', at, ordinal: 1, island: 0, confirmed: true };
+  const ecosystem = core.rewardStudyTree(old, event, at);
+  ledger.grove = { schema: 1, ms: 25 * 60_000, claimed: ['old-session'], ecosystem };
+  const before = structuredClone(ledger.grove);
+  const migrated = adapter.claimGroveStudy(ledger, scope, 'unused-seed', at);
+  assert.deepEqual(migrated.ecosystem.stageLayout, { version: 1, scope });
+  assert.deepEqual(
+    { ...migrated.ecosystem, stageLayout: undefined },
+    {
+      ...before.ecosystem,
+      stageLayout: undefined,
+    },
+  );
+  assert.equal(adapter.availableHarvestOrdinals(migrated.ecosystem).length, 1);
+  assert.deepEqual(adapter.claimGroveStudy(ledger, scope, 'unused-seed', at), migrated);
+  assert.deepEqual(JSON.parse(JSON.stringify(migrated)), migrated);
+  const unknown = structuredClone(migrated);
+  unknown.ecosystem.stageLayout.version = 2;
+  ledger.grove = unknown;
+  assert.throws(() => adapter.claimGroveStudy(ledger, scope, 'unused-seed', at));
+  assert.equal(ledger.grove, unknown);
+  assert.throws(() => core.rewardStudyTree(unknown.ecosystem, event, at));
+  const foreign = structuredClone(migrated.ecosystem);
+  foreign.stageLayout.scope = 'other-account';
+  assert.throws(() => core.ensureStageLayout(foreign, scope));
+  const demo = adapter.createGroveDemo(at);
+  assert.notEqual(demo.stageLayout.scope, scope);
+});
+
+test('protected fennec and separate meat lots for rabbit and camel', async () => {
+  const core = await load();
+  const fixture = findReward(core, core.createEcosystem(scope, 'seed'), 'rabbit', at);
+  for (const speciesId of ['fennec', 'rabbit', 'camel']) {
+    let state = structuredClone(fixture);
+    state.animals = Array.from({ length: 5 }, (_, i) => ({
+      ...fixture.animals[0],
+      speciesId,
+      id: 'sample-' + i,
+      hp: 1,
+    }));
+    const event = { ...collect('meat', 'sample-0'), processMeat: true };
+    if (speciesId === 'fennec') {
+      for (const processMeat of [true, false])
+        assert.throws(
+          () => core.collectAnimalMaterial(state, { ...event, processMeat }, at + 1),
+          /観察/,
+        );
+      continue;
+    }
+    assert.throws(
+      () => core.collectAnimalMaterial(state, { ...event, confirmed: false }, at + 1),
+      /確認/,
+    );
+    state = core.collectAnimalMaterial(state, event, at + 1);
+    assert.equal(state.inventory['animal-' + speciesId + '-meat'], 1);
+    assert.equal(state.inventory['animal-' + speciesId], undefined);
+    assert.equal(state.animals[0].status, 'processed');
+  }
+});
+
+test('every species has a clear path on a full island', async () => {
+  const { animalTrail, forestPlots, animalScale } =
+    await import('../../frontend/study/grove-scene.mjs');
+  assert.ok(
+    animalScale('fennec') < animalScale('rabbit') && animalScale('rabbit') < animalScale('camel'),
+  );
+  for (const species of (await catalog()).SPECIES) {
+    const entries = forestPlots(species.biomeId).map((cell) => ({ cell }));
+    const path = animalTrail(species.biomeId, species, 0, entries);
+    assert.ok(path, species.id);
+    const { start, length, y, size } = path;
+    for (const { cell } of entries)
+      assert.ok(
+        y < cell.y - 190 * cell.size ||
+          y - 80 * size > cell.y + 6 ||
+          start + length + 42 * size <= cell.x - 94 * cell.size + 0.001 ||
+          start - 42 * size >= cell.x + 94 * cell.size - 0.001,
+        species.id,
+      );
+  }
 });

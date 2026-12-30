@@ -23,15 +23,94 @@ export const MATERIAL_COLLECTION_STEP = 10;
 export const MINIMUM_FOOD_POPULATION = 5;
 const HOUR_MS = 3_600_000;
 const speciesById = new Map(SPECIES.map((species) => [species.id, species]));
+const biomeById = new Map(BIOMES.map((biome) => [biome.id, biome]));
+
+// Saved numeric islands have always used this order. Appending new environments
+// must not change the identity of an existing island (including repeated islands).
+const LEGACY_BIOME_IDS = Object.freeze(
+  (
+    'meadow desert ocean abyss volcano cherry bamboo autumn rainforest oasis coral vent ' +
+    'glacier spring cloud sky thunder star moon sun rainbow crystal fungus salt candy machine ' +
+    'fossil wetland aurora dream'
+  ).split(' '),
+);
+export const GROVE_FLOORS = Object.freeze([
+  'ground',
+  'b01',
+  'b02',
+  'b03',
+  'b04',
+  'b05',
+  'b06',
+  'b07',
+  'b08',
+  'b09',
+  'b10',
+  'b11',
+]);
+
+function checkStageLayout(state, scope) {
+  if (
+    state?.schema !== 1 ||
+    typeof scope !== 'string' ||
+    !scope ||
+    state.scope !== scope ||
+    !Number.isSafeInteger(state.earnedTrees) ||
+    state.earnedTrees < 0 ||
+    (state.stageLayout !== undefined &&
+      (state.stageLayout?.version !== 1 || state.stageLayout.scope !== scope))
+  )
+    throw Error('森のステージ保存形式を確認してください。上書きしません');
+}
+
+// The host saves this extension in the existing scoped IDB transaction. Legacy
+// numerically addressed entities, stock, reward events and seed stay untouched.
+export function ensureStageLayout(state, scope) {
+  checkStageLayout(state, scope);
+  return state.stageLayout === undefined ? { ...state, stageLayout: { version: 1, scope } } : state;
+}
+
+export function groveStageId(floorId, biomeId, instance = 0) {
+  if (
+    !GROVE_FLOORS.includes(floorId) ||
+    !biomeById.has(biomeId) ||
+    !Number.isSafeInteger(instance) ||
+    instance < 0
+  )
+    throw Error('ステージの識別情報が不正です');
+  return floorId + ':' + biomeId + ':' + instance;
+}
+
+export function legacyStageId(island) {
+  const biome = islandBiome(island);
+  return groveStageId('ground', biome.id, Math.floor(island / LEGACY_BIOME_IDS.length));
+}
+
+// Ground uses the existing lifetime unlock rule. Other floors have independent
+// addresses, but stay locked until an explicit unlock and planting policy exists.
+export function resolveGroveStage(state, scope, id) {
+  checkStageLayout(state, scope);
+  if (typeof id !== 'string') throw Error('ステージが不明です');
+  const [floorId, biomeId, number] = id.split(':');
+  const instance = Number(number);
+  if (groveStageId(floorId, biomeId, instance) !== id) throw Error('ステージが不明です');
+  const index = LEGACY_BIOME_IDS.indexOf(biomeId);
+  const island = instance * LEGACY_BIOME_IDS.length + index;
+  const unlocked =
+    floorId === 'ground' &&
+    index >= 0 &&
+    Number.isSafeInteger(island) &&
+    island < unlockedIslandCount(state);
+  return { id, floorId, biomeId, instance, island: unlocked ? island : null, unlocked };
+}
 
 function validId(value) {
   return typeof value === 'string' && /^[a-zA-Z0-9_.:-]{1,128}$/.test(value);
 }
 
 function assertEvent(state, event, now) {
+  checkStageLayout(state, event.scope);
   if (
-    state.schema !== 1 ||
-    event.scope !== state.scope ||
     !validId(event.id) ||
     !Number.isSafeInteger(now) ||
     !Number.isSafeInteger(event.at) ||
@@ -46,6 +125,7 @@ export function createEcosystem(scope, seed) {
   return {
     schema: 1,
     scope,
+    stageLayout: { version: 1, scope },
     seed,
     earnedTrees: 0,
     animals: [],
@@ -68,7 +148,9 @@ export function unlockedIslandCount(state) {
 
 export function islandBiome(index) {
   if (!Number.isSafeInteger(index) || index < 0) throw Error('島が不明です');
-  return BIOMES[index % BIOMES.length];
+  const biome = biomeById.get(LEGACY_BIOME_IDS[index % LEGACY_BIOME_IDS.length]);
+  if (!biome) throw Error('既存の島の環境が見つかりません');
+  return biome;
 }
 
 function requireIsland(state, index) {
@@ -225,7 +307,11 @@ export function collectAnimalMaterial(state, event, now) {
   const species = speciesById.get(original.speciesId);
   if (!species) throw Error('動物の種類が不明です');
   const remainingHp = Math.max(0, original.hp - MATERIAL_COLLECTION_STEP);
-  if (species.food) {
+  if (species.protected) throw Error('フェネックは観察のみです');
+  const meat = event.processMeat === true && species.meatId;
+  const food = species.food || Boolean(meat);
+  const materialId = meat || species.materialId;
+  if (food) {
     const population = state.animals.filter(
       (animal) =>
         animal.island === original.island &&
@@ -248,8 +334,8 @@ export function collectAnimalMaterial(state, event, now) {
     afterHp: remainingHp,
   };
   if (remainingHp === 0) {
-    animal.status = species.food ? 'processed' : 'resting';
-    addMaterial(next, species.materialId, 1, {
+    animal.status = food ? 'processed' : 'resting';
+    addMaterial(next, materialId, 1, {
       id: 'animal-lot:' + event.id,
       at: event.at,
       sourceType: 'animal',
@@ -258,7 +344,7 @@ export function collectAnimalMaterial(state, event, now) {
       speciesId: species.id,
       variantId: animal.variantId,
     });
-    log.materialId = species.materialId;
+    log.materialId = materialId;
     log.quantity = 1;
     log.lotId = 'animal-lot:' + event.id;
   }

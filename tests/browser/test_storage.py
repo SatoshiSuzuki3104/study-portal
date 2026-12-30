@@ -137,7 +137,10 @@ def check_home_diary_todo(browser):
     todo = page.locator("#homeTodo")
     assert "毎朝4時更新（日本時間）" in page.locator("#homeTodoTitle").inner_text()
     headings = todo.locator("h3")
-    expect(headings).to_have_text(["今日 1月1日（金）", "明日 1月2日（土）"])
+    expect(todo.get_by_role("slider")).to_have_count(12)
+    expect(headings).to_have_text(
+        ["今日 1月1日（金）", "明日 1月2日（土）", "感情・生活の自己評価"]
+    )
     assert todo.locator("li").all_text_contents() == [
         "昨年の日記から引き継いだ予定",
         "<em>文字として表示</em>",
@@ -174,6 +177,7 @@ def check_home_diary_todo(browser):
         page.locator("#diary418Pane").get_by_text(
             "「前日・翌日」は選択中の日付を基準に、1日ずつ移動します。"
             "「昨日・今日・明日」の日付は毎朝4時（日本時間）に切り替わります。"
+            "選択中の日付が「昨日・今日・明日」のいずれかに当てはまると、そのボタンの色が変わります。"
         )
     ).to_be_visible()
     expect(
@@ -228,6 +232,12 @@ def check_home_diary_todo(browser):
     selected = page.locator("#diarySelectedDate")
     expect(selected).to_be_visible()
 
+    def check_active_day(name=None):
+        active = page.locator("#world527DateNav button[aria-pressed=true]")
+        expect(active).to_have_count(1 if name else 0)
+        if name:
+            expect(active).to_have_id("world500" + name)
+
     def check_date_buttons(yesterday, today, tomorrow):
         for button, expected in (
             ("Tomorrow", tomorrow),
@@ -235,6 +245,7 @@ def check_home_diary_todo(browser):
             ("Today", today),
         ):
             page.locator("#world500" + button).click()
+            check_active_day(button if selected.is_visible() else None)
             assert shared_date.input_value() == expected
             assert page.locator("#diary418Date").input_value() == expected
             day = datetime.fromisoformat(expected)
@@ -262,9 +273,11 @@ def check_home_diary_todo(browser):
     page.clock.set_fixed_time(datetime.fromisoformat("2026-12-31T19:00:00+00:00"))
     check_date_buttons("2026-12-31", "2027-01-01", "2027-01-02")
     shared_date.fill("2026-12-31")
+    check_active_day("Yesterday")
     expect(review.locator("h3")).to_have_text("この日のTODO 12月31日（木）")
     expect(review).to_contain_text("古い予定")
     page.locator("#modeWorld").click()
+    check_active_day()
     expect(prev_date).to_be_hidden()
     expect(next_date).to_be_hidden()
     expect(page.locator("#world500Today .diary-button-date")).to_be_hidden()
@@ -275,7 +288,9 @@ def check_home_diary_todo(browser):
     page.clock.install(time=datetime.fromisoformat("2026-12-31T14:59:00+00:00"))
     page.clock.pause_at(datetime.fromisoformat("2026-12-31T14:59:59+00:00"))
     page.locator("#modeHome").click()
-    expect(headings).to_have_text(["今日 12月31日（木）", "明日 1月1日（金）"])
+    expect(headings).to_have_text(
+        ["今日 12月31日（木）", "明日 1月1日（金）", "感情・生活の自己評価"]
+    )
     page.clock.fast_forward(86400000)
     page.clock.fast_forward(1000)  # Midnight JST
     page.evaluate("window.dispatchEvent(new PageTransitionEvent('pageshow'))")
@@ -283,10 +298,13 @@ def check_home_diary_todo(browser):
     page.clock.fast_forward(4 * 3600000 - 1)
     assert "1 / 2 件達成" in todo.inner_text()
     expect(hint).to_contain_text("1月1日（金）の日記を開きます。")
-    expect(headings).to_have_text(["今日 1月1日（金）", "明日 1月2日（土）"])
+    expect(headings).to_have_text(
+        ["今日 1月1日（金）", "明日 1月2日（土）", "感情・生活の自己評価"]
+    )
     page.clock.fast_forward(1)  # 04:00 JST, without navigation
     expect(hint).to_contain_text("1月2日（土）の日記を開きます。")
     expect(headings).to_have_text(["今日 1月2日（土）"])
+    expect(todo.get_by_role("slider")).to_have_count(0)
     assert todo.locator("li").all_text_contents() == ["今日の日記から登録した予定"]
 
     page.clock.set_fixed_time(datetime.fromisoformat("2027-01-02T19:00:00+00:00"))
@@ -349,6 +367,7 @@ def check_home_diary_todo(browser):
     expect(labels).to_have_text(
         ["1月1日（金）", "1月1日（金）", "1月2日（土）", "1月3日（日）", "1月3日（日）"]
     )
+    check_active_day("Today")
     expect(selected).to_have_text("1月2日（土）")
     expect(page.locator("#diaryTodoReview h3")).to_have_text("この日のTODO 1月2日（土）")
     assert date.input_value() == "2027-01-02"
@@ -359,6 +378,7 @@ def check_home_diary_todo(browser):
     page.clock.fast_forward(86400000)
     assert date.input_value() == "2027-01-02"
     assert notes.input_value() == "入力途中"
+    check_active_day("Yesterday")
     expect(labels).to_have_text(
         ["1月1日（金）", "1月2日（土）", "1月3日（日）", "1月4日（月）", "1月3日（日）"]
     )
@@ -383,7 +403,10 @@ def check_home_diary_todo(browser):
     page.clock.fast_forward(1000)
     assert date.input_value() == "2027-01-06"
     assert page.locator("#diary418Date").input_value() == "2027-01-06"
+    date.fill("2027-01-07")
+    check_active_day("Tomorrow")
     date.fill("2026-12-01")
+    check_active_day()
     expect(selected).to_have_text("12月1日（火）")
     page.clock.fast_forward(86400000)
     assert date.input_value() == "2026-12-01"
@@ -1156,7 +1179,9 @@ def check_concurrent_review_modes(desktop, phone, read_remote):
         (desktop, "期限到来", "den|理論|2024|8", 1001),
         (phone, "今日の再挑戦", "den|理論|2024|9", 1002),
     ):
-        page.locator("#homeReview").get_by_role("button", name=label).click()
+        page.locator("#homeReview > .row, #homeReview > .sp32Face").get_by_role(
+            "button", name=label
+        ).click()
         page.evaluate(
             "([key, updated]) => { state.homeReviewProgress.updated = updated; "
             "state.records[key] = {status: 'done'}; persist(); }",
@@ -1220,7 +1245,9 @@ def check_concurrent_review_filters(desktop, phone, read_remote):
 
 def check_review_navigation(desktop, phone):
     def button(page, name):
-        return page.locator("#homeReview").get_by_role("button", name=name, exact=True)
+        return page.locator("#homeReview > .row, #homeReview > .sp32Face").get_by_role(
+            "button", name=name, exact=True
+        )
 
     desktop.evaluate("""() => {
         sp32Write('cards', 'other', {key:'den|理論|2024|7', difficulty:'難問', q:'Other', a:'Second'});
@@ -1255,7 +1282,9 @@ def check_review_navigation(desktop, phone):
 
 def check_review_resume(desktop, phone):
     def click(page, label):
-        page.locator("#homeReview").get_by_role("button", name=label, exact=True).click()
+        page.locator("#homeReview > .row, #homeReview > .sp32Face").get_by_role(
+            "button", name=label, exact=True
+        ).click()
 
     def current(page):
         return page.locator("#homeReview .sp32Face h3").inner_text()

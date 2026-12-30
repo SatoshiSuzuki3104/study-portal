@@ -286,6 +286,23 @@ def run_grove(browser, width):
     stage = dialog.locator(".nx-grove-stage")
     assert stage.is_visible() and stage.locator("canvas.nx-grove-landscape").is_visible()
     assert stage.locator(".nx-grove-tree-hit").count() == 9
+    dialog.get_by_role("button", name="全ステージを一望").click()
+    atlas = dialog.locator(".nx-grove-panorama")
+    assert atlas.locator("canvas").count() == 30
+    assert atlas.locator("button").last.is_disabled()
+    atlas.locator("button").nth(1).click()
+    assert stage.get_attribute("data-biome") == "desert"
+    stage.get_by_role("button", name="フェネックを調べる", exact=True).click()
+    assert dialog.get_by_text("観察のみ（採取・食肉加工不可）", exact=True).is_visible()
+    assert dialog.get_by_role("button", name="フェネックの素材採取").count() == 0
+    dialog.get_by_role("button", name="全ステージを一望").click()
+    atlas.locator("button").first.click()
+    assert stage.get_attribute("data-biome") == "meadow"
+    rabbit = stage.get_by_role("button", name="ウサギを調べる", exact=True)
+    page.mouse.move(1, 1)
+    before = rabbit.get_attribute("style")
+    page.wait_for_timeout(450)
+    assert rabbit.get_attribute("style") != before
     assert dialog.bounding_box()["width"] >= width * 0.94
     tomato = stage.get_by_role("button", name="トマトの木を選択", exact=True)
     tomato.hover()
@@ -375,6 +392,18 @@ def run_grove(browser, width):
     assert dialog.get_by_role("heading", name="開発記念館", exact=True).is_visible()
     dialog.get_by_role("button", name="図鑑・履歴", exact=True).click()
     assert dialog.get_by_text("ケチャップオムライス 完成", exact=True).is_visible()
+    dialog.get_by_label("図鑑を選択").select_option("cuisine")
+    dialog.get_by_label("図鑑を検索").fill("オムライス")
+    dialog.get_by_text("✓ ケチャップオムライス", exact=True).click()
+    dialog.get_by_role("button", name="取得履歴を検索").click()
+    assert dialog.get_by_text("1件の確定記録", exact=True).is_visible()
+    dialog.get_by_text("ケチャップオムライス 完成", exact=True).click()
+    assert dialog.get_by_text("消費 ケチャップ×1", exact=False).is_visible()
+    dialog.get_by_role("button", name="図鑑項目の指定を解除").click()
+    dialog.get_by_label("履歴種別").select_option("process")
+    assert dialog.get_by_text("1件の確定記録", exact=True).is_visible()
+    dialog.get_by_label("日記の集計期間").select_option("week")
+    assert dialog.get_by_text("試遊（実績ではない）", exact=False).is_visible()
     dialog.get_by_role("button", name="実際の森", exact=True).click()
     dialog.get_by_role("button", name="森を開始・学習報酬を受け取る", exact=True).click()
     dialog.get_by_text("学習報酬を確認しました", exact=True).wait_for()

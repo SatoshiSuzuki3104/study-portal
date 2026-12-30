@@ -10,7 +10,7 @@ from urllib.parse import quote
 from playwright.sync_api import expect, sync_playwright
 
 from test_world_intelligence import FixtureServer, ROOT
-from test_hidden_birds import check_birds
+from test_hidden_birds import check_birds, check_bird_sync
 
 ENTRY = quote("技術資格 Study Portal Ver.2.6.html")
 JMA = "https://www.jma.go.jp/bosai/"
@@ -557,6 +557,7 @@ if __name__ == "__main__":
                 check_birds(
                     browser, f"http://127.0.0.1:{server.server_port}/", width, height, device
                 )
+            check_bird_sync(browser)
             browser.close()
     finally:
         server.shutdown()
