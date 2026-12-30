@@ -304,26 +304,32 @@ function renderDiaryButtonDate(id, date, offset) {
 }
 function renderDiaryQuickDays(today) {
   const selected = $('diary418Date').value;
-  for (const [id, offset] of [
-    ['world500Yesterday', -1],
-    ['world500Today', 0],
-    ['world500Tomorrow', 1],
+  let relative = '';
+  for (const [id, offset, name] of [
+    ['world500Yesterday', -1, '昨日'],
+    ['world500Today', 0, '今日'],
+    ['world500Tomorrow', 1, '明日'],
   ]) {
     const button = $(id);
     if (!button) continue;
     if (!today) button.removeAttribute('aria-pressed');
     else {
       const target = renderDiaryButtonDate(id, today, offset);
-      button.setAttribute('aria-pressed', String(selected === target));
+      const active = selected === target;
+      button.setAttribute('aria-pressed', String(active));
+      if (active) relative = name;
     }
+  }
+  const heading = $('diarySelectedDate');
+  if (heading) {
+    heading.textContent = selected ? diaryDateLabel(selected) : '';
+    if (relative) heading.append(' ', el('span', relative, 'tag'));
   }
 }
 function renderDiaryReview() {
   const date = $('diary418Date').value;
-  const selected = $('diarySelectedDate');
   const label = date ? diaryDateLabel(date) : '';
-  if (selected) selected.textContent = label;
-  if (!$('diary418Pane')?.hidden) renderDiaryQuickDays(diaryDefaultDate());
+  renderDiaryQuickDays($('diary418Pane')?.hidden ? null : diaryDefaultDate());
   renderDiaryButtonDate('world500Prev', date, -1);
   renderDiaryButtonDate('world500Next', date, 1);
   renderDiaryTodo($('diaryTodoReview'), date, 'この日のTODO ' + label);
