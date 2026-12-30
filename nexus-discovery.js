@@ -2032,6 +2032,30 @@
         'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Nakazato_Dam_and_Yoro_Mountains.jpg/330px-Nakazato_Dam_and_Yoro_Mountains.jpg',
         'CC BY-SA 3.0',
       ],
+      T46: [
+        'https://maps.gsi.go.jp/development/ichiran.html#nendo',
+        './assets/discovery/T46.webp',
+        'PDL 1.0',
+        '国土地理院',
+      ],
+      T47: [
+        'https://commons.wikimedia.org/wiki/File:%E9%BB%92%E9%83%A8%E5%B3%A1%E8%B0%B7%E9%89%84%E9%81%9320221103-IMG_4452.jpg',
+        './assets/discovery/T47.webp',
+        'CC BY 4.0',
+        'Wikimedia Commons',
+      ],
+      T90: [
+        'https://commons.wikimedia.org/wiki/File:%E5%A4%A7%E5%B3%B6%E3%83%80%E3%83%A0%E3%83%BC%E4%B8%8A%E6%B5%81%E3%81%8B%E3%82%89%E3%81%AE%E5%86%99%E7%9C%9F.jpg',
+        './assets/discovery/T90.webp',
+        'CC BY-SA 4.0',
+        'Wikimedia Commons',
+      ],
+      T100: [
+        'https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2C_52SFC_20250604_0_L2A',
+        './assets/discovery/T100.webp',
+        'Copernicus Sentinel Data Legal Notice',
+        'Copernicus',
+      ],
       T01: [
         'https://commons.wikimedia.org/wiki/File:Hiyoshi_Dam_(Nantan,_Kyoto),_zenkei-1.jpg',
         'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Hiyoshi_Dam_(Nantan,_Kyoto),_zenkei-1.jpg/330px-Hiyoshi_Dam_(Nantan,_Kyoto),_zenkei-1.jpg',
@@ -2063,7 +2087,17 @@
         'Public Domain',
       ],
     };
-    const reviewed = Object.hasOwn(reviewedPhotos, item.id) ? reviewedPhotos[item.id] : null;
+    const aerial = /^T(?:02|07|39|44|5[1-9]|6[0-5]|82|84|89|93|96)$/.test(item.id);
+    const reviewed = aerial
+      ? [
+          'https://service.gsi.go.jp/map-photos/',
+          `./assets/discovery/${item.id}.webp`,
+          'PDL 1.0',
+          '国土地理院',
+        ]
+      : Object.hasOwn(reviewedPhotos, item.id)
+        ? reviewedPhotos[item.id]
+        : null;
     const supplemental =
       reviewed &&
       photo.source === reviewed[0] &&
@@ -2160,7 +2194,10 @@
     else if (hubble) provider = 'NASA/Hubble';
     const photograph = item.id.startsWith('T') || (supplemental && reviewed[4] === 'photograph');
     const caption = node('div', 'nx-discovery-photo-credit');
-    const source = externalLink('画像原典・クレジット', photo.source);
+    const source = externalLink(
+      aerial ? '地図・空中写真閲覧サービス' : '画像原典・クレジット',
+      photo.source,
+    );
     let licenseUrl = 'https://creativecommons.org/licenses/by/4.0/';
     if (supplemental) {
       const cc = /^CC (BY(?:-SA)?) (2\.[05]|[34]\.0)$/.exec(photo.license);
@@ -2168,6 +2205,13 @@
       else if (photo.license === 'CC0 1.0')
         licenseUrl = 'https://creativecommons.org/publicdomain/zero/1.0/';
       else if (photo.license === 'Public Domain') licenseUrl = photo.source;
+      else if (photo.license === 'PDL 1.0')
+        licenseUrl = aerial
+          ? 'https://service.gsi.go.jp/map-photos/app/help#terms_of_use'
+          : 'https://www.gsi.go.jp/kikakuchousei/kikakuchousei40182.html';
+      else if (item.id === 'T100')
+        licenseUrl =
+          'https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice';
     }
     if (nasa) licenseUrl = 'https://science.nasa.gov/earth/faq/';
     if (usgs || junoNC) licenseUrl = photo.source;
@@ -2183,9 +2227,19 @@
       if (loading || !art.isConnected) return;
       loading = true;
       show.hidden = true;
-      const image = discoveryPhoto(item.title + (photograph ? ' の実写真' : ' の観測画像'), {
-        referrerPolicy: 'no-referrer',
-      });
+      const image = discoveryPhoto(
+        item.title +
+          (item.id === 'T100'
+            ? ' の衛星画像'
+            : aerial || item.id === 'T46'
+              ? ' の空中写真'
+              : photograph
+                ? ' の実写真'
+                : ' の観測画像'),
+        {
+          referrerPolicy: 'no-referrer',
+        },
+      );
       image.addEventListener(
         'load',
         () => {
@@ -2222,6 +2276,7 @@
     );
     caption.hidden = true;
     article.append(summarySource, show, caption);
+    if (item.id === 'T100') return 'observation';
     if (photograph) return 'photograph';
     if (item.id.startsWith('P')) return 'observation';
     return 'unknown';
@@ -4064,7 +4119,7 @@
     if (catalog) return;
     if (!pending) {
       pending = (async () => {
-        const response = await fetch('./nexus-discovery-catalog.json?v=27', {
+        const response = await fetch('./nexus-discovery-catalog.json?v=28', {
           credentials: 'same-origin',
         });
         if (!response.ok) throw new Error('catalog unavailable');

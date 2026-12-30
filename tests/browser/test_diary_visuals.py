@@ -64,7 +64,7 @@ def main():
 
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
-        page = browser.new_page(viewport={"width": 390, "height": 844})
+        page = browser.new_page(has_touch=True, viewport={"width": 390, "height": 844})
         page.route("**/*", lambda route: route.fulfill(body=markup, content_type="text/html"))
         page.goto("https://diary.test/")
         page.evaluate(
@@ -143,6 +143,41 @@ def main():
         assert "保存を確認できません" in milestones.inner_text()
         assert page.evaluate("Object.keys(state.diaryStudy.milestones).length") == 1
         assert page.evaluate("state.diaryStudy.items") == rows
+        page.evaluate("window.storageOK = true")
+        page.locator("#diary418Metric").select_option("all")
+        page.evaluate("diary418Render()")
+        chart = page.locator("#diary418Chart")
+        chart.get_by_label("今日の自己評価の項目").select_option("stress")
+        strip = chart.locator("rect[fill-opacity]")
+        strip.scroll_into_view_if_needed()
+        box = strip.bounding_box()
+        x = box["x"] + box["width"] / 2
+        y = box["y"] + box["height"] / 2
+        client = page.context.new_cdp_session(page)
+
+        def touch(kind, points):
+            client.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": points})
+
+        touch("touchStart", [{"x": x, "y": y}])
+        touch("touchMove", [{"x": x - 50, "y": box["y"]}])
+        chart.get_by_text("10 / 10", exact=True).wait_for(timeout=3000)
+        assert chart.locator("strong").inner_text() == "10 / 10"
+        assert chart.locator("circle[cy='35']").count() == 1
+        assert page.evaluate("state.diaryStudy.items") == rows
+        touch("touchEnd", [])
+        page.wait_for_function(
+            "date => state.diaryStudy.items[date].self.stress === 10", arg=dates[0]
+        )
+        rows[dates[0]]["self"]["stress"] = 10
+        saved = page.evaluate("state.diaryStudy.items")
+        assert saved[dates[0]].pop("updated")
+        assert saved == rows
+        page.evaluate("date => {delete state.diaryStudy.items[date]; diary418Render()}", dates[0])
+        strip.scroll_into_view_if_needed()
+        box = strip.bounding_box()
+        page.mouse.click(box["x"] + box["width"] / 2, box["y"] + box["height"] - 1)
+        assert page.evaluate("date => state.diaryStudy.items[date].self", dates[0]) == {"stress": 0}
+        assert "0 / 10" in chart.inner_text()
         browser.close()
 
 
