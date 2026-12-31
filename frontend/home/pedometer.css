@@ -1,0 +1,92 @@
+.nx-steps .nx-steps-summary {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 8px;
+}
+.nx-steps .nx-steps-summary strong {
+  font-size: 1.7rem;
+  font-variant-numeric: tabular-nums;
+}
+.nx-steps .nx-steps-summary span,
+.nx-steps-caption {
+  font-size: 0.8rem;
+}
+.nx-steps-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: end;
+  margin-block: 8px;
+}
+.nx-steps-controls label {
+  flex: 1 1 125px;
+  min-width: 0;
+}
+.nx-steps-controls input,
+.nx-steps-controls select {
+  width: 100%;
+  min-width: 0;
+}
+.nx-steps-chart > p {
+  margin-block: 4px;
+  font-size: 0.8rem;
+}
+.nx-steps-plot {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  height: 135px;
+  border-bottom: 1px solid currentColor;
+}
+.nx-steps-column {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  align-items: center;
+  min-width: 0;
+  gap: 2px;
+}
+.nx-steps-column span {
+  position: absolute;
+  bottom: 3px;
+  z-index: 2;
+  font-size: clamp(9px, 2vw, 12px);
+  background: Canvas;
+  color: CanvasText;
+  border-radius: 3px;
+  padding-inline: 2px;
+}
+.nx-steps-bar {
+  width: 64%;
+  background: #159c88;
+  border-radius: 4px 4px 0 0;
+  min-height: 0;
+}
+.nx-steps-average {
+  position: absolute;
+  z-index: 1;
+  inset-inline: 0;
+  border-top: 2px dashed #d99b2e;
+  pointer-events: none;
+}
+.nx-steps-labels {
+  display: grid;
+  gap: 4px;
+  text-align: center;
+  font-size: 0.7rem;
+  overflow-wrap: anywhere;
+}
+.nx-steps-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.nx-steps input[type='file'] {
+  max-width: 100%;
+}
