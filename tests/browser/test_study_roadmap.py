@@ -347,6 +347,22 @@ def run_grove(browser, width):
     dialog.get_by_role("button", name="全ステージを一望").click()
     atlas = dialog.locator(".nx-grove-panorama")
     assert atlas.locator("canvas").count() == 30
+    # Compare unplanted landscapes so differences cannot come from earned trees.
+    assert page.evaluate("""async () => {
+      const { BIOMES } = await import('/frontend/study/grove-catalog.mjs');
+      const { landscapePreview } = await import('/frontend/study/grove-scene.mjs');
+      return [false, true].every(night => {
+        const prints = BIOMES.map(({id}) => {
+          const tile = landscapePreview(id, [], night);
+          const pixels = tile.getContext('2d').getImageData(0, 0, 240, 160).data;
+          let hash = 0;
+          for(let i = 0; i < pixels.length; i+=13) hash = (hash * 31 + pixels[i]) | 0;
+          tile.width = 0;
+          return hash;
+        });
+        return new Set(prints).size === 30;
+      });
+    }""")
     assert atlas.locator("button").last.is_disabled()
     atlas.locator("button").nth(1).click()
     assert stage.get_attribute("data-biome") == "desert"
