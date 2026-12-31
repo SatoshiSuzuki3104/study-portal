@@ -1,4 +1,4 @@
-import { animateLandscape, paintMargins, paintTerrain } from './grove-landmarks.mjs';
+import { animateLandscape, paintTerrain } from './grove-landmarks.mjs';
 // The planting order is shared with the timer forest.
 import { TREE_SPECIES, CELESTIAL_FUSIONS, seasonForMonth } from './grove-tree-catalog.mjs';
 import { SPECIES, variantAppearance } from './grove-catalog.mjs';
@@ -552,35 +552,19 @@ function glow(ctx, x, y, r, color) {
   ctx.fillStyle = g;
   ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
 }
-const skies = {
-  volcano: ['#402d4a', '#c24d46', '#ffad58'],
-  desert: ['#589bb7', '#f7cc92', '#fff3bf'],
-  fossil: ['#587897', '#eca580', '#ffd696'],
-  thunder: ['#252745', '#665a91', '#bd9ab6'],
-  sun: ['#fa753e', '#ffcd50', '#fffbbc'],
-  spring: ['#8cb2bc', '#e6dfd0', '#feecda'],
-  cherry: ['#779ccb', '#ffd3db', '#fff3e6'],
-  autumn: ['#71769b', '#ffb56d', '#fff7b3'],
-  salt: ['#806ba5', '#ffabbd', '#ffeece'],
-  machine: ['#435267', '#909295', '#ffc797'],
-  crystal: ['#1a2046', '#59437c', '#997acc'],
-  fungus: ['#213f51', '#626479', '#ffd595'],
-  aurora: ['#052344', '#18557b', '#81cdd7'],
-};
+const skies = { desert: ['#589bb7', '#f7cc92', '#fff3bf'] };
 function skyLayer(ctx, light, id, t) {
   const { night, weather, x, y, twilight } = light;
   const overcast = weather >= 2;
-  const cosmic = ['star', 'moon', 'dream', 'aurora'].includes(id);
-  const stars = night || cosmic;
+
+  const stars = night;
   const colors = night
     ? ['#081732', '#1c3862', '#527697']
     : skies[id]
       ? skies[id]
-      : cosmic
-        ? ['#302964', '#8d82ca', '#f6c8cb']
-        : overcast
-          ? ['#5385a2', '#98bcc7', '#dee5ce']
-          : ['#419acc', '#8fd7ea', '#fff1bd'];
+      : overcast
+        ? ['#5385a2', '#98bcc7', '#dee5ce']
+        : ['#419acc', '#8fd7ea', '#fff1bd'];
   ctx.fillStyle = gradient(ctx, 0, 0, 282, colors);
   ctx.fillRect(0, 0, W, H);
   if (twilight) {
@@ -607,16 +591,9 @@ function skyLayer(ctx, light, id, t) {
       } else oval(ctx, sx, sy, 1.2, 1.2, '#ffffff');
     }
     ctx.globalAlpha = 1;
-    if (id === 'aurora' || id === 'dream' || id === 'star') {
-      for (let i = 0; i < 240; i++) {
-        const h = 82 + 31 * Math.sin(i / 29 + t * 0.3) + 13 * Math.sin(i / 13);
-        ctx.fillStyle = gradient(ctx, 0, h - 90, h + 12, ['#40f2ef00', '#4aefb855', '#7284ff00']);
-        ctx.fillRect(i * 5, h - 90, 5, 102);
-      }
-    }
   }
-  const radius = id === 'sun' ? 89 : id === 'moon' ? 74 : night ? 25 : 32;
-  ctx.globalAlpha = ['crystal', 'thunder', 'volcano'].includes(id) ? 0 : overcast ? 0.44 : 1;
+  const radius = night ? 25 : 32;
+  ctx.globalAlpha = overcast ? 0.44 : 1;
   glow(ctx, x, y, night ? 102 : 215, night ? '#a3dcf681' : '#fff1abde');
   glow(ctx, x, y, 58, '#ffefca99');
   oval(ctx, x, y, radius, radius, night ? '#fff0ce' : '#fffee1');
@@ -631,10 +608,7 @@ function skyLayer(ctx, light, id, t) {
         '#babaab50',
       );
   ctx.globalAlpha = overcast ? 0.44 : 1;
-  if (id === 'crystal') {
-    ctx.globalAlpha = 1;
-    return;
-  }
+
   for (let i = 0; i < (overcast ? 15 : 7); i++) {
     const cx = ((noise(i + 45) * 1600 + t * (4 + (i % 4) * 2)) % 1600) - 200;
     const cy = 30 + noise(i + 49) * 155;
@@ -699,121 +673,68 @@ const environments = {
   aurora: ['#487795', '#cee7ec', '#8fb8cc', '#474981'],
   dream: ['#a164a3', '#e7bceb', '#ad84d3', '#58539e'],
 };
-function current(id, z) {
-  const lava = id === 'volcano';
-  const y = (lava ? 113 : 258) + (lava ? 742 : 600) * z;
+function current(z) {
+  const y = 258 + 600 * z;
   const bend = Math.sin(z * 9.6 - 1.42) * (40 + 260 * z) + Math.cos(z * 16) * 32;
-  const x = lava
-    ? 848 + z * (bend - 250 + 14 * Math.sin(z * 58))
-    : 685 + bend + Math.exp(-z * 23) * Math.sin(z * 65) * 84;
-  const width = (lava ? 5 : 2) + (lava ? 52 : 135) * z ** 1.5;
-  return { x, y, width };
+  return {
+    x: 685 + bend + Math.exp(-z * 23) * Math.sin(z * 65) * 84,
+    y,
+    width: 2 + 135 * z ** 1.5,
+  };
 }
-
-const reflections = {
-  cherry: ['#ffe6ed', '#9acece', '#487d99'],
-  autumn: ['#ffdf98', '#9eae91', '#386782'],
-  candy: ['#fff0c9', '#eaa377', '#ad5267'],
-  sun: ['#fff4bc', '#ffb43e', '#c75839'],
-  dream: ['#fffaff', '#f1a1db', '#7344c0'],
-  thunder: ['#c3bfe9', '#676898', '#25265c'],
-  star: ['#a8caff', '#767ade', '#302978'],
-  aurora: ['#acfff6', '#4bbfc9', '#345799'],
-  glacier: ['#ffffff', '#9fe3ff', '#4896c8'],
-  crystal: ['#edffff', '#aaacff', '#5a4ca3'],
-  bamboo: ['#f5f9b4', '#55b7a0', '#225e65'],
-  wetland: ['#aedfc3', '#479887', '#244f52'],
-  fungus: ['#fbdbce', '#8db5a2', '#375563'],
-  rainforest: ['#dbffd0', '#29b69d', '#175563'],
-};
-function stream(ctx, id, night) {
-  const hot = id === 'volcano';
+function stream(ctx, night) {
   const shore = [],
     other = [];
   for (let i = 0; i <= 240; i++) {
-    const { x, y, width } = current(id, i / 240);
-    const ripple = 2 * Math.sin(i / 3) + noise(i) * 3;
+    const { x, y, width } = current(i / 240),
+      ripple = 2 * Math.sin(i / 3) + noise(i) * 3;
     shore.push([x - width - ripple, y]);
     other.push([x + width + ripple, y]);
   }
   ctx.lineJoin = 'round';
-  ctx.lineWidth = hot ? 16 : 9;
-  const points = shore.concat(other.reverse());
-  poly(ctx, hot ? '#fd5b19' : '#5ca9b5', points, hot ? '#441f2a' : environments[id][3]);
-  ctx.lineWidth = hot ? 5 : 3;
+  ctx.lineWidth = 5;
   poly(
     ctx,
     gradient(
       ctx,
       0,
-      hot ? 110 : 260,
+      260,
       H,
-      hot
-        ? ['#ffef90', '#ff8a13', '#f64512', '#a81f15']
-        : night
-          ? ['#588ba5', '#25527c', '#0b3553']
-          : reflections[id] || ['#c5f2ea', '#4bbac3', '#20889f', '#195f7c'],
+      night ? ['#588ba5', '#25527c', '#0b3553'] : ['#c5f2ea', '#4bbac3', '#20889f', '#195f7c'],
     ),
-    points,
-    hot ? '#e94418' : night ? '#54869c' : environments[id][1],
+    shore.concat(other.reverse()),
+    night ? '#54869c' : '#b8e6bb',
   );
-  for (let i = 0; i < 115; i++) {
-    const z = noise(i + 58),
-      { x, y, width } = current(id, z);
-    const bank = x + (i % 2 ? -1 : 1) * (width + 9 + noise(i) * 23);
-    const r = 1 + z * noise(i + 213) * 11;
-    oval(ctx, bank, y, r, r * 0.63, hot ? '#522740' : night ? '#203556' : '#45635c');
-    oval(
-      ctx,
-      bank - 2,
-      y - r * 0.38,
-      r * 0.85,
-      r * 0.34,
-      hot ? '#be4734' : night ? '#475880' : '#9aa994',
-    );
-  }
 }
-function flowing(ctx, id, t, night) {
-  const lava = id === 'volcano';
+function flowing(ctx, t, night) {
   for (let i = 0; i < 150; i++) {
-    const z = (noise(i) + t * (lava ? 0.048 : 0.084)) % 1;
-    const u = (noise(2 * i + 23) - 0.5) * 1.66;
-    const a = current(id, z),
-      b = current(id, z + 0.006 + noise(i + 52) * 0.012);
+    const z = (noise(i) + t * 0.084) % 1,
+      a = current(z),
+      x = a.x + a.width * (noise(i + 23) - 0.5) * 1.66;
     ctx.globalAlpha = 0.23 + 0.42 * Math.sin(z * Math.PI);
-    if (lava) {
-      line(
-        ctx,
-        i % 4 ? '#ffcf32' : '#fff6a2',
-        2 + z * 8,
-        a.x + a.width * u,
-        a.y,
-        b.x + b.width * u,
-        b.y,
-      );
-    } else {
-      const x = a.x + a.width * u;
-      line(ctx, night ? '#7be5f6' : '#edfffb', 1 + z * 2, x, a.y, x + (5 + 18 * z), a.y - 1);
-    }
+    line(ctx, night ? '#7be5f6' : '#edfffb', 1 + z * 2, x, a.y, x + 5 + 18 * z, a.y - 1);
   }
   ctx.globalAlpha = 1;
-  if (lava) {
-    glow(ctx, 847, 108, 108 + 10 * Math.sin(t * 3), '#ff7b29bc');
-    for (let i = 0; i < 44; i++) {
-      const f = (noise(i) + t * 0.21) % 1;
-      const x = 848 + Math.sin(i * 7 + f * 3) * (24 + 56 * f),
-        y = 110 - f * 115;
-      oval(ctx, x, y, 2, 3, '#ffde61');
-      if (i % 4 === 0) glow(ctx, x, y, 9, '#ff8626e6');
-    }
-  }
 }
 function atmosphere(ctx, id, t, weather) {
   const deep = id === 'abyss' || id === 'vent';
   const sea = id === 'ocean' || id === 'coral';
   const desert = id === 'desert' || id === 'fossil';
-  const snow = weather === 4 || id === 'glacier' || id === 'aurora';
-  const rain = weather === 3 && !snow;
+  const sheltered = [
+    'star',
+    'moon',
+    'sun',
+    'rainbow',
+    'dream',
+    'crystal',
+    'coral',
+    'machine',
+    'volcano',
+    'vent',
+    'abyss',
+  ].includes(id);
+  const snow = (!sheltered && weather === 4) || id === 'glacier' || id === 'aurora';
+  const rain = !sheltered && weather === 3 && !snow;
   for (let i = 0; i < 85; i++) {
     const p = noise(i + 197),
       x = noise(i + 56) * W;
@@ -834,7 +755,7 @@ function atmosphere(ctx, id, t, weather) {
     } else if (
       !rain &&
       !snow &&
-      (id === 'cherry' || id === 'autumn' || id === 'volcano' || i % 3 === 0)
+      (id === 'cherry' || id === 'autumn' || id === 'volcano' || id === 'meadow')
     ) {
       const rising = id === 'volcano' || (id !== 'cherry' && id !== 'autumn');
       const y = (p * 800 + t * (9 + (i % 18))) % 800;
@@ -854,22 +775,10 @@ function atmosphere(ctx, id, t, weather) {
 }
 
 function hasStream(id) {
-  return ![
-    'ocean',
-    'coral',
-    'abyss',
-    'vent',
-    'desert',
-    'fossil',
-    'moon',
-    'salt',
-    'cloud',
-    'sky',
-    'machine',
-  ].includes(id);
+  return id === 'meadow';
 }
-function bank(id, y) {
-  return current(id, id === 'volcano' ? (y - 113) / 742 : (y - 258) / 600);
+function bank(y) {
+  return current(Math.max(0, (y - 258) / 600));
 }
 // Keep the original planting order. Spread rows across the banks, away from the current.
 export function forestPlots(id) {
@@ -884,7 +793,7 @@ export function forestPlots(id) {
       const row = Math.floor(i / 5),
         col = i % 5;
       const y = 303 + row * 103 + noise(i + 15) * 9;
-      const { x: mid, width } = bank(id, y);
+      const { x: mid, width } = bank(y);
       let x = 160 + col * 213 + (row % 2) * 42;
       if (hasStream(id)) {
         const left = Math.max(1, Math.min(4, Math.round((mid - 80) / 208)));
@@ -981,7 +890,7 @@ export function animalTrail(id, species, i, entries, fit = 1) {
   for (let y = flying ? 105 : 350; y <= (flying ? 215 : 766); y += 16) {
     const size = fit * animalScale(species.id) * (flying ? 0.85 : 0.42 + y / 1100);
     const radius = 42 * size;
-    const { x, width } = bank(id, y);
+    const { x, width } = bank(y);
     const blocked = entries
       .filter(({ cell }) => y >= cell.y - 190 * cell.size && y - 80 * size <= cell.y + 6)
       .map(({ cell }) => [cell.x - 94 * cell.size - radius, cell.x + 94 * cell.size + radius]);
@@ -1060,7 +969,7 @@ function animateGrove(
 ) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
-  const water = ['ocean', 'coral'].includes(id),
+  const water = id === 'ocean',
     deep = ['abyss', 'vent'].includes(id);
   const river = hasStream(id);
   const scale = canvas.width / W;
@@ -1073,7 +982,7 @@ function animateGrove(
     return surface.getContext('2d');
   };
   const brush = { oval, line, poly, gradient, glow, noise, star };
-  const palette = environments[id] || ['#367596', '#b4f4e9', '#278e9e', '#123957'];
+
   let tap;
   if (stillAt === null)
     stage.addEventListener('pointerdown', (event) => {
@@ -1127,17 +1036,20 @@ function animateGrove(
           '分';
       }
       land.clearRect(0, 0, W, H);
-      if (deep) drawAbyss(land, night);
-      else if (water) drawOcean(land, night, light.x);
-      else {
-        paintTerrain(land, id, palette, brush);
-        if (river) stream(land, id, night);
-      }
-      paintMargins(land, id, palette, light, brush);
+      if (id === 'abyss') drawAbyss(land, night);
+      if (water) drawOcean(land, night, light.x);
+      paintTerrain(
+        land,
+        id,
+        light,
+        entries.map((entry) => entry.cell),
+        brush,
+      );
+      if (river) stream(land, night);
     }
-    if (!deep) skyLayer(ctx, light, id, t);
+    if (river || water || id === 'desert' || id === 'rainbow') skyLayer(ctx, light, id, t);
     ctx.drawImage(land.canvas, 0, 0, W, H);
-    if (river) flowing(ctx, id, t, night);
+    if (river) flowing(ctx, t, night);
     animateLandscape(ctx, id, light, t, tap, brush);
     if (patterns.length && night && !deep) drawConstellations(ctx, patterns);
     const player = trial?.player;
