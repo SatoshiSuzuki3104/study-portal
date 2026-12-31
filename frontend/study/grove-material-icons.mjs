@@ -248,10 +248,19 @@ const kitchenIcons = [
   'lamb',
   'mussels',
   'feta',
+  null, // Last tile of sheet 9 repeats the existing eggplant.
+  'bagel',
+  'bacon',
+  'pastry',
+  'muffin',
+  'granola',
+  'raspberry',
+  'asari',
+  'peas',
 ];
 
 export function withMaterialIcon(label, id, ingredientId = id) {
-  const food = kitchenIcons.indexOf(ingredientId);
+  const food = ingredientId ? kitchenIcons.indexOf(ingredientId) : -1;
   const index = food >= 0 ? food : positions.get(id);
   if (index === undefined) return label;
   const icon = document.createElement('span');

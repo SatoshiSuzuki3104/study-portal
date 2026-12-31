@@ -2,16 +2,16 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const load = () => import('../../frontend/study/grove-real-recipes.mjs');
 
-test('42 sourced recipes preserve ingredients and reference-only image policy', async () => {
+test('57 sourced recipes preserve ingredients and reference-only image policy', async () => {
   const { REAL_RECIPES, RECIPE_INGREDIENTS, REFERENCE_PHOTOS } = await load();
   const { RECIPES, REAL_INGREDIENTS } =
     await import('../../frontend/study/grove-cuisine-catalog.mjs');
-  assert.equal(REAL_RECIPES.length, 42);
-  assert.equal(Object.keys(RECIPE_INGREDIENTS).length, 113);
-  assert.equal(new Set(REAL_RECIPES.map((row) => row.id)).size, 42);
+  assert.equal(REAL_RECIPES.length, 57);
+  assert.equal(Object.keys(RECIPE_INGREDIENTS).length, 152);
+  assert.equal(new Set(REAL_RECIPES.map((row) => row.id)).size, 57);
   assert.equal(
     REAL_RECIPES.reduce((sum, row) => sum + row.ingredients.length, 0),
-    346,
+    542,
   );
   for (const recipe of REAL_RECIPES) {
     assert.ok(recipe.yield && recipe.publisher && recipe.summary);
@@ -79,7 +79,7 @@ test('kitchen expands existing recipes without duplicating game recipes or chang
   const { RECIPES, REAL_INGREDIENTS } =
     await import('../../frontend/study/grove-cuisine-catalog.mjs');
   const { REAL_RECIPES } = await load();
-  assert.equal(KITCHEN_RECIPES.length, 164);
+  assert.equal(KITCHEN_RECIPES.length, 187);
   assert.equal(new Set(KITCHEN_RECIPES.map((recipe) => recipe.id)).size, KITCHEN_RECIPES.length);
   assert.equal(new Set(KITCHEN_RECIPES.map((recipe) => recipe.name)).size, KITCHEN_RECIPES.length);
   assert.equal(KITCHEN_RECIPES.filter((recipe) => recipe.gameRecipeId).length, RECIPES.length);
@@ -127,7 +127,7 @@ test('kitchen expands existing recipes without duplicating game recipes or chang
   assert.equal(filterKitchenRecipes({ series: 'fish', wanted: new Set(['recipe_006']) }).length, 0);
 });
 
-test('all 164 kitchen and 50 game recipes have distinct, source-labelled imagery', async () => {
+test('all 187 kitchen and 50 game recipes have distinct, source-labelled imagery', async () => {
   const { KITCHEN_RECIPES } = await import('../../frontend/study/grove-kitchen-catalog.mjs');
   const { RECIPES } = await import('../../frontend/study/grove-cuisine-catalog.mjs');
   const { recipeArtFor, gameRecipeArtFor } =
@@ -152,8 +152,8 @@ test('all 164 kitchen and 50 game recipes have distinct, source-labelled imagery
       assert.equal(bytes.toString('ascii', 8, 12), 'WEBP');
     } else assert.ok(art.reference.author && art.reference.license);
   }
-  assert.equal(positions.size, 164);
-  assert.equal(generated, 122);
+  assert.equal(positions.size, 187);
+  assert.equal(generated, 130);
   for (const recipe of RECIPES) assert.ok(gameRecipeArtFor(recipe.id), recipe.id);
 });
 

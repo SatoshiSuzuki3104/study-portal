@@ -146,6 +146,16 @@ const atlasIds = [
     'original-bistro-greek',
     'original-bistro-ratatouille',
   ],
+  [
+    'original-cafe-bagel',
+    'original-cafe-blt',
+    'original-cafe-quiche',
+    'original-cafe-muffin',
+    'original-cafe-granola',
+    'original-cafe-waffle',
+    'original-cafe-chowder',
+    'original-cafe-pea',
+  ],
 ];
 
 const generated = new Map(
