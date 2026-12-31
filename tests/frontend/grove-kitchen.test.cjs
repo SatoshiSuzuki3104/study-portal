@@ -126,3 +126,33 @@ test('kitchen expands existing recipes without duplicating game recipes or chang
   );
   assert.equal(filterKitchenRecipes({ series: 'fish', wanted: new Set(['recipe_006']) }).length, 0);
 });
+
+test('all 84 kitchen and 50 game recipes have distinct, source-labelled imagery', async () => {
+  const { KITCHEN_RECIPES } = await import('../../frontend/study/grove-kitchen-catalog.mjs');
+  const { RECIPES } = await import('../../frontend/study/grove-cuisine-catalog.mjs');
+  const { recipeArtFor, gameRecipeArtFor } =
+    await import('../../frontend/study/grove-recipe-art.mjs');
+  const positions = new Set();
+  let generated = 0;
+  for (const recipe of KITCHEN_RECIPES) {
+    const art = recipeArtFor(recipe.id);
+    assert.ok(art, recipe.id);
+    assert.ok(
+      require('node:fs').existsSync(require('node:path').join(__dirname, '../..', art.image)),
+    );
+    const key = [art.image, art.column, art.row].join(':');
+    assert.ok(!positions.has(key), recipe.id);
+    positions.add(key);
+    if (art.generated) {
+      generated++;
+      assert.ok(art.column >= 0 && art.column < 4 && art.row >= 0 && art.row < 4);
+      const bytes = require('node:fs').readFileSync(
+        require('node:path').join(__dirname, '../..', art.image),
+      );
+      assert.equal(bytes.toString('ascii', 8, 12), 'WEBP');
+    } else assert.ok(art.reference.author && art.reference.license);
+  }
+  assert.equal(positions.size, 84);
+  assert.equal(generated, 74);
+  for (const recipe of RECIPES) assert.ok(gameRecipeArtFor(recipe.id), recipe.id);
+});
