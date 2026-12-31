@@ -1625,3 +1625,24 @@
     font-size: 14px;
   }
 }
+
+.nx-grove-guide {
+  background: #143c3b;
+  color: #f3f6e9;
+  padding: 12px;
+  border-radius: 14px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.nx-grove-guide summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.nx-grove-guide strong {
+  display: block;
+  margin-top: 12px;
+  color: #f8d893;
+}
+.nx-grove-guide p {
+  margin: 4px 0;
+}

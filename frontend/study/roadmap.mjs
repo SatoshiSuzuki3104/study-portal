@@ -391,6 +391,185 @@ function renderTick() {
   const clock = body.querySelector('[data-study-clock]');
   if (active && dialog.open) body.querySelector('.nx-study-forest')?.refreshForest();
   if (clock) clock.textContent = active ? label : '00:00:00';
+  if (miniTimer) {
+    if (!miniMatches(miniTimer)) closeMiniTimer();
+    else miniTimer.draw(label);
+  }
+  const miniButton = body.querySelector('[data-study-mini]');
+  if (miniButton)
+    miniButton.textContent = miniTimer ? '小窓表示を閉じる（計測は継続）' : '小窓でタイマーを表示';
+}
+
+// A mini window is only a view of the existing durable session, never a second timer.
+let miniTimer = null;
+let miniOpening = false;
+function miniMatches(view) {
+  return scope === view.scope && scope === hostScope() && ledger.active?.id === view.id;
+}
+function closeMiniTimer() {
+  const view = miniTimer;
+  if (!view) return;
+  miniTimer = null;
+  view.close();
+}
+function supportsMiniTimer() {
+  return (
+    !!window.documentPictureInPicture?.requestWindow ||
+    (typeof HTMLCanvasElement.prototype.captureStream === 'function' &&
+      (!!document.pictureInPictureEnabled ||
+        typeof HTMLVideoElement.prototype.webkitSetPresentationMode === 'function'))
+  );
+}
+async function openMiniTimer() {
+  if (miniOpening || miniTimer || !ledger.active || ledger.active.mode !== 'external') return;
+  const active = ledger.active;
+  const view = { scope, id: active.id };
+  if (!miniMatches(view)) return;
+  const title = nameOf(active.qualification) + (active.subject ? ' ／ ' + active.subject : '');
+  miniOpening = true;
+  try {
+    if (window.documentPictureInPicture?.requestWindow) {
+      const pip = await window.documentPictureInPicture.requestWindow({ width: 280, height: 140 });
+      if (!miniMatches(view)) {
+        pip.close();
+        return;
+      }
+      view.close = () => pip.close();
+      miniTimer = view;
+      const doc = pip.document;
+      doc.title = 'NEXUS 学習タイマー';
+      doc.body.style.cssText =
+        'margin:0;padding:12px;background:#142b2b;color:#fff;font:14px system-ui,sans-serif;overflow:auto';
+      const caption = doc.createElement('div');
+      caption.textContent = title;
+      caption.style.cssText =
+        'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#b9e3cf';
+      const clock = doc.createElement('div');
+      clock.style.cssText =
+        'font:bold clamp(24px,12vw,42px) system-ui;font-variant-numeric:tabular-nums;white-space:nowrap';
+      clock.setAttribute('aria-label', '学習経過時間');
+      const back = doc.createElement('button');
+      back.textContent = 'NEXUSで停止・登録';
+      back.style.cssText =
+        'margin-top:4px;border:1px solid #7caca0;border-radius:6px;background:#244740;color:white;padding:5px 8px;font:inherit;cursor:pointer';
+      back.addEventListener('click', () => {
+        if (!miniMatches(view)) return closeMiniTimer();
+        window.focus();
+        openPanel('timer');
+      });
+      doc.body.append(caption, clock, back);
+      view.draw = (label) => (clock.textContent = label);
+      const ticker = pip.setInterval(() => {
+        if (pip.closed || !miniMatches(view)) closeMiniTimer();
+        else view.draw(timeLabel(Date.now() - active.start));
+      }, 1000);
+      view.close = () => {
+        pip.clearInterval(ticker);
+        pip.close();
+      };
+      pip.addEventListener(
+        'pagehide',
+        () => {
+          pip.clearInterval(ticker);
+          if (miniTimer === view) miniTimer = null;
+        },
+        { once: true },
+      );
+      miniTimer = view;
+      renderTick();
+      feedback('小窓を開きました。閉じても学習計測は継続します。');
+      return;
+    }
+
+    // Video PiP is the only browser overlay available on many mobile devices.
+    // Keep the element connected and request PiP with a second explicit tap after playback is ready.
+    const canvas = document.createElement('canvas');
+    canvas.width = 560;
+    canvas.height = 240;
+    const ctx = canvas.getContext('2d');
+    if (!ctx || typeof canvas.captureStream !== 'function')
+      throw Error('このブラウザは小窓表示に対応していません');
+    view.draw = (label) => {
+      ctx.fillStyle = '#142b2b';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#b9e3cf';
+      ctx.font = '24px system-ui';
+      ctx.fillText(title, 22, 46, 516);
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 88px monospace';
+      ctx.fillText(label, 22, 155, 516);
+      ctx.fillStyle = '#b9e3cf';
+      ctx.font = '23px system-ui';
+      ctx.fillText('NEXUS 学習計測中', 22, 210);
+    };
+    view.draw(timeLabel(Date.now() - active.start));
+    const video = document.createElement('video');
+    video.muted = true;
+    video.playsInline = true;
+    video.setAttribute('aria-label', '学習タイマーの小窓プレビュー');
+    video.style.cssText = 'display:block;width:100%;max-width:240px;border-radius:8px';
+    const stream = canvas.captureStream(1);
+    video.srcObject = stream;
+    const preview = node('div');
+    preview.style.cssText = 'padding:8px;display:grid;gap:6px;justify-items:start';
+    const enter = button('小窓を開く', async () => {
+      if (!miniMatches(view)) return closeMiniTimer();
+      enter.disabled = true;
+      try {
+        if (document.pictureInPictureEnabled && video.requestPictureInPicture)
+          await video.requestPictureInPicture();
+        else if (
+          video.webkitSupportsPresentationMode?.('picture-in-picture') &&
+          video.webkitSetPresentationMode
+        )
+          video.webkitSetPresentationMode('picture-in-picture');
+        else throw Error('動画の小窓表示に非対応です');
+        if (miniTimer !== view) view.close();
+      } catch {
+        if (miniTimer === view) closeMiniTimer();
+        feedback('この端末では小窓を開けません。学習計測は継続しています。');
+      }
+    });
+    enter.disabled = true;
+    const cancel = button('小窓表示を終了', closeMiniTimer);
+    preview.append(video, enter, cancel);
+    dialog.insertBefore(preview, body);
+    view.close = () => {
+      if (document.pictureInPictureElement === video)
+        void document.exitPictureInPicture().catch(() => {});
+      if (video.webkitPresentationMode === 'picture-in-picture')
+        try {
+          video.webkitSetPresentationMode('inline');
+        } catch {}
+      video.pause();
+      video.srcObject = null;
+      for (const track of stream.getTracks()) track.stop();
+      preview.remove();
+    };
+    const exited = () => {
+      if (miniTimer === view) closeMiniTimer();
+    };
+    video.addEventListener('leavepictureinpicture', exited);
+    let entered = false;
+    video.addEventListener('webkitpresentationmodechanged', () => {
+      if (video.webkitPresentationMode === 'picture-in-picture') {
+        entered = true;
+        enter.disabled = true;
+      } else if (entered) exited();
+    });
+    video.addEventListener('enterpictureinpicture', () => (enter.disabled = true));
+    miniTimer = view;
+    await video.play();
+    if (miniTimer === view && miniMatches(view)) {
+      enter.disabled = false;
+      feedback('「小窓を開く」を押してください。小窓が閉じても学習計測は継続します。');
+    }
+  } catch {
+    if (miniTimer === view) closeMiniTimer();
+    feedback('この端末では小窓を開けません。学習計測は継続しています。');
+  } finally {
+    miniOpening = false;
+  }
 }
 const homeHarvest = node('section', '', 'card');
 homeHarvest.id = 'homeGroveHarvest';
@@ -534,13 +713,25 @@ async function runGroveSync() {
       qualificationIds,
       currentScope: () => (scope === hostScope() && !waiting ? scope : null),
     });
-    const result = await synchronizeGrove({
+    const syncOptions = {
       scope: target,
       localStore,
       remoteStore,
       now: Date.now,
       qualificationIds,
-    });
+    };
+    let result = await synchronizeGrove(syncOptions);
+    // A legacy client may have saved unrelated fields in the same account row.
+    // Re-read both replicas once. Never replay a rejected payload blindly.
+    if (
+      result.reason === 'remote-cas-rejected' &&
+      scope === target &&
+      target === hostScope() &&
+      !waiting &&
+      !document.hidden &&
+      navigator.onLine !== false
+    )
+      result = await synchronizeGrove(syncOptions);
     if (scope !== target || target !== hostScope()) return;
     if (result.action === 'synced') {
       const saved = await collectAtHome(target, await storage.read(target));
@@ -592,6 +783,7 @@ async function syncContext() {
   const target = hostScope();
   const ticket = ++contextTicket;
   if (scope !== target) {
+    closeMiniTimer();
     lastGroveSync = '';
     groveStatus = '';
     sessions = [];
@@ -1212,14 +1404,42 @@ function renderTimer() {
       ),
       button('停止・登録', stop, 'primary'),
     );
+    if (active.mode === 'external') {
+      if (supportsMiniTimer()) {
+        const miniButton = button('小窓でタイマーを表示', () => {
+          if (miniTimer) {
+            closeMiniTimer();
+            feedback('小窓を閉じました。学習計測は継続しています。');
+            renderTick();
+          } else void openMiniTimer();
+        });
+        miniButton.dataset.studyMini = '';
+        body.append(miniButton);
+      } else
+        body.append(node('small', 'このブラウザは小窓表示に非対応です。学習計測は継続します。'));
+    } else {
+      body.append(
+        button('アプリ移動後も計測する', () =>
+          change((saved) => {
+            if (saved.active?.id !== active.id) throw Error('計測対象が変更されました');
+            saved.active.mode = 'external';
+          }, '継続計測に切り替えました'),
+        ),
+      );
+    }
   } else {
     const picker = qualificationButtons();
     body.append(
       picker.caption,
       picker.group,
       picker.results,
-      button('NEXUS学習を開始', () => start(picker.value(), 'nexus'), 'primary'),
-      button('ChatGPT・参考書等の外部学習を開始', () => start(picker.value(), 'external')),
+      button(
+        '学習を開始（アプリ移動後も継続）',
+        () => start(picker.value(), 'external'),
+        'primary',
+      ),
+      button('NEXUS内だけで計測（画面を離れると停止）', () => start(picker.value(), 'nexus')),
+      node('small', 'Goodnotes・ChatGPT・参考書などの学習も、停止・登録まで計測します。'),
     );
   }
   if (timerConflicts.length)
@@ -2298,7 +2518,7 @@ const actions = [
       else feedback('技術学習で問題を選択してから登録してください');
     },
   ],
-  ['タイマー ◷', () => (ledger.active ? stop() : start(currentQualification(), 'nexus'))],
+  ['タイマー ◷', () => (ledger.active ? stop() : start(currentQualification(), 'external'))],
 ];
 function showWheel() {
   wheel.hidden = false;
@@ -2388,7 +2608,7 @@ async function onHidden() {
     const next = await updateLedger(target, (saved) => {
       if (saved.active?.id !== active.id || saved.active.owner !== owner) return;
       const now = Date.now();
-      if (active.mode === 'nexus') {
+      if (saved.active.mode === 'nexus') {
         const stale = now - saved.active.checkedAt > 90_000;
         if (finishSession(saved, active.id, stale ? saved.active.checkedAt : now, stale))
           enqueueGroveStudy(saved, active.id);
@@ -2403,7 +2623,10 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) void onHidden();
   else void syncContext();
 });
-window.addEventListener('pagehide', () => void onHidden());
+window.addEventListener('pagehide', () => {
+  closeMiniTimer();
+  void onHidden();
+});
 window.addEventListener('nexus-discovery-context', () => {
   if (hostScope() !== scope) void syncContext();
   else queueMicrotask(syncResults);

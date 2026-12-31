@@ -10,10 +10,7 @@ const merge = vm.runInNewContext(
   [
     difficulty,
     cloud.slice(cloud.indexOf('  const clone'), cloud.indexOf('  function clean(')),
-    cloud.slice(
-      cloud.indexOf('  function reviewNavigationWinner('),
-      cloud.indexOf('  function showConflict('),
-    ),
+    cloud.slice(cloud.indexOf('  function birdEntry('), cloud.indexOf('  function showConflict(')),
     'merge',
   ].join('\n'),
   { epoch: () => '' },
@@ -209,6 +206,54 @@ test('first exam sync merges independent attempts and keeps a deletion over an o
     assert.equal(result.examHistory['exam:a'].passed, false);
     assert.equal(result.examHistory['exam:b'].passed, true);
   }
+});
+
+test('bird sightings add by immutable ID across devices, even when an older snapshot omits them', () => {
+  const event = (id, species, foundAt) => ({ id, species, foundAt });
+  const shared = event('shared', 'woodcock', 10);
+  const base = { records: {}, birdSightings: { 'bird:shared': shared } };
+  const left = {
+    records: { left: { note: 'local' } },
+    birdSightings: {
+      'bird:shared': event('shared', 'woodcock', 20),
+      'bird:left': event('left', 'kingfisher', 30),
+    },
+  };
+  const right = {
+    records: { right: { note: 'remote' } },
+    birdSightings: {
+      'bird:right': event('right', 'shoebill', 40),
+    },
+  };
+  const expected = {
+    records: { ...left.records, ...right.records },
+    birdSightings: {
+      'bird:shared': shared,
+      'bird:left': left.birdSightings['bird:left'],
+      'bird:right': right.birdSightings['bird:right'],
+    },
+  };
+  for (const [a, b] of [
+    [left, right],
+    [right, left],
+    [expected, right],
+  ]) {
+    const conflicts = [];
+    const result = JSON.parse(JSON.stringify(merge(base, a, b, [], conflicts)));
+    assert.deepEqual(result, expected);
+    assert.deepEqual(conflicts, []);
+  }
+  assert.deepEqual(JSON.parse(JSON.stringify(merge(base, base, { records: {} }, [], []))), base);
+});
+
+test('a colliding bird ID with different species remains an explicit conflict', () => {
+  const a = { birdSightings: { 'bird:same': { id: 'same', species: 'tit', foundAt: 10 } } };
+  const b = { birdSightings: { 'bird:same': { id: 'same', species: 'kingfisher', foundAt: 20 } } };
+  const conflicts = [];
+  merge({}, a, b, [], conflicts);
+  assert.equal(conflicts.length, 1);
+  const result = merge({}, a, b, [], [], { [conflicts[0].id]: 'remote' });
+  assert.equal(result.birdSightings['bird:same'].species, 'kingfisher');
 });
 
 test('timer edits on both devices require a whole-record choice', () => {

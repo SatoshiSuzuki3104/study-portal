@@ -732,3 +732,49 @@ test('each recipe spends the exact inventory once, including autumn chestnuts', 
     assert.equal(core.cookRecipe(done, event, at), done);
   }
 });
+
+test('local crops retain every pantry ingredient within the 40 percent share', async () => {
+  const { treeCandidates, localCrops } =
+    await import('../../frontend/study/grove-tree-catalog.mjs');
+  const { PANTRY_TREES } = await import('../../frontend/study/grove-cuisine-catalog.mjs');
+  for (const { id } of (await catalog()).BIOMES) {
+    const crops = localCrops(id);
+    assert.equal(crops.length, 2, id);
+    const pool = treeCandidates(id, 'spring').filter((tree) => tree.id.startsWith('pantry-'));
+    assert.equal(pool.length, PANTRY_TREES.length);
+    assert.equal(
+      pool.reduce((n, t) => n + t.weight, 0),
+      400,
+    );
+    for (const crop of crops) assert.equal(pool.find((t) => t.id === crop.id).weight, 80);
+  }
+});
+test('one chicken or cow can yield cooking ingredients once without processing', async () => {
+  const core = await load();
+  for (const [species, material] of [
+    ['chicken', 'ingredient-egg'],
+    ['cow', 'ingredient-milk'],
+    ['rabbit', null],
+  ]) {
+    let state = findReward(core, core.createEcosystem(scope, 'seed'), species, at);
+    const id = state.animals[0].id;
+    let event;
+    for (let i = 0; state.animals[0].hp > 0; i++) {
+      event = { ...collect('produce-' + i, id), collectProduce: true };
+      if (!material) {
+        assert.throws(() => core.collectAnimalMaterial(state, event, at + 1), /採取できません/);
+        break;
+      }
+      state = core.collectAnimalMaterial(state, event, at + 1);
+    }
+    if (!material) continue;
+    assert.equal(state.inventory[material], 1);
+    assert.equal(state.animals[0].status, 'resting');
+    assert.equal(state.lots[0].sourceId, id);
+    assert.equal(core.collectAnimalMaterial(state, event, at + 1), state);
+    assert.throws(
+      () => core.collectAnimalMaterial(state, { ...event, id: 'duplicate' }, at + 1),
+      /採取済み/,
+    );
+  }
+});
