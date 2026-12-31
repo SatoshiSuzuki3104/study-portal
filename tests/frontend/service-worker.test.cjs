@@ -460,7 +460,11 @@ test('grove paintings are cached on demand and available on a second offline vis
   await w.lifecycle('install');
   const { BIOMES } = await import('../../frontend/study/grove-catalog.mjs');
   for (const { id } of BIOMES)
-    for (const suffix of ['', '-small']) {
+    for (const suffix of [
+      '',
+      '-small',
+      ...(['machine', 'cloud', 'ocean', 'meadow'].includes(id) ? ['-back'] : []),
+    ]) {
       const asset = 'assets/grove-worlds/' + id + suffix + '.webp';
       assert.ok(fs.existsSync(path.join(__dirname, '../..', asset)), asset);
       assert.ok(!w.config.ASSETS.includes('./' + asset));
