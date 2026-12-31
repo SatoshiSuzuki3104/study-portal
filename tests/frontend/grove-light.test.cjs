@@ -48,3 +48,20 @@ test('全環境で植栽点が画面内に収まり、手前ほど大きい', as
     }
   }
 });
+test('大阪の時計と獲得済み星座の巡回', async () => {
+  const { groveLight, skyPatterns } = await import('../../frontend/study/grove-scene.mjs');
+  const { CELESTIAL_PATTERNS } = await import('../../frontend/study/grove-tree-catalog.mjs');
+  const time = groveLight(Date.parse('2026-12-21T23:59:57+09:00'));
+  assert.equal(time.seconds, 86397);
+  assert.deepEqual(skyPatterns([], time.seconds), []);
+  for (let n = 1; n <= CELESTIAL_PATTERNS.length; n++) {
+    const earned = CELESTIAL_PATTERNS.slice(0, n);
+    const shown = new Set();
+    for (let minute = 0; minute < n; minute++) {
+      const page = skyPatterns(earned, minute * 60);
+      assert.equal(new Set(page).size, Math.min(5, n));
+      for (const pattern of page) shown.add(pattern);
+    }
+    assert.deepEqual(shown, new Set(earned));
+  }
+});
