@@ -382,6 +382,21 @@ function feedback(text) {
     toast.textContent = '';
   }, 4000);
 }
+// The cycle is a display preference. The ledger remains the only source of elapsed time.
+let cycleId = '';
+try {
+  cycleId = sessionStorage.getItem('nx-study-cycle') || '';
+} catch {}
+function cycleInfo(active) {
+  const seconds = Math.max(0, Math.floor((Date.now() - active.start) / 1000));
+  const round = Math.floor(seconds / 1800);
+  const position = seconds % 1800;
+  const focus = position < 1500;
+  const remaining = (focus ? 1500 : 1800) - position;
+  const label = (focus ? '集中 ' : '休憩 ') + timeLabel(remaining * 1000).slice(3);
+  const net = timeLabel((round * 1500 + Math.min(position, 1500)) * 1000);
+  return { label, detail: round + 1 + 'セット目　' + label + '　集中累計 ' + net };
+}
 function renderTick() {
   const active = ledger.active;
   const label = active ? timeLabel(Date.now() - active.start) : '◷';
@@ -391,6 +406,8 @@ function renderTick() {
   const clock = body.querySelector('[data-study-clock]');
   if (active && dialog.open) body.querySelector('.nx-study-forest')?.refreshForest();
   if (clock) clock.textContent = active ? label : '00:00:00';
+  const cycle = body.querySelector('[data-study-cycle]');
+  if (cycle && active) cycle.textContent = cycleInfo(active).detail;
   if (miniTimer) {
     if (!miniMatches(miniTimer)) closeMiniTimer();
     else miniTimer.draw(label);
@@ -430,6 +447,7 @@ async function openMiniTimer() {
   if (miniOpening || miniTimer || !ledger.active || ledger.active.mode !== 'external') return;
   const active = ledger.active;
   const view = { scope, id: active.id };
+  const pomodoro = cycleId === active.id;
   if (!miniMatches(view)) return;
   const title = nameOf(active.qualification) + (active.subject ? ' ／ ' + active.subject : '');
   miniOpening = true;
@@ -464,7 +482,10 @@ async function openMiniTimer() {
         openPanel('timer');
       });
       doc.body.append(caption, clock, back);
-      view.draw = (label) => (clock.textContent = label);
+      view.draw = (label) => {
+        clock.textContent = pomodoro ? cycleInfo(active).label : label;
+        if (pomodoro) caption.textContent = title + ' · ' + label;
+      };
       const ticker = pip.setInterval(() => {
         if (pip.closed || !miniMatches(view)) closeMiniTimer();
         else view.draw(timeLabel(Date.now() - active.start));
@@ -498,15 +519,19 @@ async function openMiniTimer() {
     let stream;
     let clockUrl;
     const controller = new AbortController();
+    const hls = apple && !!video.canPlayType('application/vnd.apple.mpegurl');
+    const looping = hls && pomodoro;
     if (apple) {
       // The media decoder advances even when WebKit suspends page timers.
       const sync = () => {
         if (miniTimer !== view || !video.readyState || video.seeking) return;
         const elapsed = Math.max(0, (Date.now() - active.start) / 1000);
-        if (elapsed >= video.duration) {
+        const target = looping ? elapsed % 1800 : elapsed;
+        if (elapsed >= 86400) {
           closeMiniTimer();
           feedback('小窓の表示は24時間までです。計測は継続しています。');
-        } else if (Math.abs(video.currentTime - elapsed) > 0.5) video.currentTime = elapsed;
+        } else if (Number.isFinite(video.duration) && Math.abs(video.currentTime - target) > 0.75)
+          video.currentTime = target;
       };
       view.draw = sync;
       video.addEventListener('loadedmetadata', sync);
@@ -528,10 +553,10 @@ async function openMiniTimer() {
         ctx.fillText(title, 22, 46, 516);
         ctx.fillStyle = '#fff';
         ctx.font = 'bold 88px monospace';
-        ctx.fillText(label, 22, 155, 516);
+        ctx.fillText(pomodoro ? cycleInfo(active).label : label, 22, 155, 516);
         ctx.fillStyle = '#b9e3cf';
         ctx.font = '23px system-ui';
-        ctx.fillText('NEXUS 学習計測中', 22, 210);
+        ctx.fillText(pomodoro ? '経過 ' + label : 'NEXUS 学習計測中', 22, 210);
       };
       view.draw(timeLabel(Date.now() - active.start));
       stream = canvas.captureStream(1);
@@ -578,7 +603,7 @@ async function openMiniTimer() {
     });
     enter.disabled = true;
     const cancel = button('小窓表示を終了', closeMiniTimer);
-    preview.append(video, enter, cancel);
+    preview.append(node('strong', title), video, enter, cancel);
     dialog.insertBefore(preview, body);
     view.close = () => {
       if (document.pictureInPictureElement === video)
@@ -590,10 +615,10 @@ async function openMiniTimer() {
       video.pause();
       video.srcObject = null;
       controller.abort();
-      if (clockUrl) {
+      if (apple) {
         video.removeAttribute('src');
         video.load();
-        URL.revokeObjectURL(clockUrl);
+        if (clockUrl) URL.revokeObjectURL(clockUrl);
       }
       for (const track of stream?.getTracks() ?? []) track.stop();
       preview.remove();
@@ -612,7 +637,46 @@ async function openMiniTimer() {
     video.addEventListener('enterpictureinpicture', () => (enter.disabled = true));
     miniTimer = view;
     if (apple) {
-      feedback('小窓用の動画を準備しています…');
+      if (hls) {
+        video.controls = true;
+        video.loop = looping;
+        video.title = title;
+        const hint = node(
+          'small',
+          '動画の ▶ を押し、数字が進んだら「小窓を開く」を押してください。',
+        );
+        preview.insertBefore(hint, video);
+        video.addEventListener('playing', () => {
+          enter.disabled = false;
+          hint.textContent = '「小窓を開く」を押してください。通信が必要です。';
+        });
+        video.addEventListener('error', () => {
+          if (miniTimer !== view) return;
+          enter.disabled = true;
+          hint.textContent =
+            '動画を読み込めません。通信状態を確認し、小窓を閉じて再試行してください。計測は継続します。';
+        });
+        video.src = new URL(
+          '../../assets/study-hls/' + (looping ? 'pomodoro' : 'clock') + '.m3u8',
+          import.meta.url,
+        ).href;
+        // Keep qualification names on this device. Safari decides whether PiP renders captions.
+        if (typeof VTTCue === 'function') {
+          try {
+            const track = video.addTextTrack('captions', '試験名', 'ja');
+            const cue = new VTTCue(
+              0,
+              looping ? 1800 : 86400,
+              title.replaceAll('&', '&amp;').replaceAll('<', '&lt;'),
+            );
+            track.addCue(cue);
+            track.mode = 'showing';
+          } catch {
+            hint.textContent = '試験名はプレビュー上部に表示します。動画の ▶ を押してください。';
+          }
+        }
+        return;
+      }
       const response = await fetch(new URL('../../assets/study-clock.mp4', import.meta.url), {
         signal: controller.signal,
       });
@@ -990,6 +1054,7 @@ async function stop() {
       nameOf(active.qualification) +
         'の外部学習 ' +
         timeLabel(now - active.start) +
+        (cycleId === active.id ? '（休憩込み・' + cycleInfo(active).detail + '）' : '') +
         ' を登録しますか？ 未学習の時間が含まれる場合は履歴から修正してください。',
     )
   )
@@ -1449,6 +1514,14 @@ function studyForest(savedMs) {
   return card;
 }
 
+function enableCycle(enabled = true) {
+  if (ledger.active?.mode !== 'external') return;
+  cycleId = enabled ? ledger.active.id : '';
+  try {
+    sessionStorage.setItem('nx-study-cycle', cycleId);
+  } catch {}
+  renderPanel();
+}
 function renderTimer() {
   heading.textContent = '学習タイマー';
   const active = ledger.active;
@@ -1496,6 +1569,27 @@ function renderTimer() {
     miniButton.dataset.studyMini = '';
     miniButton.disabled = !supportsMiniTimer();
     body.append(miniButton);
+    if (active.mode === 'external') {
+      if (cycleId === active.id) {
+        const detail = node('strong', cycleInfo(active).detail);
+        detail.dataset.studyCycle = '';
+        body.append(
+          detail,
+          button('通常の経過表示に戻す', () => {
+            closeMiniTimer();
+            enableCycle(false);
+          }),
+          node('small', '休憩も履歴に含まれます。集中累計は25分ごとの集中区間の合計です。'),
+        );
+      } else {
+        body.append(
+          button('ポモドーロ表示に切り替える（開始時刻から）', () => {
+            closeMiniTimer();
+            enableCycle();
+          }),
+        );
+      }
+    }
   } else {
     const picker = qualificationButtons();
     body.append(
@@ -1514,6 +1608,12 @@ function renderTimer() {
         }
         if (await start(picker.value(), 'external')) await openMiniTimer();
       }),
+      button('ポモドーロで開始（集中25分・休憩5分）', async () => {
+        if (!(await start(picker.value(), 'external'))) return;
+        enableCycle();
+        if (supportsMiniTimer()) await openMiniTimer();
+      }),
+      node('small', '集中と休憩を自動で繰り返します。履歴には休憩も含まれます。'),
       button('NEXUS内だけで計測（画面を離れると停止）', () => start(picker.value(), 'nexus')),
       node('small', 'Goodnotes・ChatGPT・参考書などの学習も、停止・登録まで計測します。'),
     );

@@ -146,6 +146,43 @@ def run_browser(browser, width):
     context.close()
 
 
+def run_hls_timer(browser):
+    # Exercise Safari's media selection and local captions without relying on a desktop HLS decoder.
+    context = browser.new_context(service_workers="block")
+    context.route("**/*", serve_local)
+    page = context.new_page()
+    page.goto(ORIGIN, wait_until="domcontentloaded")
+    page.locator("#nx-roadmap-launch").click()
+    page.evaluate("""() => {
+      Object.defineProperty(navigator, 'platform', {value:'MacIntel'});
+      Object.defineProperty(navigator, 'maxTouchPoints', {value:5});
+      Object.defineProperty(window, 'documentPictureInPicture', {value:undefined});
+      HTMLVideoElement.prototype.canPlayType = type => type.includes("mpegurl") ? "maybe" : "";
+      HTMLVideoElement.prototype.webkitSetPresentationMode = () => {};
+      Object.defineProperty(HTMLVideoElement.prototype,'src',{
+        set(url){this.dataset.playlist=url;}
+      });
+      window.testClock = Date.now();
+      Date.now = () => window.testClock;
+    }""")
+    dialog = page.locator("#nx-roadmap-dialog")
+    dialog.get_by_text("ポモドーロで開始（集中25分・休憩5分）", exact=True).click()
+    video = dialog.locator("video")
+    video.wait_for()
+    assert video.evaluate("v=>v.loop && v.dataset.playlist.endsWith('/study-hls/pomodoro.m3u8')")
+    assert video.evaluate("v=>v.title && v.textTracks[0].cues[0].text === v.title")
+    cycle = dialog.locator("[data-study-cycle]")
+    assert "集中 25:00" in cycle.inner_text()
+    page.evaluate("testClock+=1500000")
+    dialog.get_by_text("休憩 05:00", exact=False).wait_for()
+    page.evaluate("testClock+=300000")
+    dialog.get_by_text("2セット目", exact=False).wait_for()
+    assert "集中累計 00:25:00" in cycle.inner_text()
+    dialog.get_by_text("小窓表示を終了", exact=True).click()
+    assert page.locator("#nx-roadmap-launch.is-running").count() == 1
+    context.close()
+
+
 def run_ipad_timer(browser):
     context = browser.new_context(service_workers="block")
     context.route("**/*", serve_local)
@@ -162,6 +199,8 @@ def run_ipad_timer(browser):
       Object.defineProperty(navigator, 'platform', {value:'MacIntel'});
       Object.defineProperty(navigator, 'maxTouchPoints', {value:5});
       Object.defineProperty(window, 'documentPictureInPicture', {value:undefined});
+      // Retain real MP4 playback coverage on a browser without native HLS.
+      HTMLVideoElement.prototype.canPlayType = () => '';
       HTMLCanvasElement.prototype.captureStream = undefined;
       HTMLVideoElement.prototype.webkitSupportsPresentationMode = () => true;
       HTMLVideoElement.prototype.webkitSetPresentationMode = function(mode) {
@@ -823,6 +862,7 @@ if __name__ == "__main__":
                 f"{args.engine} {viewport_width}px: roadmap, timer, reload, gesture, grove demo, processing and persistence passed"
             )
         if args.engine == "chromium":
+            run_hls_timer(browser)
             run_ipad_timer(browser)
         run_context_regression(browser)
         print(f"{args.engine}: real IDB account switch, zero-hour plan, budget restore passed")
