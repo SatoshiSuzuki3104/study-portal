@@ -61,6 +61,32 @@ export function addTotals(existing, totals, now = new Date().toISOString()) {
   return next;
 }
 
+// The previous app version accepts the unchanged source enum and ignores method.
+export function parsePhoneFragment(hash, today = jstDate()) {
+  const match = /^#nx-steps-v1=([a-f0-9]{32})\/(\d{4}-\d{2}-\d{2})\/(\d{1,7})$/.exec(hash);
+  if (!match || !validDay(match[2]) || match[2] > today || !validSteps(Number(match[3])))
+    throw Error('スマホ連携データが無効です。');
+  return { token: match[1], date: match[2], steps: Number(match[3]) };
+}
+
+export function acceptPhoneTotal(existing, payload, token, now = new Date().toISOString()) {
+  if (!token || payload.token !== token) throw Error('この保存先のスマホ連携が無効です。');
+  if (
+    !validDay(payload.date) ||
+    payload.date > jstDate(Date.parse(now)) ||
+    !validSteps(payload.steps)
+  )
+    throw Error('スマホ連携データが無効です。');
+  const old = existing[payload.date];
+  if (old?.steps === payload.steps) return existing;
+  if (old && (old.method !== 'phone-v1' || old.steps > payload.steps))
+    throw Error('既存の歩数と競合しました。手動で確認してください。');
+  return {
+    ...existing,
+    [payload.date]: { steps: payload.steps, source: '手入力', method: 'phone-v1', updated: now },
+  };
+}
+
 export function graphSeries(records, mode, now = Date.now()) {
   if (mode === 'day') {
     return Array.from({ length: 7 }, (_, index) => {
@@ -116,7 +142,15 @@ function start() {
         <button type="submit" class="small">登録</button>
       </form>
       <label>日別集計済みCSV（date,steps）<input data-import type="file" accept=".csv,text/csv"></label>
-      <p class="muted">スマホのヘルスケア等で確認した歩数を手入力、または日別集計CSVを取り込めます。自動連携は未対応。記録はこの端末内のみ、ログインアカウント別（ゲストは端末内）です。</p>
+      <p class="muted">スマホのヘルスケア等で確認した歩数を手入力、または日別集計CSVを取り込めます。記録はこの端末内のみ、ログインアカウント別（ゲストは端末内）です。</p>
+    </details>
+    <details><summary>スマホの歩数自動取り込み（設定）</summary>
+      <p class="muted">iPhoneのショートカットなどが取得したJST日別歩数を、同じブラウザ・アカウントへ取り込む機能です。OSヘルスケアの直接読み取りやバックグラウンド計測ではありません。</p>
+      <button type="button" data-connect class="small">連携URLを発行</button>
+      <button type="button" data-disconnect class="small">連携を解除</button>
+      <label>連携URL（端末内で秘密に保管）<input data-link type="text" readonly autocomplete="off" hidden></label>
+      <p data-phone-status class="muted" role="status"></p>
+      <p class="muted">ショートカットで重複のない単一ソースの日別合計を求め、URL内の DATE と STEPS を日付（yyyy-MM-dd）と整数に置き換えて開きます。未取得時は送らないでください。別ブラウザ・ロック中・PWA間の動作はOSに依存します。</p>
     </details>
     <p data-status role="status" class="muted"></p>`;
   station.append(root);
@@ -128,6 +162,34 @@ function start() {
   let scope = null;
   let records = {};
   let available = false;
+  let pendingPhone = null;
+  const tokenKey = (target) => 'nexus.home.steps.phone.v1:' + encodeURIComponent(target);
+  function collectPhone() {
+    if (!location.hash.startsWith('#nx-steps-v1=')) return;
+    const hash = location.hash;
+    // Clear the sensitive fragment before other user interactions; it is never sent to the server.
+    history.replaceState(history.state, '', location.pathname + location.search);
+    try {
+      pendingPhone = parsePhoneFragment(hash);
+    } catch (error) {
+      find('phone-status').textContent = error.message;
+    }
+  }
+  collectPhone();
+
+  function importPhone() {
+    if (!pendingPhone || !scope || !available) return;
+    const payload = pendingPhone;
+    pendingPhone = null;
+    try {
+      const previous = read(scope);
+      const next = acceptPhoneTotal(previous, payload, localStorage.getItem(tokenKey(scope)));
+      if (next !== previous) save(scope, next);
+      find('phone-status').textContent = 'スマホから歩数を取り込みました。';
+    } catch (error) {
+      find('phone-status').textContent = error.message;
+    }
+  }
 
   function read(target) {
     const raw = localStorage.getItem(key(target));
@@ -156,7 +218,7 @@ function start() {
     const row = records[today];
     find('today').textContent = row ? row.steps.toLocaleString('ja-JP') + ' 歩' : '未取得';
     find('source').textContent = row
-      ? row.source +
+      ? (row.method === 'phone-v1' ? 'スマホ連携' : row.source) +
         '・登録 ' +
         new Date(row.updated).toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo' })
       : '本日の記録なし';
@@ -199,7 +261,10 @@ function start() {
 
   function refresh() {
     const target = currentScope();
-    if (target === scope && available) return;
+    if (target === scope && available) {
+      importPhone();
+      return;
+    }
     scope = target;
     records = {};
     available = false;
@@ -207,6 +272,9 @@ function start() {
     valueInput.value = '';
     find('import').value = '';
     find('status').textContent = '';
+    find('phone-status').textContent = '';
+    find('link').value = '';
+    find('link').hidden = true;
     try {
       if (scope) {
         records = read(scope);
@@ -216,6 +284,7 @@ function start() {
       find('status').textContent = error.message;
     }
     render();
+    importPhone();
   }
 
   function save(target, next) {
@@ -273,6 +342,43 @@ function start() {
     } finally {
       event.target.value = '';
     }
+  });
+  find('connect').addEventListener('click', () => {
+    try {
+      if (!available || scope !== currentScope()) throw Error('保存先を確認してください。');
+      if (
+        !window.confirm(
+          'このブラウザへの自動取り込みを許可しますか？ 発行したURLは他人に共有しないでください。',
+        )
+      )
+        return;
+      const token = crypto.randomUUID().replaceAll('-', '');
+      localStorage.setItem(tokenKey(scope), token);
+      const address = location.origin + location.pathname;
+      const link = find('link');
+      link.value = address + '#nx-steps-v1=' + token + '/DATE/STEPS';
+      link.hidden = false;
+      link.select();
+      find('phone-status').textContent =
+        '連携URLをコピーしてスマホのショートカットに設定してください。以前のURLは無効になりました。';
+    } catch (error) {
+      find('phone-status').textContent = error.message;
+    }
+  });
+  find('disconnect').addEventListener('click', () => {
+    try {
+      if (!available || scope !== currentScope()) throw Error('保存先を確認してください。');
+      localStorage.removeItem(tokenKey(scope));
+      find('link').hidden = true;
+      find('link').value = '';
+      find('phone-status').textContent = '連携を解除しました。歩数記録は保持しています。';
+    } catch (error) {
+      find('phone-status').textContent = error.message;
+    }
+  });
+  window.addEventListener('hashchange', () => {
+    collectPhone();
+    importPhone();
   });
   for (const name of ['mode', 'average']) find(name).addEventListener('change', render);
   window.addEventListener('nexus-discovery-context', refresh);
