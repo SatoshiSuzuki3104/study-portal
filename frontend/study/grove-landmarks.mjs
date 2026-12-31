@@ -1,446 +1,507 @@
-// Paint once into the landscape cache, below all interactive plots and visitors.
-// Coordinates use the original 1200 × 800 scene, including the small atlas tiles.
-export function paintLandmarks(c, id, light, { oval, line, star, gradient, glow, noise }) {
-  const { night } = light;
-  const deep = id === 'vent' || id === 'abyss';
-  const dark = night || deep;
-  const ink = dark ? '#141f42' : '#30455a';
-  const warm = dark ? '#ffc86c' : '#fff2bd';
-  const sky = dark ? '#8ce5f9' : '#e2ffff';
-  const local = (x, y, k, draw, rotation = 0) => {
-    c.save();
-    c.translate(x, y);
-    c.rotate(rotation);
-    c.scale(k, k);
-    draw();
-    c.restore();
-  };
-  const fill = (d, color) => {
-    c.fillStyle = color;
-    c.fill(new Path2D(d));
-  };
-  const stroke = (d, color, w) => {
+const { sin, cos, PI } = Math;
+const sea = ['ocean', 'coral'],
+  deep = ['abyss', 'vent'];
+const flowers = {
+  meadow: true,
+  cherry: true,
+  autumn: true,
+  wetland: true,
+  fungus: true,
+};
+const accents = {
+  cherry: '#ffcee0',
+  autumn: '#ff9c39',
+  ocean: '#93fff6',
+  crystal: '#92ffff',
+  dream: '#f6aaff',
+  candy: '#ff8ab5',
+};
+
+// The lava lip, splash basin and mineral lights use the original 1536 × 1024 plate coordinates.
+function lavaFall(c, t, tap) {
+  const n = (i) => 0.5 + 0.5 * sin(i * 937.37 + 1.228);
+  function glow(x, y, r, color) {
+    const g = c.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, color);
+    g.addColorStop(1, '#ff651100');
+    c.fillStyle = g;
+    c.fillRect(x - r, y - r, 2 * r, 2 * r);
+  }
+  function stroke(x, y, u, v, w, color) {
     c.strokeStyle = color;
     c.lineWidth = w;
-    c.stroke(new Path2D(d));
-  };
-  const dot = (x, y, r, col) => oval(c, x, y, r, r, col);
-  const shade = (x, y, w) => oval(c, x, y, w, w * 0.12, '#11253940');
-  const fade = (a, b, ...colors) => gradient(c, 0, a, b, colors);
-  const rim = (x, y, r, color, width) => {
     c.beginPath();
-    c.arc(x, y, r, 0, Math.PI * 2);
-    c.strokeStyle = color;
-    c.lineWidth = width;
+    c.moveTo(x, y);
+    c.lineTo(u, v);
     c.stroke();
-  };
-  const glint = (x, y, r) => {
-    glow(c, x, y, 3 * r, '#ffe79c7a');
-    star(c, x, y, r, warm);
-  };
-  const peak = (x, y, s, a, b) =>
-    local(x, y, s, () => {
-      fill('M-153 0L-59 -92L0 -177L82 -74L154 0Z', a);
-      fill('M0 -177L-8 -110L14 -85L-10 -75L-46 0H154L82 -74Z', b);
-      fill('M-59 -92L0 -177L63 -98L25 -120L11 -99L-8 -128Z', sky);
-    });
-  const palm = () => {
-    stroke('M0 0Q-25 -81 8 -146', '#68443b', 13);
-    for (let j = -3; j <= 3; j++)
-      local(
-        8,
-        -144,
-        1,
-        () => {
-          fill('M0 0Q-16 -70 14 -104Q5 -68 16 -37L7 -43L12 -31Z', j % 2 ? '#186459' : '#429261');
-          stroke('M0 0Q-2 -64 14 -104', '#c3df7588', 2);
-        },
-        j * 0.67,
-      );
-    for (let i = 0; i < 3; i++) dot(i * 10 - 4, -136 + (i % 2) * 9, 7, '#b96b34');
-  };
-  const pool = (x, y, s) =>
-    local(x, y, s, () => {
-      oval(c, 0, 0, 203, 39, '#fff1bd92');
-      oval(c, 0, 0, 192, 34, fade(-34, 34, '#22798c', '#53d5c9'));
-      for (let i = 0; i < 23; i++)
-        oval(
-          c,
-          noise(i) * 274 - 137,
-          noise(i + 32) * 44 - 22,
-          noise(i + 87) * 36,
-          1.6,
-          '#ffffff90',
-        );
-    });
-  const fan = (x, y, k, col) =>
-    local(x, y, k, () => {
-      for (let i = -3; i <= 3; i++)
-        local(
-          0,
-          0,
-          1,
-          () => {
-            stroke('M0 0Q-17 -41 0 -98M-5 -52Q24 -55 19 -81M-6 -32Q-32 -43 -25 -65', col, 9);
-            dot(0, -98, 5, '#ffe9ab');
-          },
-          0.38 * i,
-        );
-    });
-  const tower = (x, y, k) =>
-    local(x, y, k, () => {
-      fill('M-45 0L-34 -138H34L45 0Z', fade(-140, 0, '#fbdfb3', '#af7255'));
-      fill('M8 0V-138H34L45 0Z', '#502e4966');
-      fill('M-53 -130L0 -205L53 -130Z', '#824151');
-      fill('M0 -205L53 -130H14Z', '#4e2d4d');
-      for (let i = -1; i <= 1; i++) oval(c, i * 21, -99, 5, 14, dark ? warm : ink);
-      line(c, ink, 3, 0, -205, 0, -237);
-      fill('M0 -236Q24 -244 44 -229L0 -217Z', '#ec5961');
-    });
-  const wheel = (x, y, k) =>
-    local(x, y, k, () => {
-      for (let i = 0; i < 12; i++)
-        local(
-          0,
-          0,
-          1,
-          () => {
-            line(c, '#673e37', 8, 0, 0, 0, -87);
-            fill('M-10 -82V-103H10V-82Z', '#bb7547');
-          },
-          (i * Math.PI) / 6,
-        );
-      rim(0, 0, 79, '#703836', 16);
-      rim(0, 0, 83, '#ebb969', 4);
-      dot(0, 0, 22, ink);
-      dot(0, 0, 10, warm);
-    });
+  }
+  function sparks(x, y, time, i, s) {
+    const u = (n(i) - 0.5) * 295 * s,
+      v = (52 + n(i + 12) * 240) * s,
+      px = x + u * time,
+      py = y - v * time + 314 * time * time;
+    if (py > y + 5) return;
+    glow(px, py, 13 * s, '#ff5a00cd');
+    stroke(px, py, px - u * 0.015, py + (v - 628 * time) * 0.015, 2 * s, '#fff4a5');
+  }
+
+  c.scale(1200 / 1536, 800 / 1024);
+  c.globalCompositeOperation = 'lighter';
+  c.lineCap = 'round';
+  glow(451, 345, 213 + sin(t * 3) * 26, '#ff530735');
+  for (let i = 0; i < 106; i++) {
+    const f = (t * (0.56 + n(i) * 0.24) + n(i + 44)) % 1;
+    const pos = (q) => [
+      443 -
+        64 * Math.exp(-q * 7) +
+        12 * q +
+        (n(i + 17) - 0.5) * (38 + 22 * q) +
+        sin(q * 10 + i) * 3,
+      85 + 46 * q + 225 * q * q,
+    ];
+    c.globalAlpha = sin(Math.PI * f) * 0.46;
+    stroke(...pos(f), ...pos(f + 0.047), 1 + n(i) * 4, '#ffbc45');
+  }
+  c.globalAlpha = 1;
+  for (let i = 0; i < 82; i++)
+    sparks(451 + 58 * (n(i + 55) - 0.5), 353, (t * 0.99 + n(i + 82)) % 1, i, 0.85);
+  for (let i = 0; i < 67; i++) {
+    const f = (t * 0.34 + n(i)) % 1,
+      x = 400 + n(i + 31) * 315 + f * 144,
+      y = 362 + n(43 + i) * 38;
+    c.globalAlpha = sin(f * Math.PI) * 0.6;
+    stroke(x, y, x + 11 + n(i) * 38, y + sin(t * 4 + i) * 2, 2, '#ffb131');
+  }
+  for (let i = 0; i < 152; i++) {
+    const f = (n(i) + t * (0.084 + n(i + 436) * 0.12)) % 1,
+      x = n(i + 93) * 1420 + f * 120 + sin(f * 7 + i) * 39,
+      y = 389 - f * 404;
+    c.globalAlpha = sin(f * Math.PI) * 0.82;
+    glow(x, y, 10, '#ff5000ce');
+    stroke(x, y, x + 1, y + 2 + n(i) * 3, 1.8, '#ffcb71');
+  }
+  for (const [x, y] of [
+    [99, 856],
+    [1382, 952],
+    [1497, 839],
+    [105, 407],
+    [1445, 364],
+  ]) {
+    c.globalAlpha = 0.45 + 0.36 * sin(t * 1.8 + x);
+    glow(x, y, 84, '#35cdee8e');
+  }
+  c.globalAlpha = 1;
+  if (tap && t >= tap.time && t - tap.time < 1.3)
+    for (let i = 0; i < 55; i++) sparks(tap.x * 1.28, tap.y * 1.28, t - tap.time, i, 1.29);
+}
+// Pitch radii scale with tooth count. Meshing wheels turn at opposite angular speeds.
+function brassWheel(c, x, y, teeth, pitch, angle) {
+  const r = teeth * pitch,
+    step = (PI * 2) / teeth;
+  c.save();
+  c.translate(x, y);
+  c.globalAlpha = 0.87;
+  const brass = c.createLinearGradient(-r, -r, r * 0.65, r);
+  ['#552b15', '#ffdf85', '#b36a2c', '#713911', '#e5ab52', '#613215'].forEach((color, i) =>
+    brass.addColorStop(i / 5, color),
+  );
+  c.rotate(angle);
+  c.beginPath();
+  for (let i = 0; i < teeth; i++) {
+    for (const [offset, d] of [
+      [-0.5, -1.45],
+      [-0.24, -1.45],
+      [-0.15, 1.45],
+      [0.15, 1.45],
+      [0.24, -1.45],
+    ]) {
+      const a = (i + offset) * step;
+      c.lineTo(cos(a) * (r + pitch * d), sin(a) * (r + pitch * d));
+    }
+  }
+  c.closePath();
+  c.moveTo(0.71 * r, 0);
+  c.arc(0, 0, 0.71 * r, 0, 2 * PI, true);
+  c.fillStyle = brass;
+  c.fill('evenodd');
+  c.strokeStyle = '#532a11';
+  c.lineWidth = 1.5;
+  c.stroke();
+  for (let i = 0; i < 6; i++) {
+    c.rotate(PI / 3);
+    c.fillRect(0, -r * 0.071, r * 0.76, r * 0.142);
+    c.fillStyle = '#ffdd86';
+    c.fillRect(0, -r * 0.071, r * 0.73, 1.7);
+    c.beginPath();
+    c.arc(0.838 * r, 0, r * 0.033, 0, 2 * PI);
+    c.fillStyle = '#422a1d';
+    c.fill();
+    c.beginPath();
+    c.arc(0.838 * r - 1, -1, r * 0.023, 0, 2 * PI);
+    c.fillStyle = '#fbd783';
+    c.fill();
+    c.fillStyle = brass;
+  }
+  for (const scale of [0.74, 0.91]) {
+    c.beginPath();
+    c.arc(0, 0, scale * r, 0, 2 * PI);
+    c.strokeStyle = scale === 0.74 ? '#ffde92' : '#7f4827';
+    c.stroke();
+  }
+  for (const [size, paint] of [
+    [0.32, brass],
+    [0.21, '#63361d'],
+    [0.14, brass],
+  ]) {
+    c.fillStyle = paint;
+    c.beginPath();
+    c.arc(0, 0, size * r, 0, 2 * PI);
+    c.fill();
+  }
+  c.restore();
+}
+function plume(c, glow, x, y, h, time, drift, color) {
+  for (let j = 0; j < 22; j++) {
+    const f = (j / 22 + time * 0.42) % 1;
+    const r = h * (0.07 + 0.32 * f);
+    const u = x + drift * f * f + sin(j * 5 + f * 7) * r * 0.45;
+    const v = y - h * f ** 1.45;
+    c.globalAlpha = 0.62 * sin(PI * f) ** 0.7;
+    glow(c, u, v, r, color);
+    glow(c, u + cos(j) * r * 0.43, v - r * 0.2, r * 0.71, color);
+  }
+  c.globalAlpha = 1;
+}
+
+// Draw from elapsed time so the atlas needs no timers or persistent particles.
+export function animateLandscape(c, id, light, t, tap, { oval, line, poly, noise, glow, star }) {
+  const water = sea.includes(id) || deep.includes(id);
+  const night = light.night;
+  const accent = accents[id] || '#fff7c5';
   c.save();
   c.lineCap = 'round';
-  c.lineJoin = 'round';
-  const air = {
-    meadow: '#d2e778',
-    desert: '#fb9133',
-    ocean: '#24c2f8',
-    abyss: '#061c32',
-    volcano: '#fc5035',
-    cherry: '#fe9fc0',
-    bamboo: '#77c793',
-    autumn: '#eb7427',
-    rainforest: '#098488',
-    oasis: '#ffc65d',
-    coral: '#37e6b5',
-    vent: '#703b78',
-    glacier: '#65ccff',
-    spring: '#91c7c6',
-    cloud: '#dec4fe',
-    sky: '#46bbff',
-    thunder: '#49316c',
-    star: '#201357',
-    moon: '#242346',
-    sun: '#ff8a29',
-    rainbow: '#ffc6e5',
-    crystal: '#663fae',
-    fungus: '#5b824f',
-    salt: '#fa93a2',
-    candy: '#ff9fce',
-    machine: '#ad794e',
-    fossil: '#d88a55',
-    wetland: '#417b76',
-    aurora: '#124c78',
-    dream: '#965edc',
-  }[id];
-  if (!air) {
+  if (id === 'volcano') {
+    lavaFall(c, t, tap);
     c.restore();
     return;
   }
-  const space = ['moon', 'star', 'aurora', 'thunder', 'crystal'].includes(id);
-  c.fillStyle = fade(0, 370, air + (space ? 'fa' : deep ? '85' : dark ? '33' : '85'), air + '00');
-  c.fillRect(0, 0, 1200, 370);
-  if (space || id === 'dream') {
-    for (let i = 0; i < 75; i++)
-      dot(noise(i + 11) * 1200, noise(i + 281) * 165, noise(i + 90) * 2.7, '#ffffffca');
+  if (id === 'bamboo' || id === 'oasis') {
+    for (let i = 0; i < 29; i++) {
+      const f = (noise(i) + t * (0.046 + noise(i + 57) * 0.054)) % 1;
+      const x = (noise(i + 12) * 1200 + f * 347 + sin(t + i) * 35) % 1200,
+        y = f * 800;
+      oval(c, x, y, 4 + sin(t * 3 + i) * 3, 11, id === 'oasis' ? '#ffdb815c' : '#8ebc43c4', t + i);
+    }
   }
-  if (id === 'meadow') {
-    shade(270, 282, 148);
-    local(272, 278, 0.9, () => {
-      fill('M-64 0L-40 -158H40L64 0Z', '#fce4ad');
-      fill('M-40 -158L0 -213L50 -158Z', '#a34332');
-      fill('M6 -158H40L64 0H24Z', '#b56442');
-      fill('M-14 0V-34Q0 -58 14 -34V0Z', ink);
-      for (let i = 0; i < 4; i++)
-        local(
-          0,
-          -148,
-          1,
-          () => {
-            line(c, ink, 6, 0, 0, 0, -124);
-            fill('M0 -30L-29 -41L-32 -117L0 -121Z', warm);
-            for (let j = 0; j < 4; j++) line(c, '#a86448', 2, -29, -48 - j * 21, 0, -48 - j * 21);
-          },
-          0.64 + (i * Math.PI) / 2,
-        );
-      dot(0, -148, 13, '#7c4335');
-    });
-  } else if (id === 'desert') {
-    for (const [x, k] of [
-      [950, 0.74],
-      [706, 0.54],
-      [858, 1],
-    ])
-      local(x, 244, k, () => {
-        fill('M-192 0L0 -194L175 0Z', '#ffdc8e');
-        fill('M0 -194L175 0L41 0Z', '#a55536');
-        for (let i = 1; i <= 7; i++)
-          line(c, '#c77d4244', 3, -21 * i, -194 + 22 * i, 4 * i, -194 + 22 * i);
-      });
-    local(142, 298, 0.73, palm);
-  } else if (id === 'ocean') {
-    for (const [x, y, k] of [
-      [963, 232, 0.56],
-      [318, 291, 1],
-    ])
-      local(x, y, k, () => {
-        oval(c, 0, 14, 174, 11, '#1769798c');
-        oval(c, 0, 0, 157, 20, '#e2bf75');
-        oval(c, 0, -6, 135, 17, '#659b50');
-        local(-49, -7, 0.92, palm, -0.24);
-        local(41, -8, 0.71, palm, 0.48);
-        for (let i = 1; i < 9; i++) oval(c, -28, 20 + i * 8, 68 - i * 7, 2, '#226e796d');
-      });
-  } else if (id === 'abyss') {
-    for (const [x, y, k] of [
-      [166, 255, 0.54],
-      [849, 202, 0.62],
-      [366, 154, 1],
-    ])
-      local(x, y, k, () => {
-        glow(c, 0, 0, 167, '#66e6ff48');
-        for (let i = -3; i <= 3; i++) stroke('M' + i * 19 + ' 0q-29 49 6 95t-4 85', '#7ffafa98', 4);
-        fill(
-          'M-91 8C-88 -116 88 -112 91 8Q66 30 45 8Q23 34 0 9Q-30 31 -48 9Q-73 30 -91 8Z',
-          fade(-91, 22, '#c3fcff', '#3a9ad6a6', '#65ffee'),
-        );
-        oval(c, -24, -56, 23, 8, '#edffffbb', -0.4);
-      });
-  } else if (id === 'volcano') {
-    for (let i = 0; i < 36; i++) {
-      const x = 848 + (noise(i) - 0.5) * 367,
-        y = 108 - noise(i + 36) * 110;
-      line(c, '#ff9747', 3, x, y, x + (x - 848) * 0.05, y + 9);
-      dot(x, y, 3, warm);
+  if (id === 'machine') {
+    // The stair rail hides the lower-right part of the main wheel.
+    c.save();
+    c.beginPath();
+    c.moveTo(819, 0);
+    c.lineTo(1007, 0);
+    c.lineTo(1007, 151);
+    c.lineTo(933, 239);
+    c.lineTo(819, 239);
+    c.clip();
+    brassWheel(c, 962, 105, 32, 3.5, t * 0.29);
+    c.restore();
+    brassWheel(c, 585, 199, 24, 2.45, t * 0.51);
+    brassWheel(c, 487, 199, 16, 2.45, PI / 16 - (t * 0.51 * 24) / 16);
+    brassWheel(c, 90, 241, 16, 1.83, -t * 0.69);
+    plume(c, glow, 651, 108, 129, t, 65, '#fff8e8bf');
+    plume(c, glow, 1141, 69, 95, t + 1, 37, '#fff8e8a6');
+    plume(c, glow, 819, 195, 72, t + 2, -18, '#fff3d39a');
+    // Sweep hands from the hub of the large clock on the west wall.
+    for (const [length, speed, width] of [
+      [72, 0.09, 5],
+      [119, 1.08, 2.5],
+    ]) {
+      const a = t * speed;
+      line(c, '#482819cc', width, 254, 132, 254 + sin(a) * length, 132 - cos(a) * length);
     }
-    for (let i = 0; i < 4; i++)
-      stroke('M845 115Q' + (700 - 48 * i) + ' -38 ' + (638 - 39 * i) + ' 210', '#ff882bc2', 5 - i);
-  } else if (id === 'cherry') {
-    local(317, 279, 1, () => {
-      for (const x of [-88, 88]) {
-        line(c, '#972f32', 19, x, 0, x, -154);
-        line(c, '#f37349', 6, x - 5, 0, x - 5, -154);
+    glow(c, 254, 132, 47, '#ffbc39ac');
+    for (let i = 0; i < 50; i++) {
+      const f = (noise(i) + t * 0.31) % 1;
+      const x = 350 + sin(i) * 200 + f * 394,
+        y = 32 + f * 387;
+      glow(c, x, y, 15, '#ffb72a57');
+      oval(c, x, y, 2, 2, '#ffda7c');
+    }
+  }
+  if (id === 'rainforest') {
+    for (let i = 0; i < 70; i++) {
+      const f = (noise(i + 93) + t * 1.31) % 1;
+      const x = 381 + noise(i) * 55 + 39 * (1 - Math.exp(-f * 5)),
+        y = 7 + 210 * f * f;
+      line(c, '#ffffff57', 1 + (i % 3), x, y + 36, x + 4 * (1 - f), y + 49 + f * 16);
+    }
+  }
+  if (id === 'glacier' || id === 'salt' || id === 'ocean' || id === 'coral') {
+    for (let i = 0; i < 65; i++) {
+      const x = noise(i + 402) * 1200,
+        y = 304 + noise(i) * 475;
+      const f = Math.max(0, sin(i + t * (1.5 + noise(i)))) ** 8;
+      c.globalAlpha = f * 0.8;
+      star(c, x, y, 2 + 6 * f, '#e5ffff');
+      glow(c, x, y, 19, '#aafaff88');
+    }
+    c.globalAlpha = 1;
+  }
+  if (id === 'rainbow') {
+    for (let i = 0; i < 18; i++) {
+      const a = PI + ((noise(i) + t * 0.072) % 1) * PI;
+      glow(c, 720 + 515 * cos(a), 340 + 309 * sin(a), 43, '#fff9dc70');
+    }
+  }
+  if (id === 'rainforest') {
+    for (let i = 0; i < 26; i++) {
+      const f = (noise(i) + t * 0.92) % 1;
+      const x = 434 + (noise(i + 201) - 0.5) * 163 * f;
+      c.globalAlpha = 1 - f;
+      oval(c, x, 260 - 104 * f * (1 - f), 2, 3, '#ddffff');
+    }
+    c.globalAlpha = 1;
+  }
+  if (id === 'aurora') {
+    for (let i = 0; i < 240; i++) {
+      const y = 166 + 68 * sin(i / 35 + t * 0.54) + 32 * sin(i / 15 + t),
+        h = 145 + 74 * sin(i / 21 + t);
+      const g = c.createLinearGradient(0, y - h, 0, y + 38);
+      g.addColorStop(0, '#9249ff00');
+      g.addColorStop(0.72, '#71f7da6e');
+      g.addColorStop(0.89, '#4affbfc7');
+      g.addColorStop(1, '#36fec400');
+      c.fillStyle = g;
+      c.fillRect(i * 5, y - h, 5, h + 38);
+      line(c, '#7affdf29', 2, i * 5, 700 - y * 0.6, i * 5 + 17, 700 - y * 0.6);
+    }
+  }
+  if (id === 'star' || id === 'thunder' || id === 'dream') {
+    for (let i = 0; i < 110; i++) {
+      const r = 40 + noise(i) * (id === 'dream' ? 568 : 262),
+        a = i + t * (0.2 + 84 / r),
+        x = (id === 'thunder' ? 741 : 580) + cos(a) * r,
+        y =
+          (id === 'thunder' ? 78 : id === 'star' ? 95 : 295) + sin(a) * r * 0.49 - cos(a) * r * 0.3;
+      if (id === 'thunder')
+        line(c, '#eadfff5b', 3, x, y, x - sin(a) * 31, y + cos(a) * 15 + sin(a) * 9);
+      else star(c, x, y, 3 + 2 * sin(t * 3 + i), '#fff6dd');
+    }
+  }
+  if (id === 'spring') {
+    for (const [x, y, h] of [
+      [355, 286, 101],
+      [463, 298, 116],
+      [561, 309, 156],
+      [687, 281, 94],
+    ]) {
+      plume(c, glow, x, y, h, t * 0.55 + x, 41, '#fcffff68');
+    }
+  }
+  if (id === 'vent') {
+    for (const [x, y] of [
+      [87, 186],
+      [193, 128],
+      [298, 191],
+      [952, 117],
+      [1066, 183],
+    ]) {
+      plume(c, glow, x, y, 211, t * 0.76 + x, -67, '#bcceee84');
+      glow(c, x, y, 48 + sin(t * 2 + x) * 11, '#ff562a71');
+    }
+  }
+  if (id === 'sun') {
+    for (let i = 0; i < 40; i++) {
+      const f = (noise(i) + t * 0.36) % 1;
+      const x = 503 + noise(i + 73) * 188;
+      c.globalAlpha = sin(f * PI);
+      const v = 175 - 4 * f * (1 - f) * (71 + noise(i) * 198);
+      glow(c, x + f * 93, v, 18, '#ff8e24a1');
+      oval(c, x + f * 93, v, 2, 4, '#fff494');
+    }
+    c.globalAlpha = 1;
+  }
+  if (id === 'wetland' || id === 'oasis' || id === 'spring' || id === 'salt') {
+    for (let i = 0; i < 9; i++) {
+      const f = (t * 0.46 + noise(i)) % 1;
+      const x =
+        id === 'spring' ? 511 + sin(i) * 119 : id === 'salt' ? noise(i) * 1200 : 600 + sin(i) * 214;
+      const y =
+        id === 'oasis'
+          ? 220 + cos(i) * 24
+          : id === 'spring'
+            ? 282 + cos(i) * 6
+            : id === 'salt'
+              ? 378 + noise(i) * 215
+              : 200 + sin(i) * 22;
+      c.beginPath();
+      c.ellipse(x, y, f * 45, f * 6, 0, 0, 2 * PI);
+      c.strokeStyle = '#eaffff';
+      c.globalAlpha = sin(PI * f) * 0.7;
+      c.lineWidth = 3;
+      c.stroke();
+    }
+    c.globalAlpha = 1;
+  }
+  if (id === 'sky' || id === 'cloud') {
+    for (let i = 0; i < 14; i++) {
+      const x = ((noise(i) * 1800 + t * (18 + i * 2)) % 1800) - 300,
+        y = 130 + noise(i + 3) * 486;
+      c.save();
+      c.translate(x, y);
+      c.scale(1, 0.24);
+      glow(c, 0, 0, 270, '#fffffa56');
+      c.restore();
+    }
+  }
+  if (id === 'candy' || id === 'rainbow') {
+    for (let i = 0; i < 55; i++) {
+      const x = noise(i) * 1200 + sin(i + t) * 27,
+        y = ((noise(i + 52) * 900 + t * 96) % 900) - 50;
+      if (id === 'candy') oval(c, x, y, 12, 5, ['#fff3be', '#e74483', '#44eee2'][i % 3], i + t * 2);
+      else star(c, x, y, 9 + sin(t + i) * 5, '#fffde2');
+    }
+  }
+  if (id === 'thunder') {
+    const f = (t + 0.25) % 6;
+    if (f < 1) {
+      c.globalAlpha = sin(PI * f);
+      for (let i = 0; i < 11; i++) {
+        const x = 708 + noise(i) * 67,
+          y = 74 + i * 17;
+        line(c, '#fffaff', 4, x, y, 708 + noise(i + 1) * 67, y + 17);
+        glow(c, x, y, 52, '#ae9cff65');
       }
-      stroke('M-153 -177Q0 -143 153 -177', ink, 19);
-      stroke('M-138 -162Q0 -132 138 -162', '#e54938', 13);
-      line(c, '#bb3127', 13, -118, -111, 118, -111);
-      line(c, '#cf472f', 20, 0, -149, 0, -111);
-      for (const x of [-60, 60]) {
-        line(c, ink, 2, x, -110, x, -91);
-        oval(c, x, -78, 11, 16, warm);
-      }
-    });
-  } else if (id === 'bamboo' || id === 'autumn') {
-    const tiers = id === 'bamboo' ? 3 : 1;
-    local(id === 'bamboo' ? 885 : 282, 273, 1, () => {
-      line(c, ink, 5, 0, 0, 0, -tiers * 57 - 58);
-      for (let i = 0; i < tiers; i++)
-        local(0, -i * 57, 1 - i * 0.16, () => {
-          fill('M-60 0V-64H60V0Z', '#9b4631');
-          for (let j = -2; j <= 2; j++) line(c, warm, 12, j * 21, -40, j * 21, -10);
-          fill('M-114 -68Q-57 -52 0 -109Q57 -52 114 -68L79 -47H-79Z', ink);
-          stroke('M-114 -68Q0 -30 114 -68', '#ffbf62', 4);
-        });
-    });
-    if (id === 'autumn') {
-      stroke('M101 304Q310 162 531 304', '#6b2923', 23);
-      stroke('M101 275Q310 133 531 275', '#de4a20', 8);
-      for (let i = 0; i <= 10; i++) {
-        const y = 275 - ((284 * i) / 10) * (1 - i / 10);
-        line(c, '#fa6727', 7, 101 + 43 * i, y - 6, 101 + 43 * i, y + 30);
-      }
+      c.globalAlpha = 1;
     }
-  } else if (id === 'rainforest' || id === 'glacier') {
-    const ice = id === 'glacier';
-    peak(344, 245, 1.26, ice ? '#bff7ff' : '#347268', ice ? '#5499c3' : '#255056');
-    peak(146, 260, 0.9, ice ? '#c5f1ff' : '#498667', ice ? '#728cb5' : '#30615a');
-    for (let j = 0; j < 14; j++)
-      local(170 + j * 12, 263, 0.52 + noise(j) * 0.58, () => {
-        fill('M-15 0L-11 -130L7 -146L19 0Z', ice ? '#659ed2' : '#87dfdb');
-        fill('M-15 0L-11 -130L7 -146L2 0Z', sky);
-        oval(c, 0, 0, 27, 12, '#d6ffffc0');
-      });
-  } else if (id === 'oasis' || id === 'spring' || id === 'wetland' || id === 'salt') {
-    const salt = id === 'salt';
-    pool(302, 294, 1);
-    if (id === 'oasis') {
-      local(144, 281, 0.97, palm, -0.24);
-      local(398, 281, 0.68, palm, 0.31);
+  }
+  if (id === 'crystal') {
+    for (let i = 0; i < 55; i++) {
+      const x = noise(i) * 1200,
+        y = noise(i + 64) * 247;
+      const pulse = Math.max(0, sin(i + t * 1.9)) ** 6;
+      glow(c, x, y, 7 + 41 * pulse, '#bbf7ff90');
+      star(c, x, y, pulse * 9, '#dcffff');
     }
-    if (id === 'spring') {
-      for (let i = 0; i < 20; i++)
-        oval(c, 300 + Math.cos(i) * 192, 294 + Math.sin(i) * 33, 24, 12, '#566569');
-      for (let j = 0; j < 5; j++)
-        local(191 + j * 52, 275, 1, () => stroke('M0 0C66 -48 -46 -82 10 -154', '#ffffff87', 17));
+  }
+  if (id === 'moon') {
+    for (let i = 0; i < 5; i++) {
+      const f = (noise(i) + t * 0.26) % 1;
+      const x = 1120 - 660 * f - 103 * i,
+        y = -30 + 208 * f + sin(i) * 40;
+      c.globalAlpha = sin(f * PI);
+      line(c, '#fffcdc99', 2, x, y, x + 124, y - 39);
+      glow(c, x, y, 32, '#fffac1bd');
+      star(c, x, y, 7, '#fffad8');
     }
-    if (salt) {
-      oval(c, 302, 292, 184, 30, '#ffb5c4c9');
-      for (let i = 0; i < 17; i++)
-        local(93 + noise(i) * 391, 257 + noise(i + 32) * 63, 0.21 + noise(i + 10) * 0.45, () =>
-          peak(0, 0, 0.49, '#fffdf8', '#e1bad2'),
-        );
-    }
-    if (id === 'wetland')
-      for (let i = 0; i < 29; i++) {
-        const x = 130 + noise(i) * 337,
-          y = 278 + noise(i + 16) * 34;
-        oval(c, x, y, 21, 6, '#34734c');
-        if (i % 3 === 0)
-          for (let j = -2; j <= 2; j++) oval(c, x + j * 5, y - 6, 5, 11, '#ffc7df', j * 0.47);
-      }
-  } else if (id === 'coral' || id === 'vent') {
+    c.globalAlpha = 1;
+  }
+  if (['desert', 'fossil'].includes(id) || id === 'salt') {
     for (let i = 0; i < 16; i++) {
-      const x = (i % 2 ? 1200 : 0) + (i % 2 ? -1 : 1) * noise(i + 50) * 180,
-        y = 282 + noise(i) * 540;
-      if (id === 'coral')
-        fan(x, y, 0.63 + noise(i + 9) * 0.67, ['#ec6368', '#ffaf6a', '#ca4987'][i % 3]);
-      else
-        local(x, y, 0.63 + noise(i + 9), () => {
-          fill('M-40 0L-13 -123H12L36 0Z', '#19233c');
-          glow(c, 0, -121, 51, '#ff7937a1');
-          oval(c, 0, -121, 14, 5, '#ffd06b');
-          for (let j = 0; j < 8; j++) dot(14 * Math.sin(j), -138 - j * 15, 6 + j * 2, '#829aaa33');
-        });
+      const x = ((noise(i) * 1690 + t * (68 + i * 5)) % 1690) - 335,
+        y = 275 + noise(i + 23) * 510;
+      for (let j = 0; j < 25; j++)
+        oval(c, x + j * 12, y + sin(j * 0.25 + t + i) * 9, 22, 5 * sin((j / 25) * PI), '#fff4cc23');
     }
-  } else if (id === 'cloud' || id === 'sky') {
-    for (const [x, y, k] of [
-      [181, 142, 0.65],
-      [898, 162, 1],
-      [1080, 79, 0.38],
-    ])
-      local(x, y, k, () => {
-        if (id === 'sky') {
-          fill('M-108 0L-56 72L-32 68L-9 116L59 49L102 0Z', '#634766');
-          fill('M-108 0L-56 72L-32 68L-9 116L3 0Z', '#ba8682');
-          oval(c, 0, 0, 106, 16, '#79bf67');
-          local(0, -7, 0.47, tower);
-          stroke('M-59 0L-57 151', '#9eefffcc', 11);
-        } else {
-          local(0, -24, 0.57, tower);
-          for (let i = -3; i <= 3; i++) dot(39 * i, 0, 51 - 6 * Math.abs(i), '#fffaff');
-          oval(c, 0, 14, 145, 18, '#dbdeff');
-        }
-      });
-  } else if (id === 'thunder') {
-    for (let i = 0; i < 11; i++)
-      oval(c, i * 116, 28 + noise(i) * 20, 152, 74 * noise(i + 8) + 21, '#3b3554');
-    for (const x of [341, 896])
-      local(x, 65, x === 341 ? 1 : 0.65, () => {
-        glow(c, 0, 63, 120, '#dbcaff99');
-        fill('M0 0L-96 111H-28L-87 222L44 76H-27L49 0Z', '#fffacc');
-      });
-  } else if (id === 'star' || id === 'moon' || id === 'sun') {
-    const x = id === 'moon' ? 295 : 868;
-    const col = id === 'star' ? '#ae84fe' : id === 'moon' ? '#45afd5' : '#ff8733';
-    glow(c, x, 123, 208, col + 'b0');
-    if (id === 'sun')
-      for (let i = 0; i < 20; i++)
-        local(x, 123, 1, () => fill('M-9 -83L0 -119L9 -83Z', '#ffaf28'), (i * Math.PI) / 10);
-    dot(x, 123, 82, fade(41, 205, sky, col, ink));
-    if (id === 'star') oval(c, x, 123, 159, 16, '#ffe0b6c0', -0.32);
-    if (id === 'moon')
-      for (let i = 0; i < 8; i++)
-        oval(c, x - 48 + noise(i) * 96, 90 + i * 9, 18, 7, '#87e6a3', -0.5);
-    if (id === 'sun') {
-      dot(x, 123, 82, fade(40, 206, '#fffed4', '#ffb724'));
-      glow(c, x, 123, 104, '#fff8afab');
-    }
-  } else if (id === 'rainbow') {
-    for (const [i, col] of [
-      '#f45469',
-      '#ffbe5c',
-      '#fff48d',
-      '#50f199',
-      '#46cdfc',
-      '#ac88fa',
-    ].entries()) {
-      stroke(
-        'M86 237C190 ' + (-45 + i * 23) + ' 497 ' + (-45 + i * 23) + ' 578 237',
-        col + 'd9',
-        15,
-      );
-    }
-  } else if (id === 'aurora') {
-    for (let i = 0; i < 300; i++) {
-      const y = 108 + 44 * Math.sin(i / 37) + 14 * Math.sin(i / 13);
-      const h = 85 + noise(i) * 66;
-      c.fillStyle = fade(y - h, y, '#baa7fe00', '#9f7cfa50', '#48f6bfd9', '#bdffec00');
-      c.fillRect(i * 4, y - h, 4, h);
-    }
-  } else if (id === 'crystal') {
-    for (let i = 0; i < 26; i++)
-      local(i * 48, 0, 0.25 + noise(i + 7), () => {
-        fill('M-39 0H38L20 95L0 151L-26 89Z', '#6f4ca8');
-        fill('M-39 0H-2L0 151L-26 89Z', '#bd9aea');
-        glint(0, 146, 8);
-      });
-  } else if (id === 'fungus' || id === 'candy') {
-    for (const [x, k] of [
-      [186, 0.71],
-      [331, 1],
-      [454, 0.54],
-    ])
-      local(x, 276, k, () => {
-        shade(0, 0, 57);
-        stroke('M0 0Q-15 -64 8 -145', warm, id === 'candy' ? 13 : 46);
-        if (id === 'candy') {
-          dot(8, -138, 79, '#fff4dd');
-          const pts = [];
-          for (let i = 0; i < 65; i++)
-            pts.push([8 + i * Math.cos(i / 4), -138 + i * Math.sin(i / 4)]);
-          line(c, '#e34f7e', 12, ...pts);
-        } else {
-          fill('M-101 -97Q-42 -255 49 -197Q97 -158 105 -97Z', '#bc4247');
-          oval(c, 2, -97, 103, 17, '#e8b17b');
-          for (const j of [-1, 0, 1]) dot(j * 42, -175 + Math.abs(j) * 27, 12, warm);
-        }
-      });
-  } else if (id === 'machine') {
-    local(262, 195, 1, wheel);
-    local(421, 157, 0.72, wheel, 0.31);
-    local(515, 248, 0.46, wheel);
-  } else if (id === 'fossil') {
-    stroke('M110 273Q274 110 562 279', '#f0d8a1', 24);
-    for (let i = 1; i < 9; i++)
-      local(
-        110 + i * 45,
-        269 - ((318 * i) / 10) * (1 - i / 10),
-        1,
-        () => stroke('M0 0Q-37 -72 10 -119', '#f8e4b7', 15),
-        i * 0.13 - 0.61,
-      );
-  } else if (id === 'dream') {
-    for (let i = 0; i < 24; i++) glint(noise(i) * 1200, noise(i + 52) * 260, 4 + noise(i + 90) * 8);
-    local(819, 260, 0.64, tower);
-    local(994, 260, 0.68, tower);
-    local(905, 258, 1, tower);
   }
-  // A continuous edge shadow ties the distant motifs to the playable field.
-  const vignette = c.createRadialGradient(600, 387, 270, 600, 387, 757);
-  vignette.addColorStop(0, '#16204000');
-  vignette.addColorStop(1, dark ? '#07153785' : '#18294559');
-  c.fillStyle = vignette;
-  c.fillRect(0, 0, 1200, 800);
-  if (night && !deep) {
-    c.fillStyle = fade(0, 346, '#09153742', '#14265f70', '#16255300');
-    c.fillRect(0, 0, 1200, 346);
+  if (id === 'abyss') {
+    for (let i = 0; i < 6; i++) {
+      const x = 90 + i * 191 + sin(t * 0.65 + i) * 46,
+        y = 294 + sin(i * 5 + t * 0.8) * 102;
+      const r = 23 + sin(i + t * 3) * 5;
+      glow(c, x, y, 83, '#48eefc75');
+      for (let j = -2; j <= 2; j++) {
+        c.beginPath();
+        c.moveTo(x + j * 7, y);
+        c.bezierCurveTo(
+          x + j * 8 + sin(t * 3) * 23,
+          y + 25,
+          x + j * 11 - 14,
+          y + 45,
+          x + j * 8 + sin(t * 3 + j) * 12,
+          y + 72,
+        );
+        c.strokeStyle = '#afffff99';
+        c.lineWidth = 2;
+        c.stroke();
+      }
+      oval(c, x, y, r, r * 0.74, '#82fefaba');
+      oval(c, x, y + 9, r * 0.91, 6, '#e5ffffb0');
+    }
+  } else if (sea.includes(id)) {
+    for (let i = 0; i < 23; i++) {
+      const x = ((t * 81 + noise(i) * 320 + sin(i) * 70 + 720) % 1700) - 230;
+      const y = 512 + sin(t * 0.9 + i * 0.62) * 57 + noise(i) * 104;
+      const tail = 6 + sin(i + t * 12) * 5;
+      poly(c, '#06446393', [
+        [x - 8, y],
+        [x - 24, y - tail],
+        [x - 24, y + tail],
+      ]);
+      oval(c, x, y, 17, 7, '#064463a1');
+      oval(c, x + 8, y - 2, 1.6, 1.6, '#bcffff');
+    }
+  } else if (flowers[id]) {
+    for (let i = 0; i < 11; i++) {
+      const x = 600 + sin(i * 63 + t * 0.38) * 518 + cos(i + t * 2) * 21,
+        y = 422 + cos(i * 34 + t * 0.61) * 157 + sin(i + t * 3) * 15;
+      if (night || id === 'fungus' || id === 'wetland') {
+        const pulse = 1 + sin(i + t * 2) * 0.44;
+        glow(c, x, y, 32 * pulse, '#b8ff7faa');
+        oval(c, x, y, 3 * pulse, 3 * pulse, '#ffffb3');
+        continue;
+      }
+      const wing = 3 + Math.abs(sin(t * 9 + i)) * 10;
+      glow(c, x, y, 26, accent + '68');
+      for (const d of [-1, 1]) {
+        oval(c, x + d * wing * 0.77, y - 4, wing * 0.83, 10, i % 2 ? accent : '#ffdc72', d * 0.52);
+        oval(c, x + d * wing * 0.48, y + 5, wing * 0.48, 6, accent, -d * 0.41);
+      }
+      oval(c, x, y, 1.7, 6, '#573e51');
+    }
+  } else if (['desert', 'glacier', 'oasis', 'salt', 'cloud', 'meadow', 'sky'].includes(id)) {
+    for (let i = 0; i < 9; i++) {
+      const x = ((t * 67 + 400 + i * 38) % 1640) - 176,
+        y = 64 + Math.abs(i - 4) * 12 + sin(i + t * 2) * 8;
+      const wing = sin(t * 5 + i * 0.8) * 11;
+      line(
+        c,
+        night ? '#c9e3ef' : '#3e5166',
+        3,
+        x - 13,
+        y - wing,
+        x - 6,
+        y - wing * 0.7 - 2,
+        x,
+        y,
+        x + 6,
+        y - wing * 0.7 - 2,
+        x + 13,
+        y - wing,
+      );
+    }
+  }
+  const age = t - tap?.time;
+  if (age >= 0 && age < 1.65) {
+    const f = age / 1.65;
+    c.globalAlpha = 1 - f;
+    if (water)
+      for (let j = 0; j < 3; j++) {
+        c.beginPath();
+        c.ellipse(tap.x, tap.y, 18 * j + f * 127, 8 * j + f * 53, 0, 0, PI * 2);
+        c.strokeStyle = '#b8ffff';
+        c.lineWidth = 3;
+        c.stroke();
+      }
+    for (let i = 0; i < 22; i++) {
+      const a = i * 2.4,
+        r = (1 - (1 - f) ** 3) * (58 + noise(i) * 128);
+      const x = tap.x + cos(a) * r,
+        y = tap.y + sin(a) * r * 0.65 - 110 * f + (water ? 0 : 167 * f * f);
+      glow(c, x, y, 19, accent + '88');
+      if (flowers[id] || water) oval(c, x, y, 8, 4, water ? '#ccffff' : accent, a + t * 4);
+      else star(c, x, y, 7, accent);
+    }
   }
   c.restore();
 }
