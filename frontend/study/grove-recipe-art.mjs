@@ -126,6 +126,16 @@ const atlasIds = [
     'original-main-chili',
     'original-main-balls',
   ],
+  [
+    'original-supper-stew',
+    'original-supper-gratin',
+    'original-supper-gyoza',
+    'original-supper-roll',
+    'original-supper-cod',
+    'original-supper-pork',
+    'original-supper-skewer',
+    'original-supper-stuffed',
+  ],
 ];
 
 const generated = new Map(

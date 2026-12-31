@@ -233,10 +233,18 @@ const kitchenIcons = [
   'horse_mackerel',
   'shrimp',
   'minced_pork',
+  'stew_beef',
+  'macaroni',
+  'wrappers',
+  'cabbage',
+  'cod',
+  'tenderloin',
+  'long_onion',
+  'shredded_cheese',
 ];
 
-export function withMaterialIcon(label, id) {
-  const food = kitchenIcons.indexOf(id);
+export function withMaterialIcon(label, id, ingredientId = id) {
+  const food = kitchenIcons.indexOf(ingredientId);
   const index = food >= 0 ? food : positions.get(id);
   if (index === undefined) return label;
   const icon = document.createElement('span');
