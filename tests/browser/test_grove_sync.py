@@ -287,12 +287,19 @@ def run_two_devices(browser):
             )
             phone.evaluate("""() => {
               const input = document.querySelector('#grove-conflict input');
-              const file = input.files[0];
               const button = input.closest('section').querySelectorAll('button');
               window.pendingApply = [...button].find(el => el.textContent.includes('採用'));
-              file.text = () => new Promise(resolve => {
-                window.resumeFile = () => resolve(File.prototype.text.call(file));
-              });
+              // FileList wrappers may change between evaluate and click in WebKit.
+              const read = File.prototype.text;
+              const original = Object.getOwnPropertyDescriptor(File.prototype, 'text');
+              File.prototype.text = function () {
+                if (this.name !== 'phone.json') return read.call(this);
+                if (original) Object.defineProperty(File.prototype, 'text', original);
+                else delete File.prototype.text;
+                return new Promise(resolve => {
+                  window.resumeFile = () => resolve(read.call(this));
+                });
+              };
             }""")
             apply.click()
             phone.wait_for_function("typeof window.resumeFile === 'function'")
