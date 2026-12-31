@@ -147,7 +147,7 @@ def run_browser(browser, width):
 
 
 def run_hls_timer(browser):
-    # Exercise Safari's media selection and local captions without relying on a desktop HLS decoder.
+    # Exercise Safari's media selection and native captions without relying on a desktop HLS decoder.
     context = browser.new_context(service_workers="block")
     context.route("**/*", serve_local)
     page = context.new_page()
@@ -160,7 +160,7 @@ def run_hls_timer(browser):
       HTMLVideoElement.prototype.canPlayType = type => type.includes("mpegurl") ? "maybe" : "";
       HTMLVideoElement.prototype.webkitSetPresentationMode = () => {};
       Object.defineProperty(HTMLVideoElement.prototype,'src',{
-        set(url){this.dataset.playlist=url;}
+        set(url){this.dataset.playlist=url;}, get(){return this.dataset.playlist;}
       });
       window.testClock = Date.now();
       Date.now = () => window.testClock;
@@ -221,10 +221,31 @@ def run_hls_timer(browser):
     assert not saved["active"] and len(saved["sessions"]) == 1
     row = saved["sessions"][0]
     assert row["subject"] == "構造" and row["end"] - row["start"] == 18 * 60000
+    dialog.locator("button[value=arch]").click()
+    subjects.select_option(label="構造")
     dialog.get_by_text("学習を開始（アプリ移動後も継続）", exact=True).click()
     dialog.locator("[data-study-mini]").click()
-    assert video.evaluate("v=>!v.loop && v.dataset.playlist.endsWith('/study-hls/clock.m3u8')")
-    assert video.evaluate("v=>v.title && v.textTracks[0].cues[0].text === v.title")
+    assert video.evaluate("v=>v.dataset.playlist.endsWith('/study-hls/elapsed/arch-3.m3u8')")
+    video.evaluate("v=>{v.addTextTrack('subtitles','試験名・科目','ja')}")
+    page.wait_for_function(
+        "document.querySelector('video[aria-label*=小窓]').textTracks[0].mode === 'showing'"
+    )
+    page.evaluate("testClock+=120000")
+    page.once("dialog", lambda d: d.accept())
+    dialog.get_by_text("NEXUSで停止・登録", exact=True).click()
+    dialog.get_by_text("学習時間を保存しました", exact=True).wait_for()
+    dialog.locator("button[value=met]").click()
+    subjects.select_option(label="学科専門")
+    dialog.get_by_text("学習を開始（アプリ移動後も継続）", exact=True).click()
+    dialog.locator("[data-study-mini]").click()
+    assert video.evaluate(
+        "v=>!v.loop && v.dataset.playlist.endsWith('/study-hls/elapsed/met-1.m3u8')"
+    )
+    assert video.evaluate("v=>v.title === '気象予報士 ／ 学科専門'")
+    page.once("dialog", lambda d: d.dismiss())
+    dialog.get_by_text("NEXUSで停止・登録", exact=True).click()
+    video.evaluate("v=>v.dispatchEvent(new Event('error'))")
+    assert video.evaluate("v=>v.dataset.playlist.endsWith('/study-hls/clock.m3u8')")
     dialog.get_by_text("小窓表示を終了", exact=True).click()
     assert page.locator("#nx-roadmap-launch.is-running").count() == 1
     context.close()

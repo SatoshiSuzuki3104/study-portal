@@ -629,7 +629,21 @@ async function openMiniTimer() {
     });
     enter.disabled = true;
     const cancel = button('小窓表示を終了', closeMiniTimer);
-    preview.append(node('strong', title), video, enter, cancel);
+    preview.append(node('strong', title), video, enter);
+    if (apple) {
+      preview.append(
+        button(
+          'NEXUSで停止・登録',
+          () => {
+            if (!miniMatches(view)) return closeMiniTimer();
+            openPanel('timer');
+            return stop();
+          },
+          'primary',
+        ),
+      );
+    }
+    preview.append(cancel);
     dialog.insertBefore(preview, body);
     view.close = () => {
       if (document.pictureInPictureElement === video)
@@ -676,35 +690,42 @@ async function openMiniTimer() {
           enter.disabled = false;
           hint.textContent = '「小窓を開く」を押してください。通信が必要です。';
         });
+        let fallback = false;
         video.addEventListener('error', () => {
           if (miniTimer !== view) return;
+          if (!looping && !fallback && video.src.includes('/elapsed/')) {
+            fallback = true;
+            enter.disabled = true;
+            hint.textContent = '通常時計に切り替えました。動画の ▶ を押してください。';
+            video.src = new URL('../../assets/study-hls/clock.m3u8', import.meta.url).href;
+            return;
+          }
           enter.disabled = true;
           hint.textContent =
             '動画を読み込めません。通信状態を確認し、小窓を閉じて再試行してください。計測は継続します。';
         });
-        // Safari PiP can omit WebVTT. Static exam labels stay visible throughout each cycle.
-        const exam = looping && qualifications().find((item) => item.id === active.qualification);
+        const exam = qualifications().find((item) => item.id === active.qualification);
         const subjectIndex = exam ? studySubjects(exam.id).indexOf(active.subject) : -1;
-        const playlist = exam
-          ? 'exams/' + encodeURIComponent(exam.id) + (subjectIndex < 0 ? '' : '-' + subjectIndex)
-          : looping
-            ? 'pomodoro'
+        const key =
+          exam && encodeURIComponent(exam.id) + (subjectIndex < 0 ? '' : '-' + subjectIndex);
+        const playlist = looping
+          ? key
+            ? 'exams/' + key
+            : 'pomodoro'
+          : key
+            ? 'elapsed/' + key
             : 'clock';
-        video.src = new URL('../../assets/study-hls/' + playlist + '.m3u8', import.meta.url).href;
-        if (!exam && typeof VTTCue === 'function') {
-          try {
-            const track = video.addTextTrack('captions', '試験名', 'ja');
-            const cue = new VTTCue(
-              0,
-              looping ? 1800 : 86400,
-              title.replaceAll('&', '&amp;').replaceAll('<', '&lt;'),
-            );
-            track.addCue(cue);
-            track.mode = 'showing';
-          } catch {
-            hint.textContent = '試験名はプレビュー上部に表示します。動画の ▶ を押してください。';
-          }
+        // A native HLS subtitle rendition stays attached to the media, unlike DOM overlays.
+        if (!looping && key) {
+          const showTitle = () => {
+            for (const track of video.textTracks) {
+              if (track.label === '試験名・科目') track.mode = 'showing';
+            }
+          };
+          video.textTracks.addEventListener('addtrack', showTitle, { signal: controller.signal });
+          video.addEventListener('loadedmetadata', showTitle);
         }
+        video.src = new URL('../../assets/study-hls/' + playlist + '.m3u8', import.meta.url).href;
         return;
       }
       const response = await fetch(new URL('../../assets/study-clock.mp4', import.meta.url), {
