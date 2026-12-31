@@ -133,9 +133,19 @@ test('install caches all declared app files and preserves compatibility entrypoi
     'frontend/study/grove-ecosystem.mjs',
     'frontend/study/grove-tree-catalog.mjs',
     'frontend/study/grove-catalog.mjs',
+    'frontend/study/grove-material-icons.mjs',
+    'assets/grove/materials-0.webp',
+    'assets/grove/materials-1.webp',
+    'assets/grove/materials-2.webp',
+    'assets/grove/materials-3.webp',
+    'assets/grove/materials-4.webp',
+    'assets/grove/materials-5.webp',
+    'assets/grove/materials-6.webp',
     'frontend/study/grove-cuisine-catalog.mjs',
     'frontend/study/grove-real-recipes.mjs',
     'frontend/study/grove-kitchen-ui.mjs',
+    'frontend/study/grove-kitchen-catalog.mjs',
+    'frontend/study/grove-recipe-art.mjs',
     'assets/grove-kitchen/recipe_001.jpg',
     'assets/grove-kitchen/recipe_002.jpg',
     'assets/grove-kitchen/recipe_003.jpg',
@@ -473,4 +483,22 @@ test('grove paintings are cached on demand and available on a second offline vis
       online = false;
       assert.equal(await (await w.fetchEvent(scope + asset)).text(), 'painting');
     }
+});
+
+test('recipe artwork is fetched when viewed, not on app install, and retained for offline viewing', async () => {
+  let online = true;
+  const w = worker(async () => {
+    if (!online) throw Error('offline');
+    return new Response('recipe artwork');
+  });
+  await w.lifecycle('install');
+  for (let i = 0; i < 5; i++) {
+    const asset = 'assets/grove-kitchen/recipe-art-' + i + '.webp';
+    assert.ok(fs.existsSync(path.join(__dirname, '../..', asset)));
+    assert.ok(!w.config.ASSETS.includes('./' + asset));
+    online = true;
+    assert.equal(await (await w.fetchEvent(scope + asset)).text(), 'recipe artwork');
+    online = false;
+    assert.equal(await (await w.fetchEvent(scope + asset)).text(), 'recipe artwork');
+  }
 });

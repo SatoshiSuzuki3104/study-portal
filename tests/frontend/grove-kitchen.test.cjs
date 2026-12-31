@@ -66,3 +66,93 @@ test('real-life readiness requires all mandatory items and a full alternative se
   );
   assert.equal(realRecipeProgress(chicken, []).ready, false);
 });
+
+test('kitchen expands existing recipes without duplicating game recipes or changing source IDs', async () => {
+  const catalog = await import('../../frontend/study/grove-kitchen-catalog.mjs');
+  const {
+    KITCHEN_RECIPES,
+    KITCHEN_INGREDIENTS,
+    KITCHEN_SERIES,
+    KITCHEN_LOOKUP,
+    filterKitchenRecipes,
+  } = catalog;
+  const { RECIPES, REAL_INGREDIENTS } =
+    await import('../../frontend/study/grove-cuisine-catalog.mjs');
+  const { REAL_RECIPES } = await load();
+  assert.equal(KITCHEN_RECIPES.length, 84);
+  assert.equal(new Set(KITCHEN_RECIPES.map((recipe) => recipe.id)).size, KITCHEN_RECIPES.length);
+  assert.equal(new Set(KITCHEN_RECIPES.map((recipe) => recipe.name)).size, KITCHEN_RECIPES.length);
+  assert.equal(KITCHEN_RECIPES.filter((recipe) => recipe.gameRecipeId).length, RECIPES.length);
+  assert.deepEqual(
+    KITCHEN_RECIPES.filter((recipe) => recipe.sourceUrl).map(({ series, ...row }) => row),
+    REAL_RECIPES,
+  );
+  for (const recipe of KITCHEN_RECIPES) {
+    assert.ok(recipe.series.length > 0 && recipe.summary && recipe.yield);
+    for (const key of recipe.series) assert.ok(KITCHEN_SERIES.some(([id]) => id === key));
+    for (const [id, amount] of recipe.ingredients) assert.ok(KITCHEN_INGREDIENTS[id] && amount);
+    if (recipe.id.startsWith('grove-')) {
+      const original = RECIPES.find((row) => row.id === recipe.gameRecipeId);
+      assert.deepEqual(
+        recipe.ingredients.map(([id, amount]) => [KITCHEN_INGREDIENTS[id].gameMaterialId, amount]),
+        original.ingredients.map((row) => [row.materialId, row.amount]),
+      );
+    }
+  }
+  for (const [id] of KITCHEN_SERIES) assert.ok(filterKitchenRecipes({ series: id }).length > 0);
+  for (const ingredient of Object.values(KITCHEN_INGREDIENTS)) {
+    if (ingredient.gameMaterialId)
+      assert.ok(REAL_INGREDIENTS.some((row) => row.id === ingredient.gameMaterialId));
+  }
+  assert.equal(new Set(KITCHEN_LOOKUP.map((row) => row.key)).size, KITCHEN_LOOKUP.length);
+  assert.equal(KITCHEN_LOOKUP.find((row) => row.key === 'tree-material-chestnut').group, 'nut');
+  assert.ok(KITCHEN_LOOKUP.every((row) => filterKitchenRecipes({ ingredient: row.key }).length));
+  const salmon = filterKitchenRecipes({ series: 'fish', ingredient: 'salmon_fillet' });
+  assert.deepEqual(
+    salmon.map((row) => row.id),
+    ['recipe_008'],
+  );
+  assert.deepEqual(
+    filterKitchenRecipes({ ingredient: 'tree-material-chestnut' }).map((row) => row.name),
+    ['栗ご飯'],
+  );
+  assert.ok(
+    filterKitchenRecipes({ ingredient: 'animal-chicken' }).some((row) => row.id === 'recipe_006'),
+  );
+  assert.ok(
+    filterKitchenRecipes({ ingredient: 'animal-chicken' }).some(
+      (row) => row.id === 'grove-oyakodon',
+    ),
+  );
+  assert.equal(filterKitchenRecipes({ series: 'fish', wanted: new Set(['recipe_006']) }).length, 0);
+});
+
+test('all 84 kitchen and 50 game recipes have distinct, source-labelled imagery', async () => {
+  const { KITCHEN_RECIPES } = await import('../../frontend/study/grove-kitchen-catalog.mjs');
+  const { RECIPES } = await import('../../frontend/study/grove-cuisine-catalog.mjs');
+  const { recipeArtFor, gameRecipeArtFor } =
+    await import('../../frontend/study/grove-recipe-art.mjs');
+  const positions = new Set();
+  let generated = 0;
+  for (const recipe of KITCHEN_RECIPES) {
+    const art = recipeArtFor(recipe.id);
+    assert.ok(art, recipe.id);
+    assert.ok(
+      require('node:fs').existsSync(require('node:path').join(__dirname, '../..', art.image)),
+    );
+    const key = [art.image, art.column, art.row].join(':');
+    assert.ok(!positions.has(key), recipe.id);
+    positions.add(key);
+    if (art.generated) {
+      generated++;
+      assert.ok(art.column >= 0 && art.column < 4 && art.row >= 0 && art.row < 4);
+      const bytes = require('node:fs').readFileSync(
+        require('node:path').join(__dirname, '../..', art.image),
+      );
+      assert.equal(bytes.toString('ascii', 8, 12), 'WEBP');
+    } else assert.ok(art.reference.author && art.reference.license);
+  }
+  assert.equal(positions.size, 84);
+  assert.equal(generated, 74);
+  for (const recipe of RECIPES) assert.ok(gameRecipeArtFor(recipe.id), recipe.id);
+});
