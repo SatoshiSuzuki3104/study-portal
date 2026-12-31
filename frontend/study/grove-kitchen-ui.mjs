@@ -9,6 +9,7 @@ import {
 } from './grove-kitchen-catalog.mjs';
 import { recipeChecklist } from './grove-ecosystem.mjs';
 import { withMaterialIcon } from './grove-material-icons.mjs';
+import { recipeArtFor, renderRecipeImage } from './grove-recipe-art.mjs';
 
 // This list records user intentions only. No game reward, inventory, event or
 // learning record is changed by a real-world checkbox or favourite.
@@ -142,17 +143,9 @@ export function kitchenPanel({ state, demo, run, onView, node, button }) {
       choose.className = 'nx-kitchen-select';
       choose.setAttribute('aria-label', recipe.name);
       choose.setAttribute('aria-pressed', String(active));
-      const reference = REFERENCE_PHOTOS[recipe.id];
       const visual = node('span', '', 'nx-kitchen-visual');
-      if (reference) {
-        const photo = node('img', '', 'nx-kitchen-photo');
-        photo.src = new URL('../../' + reference.image, import.meta.url).href;
-        photo.alt = '参考実写：' + reference.subject;
-        photo.loading = 'lazy';
-        visual.append(photo);
-      } else {
-        visual.append(node('span', '写真未収録', 'nx-kitchen-no-photo'));
-      }
+      const art = renderRecipeImage(recipeArtFor(recipe.id), recipe.name);
+      visual.append(art ?? node('span', '写真未収録', 'nx-kitchen-no-photo'));
       if (active) visual.append(node('span', '✓ 選択中', 'nx-kitchen-selected'));
       const tags = recipe.series
         .slice(0, 2)
@@ -226,8 +219,16 @@ export function kitchenPanel({ state, demo, run, onView, node, button }) {
         sourceLink('原典の完成写真・レシピ（' + recipe.publisher + '）', recipe.sourceUrl),
       );
     } else {
-      details.append(node('small', 'NEXUSオリジナルの家庭料理例（分量は目安・写真未収録）'));
+      details.append(node('small', 'NEXUSオリジナルの家庭料理例（分量は目安）'));
     }
+    const art = recipeArtFor(recipe.id);
+    const image = renderRecipeImage(art, recipe.name);
+    if (image) {
+      image.classList.add('nx-recipe-preview');
+      details.append(image);
+    }
+    if (art?.generated)
+      details.append(node('small', 'AI生成イメージ（実際の調理結果ではありません）'));
     const reference = REFERENCE_PHOTOS[recipe.id];
     if (reference) {
       const credit = node('small', '参考実写：' + reference.subject + ' ｜ ');

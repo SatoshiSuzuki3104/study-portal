@@ -806,7 +806,19 @@ def run_kitchen(browser, width):
     assert kitchen.locator(".nx-kitchen-recipe").count() == 18
     assert kitchen.get_by_text("84件", exact=False).first.is_visible()
     assert kitchen.locator(".nx-kitchen-recipe.is-selected").count() == 1
-    assert kitchen.locator("img").count() == 10
+    assert kitchen.locator(".nx-kitchen-recipe img").count() == 10
+    assert kitchen.locator(".nx-kitchen-recipe .nx-recipe-generated").count() == 8
+    kitchen.get_by_role("button", name="ケチャップオムライス", exact=True).click()
+    generated = kitchen.locator(".nx-kitchen-detail .nx-recipe-generated")
+    assert generated.is_visible()
+    assert generated.evaluate("""async element => {
+      const image = new Image();
+      image.src = getComputedStyle(element).backgroundImage.slice(5,-2);
+      await image.decode();
+      return image.naturalWidth > 0;
+    }""")
+    assert kitchen.get_by_text("AI生成イメージ（実際の調理結果ではありません）").is_visible()
+    kitchen.get_by_role("button", name="サバの味噌煮", exact=True).click()
     kitchen.locator("img").first.scroll_into_view_if_needed()
     kitchen.locator("img").first.evaluate("image => image.decode()")
     assert kitchen.locator("img").first.evaluate("image => image.naturalWidth > 0")

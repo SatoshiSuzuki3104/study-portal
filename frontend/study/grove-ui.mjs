@@ -16,6 +16,7 @@ import {
   PROCESSING_RECIPES,
 } from './grove-cuisine-catalog.mjs';
 import { kitchenPanel } from './grove-kitchen-ui.mjs';
+import { gameRecipeArtFor, renderRecipeImage, renderRecipeCredit } from './grove-recipe-art.mjs';
 import { availableHarvestOrdinals } from './grove-mvp.mjs';
 import {
   unlockedIslandCount,
@@ -1179,6 +1180,13 @@ export function grovePanel({
         node('p', '材料（2人分）　／　所持数・必要数'),
         ingredients,
       );
+      const recipeArt = gameRecipeArtFor(recipe.id);
+      const art = renderRecipeImage(recipeArt, recipe.name);
+      if (art) {
+        art.classList.add('nx-recipe-preview');
+        const credit = renderRecipeCredit(recipeArt);
+        details.querySelector('h3').after(art, ...(credit ? [credit] : []));
+      }
       details
         .querySelector('h3')
         .after(

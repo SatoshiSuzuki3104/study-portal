@@ -1690,3 +1690,38 @@
   background-repeat: no-repeat;
   pointer-events: none;
 }
+
+.nx-recipe-image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 8px;
+  overflow: hidden;
+  position: relative;
+  background: #314a40;
+}
+.nx-recipe-generated {
+  position: absolute;
+  inset: 50% 0 auto;
+  transform: translateY(-50%);
+  aspect-ratio: 1;
+  background-size: 400% 400%;
+  background-repeat: no-repeat;
+}
+.nx-recipe-image-label {
+  position: absolute;
+  left: 5px;
+  bottom: 5px;
+  color: white !important;
+  background: #17312de6;
+  border-radius: 4px;
+  padding: 2px 5px;
+  font-weight: 700;
+}
+.nx-recipe-preview {
+  max-width: 340px;
+  aspect-ratio: 1;
+}
+.nx-recipe-preview .nx-kitchen-photo {
+  height: 100%;
+}
