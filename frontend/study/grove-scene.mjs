@@ -1,4 +1,4 @@
-import { animateLandscape } from './grove-landmarks.mjs';
+import { animateLandscape, backOrigins, repairedArt, reflections } from './grove-landmarks.mjs';
 // The planting order is shared with the timer forest.
 import { REAL_INGREDIENTS, RECIPES } from './grove-cuisine-catalog.mjs';
 import {
@@ -503,6 +503,8 @@ export function groveLight(now, data, preview = false) {
     night,
     phase,
     weather,
+    seconds: minute * 60 + local.getUTCSeconds(),
+    morning: minute < noon,
     sunrise: noon - span,
     sunset: noon + span,
     dusk: preview ? 1 : Math.max(0, Math.min(1, -height / 30)),
@@ -775,6 +777,8 @@ function wander(a, art, species, appearance, id, i, entries, trails) {
   };
 }
 
+// Reuse one decoded scene across harvests without retaining the entire atlas.
+let lastScene;
 function animateGrove(
   stage,
   canvas,
@@ -812,7 +816,16 @@ function animateGrove(
         y: ((event.clientY - rect.top) * H) / rect.height,
       };
     });
-  let background;
+  let background,
+    parts,
+    reflect,
+    ready = false;
+  const loader = stage === canvas ? null : n('div', '森を読み込んでいます…', 'nx-grove-loader');
+  if (loader) {
+    loader.setAttribute('role', 'status');
+    stage.setAttribute('aria-busy', 'true');
+    stage.append(loader);
+  }
   const land = layer();
   land.scale(scale, scale);
   let trees;
@@ -820,6 +833,7 @@ function animateGrove(
     light,
     checked = -Infinity;
   function paint(time) {
+    if (!ready) return;
     if (time - checked >= 10000) {
       checked = time;
       light = groveLight(Date.now(), document.getElementById('startupWeather')?.dataset, preview);
@@ -828,6 +842,7 @@ function animateGrove(
     const t = reduced.matches ? 0 : time / 1000;
     const next = [
       phase,
+      reduced.matches,
       weather,
       Math.round(light.dusk * 10),
       Math.round(light.twilight * 8),
@@ -861,19 +876,35 @@ function animateGrove(
       land.fillStyle = gradient(land, 0, 0, H, colors);
       land.fillRect(0, 0, W, H);
       if (background) land.drawImage(background, 0, 0, W, H);
-      land.save();
-      land.globalAlpha = night
-        ? deep || ['aurora', 'star', 'dream', 'volcano'].includes(id)
-          ? 0.18
-          : 0.52
-        : Math.max(light.dusk * 0.48, light.twilight * 0.28);
-      land.fillStyle = light.twilight > 0.4 && !night ? '#d75a38' : '#08133b';
-      land.fillRect(0, 0, W, H);
-      land.restore();
+      parts?.base(land);
     }
     ctx.drawImage(land.canvas, 0, 0, W, H);
+    parts?.draw(ctx, t, light.seconds);
+    reflect?.(ctx, t);
     animateLandscape(ctx, id, light, t, reduced.matches ? null : tap, brush);
-    if (patterns.length && night && !deep) drawConstellations(ctx, patterns);
+    const muted = deep || ['aurora', 'star', 'dream', 'volcano'].includes(id);
+    ctx.save();
+    if (!muted) {
+      ctx.globalAlpha = light.twilight * (1 - light.dusk);
+      ctx.fillStyle = gradient(
+        ctx,
+        0,
+        0,
+        H,
+        light.morning
+          ? ['#d4919e77', '#ffbc6699', '#ffcf8133']
+          : ['#74388299', '#ff7333ba', '#862f4244'],
+      );
+      ctx.fillRect(0, 0, W, H);
+    }
+    ctx.globalAlpha = light.dusk * (muted ? 0.38 : 1);
+    ctx.fillStyle = gradient(ctx, 0, 0, H, ['#020827e8', '#121d51ab', '#10143685']);
+    ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+    const visible =
+      !deep && (night || light.dusk > 0.5) ? skyPatterns(patterns, light.seconds) : [];
+    stage.dataset.stars = visible.map((p) => p.id).join(' ');
+    if (visible.length) drawConstellations(ctx, visible, t, light.dusk);
     const player = trial?.player;
     const effect = player?.update(time, reduced.matches);
     const tilt = effect ? (x) => player.treeTilt(effect, x) : null;
@@ -896,37 +927,69 @@ function animateGrove(
     };
   // The atlas loads small plates only. A cached thumbnail also works offline
   // when a full-size scene has never been visited.
-  function loadPlate(small) {
+  function reveal() {
+    ready = true;
+    canvas.dataset.motion = parts ? 'layers' : 'base';
+    paint(stillAt ?? performance.now());
+    loader?.remove();
+    stage.setAttribute('aria-busy', 'false');
+  }
+  function loadPlate(small, repair = false) {
     const picture = new Image();
-    picture.onload = () => {
-      background = picture;
-      canvas.dataset.art = small ? 'thumbnail' : 'full';
-      key = '';
-      paint(stillAt ?? performance.now());
-    };
-    picture.onerror = () => {
-      if (!small) loadPlate(true);
-      else canvas.dataset.art = 'fallback';
-    };
+    const timeout = setTimeout(() => finish(false), 8000);
+    function finish(ok) {
+      clearTimeout(timeout);
+      picture.onerror = picture.onload = null;
+      if (repair) {
+        if (ok) parts = repairedArt(id, background, picture);
+      } else {
+        if (!ok && !small) return loadPlate(true);
+        canvas.dataset.art = ok ? (small ? 'thumbnail' : 'full') : 'fallback';
+        if (ok) {
+          background = picture;
+          if (stillAt !== 0) reflect = reflections(id, picture);
+          if (!small && Object.hasOwn(backOrigins, id)) return loadPlate(false, true);
+        }
+      }
+      if (!small && ok && (!Object.hasOwn(backOrigins, id) || parts))
+        lastScene = { id, background, parts, reflect };
+      reveal();
+    }
+    picture.onload = () => finish(true);
+    picture.onerror = () => finish(false);
     picture.src = new URL(
-      '../../assets/grove-worlds/' + id + (small ? '-small' : '') + '.webp',
+      '../../assets/grove-worlds/' + id + (small ? '-small' : repair ? '-back' : '') + '.webp',
       import.meta.url,
     ).href;
   }
-  paint(stillAt ?? 0);
-  loadPlate(stillAt !== null);
+  if (stillAt === null && lastScene?.id === id) {
+    ({ background, parts, reflect } = lastScene);
+    canvas.dataset.art = 'full';
+    reveal();
+  } else loadPlate(stillAt !== null);
   if (stillAt === null) requestAnimationFrame(frame);
 }
-function drawConstellations(ctx, patterns) {
+export function skyPatterns(patterns, seconds) {
+  if (patterns.length <= 5) return patterns;
+  const start = (Math.floor(seconds / 60) * 5) % patterns.length;
+  return patterns.concat(patterns).slice(start, start + 5);
+}
+function drawConstellations(ctx, patterns, t, dusk) {
+  const { sin } = Math;
+  ctx.save();
+  ctx.globalAlpha = Math.min(1, (dusk - 0.5) * 2);
+  ctx.shadowColor = '#8ecaff';
+  ctx.shadowBlur = 6;
   const count = Math.min(patterns.length, 5);
   for (let i = 0; i < count; i++) {
     const points = patterns[i].points.map(([x, y]) => [
-      160 + i * (900 / Math.max(1, count)) + (x / 100) * 105,
-      80 + y * 0.8,
+      600 + (i - (count - 1) / 2) * 182 + (x - 50) * 1.3,
+      32 + y + sin(i * 3) * 14,
     ]);
     line(ctx, '#dcf5ff85', 1.5, ...points);
-    for (const [x, y] of points) star(ctx, x, y, 3.5, '#fff6c3');
+    for (const [x, y] of points) star(ctx, x, y, 4.1 + 0.6 * sin(t * 0.91 + x), '#fff6c3');
   }
+  ctx.restore();
 }
 function drawAnimal(canvas, species, appearance, t, id, light, size, gait) {
   const ctx = canvas.getContext('2d');
@@ -1259,7 +1322,7 @@ export function groveScene({
     .filter((e) => e.species && e.cell);
   const visitors = [];
   stage.append(canvas);
-  if (patterns.length && biome.id !== 'abyss') {
+  if (patterns.length && !['abyss', 'vent'].includes(biome.id)) {
     const stars = n('span', '', 'nx-grove-sr');
     stars.setAttribute('role', 'img');
     stars.setAttribute('aria-label', '獲得した星空 ' + patterns.map((p) => p.name).join('、'));

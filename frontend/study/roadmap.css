@@ -1552,3 +1552,36 @@
 .nx-grove-guide p {
   margin: 4px 0;
 }
+
+.nx-grove-stage[aria-busy='true'] > :not(.nx-grove-loader) {
+  visibility: hidden;
+}
+.nx-grove-loader {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1rem;
+  color: #fff5cd;
+  background: radial-gradient(ellipse at 50% 80%, #296253, #0c2632);
+  font-size: 0.9rem;
+  letter-spacing: 0.08em;
+}
+.nx-grove-loader::before {
+  content: '';
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 90% 0 90% 0;
+  background: linear-gradient(135deg, #afd87b 49%, #f4e8a8 50%, #71af85 55%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nx-grove-loader::before {
+    animation: grove-leaf 1.8s ease-in-out infinite alternate;
+  }
+}
+@keyframes grove-leaf {
+  to {
+    transform: translateY(-0.4rem) rotate(12deg);
+  }
+}
