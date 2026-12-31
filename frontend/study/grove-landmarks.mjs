@@ -94,6 +94,70 @@ function lavaFall(c, t, tap) {
   if (tap && t >= tap.time && t - tap.time < 1.3)
     for (let i = 0; i < 55; i++) sparks(tap.x * 1.28, tap.y * 1.28, t - tap.time, i, 1.29);
 }
+// Pitch radii scale with tooth count. Meshing wheels turn at opposite angular speeds.
+function brassWheel(c, x, y, teeth, pitch, angle) {
+  const r = teeth * pitch,
+    step = (PI * 2) / teeth;
+  c.save();
+  c.translate(x, y);
+  const brass = c.createLinearGradient(-r, -r, r * 0.65, r);
+  ['#552b15', '#ffdf85', '#b36a2c', '#713911', '#e5ab52', '#613215'].forEach((color, i) =>
+    brass.addColorStop(i / 5, color),
+  );
+  c.rotate(angle);
+  c.beginPath();
+  for (let i = 0; i < teeth; i++) {
+    for (const [offset, d] of [
+      [-0.5, -1.45],
+      [-0.24, -1.45],
+      [-0.15, 1.45],
+      [0.15, 1.45],
+      [0.24, -1.45],
+    ]) {
+      const a = (i + offset) * step;
+      c.lineTo(cos(a) * (r + pitch * d), sin(a) * (r + pitch * d));
+    }
+  }
+  c.closePath();
+  c.moveTo(0.71 * r, 0);
+  c.arc(0, 0, 0.71 * r, 0, 2 * PI, true);
+  c.fillStyle = brass;
+  c.fill('evenodd');
+  c.strokeStyle = '#532a11';
+  c.lineWidth = 1.5;
+  c.stroke();
+  for (let i = 0; i < 6; i++) {
+    c.rotate(PI / 3);
+    c.fillRect(0, -r * 0.071, r * 0.76, r * 0.142);
+    c.fillStyle = '#ffdd86';
+    c.fillRect(0, -r * 0.071, r * 0.73, 1.7);
+    c.fillStyle = brass;
+  }
+  for (const [size, paint] of [
+    [0.32, brass],
+    [0.21, '#63361d'],
+    [0.14, brass],
+  ]) {
+    c.fillStyle = paint;
+    c.beginPath();
+    c.arc(0, 0, size * r, 0, 2 * PI);
+    c.fill();
+  }
+  c.restore();
+}
+function plume(c, glow, x, y, h, time, drift, color) {
+  for (let j = 0; j < 22; j++) {
+    const f = (j / 22 + time * 0.42) % 1;
+    const r = h * (0.07 + 0.32 * f);
+    const u = x + drift * f * f + sin(j * 5 + f * 7) * r * 0.45;
+    const v = y - h * f ** 1.45;
+    c.globalAlpha = 0.62 * sin(PI * f) ** 0.7;
+    glow(c, u, v, r, color);
+    glow(c, u + cos(j) * r * 0.43, v - r * 0.2, r * 0.71, color);
+  }
+  c.globalAlpha = 1;
+}
+
 // Draw from elapsed time so the atlas needs no timers or persistent particles.
 export function animateLandscape(c, id, light, t, tap, { oval, line, poly, noise, glow, star }) {
   const water = sea.includes(id) || deep.includes(id);
@@ -115,6 +179,23 @@ export function animateLandscape(c, id, light, t, tap, { oval, line, poly, noise
     }
   }
   if (id === 'machine') {
+    // The stair rail hides the lower-right part of the main wheel.
+    c.save();
+    c.beginPath();
+    c.moveTo(819, 0);
+    c.lineTo(1007, 0);
+    c.lineTo(1007, 151);
+    c.lineTo(933, 239);
+    c.lineTo(819, 239);
+    c.clip();
+    brassWheel(c, 962, 105, 32, 3.5, t * 0.29);
+    c.restore();
+    brassWheel(c, 585, 199, 24, 2.45, t * 0.51);
+    brassWheel(c, 487, 199, 16, 2.45, PI / 16 - (t * 0.51 * 24) / 16);
+    brassWheel(c, 90, 241, 16, 1.83, -t * 0.69);
+    plume(c, glow, 651, 108, 129, t, 65, '#fff8e8bf');
+    plume(c, glow, 1141, 69, 95, t + 1, 37, '#fff8e8a6');
+    plume(c, glow, 819, 195, 72, t + 2, -18, '#fff3d39a');
     // Sweep hands from the hub of the large clock on the west wall.
     for (const [length, speed, width] of [
       [72, 0.09, 5],
@@ -139,6 +220,32 @@ export function animateLandscape(c, id, light, t, tap, { oval, line, poly, noise
         y = 7 + 210 * f * f;
       line(c, '#ffffff57', 1 + (i % 3), x, y + 36, x + 4 * (1 - f), y + 49 + f * 16);
     }
+  }
+  if (id === 'glacier' || id === 'salt' || id === 'ocean' || id === 'coral') {
+    for (let i = 0; i < 65; i++) {
+      const x = noise(i + 402) * 1200,
+        y = 304 + noise(i) * 475;
+      const f = Math.max(0, sin(i + t * (1.5 + noise(i)))) ** 8;
+      c.globalAlpha = f * 0.8;
+      star(c, x, y, 2 + 6 * f, '#e5ffff');
+      glow(c, x, y, 19, '#aafaff88');
+    }
+    c.globalAlpha = 1;
+  }
+  if (id === 'rainbow') {
+    for (let i = 0; i < 18; i++) {
+      const a = PI + ((noise(i) + t * 0.072) % 1) * PI;
+      glow(c, 720 + 515 * cos(a), 340 + 309 * sin(a), 43, '#fff9dc70');
+    }
+  }
+  if (id === 'rainforest') {
+    for (let i = 0; i < 26; i++) {
+      const f = (noise(i) + t * 0.92) % 1;
+      const x = 434 + (noise(i + 201) - 0.5) * 163 * f;
+      c.globalAlpha = 1 - f;
+      oval(c, x, 260 - 104 * f * (1 - f), 2, 3, '#ddffff');
+    }
+    c.globalAlpha = 1;
   }
   if (id === 'aurora') {
     for (let i = 0; i < 240; i++) {
@@ -166,29 +273,36 @@ export function animateLandscape(c, id, light, t, tap, { oval, line, poly, noise
       else star(c, x, y, 3 + 2 * sin(t * 3 + i), '#fff6dd');
     }
   }
-  if (['spring', 'vent', 'sun'].includes(id)) {
+  if (id === 'spring') {
+    for (const [x, y, h] of [
+      [355, 286, 101],
+      [463, 298, 116],
+      [561, 309, 156],
+      [687, 281, 94],
+    ]) {
+      plume(c, glow, x, y, h, t * 0.55 + x, 41, '#fcffff68');
+    }
+  }
+  if (id === 'vent') {
+    for (const [x, y] of [
+      [87, 186],
+      [193, 128],
+      [298, 191],
+      [952, 117],
+      [1066, 183],
+    ]) {
+      plume(c, glow, x, y, 211, t * 0.76 + x, -67, '#bcceee84');
+      glow(c, x, y, 48 + sin(t * 2 + x) * 11, '#ff562a71');
+    }
+  }
+  if (id === 'sun') {
     for (let i = 0; i < 40; i++) {
-      const f = (noise(i) + t * (id === 'spring' ? 0.17 : 0.36)) % 1;
-      const x =
-        id === 'vent'
-          ? (i % 2 ? 132 : 950) + noise(i) * 48
-          : id === 'spring'
-            ? 332 + noise(i) * 355
-            : 503 + noise(i) * 188;
-      const y = id === 'sun' ? 175 : id === 'vent' ? 189 : 278;
+      const f = (noise(i) + t * 0.36) % 1;
+      const x = 503 + noise(i + 73) * 188;
       c.globalAlpha = sin(f * PI);
-      if (id === 'sun') {
-        const v = y - 4 * f * (1 - f) * (71 + noise(i) * 198);
-        glow(c, x + f * 93, v, 18, '#ff8e24a1');
-        oval(c, x + f * 93, v, 2, 4, '#fff494');
-      } else
-        glow(
-          c,
-          x + sin(t + i) * 34,
-          y - f * 242,
-          65 + f * 71,
-          id === 'vent' ? '#91abc43c' : '#ffffff66',
-        );
+      const v = 175 - 4 * f * (1 - f) * (71 + noise(i) * 198);
+      glow(c, x + f * 93, v, 18, '#ff8e24a1');
+      oval(c, x + f * 93, v, 2, 4, '#fff494');
     }
     c.globalAlpha = 1;
   }
@@ -330,7 +444,7 @@ export function animateLandscape(c, id, light, t, tap, { oval, line, poly, noise
       }
       oval(c, x, y, 1.7, 6, '#573e51');
     }
-  } else if (['desert', 'glacier', 'oasis', 'salt', 'cloud', 'fossil'].includes(id)) {
+  } else if (['desert', 'glacier', 'oasis', 'salt', 'cloud', 'meadow', 'sky'].includes(id)) {
     for (let i = 0; i < 9; i++) {
       const x = ((t * 67 + 400 + i * 38) % 1640) - 176,
         y = 64 + Math.abs(i - 4) * 12 + sin(i + t * 2) * 8;

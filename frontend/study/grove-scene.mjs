@@ -1,8 +1,14 @@
 import { animateLandscape } from './grove-landmarks.mjs';
 // The planting order is shared with the timer forest.
-import { TREE_SPECIES, CELESTIAL_FUSIONS, seasonForMonth } from './grove-tree-catalog.mjs';
+import { REAL_INGREDIENTS, RECIPES } from './grove-cuisine-catalog.mjs';
+import {
+  TREE_SPECIES,
+  localCrops,
+  CELESTIAL_FUSIONS,
+  seasonForMonth,
+} from './grove-tree-catalog.mjs';
 import { SPECIES, variantAppearance } from './grove-catalog.mjs';
-import { MINIMUM_FOOD_POPULATION } from './grove-ecosystem.mjs';
+import { MINIMUM_FOOD_POPULATION, MATERIAL_COLLECTION_STEP } from './grove-ecosystem.mjs';
 import { jstDate } from './roadmap-core.mjs';
 
 const W = 1200;
@@ -106,11 +112,127 @@ function treeKind(id) {
   if (/cherry|plum|maple|dream/.test(id)) return 'flower';
   return 'normal';
 }
-function fruit(ctx, kind, x, y, s = 1) {
+const nativeFruits = {
+  'gear-tree': 'gear',
+  'mushroom-tree': 'cap',
+  cacao: 'pod',
+  'lava-tree': 'chili',
+  'pantry-chili': 'chili',
+  'crystal-tree': 'gem',
+  'chimney-tree': 'gem',
+  'thunder-tree': 'bolt',
+  'lotus-tree': 'lotus',
+  'coral-tree': 'pearl',
+  'candy-tree': 'mint',
+  'rainbow-tree': 'prism',
+  'pantry-milk': 'milk',
+  'pantry-banana': 'banana',
+  'pantry-carrot': 'carrot',
+  'pantry-bamboo-shoot': 'shoot',
+  'pantry-apple': 'apple',
+  maple: 'maple',
+  oak: 'acorn',
+  'steam-tree': 'steam',
+};
+function specialFruit(ctx, shape) {
+  ctx.save();
+  if (shape === 'gear') {
+    for (let i = 0; i < 8; i++) {
+      ctx.rotate(Math.PI / 4);
+      ctx.fillStyle = '#ffdf89';
+      ctx.fillRect(-0.82, -5, 1.64, 3);
+    }
+    oval(ctx, 0, 0, 4, 4, '#d59038');
+    oval(ctx, 0, 0, 2, 2, '#664327');
+    oval(ctx, 0, 0, 1, 1, '#ffde83');
+  } else if (shape === 'cap') {
+    line(ctx, '#fff2c9', 2.8, 0, -1, 0, 4);
+    oval(ctx, 0, -1, 5, 3.7, '#ed5441');
+    for (const x of [-3, 0, 3]) oval(ctx, x, x === 0 ? -3 : -1, 1, 1, '#fff8e6');
+  } else if (shape === 'pod' || shape === 'acorn') {
+    oval(ctx, 0, 0, 3.3, 5, shape === 'pod' ? '#bc4921' : '#df9243');
+    oval(ctx, -1, 0, 0.58, 3.9, '#ffe18a');
+    oval(ctx, 0, -3.2, 3.8, 1.9, '#713f25');
+  } else if (shape === 'bolt') {
+    poly(ctx, '#fff49c', [
+      [2, -6],
+      [-4, 1],
+      [0, 1],
+      [-2, 6],
+      [4, -1],
+      [1, -1],
+    ]);
+  } else if (shape === 'lotus' || shape === 'maple') {
+    for (let j = -2; j <= 2; j++)
+      oval(
+        ctx,
+        Math.sin(j * 0.69) * 2.9,
+        -Math.cos(j * 0.69) * 2.9,
+        1.6,
+        3.6,
+        shape === 'lotus' ? '#ffc7e0' : '#ff7b25',
+        j * 0.69,
+      );
+    oval(ctx, 0, 0, 1.5, 1.5, '#ffdf72');
+  } else if (shape === 'milk') {
+    ctx.fillStyle = '#fffeec';
+    ctx.fillRect(-2.6, -2, 5.2, 6);
+    ctx.fillRect(-1.6, -4, 3.2, 3);
+    ctx.fillStyle = '#5fb0e0';
+    ctx.fillRect(-2, -5, 4, 1.7);
+    ctx.fillRect(-2.6, 0, 5.2, 2);
+  } else if (shape === 'chili' || shape === 'banana') {
+    ctx.beginPath();
+    ctx.moveTo(-2, -4);
+    ctx.bezierCurveTo(-6, 0, -2, 7, 5, 4);
+    ctx.quadraticCurveTo(1, 3, 1, -4);
+    ctx.fillStyle = shape === 'chili' ? '#ff2418' : '#ffe44b';
+    ctx.fill();
+    line(ctx, '#8ec559', 1.4, -2, -4, 2, -5);
+  } else if (shape === 'shoot' || shape === 'carrot') {
+    if (shape === 'shoot') ctx.rotate(Math.PI);
+    poly(ctx, shape === 'shoot' ? '#e9ca85' : '#ff8725', [
+      [-3, -3],
+      [3, -3],
+      [0, 6],
+    ]);
+    line(ctx, '#ace95e', 1.4, -2, -5, 0, -3, 2, -5);
+  } else if (shape === 'gem' || shape === 'prism') {
+    poly(ctx, shape === 'gem' ? '#d4a7ff' : '#6ef3ff', [
+      [0, -6],
+      [4, -1],
+      [0, 6],
+      [-4, -1],
+    ]);
+    poly(ctx, '#fffde6', [
+      [0, -6],
+      [0, 4],
+      [-3, -1],
+    ]);
+  } else {
+    oval(
+      ctx,
+      0,
+      0,
+      4,
+      4,
+      { mint: '#fff4cb', apple: '#f13c38', steam: '#85e5ed', pearl: '#ffe3ed' }[shape],
+    );
+    if (shape === 'mint')
+      for (let j = 0; j < 5; j++) {
+        ctx.rotate(Math.PI * 0.4);
+        line(ctx, '#ff6279', 1.4, 0, 0, 2, 3);
+      }
+    oval(ctx, -1, -2, 1, 1, '#ffffff');
+  }
+  ctx.restore();
+}
+function fruit(ctx, kind, x, y, s = 1, shape) {
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(s, s);
-  if (kind === 'celestial' || kind === 'star') {
+  if (shape) specialFruit(ctx, shape);
+  else if (kind === 'celestial' || kind === 'star') {
     oval(ctx, 0, 0, 4.4, 4.4, '#ffe8a438');
     star(ctx, 0, 0, 4.1, '#fff4be');
     star(ctx, 0, 0, 2, '#fff');
@@ -154,7 +276,16 @@ function fruit(ctx, kind, x, y, s = 1) {
 }
 function drawTree(ctx, species, x, y, size = 1, shadow = true) {
   const kind = treeKind(species.id),
-    colors = plant[kind];
+    colors =
+      {
+        maple: ['#793326', '#b43720', '#ed6927', '#ffbb3a'],
+        'gear-tree': ['#52312d', '#806147', '#bb8a51', '#fed58a'],
+        'crystal-tree': ['#403376', '#815ace', '#b690ff', '#a4fcff'],
+        'coral-tree': ['#85375e', '#c35573', '#ff8785', '#ffcec3'],
+        'mushroom-tree': ['#39324e', '#6d3966', '#bc537c', '#ffb36e'],
+        'candy-tree': ['#944473', '#de6799', '#ff9ebf', '#ffe8ce'],
+        'aurora-tree': ['#20366a', '#317995', '#46beae', '#9fffe3'],
+      }[species.id] || plant[kind];
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(size, size);
@@ -220,7 +351,7 @@ function drawTree(ctx, species, x, y, size = 1, shadow = true) {
         [x + 7, top + 25],
       ]);
       line(ctx, colors[3], 1, x, top + 2, x + 1, top + 12, x - 2, top + 19);
-      fruit(ctx, 'tomato', x, top + 17, 0.7);
+      fruit(ctx, 'tomato', x, top + 17, 0.92, nativeFruits[species.id]);
     }
   } else if (kind === 'rice') {
     for (let i = 0; i < 7; i++) {
@@ -285,7 +416,7 @@ function drawTree(ctx, species, x, y, size = 1, shadow = true) {
       [0, -19, 0.85],
       [13, -34, 0.72],
     ])
-      fruit(ctx, kind, a, b, s * 0.78);
+      fruit(ctx, kind, a, b, s * 0.84, nativeFruits[species.id]);
     if (kind === 'celestial' || kind === 'star') {
       star(ctx, 0, -43, 5.2, '#fff4c6');
       star(ctx, -19, -37, 2, '#e7faff');
@@ -1031,6 +1162,51 @@ export function fusionResult(left, right) {
   return recipe && speciesById.get(recipe[2]);
 }
 
+function foodName(id) {
+  return REAL_INGREDIENTS.find((item) => item.id === id)?.name;
+}
+function harvestGuide(biome, entries, animals) {
+  const guide = n('details', '', 'nx-grove-guide');
+  const native = TREE_SPECIES.find((row) => row.biomeId === biome.id);
+  const crops = localCrops(biome.id);
+  const species = SPECIES.filter((row) => row.biomeId === biome.id);
+  const here = [...new Set(entries.map((row) => row.species.materialName))];
+  guide.append(
+    n('summary', biome.name + 'で育つもの・採れるもの'),
+    n('strong', 'この島の名物'),
+    n('p', native.name + ' → ' + native.materialName),
+    n('p', '育ちやすい食材　' + crops.map((tree) => tree.materialName).join('・') + '（各8%）'),
+    n('strong', 'いま植わっている木の収穫物'),
+    n('p', here.join('・') || 'まだ木がありません'),
+    n('strong', '出会える動物と現在の活動数'),
+  );
+  for (const animal of species) {
+    const count = animals.filter(
+      (row) => row.speciesId === animal.id && row.status === 'active',
+    ).length;
+    const products = animal.protected
+      ? '観察のみ'
+      : [foodName(animal.produceId), animal.materialName, foodName(animal.meatId)]
+          .filter(Boolean)
+          .join('・');
+    guide.append(n('p', animal.name + '　' + count + '匹 → ' + products));
+  }
+  if (species.some((row) => row.food || row.meatId))
+    guide.append(
+      n('small', '食肉加工は同じ島に同種が活動中で' + MINIMUM_FOOD_POPULATION + '匹以上必要です。'),
+    );
+  const dishes = crops
+    .map(
+      (crop) =>
+        RECIPES.find((recipe) =>
+          recipe.ingredients.some((row) => row.materialId === crop.materialId),
+        )?.name,
+    )
+    .filter(Boolean);
+  if (dishes.length)
+    guide.append(n('strong', '名産の食材を使う料理'), n('p', [...new Set(dishes)].join('・')));
+  return guide;
+}
 export function groveScene({
   trees,
   animals,
@@ -1413,7 +1589,10 @@ export function groveScene({
     el.addEventListener('pointercancel', (event) => stopDrag(event, false));
     el.addEventListener('lostpointercapture', (event) => stopDrag(event, false));
   }
-  for (const [i, animal] of animals.slice(0, 8).entries()) {
+  const visibleAnimals = [...animals].sort(
+    (a, b) => Number(a.status !== 'active') - Number(b.status !== 'active'),
+  );
+  for (const [i, animal] of visibleAnimals.slice(0, 8).entries()) {
     const species = SPECIES.find((s) => s.id === animal.speciesId);
     if (!species) continue;
     const a = button(
@@ -1448,10 +1627,39 @@ export function groveScene({
                 ),
               );
           }
+          if (species.produceId) {
+            const name = foodName(species.produceId);
+            const produce = button(
+              name + 'を採取する',
+              () => run('collect', { animalId: animal.id, collectProduce: true }),
+              'nx-grove-harvest',
+            );
+            produce.disabled = animal.status !== 'active';
+            if (!produce.disabled)
+              actions.push(
+                n(
+                  'p',
+                  name +
+                    'は1匹から採れます。あと' +
+                    Math.ceil(animal.hp / MATERIAL_COLLECTION_STEP) +
+                    '回で1つ受け取り、休養に入ります。以後この個体からは採取・加工できません。',
+                ),
+              );
+            actions.push(produce);
+          }
           const collect = button(
-            species.name + 'の素材採取',
+            species.food
+              ? species.name + 'を食肉加工（' + species.materialName + '）'
+              : species.name + 'の素材採取',
             () => {
-              if (!species.food || window.confirm('ゲーム内の個体から素材を加工しますか？'))
+              if (
+                !species.food ||
+                window.confirm(
+                  'HPが0になると' +
+                    species.materialName +
+                    'を受け取り、この個体は島を離れます。続けますか？',
+                )
+              )
                 run('collect', { animalId: animal.id });
             },
             'nx-grove-harvest',
@@ -1574,6 +1782,7 @@ export function groveScene({
       });
   }
   side.append(inspector);
+  if (!paper) side.append(harvestGuide(biome, entries, animals));
   root.append(stage, side);
   return root;
 }

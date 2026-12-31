@@ -287,6 +287,11 @@ def run_grove(browser, width):
     stage = dialog.locator(".nx-grove-stage")
     assert stage.is_visible() and stage.locator("canvas.nx-grove-landscape").is_visible()
     assert stage.locator(".nx-grove-tree-hit").count() == 9
+    guide = dialog.locator(".nx-grove-guide")
+    guide.locator("summary").click()
+    assert "ニワトリ　1匹 → 卵・鶏肉" in guide.inner_text()
+    assert "ウシ　1匹 → 牛乳・牛肉" in guide.inner_text()
+    guide.locator("summary").click()
     # The new paper world is a separate trial, not a skin of the existing demo.
     dialog.get_by_role("button", name="B11 ペーパークラフト（試遊）", exact=True).click()
     paper = dialog.locator('[data-stage-id="b11:cherry:0"]')
@@ -416,6 +421,12 @@ def run_grove(browser, width):
     # WebKit waits for a stable hit target. Use the scene's accessible
     # stationary pose while keeping real pointer clicks and inventory checks.
     page.emulate_media(reduced_motion="reduce")
+    for _ in range(3):
+        stage.get_by_role("button", name="ニワトリを調べる", exact=True).click()
+        assert dialog.get_by_role("button", name="ニワトリを食肉加工（鶏肉）").is_disabled()
+        dialog.get_by_role("button", name="卵を採取する", exact=True).click()
+    stage.get_by_role("button", name="ニワトリを調べる", exact=True).click()
+    assert dialog.get_by_role("button", name="卵を採取する", exact=True).is_disabled()
     for _ in range(3):
         stage.get_by_role("button", name="ウサギを調べる", exact=True).click()
         assert dialog.get_by_role("button", name="ウサギを食肉加工", exact=True).is_disabled()

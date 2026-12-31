@@ -310,6 +310,13 @@ export function collectionEntries(state) {
     );
   for (const species of SPECIES) {
     if (species.protected) continue;
+    if (species.produceId)
+      sourceMaterial(
+        species.produceId,
+        materialName(species.produceId),
+        species.name + 'から採取（採取後は休養）',
+        species.biomeId,
+      );
     if (species.meatId)
       sourceMaterial(
         species.meatId,
