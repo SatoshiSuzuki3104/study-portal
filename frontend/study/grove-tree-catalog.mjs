@@ -339,6 +339,42 @@ export function seasonForMonth(month) {
   ][month - 1];
 }
 
+// Keep all ingredients obtainable in every world, with two local specialties.
+const specialties = {
+  meadow: ['rice', 'tomato'],
+  desert: ['curry', 'cinnamon'],
+  ocean: ['kombu', 'bonito'],
+  abyss: ['wakame', 'dashi'],
+  volcano: ['chili', 'garlic'],
+  cherry: ['honey', 'apple'],
+  bamboo: ['bamboo-shoot', 'soy'],
+  autumn: ['potato', 'carrot'],
+  rainforest: ['banana', 'pepper'],
+  oasis: ['water', 'cucumber'],
+  coral: ['wakame', 'salt'],
+  vent: ['ginger', 'yuzu-pepper'],
+  glacier: ['milk', 'yogurt'],
+  spring: ['egg', 'miso'],
+  cloud: ['flour', 'milk'],
+  sky: ['bread', 'butter'],
+  thunder: ['mustard', 'sansho'],
+  star: ['vanilla', 'honey'],
+  moon: ['egg', 'flour'],
+  sun: ['tomato', 'olive-oil'],
+  rainbow: ['apple', 'banana'],
+  crystal: ['salt', 'sugar'],
+  fungus: ['butter', 'garlic'],
+  salt: ['salt', 'vinegar'],
+  candy: ['sugar', 'vanilla'],
+  machine: ['oil', 'pasta'],
+  fossil: ['potato', 'onion'],
+  wetland: ['rice', 'tofu'],
+  aurora: ['milk', 'butter'],
+  dream: ['honey', 'cinnamon'],
+};
+export function localCrops(id) {
+  return PANTRY_TREES.filter((tree) => specialties[id]?.includes(tree.id.slice('pantry-'.length)));
+}
 export function treeCandidates(biomeId, season) {
   const native = TREE_SPECIES.find((tree) => tree.biomeId === biomeId);
   const seasonal = TREE_SPECIES.filter((tree) => tree.season === season);
@@ -346,11 +382,14 @@ export function treeCandidates(biomeId, season) {
   const cosmic = ['star', 'moon', 'sky', 'sun'].includes(biomeId);
   // Totals remain 1000. Mythic seed is 1/1000 for every biome, including cosmic.
   const celestialWeights = cosmic ? [60, 40, 20, 1] : [14, 8, 2, 1];
+  const preferred = localCrops(biomeId);
+  const others = PANTRY_TREES.filter((tree) => !preferred.includes(tree));
   const pool = [
     { ...native, weight: cosmic ? 254 : 350 },
-    ...PANTRY_TREES.map((tree, index) => ({
+    ...preferred.map((tree) => ({ ...tree, weight: 80 })),
+    ...others.map((tree, i) => ({
       ...tree,
-      weight: Math.floor(400 / PANTRY_TREES.length) + (index < 400 % PANTRY_TREES.length ? 1 : 0),
+      weight: Math.floor(240 / others.length) + (i < 240 % others.length ? 1 : 0),
     })),
     ...seasonal.map((tree) => ({ ...tree, weight: 225 / seasonal.length })),
   ];

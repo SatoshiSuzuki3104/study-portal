@@ -207,6 +207,38 @@ test('500-tree backup retains processed lots, cooked meals and cross-island pare
   assert.deepEqual(broken.grove, { schema: 99 });
 });
 
+test('eggs and milk preserve animal provenance and resting state across backup restore', async () => {
+  const { backup, ledger, ecosystem, log } = await fixture();
+  for (const species of ['chicken', 'cow']) {
+    let match;
+    for (let i = 0; i < 500; i++) {
+      const id = species + '-' + i;
+      const next = ecosystem.rewardExerciseAnimal(
+        ledger.grove.ecosystem,
+        { id, scope, sourceId: id, confirmed: true, at: at + 1, island: 0 },
+        at + 1,
+      );
+      if (next.animals.at(-1).speciesId === species) {
+        match = next;
+        break;
+      }
+    }
+    assert.ok(match);
+    const animalId = match.animals.at(-1).id;
+    for (let i = 0; match.animals.at(-1).hp > 0; i++) {
+      match = ecosystem.collectAnimalMaterial(
+        match,
+        { animalId, id: 'produce-' + species + i, at: at + 2, scope, collectProduce: true },
+        at + 2,
+      );
+    }
+    ledger.grove.ecosystem = match;
+  }
+  log.syncTrees(ledger, scope, at + 2);
+  const file = await backup.createGroveBackup(ledger, scope, at + 2, qualifications);
+  await backup.verifyGroveBackup(file, scope, at + 2, qualifications);
+});
+
 // Recompute a valid digest to exercise semantic checks, not checksum rejection.
 function recomputeChecksum(file) {
   const canonical = (value) =>

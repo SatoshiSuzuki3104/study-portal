@@ -272,11 +272,15 @@ function validateEcosystem(game, scope, now, eligible) {
       if (!state.hp) {
         const species = speciesCatalog.get(animal.speciesId);
         requireValid(
-          [species.materialId, species.meatId].filter(Boolean).includes(event.materialId) &&
-            event.quantity === 1,
+          [species.materialId, species.meatId, species.produceId]
+            .filter(Boolean)
+            .includes(event.materialId) && event.quantity === 1,
         );
         state.status =
-          species.food || event.materialId === species.meatId ? 'processed' : 'resting';
+          (species.food && event.materialId === species.materialId) ||
+          event.materialId === species.meatId
+            ? 'processed'
+            : 'resting';
         const lot = addLot(event, 'animal-lot:' + event.id, 'animal', animal.id);
         requireValid(
           lot.island === animal.island &&
