@@ -96,6 +96,7 @@ function lavaFall(c, t, tap) {
 }
 // Crops are in the coordinate system of the full 1200 × 800 paintings.
 export const backOrigins = {
+  abyss: [0, 0],
   meadow: [840, 0],
   machine: [0, 0],
   cloud: [430, 0],
@@ -135,7 +136,9 @@ export function repairedArt(id, image, back) {
     patch.fillStyle = grad;
     patch.fillRect(0, 0, w, h);
   }
-  const draw = { meadow: mills, machine: clockwork, cloud: balloons, ocean: ship }[id](image);
+  const draw = { abyss, meadow: mills, machine: clockwork, cloud: balloons, ocean: ship }[id](
+    image,
+  );
   return {
     base(c) {
       c.drawImage(patch.canvas, x, y);
@@ -213,6 +216,74 @@ function balloons(image) {
         0.035 * sin(a * 1.5),
       );
     }
+  };
+}
+// The bell and trailing arms have different pivots. Extract translucent
+// filaments by their blue highlights so the water between them stays clear.
+function jelly(image, x, y, w, h, neck) {
+  const arms = cut(image, x, y + neck, w, h - neck);
+  const g = arms.getContext('2d'),
+    pixels = g.getImageData(0, 0, w, h - neck);
+  for (let i = 0; i < pixels.data.length; i += 4) {
+    const u = ((i / 4) % w) / w,
+      v = Math.floor(i / 4 / w) / (h - neck);
+    const fade = Math.min(1, (1 - v) * 6, u * 12, (1 - u) * 12);
+    pixels.data[i + 3] = fade * Math.max(0, (pixels.data[i + 2] - 117) * 2.4);
+  }
+  g.putImageData(pixels, 0, 0);
+  const bell = surface(w, neck + 8);
+  bell.scale(w / 100, neck / 48);
+  bell.clip(new Path2D('M1 32 C7 -14 85 -10 98 31 Q107 60 69 55 Q-4 52 1 32Z'));
+  bell.drawImage(image, x, y, w, neck + 8, 0, 0, 100, 48 + 384 / neck);
+  return (c, t) => {
+    const phase = t * (0.78 + w * 0.002) + x;
+    c.save();
+    c.translate(
+      x + w / 2 + sin(0.21 * t + y) * w * 0.08,
+      y + neck + 7 + 6 * sin(0.32 * t + x) + 2 * cos(phase),
+    );
+    c.rotate(0.045 * sin(t * 0.38 + x));
+    c.save();
+    const step = arms.height / 5;
+    for (let j = 0; j < 5; j++) {
+      c.rotate(0.046 * sin(phase - j * 0.55));
+      c.drawImage(arms, 0, j * step, w, step, -w / 2, 0, w, step + 0.5);
+      c.translate(0, step);
+    }
+    c.restore();
+    c.rotate(0.035 * sin(phase + 0.55));
+    c.drawImage(bell.canvas, -w / 2, -neck);
+    c.restore();
+  };
+}
+function abyss(image) {
+  const school = [
+    jelly(image, 18, 0, 54, 55, 17),
+    jelly(image, 77, 1, 105, 157, 45),
+    jelly(image, 172, 74, 43, 69, 19),
+    jelly(image, 219, 117, 32, 56, 13),
+  ];
+  const whale = cut(
+    image,
+    440,
+    31,
+    230,
+    122,
+    'M443 45Q438 25 503 40Q532 50 555 65L582 73L605 67L594 78Q647 90 667 115Q635 101 599 116L579 120L597 146Q570 134 552 121L524 116L531 146Q507 135 501 104Q470 85 443 45Z',
+  );
+  return (c, t) => {
+    c.save();
+    // Keep the whale distant, behind the two rock spires.
+    c.clip(
+      new Path2D(
+        'M337 0H790L727 124L706 106L687 136L637 187L520 176L461 134L451 166L389 163L372 74L338 129Z',
+      ),
+    );
+    const cycle = (t + 46) % 104;
+    c.globalAlpha = Math.min(1, cycle / 18, (104 - cycle) / 15);
+    place(c, whale, 670 - 2.5 * cycle, 92 + sin(t * 0.14) * 9, 0.045 * sin(t * 0.25));
+    c.restore();
+    for (const move of school) move(c, t);
   };
 }
 function ship(image) {
@@ -361,7 +432,7 @@ function clockwork(image) {
 const regions = {
   desert: [0, 140, 1200, 480],
   ocean: [430, 180, 610, 282],
-  abyss: [0, 65, 1200, 320],
+  abyss: [300, 180, 690, 120],
   cherry: [0, 0, 850, 193],
   bamboo: [100, 0, 490, 270],
   autumn: [495, 159, 481, 97],
