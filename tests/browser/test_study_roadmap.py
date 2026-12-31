@@ -436,15 +436,8 @@ def run_grove(browser, width):
     tools = dialog.locator(".nx-forest-tools button")
     assert tools.all_text_contents() == ["樹木図鑑", "運動ログ", "森の日記", "完全バックアップ"]
     assert tools.first.evaluate("e => getComputedStyle(e).backgroundColor !== 'rgb(255, 255, 255)'")
-    pending = []
-    page.route("**/grove-worlds/meadow-back.webp", lambda route: pending.append(route), times=1)
-    with page.expect_request("**/grove-worlds/meadow-back.webp"):
-        dialog.get_by_role("button", name="試遊の森", exact=True).click()
+    dialog.get_by_role("button", name="試遊の森", exact=True).click()
     stage = dialog.locator(".nx-grove-stage")
-    stage.get_by_role("status").filter(has_text="森を読み込んでいます").wait_for()
-    assert stage.get_attribute("aria-busy") == "true"
-    assert not stage.locator("canvas.nx-grove-landscape").is_visible()
-    serve_local(pending.pop())
     stage.locator("canvas.nx-grove-landscape").wait_for()
     assert stage.is_visible() and stage.locator("canvas.nx-grove-landscape").is_visible()
     assert stage.locator(".nx-grove-tree-hit").count() == 9
@@ -657,7 +650,14 @@ def run_grove(browser, width):
     assert stage.get_by_role("button", name="溶岩樹を選択", exact=True).is_visible()
     dialog.get_by_role("button", name="上の階", exact=True).click()
     assert dialog.get_by_text("地下 1階", exact=True).is_visible()
-    dialog.get_by_role("button", name="部屋 3 海上浮遊林", exact=True).click()
+    pending = []
+    page.route("**/grove-worlds/ocean-back.webp", lambda route: pending.append(route), times=1)
+    with page.expect_request("**/grove-worlds/ocean-back.webp"):
+        dialog.get_by_role("button", name="部屋 3 海上浮遊林", exact=True).click()
+    stage.get_by_role("status").filter(has_text="森を読み込んでいます").wait_for()
+    assert stage.get_attribute("aria-busy") == "true"
+    assert not stage.locator("canvas.nx-grove-landscape").is_visible()
+    serve_local(pending.pop())
     assert stage.get_attribute("data-terrain") == "open-water"
     stage.locator("canvas.nx-grove-landscape").wait_for()
     assert stage.get_by_role("button", name="波の木を選択", exact=True).is_visible()
