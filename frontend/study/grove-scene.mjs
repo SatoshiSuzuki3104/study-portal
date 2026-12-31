@@ -981,8 +981,10 @@ function atmosphere(ctx, id, t, weather) {
     if (deep) {
       const y = H - ((p * H + t * (12 + noise(i) * 21)) % H);
       const bx = x + Math.sin(y * 0.021 + i) * 9;
+      ctx.globalAlpha = Math.min(1, 0.1 + y / 620);
       oval(ctx, bx, y, 1 + (i % 4), 1 + (i % 4), '#96f7ff49');
       if (i % 6 === 0) glow(ctx, bx, y, 16, '#48ffe883');
+      ctx.globalAlpha = 1;
     } else if (sea) {
       const y = 225 + ((p * 575 + t * 14) % 575);
       const sx = x + Math.sin(t + i) * 19;

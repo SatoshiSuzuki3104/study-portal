@@ -122,7 +122,7 @@ export function paintLandmarks(c, id, light, { oval, line, star, gradient, glow,
     meadow: '#d2e778',
     desert: '#fb9133',
     ocean: '#24c2f8',
-    abyss: '#196193',
+    abyss: '#061c32',
     volcano: '#fc5035',
     cherry: '#fe9fc0',
     bamboo: '#77c793',
@@ -155,7 +155,7 @@ export function paintLandmarks(c, id, light, { oval, line, star, gradient, glow,
     return;
   }
   const space = ['moon', 'star', 'aurora', 'thunder', 'crystal'].includes(id);
-  c.fillStyle = fade(0, 370, air + (space ? 'fa' : dark ? '33' : '85'), air + '00');
+  c.fillStyle = fade(0, 370, air + (space ? 'fa' : deep ? '85' : dark ? '33' : '85'), air + '00');
   c.fillRect(0, 0, 1200, 370);
   if (space || id === 'dream') {
     for (let i = 0; i < 75; i++)
@@ -211,11 +211,11 @@ export function paintLandmarks(c, id, light, { oval, line, star, gradient, glow,
   } else if (id === 'abyss') {
     for (const [x, y, k] of [
       [166, 255, 0.54],
-      [931, 152, 0.62],
+      [849, 202, 0.62],
       [366, 154, 1],
     ])
       local(x, y, k, () => {
-        glow(c, 0, 0, 167, '#66e6ff61');
+        glow(c, 0, 0, 167, '#66e6ff48');
         for (let i = -3; i <= 3; i++) stroke('M' + i * 19 + ' 0q-29 49 6 95t-4 85', '#7ffafa98', 4);
         fill(
           'M-91 8C-88 -116 88 -112 91 8Q66 30 45 8Q23 34 0 9Q-30 31 -48 9Q-73 30 -91 8Z',

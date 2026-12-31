@@ -134,6 +134,18 @@ test('install caches all declared app files and preserves compatibility entrypoi
     'frontend/study/grove-tree-catalog.mjs',
     'frontend/study/grove-catalog.mjs',
     'frontend/study/grove-cuisine-catalog.mjs',
+    'frontend/study/grove-real-recipes.mjs',
+    'frontend/study/grove-kitchen-ui.mjs',
+    'assets/grove-kitchen/recipe_001.jpg',
+    'assets/grove-kitchen/recipe_002.jpg',
+    'assets/grove-kitchen/recipe_003.jpg',
+    'assets/grove-kitchen/recipe_004.jpg',
+    'assets/grove-kitchen/recipe_005.jpg',
+    'assets/grove-kitchen/recipe_006.jpg',
+    'assets/grove-kitchen/recipe_007.jpg',
+    'assets/grove-kitchen/recipe_008.jpg',
+    'assets/grove-kitchen/recipe_009.jpg',
+    'assets/grove-kitchen/recipe_010.jpg',
   ]) {
     const response = await w.fetchEvent(scope + asset);
     assert.equal(await response.text(), 'app', asset);

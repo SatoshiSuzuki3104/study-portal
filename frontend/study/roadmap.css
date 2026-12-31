@@ -1312,3 +1312,77 @@
   color: #183933;
   box-shadow: 0 0 0 4px #fffad181;
 }
+
+/* Real-life recipe references, independent of game quantities. */
+.nx-kitchen-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+  gap: 8px;
+}
+.nx-kitchen-recipe {
+  border: 1px solid var(--line, #8a9bad);
+  border-radius: 10px;
+  padding: 10px;
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.nx-kitchen-recipe button {
+  text-align: left;
+  font-weight: 700;
+}
+.nx-kitchen [aria-pressed='true'] {
+  background: #23734c;
+  color: #fff;
+}
+.nx-kitchen-detail {
+  display: grid;
+  gap: 10px;
+  border: 1px solid var(--line, #8a9bad);
+  border-radius: 12px;
+  padding: 12px;
+}
+.nx-kitchen-ingredient {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 10px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line, #8a9bad);
+  cursor: pointer;
+}
+.nx-kitchen-ingredient input {
+  grid-row: span 2;
+  width: 20px;
+  height: 20px;
+  accent-color: #23734c;
+}
+.nx-kitchen-ingredient small {
+  display: block;
+}
+.nx-kitchen-safety {
+  border-inline-start: 3px solid #b47827;
+  padding-inline-start: 8px;
+}
+
+.nx-kitchen-photo {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.nx-kitchen-layout {
+  display: grid;
+  gap: 12px;
+  align-items: start;
+  min-width: 0;
+}
+.nx-kitchen-recipe small {
+  overflow-wrap: anywhere;
+}
+@media (min-width: 900px) {
+  .nx-kitchen-layout {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
