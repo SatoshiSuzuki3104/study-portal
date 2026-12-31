@@ -1467,7 +1467,7 @@ def check_timer_sync(desktop, phone, read_remote):
     expect(dialog).to_contain_text("累計 2.5時間")
     expect(dialog).to_contain_text("PCの手入力")
     dialog.get_by_role("button", name="タイマー", exact=True).click()
-    dialog.get_by_text("NEXUS学習を開始", exact=True).click()
+    dialog.get_by_text("NEXUS内だけで計測（画面を離れると停止）", exact=True).click()
     dialog.get_by_text("停止・登録", exact=True).click()
     expect(dialog).to_contain_text("学習時間を保存しました")
     close(dialog)
