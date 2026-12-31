@@ -202,7 +202,9 @@
     if (s === '同期済み') window.portalRecommendSynced?.();
     else window.portalRecommendStatus?.(s);
     $('syncBadge').textContent = pending ? s + '・履歴未復元' : s;
-    $('cloudPanel').dataset.syncCompact = String(s === '同期済み');
+    $('cloudPanel').dataset.syncCompact = String(
+      !pending && ['同期待ち', '同期中', '同期済み'].includes(s),
+    );
     const notice = ' ／ 履歴未復元：表示件数は未確定です。';
     $('syncDetail').textContent = pending ? d + notice : d;
     $('resetStudy').disabled =
@@ -287,7 +289,7 @@
     stamp = next.stamp;
     if (!rendering) {
       seq++;
-      schedule(1200);
+      schedule(15000);
     }
   }
   async function durable() {
@@ -837,7 +839,8 @@
     if (groups[id])
       queueMicrotask(() => {
         for (const x of groups[id]) draft.delete(x);
-        schedule(300);
+        // Answer saves share the store debounce and the 20-second poll.
+        if (!['correctAttempt', 'wrongAttempt', 'saveLearning'].includes(id)) schedule(300);
       });
   });
   // Original render replaces form content; clear only after an explicit original render or remote redraw.
@@ -1445,6 +1448,7 @@
       schedule(5000);
       return;
     }
+    clearTimeout(timer);
     busy = true;
     label('同期中', 'クラウドの変更と端末の変更を確認しています。');
     try {
@@ -2030,9 +2034,7 @@
       $('storageStatus').textContent = '保存領域を取得できません';
       return;
     }
-    $('cloudPanel').dataset.storageQuiet = String(
-      n.ready && !n.fault && !n.pending && !n.remaining,
-    );
+    $('cloudPanel').dataset.storageQuiet = String(n.ready && !n.fault && !n.remaining);
     const mb = (x) => (x / 1048576).toFixed(3) + ' MiB';
     $('storageStatus').textContent =
       (n.fault
