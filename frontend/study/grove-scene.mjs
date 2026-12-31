@@ -1,8 +1,14 @@
-import { paintLandmarks } from './grove-landmarks.mjs';
+import { animateLandscape, backOrigins, repairedArt, reflections } from './grove-landmarks.mjs';
 // The planting order is shared with the timer forest.
-import { TREE_SPECIES, CELESTIAL_FUSIONS, seasonForMonth } from './grove-tree-catalog.mjs';
+import { REAL_INGREDIENTS, RECIPES } from './grove-cuisine-catalog.mjs';
+import {
+  TREE_SPECIES,
+  localCrops,
+  CELESTIAL_FUSIONS,
+  seasonForMonth,
+} from './grove-tree-catalog.mjs';
 import { SPECIES, variantAppearance } from './grove-catalog.mjs';
-import { MINIMUM_FOOD_POPULATION } from './grove-ecosystem.mjs';
+import { MINIMUM_FOOD_POPULATION, MATERIAL_COLLECTION_STEP } from './grove-ecosystem.mjs';
 import { jstDate } from './roadmap-core.mjs';
 
 const W = 1200;
@@ -91,9 +97,6 @@ function star(ctx, x, y, r, color) {
     ]),
   );
 }
-function seed(i) {
-  return ((i * 73 + 19) % 101) / 101;
-}
 function treeKind(id) {
   if (/palm/.test(id)) return 'palm';
   if (/lava|fire|thunder/.test(id)) return 'lava';
@@ -109,11 +112,127 @@ function treeKind(id) {
   if (/cherry|plum|maple|dream/.test(id)) return 'flower';
   return 'normal';
 }
-function fruit(ctx, kind, x, y, s = 1) {
+const nativeFruits = {
+  'gear-tree': 'gear',
+  'mushroom-tree': 'cap',
+  cacao: 'pod',
+  'lava-tree': 'chili',
+  'pantry-chili': 'chili',
+  'crystal-tree': 'gem',
+  'chimney-tree': 'gem',
+  'thunder-tree': 'bolt',
+  'lotus-tree': 'lotus',
+  'coral-tree': 'pearl',
+  'candy-tree': 'mint',
+  'rainbow-tree': 'prism',
+  'pantry-milk': 'milk',
+  'pantry-banana': 'banana',
+  'pantry-carrot': 'carrot',
+  'pantry-bamboo-shoot': 'shoot',
+  'pantry-apple': 'apple',
+  maple: 'maple',
+  oak: 'acorn',
+  'steam-tree': 'steam',
+};
+function specialFruit(ctx, shape) {
+  ctx.save();
+  if (shape === 'gear') {
+    for (let i = 0; i < 8; i++) {
+      ctx.rotate(Math.PI / 4);
+      ctx.fillStyle = '#ffdf89';
+      ctx.fillRect(-0.82, -5, 1.64, 3);
+    }
+    oval(ctx, 0, 0, 4, 4, '#d59038');
+    oval(ctx, 0, 0, 2, 2, '#664327');
+    oval(ctx, 0, 0, 1, 1, '#ffde83');
+  } else if (shape === 'cap') {
+    line(ctx, '#fff2c9', 2.8, 0, -1, 0, 4);
+    oval(ctx, 0, -1, 5, 3.7, '#ed5441');
+    for (const x of [-3, 0, 3]) oval(ctx, x, x === 0 ? -3 : -1, 1, 1, '#fff8e6');
+  } else if (shape === 'pod' || shape === 'acorn') {
+    oval(ctx, 0, 0, 3.3, 5, shape === 'pod' ? '#bc4921' : '#df9243');
+    oval(ctx, -1, 0, 0.58, 3.9, '#ffe18a');
+    oval(ctx, 0, -3.2, 3.8, 1.9, '#713f25');
+  } else if (shape === 'bolt') {
+    poly(ctx, '#fff49c', [
+      [2, -6],
+      [-4, 1],
+      [0, 1],
+      [-2, 6],
+      [4, -1],
+      [1, -1],
+    ]);
+  } else if (shape === 'lotus' || shape === 'maple') {
+    for (let j = -2; j <= 2; j++)
+      oval(
+        ctx,
+        Math.sin(j * 0.69) * 2.9,
+        -Math.cos(j * 0.69) * 2.9,
+        1.6,
+        3.6,
+        shape === 'lotus' ? '#ffc7e0' : '#ff7b25',
+        j * 0.69,
+      );
+    oval(ctx, 0, 0, 1.5, 1.5, '#ffdf72');
+  } else if (shape === 'milk') {
+    ctx.fillStyle = '#fffeec';
+    ctx.fillRect(-2.6, -2, 5.2, 6);
+    ctx.fillRect(-1.6, -4, 3.2, 3);
+    ctx.fillStyle = '#5fb0e0';
+    ctx.fillRect(-2, -5, 4, 1.7);
+    ctx.fillRect(-2.6, 0, 5.2, 2);
+  } else if (shape === 'chili' || shape === 'banana') {
+    ctx.beginPath();
+    ctx.moveTo(-2, -4);
+    ctx.bezierCurveTo(-6, 0, -2, 7, 5, 4);
+    ctx.quadraticCurveTo(1, 3, 1, -4);
+    ctx.fillStyle = shape === 'chili' ? '#ff2418' : '#ffe44b';
+    ctx.fill();
+    line(ctx, '#8ec559', 1.4, -2, -4, 2, -5);
+  } else if (shape === 'shoot' || shape === 'carrot') {
+    if (shape === 'shoot') ctx.rotate(Math.PI);
+    poly(ctx, shape === 'shoot' ? '#e9ca85' : '#ff8725', [
+      [-3, -3],
+      [3, -3],
+      [0, 6],
+    ]);
+    line(ctx, '#ace95e', 1.4, -2, -5, 0, -3, 2, -5);
+  } else if (shape === 'gem' || shape === 'prism') {
+    poly(ctx, shape === 'gem' ? '#d4a7ff' : '#6ef3ff', [
+      [0, -6],
+      [4, -1],
+      [0, 6],
+      [-4, -1],
+    ]);
+    poly(ctx, '#fffde6', [
+      [0, -6],
+      [0, 4],
+      [-3, -1],
+    ]);
+  } else {
+    oval(
+      ctx,
+      0,
+      0,
+      4,
+      4,
+      { mint: '#fff4cb', apple: '#f13c38', steam: '#85e5ed', pearl: '#ffe3ed' }[shape],
+    );
+    if (shape === 'mint')
+      for (let j = 0; j < 5; j++) {
+        ctx.rotate(Math.PI * 0.4);
+        line(ctx, '#ff6279', 1.4, 0, 0, 2, 3);
+      }
+    oval(ctx, -1, -2, 1, 1, '#ffffff');
+  }
+  ctx.restore();
+}
+function fruit(ctx, kind, x, y, s = 1, shape) {
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(s, s);
-  if (kind === 'celestial' || kind === 'star') {
+  if (shape) specialFruit(ctx, shape);
+  else if (kind === 'celestial' || kind === 'star') {
     oval(ctx, 0, 0, 4.4, 4.4, '#ffe8a438');
     star(ctx, 0, 0, 4.1, '#fff4be');
     star(ctx, 0, 0, 2, '#fff');
@@ -157,7 +276,16 @@ function fruit(ctx, kind, x, y, s = 1) {
 }
 function drawTree(ctx, species, x, y, size = 1, shadow = true) {
   const kind = treeKind(species.id),
-    colors = plant[kind];
+    colors =
+      {
+        maple: ['#793326', '#b43720', '#ed6927', '#ffbb3a'],
+        'gear-tree': ['#52312d', '#806147', '#bb8a51', '#fed58a'],
+        'crystal-tree': ['#403376', '#815ace', '#b690ff', '#a4fcff'],
+        'coral-tree': ['#85375e', '#c35573', '#ff8785', '#ffcec3'],
+        'mushroom-tree': ['#39324e', '#6d3966', '#bc537c', '#ffb36e'],
+        'candy-tree': ['#944473', '#de6799', '#ff9ebf', '#ffe8ce'],
+        'aurora-tree': ['#20366a', '#317995', '#46beae', '#9fffe3'],
+      }[species.id] || plant[kind];
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(size, size);
@@ -223,7 +351,7 @@ function drawTree(ctx, species, x, y, size = 1, shadow = true) {
         [x + 7, top + 25],
       ]);
       line(ctx, colors[3], 1, x, top + 2, x + 1, top + 12, x - 2, top + 19);
-      fruit(ctx, 'tomato', x, top + 17, 0.7);
+      fruit(ctx, 'tomato', x, top + 17, 0.92, nativeFruits[species.id]);
     }
   } else if (kind === 'rice') {
     for (let i = 0; i < 7; i++) {
@@ -288,7 +416,7 @@ function drawTree(ctx, species, x, y, size = 1, shadow = true) {
       [0, -19, 0.85],
       [13, -34, 0.72],
     ])
-      fruit(ctx, kind, a, b, s * 0.78);
+      fruit(ctx, kind, a, b, s * 0.84, nativeFruits[species.id]);
     if (kind === 'celestial' || kind === 'star') {
       star(ctx, 0, -43, 5.2, '#fff4c6');
       star(ctx, -19, -37, 2, '#e7faff');
@@ -298,162 +426,6 @@ function drawTree(ctx, species, x, y, size = 1, shadow = true) {
   ctx.restore();
 }
 // Aquatic locations retain the invisible logical cells; there is no land platform.
-function drawOcean(ctx, night, sunX) {
-  ctx.fillStyle = gradient(
-    ctx,
-    0,
-    220,
-    H,
-    night ? ['#477788', '#225966', '#112f49'] : ['#8bcfd6', '#3b9eb6', '#146881'],
-  );
-  ctx.fillRect(0, 220, W, H - 220);
-  line(ctx, night ? '#b1d2e04d' : '#e8ffffa0', 1.6, 0, 220, W, 220);
-  // Perspective-scaled wavelets: continuous sea, no checkerboard or islands.
-  for (let i = 0; i < 128; i++) {
-    const y = 225 + seed(i * 3 + 9) * 560;
-    const x = seed(i * 7 + 4) * (W + 100) - 50;
-    const depth = (y - 220) / 580;
-    const length = 11 + depth * (38 + seed(i) * 65);
-    const color = i % 4 === 0 ? '#d9ffff70' : '#c5f6f337';
-    line(
-      ctx,
-      color,
-      0.8 + depth * 2,
-      x,
-      y,
-      x + length * 0.28,
-      y - 2 - depth * 4,
-      x + length * 0.68,
-      y + depth * 3,
-      x + length,
-      y,
-    );
-  }
-  for (let i = 0; i < 16; i++) {
-    const y = 230 + i * i * 2.15,
-      x = sunX + (seed(i) - 0.5) * (55 + i * 3);
-    line(ctx, night ? '#d9f7ff36' : '#fff6c744', 3, x - 20 - i, y, x + 12 + i, y);
-  }
-}
-function kelp(ctx, x, y, size, bright) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(size, size);
-  for (let i = 0; i < 5; i++) {
-    const offset = (i - 2) * 8,
-      h = 30 + seed(i + Math.round(x)) * 32;
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.bezierCurveTo(offset * 2, -h * 0.35, -offset * 0.9, -h * 0.7, offset, -h);
-    ctx.strokeStyle = bright ? '#53bdb7' : '#2e747f';
-    ctx.lineWidth = 2.4;
-    ctx.stroke();
-    for (let j = 1; j < 5; j++) {
-      const y = (-h * j) / 5;
-      oval(
-        ctx,
-        offset * (j / 5) + (j % 2 ? 6 : -6),
-        y,
-        8,
-        2.5,
-        bright ? '#469e9b' : '#245c6c',
-        j % 2 ? -0.5 : 0.5,
-      );
-    }
-  }
-  ctx.restore();
-}
-function drawAbyss(ctx, night) {
-  ctx.fillStyle = gradient(
-    ctx,
-    0,
-    0,
-    H,
-    night ? ['#07162c', '#102c43', '#071f31'] : ['#113a59', '#09273e', '#071e2f'],
-  );
-  ctx.fillRect(0, 0, W, H);
-  // Dim diffuse light filtering from far above, never a surface sky or sun.
-  for (let i = 0; i < 5; i++) {
-    const x = 110 + i * 210;
-    poly(ctx, night ? '#4ebbc307' : '#67d9de0d', [
-      [x, 0],
-      [x + 38, 0],
-      [x + 220, 490],
-      [x + 95, 455],
-    ]);
-  }
-  poly(ctx, '#102b3d', [
-    [0, 270],
-    [90, 233],
-    [180, 300],
-    [303, 238],
-    [445, 300],
-    [590, 248],
-    [732, 280],
-    [895, 220],
-    [1050, 285],
-    [1200, 240],
-    [1200, 800],
-    [0, 800],
-  ]);
-  // A continuous sediment basin fills the bottom of the frame.
-  ctx.beginPath();
-  ctx.moveTo(0, 365);
-  ctx.bezierCurveTo(205, 259, 370, 309, 570, 286);
-  ctx.bezierCurveTo(805, 265, 1038, 321, 1200, 280);
-  ctx.lineTo(W, H);
-  ctx.lineTo(0, H);
-  ctx.closePath();
-  ctx.fillStyle = gradient(ctx, 0, 285, H, ['#175268', '#174256', '#102e40']);
-  ctx.fill();
-  for (let i = 0; i < 122; i++) {
-    const x = seed(i * 7 + 3) * W,
-      y = 325 + seed(i * 11 + 10) * 475;
-    oval(ctx, x, y, 1 + seed(i) * 5, 0.6 + seed(i + 1) * 2, '#6bafa72b');
-  }
-  // Rock contours and patches of coral on the edges, leaving harvest targets unobscured.
-  for (const [x, y, r] of [
-    [65, 480, 70],
-    [1145, 520, 64],
-    [80, 710, 95],
-    [1080, 740, 82],
-    [250, 763, 57],
-    [980, 350, 41],
-    [240, 350, 39],
-  ]) {
-    oval(ctx, x, y + 12, r * 1.25, r * 0.25, '#071c2b9c');
-    poly(ctx, '#295267', [
-      [x - r, y],
-      [x - r * 0.55, y - r * 0.55],
-      [x + r * 0.15, y - r * 0.72],
-      [x + r * 0.75, y - r * 0.28],
-      [x + r, y + 8],
-      [x, y + r * 0.24],
-    ]);
-    poly(ctx, '#3f6c78', [
-      [x - r * 0.55, y - r * 0.55],
-      [x + r * 0.15, y - r * 0.72],
-      [x + r * 0.75, y - r * 0.28],
-      [x - r * 0.03, y - r * 0.11],
-    ]);
-    kelp(ctx, x - r * 0.45, y - r * 0.2, r / 65, true);
-  }
-  for (let i = 0; i < 31; i++) {
-    const x = seed(i * 11 + 4) * W,
-      y = seed(i * 13 + 17) * H;
-    ctx.beginPath();
-    ctx.arc(x, y, 1.6 + seed(i + 6) * 5, 0, Math.PI * 2);
-    ctx.strokeStyle = '#a7e9ee38';
-    ctx.lineWidth = 1.1;
-    ctx.stroke();
-  }
-  for (let i = 0; i < 22; i++) {
-    const x = seed(i * 17 + 10) * W,
-      y = seed(i * 9 + 5) * H;
-    oval(ctx, x, y, 2, 2, '#a3f7e931');
-    oval(ctx, x, y, 0.9, 0.9, '#c5ffeea0');
-  }
-}
 function drawWaterRoots(ctx, x, y) {
   ctx.save();
   ctx.translate(x, y);
@@ -480,6 +452,9 @@ function drawWaterRoots(ctx, x, y) {
 }
 // Osaka, the same location as HOME. NOAA fractional-year approximation,
 // including the conventional 90.833 degree sunrise/sunset zenith.
+export function osakaSeconds(now) {
+  return (now / 1000 + 9 * 3600) % 86400;
+}
 export function groveLight(now, data, preview = false) {
   const local = new Date(now + 9 * 3600000);
   const year = local.getUTCFullYear();
@@ -531,6 +506,8 @@ export function groveLight(now, data, preview = false) {
     night,
     phase,
     weather,
+    seconds: minute * 60 + local.getUTCSeconds(),
+    morning: minute < noon,
     sunrise: noon - span,
     sunset: noon + span,
     dusk: preview ? 1 : Math.max(0, Math.min(1, -height / 30)),
@@ -552,103 +529,6 @@ function glow(ctx, x, y, r, color) {
   ctx.fillStyle = g;
   ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
 }
-function skyLayer(ctx, light, id, t) {
-  const { night, weather, x, y, twilight } = light;
-  const overcast = weather >= 2;
-  const cosmic = ['star', 'moon', 'dream', 'aurora'].includes(id);
-  const stars = night || cosmic;
-  const colors = night
-    ? ['#081732', '#1c3862', '#527697']
-    : cosmic
-      ? ['#302964', '#8d82ca', '#f6c8cb']
-      : overcast
-        ? ['#5385a2', '#98bcc7', '#dee5ce']
-        : ['#419acc', '#8fd7ea', '#fff1bd'];
-  ctx.fillStyle = gradient(ctx, 0, 0, 282, colors);
-  ctx.fillRect(0, 0, W, H);
-  if (twilight) {
-    ctx.globalAlpha = twilight * (overcast ? 0.62 : 1);
-    ctx.fillStyle = gradient(ctx, 0, 0, 244, ['#514376', '#de7382', '#ffae60', '#ffe39c']);
-    ctx.fillRect(0, 0, W, H);
-    ctx.globalAlpha = 1;
-  }
-  if (!night && light.dusk) {
-    ctx.globalAlpha = light.dusk;
-    ctx.fillStyle = gradient(ctx, 0, 0, 282, ['#081732', '#1c3862', '#527697']);
-    ctx.fillRect(0, 0, W, H);
-    ctx.globalAlpha = 1;
-  }
-  if (stars) {
-    glow(ctx, 380, 60, 320, '#797cfa45');
-    for (let i = 0; i < 145; i++) {
-      const sx = noise(i) * W,
-        sy = noise(i + 232) * 236;
-      ctx.globalAlpha = 0.58 + 0.38 * Math.sin(t * (0.6 + noise(i)) + i);
-      if (i % 9 === 0) {
-        glow(ctx, sx, sy, 13, '#96e0ff86');
-        star(ctx, sx, sy, 4.8, '#fff7cb');
-      } else oval(ctx, sx, sy, 1.2, 1.2, '#ffffff');
-    }
-    ctx.globalAlpha = 1;
-    if (id === 'aurora' || id === 'dream' || id === 'star') {
-      for (let i = 0; i < 240; i++) {
-        const h = 82 + 31 * Math.sin(i / 29 + t * 0.3) + 13 * Math.sin(i / 13);
-        ctx.fillStyle = gradient(ctx, 0, h - 90, h + 12, ['#40f2ef00', '#4aefb855', '#7284ff00']);
-        ctx.fillRect(i * 5, h - 90, 5, 102);
-      }
-    }
-  }
-  ctx.globalAlpha = id === 'sun' || id === 'moon' ? 0 : overcast ? 0.44 : 1;
-  glow(ctx, x, y, night ? 102 : 215, night ? '#a3dcf681' : '#fff1abde');
-  glow(ctx, x, y, 58, '#ffefca99');
-  oval(ctx, x, y, night ? 25 : 32, night ? 25 : 32, night ? '#fff0ce' : '#fffee1');
-  if (night)
-    for (let i = 0; i < 8; i++)
-      oval(
-        ctx,
-        x + noise(i) * 30 - 15,
-        y + noise(i + 3) * 30 - 15,
-        2 + (i % 4),
-        2 + (i % 4),
-        '#babaab50',
-      );
-  ctx.globalAlpha = overcast ? 0.44 : 1;
-  for (let i = 0; i < (overcast ? 15 : 7); i++) {
-    const cx = ((noise(i + 45) * 1600 + t * (4 + (i % 4) * 2)) % 1600) - 200;
-    const cy = 30 + noise(i + 49) * 155;
-    const size = 0.52 + noise(i) * 0.82;
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.scale(size, size);
-    ctx.globalAlpha = night ? 0.18 : overcast ? 0.86 : 0.64;
-    const fill = gradient(
-      ctx,
-      0,
-      -43,
-      12,
-      night
-        ? ['#93b2cc', '#32446a']
-        : twilight > 0.4
-          ? ['#ffe5ae', '#ec947f', '#a15e80']
-          : overcast
-            ? ['#e3edf2', '#adbfce', '#798fa9']
-            : ['#ffffea', '#fffef6', '#cee8ef'],
-    );
-    ctx.beginPath();
-    for (let j = 0; j < 14; j++) {
-      const dx = (j - 7) * 17,
-        r = 13 + noise(i * 40 + j) * 31 * (1 - Math.abs(dx) / 145);
-      ctx.moveTo(dx + 1.55 * r, 3 - r * 0.65);
-      ctx.ellipse(dx, 3 - r * 0.65, 1.55 * r, r * 0.8, 0, 0, Math.PI * 2);
-    }
-    ctx.fillStyle = fill;
-    ctx.fill();
-    oval(ctx, 5, 7, 152, 3, night ? '#8298ba' : '#fff0cc');
-    ctx.restore();
-  }
-  ctx.globalAlpha = 1;
-}
-
 const environments = {
   meadow: ['#599e76', '#b4d878', '#599e51', '#266747'],
   desert: ['#c38468', '#ffdc8a', '#e6a555', '#975438'],
@@ -677,304 +557,25 @@ const environments = {
   aurora: ['#487795', '#cee7ec', '#8fb8cc', '#474981'],
   dream: ['#a164a3', '#e7bceb', '#ad84d3', '#58539e'],
 };
-function ridge(ctx, id, colors) {
-  const sand = ['desert', 'oasis', 'fossil'].includes(id);
-  for (let layer = 0; layer < 4; layer++) {
-    const points = [[0, H]];
-    for (let x = 0; x <= W; x += 4) {
-      const a = x / 112 + layer * 4.7;
-      const wave = 33 * Math.sin(a) + 18 * Math.cos(a * 1.9) + 12 * Math.sin(a * 0.52);
-      const y =
-        171 +
-        layer * 34 +
-        wave * (sand ? 0.62 : 1) +
-        (sand ? 0 : noise(x + layer) * 9 + 7 * Math.sin(a * 6)) +
-        Math.sin((x / W) * Math.PI) * 29;
-      points.push([x, y]);
-    }
-    ctx.globalAlpha = 0.45 + layer * 0.15;
-    poly(ctx, gradient(ctx, 0, 100, 330, [colors[0], layer < 2 ? '#eed8ab' : colors[3]]), [
-      ...points,
-      [W, H],
-    ]);
-    ctx.globalAlpha = 1;
-    if (!sand && layer >= 2 && id !== 'volcano')
-      for (const [x, y] of points) {
-        const h = 6 + noise(x + layer) * 24;
-        poly(ctx, colors[3] + '88', [
-          [x - 6, y + 6],
-          [x, y - h],
-          [x + 6, y + 6],
-        ]);
-      }
-  }
-}
-function field(ctx, id, light) {
-  const c = environments[id] || environments.meadow;
-  const lava = id === 'volcano';
-  const sand = ['desert', 'fossil', 'moon', 'salt'].includes(id);
-  const snow = ['glacier', 'aurora', 'cloud'].includes(id);
-  ridge(ctx, id, c);
-  if (lava) {
-    poly(ctx, gradient(ctx, 0, 85, 330, ['#542637', '#432333', '#a34e3b']), [
-      [540, 354],
-      [728, 219],
-      [808, 112],
-      [851, 104],
-      [888, 116],
-      [975, 203],
-      [1200, 330],
-      [1200, 400],
-    ]);
-    for (let i = 0; i < 18; i++) {
-      const x = 813 + i * 4;
-      poly(ctx, i % 2 ? '#321d354f' : '#ff9c4c20', [
-        [x, 113],
-        [x + 5, 121],
-        [610 + i * 31, 329],
-      ]);
-    }
-    glow(ctx, 850, 109, 136, '#ff5728d0');
-    oval(ctx, 848, 111, 38, 6, '#fff18a');
-  }
-  // Soft overlapping hills extend through the foreground without a board edge.
-  for (let layer = 0; layer < 4; layer++) {
-    const y = 291 + layer * 127;
-    ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.bezierCurveTo(
-      320,
-      y - 92 * Math.cos(layer * 2),
-      685,
-      y + 72 * Math.cos(layer * 2),
-      1200,
-      y - 35 * Math.cos(layer * 2),
-    );
-    ctx.lineTo(W, H);
-    ctx.lineTo(0, H);
-    ctx.closePath();
-    ctx.fillStyle = gradient(ctx, 0, y - 38, y + 220, [c[1], c[2], c[3]]);
-    ctx.fill();
-  }
-  for (let i = 0; i < 2800; i++) {
-    const x = noise(i + 55) * W,
-      y = 281 + noise(i * 3) * 522;
-    const s = y / H;
-    const color = i % 3 ? '#fff0ae42' : c[3] + '50';
-    if (sand || snow || lava) oval(ctx, x, y, noise(i) * 19 * s, 1.6 * s, color);
-    else line(ctx, color, s * 1.8, x, y, x + 4 * s, y - 6 * s);
-  }
-  for (let i = 0; i < 95; i++) {
-    const x = noise(i + 834) * W,
-      y = 265 + noise(i + 400) * 520;
-    const s = (y - 190) / 520;
-    if (i % 5 === 0 || sand || lava || snow) {
-      oval(ctx, x, y + 2, 22 * s, 6 * s, '#12293744');
-      poly(ctx, c[3], [
-        [x - 16 * s, y],
-        [x - 10 * s, y - 12 * s],
-        [x + 7 * s, y - 16 * s],
-        [x + 14 * s, y],
-      ]);
-      poly(ctx, c[0], [
-        [x - 16 * s, y],
-        [x - 10 * s, y - 12 * s],
-        [x + 7 * s, y - 16 * s],
-        [x, y - 4 * s],
-      ]);
-    } else {
-      for (let j = 0; j < 6; j++) {
-        const dx = x + noise(j + i) * 32,
-          dy = y + noise(i * 6 + j) * 15;
-        line(ctx, c[3], 2 * s, dx, dy, dx - 3 * s, dy - 11 * s);
-        oval(
-          ctx,
-          dx - 3 * s,
-          dy - 11 * s,
-          4 * s,
-          3 * s,
-          ['#fffbd9', '#ffba53', '#ff909d', '#d9b4fd'][i % 4],
-        );
-        oval(ctx, dx - 3 * s, dy - 11 * s, s, s, '#ffbf32');
-      }
-    }
-  }
-  // Foliage, spires and boulders at the perimeter leave all 25 planting sites free.
-  for (let i = 0; i < 100; i++) {
-    const x = i < 52 ? noise(i + 19) * W : (i % 2 ? W : 0) + (i % 2 ? -1 : 1) * noise(i) * 101;
-    const y = i < 52 ? 239 + noise(i + 24) * 67 : 353 + noise(i + 35) * 462;
-    const h = (i < 52 ? 18 : 56) + noise(i + 81) * (i < 52 ? 45 : 125);
-    if (lava && x > 730 && x < 970) continue;
-    if (sand || snow || lava || id === 'crystal') {
-      if (i % 3) continue;
-      const height = sand ? h * 0.54 : h;
-      poly(ctx, c[3], [
-        [x - 0.28 * h, y],
-        [x - height * 0.06, y - height],
-        [x + 0.15 * h, y - height * 0.76],
-        [x + 0.32 * h, y],
-      ]);
-      poly(ctx, c[0], [
-        [x - 0.28 * h, y],
-        [x - height * 0.06, y - height],
-        [x + 0.06 * h, y],
-      ]);
-    } else {
-      oval(ctx, x, y, h * 0.33, h * 0.08, '#15342936');
-      line(ctx, '#604338', h * 0.058, x, y, x, y - h * 0.67);
-      if (['cherry', 'autumn', 'candy', 'rainforest', 'fungus', 'dream'].includes(id)) {
-        const bloom = id === 'cherry' ? '#f791b0' : id === 'autumn' ? '#eb7838' : c[2];
-        for (let j = 0; j < 7; j++)
-          oval(
-            ctx,
-            x + Math.cos(j) * h * 0.2,
-            y - h * (0.58 + 0.17 * Math.sin(j)),
-            h * 0.26,
-            h * 0.23,
-            j < 3 ? c[3] : bloom,
-          );
-        oval(
-          ctx,
-          x - h * 0.08,
-          y - h * 0.83,
-          h * 0.25,
-          h * 0.16,
-          id === 'cherry' ? '#ffd5d8' : c[1],
-        );
-      } else if (id === 'bamboo') {
-        for (let j = -2; j <= 2; j++) {
-          line(ctx, j % 2 ? c[2] : c[3], 5, x + j * 6, y, x + j * 9, y - h);
-          for (let k = 1; k < 5; k++) oval(ctx, x + j * 8, y - (k * h) / 5, 12, 3, c[3], j * 0.38);
-        }
-      } else
-        for (let j = 0; j < 4; j++) {
-          const w = h * (0.3 - j * 0.04),
-            base = y - h * (0.16 + j * 0.16);
-          poly(ctx, j === 3 ? c[2] : c[3], [
-            [x - w, base],
-            [x, base - h * 0.36],
-            [x + w, base],
-          ]);
-          poly(ctx, '#fff7b32b', [
-            [x - w, base],
-            [x, base - h * 0.36],
-            [x - 0.04 * h, base - 0.07 * h],
-          ]);
-        }
-    }
-  }
-  if (light.night || light.twilight || light.weather >= 2) {
-    ctx.globalCompositeOperation = 'source-atop';
-    ctx.fillStyle = light.night ? '#071842a8' : light.twilight > 0.35 ? '#b2443854' : '#31476533';
-    ctx.fillRect(0, 0, W, H);
-    if (!light.night && light.dusk) {
-      ctx.globalAlpha = light.dusk;
-      ctx.fillStyle = '#071842a8';
-      ctx.fillRect(0, 0, W, H);
-      ctx.globalAlpha = 1;
-    }
-    ctx.globalCompositeOperation = 'source-over';
-  }
-}
-function current(id, z) {
-  const lava = id === 'volcano';
-  const y = (lava ? 113 : 258) + (lava ? 742 : 600) * z;
-  const bend = Math.sin(z * 9.6 - 1.42) * (40 + 260 * z) + Math.cos(z * 16) * 32;
-  const x = lava
-    ? 848 + z * (bend - 250 + 14 * Math.sin(z * 58))
-    : 685 + bend + Math.exp(-z * 23) * Math.sin(z * 65) * 84;
-  const width = (lava ? 5 : 2) + (lava ? 52 : 135) * z ** 1.5;
-  return { x, y, width };
-}
-
-function stream(ctx, id, night) {
-  const hot = id === 'volcano';
-  const shore = [],
-    other = [];
-  for (let i = 0; i <= 240; i++) {
-    const { x, y, width } = current(id, i / 240);
-    const ripple = 2 * Math.sin(i / 3) + noise(i) * 3;
-    shore.push([x - width - ripple, y]);
-    other.push([x + width + ripple, y]);
-  }
-  ctx.lineJoin = 'round';
-  ctx.lineWidth = hot ? 21 : 17;
-  const points = shore.concat(other.reverse());
-  poly(ctx, hot ? '#fd5b19' : '#5ca9b5', points, hot ? '#441f2a' : '#496143');
-  ctx.lineWidth = hot ? 7 : 6;
-  poly(
-    ctx,
-    gradient(
-      ctx,
-      0,
-      hot ? 110 : 260,
-      H,
-      hot
-        ? ['#ffef90', '#ff8a13', '#f64512', '#a81f15']
-        : night
-          ? ['#588ba5', '#25527c', '#0b3553']
-          : ['#c5f2ea', '#4bbac3', '#20889f', '#195f7c'],
-    ),
-    points,
-    hot ? '#e94418' : night ? '#54869c' : '#b8e6bb',
-  );
-  for (let i = 0; i < 80; i++) {
-    const z = noise(i + 58),
-      { x, y, width } = current(id, z);
-    const bank = x + (i % 2 ? -1 : 1) * (width + 9 + noise(i) * 23);
-    const r = 3 + z * noise(i + 213) * 18;
-    oval(ctx, bank, y, r, r * 0.63, hot ? '#522740' : night ? '#203556' : '#45635c');
-    oval(
-      ctx,
-      bank - 2,
-      y - r * 0.38,
-      r * 0.85,
-      r * 0.34,
-      hot ? '#be4734' : night ? '#475880' : '#9aa994',
-    );
-  }
-}
-function flowing(ctx, id, t, night) {
-  const lava = id === 'volcano';
-  for (let i = 0; i < 150; i++) {
-    const z = (noise(i) + t * (lava ? 0.048 : 0.084)) % 1;
-    const u = (noise(2 * i + 23) - 0.5) * 1.66;
-    const a = current(id, z),
-      b = current(id, z + 0.006 + noise(i + 52) * 0.012);
-    ctx.globalAlpha = 0.23 + 0.42 * Math.sin(z * Math.PI);
-    if (lava) {
-      line(
-        ctx,
-        i % 4 ? '#ffcf32' : '#fff6a2',
-        2 + z * 8,
-        a.x + a.width * u,
-        a.y,
-        b.x + b.width * u,
-        b.y,
-      );
-    } else {
-      const x = a.x + a.width * u;
-      line(ctx, night ? '#7be5f6' : '#edfffb', 1 + z * 2, x, a.y, x + (5 + 18 * z), a.y - 1);
-    }
-  }
-  ctx.globalAlpha = 1;
-  if (lava) {
-    glow(ctx, 847, 108, 108 + 10 * Math.sin(t * 3), '#ff7b29bc');
-    for (let i = 0; i < 44; i++) {
-      const f = (noise(i) + t * 0.21) % 1;
-      const x = 848 + Math.sin(i * 7 + f * 3) * (24 + 56 * f),
-        y = 110 - f * 115;
-      oval(ctx, x, y, 2, 3, '#ffde61');
-      if (i % 4 === 0) glow(ctx, x, y, 9, '#ff8626e6');
-    }
-  }
-}
 function atmosphere(ctx, id, t, weather) {
   const deep = id === 'abyss' || id === 'vent';
   const sea = id === 'ocean' || id === 'coral';
   const desert = id === 'desert' || id === 'fossil';
-  const snow = weather === 4 || id === 'glacier' || id === 'aurora';
-  const rain = weather === 3 && !snow;
+  const sheltered = [
+    'star',
+    'moon',
+    'sun',
+    'rainbow',
+    'dream',
+    'crystal',
+    'coral',
+    'machine',
+    'volcano',
+    'vent',
+    'abyss',
+  ].includes(id);
+  const snow = (!sheltered && weather === 4) || id === 'glacier' || id === 'aurora';
+  const rain = !sheltered && weather === 3 && !snow;
   for (let i = 0; i < 85; i++) {
     const p = noise(i + 197),
       x = noise(i + 56) * W;
@@ -992,12 +593,8 @@ function atmosphere(ctx, id, t, weather) {
     } else if (desert) {
       const sx = (x + t * (32 + p * 36)) % W;
       line(ctx, '#fff4ca70', 1, sx, 300 + p * 480, sx + 24, 299 + p * 480);
-    } else if (
-      !rain &&
-      !snow &&
-      (id === 'cherry' || id === 'autumn' || id === 'volcano' || i % 3 === 0)
-    ) {
-      const rising = id === 'volcano' || (id !== 'cherry' && id !== 'autumn');
+    } else if (!rain && !snow && (id === 'cherry' || id === 'autumn' || id === 'meadow')) {
+      const rising = id === 'meadow';
       const y = (p * 800 + t * (9 + (i % 18))) % 800;
       const px = x + Math.sin(i + t * 0.7) * 20;
       if (rising) {
@@ -1014,25 +611,6 @@ function atmosphere(ctx, id, t, weather) {
   }
 }
 
-function hasStream(id) {
-  return ![
-    'ocean',
-    'coral',
-    'abyss',
-    'vent',
-    'desert',
-    'fossil',
-    'moon',
-    'salt',
-    'cloud',
-    'sky',
-    'machine',
-  ].includes(id);
-}
-function bank(id, y) {
-  return current(id, id === 'volcano' ? (y - 113) / 742 : (y - 258) / 600);
-}
-// Keep the original planting order. Spread rows across the banks, away from the current.
 export function forestPlots(id) {
   // Distribute early plantings before filling the intervening gaps.
   const slots = [
@@ -1044,17 +622,8 @@ export function forestPlots(id) {
       const i = slots[cell.order];
       const row = Math.floor(i / 5),
         col = i % 5;
-      const y = 303 + row * 103 + noise(i + 15) * 9;
-      const { x: mid, width } = bank(id, y);
-      let x = 160 + col * 213 + (row % 2) * 42;
-      if (hasStream(id)) {
-        const left = Math.max(1, Math.min(4, Math.round((mid - 80) / 208)));
-        const start = col < left ? 106 : mid + width + 50;
-        const end = col < left ? mid - width - 50 : 1094;
-        x =
-          start +
-          (end - start) * (col < left ? (col + 0.5) / left : (col - left + 0.5) / (5 - left));
-      }
+      const y = (id === 'volcano' ? 362 + row * 89 : 331 + row * 96) + noise(i + 15) * 7;
+      const x = 160 + col * 213 + (row % 2) * 42;
       return { ...cell, x, y, size: 0.52 + row * 0.117 };
     })
     .sort((a, b) => a.order - b.order);
@@ -1134,28 +703,31 @@ export function animalScale(id) {
 }
 
 // Choose a continuous clear stretch once per visitor, including the full sprite above its feet.
-export function animalTrail(id, species, i, entries, fit = 1) {
+export function animalTrail(id, species, i, entries, fit = 1, trails = []) {
   const flying = species.motion === 'fly';
-  const stream = hasStream(id);
-  const swimming = stream && species.motion === 'swim';
   let best;
   for (let y = flying ? 105 : 350; y <= (flying ? 215 : 766); y += 16) {
     const size = fit * animalScale(species.id) * (flying ? 0.85 : 0.42 + y / 1100);
     const radius = 42 * size;
-    const { x, width } = bank(id, y);
     const blocked = entries
       .filter(({ cell }) => y >= cell.y - 190 * cell.size && y - 80 * size <= cell.y + 6)
       .map(({ cell }) => [cell.x - 94 * cell.size - radius, cell.x + 94 * cell.size + radius]);
-    if (stream && !flying && !swimming)
-      blocked.push([x - width - radius - 14, x + width + radius + 14]);
-    let start = swimming ? x - width * 0.48 : 62 + radius;
-    const end = swimming ? x + width * 0.48 : 1138 - radius;
+    let start = 62 + radius;
+    const end = 1138 - radius;
     blocked.push([end, Infinity]);
     for (const [left, right] of blocked.sort((a, b) => a[0] - b[0])) {
       const length = left - start;
       const target = flying ? 110 + (i % 4) * 30 : 400 + ((i * 137 + 235) % 355);
+      // Prefer separate swept hit areas even when the accessibility setting freezes motion.
+      const overlaps = trails.some(
+        (other) =>
+          Math.abs(other.y - 40 * other.size - (y - 40 * size)) < 92 &&
+          left + 90 > other.start &&
+          start < other.start + other.length + 90,
+      );
       const score =
         Math.min(length, 320) -
+        (overlaps ? 340 : 0) -
         Math.abs(y - target) * 0.75 +
         (start > 600 === Boolean(i % 2) ? 45 : 0);
       if (length > 0 && (!best || score > best.score)) best = { start, length, y, size, score };
@@ -1163,16 +735,17 @@ export function animalTrail(id, species, i, entries, fit = 1) {
       if (start >= end) break;
     }
   }
-  if (!best && fit > 0.3) return animalTrail(id, species, i, entries, fit * 0.85);
+  if (!best && fit > 0.3) return animalTrail(id, species, i, entries, fit * 0.85, trails);
   return best;
 }
 
-function wander(a, art, species, appearance, id, i, entries) {
-  const trail = animalTrail(id, species, i, entries);
+function wander(a, art, species, appearance, id, i, entries, trails) {
+  const trail = animalTrail(id, species, i, entries, 1, trails);
   if (!trail) {
     a.hidden = true;
     return () => {};
   }
+  trails.push(trail);
   const { start, length, y, size } = trail;
   // Match the 80-unit swept box used by animalTrail, independent of CSS width.
   a.style.width = (80 / W) * 100 + '%';
@@ -1207,6 +780,8 @@ function wander(a, art, species, appearance, id, i, entries) {
   };
 }
 
+// Reuse one decoded scene across harvests without retaining the entire atlas.
+let lastScene;
 function animateGrove(
   stage,
   canvas,
@@ -1216,14 +791,12 @@ function animateGrove(
   patterns,
   title,
   visitors,
-  still = false,
+  stillAt = null,
   trial,
 ) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
-  const water = ['ocean', 'coral'].includes(id),
-    deep = ['abyss', 'vent'].includes(id);
-  const river = hasStream(id);
+  const deep = ['abyss', 'vent'].includes(id);
   const scale = canvas.width / W;
   ctx.scale(scale, scale);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -1233,6 +806,32 @@ function animateGrove(
     surface.height = canvas.height;
     return surface.getContext('2d');
   };
+  const brush = { oval, line, poly, gradient, glow, noise, star };
+
+  let tap;
+  if (stillAt === null)
+    stage.addEventListener('pointerdown', (event) => {
+      if (reduced.matches || event.target.closest('button')) return;
+      const rect = canvas.getBoundingClientRect();
+      tap = {
+        time: performance.now() / 1000,
+        x: ((event.clientX - rect.left) * W) / rect.width,
+        y: ((event.clientY - rect.top) * H) / rect.height,
+      };
+    });
+  let background,
+    parts,
+    reflect,
+    ready = false;
+  const loader = stage === canvas ? null : n('div', '森を読み込んでいます…', 'nx-grove-loader');
+  if (loader) {
+    loader.setAttribute('role', 'status');
+    stage.setAttribute('aria-busy', 'true');
+    stage.append(loader);
+  }
+  const sky = skyWindows[id] ? new Path2D(skyWindows[id]) : null;
+  const skyLayer = sky && patterns.length && id === 'cloud' ? layer() : null;
+  skyLayer?.scale(scale, scale);
   const land = layer();
   land.scale(scale, scale);
   let trees;
@@ -1240,6 +839,7 @@ function animateGrove(
     light,
     checked = -Infinity;
   function paint(time) {
+    if (!ready) return;
     if (time - checked >= 10000) {
       checked = time;
       light = groveLight(Date.now(), document.getElementById('startupWeather')?.dataset, preview);
@@ -1248,6 +848,7 @@ function animateGrove(
     const t = reduced.matches ? 0 : time / 1000;
     const next = [
       phase,
+      reduced.matches,
       weather,
       Math.round(light.dusk * 10),
       Math.round(light.twilight * 8),
@@ -1275,25 +876,57 @@ function animateGrove(
           '分';
       }
       land.clearRect(0, 0, W, H);
-      if (deep) drawAbyss(land, night);
-      else if (water) drawOcean(land, night, light.x);
-      else {
-        field(land, id, light);
-        if (river) stream(land, id, night);
-      }
-      paintLandmarks(land, id, light, { oval, line, star, gradient, glow, noise });
+      const colors =
+        environments[id] ||
+        (deep ? ['#051728', '#113454', '#06273e'] : ['#a6efff', '#238fa6', '#135377']);
+      land.fillStyle = gradient(land, 0, 0, H, colors);
+      land.fillRect(0, 0, W, H);
+      if (background) land.drawImage(background, 0, 0, W, H);
+      parts?.base(land);
     }
-    if (!deep) skyLayer(ctx, light, id, t);
     ctx.drawImage(land.canvas, 0, 0, W, H);
-    if (river) flowing(ctx, id, t, night);
-    if (patterns.length && night && !deep) drawConstellations(ctx, patterns);
+    parts?.draw(ctx, t, osakaSeconds(Date.now()));
+    reflect?.(ctx, t);
+    animateLandscape(ctx, id, light, t, reduced.matches ? null : tap, brush);
+    const muted = deep || ['aurora', 'star', 'dream', 'volcano'].includes(id);
+    ctx.save();
+    if (!muted) {
+      ctx.globalAlpha = light.twilight * (1 - light.dusk);
+      ctx.fillStyle = gradient(
+        ctx,
+        0,
+        0,
+        H,
+        light.morning
+          ? ['#d4919e77', '#ffbc6699', '#ffcf8133']
+          : ['#74388299', '#ff7333ba', '#862f4244'],
+      );
+      ctx.fillRect(0, 0, W, H);
+    }
+    ctx.globalAlpha = light.dusk * (muted ? 0.38 : 1);
+    ctx.fillStyle = gradient(ctx, 0, 0, H, ['#020827e8', '#121d51ab', '#10143685']);
+    ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+    const visible = sky && (night || light.dusk > 0.5) ? skyPatterns(patterns, light.seconds) : [];
+    stage.dataset.stars = visible.map((p) => p.id).join(' ');
+    if (visible.length) {
+      skyLayer?.clearRect(0, 0, W, H);
+      drawConstellations(skyLayer ?? ctx, visible, t, light.dusk, sky);
+      if (skyLayer) {
+        skyLayer.save();
+        skyLayer.globalCompositeOperation = 'destination-out';
+        parts?.draw(skyLayer, t);
+        skyLayer.restore();
+        ctx.drawImage(skyLayer.canvas, 0, 0, W, H);
+      }
+    }
     const player = trial?.player;
     const effect = player?.update(time, reduced.matches);
     const tilt = effect ? (x) => player.treeTilt(effect, x) : null;
     for (const tree of trees) tree(ctx, t, tilt);
     if (effect) player.paint(ctx, effect);
     for (const move of visitors) move(t, light);
-    atmosphere(ctx, id, t, weather);
+    if (id !== 'volcano') atmosphere(ctx, id, t, weather);
   }
   // Only the active, visible dialog needs a frame loop.
 
@@ -1307,19 +940,99 @@ function animateGrove(
       if (reduced.matches && stage.isConnected && !document.hidden && !stage.hidden)
         paint(performance.now());
     };
-  paint(0);
-  if (!still) requestAnimationFrame(frame);
+  // The atlas loads small plates only. A cached thumbnail also works offline
+  // when a full-size scene has never been visited.
+  function reveal() {
+    ready = true;
+    canvas.dataset.motion = parts ? 'layers' : 'base';
+    paint(stillAt ?? performance.now());
+    loader?.remove();
+    stage.setAttribute('aria-busy', 'false');
+  }
+  function loadPlate(small, repair = false) {
+    const picture = new Image();
+    const timeout = setTimeout(() => finish(false), 8000);
+    function finish(ok) {
+      clearTimeout(timeout);
+      picture.onerror = picture.onload = null;
+      if (repair) {
+        if (ok) parts = repairedArt(id, background, picture);
+      } else {
+        if (!ok && !small) return loadPlate(true);
+        canvas.dataset.art = ok ? (small ? 'thumbnail' : 'full') : 'fallback';
+        if (ok) {
+          background = picture;
+          if (stillAt !== 0) reflect = reflections(id, picture);
+          if (!small && Object.hasOwn(backOrigins, id)) return loadPlate(false, true);
+        }
+      }
+      if (!small && ok && (!Object.hasOwn(backOrigins, id) || parts))
+        lastScene = { id, background, parts, reflect };
+      reveal();
+    }
+    picture.onload = () => finish(true);
+    picture.onerror = () => finish(false);
+    picture.src = new URL(
+      '../../assets/grove-worlds/' + id + (small ? '-small' : repair ? '-back' : '') + '.webp',
+      import.meta.url,
+    ).href;
+  }
+  if (stillAt === null && lastScene?.id === id) {
+    ({ background, parts, reflect } = lastScene);
+    canvas.dataset.art = 'full';
+    reveal();
+  } else loadPlate(stillAt !== null);
+  if (stillAt === null) requestAnimationFrame(frame);
 }
-function drawConstellations(ctx, patterns) {
+export function skyPatterns(patterns, seconds) {
+  if (patterns.length <= 5) return patterns;
+  const start = (Math.floor(seconds / 60) * 5) % patterns.length;
+  return patterns.concat(patterns).slice(start, start + 5);
+}
+// Negative space above the painted skyline, in 1200 × 800 artwork coordinates.
+// Enclosed biomes have no sky. The same clip covers stars, lines and glow.
+export const skyWindows = {
+  meadow:
+    'M502 0H1024L995 61L961 91L905 105L844 132L782 100L715 63L679 82L645 108L615 88L570 54L502 105L454 94L408 125L352 98L307 73L337 50L411 26L468 47L505 27Z',
+  desert: 'M521 0H939L909 36L850 68L786 67L737 102L661 80L591 120L436 120L405 69Z',
+  ocean: 'M535 0H1040L1005 99L955 144L895 166L789 160L739 141L697 144L652 126L628 119L604 135Z',
+  cherry: 'M780 0H827L787 41L698 85L627 107L538 88L586 63L688 69Z',
+  autumn: 'M674 0H904L819 32L767 63L696 54L657 68L614 51Z',
+  rainforest: 'M635 0H802L741 42L691 61L660 93L610 92Z',
+  oasis: 'M583 0H1034L968 41L945 9L911 59L866 42L812 72L767 55L688 73L564 96Z',
+  glacier: 'M391 0H957V50L887 85L774 54L708 12L646 68L589 75L532 34L482 49L394 34Z',
+  spring: 'M382 0H645L574 28L543 13L483 32L415 37Z',
+  cloud: 'M0 0H1200V157H0Z',
+  sky: 'M302 0H740L664 28L606 41L556 102L448 70L381 48L340 26Z',
+  thunder:
+    'M130 0H1132V110L1031 126L942 101L867 140L751 106L663 134L546 128L474 78L366 119L310 67L249 92L223 48L136 88Z',
+  star: 'M246 0H908V135H353L315 78L273 63Z',
+  moon: 'M151 0H884L846 54L842 136L507 141L383 130L285 97L234 122L151 134Z',
+  sun: 'M202 0H353L339 64L254 37L195 64ZM861 0H1066L997 39L923 76Z',
+  rainbow: 'M486 0H963L895 59L844 49L730 108L640 116L544 136L428 130L396 60Z',
+  salt: 'M0 0H1200V132H897L774 145L603 124L417 135L315 98L164 125H0Z',
+  candy: 'M361 0H662L585 62L494 71L416 44Z',
+  aurora: 'M227 0H1100L1046 64L963 83L836 115L743 129L616 108L510 61L478 77L420 52L366 92L288 76Z',
+  dream: 'M429 0H681L626 58L563 87L549 16L534 64L493 96Z',
+};
+
+function drawConstellations(ctx, patterns, t, dusk, sky) {
+  const { sin } = Math;
+  ctx.save();
+  ctx.clip(sky);
+  ctx.globalAlpha = Math.min(1, (dusk - 0.5) * 2);
+  ctx.shadowColor = '#8ecaff';
+  ctx.shadowBlur = 6;
   const count = Math.min(patterns.length, 5);
   for (let i = 0; i < count; i++) {
     const points = patterns[i].points.map(([x, y]) => [
-      160 + i * (900 / Math.max(1, count)) + (x / 100) * 105,
-      80 + y * 0.8,
+      640 + (i - (count - 1) / 2) * 136 + (x - 50) * 1.08,
+      7 + y * 0.85 + sin(i * 3) * 7,
     ]);
     line(ctx, '#dcf5ff85', 1.5, ...points);
-    for (const [x, y] of points) star(ctx, x, y, 3.5, '#fff6c3');
+    for (const [x, y] of points) star(ctx, x, y, 4.1 + 0.6 * sin(t * 0.91 + x), '#fff6c3');
   }
+  ctx.restore();
 }
 function drawAnimal(canvas, species, appearance, t, id, light, size, gait) {
   const ctx = canvas.getContext('2d');
@@ -1564,6 +1277,51 @@ export function fusionResult(left, right) {
   return recipe && speciesById.get(recipe[2]);
 }
 
+function foodName(id) {
+  return REAL_INGREDIENTS.find((item) => item.id === id)?.name;
+}
+function harvestGuide(biome, entries, animals) {
+  const guide = n('details', '', 'nx-grove-guide');
+  const native = TREE_SPECIES.find((row) => row.biomeId === biome.id);
+  const crops = localCrops(biome.id);
+  const species = SPECIES.filter((row) => row.biomeId === biome.id);
+  const here = [...new Set(entries.map((row) => row.species.materialName))];
+  guide.append(
+    n('summary', biome.name + 'で育つもの・採れるもの'),
+    n('strong', 'この島の名物'),
+    n('p', native.name + ' → ' + native.materialName),
+    n('p', '育ちやすい食材　' + crops.map((tree) => tree.materialName).join('・') + '（各8%）'),
+    n('strong', 'いま植わっている木の収穫物'),
+    n('p', here.join('・') || 'まだ木がありません'),
+    n('strong', '出会える動物と現在の活動数'),
+  );
+  for (const animal of species) {
+    const count = animals.filter(
+      (row) => row.speciesId === animal.id && row.status === 'active',
+    ).length;
+    const products = animal.protected
+      ? '観察のみ'
+      : [foodName(animal.produceId), animal.materialName, foodName(animal.meatId)]
+          .filter(Boolean)
+          .join('・');
+    guide.append(n('p', animal.name + '　' + count + '匹 → ' + products));
+  }
+  if (species.some((row) => row.food || row.meatId))
+    guide.append(
+      n('small', '食肉加工は同じ島に同種が活動中で' + MINIMUM_FOOD_POPULATION + '匹以上必要です。'),
+    );
+  const dishes = crops
+    .map(
+      (crop) =>
+        RECIPES.find((recipe) =>
+          recipe.ingredients.some((row) => row.materialId === crop.materialId),
+        )?.name,
+    )
+    .filter(Boolean);
+  if (dishes.length)
+    guide.append(n('strong', '名産の食材を使う料理'), n('p', [...new Set(dishes)].join('・')));
+  return guide;
+}
 export function groveScene({
   trees,
   animals,
@@ -1607,7 +1365,7 @@ export function groveScene({
     .filter((e) => e.species && e.cell);
   const visitors = [];
   stage.append(canvas);
-  if (patterns.length && biome.id !== 'abyss') {
+  if (patterns.length && skyWindows[biome.id]) {
     const stars = n('span', '', 'nx-grove-sr');
     stars.setAttribute('role', 'img');
     stars.setAttribute('aria-label', '獲得した星空 ' + patterns.map((p) => p.name).join('、'));
@@ -1946,77 +1704,130 @@ export function groveScene({
     el.addEventListener('pointercancel', (event) => stopDrag(event, false));
     el.addEventListener('lostpointercapture', (event) => stopDrag(event, false));
   }
-  for (const [i, animal] of animals.slice(0, 8).entries()) {
+  const visibleAnimals = [...animals].sort(
+    (a, b) => Number(a.status !== 'active') - Number(b.status !== 'active'),
+  );
+  const trails = [];
+  const roster = n('select');
+  roster.setAttribute('aria-label', '島の動物を選択');
+  roster.append(new Option('動物を一覧から選ぶ（' + visibleAnimals.length + '匹）', ''));
+  function inspectAnimal(animal) {
+    const species = SPECIES.find((s) => s.id === animal.speciesId);
+    if (!species) return;
+    roster.value = animal.id;
+    selected = null;
+    candidate = null;
+    picking = false;
+    mark();
+    const actions = [];
+    if (!species.protected) {
+      const population = animals.filter(
+        (row) =>
+          row.island === animal.island &&
+          row.speciesId === animal.speciesId &&
+          row.status === 'active',
+      ).length;
+      const enough = population >= MINIMUM_FOOD_POPULATION;
+      if (animal.status === 'resting') actions.push(n('p', '休養中です。素材は採取済みです。'));
+      else {
+        if (!species.food)
+          actions.push(n('p', '素材採取でHPが0になると素材を受け取り、この個体は休養します。'));
+        if (species.food || species.meatId)
+          actions.push(
+            n(
+              'p',
+              '同じ島の活動中の仲間 ' +
+                population +
+                '匹 ／ 食肉加工には' +
+                MINIMUM_FOOD_POPULATION +
+                '匹以上必要です。HPが0になると加工が完了し、個体は島を離れます。',
+            ),
+          );
+      }
+      if (species.produceId) {
+        const name = foodName(species.produceId);
+        const produce = button(
+          name + 'を採取する',
+          () => run('collect', { animalId: animal.id, collectProduce: true }),
+          'nx-grove-harvest',
+        );
+        produce.disabled = animal.status !== 'active';
+        if (!produce.disabled)
+          actions.push(
+            n(
+              'p',
+              name +
+                'は1匹から採れます。あと' +
+                Math.ceil(animal.hp / MATERIAL_COLLECTION_STEP) +
+                '回で1つ受け取り、休養に入ります。以後この個体からは採取・加工できません。',
+            ),
+          );
+        actions.push(produce);
+      }
+      const collect = button(
+        species.food
+          ? species.name + 'を食肉加工（' + species.materialName + '）'
+          : species.name + 'の素材採取',
+        () => {
+          if (
+            !species.food ||
+            window.confirm(
+              'HPが0になると' +
+                species.materialName +
+                'を受け取り、この個体は島を離れます。続けますか？',
+            )
+          )
+            run('collect', { animalId: animal.id });
+        },
+        'nx-grove-harvest',
+      );
+      collect.disabled = animal.status !== 'active' || (species.food && !enough);
+      actions.push(collect);
+      if (species.meatId) {
+        const meat = button(
+          species.name + 'を食肉加工',
+          () => {
+            if (
+              window.confirm(
+                '同じ島に同種が5匹以上必要です。HPが0になると肉に加工されます。続けますか？',
+              )
+            )
+              run('collect', { animalId: animal.id, processMeat: true });
+          },
+          'nx-grove-harvest',
+        );
+        meat.disabled = collect.disabled || !enough;
+        actions.push(meat);
+      }
+    } else actions.push(n('p', '観察のみ（採取・食肉加工不可）'));
+    inspector.replaceChildren(
+      n('div', '動物', 'nx-grove-inspect-kicker'),
+      n('h3', species.name),
+      n('p', 'HP ' + animal.hp + '/' + animal.maxHp + ' ／ ATK ' + animal.attack),
+      ...actions,
+    );
+  }
+  roster.addEventListener('change', () => {
+    const animal = animals.find((row) => row.id === roster.value);
+    if (animal) inspectAnimal(animal);
+    else show(null);
+  });
+  for (const [i, animal] of visibleAnimals.entries()) {
     const species = SPECIES.find((s) => s.id === animal.speciesId);
     if (!species) continue;
-    const a = button(
-      '',
-      () => {
-        selected = null;
-        candidate = null;
-        picking = false;
-        mark();
-        const actions = [];
-        if (!species.protected) {
-          const population = animals.filter(
-            (row) =>
-              row.island === animal.island &&
-              row.speciesId === animal.speciesId &&
-              row.status === 'active',
-          ).length;
-          const enough = population >= MINIMUM_FOOD_POPULATION;
-          if (animal.status === 'resting') actions.push(n('p', '休養中です。素材は採取済みです。'));
-          else {
-            if (!species.food)
-              actions.push(n('p', '素材採取でHPが0になると素材を受け取り、この個体は休養します。'));
-            if (species.food || species.meatId)
-              actions.push(
-                n(
-                  'p',
-                  '同じ島の活動中の仲間 ' +
-                    population +
-                    '匹 ／ 食肉加工には' +
-                    MINIMUM_FOOD_POPULATION +
-                    '匹以上必要です。HPが0になると加工が完了し、個体は島を離れます。',
-                ),
-              );
-          }
-          const collect = button(
-            species.name + 'の素材採取',
-            () => {
-              if (!species.food || window.confirm('ゲーム内の個体から素材を加工しますか？'))
-                run('collect', { animalId: animal.id });
-            },
-            'nx-grove-harvest',
-          );
-          collect.disabled = animal.status !== 'active' || (species.food && !enough);
-          actions.push(collect);
-          if (species.meatId) {
-            const meat = button(
-              species.name + 'を食肉加工',
-              () => {
-                if (
-                  window.confirm(
-                    '同じ島に同種が5匹以上必要です。HPが0になると肉に加工されます。続けますか？',
-                  )
-                )
-                  run('collect', { animalId: animal.id, processMeat: true });
-              },
-              'nx-grove-harvest',
-            );
-            meat.disabled = collect.disabled || !enough;
-            actions.push(meat);
-          }
-        } else actions.push(n('p', '観察のみ（採取・食肉加工不可）'));
-        inspector.replaceChildren(
-          n('div', '動物', 'nx-grove-inspect-kicker'),
-          n('h3', species.name),
-          n('p', 'HP ' + animal.hp + '/' + animal.maxHp + ' ／ ATK ' + animal.attack),
-          ...actions,
-        );
-      },
-      'nx-grove-animal-hit',
+    roster.append(
+      new Option(
+        i +
+          1 +
+          '　' +
+          species.name +
+          ' ・ ' +
+          (animal.status === 'active' ? 'HP ' + animal.hp : '休養中'),
+        animal.id,
+      ),
     );
+    if (i >= 8) continue;
+    const a = button('', () => inspectAnimal(animal), 'nx-grove-animal-hit');
     a.dataset.motion = species.motion;
     a.setAttribute('aria-label', species.name + 'を調べる');
     const art = n('canvas');
@@ -2033,6 +1844,7 @@ export function groveScene({
             biome.id,
             i,
             entries,
+            trails,
           ),
     );
     a.append(art, n('span', species.name, 'nx-grove-animal-tag'));
@@ -2061,7 +1873,7 @@ export function groveScene({
       patterns,
       skyLabel,
       visitors,
-      false,
+      null,
       trial,
     );
   if (lastEvent?.type === 'harvest') {
@@ -2106,13 +1918,19 @@ export function groveScene({
         /* Optional trial may be unavailable offline. */
       });
   }
+  if (!paper && animals.length) side.append(roster);
   side.append(inspector);
+  if (!paper && lastEvent?.type === 'collect') {
+    const current = animals.find((a) => a.id === lastEvent.animalId);
+    if (current) inspectAnimal(current);
+  }
+  if (!paper) side.append(harvestGuide(biome, entries, animals));
   root.append(stage, side);
   return root;
 }
 
 // One static, reduced-resolution frame per destination. Never start an overview animation loop.
-export function landscapePreview(id, trees, night) {
+export function landscapePreview(id, trees, night, sampleMs = 0) {
   const canvas = n('canvas');
   canvas.width = 240;
   canvas.height = 160;
@@ -2121,6 +1939,6 @@ export function landscapePreview(id, trees, night) {
     .slice(0, 25)
     .map((tree, i) => ({ cell: cells[i], species: speciesById.get(tree.speciesId) }))
     .filter((e) => e.species);
-  animateGrove(canvas, canvas, id, night, entries, [], n('span'), [], true);
+  animateGrove(canvas, canvas, id, night, entries, [], n('span'), [], sampleMs);
   return canvas;
 }

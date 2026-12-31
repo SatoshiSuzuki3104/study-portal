@@ -1,4 +1,12 @@
-import { REAL_RECIPES, RECIPE_INGREDIENTS, REFERENCE_PHOTOS } from './grove-real-recipes.mjs';
+import { REFERENCE_PHOTOS } from './grove-real-recipes.mjs';
+import {
+  KITCHEN_RECIPES,
+  KITCHEN_INGREDIENTS,
+  KITCHEN_SERIES,
+  KITCHEN_INGREDIENT_GROUPS,
+  KITCHEN_LOOKUP,
+  filterKitchenRecipes,
+} from './grove-kitchen-catalog.mjs';
 import { recipeChecklist } from './grove-ecosystem.mjs';
 import { withMaterialIcon } from './grove-material-icons.mjs';
 
@@ -48,8 +56,8 @@ export function realRecipeProgress(recipe, checked) {
 export function kitchenPanel({ state, demo, run, onView, node, button }) {
   const root = node('section', '', 'nx-grove-card nx-kitchen');
   const preferences = loadPreferences(state.scope, demo);
-  const valid = (id) => REAL_RECIPES.some((recipe) => recipe.id === id);
-  let selected = valid(preferences.selected) ? preferences.selected : REAL_RECIPES[0].id;
+  const valid = (id) => KITCHEN_RECIPES.some((recipe) => recipe.id === id);
+  let selected = valid(preferences.selected) ? preferences.selected : KITCHEN_RECIPES[0].id;
   const favourites = new Set(
     Array.isArray(preferences.favourites) ? preferences.favourites.filter(valid) : [],
   );
@@ -59,7 +67,14 @@ export function kitchenPanel({ state, demo, run, onView, node, button }) {
     !Array.isArray(preferences.checklist)
       ? preferences.checklist
       : {};
-  let filter = 'all';
+  let wantedOnly = false;
+  let series = '';
+  let ingredient = '';
+  let page = 0;
+  const pageSize = 18;
+  const result = node('p', '', 'nx-kitchen-results');
+  result.setAttribute('role', 'status');
+  const pages = node('div', '', 'nx-grove-line nx-kitchen-pages');
   const list = node('div', '', 'nx-kitchen-grid');
   const details = node('div', '', 'nx-kitchen-detail');
   const notice = node(
@@ -87,81 +102,146 @@ export function kitchenPanel({ state, demo, run, onView, node, button }) {
     return link;
   }
 
+  function filteredRecipes() {
+    return filterKitchenRecipes({ series, ingredient, wanted: wantedOnly ? favourites : null });
+  }
+
   function drawList() {
     list.replaceChildren();
-    const rows = REAL_RECIPES.filter((recipe) => filter === 'all' || favourites.has(recipe.id));
-    if (!rows.length) list.append(node('p', '作りたい料理を選んで保存してください。'));
-    for (const recipe of rows) {
+    pages.replaceChildren();
+    const rows = filteredRecipes();
+    page = Math.max(0, Math.min(page, Math.ceil(rows.length / pageSize) - 1));
+    const visibleRows = rows.slice(page * pageSize, (page + 1) * pageSize);
+    result.textContent =
+      rows.length +
+      '件' +
+      (rows.length
+        ? ' ｜ ' + (page + 1) + ' / ' + Math.ceil(rows.length / pageSize) + 'ページ'
+        : '');
+    if (!rows.length) {
+      list.append(node('p', '条件に合う料理はありません。絞り込みを変更してください。'));
+      return;
+    }
+    if (!visibleRows.some((recipe) => recipe.id === selected)) {
+      selected = visibleRows[0].id;
+      persist();
+    }
+    for (const recipe of visibleRows) {
+      const active = selected === recipe.id;
       const card = node('article', '', 'nx-kitchen-recipe');
-      const choose = button(recipe.name, () => {
+      card.classList.toggle('is-selected', active);
+      const choose = button('', () => {
         selected = recipe.id;
         persist();
         drawList();
         drawDetails();
-        details.scrollIntoView({ block: 'nearest' });
+        list.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
+        if (window.matchMedia('(max-width: 899px)').matches)
+          details.scrollIntoView({ block: 'start' });
       });
-      choose.setAttribute('aria-pressed', String(selected === recipe.id));
+      choose.className = 'nx-kitchen-select';
+      choose.setAttribute('aria-label', recipe.name);
+      choose.setAttribute('aria-pressed', String(active));
       const reference = REFERENCE_PHOTOS[recipe.id];
+      const visual = node('span', '', 'nx-kitchen-visual');
       if (reference) {
         const photo = node('img', '', 'nx-kitchen-photo');
         photo.src = new URL('../../' + reference.image, import.meta.url).href;
         photo.alt = '参考実写：' + reference.subject;
         photo.loading = 'lazy';
-        card.append(photo);
+        visual.append(photo);
+      } else {
+        visual.append(node('span', '写真未収録', 'nx-kitchen-no-photo'));
       }
-      card.append(
-        node('small', recipe.category + ' ・ ' + recipe.method),
-        choose,
+      if (active) visual.append(node('span', '✓ 選択中', 'nx-kitchen-selected'));
+      const tags = recipe.series
+        .slice(0, 2)
+        .map((key) => KITCHEN_SERIES.find(([id]) => id === key)[1]);
+      choose.append(
+        visual,
+        node('strong', recipe.name),
+        node('small', tags.join(' ・ ')),
         node(
           'small',
           recipe.yield +
-            (recipe.minutes === null
+            (recipe.minutes == null
               ? ''
               : ' ｜ ' +
                 recipe.minutes +
                 '分' +
                 (recipe.timeComparator === 'greater_than' ? '超' : '')),
         ),
-        sourceLink('原典の完成写真・レシピ', recipe.sourceUrl),
-        node('small', recipe.publisher + (favourites.has(recipe.id) ? ' ｜ 作りたい' : '')),
       );
-      if (reference) {
-        const credit = node('small', '参考実写：' + reference.subject + ' ｜ ');
-        credit.append(
-          sourceLink(reference.author, reference.sourceUrl),
-          document.createTextNode(' ・ '),
-          sourceLink(reference.license, reference.licenseUrl),
-          document.createTextNode('（縮小・表示時トリミング）'),
-        );
-        card.append(credit);
-      }
+      if (favourites.has(recipe.id)) choose.append(node('small', '★ 作りたい'));
+      card.append(choose);
       list.append(card);
+    }
+    if (rows.length > pageSize) {
+      pages.append(
+        button(
+          '前のページ',
+          () => {
+            page--;
+            refresh();
+          },
+          page === 0,
+        ),
+        button(
+          '次のページ',
+          () => {
+            page++;
+            refresh();
+          },
+          (page + 1) * pageSize >= rows.length,
+        ),
+      );
     }
   }
 
   function drawDetails() {
-    const recipe = REAL_RECIPES.find((row) => row.id === selected);
-    const checked = new Set(Array.isArray(checklist[recipe.id]) ? checklist[recipe.id] : []);
+    const recipe = filteredRecipes().find((row) => row.id === selected);
     details.replaceChildren();
+    if (!recipe) {
+      details.append(node('p', '料理を選択すると詳細が表示されます。'));
+      return;
+    }
+    const checked = new Set(Array.isArray(checklist[recipe.id]) ? checklist[recipe.id] : []);
     const top = node('div', '', 'nx-grove-line');
     const favourite = button(favourites.has(recipe.id) ? '作りたい ✓' : '＋ 作りたい', () => {
       if (favourites.has(recipe.id)) favourites.delete(recipe.id);
       else favourites.add(recipe.id);
       persist();
-      drawList();
-      drawDetails();
+      refresh();
     });
     favourite.setAttribute('aria-pressed', String(favourites.has(recipe.id)));
     top.append(
       node('h3', recipe.name),
+      node('strong', '✓ 選択中', 'nx-kitchen-detail-selection'),
       favourite,
       button('一覧へ戻る', () => list.scrollIntoView({ block: 'start' })),
     );
+    details.append(top);
+    if (recipe.sourceUrl) {
+      details.append(
+        sourceLink('原典の完成写真・レシピ（' + recipe.publisher + '）', recipe.sourceUrl),
+      );
+    } else {
+      details.append(node('small', 'NEXUSオリジナルの家庭料理例（分量は目安・写真未収録）'));
+    }
+    const reference = REFERENCE_PHOTOS[recipe.id];
+    if (reference) {
+      const credit = node('small', '参考実写：' + reference.subject + ' ｜ ');
+      credit.append(
+        sourceLink(reference.author, reference.sourceUrl),
+        document.createTextNode(' ・ '),
+        sourceLink(reference.license, reference.licenseUrl),
+        document.createTextNode('（縮小・表示時トリミング）'),
+      );
+      details.append(credit);
+    }
     details.append(
-      top,
-      sourceLink('写真・詳しい作り方（' + recipe.publisher + '）', recipe.sourceUrl),
+      node('p', [recipe.yield, recipe.method, ...recipe.equipment].filter(Boolean).join(' ｜ ')),
     );
-    details.append(node('p', recipe.yield + ' ｜ ' + recipe.equipment.join('・')));
     if (recipe.timeNote) details.append(node('small', recipe.timeNote));
     details.append(node('h3', '現実の食材・調味料'));
     const progress = node('p');
@@ -181,7 +261,7 @@ export function kitchenPanel({ state, demo, run, onView, node, button }) {
       node('small', '現実に必要量を持っている材料へチェック。森での獲得数とは別です。'),
     );
     for (const [id, amount, requirement, , note] of recipe.ingredients) {
-      const ingredient = RECIPE_INGREDIENTS[id];
+      const ingredient = KITCHEN_INGREDIENTS[id];
       const row = node('label', '', 'nx-kitchen-ingredient');
       const check = document.createElement('input');
       check.type = 'checkbox';
@@ -220,13 +300,19 @@ export function kitchenPanel({ state, demo, run, onView, node, button }) {
           'small',
           '選択材料：' +
             rule.options
-              .map((option) => option.map((id) => RECIPE_INGREDIENTS[id].name).join('＋'))
+              .map((option) => option.map((id) => KITCHEN_INGREDIENTS[id].name).join('＋'))
               .join(' または '),
         ),
       );
     }
     updateProgress();
     details.append(node('h3', '作り方の概要'), node('p', recipe.summary));
+    details.append(
+      node(
+        'small',
+        '市販の食用食材を使用してください。森の素材・幻想種は食用の根拠にはなりません。',
+      ),
+    );
     if (recipe.season) details.append(node('small', recipe.season));
     if (recipe.notes) details.append(node('small', recipe.notes));
     if (recipe.safety) details.append(node('p', recipe.safety, 'nx-kitchen-safety'));
@@ -256,26 +342,91 @@ export function kitchenPanel({ state, demo, run, onView, node, button }) {
     details.append(button('森で素材を探す', () => onView('forest')));
   }
 
-  const filters = node('div', '', 'nx-grove-nav');
-  const all = button('すべて（10）', () => setFilter('all'));
-  const wanted = button('作りたい', () => setFilter('wanted'));
-  function setFilter(next) {
-    filter = next;
-    all.setAttribute('aria-pressed', String(next === 'all'));
-    wanted.setAttribute('aria-pressed', String(next === 'wanted'));
-    drawList();
+  const filters = node('div', '', 'nx-kitchen-filters');
+  const mode = node('div', '', 'nx-grove-nav');
+  const all = button('すべて（' + KITCHEN_RECIPES.length + '）', () => setWanted(false));
+  const wanted = button('作りたい', () => setWanted(true));
+  function setWanted(next) {
+    wantedOnly = next;
+    page = 0;
+    refresh();
   }
-  filters.append(all, wanted);
+  mode.append(all, wanted);
+  const seriesLabel = node('label', '料理シリーズ');
+  const seriesSelect = node('select');
+  seriesSelect.setAttribute('aria-label', '料理シリーズ');
+  seriesSelect.append(new Option('全シリーズ', ''));
+  for (const [id, name] of KITCHEN_SERIES) {
+    const count = filterKitchenRecipes({ series: id }).length;
+    seriesSelect.append(new Option(name + '（' + count + '）', id));
+  }
+  seriesSelect.addEventListener('change', () => {
+    series = seriesSelect.value;
+    page = 0;
+    refresh();
+  });
+  seriesLabel.append(seriesSelect);
+  const ingredientLabel = node('label', '食材から探す');
+  const ingredientSelect = node('select');
+  ingredientSelect.setAttribute('aria-label', '食材から探す');
+  ingredientSelect.append(new Option('全食材', ''));
+  const inStock = KITCHEN_LOOKUP.filter(
+    (row) => row.gameMaterialId && (state.inventory[row.gameMaterialId] ?? 0) > 0,
+  );
+  if (inStock.length) {
+    const stockGroup = node('optgroup');
+    stockGroup.label = '森の手持ち食材';
+    for (const row of inStock) {
+      stockGroup.append(
+        new Option(row.name + '（森：' + state.inventory[row.gameMaterialId] + '個）', row.key),
+      );
+    }
+    ingredientSelect.append(stockGroup);
+  }
+  const stocked = new Set(inStock.map((row) => row.key));
+  for (const [id, name] of KITCHEN_INGREDIENT_GROUPS) {
+    const group = node('optgroup');
+    group.label = name;
+    for (const row of KITCHEN_LOOKUP.filter(
+      (item) => item.group === id && !stocked.has(item.key),
+    )) {
+      group.append(new Option(row.name, row.key));
+    }
+    if (group.children.length) ingredientSelect.append(group);
+  }
+  ingredientSelect.addEventListener('change', () => {
+    ingredient = ingredientSelect.value;
+    page = 0;
+    refresh();
+  });
+  ingredientLabel.append(ingredientSelect);
+  const reset = button('絞り込み解除', () => {
+    series = '';
+    ingredient = '';
+    seriesSelect.value = '';
+    ingredientSelect.value = '';
+    setWanted(false);
+  });
+  filters.append(mode, seriesLabel, ingredientLabel, reset);
+  function refresh() {
+    all.setAttribute('aria-pressed', String(!wantedOnly));
+    wanted.setAttribute('aria-pressed', String(wantedOnly));
+    drawList();
+    drawDetails();
+  }
   const layout = node('div', '', 'nx-kitchen-layout');
-  layout.append(list, details);
+  const browser = node('div', '', 'nx-kitchen-browser');
+  browser.append(result, list, pages);
+  layout.append(browser, details);
   root.append(
     node('h2', '森のキッチン'),
-    node('p', '森の食材から、現実で食べたい料理へ。'),
+    node('p', '料理のシリーズ、収穫した食材から現実の料理を探す。'),
     filters,
     layout,
     notice,
   );
-  setFilter('all');
-  drawDetails();
+  const initialPage = KITCHEN_RECIPES.findIndex((recipe) => recipe.id === selected);
+  page = Math.floor(Math.max(0, initialPage) / pageSize);
+  refresh();
   return root;
 }

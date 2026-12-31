@@ -150,6 +150,21 @@ export function createGroveDemo(now) {
     },
   ];
   state.discoveries['rabbit:gold'] = now;
+  for (const speciesId of ['chicken', 'cow']) {
+    const { maxHp, attack } = SPECIES.find((row) => row.id === speciesId);
+    state.animals.push({
+      id: 'demo-' + speciesId,
+      speciesId,
+      variantId: 'normal',
+      island: 0,
+      hp: maxHp,
+      maxHp,
+      attack,
+      obtainedAt: now,
+      status: 'active',
+    });
+    state.discoveries[speciesId + ':normal'] = now;
+  }
   const rooms = [
     ['desert-palm', 'pantry-salt', 'pantry-oil', 'fennec', 'camel'],
     ['wave-tree', 'pantry-water', 'pantry-kombu', 'gull', 'flying-fish'],

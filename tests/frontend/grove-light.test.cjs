@@ -48,3 +48,34 @@ test('全環境で植栽点が画面内に収まり、手前ほど大きい', as
     }
   }
 });
+test('大阪の時計と獲得済み星座の巡回', async () => {
+  const { groveLight, skyPatterns } = await import('../../frontend/study/grove-scene.mjs');
+  const { CELESTIAL_PATTERNS } = await import('../../frontend/study/grove-tree-catalog.mjs');
+  const time = groveLight(Date.parse('2026-12-21T23:59:57+09:00'));
+  assert.equal(time.seconds, 86397);
+  assert.deepEqual(skyPatterns([], time.seconds), []);
+  for (let n = 1; n <= CELESTIAL_PATTERNS.length; n++) {
+    const earned = CELESTIAL_PATTERNS.slice(0, n);
+    const shown = new Set();
+    for (let minute = 0; minute < n; minute++) {
+      const page = skyPatterns(earned, minute * 60);
+      assert.equal(new Set(page).size, Math.min(5, n));
+      for (const pattern of page) shown.add(pattern);
+    }
+    assert.deepEqual(shown, new Set(earned));
+  }
+});
+test('時計の連続運針、航路の水深、閉鎖空間の遮蔽', async () => {
+  const { osakaSeconds, skyWindows } = await import('../../frontend/study/grove-scene.mjs');
+  const { handAngles, sailingPosition } = await import('../../frontend/study/grove-landmarks.mjs');
+  assert.equal(osakaSeconds(Date.parse('2026-05-01T15:00:00.500Z')), 0.5);
+  const a = handAngles(3 * 3600 + 30 * 60);
+  assert.ok(Math.abs(a.hour - (7 * Math.PI) / 12) < 1e-10);
+  assert.ok(Math.abs((a.minute % (Math.PI * 2)) - Math.PI) < 1e-10);
+  for (let t = 0; t < 101; t += 0.1) {
+    const { water, x } = sailingPosition(t);
+    assert.ok(water > 188 && x >= 811 && x <= 919);
+  }
+  for (const id of ['machine', 'abyss', 'volcano', 'vent', 'crystal', 'coral'])
+    assert.equal(skyWindows[id], undefined);
+});

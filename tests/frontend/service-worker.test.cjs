@@ -144,6 +144,7 @@ test('install caches all declared app files and preserves compatibility entrypoi
     'frontend/study/grove-cuisine-catalog.mjs',
     'frontend/study/grove-real-recipes.mjs',
     'frontend/study/grove-kitchen-ui.mjs',
+    'frontend/study/grove-kitchen-catalog.mjs',
     'assets/grove-kitchen/recipe_001.jpg',
     'assets/grove-kitchen/recipe_002.jpg',
     'assets/grove-kitchen/recipe_003.jpg',
@@ -457,4 +458,28 @@ test('cached and live batch requests use the numbering API of the loaded HTML', 
         p,
       );
   }
+});
+
+test('grove paintings are cached on demand and available on a second offline visit', async () => {
+  let online = true;
+  const w = worker(async () => {
+    if (!online) throw Error('offline');
+    return new Response('painting');
+  });
+  await w.lifecycle('install');
+  const { BIOMES } = await import('../../frontend/study/grove-catalog.mjs');
+  for (const { id } of BIOMES)
+    for (const suffix of [
+      '',
+      '-small',
+      ...(['machine', 'cloud', 'ocean', 'meadow', 'abyss'].includes(id) ? ['-back'] : []),
+    ]) {
+      const asset = 'assets/grove-worlds/' + id + suffix + '.webp';
+      assert.ok(fs.existsSync(path.join(__dirname, '../..', asset)), asset);
+      assert.ok(!w.config.ASSETS.includes('./' + asset));
+      online = true;
+      assert.equal(await (await w.fetchEvent(scope + asset)).text(), 'painting');
+      online = false;
+      assert.equal(await (await w.fetchEvent(scope + asset)).text(), 'painting');
+    }
 });

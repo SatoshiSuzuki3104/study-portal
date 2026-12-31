@@ -309,8 +309,11 @@ export function collectAnimalMaterial(state, event, now) {
   const remainingHp = Math.max(0, original.hp - MATERIAL_COLLECTION_STEP);
   if (species.protected) throw Error('フェネックは観察のみです');
   const meat = event.processMeat === true && species.meatId;
-  const food = species.food || Boolean(meat);
-  const materialId = meat || species.materialId;
+  const produce = event.collectProduce === true;
+  if (produce && (!species.produceId || event.processMeat))
+    throw Error('この動物からは採取できません');
+  const food = !produce && (species.food || Boolean(meat));
+  const materialId = produce ? species.produceId : meat || species.materialId;
   if (food) {
     const population = state.animals.filter(
       (animal) =>

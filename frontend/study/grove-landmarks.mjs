@@ -1,446 +1,527 @@
-// Paint once into the landscape cache, below all interactive plots and visitors.
-// Coordinates use the original 1200 × 800 scene, including the small atlas tiles.
-export function paintLandmarks(c, id, light, { oval, line, star, gradient, glow, noise }) {
-  const { night } = light;
-  const deep = id === 'vent' || id === 'abyss';
-  const dark = night || deep;
-  const ink = dark ? '#141f42' : '#30455a';
-  const warm = dark ? '#ffc86c' : '#fff2bd';
-  const sky = dark ? '#8ce5f9' : '#e2ffff';
-  const local = (x, y, k, draw, rotation = 0) => {
-    c.save();
-    c.translate(x, y);
-    c.rotate(rotation);
-    c.scale(k, k);
-    draw();
-    c.restore();
-  };
-  const fill = (d, color) => {
-    c.fillStyle = color;
-    c.fill(new Path2D(d));
-  };
-  const stroke = (d, color, w) => {
+const { sin, cos, PI } = Math;
+const sea = ['ocean', 'coral'],
+  deep = ['abyss', 'vent'];
+const flowers = {
+  meadow: true,
+  cherry: true,
+  autumn: true,
+  wetland: true,
+  fungus: true,
+};
+const accents = {
+  cherry: '#ffcee0',
+  autumn: '#ff9c39',
+  ocean: '#93fff6',
+  crystal: '#92ffff',
+  dream: '#f6aaff',
+  candy: '#ff8ab5',
+};
+
+// The lava lip, splash basin and mineral lights use the original 1536 × 1024 plate coordinates.
+function lavaFall(c, t, tap) {
+  const n = (i) => 0.5 + 0.5 * sin(i * 937.37 + 1.228);
+  function glow(x, y, r, color) {
+    const g = c.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, color);
+    g.addColorStop(1, '#ff651100');
+    c.fillStyle = g;
+    c.fillRect(x - r, y - r, 2 * r, 2 * r);
+  }
+  function stroke(x, y, u, v, w, color) {
     c.strokeStyle = color;
     c.lineWidth = w;
-    c.stroke(new Path2D(d));
-  };
-  const dot = (x, y, r, col) => oval(c, x, y, r, r, col);
-  const shade = (x, y, w) => oval(c, x, y, w, w * 0.12, '#11253940');
-  const fade = (a, b, ...colors) => gradient(c, 0, a, b, colors);
-  const rim = (x, y, r, color, width) => {
     c.beginPath();
-    c.arc(x, y, r, 0, Math.PI * 2);
-    c.strokeStyle = color;
-    c.lineWidth = width;
+    c.moveTo(x, y);
+    c.lineTo(u, v);
     c.stroke();
+  }
+  function sparks(x, y, time, i, s) {
+    const u = (n(i) - 0.5) * 295 * s,
+      v = (52 + n(i + 12) * 240) * s,
+      px = x + u * time,
+      py = y - v * time + 314 * time * time;
+    if (py > y + 5) return;
+    glow(px, py, 13 * s, '#ff5a00cd');
+    stroke(px, py, px - u * 0.015, py + (v - 628 * time) * 0.015, 2 * s, '#fff4a5');
+  }
+
+  c.scale(1200 / 1536, 800 / 1024);
+  c.globalCompositeOperation = 'lighter';
+  c.lineCap = 'round';
+  glow(451, 345, 213 + sin(t * 3) * 26, '#ff530735');
+  for (let i = 0; i < 106; i++) {
+    const f = (t * (0.56 + n(i) * 0.24) + n(i + 44)) % 1;
+    const pos = (q) => [
+      443 -
+        64 * Math.exp(-q * 7) +
+        12 * q +
+        (n(i + 17) - 0.5) * (38 + 22 * q) +
+        sin(q * 10 + i) * 3,
+      85 + 46 * q + 225 * q * q,
+    ];
+    c.globalAlpha = sin(Math.PI * f) * 0.46;
+    stroke(...pos(f), ...pos(f + 0.047), 1 + n(i) * 4, '#ffbc45');
+  }
+  c.globalAlpha = 1;
+  for (let i = 0; i < 82; i++)
+    sparks(451 + 58 * (n(i + 55) - 0.5), 353, (t * 0.99 + n(i + 82)) % 1, i, 0.85);
+  for (let i = 0; i < 67; i++) {
+    const f = (t * 0.34 + n(i)) % 1,
+      x = 400 + n(i + 31) * 315 + f * 144,
+      y = 362 + n(43 + i) * 38;
+    c.globalAlpha = sin(f * Math.PI) * 0.6;
+    stroke(x, y, x + 11 + n(i) * 38, y + sin(t * 4 + i) * 2, 2, '#ffb131');
+  }
+  for (let i = 0; i < 152; i++) {
+    const f = (n(i) + t * (0.084 + n(i + 436) * 0.12)) % 1,
+      x = n(i + 93) * 1420 + f * 120 + sin(f * 7 + i) * 39,
+      y = 389 - f * 404;
+    c.globalAlpha = sin(f * Math.PI) * 0.82;
+    glow(x, y, 10, '#ff5000ce');
+    stroke(x, y, x + 1, y + 2 + n(i) * 3, 1.8, '#ffcb71');
+  }
+  for (const [x, y] of [
+    [99, 856],
+    [1382, 952],
+    [1497, 839],
+    [105, 407],
+    [1445, 364],
+  ]) {
+    c.globalAlpha = 0.45 + 0.36 * sin(t * 1.8 + x);
+    glow(x, y, 84, '#35cdee8e');
+  }
+  c.globalAlpha = 1;
+  if (tap && t >= tap.time && t - tap.time < 1.3)
+    for (let i = 0; i < 55; i++) sparks(tap.x * 1.28, tap.y * 1.28, t - tap.time, i, 1.29);
+}
+// Crops are in the coordinate system of the full 1200 × 800 paintings.
+export const backOrigins = {
+  abyss: [0, 0],
+  meadow: [840, 0],
+  machine: [0, 0],
+  cloud: [430, 0],
+  ocean: [750, 100],
+};
+function surface(w, h) {
+  const a = document.createElement('canvas');
+  a.width = w;
+  a.height = h;
+  return a.getContext('2d');
+}
+function cut(image, x, y, w, h, path) {
+  const g = surface(w, h);
+  g.translate(-x, -y);
+  if (path) g.clip(new Path2D(path));
+  g.drawImage(image, 0, 0);
+  return g.canvas;
+}
+// Feather only the interior seams. Keep the original painting outside the repair.
+export function repairedArt(id, image, back) {
+  const [x, y] = backOrigins[id],
+    w = back.width,
+    h = back.height;
+  const patch = surface(w, h);
+  patch.drawImage(back, 0, 0);
+  patch.globalCompositeOperation = 'destination-in';
+  for (const [a, b, u, v] of [
+    [0, 0, x ? 22 : 0, 0],
+    [0, 0, 0, y ? 16 : 0],
+    [w, 0, w + x < 1200 ? w - 20 : w, 0],
+    [0, h, 0, h - (id === 'machine' ? 60 : 19)],
+  ]) {
+    if (a === u && b === v) continue;
+    const grad = patch.createLinearGradient(a, b, u, v);
+    grad.addColorStop(0, 'transparent');
+    grad.addColorStop(1, 'black');
+    patch.fillStyle = grad;
+    patch.fillRect(0, 0, w, h);
+  }
+  const draw = { abyss, meadow: mills, machine: clockwork, cloud: balloons, ocean: ship }[id](
+    image,
+  );
+  return {
+    base(c) {
+      c.drawImage(patch.canvas, x, y);
+    },
+    draw,
   };
-  const glint = (x, y, r) => {
-    glow(c, x, y, 3 * r, '#ffe79c7a');
-    star(c, x, y, r, warm);
+}
+function place(c, sprite, x, y, angle, sx = 1, sy = sx) {
+  c.save();
+  c.translate(x, y);
+  c.rotate(angle);
+  c.scale(sx, sy);
+  c.drawImage(sprite, -sprite.width / 2, -sprite.height / 2);
+  c.restore();
+}
+function mills(image) {
+  const rotor = surface(168, 168);
+  rotor.translate(84, 84);
+  // Reuse the intact upward sail for the obscured quadrant.
+  const sail = cut(
+    image,
+    1069,
+    12,
+    42,
+    78,
+    'M1074 87L1079 72L1073 68L1094 15L1108 24L1083 75L1081 74L1077 89Z',
+  );
+  for (let i = 0; i < 4; i++) {
+    rotor.drawImage(sail, -6, -75);
+    rotor.rotate(PI / 2);
+  }
+  rotor.beginPath();
+  rotor.arc(0, 0, 7, 0, 2 * PI);
+  rotor.clip();
+  rotor.drawImage(image, -1075, -87);
+  return (c, t) => {
+    for (const [x, y, size, period, offset] of [
+      [894, 155, 0.25, 42, 0.3],
+      [983, 131, 0.47, 54, 0.7],
+      [1084, 89, 0.95, 68, 0],
+    ]) {
+      c.save();
+      c.translate(x, y);
+      c.scale(0.87, 1);
+      place(c, rotor.canvas, 0, 0, offset + ((t + sin(t * 0.23) * 0.65) * 2 * PI) / period, size);
+      c.restore();
+    }
   };
-  const peak = (x, y, s, a, b) =>
-    local(x, y, s, () => {
-      fill('M-153 0L-59 -92L0 -177L82 -74L154 0Z', a);
-      fill('M0 -177L-8 -110L14 -85L-10 -75L-46 0H154L82 -74Z', b);
-      fill('M-59 -92L0 -177L63 -98L25 -120L11 -99L-8 -128Z', sky);
-    });
-  const palm = () => {
-    stroke('M0 0Q-25 -81 8 -146', '#68443b', 13);
-    for (let j = -3; j <= 3; j++)
-      local(
-        8,
-        -144,
-        1,
-        () => {
-          fill('M0 0Q-16 -70 14 -104Q5 -68 16 -37L7 -43L12 -31Z', j % 2 ? '#186459' : '#429261');
-          stroke('M0 0Q-2 -64 14 -104', '#c3df7588', 2);
-        },
-        j * 0.67,
+}
+function balloons(image) {
+  const fleet = [
+    [1046, 74, 46, 59, 32],
+    [485, 81, 25, 33, 39],
+    [622, 139, 12, 16, 45],
+    [935, 144, 11, 14, 51],
+  ].map(([x, y, r, h, period]) => {
+    const g = surface(2 * r, 2 * h);
+    g.scale(r / 46, h / 59);
+    g.clip(
+      new Path2D(
+        'M46 0C21 0 0 18 0 40 Q0 63 33 92 L39 104 L35 104 L37 118 L55 118 L57 104 L52 104 L59 92 Q92 62 92 40 C92 17 70 0 46 0Z',
+      ),
+    );
+    g.drawImage(image, x - r, y - h, 2 * r, 2 * h, 0, 0, 92, 118);
+    return { x, y, r, period, sprite: g.canvas };
+  });
+  return (c, t) => {
+    for (const { x, y, r, period, sprite } of fleet) {
+      const a = (t * 2 * PI) / period + x;
+      place(
+        c,
+        sprite,
+        x + sin(a * 0.63) * (0.7 * r + 9),
+        y + cos(a) * (0.15 * r + 5),
+        0.035 * sin(a * 1.5),
       );
-    for (let i = 0; i < 3; i++) dot(i * 10 - 4, -136 + (i % 2) * 9, 7, '#b96b34');
+    }
   };
-  const pool = (x, y, s) =>
-    local(x, y, s, () => {
-      oval(c, 0, 0, 203, 39, '#fff1bd92');
-      oval(c, 0, 0, 192, 34, fade(-34, 34, '#22798c', '#53d5c9'));
-      for (let i = 0; i < 23; i++)
-        oval(
+}
+// The bell and trailing arms have different pivots. Extract translucent
+// filaments by their blue highlights so the water between them stays clear.
+function jelly(image, x, y, w, h, neck) {
+  const arms = cut(image, x, y + neck, w, h - neck);
+  const g = arms.getContext('2d'),
+    pixels = g.getImageData(0, 0, w, h - neck);
+  for (let i = 0; i < pixels.data.length; i += 4) {
+    const u = ((i / 4) % w) / w,
+      v = Math.floor(i / 4 / w) / (h - neck);
+    const fade = Math.min(1, (1 - v) * 6, u * 12, (1 - u) * 12);
+    pixels.data[i + 3] = fade * Math.max(0, (pixels.data[i + 2] - 117) * 2.4);
+  }
+  g.putImageData(pixels, 0, 0);
+  const bell = surface(w, neck + 8);
+  bell.scale(w / 100, neck / 48);
+  bell.clip(new Path2D('M1 32 C7 -14 85 -10 98 31 Q107 60 69 55 Q-4 52 1 32Z'));
+  bell.drawImage(image, x, y, w, neck + 8, 0, 0, 100, 48 + 384 / neck);
+  return (c, t) => {
+    const phase = t * (0.78 + w * 0.002) + x;
+    c.save();
+    c.translate(
+      x + w / 2 + sin(0.21 * t + y) * w * 0.08,
+      y + neck + 7 + 6 * sin(0.32 * t + x) + 2 * cos(phase),
+    );
+    c.rotate(0.045 * sin(t * 0.38 + x));
+    c.save();
+    const step = arms.height / 5;
+    for (let j = 0; j < 5; j++) {
+      c.rotate(0.046 * sin(phase - j * 0.55));
+      c.drawImage(arms, 0, j * step, w, step, -w / 2, 0, w, step + 0.5);
+      c.translate(0, step);
+    }
+    c.restore();
+    c.rotate(0.035 * sin(phase + 0.55));
+    c.drawImage(bell.canvas, -w / 2, -neck);
+    c.restore();
+  };
+}
+function abyss(image) {
+  const school = [
+    jelly(image, 18, 0, 54, 55, 17),
+    jelly(image, 77, 1, 105, 157, 45),
+    jelly(image, 172, 74, 43, 69, 19),
+    jelly(image, 219, 117, 32, 56, 13),
+  ];
+  const whale = cut(
+    image,
+    440,
+    31,
+    230,
+    122,
+    'M443 45Q438 25 503 40Q532 50 555 65L582 73L605 67L594 78Q647 90 667 115Q635 101 599 116L579 120L597 146Q570 134 552 121L524 116L531 146Q507 135 501 104Q470 85 443 45Z',
+  );
+  return (c, t) => {
+    c.save();
+    // Keep the whale distant, behind the two rock spires.
+    c.clip(
+      new Path2D(
+        'M337 0H790L727 124L706 106L687 136L637 187L520 176L461 134L451 166L389 163L372 74L338 129Z',
+      ),
+    );
+    const cycle = (t + 46) % 104;
+    c.globalAlpha = Math.min(1, cycle / 18, (104 - cycle) / 15);
+    place(c, whale, 670 - 2.5 * cycle, 92 + sin(t * 0.14) * 9, 0.045 * sin(t * 0.25));
+    c.restore();
+    for (const move of school) move(c, t);
+  };
+}
+function ship(image) {
+  const boat = cut(
+    image,
+    831,
+    123,
+    68,
+    60,
+    'M833 164L844 167L847 149L851 154L855 134L860 133L861 125L863 133L869 134L871 153L873 141L877 141L876 130L879 138L882 141L886 156L896 166L887 169L897 168L885 174L882 180L849 182L842 172Z',
+  );
+  return (c, t) => {
+    const { x, water, angle } = sailingPosition(t);
+    c.save();
+    c.translate(x, water);
+    // Short broken reflections underneath the hull, attenuated by depth.
+    for (let d = 0; d < 17; d += 2) {
+      c.globalAlpha = 0.35 * (1 - d / 17);
+      c.drawImage(boat, 0, 55 - d * 3, 68, 3, -34 + sin(d + t * 1.5) * 2, d, 68, 1.5);
+    }
+    c.globalAlpha = 1;
+    c.beginPath();
+    c.rect(-38, -65, 76, 65);
+    c.clip();
+    place(c, boat, 0, -25, angle);
+    c.restore();
+  };
+}
+export function sailingPosition(t) {
+  return {
+    x: 865 + sin(t * 0.063) * 54,
+    water: 191 + sin(t * 1.08) * 0.65,
+    angle: 0.018 * sin(t * 1.08 + 0.8),
+  };
+}
+export function handAngles(seconds) {
+  return { hour: (seconds * PI) / 21600, minute: (seconds * PI) / 1800 };
+}
+// Rebuild the occluded brass rim from its exposed sector, leaving open
+// spaces between the spokes. The staircase and banner remain in front.
+function wheel(image) {
+  const g = surface(256, 256);
+  g.translate(128, 128);
+  for (let i = 0; i < 8; i++) {
+    g.save();
+    g.clip(
+      new Path2D(
+        'M0 0L-98 52L-106 39L-118 42L-122 30L-110 27L-112 17L-124 18L-125 6L-113 5L-113 -5L-125 -6L-124 -18L-112 -17L-110 -28L-90 -24L-99 20L-92 29L-36 7Z',
+      ),
+    );
+    g.drawImage(image, -963, -105);
+    g.restore();
+    g.beginPath();
+    g.arc(0, 0, 112, 2.66, 3.47);
+    g.arc(0, 0, 96, 3.47, 2.66, true);
+    g.closePath();
+    g.save();
+    g.clip();
+    g.drawImage(image, -963, -105);
+    g.restore();
+    g.rotate(PI / 4);
+  }
+  g.beginPath();
+  g.arc(0, 0, 39, 0, PI * 2);
+  g.clip();
+  g.drawImage(image, -963, -105);
+  return g.canvas;
+}
+function clockwork(image) {
+  const gear = wheel(image);
+  const hour = cut(
+    image,
+    174,
+    65,
+    86,
+    70,
+    'M175 66L207 85L228 93L233 104L260 128L254 135L226 112L216 114L207 102Z',
+  );
+  const minute = cut(
+    image,
+    255,
+    52,
+    88,
+    86,
+    'M255 130L280 104L291 90L308 82L342 54L315 87L300 106L289 110L261 137Z',
+  );
+  const cap = cut(image, 242, 117, 32, 32, 'M258 117A16 16 0 1 0 258 149A16 16 0 1 0 258 117');
+  const steam = cut(image, 640, 22, 66, 70);
+  const g = steam.getContext('2d'),
+    pixels = g.getImageData(0, 0, 66, 70);
+  for (let i = 0; i < pixels.data.length; i += 4) {
+    const x = (i / 4) % 66,
+      y = Math.floor(i / 264);
+    pixels.data[i + 3] = Math.max(
+      0,
+      Math.min(1, 1 - ((x - 33) / 33) ** 2 - ((y - 35) / 35) ** 2) * 2 * (pixels.data[i + 2] - 108),
+    );
+  }
+  g.putImageData(pixels, 0, 0);
+  return (c, t, seconds) => {
+    c.save();
+    c.clip(
+      new Path2D(
+        'M847 0H1010V61L1035 86L1059 60V105L977 127V174L937 221L932 241H852L835 175V64H847ZM526 128H612V150L605 162V183H622V202L611 209V222L622 217V250H526ZM55 211H119V274H55Z',
+      ),
+    );
+    place(c, gear, 963, 105, (t * PI) / 52);
+    place(c, gear, 577, 197, (-t * PI) / 28, 0.401);
+    place(c, gear, 88, 242, (t * PI) / 17, 0.235);
+    c.restore();
+    c.save();
+    c.translate(254, 138);
+    c.save();
+    const angles = handAngles(seconds);
+    c.rotate(angles.hour + Math.atan2(83, 67));
+    c.drawImage(hour, -84, -68);
+    c.restore();
+    c.rotate(angles.minute - Math.atan2(84, 79));
+    c.drawImage(minute, -3, -81);
+    c.drawImage(cap, -16, -16);
+    c.restore();
+    for (const [x, y, s] of [
+      [650, 225, 1],
+      [1141, 74, 0.87],
+      [824, 82, 0.5],
+    ]) {
+      for (let i = 0; i < 6; i++) {
+        const f = (i / 6 + t / 10 + x * 0.1) % 1;
+        c.save();
+        c.globalAlpha = 0.82 * sin(PI * f);
+        place(
           c,
-          noise(i) * 274 - 137,
-          noise(i + 32) * 44 - 22,
-          noise(i + 87) * 36,
-          1.6,
-          '#ffffff90',
+          steam,
+          x + s * (f * 34 + sin(f * 9 + t * 0.46) * 7),
+          y - s * f * 130,
+          sin(f * 6) * 0.7,
+          s * (0.36 + f * 1.2),
         );
-    });
-  const fan = (x, y, k, col) =>
-    local(x, y, k, () => {
-      for (let i = -3; i <= 3; i++)
-        local(
-          0,
-          0,
-          1,
-          () => {
-            stroke('M0 0Q-17 -41 0 -98M-5 -52Q24 -55 19 -81M-6 -32Q-32 -43 -25 -65', col, 9);
-            dot(0, -98, 5, '#ffe9ab');
-          },
-          0.38 * i,
-        );
-    });
-  const tower = (x, y, k) =>
-    local(x, y, k, () => {
-      fill('M-45 0L-34 -138H34L45 0Z', fade(-140, 0, '#fbdfb3', '#af7255'));
-      fill('M8 0V-138H34L45 0Z', '#502e4966');
-      fill('M-53 -130L0 -205L53 -130Z', '#824151');
-      fill('M0 -205L53 -130H14Z', '#4e2d4d');
-      for (let i = -1; i <= 1; i++) oval(c, i * 21, -99, 5, 14, dark ? warm : ink);
-      line(c, ink, 3, 0, -205, 0, -237);
-      fill('M0 -236Q24 -244 44 -229L0 -217Z', '#ec5961');
-    });
-  const wheel = (x, y, k) =>
-    local(x, y, k, () => {
-      for (let i = 0; i < 12; i++)
-        local(
-          0,
-          0,
-          1,
-          () => {
-            line(c, '#673e37', 8, 0, 0, 0, -87);
-            fill('M-10 -82V-103H10V-82Z', '#bb7547');
-          },
-          (i * Math.PI) / 6,
-        );
-      rim(0, 0, 79, '#703836', 16);
-      rim(0, 0, 83, '#ebb969', 4);
-      dot(0, 0, 22, ink);
-      dot(0, 0, 10, warm);
-    });
+        c.restore();
+      }
+    }
+  };
+}
+// Use the painting's own highlights. Isolate them once, then vary the
+// reflected light along the water, mist, canopy or luminous sky.
+const regions = {
+  desert: [0, 140, 1200, 480],
+  ocean: [430, 180, 610, 282],
+  abyss: [300, 180, 690, 120],
+  cherry: [0, 0, 850, 193],
+  bamboo: [100, 0, 490, 270],
+  autumn: [495, 159, 481, 97],
+  rainforest: [350, 0, 260, 268],
+  oasis: [300, 138, 625, 83],
+  coral: [0, 0, 855, 320],
+  vent: [0, 0, 1200, 246],
+  glacier: [150, 224, 900, 370],
+  spring: [306, 128, 550, 138],
+  sky: [432, 48, 671, 208],
+  thunder: [397, 0, 803, 195],
+  star: [345, 0, 550, 176],
+  moon: [816, 0, 378, 169],
+  sun: [310, 0, 560, 195],
+  rainbow: [180, 0, 846, 208],
+  crystal: [0, 43, 1200, 217],
+  fungus: [0, 0, 1200, 317],
+  salt: [667, 162, 496, 310],
+  candy: [0, 0, 1200, 265],
+  fossil: [74, 32, 965, 210],
+  wetland: [312, 70, 589, 190],
+  aurora: [0, 0, 1200, 168],
+  dream: [300, 0, 560, 214],
+  machine: [423, 40, 104, 143],
+  cloud: [675, 62, 203, 150],
+  meadow: [128, 10, 491, 170],
+};
+export function reflections(id, image) {
+  if (!regions[id]) return null;
+  const [x, y, w, h] = regions[id],
+    g = surface(w, h);
+  g.drawImage(image, -x, -y, 1200, 800);
+  const frame = g.getImageData(0, 0, w, h),
+    p = frame.data;
+  for (let i = 0; i < p.length; i += 4) {
+    const u = (i / 4) % w,
+      v = Math.floor(i / 4 / w);
+    const edge = Math.min(1, u / 32, (w - u) / 32, (h - v) / 25, y ? v / 20 : 1);
+    p[i + 3] = edge * 2.9 * (Math.max(p[i], p[i + 1], p[i + 2]) - 146);
+  }
+  g.putImageData(frame, 0, 0);
+  const falling = id === 'rainforest' || id === 'sky',
+    rising = id === 'spring' || id === 'vent';
+  return (c, t) => {
+    c.save();
+    c.globalCompositeOperation = 'screen';
+    for (let i = 0; i < 3; i++) {
+      const a = (t / (falling ? 5 : 12) + i / 3) % 1;
+      c.globalAlpha = (id === 'thunder' ? 0.44 : 0.19) * sin(a * PI) ** 4;
+      c.drawImage(
+        g.canvas,
+        x + (falling || rising ? 0 : sin(a * PI * 2) * 4),
+        y + (a - 0.5) * (falling ? 64 : rising ? -42 : 4),
+      );
+    }
+    c.restore();
+  };
+}
+export function animateLandscape(c, id, light, t, tap, { oval, noise, glow, star }) {
+  const water = sea.includes(id) || deep.includes(id);
+  const accent = accents[id] || '#fff7c5';
   c.save();
   c.lineCap = 'round';
-  c.lineJoin = 'round';
-  const air = {
-    meadow: '#d2e778',
-    desert: '#fb9133',
-    ocean: '#24c2f8',
-    abyss: '#061c32',
-    volcano: '#fc5035',
-    cherry: '#fe9fc0',
-    bamboo: '#77c793',
-    autumn: '#eb7427',
-    rainforest: '#098488',
-    oasis: '#ffc65d',
-    coral: '#37e6b5',
-    vent: '#703b78',
-    glacier: '#65ccff',
-    spring: '#91c7c6',
-    cloud: '#dec4fe',
-    sky: '#46bbff',
-    thunder: '#49316c',
-    star: '#201357',
-    moon: '#242346',
-    sun: '#ff8a29',
-    rainbow: '#ffc6e5',
-    crystal: '#663fae',
-    fungus: '#5b824f',
-    salt: '#fa93a2',
-    candy: '#ff9fce',
-    machine: '#ad794e',
-    fossil: '#d88a55',
-    wetland: '#417b76',
-    aurora: '#124c78',
-    dream: '#965edc',
-  }[id];
-  if (!air) {
+  if (id === 'volcano') {
+    lavaFall(c, t, tap);
     c.restore();
     return;
   }
-  const space = ['moon', 'star', 'aurora', 'thunder', 'crystal'].includes(id);
-  c.fillStyle = fade(0, 370, air + (space ? 'fa' : deep ? '85' : dark ? '33' : '85'), air + '00');
-  c.fillRect(0, 0, 1200, 370);
-  if (space || id === 'dream') {
-    for (let i = 0; i < 75; i++)
-      dot(noise(i + 11) * 1200, noise(i + 281) * 165, noise(i + 90) * 2.7, '#ffffffca');
-  }
-  if (id === 'meadow') {
-    shade(270, 282, 148);
-    local(272, 278, 0.9, () => {
-      fill('M-64 0L-40 -158H40L64 0Z', '#fce4ad');
-      fill('M-40 -158L0 -213L50 -158Z', '#a34332');
-      fill('M6 -158H40L64 0H24Z', '#b56442');
-      fill('M-14 0V-34Q0 -58 14 -34V0Z', ink);
-      for (let i = 0; i < 4; i++)
-        local(
-          0,
-          -148,
-          1,
-          () => {
-            line(c, ink, 6, 0, 0, 0, -124);
-            fill('M0 -30L-29 -41L-32 -117L0 -121Z', warm);
-            for (let j = 0; j < 4; j++) line(c, '#a86448', 2, -29, -48 - j * 21, 0, -48 - j * 21);
-          },
-          0.64 + (i * Math.PI) / 2,
-        );
-      dot(0, -148, 13, '#7c4335');
-    });
-  } else if (id === 'desert') {
-    for (const [x, k] of [
-      [950, 0.74],
-      [706, 0.54],
-      [858, 1],
-    ])
-      local(x, 244, k, () => {
-        fill('M-192 0L0 -194L175 0Z', '#ffdc8e');
-        fill('M0 -194L175 0L41 0Z', '#a55536');
-        for (let i = 1; i <= 7; i++)
-          line(c, '#c77d4244', 3, -21 * i, -194 + 22 * i, 4 * i, -194 + 22 * i);
-      });
-    local(142, 298, 0.73, palm);
-  } else if (id === 'ocean') {
-    for (const [x, y, k] of [
-      [963, 232, 0.56],
-      [318, 291, 1],
-    ])
-      local(x, y, k, () => {
-        oval(c, 0, 14, 174, 11, '#1769798c');
-        oval(c, 0, 0, 157, 20, '#e2bf75');
-        oval(c, 0, -6, 135, 17, '#659b50');
-        local(-49, -7, 0.92, palm, -0.24);
-        local(41, -8, 0.71, palm, 0.48);
-        for (let i = 1; i < 9; i++) oval(c, -28, 20 + i * 8, 68 - i * 7, 2, '#226e796d');
-      });
-  } else if (id === 'abyss') {
-    for (const [x, y, k] of [
-      [166, 255, 0.54],
-      [849, 202, 0.62],
-      [366, 154, 1],
-    ])
-      local(x, y, k, () => {
-        glow(c, 0, 0, 167, '#66e6ff48');
-        for (let i = -3; i <= 3; i++) stroke('M' + i * 19 + ' 0q-29 49 6 95t-4 85', '#7ffafa98', 4);
-        fill(
-          'M-91 8C-88 -116 88 -112 91 8Q66 30 45 8Q23 34 0 9Q-30 31 -48 9Q-73 30 -91 8Z',
-          fade(-91, 22, '#c3fcff', '#3a9ad6a6', '#65ffee'),
-        );
-        oval(c, -24, -56, 23, 8, '#edffffbb', -0.4);
-      });
-  } else if (id === 'volcano') {
-    for (let i = 0; i < 36; i++) {
-      const x = 848 + (noise(i) - 0.5) * 367,
-        y = 108 - noise(i + 36) * 110;
-      line(c, '#ff9747', 3, x, y, x + (x - 848) * 0.05, y + 9);
-      dot(x, y, 3, warm);
-    }
-    for (let i = 0; i < 4; i++)
-      stroke('M845 115Q' + (700 - 48 * i) + ' -38 ' + (638 - 39 * i) + ' 210', '#ff882bc2', 5 - i);
-  } else if (id === 'cherry') {
-    local(317, 279, 1, () => {
-      for (const x of [-88, 88]) {
-        line(c, '#972f32', 19, x, 0, x, -154);
-        line(c, '#f37349', 6, x - 5, 0, x - 5, -154);
+  const age = t - tap?.time;
+  if (age >= 0 && age < 1.65) {
+    const f = age / 1.65;
+    c.globalAlpha = 1 - f;
+    if (water)
+      for (let j = 0; j < 3; j++) {
+        c.beginPath();
+        c.ellipse(tap.x, tap.y, 18 * j + f * 127, 8 * j + f * 53, 0, 0, PI * 2);
+        c.strokeStyle = '#b8ffff';
+        c.lineWidth = 3;
+        c.stroke();
       }
-      stroke('M-153 -177Q0 -143 153 -177', ink, 19);
-      stroke('M-138 -162Q0 -132 138 -162', '#e54938', 13);
-      line(c, '#bb3127', 13, -118, -111, 118, -111);
-      line(c, '#cf472f', 20, 0, -149, 0, -111);
-      for (const x of [-60, 60]) {
-        line(c, ink, 2, x, -110, x, -91);
-        oval(c, x, -78, 11, 16, warm);
-      }
-    });
-  } else if (id === 'bamboo' || id === 'autumn') {
-    const tiers = id === 'bamboo' ? 3 : 1;
-    local(id === 'bamboo' ? 885 : 282, 273, 1, () => {
-      line(c, ink, 5, 0, 0, 0, -tiers * 57 - 58);
-      for (let i = 0; i < tiers; i++)
-        local(0, -i * 57, 1 - i * 0.16, () => {
-          fill('M-60 0V-64H60V0Z', '#9b4631');
-          for (let j = -2; j <= 2; j++) line(c, warm, 12, j * 21, -40, j * 21, -10);
-          fill('M-114 -68Q-57 -52 0 -109Q57 -52 114 -68L79 -47H-79Z', ink);
-          stroke('M-114 -68Q0 -30 114 -68', '#ffbf62', 4);
-        });
-    });
-    if (id === 'autumn') {
-      stroke('M101 304Q310 162 531 304', '#6b2923', 23);
-      stroke('M101 275Q310 133 531 275', '#de4a20', 8);
-      for (let i = 0; i <= 10; i++) {
-        const y = 275 - ((284 * i) / 10) * (1 - i / 10);
-        line(c, '#fa6727', 7, 101 + 43 * i, y - 6, 101 + 43 * i, y + 30);
-      }
+    for (let i = 0; i < 22; i++) {
+      const a = i * 2.4,
+        r = (1 - (1 - f) ** 3) * (58 + noise(i) * 128);
+      const x = tap.x + cos(a) * r,
+        y = tap.y + sin(a) * r * 0.65 - 110 * f + (water ? 0 : 167 * f * f);
+      glow(c, x, y, 19, accent + '88');
+      if (flowers[id] || water) oval(c, x, y, 8, 4, water ? '#ccffff' : accent, a + t * 4);
+      else star(c, x, y, 7, accent);
     }
-  } else if (id === 'rainforest' || id === 'glacier') {
-    const ice = id === 'glacier';
-    peak(344, 245, 1.26, ice ? '#bff7ff' : '#347268', ice ? '#5499c3' : '#255056');
-    peak(146, 260, 0.9, ice ? '#c5f1ff' : '#498667', ice ? '#728cb5' : '#30615a');
-    for (let j = 0; j < 14; j++)
-      local(170 + j * 12, 263, 0.52 + noise(j) * 0.58, () => {
-        fill('M-15 0L-11 -130L7 -146L19 0Z', ice ? '#659ed2' : '#87dfdb');
-        fill('M-15 0L-11 -130L7 -146L2 0Z', sky);
-        oval(c, 0, 0, 27, 12, '#d6ffffc0');
-      });
-  } else if (id === 'oasis' || id === 'spring' || id === 'wetland' || id === 'salt') {
-    const salt = id === 'salt';
-    pool(302, 294, 1);
-    if (id === 'oasis') {
-      local(144, 281, 0.97, palm, -0.24);
-      local(398, 281, 0.68, palm, 0.31);
-    }
-    if (id === 'spring') {
-      for (let i = 0; i < 20; i++)
-        oval(c, 300 + Math.cos(i) * 192, 294 + Math.sin(i) * 33, 24, 12, '#566569');
-      for (let j = 0; j < 5; j++)
-        local(191 + j * 52, 275, 1, () => stroke('M0 0C66 -48 -46 -82 10 -154', '#ffffff87', 17));
-    }
-    if (salt) {
-      oval(c, 302, 292, 184, 30, '#ffb5c4c9');
-      for (let i = 0; i < 17; i++)
-        local(93 + noise(i) * 391, 257 + noise(i + 32) * 63, 0.21 + noise(i + 10) * 0.45, () =>
-          peak(0, 0, 0.49, '#fffdf8', '#e1bad2'),
-        );
-    }
-    if (id === 'wetland')
-      for (let i = 0; i < 29; i++) {
-        const x = 130 + noise(i) * 337,
-          y = 278 + noise(i + 16) * 34;
-        oval(c, x, y, 21, 6, '#34734c');
-        if (i % 3 === 0)
-          for (let j = -2; j <= 2; j++) oval(c, x + j * 5, y - 6, 5, 11, '#ffc7df', j * 0.47);
-      }
-  } else if (id === 'coral' || id === 'vent') {
-    for (let i = 0; i < 16; i++) {
-      const x = (i % 2 ? 1200 : 0) + (i % 2 ? -1 : 1) * noise(i + 50) * 180,
-        y = 282 + noise(i) * 540;
-      if (id === 'coral')
-        fan(x, y, 0.63 + noise(i + 9) * 0.67, ['#ec6368', '#ffaf6a', '#ca4987'][i % 3]);
-      else
-        local(x, y, 0.63 + noise(i + 9), () => {
-          fill('M-40 0L-13 -123H12L36 0Z', '#19233c');
-          glow(c, 0, -121, 51, '#ff7937a1');
-          oval(c, 0, -121, 14, 5, '#ffd06b');
-          for (let j = 0; j < 8; j++) dot(14 * Math.sin(j), -138 - j * 15, 6 + j * 2, '#829aaa33');
-        });
-    }
-  } else if (id === 'cloud' || id === 'sky') {
-    for (const [x, y, k] of [
-      [181, 142, 0.65],
-      [898, 162, 1],
-      [1080, 79, 0.38],
-    ])
-      local(x, y, k, () => {
-        if (id === 'sky') {
-          fill('M-108 0L-56 72L-32 68L-9 116L59 49L102 0Z', '#634766');
-          fill('M-108 0L-56 72L-32 68L-9 116L3 0Z', '#ba8682');
-          oval(c, 0, 0, 106, 16, '#79bf67');
-          local(0, -7, 0.47, tower);
-          stroke('M-59 0L-57 151', '#9eefffcc', 11);
-        } else {
-          local(0, -24, 0.57, tower);
-          for (let i = -3; i <= 3; i++) dot(39 * i, 0, 51 - 6 * Math.abs(i), '#fffaff');
-          oval(c, 0, 14, 145, 18, '#dbdeff');
-        }
-      });
-  } else if (id === 'thunder') {
-    for (let i = 0; i < 11; i++)
-      oval(c, i * 116, 28 + noise(i) * 20, 152, 74 * noise(i + 8) + 21, '#3b3554');
-    for (const x of [341, 896])
-      local(x, 65, x === 341 ? 1 : 0.65, () => {
-        glow(c, 0, 63, 120, '#dbcaff99');
-        fill('M0 0L-96 111H-28L-87 222L44 76H-27L49 0Z', '#fffacc');
-      });
-  } else if (id === 'star' || id === 'moon' || id === 'sun') {
-    const x = id === 'moon' ? 295 : 868;
-    const col = id === 'star' ? '#ae84fe' : id === 'moon' ? '#45afd5' : '#ff8733';
-    glow(c, x, 123, 208, col + 'b0');
-    if (id === 'sun')
-      for (let i = 0; i < 20; i++)
-        local(x, 123, 1, () => fill('M-9 -83L0 -119L9 -83Z', '#ffaf28'), (i * Math.PI) / 10);
-    dot(x, 123, 82, fade(41, 205, sky, col, ink));
-    if (id === 'star') oval(c, x, 123, 159, 16, '#ffe0b6c0', -0.32);
-    if (id === 'moon')
-      for (let i = 0; i < 8; i++)
-        oval(c, x - 48 + noise(i) * 96, 90 + i * 9, 18, 7, '#87e6a3', -0.5);
-    if (id === 'sun') {
-      dot(x, 123, 82, fade(40, 206, '#fffed4', '#ffb724'));
-      glow(c, x, 123, 104, '#fff8afab');
-    }
-  } else if (id === 'rainbow') {
-    for (const [i, col] of [
-      '#f45469',
-      '#ffbe5c',
-      '#fff48d',
-      '#50f199',
-      '#46cdfc',
-      '#ac88fa',
-    ].entries()) {
-      stroke(
-        'M86 237C190 ' + (-45 + i * 23) + ' 497 ' + (-45 + i * 23) + ' 578 237',
-        col + 'd9',
-        15,
-      );
-    }
-  } else if (id === 'aurora') {
-    for (let i = 0; i < 300; i++) {
-      const y = 108 + 44 * Math.sin(i / 37) + 14 * Math.sin(i / 13);
-      const h = 85 + noise(i) * 66;
-      c.fillStyle = fade(y - h, y, '#baa7fe00', '#9f7cfa50', '#48f6bfd9', '#bdffec00');
-      c.fillRect(i * 4, y - h, 4, h);
-    }
-  } else if (id === 'crystal') {
-    for (let i = 0; i < 26; i++)
-      local(i * 48, 0, 0.25 + noise(i + 7), () => {
-        fill('M-39 0H38L20 95L0 151L-26 89Z', '#6f4ca8');
-        fill('M-39 0H-2L0 151L-26 89Z', '#bd9aea');
-        glint(0, 146, 8);
-      });
-  } else if (id === 'fungus' || id === 'candy') {
-    for (const [x, k] of [
-      [186, 0.71],
-      [331, 1],
-      [454, 0.54],
-    ])
-      local(x, 276, k, () => {
-        shade(0, 0, 57);
-        stroke('M0 0Q-15 -64 8 -145', warm, id === 'candy' ? 13 : 46);
-        if (id === 'candy') {
-          dot(8, -138, 79, '#fff4dd');
-          const pts = [];
-          for (let i = 0; i < 65; i++)
-            pts.push([8 + i * Math.cos(i / 4), -138 + i * Math.sin(i / 4)]);
-          line(c, '#e34f7e', 12, ...pts);
-        } else {
-          fill('M-101 -97Q-42 -255 49 -197Q97 -158 105 -97Z', '#bc4247');
-          oval(c, 2, -97, 103, 17, '#e8b17b');
-          for (const j of [-1, 0, 1]) dot(j * 42, -175 + Math.abs(j) * 27, 12, warm);
-        }
-      });
-  } else if (id === 'machine') {
-    local(262, 195, 1, wheel);
-    local(421, 157, 0.72, wheel, 0.31);
-    local(515, 248, 0.46, wheel);
-  } else if (id === 'fossil') {
-    stroke('M110 273Q274 110 562 279', '#f0d8a1', 24);
-    for (let i = 1; i < 9; i++)
-      local(
-        110 + i * 45,
-        269 - ((318 * i) / 10) * (1 - i / 10),
-        1,
-        () => stroke('M0 0Q-37 -72 10 -119', '#f8e4b7', 15),
-        i * 0.13 - 0.61,
-      );
-  } else if (id === 'dream') {
-    for (let i = 0; i < 24; i++) glint(noise(i) * 1200, noise(i + 52) * 260, 4 + noise(i + 90) * 8);
-    local(819, 260, 0.64, tower);
-    local(994, 260, 0.68, tower);
-    local(905, 258, 1, tower);
-  }
-  // A continuous edge shadow ties the distant motifs to the playable field.
-  const vignette = c.createRadialGradient(600, 387, 270, 600, 387, 757);
-  vignette.addColorStop(0, '#16204000');
-  vignette.addColorStop(1, dark ? '#07153785' : '#18294559');
-  c.fillStyle = vignette;
-  c.fillRect(0, 0, 1200, 800);
-  if (night && !deep) {
-    c.fillStyle = fade(0, 346, '#09153742', '#14265f70', '#16255300');
-    c.fillRect(0, 0, 1200, 346);
   }
   c.restore();
 }

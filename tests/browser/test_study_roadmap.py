@@ -60,7 +60,7 @@ def run_browser(browser, width):
         assert choice.get_attribute("aria-pressed") == "true"
         assert picker.locator('[aria-pressed="true"]').count() == 1
     assert dialog.get_by_label("1番目の島に成木が0本").is_visible()
-    dialog.get_by_text("NEXUS学習を開始", exact=True).click()
+    dialog.get_by_text("NEXUS内だけで計測（画面を離れると停止）", exact=True).click()
     page.wait_for_function(
         "document.querySelector('#nx-roadmap-launch').classList.contains('is-running')"
     )
@@ -89,7 +89,7 @@ def run_browser(browser, width):
     bounds = dialog.bounding_box()
     assert bounds and bounds["width"] <= width
     dialog.get_by_role("button", name="タイマー", exact=True).click()
-    dialog.get_by_text("ChatGPT・参考書等の外部学習を開始", exact=True).click()
+    dialog.get_by_text("学習を開始（アプリ移動後も継続）", exact=True).click()
     page.wait_for_function(
         "document.querySelector('#nx-roadmap-launch').classList.contains('is-running')"
     )
@@ -117,7 +117,22 @@ def run_browser(browser, width):
         "document.querySelector('#nx-roadmap-launch').classList.contains('is-running')"
     )
     page.wait_for_timeout(1100)
-    # The browser's background/exit handler is exercised without real navigation.
+    # The quick action now starts a continuous session; leaving does not finalize it.
+    page.evaluate("window.dispatchEvent(new Event('pagehide'))")
+    page.wait_for_function(
+        "document.querySelector('#nx-roadmap-launch').classList.contains('is-running')"
+    )
+    launch.click()
+    dialog.get_by_text("外部学習中（アプリ移動後も開始時刻から計算）").wait_for()
+    page.once("dialog", lambda prompt: prompt.accept())
+    dialog.get_by_text("停止・登録", exact=True).click()
+    dialog.get_by_text("学習時間を保存しました", exact=True).wait_for()
+    # The opt-in foreground-only mode retains its previous auto-stop behavior.
+    dialog.get_by_text("NEXUS内だけで計測（画面を離れると停止）", exact=True).click()
+    page.wait_for_function(
+        "document.querySelector('#nx-roadmap-launch').classList.contains('is-running')"
+    )
+    page.wait_for_timeout(1100)
     page.evaluate("window.dispatchEvent(new Event('pagehide'))")
     page.wait_for_function(
         "!document.querySelector('#nx-roadmap-launch').classList.contains('is-running')"
@@ -127,7 +142,145 @@ def run_browser(browser, width):
     launch.wait_for(timeout=30000)
     launch.click()
     dialog.get_by_role("button", name="学習履歴", exact=True).click()
-    assert dialog.get_by_role("button", name="修正", exact=True).count() == 3
+    assert dialog.get_by_role("button", name="修正", exact=True).count() == 4
+    context.close()
+
+
+def run_ipad_timer(browser):
+    context = browser.new_context(service_workers="block")
+    context.route("**/*", serve_local)
+    page = context.new_page()
+    if not page.evaluate(
+        """document.createElement('video').canPlayType('video/mp4; codecs="avc1.4D401F"')"""
+    ):
+        context.close()
+        print("iPad clock playback skipped (H.264 unavailable)")
+        return
+    page.goto(ORIGIN, wait_until="domcontentloaded")
+    page.locator("#nx-roadmap-launch").click()
+    page.evaluate("""() => {
+      Object.defineProperty(navigator, 'platform', {value:'MacIntel'});
+      Object.defineProperty(navigator, 'maxTouchPoints', {value:5});
+      Object.defineProperty(window, 'documentPictureInPicture', {value:undefined});
+      HTMLCanvasElement.prototype.captureStream = undefined;
+      HTMLVideoElement.prototype.webkitSupportsPresentationMode = () => true;
+      HTMLVideoElement.prototype.webkitSetPresentationMode = function(mode) {
+        window.testMode = mode;
+      };
+    }""")
+    dialog = page.locator("#nx-roadmap-dialog")
+    assert dialog.get_by_text("小窓で学習を開始", exact=True).is_visible()
+    dialog.get_by_text("学習を開始（アプリ移動後も継続）", exact=True).click()
+    mini = dialog.locator("[data-study-mini]")
+    mini.wait_for()
+    page.evaluate("window.realNow = Date.now; Date.now = () => realNow() + 3661000")
+    mini.click()
+    dialog.get_by_text("小窓を開く", exact=True).click(timeout=12000)
+    assert page.evaluate("window.testMode") == "picture-in-picture"
+    video = dialog.locator("video")
+    assert video.evaluate("v => !v.srcObject && v.duration === 86400")
+    page.wait_for_function("document.querySelector('#nx-roadmap-dialog video').currentTime >= 3661")
+    start = video.evaluate("v => v.currentTime")
+    # Block JS ticks while the native video clock continues.
+    assert (
+        video.evaluate("""async v => {
+      const end = performance.now() + 2100;
+      while (performance.now() < end) {}
+      await new Promise(resolve => setTimeout(resolve, 50));
+      return v.currentTime;
+    }""")
+        >= start + 1
+    )
+    dialog.get_by_text("小窓表示を終了", exact=True).click()
+    assert video.count() == 0
+    assert page.locator("#nx-roadmap-launch.is-running").count() == 1
+    context.close()
+
+
+def run_mini_timer(browser, width):
+    # The OS PiP surface is mocked; the actual app, browser document, IDB and
+    # interval logic run. Physical iOS/Android PiP remains a separate manual test.
+    context = browser.new_context(viewport={"width": width, "height": 850}, service_workers="block")
+    context.route("**/*", serve_local)
+    page = context.new_page()
+    page.goto(ORIGIN, wait_until="domcontentloaded")
+    launch = page.locator("#nx-roadmap-launch")
+    launch.wait_for(timeout=30000)
+    page.evaluate("""async () => {
+      const core = await import('/frontend/study/roadmap-core.mjs');
+      window.testLedger = core.createLedgerRepository(indexedDB);
+      window.testScope = 'mini-timer-fixture';
+      window.portalDiscoveryContext = () => ({scope: window.testScope});
+      window.testClock = Date.now();
+      Date.now = () => window.testClock;
+      window.dispatchEvent(new Event('nexus-discovery-context'));
+      Object.defineProperty(window, 'documentPictureInPicture', {configurable: true, value: {
+        requestWindow: async () => (window.testPip = window.open('', 'nexus-test-pip'))
+      }});
+    }""")
+    launch.wait_for()
+    launch.click()
+    dialog = page.locator("#nx-roadmap-dialog")
+    dialog.get_by_text("小窓で学習を開始", exact=True).click()
+    dialog.get_by_text("外部学習中（アプリ移動後も開始時刻から計算）").wait_for()
+    page.wait_for_function("async () => !!(await testLedger.read(testScope)).active")
+    first = page.evaluate("async () => (await testLedger.read(testScope)).active")
+    page.wait_for_function("window.testPip && testPip.document.title === 'NEXUS 学習タイマー'")
+    page.evaluate("""() => {
+      window.testClock += 6 * 60 * 1000;
+      Object.defineProperty(document, 'hidden', {configurable: true, value: true});
+      document.dispatchEvent(new Event('visibilitychange'));
+    }""")
+    page.wait_for_function(
+        "testPip.document.querySelector('[aria-label=学習経過時間]').textContent === '00:06:00'"
+    )
+    page.evaluate("testPip.close()")
+    page.wait_for_function("testPip.closed")
+    assert page.evaluate("async () => (await testLedger.read(testScope)).active.id") == first["id"]
+    page.evaluate("""() => {
+      delete document.hidden;
+      window.testClock += 4 * 60 * 1000;
+      document.dispatchEvent(new Event('visibilitychange'));
+    }""")
+    page.wait_for_function(
+        "document.querySelector('#nx-roadmap-launch').textContent === '00:10:00'"
+    )
+    # Stopping uses the existing ledger exactly once, not the mini window clock.
+    page.once("dialog", lambda prompt: prompt.accept())
+    dialog.get_by_text("停止・登録", exact=True).click()
+    dialog.get_by_text("学習時間を保存しました", exact=True).wait_for()
+    saved = page.evaluate("() => testLedger.read(testScope)")
+    assert saved["active"] is None
+    assert len(saved["sessions"]) == 1
+    assert saved["sessions"][0]["id"] == first["id"]
+    assert saved["sessions"][0]["end"] - saved["sessions"][0]["start"] == 10 * 60 * 1000
+    # Exercise the mobile video path with an API stub, not an OS PiP claim.
+    # Canvas capture and track cleanup still use the browser's real APIs.
+    page.evaluate("""() => {
+      Object.defineProperty(window, 'documentPictureInPicture', {value: undefined});
+      Object.defineProperty(document, 'pictureInPictureEnabled', {value: true});
+      HTMLMediaElement.prototype.play = async function () {};
+      HTMLMediaElement.prototype.pause = function () {};
+      HTMLVideoElement.prototype.requestPictureInPicture = async function () {
+        window.testVideo = this;
+        window.testVideoTracks = this.srcObject.getTracks();
+        this.dispatchEvent(new Event('enterpictureinpicture'));
+      };
+      window.testClock += 1000;
+    }""")
+    dialog.get_by_text("学習を開始（アプリ移動後も継続）", exact=True).click()
+    dialog.get_by_text("小窓でタイマーを表示", exact=True).click()
+    dialog.get_by_text("小窓を開く", exact=True).click()
+    page.wait_for_function("window.testVideo && testVideo.muted && testVideo.playsInline")
+    assert page.evaluate("testVideo.srcObject.getAudioTracks().length") == 0
+    page.evaluate("testVideo.dispatchEvent(new Event('leavepictureinpicture'))")
+    page.wait_for_function("testVideoTracks.every(t => t.readyState === 'ended')")
+    assert page.evaluate("async () => !!(await testLedger.read(testScope)).active")
+    page.evaluate("window.testClock += 60000")
+    page.once("dialog", lambda prompt: prompt.accept())
+    dialog.get_by_text("停止・登録", exact=True).click()
+    dialog.get_by_text("学習時間を保存しました", exact=True).wait_for()
+    assert page.evaluate("async () => (await testLedger.read(testScope)).sessions.length") == 2
     context.close()
 
 
@@ -166,7 +319,7 @@ def run_context_regression(browser):
 
     for seconds in (15, 45):
         launch.click()
-        dialog.get_by_text("ChatGPT・参考書等の外部学習を開始", exact=True).click()
+        dialog.get_by_text("学習を開始（アプリ移動後も継続）", exact=True).click()
         page.wait_for_function(
             "document.querySelector('#nx-roadmap-launch').classList.contains('is-running')"
         )
@@ -285,8 +438,14 @@ def run_grove(browser, width):
     assert tools.first.evaluate("e => getComputedStyle(e).backgroundColor !== 'rgb(255, 255, 255)'")
     dialog.get_by_role("button", name="試遊の森", exact=True).click()
     stage = dialog.locator(".nx-grove-stage")
+    stage.locator("canvas.nx-grove-landscape").wait_for()
     assert stage.is_visible() and stage.locator("canvas.nx-grove-landscape").is_visible()
     assert stage.locator(".nx-grove-tree-hit").count() == 9
+    guide = dialog.locator(".nx-grove-guide")
+    guide.locator("summary").click()
+    assert "ニワトリ　1匹 → 卵・鶏肉" in guide.inner_text()
+    assert "ウシ　1匹 → 牛乳・牛肉" in guide.inner_text()
+    guide.locator("summary").click()
     # The new paper world is a separate trial, not a skin of the existing demo.
     dialog.get_by_role("button", name="B11 ペーパークラフト（試遊）", exact=True).click()
     paper = dialog.locator('[data-stage-id="b11:cherry:0"]')
@@ -343,6 +502,7 @@ def run_grove(browser, width):
     assert paper.get_attribute("data-phase") == "昼"
     dialog.get_by_role("button", name="森へ戻る", exact=True).click()
     assert stage.locator(".nx-grove-tree-hit").count() == 9
+    stage.locator("canvas.nx-grove-landscape").wait_for()
     assert stage.get_by_text("収穫権：20回", exact=True).is_visible()
     dialog.get_by_role("button", name="全ステージを一望").click()
     atlas = dialog.locator(".nx-grove-panorama")
@@ -351,17 +511,29 @@ def run_grove(browser, width):
     assert page.evaluate("""async () => {
       const { BIOMES } = await import('/frontend/study/grove-catalog.mjs');
       const { landscapePreview } = await import('/frontend/study/grove-scene.mjs');
-      return [false, true].every(night => {
-        const prints = BIOMES.map(({id}) => {
+      async function painted(tile) {
+        while (!tile.dataset.art) await new Promise(resolve => setTimeout(resolve, 20));
+        if (tile.dataset.art !== 'thumbnail') throw Error('Missing grove painting');
+      }
+      for (const night of [false, true]) {
+        const prints = await Promise.all(BIOMES.map(async ({id}) => {
           const tile = landscapePreview(id, [], night);
+          await painted(tile);
+          if (!night && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            const next = landscapePreview(id, [], night, 1250);
+            await painted(next);
+            if (next.toDataURL() === tile.toDataURL()) throw Error('Static landscape: ' + id);
+            next.width = 0;
+          }
           const pixels = tile.getContext('2d').getImageData(0, 0, 240, 160).data;
           let hash = 0;
           for(let i = 0; i < pixels.length; i+=13) hash = (hash * 31 + pixels[i]) | 0;
           tile.width = 0;
           return hash;
-        });
-        return new Set(prints).size === 30;
-      });
+        }));
+        if (new Set(prints).size !== 30) return false;
+      }
+      return true;
     }""")
     assert atlas.locator("button").last.is_disabled()
     atlas.locator("button").nth(1).click()
@@ -372,6 +544,8 @@ def run_grove(browser, width):
     dialog.get_by_role("button", name="全ステージを一望").click()
     atlas.locator("button").first.click()
     assert stage.get_attribute("data-biome") == "meadow"
+    stage.locator("canvas[data-motion=layers]").first.wait_for()
+    assert stage.get_attribute("aria-busy") == "false"
     rabbit = stage.get_by_role("button", name="ウサギを調べる", exact=True)
     page.mouse.move(1, 1)
     before = rabbit.get_attribute("style")
@@ -388,6 +562,7 @@ def run_grove(browser, width):
     for _ in range(2):
         dialog.get_by_role("button", name="トマトの木を収穫", exact=True).click()
     # Pointer capture must allow dragging a tree onto the basket (one credit only).
+    stage.locator("canvas.nx-grove-landscape").wait_for()
     stage.scroll_into_view_if_needed()
     src = tomato.bounding_box()
     dst = stage.get_by_role("button", name="選んだ木を収穫かごへ", exact=True).bounding_box()
@@ -395,6 +570,7 @@ def run_grove(browser, width):
     page.mouse.down()
     page.mouse.move(dst["x"] + dst["width"] / 2, dst["y"] + dst["height"] / 2, steps=8)
     page.mouse.up()
+    stage.locator("canvas.nx-grove-landscape").wait_for()
     assert dialog.get_by_text("収穫権：17回", exact=True).is_visible()
     for name in ("米", "水", "卵", "卵", "サラダ油", "塩", "星の木"):
         label = name + ("を選択" if name == "星の木" else "の木を選択")
@@ -404,6 +580,16 @@ def run_grove(browser, width):
     # WebKit waits for a stable hit target. Use the scene's accessible
     # stationary pose while keeping real pointer clicks and inventory checks.
     page.emulate_media(reduced_motion="reduce")
+    roster = dialog.get_by_label("島の動物を選択", exact=True)
+    roster.select_option("demo-cow")
+    assert dialog.get_by_role("button", name="牛乳を採取する", exact=True).is_enabled()
+    stage.locator("canvas.nx-grove-landscape").wait_for()
+    stage.scroll_into_view_if_needed()
+    stage.get_by_role("button", name="ニワトリを調べる", exact=True).click()
+    for _ in range(3):
+        assert dialog.get_by_role("button", name="ニワトリを食肉加工（鶏肉）").is_disabled()
+        dialog.get_by_role("button", name="卵を採取する", exact=True).click()
+    assert dialog.get_by_role("button", name="卵を採取する", exact=True).is_disabled()
     for _ in range(3):
         stage.get_by_role("button", name="ウサギを調べる", exact=True).click()
         assert dialog.get_by_role("button", name="ウサギを食肉加工", exact=True).is_disabled()
@@ -434,6 +620,7 @@ def run_grove(browser, width):
     assert dialog.get_by_text("🍳 ケチャップオムライス", exact=False).is_visible()
     dialog.get_by_role("button", name="森・動物", exact=True).click()
     stars = stage.get_by_role("button", name="星座の木 IVを選択", exact=True)
+    stage.locator("canvas.nx-grove-landscape").wait_for()
     stage.scroll_into_view_if_needed()
     source, target = stars.first.bounding_box(), stars.last.bounding_box()
     page.mouse.move(source["x"] + source["width"] / 2, source["y"] + source["height"] / 2)
@@ -442,43 +629,60 @@ def run_grove(browser, width):
     page.mouse.up()
     assert dialog.get_by_text("→ 星座の木 V", exact=True).is_visible()
     dialog.get_by_role("button", name="この2本を合成", exact=True).click()
+    stage.locator("canvas.nx-grove-landscape").wait_for()
     assert stage.get_by_role("button", name="星座の木 Vを選択", exact=True).is_visible()
     dialog.get_by_role("button", name="合成・星座", exact=True).click()
     assert dialog.get_by_text("品種改良の組み合わせ（15種）", exact=True).is_visible()
     assert dialog.locator(".nx-grove-card p").filter(has_text="✨").count() == 1
     dialog.get_by_role("button", name="森・動物", exact=True).click()
     dialog.get_by_role("button", name="夜空を試す", exact=True).click()
+    stage.locator("canvas.nx-grove-landscape").wait_for()
     assert dialog.get_by_role("img", name="獲得した星空", exact=False).is_visible()
     dialog.get_by_role("button", name="部屋 2 砂漠の島", exact=True).click()
+    stage.locator("canvas.nx-grove-landscape").wait_for()
     assert stage.get_by_role("button", name="砂糖椰子を選択", exact=True).is_visible()
     assert stage.get_by_role("button", name="フェネックを調べる", exact=True).is_visible()
     assert dialog.get_by_text("試遊生成", exact=False).is_visible()
     dialog.get_by_role("button", name="自動採取（3本）", exact=True).click()
+    stage.locator("canvas.nx-grove-landscape").wait_for()
     assert dialog.get_by_text("収穫権：7回", exact=True).is_visible()
     dialog.get_by_role("button", name="下の階", exact=True).click()
     assert dialog.get_by_text("地下 2階", exact=True).is_visible()
+    stage.locator("canvas.nx-grove-landscape").wait_for()
     assert stage.get_by_role("button", name="溶岩樹を選択", exact=True).is_visible()
     dialog.get_by_role("button", name="上の階", exact=True).click()
     assert dialog.get_by_text("地下 1階", exact=True).is_visible()
-    dialog.get_by_role("button", name="部屋 3 海上浮遊林", exact=True).click()
+    pending = []
+    page.route("**/grove-worlds/ocean-back.webp", lambda route: pending.append(route), times=1)
+    with page.expect_request("**/grove-worlds/ocean-back.webp"):
+        dialog.get_by_role("button", name="部屋 3 海上浮遊林", exact=True).click()
+    stage.get_by_role("status").filter(has_text="森を読み込んでいます").wait_for()
+    assert stage.get_attribute("aria-busy") == "true"
+    assert not stage.locator("canvas.nx-grove-landscape").is_visible()
+    serve_local(pending.pop())
     assert stage.get_attribute("data-terrain") == "open-water"
+    stage.locator("canvas.nx-grove-landscape").wait_for()
     assert stage.get_by_role("button", name="波の木を選択", exact=True).is_visible()
     assert stage.get_by_role("button", name="カモメを調べる", exact=True).is_visible()
+    stage.locator("canvas.nx-grove-landscape[data-art=full]").wait_for()
     water = stage.locator("canvas.nx-grove-landscape").evaluate(
         "c => Array.from(c.getContext('2d').getImageData(600,720,1,1).data)"
     )
     assert water[1] > water[0] and water[2] > water[0]
     dialog.get_by_role("button", name="部屋 4 深海の島", exact=True).click()
     assert stage.get_attribute("data-terrain") == "seafloor"
+    stage.locator("canvas.nx-grove-landscape").wait_for()
     assert stage.get_by_role("button", name="深海発光樹を選択", exact=True).is_visible()
     assert stage.get_by_role("button", name="発光クラゲを調べる", exact=True).is_visible()
     assert not dialog.get_by_role("img", name="獲得した星空", exact=False).count()
+    stage.locator("canvas.nx-grove-landscape[data-art=full]").wait_for()
     sky = stage.locator("canvas.nx-grove-landscape").evaluate(
         "c => Array.from(c.getContext('2d').getImageData(1010,100,1,1).data)"
     )
     assert max(sky[:3]) < 110, "Deep sea must not render a bright sky/moon"
     stage.get_by_role("button", name="深海発光樹を選択", exact=True).click()
     dialog.get_by_role("button", name="深海発光樹を収穫", exact=True).click()
+    stage.locator("canvas.nx-grove-landscape").wait_for()
     assert dialog.get_by_text("収穫権：6回", exact=True).is_visible()
     title = dialog.get_by_role("heading", name="試遊の森", exact=True)
     for _ in range(5):
@@ -524,12 +728,12 @@ def run_grove(browser, width):
     dialog.get_by_role("button", name="実際の森", exact=True).click()
     dialog.get_by_role("button", name="森を開始・学習報酬を受け取る", exact=True).click()
     dialog.get_by_text("学習報酬を確認しました", exact=True).wait_for()
-    assert dialog.get_by_text("収穫権：0回", exact=True).is_visible()
+    dialog.get_by_text("収穫権：0回", exact=True).wait_for()
     # The actual external timer is controlled with a synthetic clock, not injected
     # game credits; the exercise verifies persistent IDB state and reload.
     dialog.get_by_role("button", name="タイマー", exact=True).click()
     page.evaluate("window.groveClock = Date.now()-26*60000; Date.now = () => window.groveClock")
-    dialog.get_by_text("ChatGPT・参考書等の外部学習を開始", exact=True).click()
+    dialog.get_by_text("学習を開始（アプリ移動後も継続）", exact=True).click()
     page.wait_for_function(
         "document.querySelector('#nx-roadmap-launch').classList.contains('is-running')"
     )
@@ -544,10 +748,10 @@ def run_grove(browser, width):
     launch.wait_for(timeout=30000)
     launch.click()
     dialog.get_by_role("button", name="森で遊ぶ", exact=True).click()
-    assert dialog.get_by_text("収穫権：1回", exact=True).is_visible()
+    dialog.get_by_text("収穫権：1回", exact=True).wait_for()
     dialog.get_by_role("button", name="確定した学習報酬を確認", exact=True).click()
     dialog.get_by_text("学習報酬を確認しました", exact=True).wait_for()
-    assert dialog.get_by_text("収穫権：1回", exact=True).is_visible()
+    dialog.get_by_text("収穫権：1回", exact=True).wait_for()
     assert dialog.bounding_box()["width"] <= width
     page.once("dialog", lambda prompt: prompt.accept())
     dialog.get_by_role("button", name="筋トレを記録（自己申告）", exact=True).click()
@@ -599,18 +803,41 @@ def run_kitchen(browser, width):
     dialog.get_by_role("button", name="試遊の森", exact=True).click()
     dialog.get_by_role("button", name="森のキッチン", exact=True).click()
     kitchen = dialog.locator(".nx-kitchen")
-    assert kitchen.locator(".nx-kitchen-recipe").count() == 10
+    assert kitchen.locator(".nx-kitchen-recipe").count() == 18
+    assert kitchen.get_by_text("84件", exact=False).first.is_visible()
+    assert kitchen.locator(".nx-kitchen-recipe.is-selected").count() == 1
     assert kitchen.locator("img").count() == 10
     kitchen.locator("img").first.scroll_into_view_if_needed()
     kitchen.locator("img").first.evaluate("image => image.decode()")
     assert kitchen.locator("img").first.evaluate("image => image.naturalWidth > 0")
     assert (
-        kitchen.get_by_role("link", name="原典の完成写真・レシピ")
+        kitchen.get_by_role("link", name="原典の完成写真・レシピ", exact=False)
         .first.get_attribute("href")
         .startswith("https://")
     )
     assert kitchen.evaluate("e => e.scrollWidth <= e.clientWidth + 1")
+    kitchen.get_by_role("combobox", name="料理シリーズ").select_option("fish")
+    assert kitchen.locator(".nx-kitchen-recipe").count() == 6
+    assert kitchen.get_by_role("button", name="サバの味噌煮", exact=True).is_visible()
+    kitchen.get_by_role("combobox", name="食材から探す").select_option("salmon_fillet")
+    assert kitchen.locator(".nx-kitchen-recipe").count() == 1
+    assert (
+        kitchen.get_by_role("button", name="鮭のホイル焼き", exact=True).get_attribute(
+            "aria-pressed"
+        )
+        == "true"
+    )
+    kitchen.get_by_role("button", name="絞り込み解除").click()
+    kitchen.get_by_role("combobox", name="食材から探す").select_option("tree-material-chestnut")
+    assert kitchen.get_by_role("button", name="栗ご飯", exact=True).is_visible()
+    assert kitchen.locator(".nx-kitchen-recipe").count() == 1
+    kitchen.get_by_role("button", name="絞り込み解除").click()
     kitchen.get_by_role("button", name="鶏の照り焼き", exact=True).click()
+    assert (
+        kitchen.get_by_role("button", name="鶏の照り焼き", exact=True).get_attribute("aria-pressed")
+        == "true"
+    )
+    assert kitchen.locator(".nx-kitchen-recipe.is-selected").count() == 1
     detail = kitchen.locator(".nx-kitchen-detail")
     assert detail.locator(".nx-kitchen-ingredient .nx-material-icon").first.is_visible()
     assert detail.get_by_role("button", name="森でこの料理を完成").is_disabled()
@@ -638,11 +865,14 @@ if __name__ == "__main__":
         browser = getattr(playwright, args.engine).launch(executable_path=args.executable_path)
         for viewport_width in (390, 1280):
             run_browser(browser, viewport_width)
+            run_mini_timer(browser, viewport_width)
             run_grove(browser, viewport_width)
             run_kitchen(browser, viewport_width)
             print(
                 f"{args.engine} {viewport_width}px: roadmap, timer, reload, gesture, grove demo, processing and persistence passed"
             )
+        if args.engine == "chromium":
+            run_ipad_timer(browser)
         run_context_regression(browser)
         print(f"{args.engine}: real IDB account switch, zero-hour plan, budget restore passed")
         browser.close()
