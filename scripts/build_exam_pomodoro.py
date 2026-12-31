@@ -1,6 +1,9 @@
 """Render a shared Pomodoro timeline, then add each catalog title with FFmpeg."""
 
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+import argparse
+import json
 import re
 import subprocess
 import tempfile
@@ -17,6 +20,7 @@ def titles():
     catalog = (ROOT / "技術資格 Study Portal Ver.2.6.html").read_text(encoding="utf8")
     entries = dict(re.findall(r"^Q\('([a-zA-Z0-9]+)','([^']+)'", catalog, re.M))
     entries.pop("gasC", None)
+    entries["pe2"] = "技術士・第二次"
     entries["design2"] = "二級建築士・製図"
     return entries
 
@@ -82,55 +86,151 @@ def timeline(path):
         raise SystemExit(encoder.returncode)
 
 
+def subjects():
+    catalog = (ROOT / "技術資格 Study Portal Ver.2.6.html").read_text(encoding="utf8")
+    rows = catalog.split("const data=[", 1)[1].split("\n];", 1)[0]
+    departments = json.loads(re.search(r"const peDepartments = (.*);", catalog).group(1))
+    for row in re.split(r"^Q\(", rows, flags=re.M)[1:]:
+        key = row.split("'")[1]
+        if key == "gasC":
+            continue
+        names = re.findall(r"""\bS\(['"]([^'"]+)['"]""", row)
+        if not names or len(names) != row.count("S("):
+            raise ValueError(key)
+        if key == "pe":
+            names.extend(dept + "部門" for dept in departments if dept + "部門" not in names)
+        if key in ("sekoE", "sekoP", "sekoT"):
+            names.extend(["A問題", "B問題"])
+        for index, name in enumerate(names):
+            yield f"{key}-{index}", titles()[key], name
+
+    second = []
+    for dept, fields in departments.items():
+        second.append(dept + "部門・必須Ⅰ")
+        second.extend(
+            f"{dept}部門・{field}・{part}" for field in fields for part in ("Ⅱ-1", "Ⅱ-2", "Ⅲ")
+        )
+    second.extend(["総合技術監理部門・必須Ⅰ（択一）", "総合技術監理部門・必須Ⅰ（記述）"])
+    for index, name in enumerate(second):
+        yield f"pe2-{index}", titles()["pe2"], name
+
+
+def render(video, key, title, subject):
+    print(key, title, subject, flush=True)
+    size = min(48, 560 // len(title))
+    overlay = f"drawtext=fontfile={FONT}:text={title}:fontsize={size}:fontcolor=white:x=(w-tw)/2:y=44-th/2"
+    if subject:
+        for text in (title, subject):
+            if re.search(r"[:'%,;\[\]\\]", text):
+                raise ValueError(text)
+        size = min(40, 570 // len(title))
+        small = min(30, 570 // len(subject))
+        overlay = (
+            f"drawtext=fontfile={FONT}:text={title}:fontsize={size}:fontcolor=white:x=(w-tw)/2:y=27-th/2,"
+            f"drawtext=fontfile={FONT}:text={subject}:fontsize={small}:fontcolor=0xC8E7F1:x=(w-tw)/2:y=68-th/2,"
+            "scale=480:270"
+        )
+    if key.startswith("pe2-"):
+        # The second exam has more than 200 modules. Compact fragmented MP4 avoids TS padding.
+        subprocess.run(
+            FFMPEG
+            + [
+                "-threads",
+                "1",
+                "-i",
+                str(video),
+                "-filter_threads",
+                "1",
+                "-vf",
+                overlay,
+                "-c:v",
+                "libx264",
+                "-threads",
+                "1",
+                "-preset",
+                "veryfast",
+                "-crf",
+                "31",
+                "-g",
+                "60",
+                "-bf",
+                "0",
+                "-profile:v",
+                "main",
+                "-hls_segment_type",
+                "fmp4",
+                "-hls_flags",
+                "single_file+independent_segments",
+                "-hls_time",
+                "60",
+                "-hls_playlist_type",
+                "vod",
+                key + ".m3u8",
+            ],
+            cwd=DEST,
+            check=True,
+        )
+        return
+    step = "60" if subject else "30"
+    subprocess.run(
+        FFMPEG
+        + [
+            "-threads",
+            "1",
+            "-i",
+            str(video),
+            "-f",
+            "lavfi",
+            "-i",
+            "anullsrc=r=16000:cl=mono",
+            "-t",
+            "1800",
+            "-filter_threads",
+            "1",
+            "-vf",
+            overlay,
+            "-c:v",
+            "libx264",
+            "-threads",
+            "1",
+            "-preset",
+            "veryfast",
+            "-crf",
+            "28" if subject else "23",
+            "-g",
+            step,
+            "-bf",
+            "0",
+            "-profile:v",
+            "main",
+            "-c:a",
+            "aac",
+            "-hls_flags",
+            "single_file+independent_segments",
+            "-hls_time",
+            step,
+            "-hls_playlist_type",
+            "vod",
+            key + ".m3u8",
+        ],
+        cwd=DEST,
+        check=True,
+    )
+
+
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--subjects-only", action="store_true")
+    args = parser.parse_args()
     DEST.mkdir(exist_ok=True, parents=True)
     with tempfile.TemporaryDirectory() as temp:
         video = Path(temp) / "base.mp4"
         timeline(video)
-        for key, title in titles().items():
-            print(key, title, flush=True)
-            size = min(48, 560 // len(title))
-            overlay = f"drawtext=fontfile={FONT}:text={title}:fontsize={size}:fontcolor=white:x=(w-tw)/2:y=44-th/2"
-            subprocess.run(
-                FFMPEG
-                + [
-                    "-i",
-                    str(video),
-                    "-f",
-                    "lavfi",
-                    "-i",
-                    "anullsrc=r=16000:cl=mono",
-                    "-t",
-                    "1800",
-                    "-vf",
-                    overlay,
-                    "-c:v",
-                    "libx264",
-                    "-threads",
-                    "3",
-                    "-preset",
-                    "veryfast",
-                    "-crf",
-                    "23",
-                    "-g",
-                    "30",
-                    "-bf",
-                    "0",
-                    "-profile:v",
-                    "main",
-                    "-c:a",
-                    "aac",
-                    "-hls_flags",
-                    "single_file+independent_segments",
-                    "-hls_time",
-                    "30",
-                    "-hls_playlist_type",
-                    "vod",
-                    key + ".m3u8",
-                ],
-                cwd=DEST,
-                check=True,
-            )
+        jobs = list(subjects())
+        if not args.subjects_only:
+            jobs.extend((key, title, "") for key, title in titles().items())
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            list(pool.map(lambda job: render(video, *job), jobs))
 
 
 if __name__ == "__main__":

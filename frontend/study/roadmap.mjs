@@ -287,8 +287,20 @@ function qualificationButtons() {
   );
   refreshResults = drawResults;
   results.append(summary, field('受験年（西暦）', year), actions, history);
+  const subject = node('select');
+  subject.setAttribute('aria-label', '学習する科目');
+  const subjectField = field('学習する科目', subject);
+  subjectField.className = 'nx-study-subject';
   function choose(id) {
     selected = id;
+    const names = studySubjects(id);
+    subjectField.hidden = names.length === 0;
+    subject.replaceChildren(
+      new Option('科目を指定しない', ''),
+      ...names.map((name) => new Option(name, name)),
+    );
+    const current = currentSubject(id);
+    subject.value = names.includes(current) ? current : '';
     caption.textContent = '学習する資格　' + nameOf(id);
     drawResults();
     for (const option of group.querySelectorAll('button')) {
@@ -303,7 +315,14 @@ function qualificationButtons() {
   }
   groupQualifications(group);
   choose(choices.some((item) => item.id === selected) ? selected : choices[0].id);
-  return { caption, group, results, value: () => selected };
+  return {
+    caption,
+    group,
+    results,
+    subjectField,
+    subject: () => subject.value,
+    value: () => selected,
+  };
 }
 
 function qualificationSelect(value, onChange) {
@@ -317,6 +336,12 @@ function currentQualification() {
   return typeof state !== 'undefined' && typeof mode40 !== 'undefined' && mode40 === 'qual'
     ? state.sel.id
     : selected;
+}
+function studySubjects(id) {
+  if (typeof data === 'undefined') return [];
+  const names = data.find((item) => item.id === id)?.subjects?.map((item) => item.n) || [];
+  if (['sekoE', 'sekoT', 'sekoP'].includes(id)) names.push('A問題', 'B問題');
+  return names;
 }
 function currentSubject(id) {
   return typeof state !== 'undefined' && state.sel.id === id && typeof sub === 'function'
@@ -408,6 +433,7 @@ function renderTick() {
   if (clock) clock.textContent = active ? label : '00:00:00';
   const cycle = body.querySelector('[data-study-cycle]');
   if (cycle && active) cycle.textContent = cycleInfo(active).detail;
+  body.querySelector('[data-adjustment][open]')?.refreshAdjustment();
   if (miniTimer) {
     if (!miniMatches(miniTimer)) closeMiniTimer();
     else miniTimer.draw(label);
@@ -658,8 +684,9 @@ async function openMiniTimer() {
         });
         // Safari PiP can omit WebVTT. Static exam labels stay visible throughout each cycle.
         const exam = looping && qualifications().find((item) => item.id === active.qualification);
+        const subjectIndex = exam ? studySubjects(exam.id).indexOf(active.subject) : -1;
         const playlist = exam
-          ? 'exams/' + encodeURIComponent(exam.id)
+          ? 'exams/' + encodeURIComponent(exam.id) + (subjectIndex < 0 ? '' : '-' + subjectIndex)
           : looping
             ? 'pomodoro'
             : 'clock';
@@ -787,6 +814,7 @@ async function collectAtHome(target, snapshot) {
   return saved;
 }
 function updateState(next) {
+  if (ledger.active && ledger.active.id !== next.active?.id) studyAudio.pause();
   ledger = next;
   renderHomeHarvest();
   updateJournal();
@@ -916,6 +944,7 @@ async function syncContext() {
   const target = hostScope();
   const ticket = ++contextTicket;
   if (scope !== target) {
+    studyAudio.pause();
     closeMiniTimer();
     lastGroveSync = '';
     groveStatus = '';
@@ -1014,59 +1043,119 @@ function renderPanel() {
   if (panel === 'sections') renderSections();
   renderTick();
 }
-async function start(id, mode) {
+async function start(id, mode, subject = currentSubject(id)) {
   return change((saved) => {
     recoverSession(saved, Date.now());
     startSession(saved, {
       id: crypto.randomUUID(),
       qualification: id,
-      subject: currentSubject(id),
+      subject,
       mode,
       now: Date.now(),
       owner,
     });
   }, '計測開始・端末に保存しました');
 }
-async function stop() {
+// Keep one contiguous interval so all existing history, sync and forest calculations
+// see the same net time. A deduction shortens the end, never the start.
+function adjustedTime(active, end, minutes, removeBreaks) {
+  const elapsed = end - active.start;
+  const breaks = removeBreaks
+    ? Math.floor(elapsed / 1800000) * 300000 + Math.max(0, (elapsed % 1800000) - 1500000)
+    : 0;
+  const omitted = minutes * 60000 + breaks;
+  if (!Number.isSafeInteger(minutes) || minutes < 0 || omitted >= elapsed) return null;
+  return { end: end - omitted, net: elapsed - omitted, omitted };
+}
+
+function adjustmentPanel(active) {
+  const box = node('details', '', 'nx-study-options');
+  const minutes = input('number', '0', { min: '0', max: '1440', step: '1' });
+  const breaks = input('checkbox', '');
+  const preview = node('p', '', 'muted');
+  const save = button(
+    '差し引いて登録',
+    () => stop({ id: active.id, minutes: minutes.valueAsNumber, removeBreaks: breaks.checked }),
+    'primary',
+  );
+  const update = () => {
+    const value = adjustedTime(active, Date.now(), minutes.valueAsNumber, breaks.checked);
+    save.disabled = !value || !value.omitted;
+    preview.textContent = value
+      ? '差引 ' + timeLabel(value.omitted) + '　登録 ' + timeLabel(value.net)
+      : '計測時間より短い分数を整数で入力してください。';
+  };
+  box.append(node('summary', '勉強していない時間を差し引く'), field('差し引く分数', minutes));
+  if (cycleId === active.id)
+    box.append(field('ポモドーロの休憩も除く（入力分と重複しないようにしてください）', breaks));
+  box.append(node('small', '開始時刻を保ち、差し引いた分だけ終了時刻を早めます。'), preview, save);
+  box.addEventListener('input', update);
+  box.addEventListener('toggle', update);
+  box.refreshAdjustment = update;
+  box.dataset.adjustment = '';
+  return box;
+}
+
+async function stop(adjustment = null) {
   const active = ledger.active;
-  if (!active) return;
+  if (!active || waiting) return;
+  if (adjustment && adjustment.id !== active.id) return feedback('計測対象が変更されました');
   const now = Date.now();
-  if (active.mode === 'external' && now - active.start > 24 * 3_600_000) {
+  const stale = active.mode === 'nexus' && now - active.checkedAt > 90000;
+  let end = stale ? active.checkedAt : now;
+  const overDay = active.mode === 'external' && now - active.start > 24 * 3600000;
+  if (overDay) {
     const endText = window.prompt(
       '24時間以上経過しています。実際の終了時刻（JST）を入力してください。形式：YYYY-MM-DDTHH:mm:ss',
       dateTime(active.checkedAt),
     );
     if (!endText) return;
-    const correctedEnd = parseTime(endText);
+    end = parseTime(endText);
     if (
-      !Number.isSafeInteger(correctedEnd) ||
-      correctedEnd <= active.start ||
-      correctedEnd > now ||
-      correctedEnd - active.start > 24 * 3_600_000
+      !Number.isSafeInteger(end) ||
+      end <= active.start ||
+      end > now ||
+      end - active.start > 24 * 3600000
     )
       return feedback('24時間以内の実際の終了時刻を確認してください');
-    await change((saved) => {
-      if (!finishSession(saved, active.id, correctedEnd)) throw Error('計測対象が変更されました');
-      enqueueGroveStudy(saved, active.id);
-    }, '学習時間を保存しました');
-    return;
   }
-  if (
+  if (adjustment) {
+    const value = adjustedTime(active, end, adjustment.minutes, adjustment.removeBreaks);
+    if (!value || !value.omitted)
+      return feedback('差引後の学習時間が残るように分数を確認してください。');
+    if (
+      !window.confirm(
+        nameOf(active.qualification) +
+          '　' +
+          active.subject +
+          '\n計測 ' +
+          timeLabel(end - active.start) +
+          ' − 未学習 ' +
+          timeLabel(value.omitted) +
+          '\n登録 ' +
+          timeLabel(value.net) +
+          '　終了 ' +
+          dateTime(value.end).replace('T', ' ') +
+          '（JST）\nこの内容で登録しますか？',
+      )
+    )
+      return;
+    end = value.end;
+  } else if (
+    !overDay &&
     active.mode === 'external' &&
     !window.confirm(
       nameOf(active.qualification) +
         'の外部学習 ' +
-        timeLabel(now - active.start) +
+        timeLabel(end - active.start) +
         (cycleId === active.id ? '（休憩込み・' + cycleInfo(active).detail + '）' : '') +
-        ' を登録しますか？ 未学習の時間が含まれる場合は履歴から修正してください。',
+        ' を登録しますか？ 差し引く場合はキャンセルし、タイマーの「勉強していない時間を差し引く」を開いてください。',
     )
   )
     return;
-  const stale = active.mode === 'nexus' && now - active.checkedAt > 90_000;
   await change((saved) => {
-    if (!finishSession(saved, active.id, stale ? active.checkedAt : now, stale))
-      throw Error('計測対象が変更されました');
-    enqueueGroveStudy(saved, active.id);
+    if (!finishSession(saved, active.id, end, stale)) throw Error('計測対象が変更されました');
+    if (end > active.start) enqueueGroveStudy(saved, active.id);
   }, '学習時間を保存しました');
 }
 function grove() {
@@ -1525,12 +1614,88 @@ function enableCycle(enabled = true) {
   } catch {}
   renderPanel();
 }
+const studyAudio = new Audio();
+studyAudio.loop = true;
+studyAudio.preload = 'none';
+studyAudio.volume = 0.4;
+const musicPanel = node('details', '', 'nx-study-options');
+const trackChoice = node('select');
+trackChoice.setAttribute('aria-label', '学習BGM');
+for (const [key, label] of [
+  ['', '無音'],
+  ['piano', '朝の書斎 ｜ ピアノ'],
+  ['rhodes', '静かな歩幅 ｜ ローファイ'],
+  ['ambient', '夜の余白 ｜ アンビエント'],
+]) {
+  trackChoice.append(new Option(label, key));
+}
+const musicToggle = button('再生', () => {
+  if (studyAudio.paused) void playMusic();
+  else studyAudio.pause();
+});
+const musicStatus = node('summary', '学習BGM ・ 無音');
+function refreshMusic() {
+  musicToggle.disabled = !trackChoice.value;
+  musicToggle.textContent = studyAudio.paused ? '再生' : '一時停止';
+  musicStatus.textContent =
+    '学習BGM ・ ' + (studyAudio.paused ? '停止中' : trackChoice.selectedOptions[0].textContent);
+}
+async function playMusic() {
+  try {
+    await studyAudio.play();
+  } catch (error) {
+    if (error.name !== 'AbortError')
+      feedback('BGMを再生できません。通信状態を確認し、再生を押してください。');
+  }
+  refreshMusic();
+}
+trackChoice.onchange = () => {
+  studyAudio.pause();
+  if (trackChoice.value) {
+    studyAudio.src = new URL(
+      '../../assets/study-music/' + trackChoice.value + '.mp3',
+      import.meta.url,
+    ).href;
+    void playMusic();
+  } else {
+    studyAudio.removeAttribute('src');
+    studyAudio.load();
+  }
+  refreshMusic();
+};
+studyAudio.addEventListener('playing', refreshMusic);
+studyAudio.addEventListener('pause', refreshMusic);
+musicToggle.disabled = true;
+const evidence = node(
+  'small',
+  '好きな曲は単純作業で注意を保つ助けになる場合があります。歌詞なしでも学習成績の向上は保証されません。曲は研究を参考にしたオリジナルです。',
+);
+for (const [label, doi] of [
+  ['注意の研究', '10.1007/s00426-020-01400-6'],
+  ['記憶・読解の研究', '10.5334/joc.273'],
+]) {
+  const link = node('a', label);
+  link.href = 'https://doi.org/' + doi;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  evidence.append('　', link);
+}
+musicPanel.append(
+  musicStatus,
+  trackChoice,
+  musicToggle,
+  node(
+    'small',
+    '曲を選ぶと繰り返し再生します。音量は端末で調整してください。読解や暗記では無音も試してください。',
+  ),
+);
+musicPanel.append(evidence);
 function renderTimer() {
   heading.textContent = '学習タイマー';
   const active = ledger.active;
   const clock = node('div', '00:00:00', 'nx-roadmap-clock');
   clock.dataset.studyClock = '';
-  body.append(clock);
+  body.append(clock, musicPanel);
   if (active) {
     body.append(
       node(
@@ -1544,7 +1709,8 @@ function renderTimer() {
           : 'NEXUS学習中（画面を離れると保存・停止）',
         'muted',
       ),
-      button('停止・登録', stop, 'primary'),
+      button('停止・登録', () => stop(), 'primary'),
+      adjustmentPanel(active),
     );
     if (active.mode !== 'external') {
       body.append(
@@ -1598,10 +1764,11 @@ function renderTimer() {
     body.append(
       picker.caption,
       picker.group,
+      picker.subjectField,
       picker.results,
       button(
         '学習を開始（アプリ移動後も継続）',
-        () => start(picker.value(), 'external'),
+        () => start(picker.value(), 'external', picker.subject()),
         'primary',
       ),
       button('小窓で学習を開始', async () => {
@@ -1609,15 +1776,17 @@ function renderTimer() {
           feedback('小窓はこの環境では利用できません。通常の開始ボタンで継続計測できます。');
           return;
         }
-        if (await start(picker.value(), 'external')) await openMiniTimer();
+        if (await start(picker.value(), 'external', picker.subject())) await openMiniTimer();
       }),
       button('ポモドーロで開始（集中25分・休憩5分）', async () => {
-        if (!(await start(picker.value(), 'external'))) return;
+        if (!(await start(picker.value(), 'external', picker.subject()))) return;
         enableCycle();
         if (supportsMiniTimer()) await openMiniTimer();
       }),
       node('small', '集中と休憩を自動で繰り返します。履歴には休憩も含まれます。'),
-      button('NEXUS内だけで計測（画面を離れると停止）', () => start(picker.value(), 'nexus')),
+      button('NEXUS内だけで計測（画面を離れると停止）', () =>
+        start(picker.value(), 'nexus', picker.subject()),
+      ),
       node('small', 'Goodnotes・ChatGPT・参考書などの学習も、停止・登録まで計測します。'),
     );
   }

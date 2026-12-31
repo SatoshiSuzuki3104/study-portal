@@ -167,11 +167,31 @@ def run_hls_timer(browser):
     }""")
     dialog = page.locator("#nx-roadmap-dialog")
     dialog.get_by_role("group", name="学習する資格").get_by_text("一建学", exact=True).click()
+    subjects = dialog.get_by_label("学習する科目", exact=True)
+    dialog.locator("button[value=design2]").click()
+    assert not subjects.is_visible()
+    dialog.locator("button[value=sekoE]").click()
+    assert subjects.locator("option").all_text_contents()[-2:] == ["A問題", "B問題"]
+    subjects.select_option(label="B問題")
+    dialog.locator("button[value=sekoP]").click()
+    assert subjects.input_value() != "B問題"
+    dialog.locator("button[value=arch]").click()
+    subjects.select_option(label="構造")
+    dialog.locator("summary").filter(has_text="学習BGM").click()
+    music = dialog.get_by_label("学習BGM", exact=True)
+    assert music.input_value() == "" and music.locator("option").count() == 4
+    if page.evaluate("!!document.createElement('audio').canPlayType('audio/mpeg')"):
+        music.select_option("piano")
+        dialog.get_by_role("button", name="一時停止", exact=True).click(timeout=12000)
+        music.select_option("")
+        assert dialog.get_by_role("button", name="再生", exact=True).is_disabled()
     dialog.get_by_text("ポモドーロで開始（集中25分・休憩5分）", exact=True).click()
     video = dialog.locator("video")
     video.wait_for()
-    assert video.evaluate("v=>v.loop && v.dataset.playlist.endsWith('/study-hls/exams/arch.m3u8')")
-    assert video.evaluate("v=>v.title.includes('一級建築士') && !v.textTracks.length")
+    assert video.evaluate(
+        "v=>v.loop && v.dataset.playlist.endsWith('/study-hls/exams/arch-3.m3u8')"
+    )
+    assert video.evaluate("v=>v.title.includes('一級建築士 ／ 構造') && !v.textTracks.length")
     cycle = dialog.locator("[data-study-cycle]")
     assert "集中 25:00" in cycle.inner_text()
     page.evaluate("testClock+=1500000")
@@ -179,7 +199,29 @@ def run_hls_timer(browser):
     page.evaluate("testClock+=300000")
     dialog.get_by_text("2セット目", exact=False).wait_for()
     assert "集中累計 00:25:00" in cycle.inner_text()
-    dialog.get_by_text("通常の経過表示に戻す", exact=True).click()
+    panel = dialog.locator("[data-adjustment]")
+    panel.locator("summary").click()
+    minutes = panel.locator('input[type="number"]')
+    apply = panel.get_by_text("差し引いて登録", exact=True)
+    minutes.fill("31")
+    assert apply.is_disabled()
+    minutes.fill("7")
+    panel.get_by_role("checkbox").check()
+    panel.get_by_text("差引 00:12:00　登録 00:18:00", exact=True).wait_for()
+    page.once("dialog", lambda prompt: prompt.dismiss())
+    apply.click()
+    assert page.locator("#nx-roadmap-launch.is-running").count() == 1
+    page.once("dialog", lambda prompt: prompt.accept())
+    apply.click()
+    dialog.get_by_text("学習時間を保存しました", exact=True).wait_for()
+    saved = page.evaluate("""async () => {
+      const core = await import('/frontend/study/roadmap-core.mjs');
+      return core.createLedgerRepository(indexedDB).read(window.portalDiscoveryContext().scope)
+    }""")
+    assert not saved["active"] and len(saved["sessions"]) == 1
+    row = saved["sessions"][0]
+    assert row["subject"] == "構造" and row["end"] - row["start"] == 18 * 60000
+    dialog.get_by_text("学習を開始（アプリ移動後も継続）", exact=True).click()
     dialog.locator("[data-study-mini]").click()
     assert video.evaluate("v=>!v.loop && v.dataset.playlist.endsWith('/study-hls/clock.m3u8')")
     assert video.evaluate("v=>v.title && v.textTracks[0].cues[0].text === v.title")
