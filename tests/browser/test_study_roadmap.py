@@ -902,7 +902,7 @@ def run_kitchen(browser, width):
     assert kitchen.get_by_role("button", name="かぼちゃのポタージュ", exact=True).is_visible()
     assert kitchen.locator(".nx-kitchen-ingredient .nx-material-icon").first.is_visible()
     kitchen.get_by_role("button", name="絞り込み解除").click()
-    assert kitchen.get_by_text("90件", exact=False).first.is_visible()
+    assert kitchen.get_by_text("98件", exact=False).first.is_visible()
     assert kitchen.locator(".nx-kitchen-recipe img").count() == 0
     kitchen.get_by_role("button", name="ケチャップオムライス", exact=True).click()
     generated = kitchen.locator(".nx-kitchen-detail .nx-recipe-generated")
@@ -920,11 +920,24 @@ def run_kitchen(browser, width):
     kitchen.get_by_role("button", name="絞り込み解除").click()
     dialog.get_by_role("button", name="おうちレシピ", exact=True).click()
     kitchen = dialog.locator(".nx-kitchen")
-    assert kitchen.locator(".nx-kitchen-recipe").count() == 10
-    assert kitchen.get_by_text("10件", exact=False).first.is_visible()
+    assert kitchen.locator(".nx-kitchen-recipe").count() == 18
+    assert kitchen.get_by_text("18件", exact=False).first.is_visible()
     assert kitchen.locator(".nx-kitchen-recipe.is-selected").count() == 1
-    assert kitchen.locator(".nx-kitchen-recipe img").count() == 10
+    assert kitchen.locator(".nx-kitchen-recipe img").count() == 18
     assert kitchen.locator(".nx-kitchen-recipe .nx-recipe-generated").count() == 0
+    kitchen.get_by_role("button", name="大学芋", exact=True).click()
+    detail = kitchen.locator(".nx-kitchen-detail")
+    detail.locator("img").evaluate("image => image.decode()")
+    assert (
+        detail.get_by_role("link", name="Ocdp")
+        .get_attribute("href")
+        .endswith("Daigaku-imo_002.jpg")
+    )
+    assert (
+        detail.get_by_role("link", name="原典の完成写真", exact=False)
+        .get_attribute("href")
+        .endswith("/recipe/daigakuimo/")
+    )
     kitchen.get_by_role("button", name="サバの味噌煮", exact=True).click()
     kitchen.locator("img").first.scroll_into_view_if_needed()
     kitchen.locator("img").first.evaluate("image => image.decode()")

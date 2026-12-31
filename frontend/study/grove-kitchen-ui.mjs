@@ -296,7 +296,7 @@ export function kitchenPanel({ state, demo, run, onView, node, button, generated
       }[requirement];
       const info = withMaterialIcon(
         node('span', ingredient.name + ' ' + amount + ' ｜ ' + requirementLabel),
-        ingredient.gameMaterialId ?? id,
+        id === 'tofu' ? id : (ingredient.gameMaterialId ?? id),
       );
       if (note) info.append(node('small', note));
       const stock = ingredient.gameMaterialId
