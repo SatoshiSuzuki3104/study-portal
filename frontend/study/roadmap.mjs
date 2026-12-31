@@ -534,13 +534,25 @@ async function runGroveSync() {
       qualificationIds,
       currentScope: () => (scope === hostScope() && !waiting ? scope : null),
     });
-    const result = await synchronizeGrove({
+    const syncOptions = {
       scope: target,
       localStore,
       remoteStore,
       now: Date.now,
       qualificationIds,
-    });
+    };
+    let result = await synchronizeGrove(syncOptions);
+    // A legacy client may have saved unrelated fields in the same account row.
+    // Re-read both replicas once. Never replay a rejected payload blindly.
+    if (
+      result.reason === 'remote-cas-rejected' &&
+      scope === target &&
+      target === hostScope() &&
+      !waiting &&
+      !document.hidden &&
+      navigator.onLine !== false
+    )
+      result = await synchronizeGrove(syncOptions);
     if (scope !== target || target !== hostScope()) return;
     if (result.action === 'synced') {
       const saved = await collectAtHome(target, await storage.read(target));
