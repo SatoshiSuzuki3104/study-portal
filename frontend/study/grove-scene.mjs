@@ -1,3 +1,4 @@
+import { paintLandmarks } from './grove-landmarks.mjs';
 // The planting order is shared with the timer forest.
 import { TREE_SPECIES, CELESTIAL_FUSIONS, seasonForMonth } from './grove-tree-catalog.mjs';
 import { SPECIES, variantAppearance } from './grove-catalog.mjs';
@@ -597,7 +598,7 @@ function skyLayer(ctx, light, id, t) {
       }
     }
   }
-  ctx.globalAlpha = overcast ? 0.44 : 1;
+  ctx.globalAlpha = id === 'sun' || id === 'moon' ? 0 : overcast ? 0.44 : 1;
   glow(ctx, x, y, night ? 102 : 215, night ? '#a3dcf681' : '#fff1abde');
   glow(ctx, x, y, 58, '#ffefca99');
   oval(ctx, x, y, night ? 25 : 32, night ? 25 : 32, night ? '#fff0ce' : '#fffee1');
@@ -611,6 +612,7 @@ function skyLayer(ctx, light, id, t) {
         2 + (i % 4),
         '#babaab50',
       );
+  ctx.globalAlpha = overcast ? 0.44 : 1;
   for (let i = 0; i < (overcast ? 15 : 7); i++) {
     const cx = ((noise(i + 45) * 1600 + t * (4 + (i % 4) * 2)) % 1600) - 200;
     const cy = 30 + noise(i + 49) * 155;
@@ -979,8 +981,10 @@ function atmosphere(ctx, id, t, weather) {
     if (deep) {
       const y = H - ((p * H + t * (12 + noise(i) * 21)) % H);
       const bx = x + Math.sin(y * 0.021 + i) * 9;
+      ctx.globalAlpha = Math.min(1, 0.1 + y / 620);
       oval(ctx, bx, y, 1 + (i % 4), 1 + (i % 4), '#96f7ff49');
       if (i % 6 === 0) glow(ctx, bx, y, 16, '#48ffe883');
+      ctx.globalAlpha = 1;
     } else if (sea) {
       const y = 225 + ((p * 575 + t * 14) % 575);
       const sx = x + Math.sin(t + i) * 19;
@@ -1277,6 +1281,7 @@ function animateGrove(
         field(land, id, light);
         if (river) stream(land, id, night);
       }
+      paintLandmarks(land, id, light, { oval, line, star, gradient, glow, noise });
     }
     if (!deep) skyLayer(ctx, light, id, t);
     ctx.drawImage(land.canvas, 0, 0, W, H);
