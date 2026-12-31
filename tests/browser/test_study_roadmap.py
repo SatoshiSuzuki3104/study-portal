@@ -354,6 +354,11 @@ def run_grove(browser, width):
       return [false, true].every(night => {
         const prints = BIOMES.map(({id}) => {
           const tile = landscapePreview(id, [], night);
+          if (!night && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            const next = landscapePreview(id, [], night, 1250);
+            if (next.toDataURL() === tile.toDataURL()) throw Error('Static landscape: ' + id);
+            next.width = 0;
+          }
           const pixels = tile.getContext('2d').getImageData(0, 0, 240, 160).data;
           let hash = 0;
           for(let i = 0; i < pixels.length; i+=13) hash = (hash * 31 + pixels[i]) | 0;
