@@ -8,6 +8,7 @@ import {
   filterKitchenRecipes,
 } from './grove-kitchen-catalog.mjs';
 import { recipeChecklist } from './grove-ecosystem.mjs';
+import { withMaterialIcon } from './grove-material-icons.mjs';
 
 // This list records user intentions only. No game reward, inventory, event or
 // learning record is changed by a real-world checkbox or favourite.
@@ -282,7 +283,10 @@ export function kitchenPanel({ state, demo, run, onView, node, button }) {
         optional: 'お好み',
         alternative: '選択材料',
       }[requirement];
-      const info = node('span', ingredient.name + ' ' + amount + ' ｜ ' + requirementLabel);
+      const info = withMaterialIcon(
+        node('span', ingredient.name + ' ' + amount + ' ｜ ' + requirementLabel),
+        ingredient.gameMaterialId,
+      );
       if (note) info.append(node('small', note));
       const stock = ingredient.gameMaterialId
         ? '森：' + (state.inventory[ingredient.gameMaterialId] ?? 0) + '個（対応素材）'
