@@ -1,6 +1,7 @@
 // The planting order is shared with the timer forest.
 import { TREE_SPECIES, CELESTIAL_FUSIONS, seasonForMonth } from './grove-tree-catalog.mjs';
 import { SPECIES, variantAppearance } from './grove-catalog.mjs';
+import { MINIMUM_FOOD_POPULATION } from './grove-ecosystem.mjs';
 import { jstDate } from './roadmap-core.mjs';
 
 const W = 1200;
@@ -1091,7 +1092,7 @@ function treesFor(entries, id, light) {
       drawTree(g, species, 0, 0, 1, false);
       g.restore();
       lighting(g, id, light, cell.size);
-      return (ctx, t) => {
+      return (ctx, t, tilt) => {
         ctx.save();
         ctx.translate(cell.x, cell.y);
         ctx.scale(cell.size, cell.size);
@@ -1105,6 +1106,7 @@ function treesFor(entries, id, light) {
           oval(ctx, shift / 2, 3, 54 + Math.abs(shift) * 0.42, 13, '#102b383d', -shift * 0.003);
           oval(ctx, 0, 1, 24, 7, '#15282e57');
         }
+        if (tilt) ctx.rotate(tilt(cell.x));
         const wind = Math.sin(t * 1.45 + cell.x / 230) + 0.42 * Math.sin(t * 2.8 + cell.y / 42);
         ctx.transform(1, 0, wind * (light.weather === 3 ? 0.055 : 0.032), 1, 0, 0);
         ctx.drawImage(sprite, -96, -196);
@@ -1168,7 +1170,9 @@ function wander(a, art, species, appearance, id, i, entries) {
     return () => {};
   }
   const { start, length, y, size } = trail;
-  art.style.transformOrigin = '50% 75%';
+  // Match the 80-unit swept box used by animalTrail, independent of CSS width.
+  a.style.width = (80 / W) * 100 + '%';
+  art.style.transformOrigin = 'center';
   let elapsed = i * 5.7,
     previous = 0,
     held = false,
@@ -1191,9 +1195,11 @@ function wander(a, art, species, appearance, id, i, entries) {
     const x = start + length * (0.5 + 0.49 * Math.sin(p));
     const right = Math.cos(p) > 0;
     a.style.left = (x / W) * 100 + '%';
-    a.style.top = ((y - 27) / H) * 100 + '%';
+    a.style.top = ((y - 40 * size) / H) * 100 + '%';
     art.style.transform = 'scale(' + (right !== swim ? size : -size) + ',' + size + ')';
-    drawAnimal(art, species, appearance, elapsed, id, light, size);
+    const gait =
+      species.motion === 'walk' ? ((right ? x : -x) * Math.PI) / (18 * size) : elapsed * 9;
+    drawAnimal(art, species, appearance, elapsed, id, light, size, gait);
   };
 }
 
@@ -1207,6 +1213,7 @@ function animateGrove(
   title,
   visitors,
   still = false,
+  trial,
 ) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
@@ -1275,7 +1282,11 @@ function animateGrove(
     ctx.drawImage(land.canvas, 0, 0, W, H);
     if (river) flowing(ctx, id, t, night);
     if (patterns.length && night && !deep) drawConstellations(ctx, patterns);
-    for (const tree of trees) tree(ctx, t);
+    const player = trial?.player;
+    const effect = player?.update(time, reduced.matches);
+    const tilt = effect ? (x) => player.treeTilt(effect, x) : null;
+    for (const tree of trees) tree(ctx, t, tilt);
+    if (effect) player.paint(ctx, effect);
     for (const move of visitors) move(t, light);
     atmosphere(ctx, id, t, weather);
   }
@@ -1286,6 +1297,11 @@ function animateGrove(
     if (!document.hidden && !stage.hidden) paint(performance.now());
     setTimeout(() => requestAnimationFrame(frame), reduced.matches ? 10000 : 55);
   }
+  if (trial)
+    trial.refresh = () => {
+      if (reduced.matches && stage.isConnected && !document.hidden && !stage.hidden)
+        paint(performance.now());
+    };
   paint(0);
   if (!still) requestAnimationFrame(frame);
 }
@@ -1300,13 +1316,13 @@ function drawConstellations(ctx, patterns) {
     for (const [x, y] of points) star(ctx, x, y, 3.5, '#fff6c3');
   }
 }
-function drawAnimal(canvas, species, appearance, t, id, light, size) {
+function drawAnimal(canvas, species, appearance, t, id, light, size, gait) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, 80, 80);
   ctx.save();
-  const beat = Math.sin(t * 9),
+  const beat = Math.sin(gait),
     step = beat * 2.6;
   const natural = {
     fennec: '#efd3a2',
@@ -1534,7 +1550,7 @@ function drawAnimal(canvas, species, appearance, t, id, light, size) {
 function projection(cell) {
   return [(cell.x / W) * 100, (cell.y / H) * 100];
 }
-function fusionResult(left, right) {
+export function fusionResult(left, right) {
   const recipe = CELESTIAL_FUSIONS.find(
     ([a, b]) =>
       (a === left.speciesId && b === right.speciesId) ||
@@ -1555,10 +1571,15 @@ export function groveScene({
   run,
   lastEvent,
   map,
+  paper,
 }) {
   const root = n('div', '', 'nx-grove-world');
   const stage = n('div', '', 'nx-grove-stage');
   stage.dataset.biome = biome.id;
+  if (paper) {
+    stage.dataset.stageId = paper.stageId;
+    stage.dataset.artVersion = paper.version;
+  }
   stage.dataset.terrain =
     biome.id === 'ocean' ? 'open-water' : biome.id === 'abyss' ? 'seafloor' : 'island';
   const canvas = n('canvas');
@@ -1566,12 +1587,19 @@ export function groveScene({
   canvas.height = H;
   canvas.className = 'nx-grove-landscape';
   canvas.setAttribute('role', 'img');
-  canvas.setAttribute('aria-label', '斜俯瞰の' + biome.name + '・樹木' + trees.length + '本');
-  const cells = forestPlots(biome.id);
+  canvas.setAttribute(
+    'aria-label',
+    (paper ? '厚紙の立体模型・' : '斜俯瞰の') + biome.name + '・樹木' + trees.length + '本',
+  );
+  const cells = paper?.plots ?? forestPlots(biome.id);
   const entries = trees
-    .slice(0, 25)
-    .map((tree, i) => ({ tree, cell: cells[i], species: speciesById.get(tree.speciesId) }))
-    .filter((e) => e.species);
+    .slice(0, cells.length)
+    .map((tree, i) => ({
+      tree,
+      cell: paper ? cells.find((cell) => cell.i === paper.positions[tree.id]) : cells[i],
+      species: speciesById.get(tree.speciesId),
+    }))
+    .filter((e) => e.species && e.cell);
   const visitors = [];
   stage.append(canvas);
   if (patterns.length && biome.id !== 'abyss') {
@@ -1582,7 +1610,17 @@ export function groveScene({
   }
   const stageTitle = n('div', '', 'nx-grove-stage-title');
   const skyLabel = n('small');
-  stageTitle.append(n('strong', biome.name + '　' + trees.length + '/25'), skyLabel);
+  stageTitle.append(
+    n(
+      'strong',
+      (paper ? (paper.version === 'premium' ? 'B11' : 'B11 春の紙庭園') : biome.name) +
+        '　' +
+        trees.length +
+        '/' +
+        cells.length,
+    ),
+    skyLabel,
+  );
 
   stage.append(stageTitle);
   const basket = button(
@@ -1599,6 +1637,28 @@ export function groveScene({
   const announcement = n('div', '', 'nx-grove-scene-live');
   announcement.setAttribute('role', 'status');
   stage.append(announcement);
+  if (paper?.onPlant) {
+    const occupied = new Set(Object.values(paper.positions));
+    for (const cell of cells) {
+      if (occupied.has(cell.i)) continue;
+      const spot = button('＋', () => paper.onPlant(cell.i));
+      spot.setAttribute('aria-label', '空き地 ' + (cell.i + 1) + ' に植樹');
+      spot.dataset.plotId = String(cell.i);
+      spot.style.cssText =
+        'position:absolute;z-index:95;transform:translate(-50%,-50%);border-radius:50%;' +
+        'min-width:28px;min-height:28px;padding:0;background:#fff9dc;color:#54754f;' +
+        'border:1px dashed #78996d;';
+      if (paper.version === 'premium') {
+        spot.style.background = '#f7efd6cf';
+        spot.style.color = '#3e4c2c';
+        spot.style.border = '1px solid #6e7756';
+        spot.style.boxShadow = '0 1px 4px #49432b36';
+      }
+      spot.style.left = (cell.x / W) * 100 + '%';
+      spot.style.top = (cell.y / H) * 100 + '%';
+      stage.append(spot);
+    }
+  }
   const inspector = n('div', '', 'nx-grove-inspector');
   inspector.setAttribute('role', 'region');
   inspector.setAttribute('aria-label', '木と動物の情報');
@@ -1683,8 +1743,9 @@ export function groveScene({
     const ac = art.getContext('2d');
     if (ac) {
       ac.translate(75, 124);
-      ac.scale(2.65, 2.65);
-      drawTree(ac, e.species, 0, 0, 1);
+      ac.scale(paper ? 1.9 : 2.65, paper ? 1.9 : 2.65);
+      if (paper) paper.drawTree(ac, e.species, 0, 0);
+      else drawTree(ac, e.species, 0, 0, 1);
     }
     const material = n('div', '', 'nx-grove-material');
     const token = n('canvas');
@@ -1766,8 +1827,9 @@ export function groveScene({
     const ac = art.getContext('2d');
     if (ac) {
       ac.translate(65, 112);
-      ac.scale(2.3, 2.3);
-      drawTree(ac, e.species, 0, 0, 1, false);
+      ac.scale(paper ? 1.7 : 2.3, paper ? 1.7 : 2.3);
+      if (paper) paper.drawTree(ac, e.species, 0, 0);
+      else drawTree(ac, e.species, 0, 0, 1, false);
     }
     stage.append(art);
     return art;
@@ -1819,8 +1881,8 @@ export function groveScene({
     );
     el.setAttribute('aria-label', entry.species.name + 'を選択');
     el.dataset.treeId = entry.tree.id;
-    el.style.width = Math.max(7, entry.cell.size * 12) + '%';
-    el.style.height = Math.max(12, entry.cell.size * 21) + '%';
+    el.style.width = Math.max(7, entry.cell.size * (paper ? 17 : 12)) + '%';
+    el.style.height = Math.max(12, entry.cell.size * (paper ? 28 : 21)) + '%';
     el.style.left = x + '%';
     el.style.top = y + '%';
     el.style.zIndex = String(100 + Math.round(entry.cell.y / 10));
@@ -1891,6 +1953,29 @@ export function groveScene({
         mark();
         const actions = [];
         if (!species.protected) {
+          const population = animals.filter(
+            (row) =>
+              row.island === animal.island &&
+              row.speciesId === animal.speciesId &&
+              row.status === 'active',
+          ).length;
+          const enough = population >= MINIMUM_FOOD_POPULATION;
+          if (animal.status === 'resting') actions.push(n('p', '休養中です。素材は採取済みです。'));
+          else {
+            if (!species.food)
+              actions.push(n('p', '素材採取でHPが0になると素材を受け取り、この個体は休養します。'));
+            if (species.food || species.meatId)
+              actions.push(
+                n(
+                  'p',
+                  '同じ島の活動中の仲間 ' +
+                    population +
+                    '匹 ／ 食肉加工には' +
+                    MINIMUM_FOOD_POPULATION +
+                    '匹以上必要です。HPが0になると加工が完了し、個体は島を離れます。',
+                ),
+              );
+          }
           const collect = button(
             species.name + 'の素材採取',
             () => {
@@ -1899,7 +1984,7 @@ export function groveScene({
             },
             'nx-grove-harvest',
           );
-          collect.disabled = animal.status !== 'active';
+          collect.disabled = animal.status !== 'active' || (species.food && !enough);
           actions.push(collect);
           if (species.meatId) {
             const meat = button(
@@ -1914,7 +1999,7 @@ export function groveScene({
               },
               'nx-grove-harvest',
             );
-            meat.disabled = collect.disabled;
+            meat.disabled = collect.disabled || !enough;
             actions.push(meat);
           }
         } else actions.push(n('p', '観察のみ（採取・食肉加工不可）'));
@@ -1933,20 +2018,47 @@ export function groveScene({
     art.width = 80;
     art.height = 80;
     visitors.push(
-      wander(
-        a,
-        art,
-        species,
-        variantAppearance(species.biomeId, animal.variantId),
-        biome.id,
-        i,
-        entries,
-      ),
+      paper
+        ? paper.visitor(a, art, species, i)
+        : wander(
+            a,
+            art,
+            species,
+            variantAppearance(species.biomeId, animal.variantId),
+            biome.id,
+            i,
+            entries,
+          ),
     );
     a.append(art, n('span', species.name, 'nx-grove-animal-tag'));
     stage.append(a);
   }
-  animateGrove(stage, canvas, biome.id, nightPreview, entries, patterns, skyLabel, visitors);
+  const trial = demo && !paper ? {} : null;
+  if (paper)
+    paper.animate({
+      stage,
+      canvas,
+      entries,
+      visitors,
+      title: skyLabel,
+      nightPreview,
+      newTreeId: paper.newTreeId,
+      season: paper.season,
+      harvestId: paper.harvestId,
+    });
+  else
+    animateGrove(
+      stage,
+      canvas,
+      biome.id,
+      nightPreview,
+      entries,
+      patterns,
+      skyLabel,
+      visitors,
+      false,
+      trial,
+    );
   if (lastEvent?.type === 'harvest') {
     const e = entries.find((e) => e.tree.id === lastEvent.treeId);
     if (e) {
@@ -1974,6 +2086,21 @@ export function groveScene({
   mark();
   const side = n('div', '', 'nx-grove-side');
   if (map) side.append(map);
+  if (trial) {
+    import('./grove-phenomena.mjs')
+      .then(({ trialPlayer }) => {
+        trial.player = trialPlayer(
+          biome.id,
+          { n, button, oval, line, gradient, star },
+          nightPreview,
+          trial.refresh,
+        );
+        if (trial.player) side.prepend(trial.player.panel);
+      })
+      .catch(() => {
+        /* Optional trial may be unavailable offline. */
+      });
+  }
   side.append(inspector);
   root.append(stage, side);
   return root;

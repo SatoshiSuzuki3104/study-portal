@@ -75,9 +75,20 @@ export function syncTrees(saved, scope, now) {
   const total = [...timeByDay(records).values()].reduce((a, b) => a + b, 0);
   if (total < (game.plants.length + 1) * TREE_MS) return;
   let elapsed = 0;
+  const covered = [];
   for (const row of records.sort((a, b) => a.end - b.end)) {
-    elapsed += row.end - row.start;
-    while ((game.plants.length + 1) * TREE_MS <= elapsed) {
+    // Synchronized histories can overlap. Merge the already counted tail in
+    // chronological end order so each elapsed millisecond earns at most one tree.
+    let start = row.start;
+    let replaced = 0;
+    while (covered.length && covered.at(-1).end >= start) {
+      const previous = covered.pop();
+      replaced += previous.end - previous.start;
+      start = Math.min(start, previous.start);
+    }
+    covered.push({ start, end: row.end });
+    elapsed += row.end - start - replaced;
+    while ((game.plants.length + 1) * TREE_MS <= Math.min(elapsed, total)) {
       const ordinal = game.plants.length + 1;
       const island = Math.floor((ordinal - 1) / TREES_PER_ISLAND);
       // A bounded draw context avoids cloning the entire lifetime collection for each old tree.

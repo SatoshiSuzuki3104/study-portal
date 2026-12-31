@@ -262,3 +262,152 @@ test('exam results preserve repeat attempts, reject conflicts and restore older 
   backup.examResults[0].year = 2027;
   assert.throws(restore, /不正/);
 });
+
+test('two devices retain overlapping sessions but count elapsed time once across JST midnight', async () => {
+  const core = await load();
+  const rows = [
+    { qualification: 'met', start: base + hour, end: base + 3 * hour },
+    { qualification: 'met', start: base, end: base + 2 * hour },
+    { qualification: 'arch', start: base, end: base + hour },
+  ];
+  assert.deepEqual(
+    [...core.timeByDay(rows)],
+    [
+      ['2026-12-30', 60000],
+      ['2026-12-31', 3 * hour - 60000],
+    ],
+  );
+  assert.equal(core.hoursThrough(rows, 'met'), 3);
+  assert.equal(core.hoursThrough(rows, 'met', base + 2 * hour), 2);
+  assert.equal(core.hoursThrough(rows, 'arch'), 1);
+  assert.equal(rows.length, 3);
+});
+
+test('restore a synchronized snapshot with overlapping IDs, including partial and repeated restore', async () => {
+  const core = await load();
+  const source = active(core);
+  core.finishSession(source, 'one', base + 2 * hour);
+  source.sessions.push({
+    ...source.sessions[0],
+    id: 'two',
+    start: base + hour,
+    end: base + 3 * hour,
+  });
+  const ledger = core.emptyLedger();
+  const restore = () => core.mergeBackup(ledger, structuredClone(source), ['met'], base + 4 * hour);
+  ledger.sessions.push(structuredClone(source.sessions[0]));
+  restore();
+  restore();
+  assert.equal(ledger.sessions.length, 2);
+  assert.equal(core.hoursThrough(ledger.sessions, 'met'), 3);
+  source.sessions[1].end++;
+  assert.throws(restore, /同じ記録ID/);
+  assert.equal(ledger.sessions[1].end, base + 3 * hour);
+});
+
+test('conflict backup validates both candidates and retains both branches after either choice', async () => {
+  const c = await load();
+  const original = active(c);
+  c.finishSession(original, 'one', base + hour);
+  function branch(subject) {
+    const d = structuredClone(original);
+    c.saveManualSession(d, { ...d.sessions[0], subject, edit: true, now: base + 2 * hour });
+    return d.sessions[0];
+  }
+  const pair = { local: branch('A'), shared: branch('B') };
+  const backup = { ...c.emptyLedger(), sessions: [pair.shared], timerConflicts: [pair] };
+  const restore = (d, choice, src = backup) =>
+    c.mergeBackup(d, src, ['met'], base + 4 * hour, { timerChoice: choice });
+  for (const choice of ['local', 'shared']) {
+    const ledger = c.emptyLedger();
+    restore(ledger, choice);
+    restore(ledger, choice);
+    assert.equal(ledger.sessions.length, 1);
+    assert.equal(ledger.sessions[0].subject, pair[choice].subject);
+    assert.deepEqual(
+      ledger.sessions[0].revisions.map((row) => row.subject),
+      ['', 'B', '', 'A'],
+    );
+    assert.throws(() => restore(ledger, choice === 'local' ? 'shared' : 'local'), /同じ記録ID/);
+    assert.equal(ledger.sessions[0].subject, pair[choice].subject);
+    const bad = structuredClone(backup);
+    bad.timerConflicts[0][choice === 'local' ? 'shared' : 'local'].qualification = 'unknown';
+    assert.throws(() => restore(c.emptyLedger(), choice, bad), /競合候補/);
+  }
+  assert.throws(() => restore(c.emptyLedger(), undefined), /競合候補/);
+});
+
+test('a third offline edit can be resolved after choosing a later end on another device', async () => {
+  const c = await load();
+  const original = active(c);
+  c.finishSession(original, 'one', base + hour);
+  function edit(subject, end, at) {
+    const d = structuredClone(original);
+    c.saveManualSession(d, {
+      ...d.sessions[0],
+      subject,
+      end: base + end * hour,
+      edit: true,
+      now: base + at * hour,
+    });
+    return d.sessions[0];
+  }
+  const now = base + 8 * hour;
+  const shared = c.resolveTimerConflict(
+    { local: edit('A', 1, 2), shared: edit('B', 5, 6) },
+    'shared',
+    ['met'],
+    now,
+  );
+  const pair = { shared, local: edit('C', 1, 3) };
+  const backup = { ...c.emptyLedger(), sessions: [shared], timerConflicts: [pair] };
+  for (const timerChoice of ['local', 'shared']) {
+    const expected = c.resolveTimerConflict(pair, timerChoice, ['met'], now);
+    assert.deepEqual(
+      expected.revisions.map((r) => r.subject),
+      ['', 'B', '', 'A', 'B', '', 'C'],
+    );
+    assert.equal(expected.revisions[4].changedAt, base + 6 * hour);
+    const d = c.emptyLedger();
+    for (const time of [now, now + hour]) {
+      c.mergeBackup(d, JSON.parse(JSON.stringify(backup)), ['met'], time, { timerChoice });
+      assert.deepEqual(d.sessions, [expected]);
+    }
+  }
+});
+
+test('restored overlapping device histories do not duplicate commemorative grove trees', async () => {
+  const core = await load();
+  const { syncTrees, TREE_MS } = await import('../../frontend/study/grove-log.mjs');
+  const now = base + 4 * hour;
+  const source = core.emptyLedger();
+  const minute = 60_000;
+  const intervals = [
+    [0, 60],
+    [0, 60],
+    [30, 90],
+    [100, 125],
+  ];
+  source.sessions = intervals.map(([start, end], index) => ({
+    id: 'device-' + index,
+    qualification: 'met',
+    subject: '',
+    mode: 'external',
+    review: false,
+    start: base + start * minute,
+    end: base + end * minute,
+  }));
+  const ledger = core.emptyLedger();
+  core.mergeBackup(ledger, source, ['met'], now);
+  syncTrees(ledger, 'account', now);
+  const expected = Math.floor((115 * minute) / TREE_MS);
+  assert.equal(ledger.groveLog.plants.length, expected);
+  assert.equal(ledger.groveLog.plants[2].sourceId, 'device-2');
+  assert.equal(ledger.groveLog.plants[3].sourceId, 'device-3');
+  const first = structuredClone(ledger.groveLog.plants);
+  core.mergeBackup(ledger, source, ['met'], now);
+  syncTrees(ledger, 'account', now);
+  assert.deepEqual(ledger.groveLog.plants, first);
+  assert.equal(ledger.grove, undefined);
+  assert.equal(ledger.groveStudyQueue, undefined);
+});

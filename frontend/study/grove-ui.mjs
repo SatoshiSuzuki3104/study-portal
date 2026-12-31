@@ -1,5 +1,5 @@
 import { BIOMES, SPECIES, VARIANTS, variantAppearance } from './grove-catalog.mjs';
-import { groveScene, landscapePreview } from './grove-scene.mjs';
+import { groveScene, landscapePreview, fusionResult } from './grove-scene.mjs';
 import {
   explorationMap,
   harvestRoom,
@@ -14,6 +14,7 @@ import {
   FANTASY_FLAVOURS,
   PROCESSING_RECIPES,
 } from './grove-cuisine-catalog.mjs';
+import { kitchenPanel } from './grove-kitchen-ui.mjs';
 import { availableHarvestOrdinals } from './grove-mvp.mjs';
 import {
   unlockedIslandCount,
@@ -36,7 +37,7 @@ const REPO = 'https://github.com/SatoshiSuzuki3104/study-portal';
 const DEV_LOG = [
   [
     '2026-12-30T10:09:53+09:00',
-    '最初の学習の森：25分で木1本・25本で新しい島（PR作成）',
+    '最初のひびの森：25分で木1本・25本で新しい島（PR作成）',
     '/pull/815',
   ],
   [
@@ -857,7 +858,42 @@ export function grovePanel({
   onReset,
 }) {
   const wrapper = node('div', '', 'nx-grove');
-  const label = node('h2', demo ? '試遊の森' : '学習の森・育成');
+  if (view === 'paper' || view === 'paper-classic') {
+    const classic = view === 'paper-classic';
+    const paperRoot = node('section', '', 'nx-grove-card');
+    paperRoot.append(node('p', '紙庭園を読み込んでいます…'));
+    const top = node('div', '', 'nx-grove-islandbar');
+    top.append(
+      node('h2', classic ? 'B11 ペーパークラフト・旧版' : 'B11 ペーパークラフト・新版'),
+      button(classic ? '新版へ切替' : '旧版へ切替', () =>
+        onView(classic ? 'paper' : 'paper-classic'),
+      ),
+      button('森へ戻る', () => onView('forest')),
+    );
+    wrapper.append(top, paperRoot);
+    void import('./grove-paper-trial.mjs')
+      .then(async ({ mountPaperTrial }) => {
+        const art = classic
+          ? undefined
+          : await import('./grove-paper-premium.mjs').then(({ loadPremiumPaperArt }) =>
+              loadPremiumPaperArt(),
+            );
+        if (paperRoot.isConnected) mountPaperTrial(paperRoot, applyGroveAction, materialName, art);
+      })
+      .catch(() => {
+        if (paperRoot.isConnected)
+          paperRoot.replaceChildren(
+            node(
+              'p',
+              classic
+                ? '紙庭園を読み込めません。オンラインで再度開いてください。'
+                : '新版の紙庭園を読み込めません。オンラインで再度開くか、旧版へ切り替えてください。',
+            ),
+          );
+      });
+    return wrapper;
+  }
+  const label = node('h2', demo ? '試遊の森' : 'ひびの森・育成');
   if (demo) {
     let clicks = 0;
     label.addEventListener('click', () => {
@@ -916,6 +952,7 @@ export function grovePanel({
     toolbar.append(
       button(state ? '確定した学習報酬を確認' : '森を開始・学習報酬を受け取る', onClaim),
     );
+  toolbar.append(button('B11 ペーパークラフト（試遊）', () => onView('paper')));
   if (!state) toolbar.append(button('全ステージを一望', () => onView('atlas')));
   if (view === 'atlas') {
     wrapper.append(
@@ -945,6 +982,7 @@ export function grovePanel({
     ['forest', '森・動物'],
     ['inventory', '倉庫・加工'],
     ['cuisine', '料理'],
+    ['kitchen', '森のキッチン'],
     ['fusion', '合成・星座'],
     ['collection', '図鑑・履歴'],
   ]) {
@@ -954,6 +992,10 @@ export function grovePanel({
   }
   wrapper.append(tabs);
   const run = (type, data) => onAction({ type, data });
+  if (view === 'kitchen') {
+    wrapper.append(kitchenPanel({ state, demo, run, onView, node, button }));
+    return wrapper;
+  }
   const trees = state.trees.filter((tree) => tree.status === 'active');
   const animals = state.animals.filter((animal) => animal.status !== 'processed');
   const credits = availableHarvestOrdinals(state);
@@ -1051,11 +1093,44 @@ export function grovePanel({
       draw,
     );
     const details = node('div');
-    card.append(chosen, details);
+    const ingredients = new Set(
+      RECIPES.flatMap((recipe) => recipe.ingredients.map((i) => i.materialId)),
+    );
+    const filter = select(
+      '食材から料理を探す',
+      [
+        ['', 'すべての食材'],
+        ...REAL_INGREDIENTS.filter((row) => ingredients.has(row.id)).map((row) => [
+          row.id,
+          row.name,
+        ]),
+      ],
+      '',
+      (materialId) => {
+        const matches = RECIPES.filter(
+          (recipe) =>
+            !materialId || recipe.ingredients.some((row) => row.materialId === materialId),
+        );
+        chosen.replaceChildren(...matches.map((recipe) => new Option(recipe.name, recipe.id)));
+        draw();
+      },
+    );
+    card.append(node('small', '食材から料理を探す'), filter, chosen, details);
     function draw() {
       details.replaceChildren();
       const recipe = RECIPES.find((row) => row.id === chosen.value);
       const checklist = recipeChecklist(state, recipe.id);
+      details.append(
+        node(
+          'p',
+          recipe.category +
+            ' ・ ' +
+            (state.recipeDiscoveries[recipe.id] ? '発見済み' : '未発見') +
+            ' ・ 調理 ' +
+            state.meals.filter((m) => m.recipeId === recipe.id).length +
+            '回',
+        ),
+      );
       details.append(node('p', '現実の分量（2人分）／ゲーム消費数'));
       for (const row of checklist)
         details.append(
@@ -1118,18 +1193,52 @@ export function grovePanel({
     const preferred = trees.filter((row) => row.speciesId === 'constellation-iv');
     const left = select('合成する木1', options, preferred[0]?.id || options[0]?.[0] || '');
     const right = select('合成する木2', options, preferred[1]?.id || options[1]?.[0] || '');
+    const preview = node('p');
+    const fuse = button('2本を合成', () => {
+      if (demo || window.confirm(preview.textContent + '。この2本を消費しますか？'))
+        run('fusion', { leftId: left.value, rightId: right.value, island });
+    });
+    function showFusion() {
+      const a = trees.find((t) => t.id === left.value);
+      const b = trees.find((t) => t.id === right.value);
+      const result = a && b && a !== b && fusionResult(a, b);
+      fuse.disabled = !result;
+      preview.textContent = result
+        ? left.selectedOptions[0].text +
+          ' ＋ ' +
+          right.selectedOptions[0].text +
+          ' → ' +
+          result.name +
+          '（島' +
+          (island + 1) +
+          '）'
+        : '合成できる別々の成木を2本選んでください。';
+    }
+    left.addEventListener('change', showFusion);
+    right.addEventListener('change', showFusion);
+    showFusion();
+    const recipes = node('details');
+    recipes.append(node('summary', '品種改良の組み合わせ（' + CELESTIAL_FUSIONS.length + '種）'));
+    const names = new Map(TREE_SPECIES.map((t) => [t.id, t.name]));
+    for (const [a, b, result] of CELESTIAL_FUSIONS)
+      recipes.append(
+        node(
+          'p',
+          names.get(a) +
+            ' ＋ ' +
+            names.get(b) +
+            ' → ' +
+            names.get(result) +
+            (state.treeDiscoveries[result] ? '（発見済み）' : '（未発見）'),
+        ),
+      );
     card.append(
       left,
       right,
-      button(
-        '2本を合成',
-        () => {
-          if (demo || window.confirm('2本を消費して上位樹1本に合成しますか？'))
-            run('fusion', { leftId: left.value, rightId: right.value, island });
-        },
-        options.length < 2,
-      ),
-      node('small', '星の木＋流れ星の木→一等星の木。星座の木IV＋IV→Vで星座を獲得。'),
+      preview,
+      fuse,
+      recipes,
+      node('small', '星座の木IV＋IV→Vで星座を獲得。'),
     );
     card.append(node('h3', '星空の図鑑'));
     for (const pattern of CELESTIAL_PATTERNS)

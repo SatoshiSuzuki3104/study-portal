@@ -255,3 +255,149 @@ test('a colliding bird ID with different species remains an explicit conflict', 
   const result = merge({}, a, b, [], [], { [conflicts[0].id]: 'remote' });
   assert.equal(result.birdSightings['bird:same'].species, 'kingfisher');
 });
+
+test('timer edits on both devices require a whole-record choice', () => {
+  const payload = (start, end) => ({ timerHistory: { 'session:id': { start, end } } });
+  const conflicts = [];
+  merge(payload(1, 4), payload(3, 4), payload(1, 2), [], conflicts);
+  assert.deepEqual(
+    conflicts.map((row) => row.id),
+    ['["timerHistory","session:id"]'],
+  );
+});
+
+test('offline timer forks survive reconnect while older copies cannot undo a correction', async () => {
+  const state = {};
+  const publish = vm.runInNewContext(
+    [
+      cloud.slice(cloud.indexOf('  const clone'), cloud.indexOf('  function clean(')),
+      cloud.slice(
+        cloud.indexOf('  function canSyncStudy('),
+        cloud.indexOf('  // Publish only immutable exam results.'),
+      ),
+      'window.portalTimerHistory',
+    ].join('\n'),
+    {
+      window: {},
+      state,
+      accountKey: 'A',
+      expOwner: () => true,
+      restoreInFlight: false,
+      rendering: false,
+      busy: true,
+      store() {},
+    },
+  );
+  const original = {
+    id: 'x',
+    mode: 'manual',
+    subject: 'original',
+    start: 1,
+    end: 100,
+    review: false,
+    qualification: 'met',
+  };
+  const revision = ({ id, mode, revisions, ...data }) => ({ ...data, changedAt: 101 });
+  const phone = { ...original, subject: 'phone', revisions: [revision(original)] };
+  const desktop = { ...phone, subject: 'desktop' };
+  const later = {
+    ...desktop,
+    subject: 'later',
+    revisions: [...desktop.revisions, revision(desktop)],
+  };
+  assert.equal(publish('B', [phone]), null);
+  publish('A', [phone]);
+  assert.equal(publish('A', [original])[0].subject, 'phone');
+  for (const local of [desktop, later]) {
+    const pairs = [];
+    const rows = publish('A', [local], (left, right) => pairs.push([left.subject, right.subject]));
+    assert.deepEqual(pairs, [[local.subject, 'phone']]);
+    assert.equal(rows[0].subject, 'phone');
+    assert.throws(() => publish('A', [local]), /競合/);
+  }
+  const core = await import('../../frontend/study/roadmap-core.mjs');
+  for (const choice of ['local', 'shared']) {
+    state.timerHistory = {};
+    publish('A', [phone]);
+    const resolved = core.resolveTimerConflict(
+      { local: desktop, shared: phone },
+      choice,
+      ['met'],
+      200,
+    );
+    publish('A', [resolved]);
+    const other = { ...desktop, revisions: [{ ...revision(original), changedAt: 102 }] };
+    for (const copy of [
+      resolved,
+      core.resolveTimerConflict({ local: other, shared: resolved }, choice, ['met'], 201),
+    ]) {
+      const ledger = core.emptyLedger();
+      core.mergeBackup(
+        ledger,
+        JSON.parse(JSON.stringify({ ...core.emptyLedger(), sessions: [copy] })),
+        ['met'],
+        202,
+      );
+      publish('A', ledger.sessions);
+      for (let i = 0; i < 4; i++) {
+        state.timerHistory = JSON.parse(JSON.stringify(state.timerHistory));
+        assert.deepEqual(core.timerRecord(publish('A', [desktop, phone])[0]), copy);
+      }
+      assert.throws(() => publish('A', [later]), /競合/);
+      if (copy === resolved) assert.throws(() => publish('A', [other]), /競合/);
+      else assert.deepEqual(core.timerRecord(publish('A', [other])[0]), copy);
+      assert.equal(publish('B', [copy]), null);
+    }
+  }
+});
+
+test('ordinary account merge cannot resurrect or roll back an older forest', () => {
+  const stale = { groveReplica: { revision: 1 }, other: 2 };
+  const fresh = { groveReplica: { revision: 3 } };
+  assert.equal(merge(fresh, stale, fresh).groveReplica.revision, 3);
+  assert.equal(merge({}, stale, {}).groveReplica, undefined);
+  assert.equal(merge(fresh, stale, fresh).other, 2);
+});
+
+test('forest transport preserves unrelated state and binds CAS to the authenticated read', async () => {
+  const calls = [];
+  const context = {
+    window: {},
+    TextEncoder,
+    session: { user: { id: 'alice' } },
+    canSyncStudy: () => true,
+    account: () => 'A',
+    token: async () => 'fixture',
+    clone: structuredClone,
+    plain: (v) => v && typeof v === 'object',
+    confirmedRemote: {},
+    schedule() {},
+    request: async (path, options) => {
+      calls.push({ path, options });
+      return options.method
+        ? { ok: true, revision: 10 }
+        : [{ revision: 9, payload: { other: 42 } }];
+    },
+  };
+  vm.runInNewContext(
+    cloud.slice(
+      cloud.indexOf('  let groveCache ='),
+      cloud.indexOf('  window.portalTimerHistory ='),
+    ),
+    context,
+  );
+  const store = context.window.portalGroveStore('A');
+  const write = { expectedRevision: 0, backup: { scope: 'A' } };
+  assert.equal(await store.read('A'), null);
+  assert.equal((await store.cas('A', write)).ok, true);
+  assert.equal(calls[1].options.body.p_expected, 9);
+  assert.equal(calls[1].options.body.p_payload.other, 42);
+  assert.equal(calls[1].options.body.p_payload.groveReplica.revision, 1);
+  assert.equal((await store.cas('A', write)).ok, false);
+  await store.read('A');
+  context.token = async () => {
+    context.session.user.id = 'bob';
+  };
+  await assert.rejects(store.cas('A', write), /保存対象/);
+  assert.equal(calls.length, 3);
+});

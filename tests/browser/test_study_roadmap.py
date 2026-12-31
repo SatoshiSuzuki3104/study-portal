@@ -210,7 +210,7 @@ def run_context_regression(browser):
     switch("fixture-a")
     switch("fixture-b")
     launch.click()
-    dialog.get_by_text("学習の森　48本", exact=False).wait_for()
+    dialog.get_by_text("ひびの森　48本", exact=False).wait_for()
     assert dialog.get_by_label("2番目の島に成木が23本").is_visible()
     dialog.get_by_text("前の島", exact=True).click()
     assert dialog.get_by_label("1番目の島に成木が25本").is_visible()
@@ -278,14 +278,72 @@ def run_grove(browser, width):
     launch.wait_for(timeout=30000)
     launch.click()
     dialog = page.locator("#nx-roadmap-dialog")
-    dialog.get_by_role("button", name="学習の森で遊ぶ・試遊", exact=True).click()
+    dialog.get_by_role("button", name="ひびの森で遊ぶ・試遊", exact=True).click()
+    dialog.get_by_role("heading", name="🌳 ひびの森", exact=True).wait_for()
     tools = dialog.locator(".nx-forest-tools button")
-    assert tools.count() == 3
+    assert tools.all_text_contents() == ["樹木図鑑", "運動ログ", "森の日記", "完全バックアップ"]
     assert tools.first.evaluate("e => getComputedStyle(e).backgroundColor !== 'rgb(255, 255, 255)'")
     dialog.get_by_role("button", name="試遊の森", exact=True).click()
     stage = dialog.locator(".nx-grove-stage")
     assert stage.is_visible() and stage.locator("canvas.nx-grove-landscape").is_visible()
     assert stage.locator(".nx-grove-tree-hit").count() == 9
+    # The new paper world is a separate trial, not a skin of the existing demo.
+    dialog.get_by_role("button", name="B11 ペーパークラフト（試遊）", exact=True).click()
+    paper = dialog.locator('[data-stage-id="b11:cherry:0"]')
+    paper.wait_for()
+    assert paper.get_attribute("data-art-version") == "premium"
+    # The decoded photograph and transparent model atlas must both render.
+    # Sample the pink blossoms above the watermill.
+    assert paper.locator("canvas.nx-grove-landscape").evaluate(
+        """c => {
+          const [r,g,b,a] = c.getContext('2d').getImageData(120,42,1,1).data;
+          return a === 255 && r > g && r > 150 && b > 100;
+        }"""
+    )
+    assert paper.locator(".nx-grove-animal-hit canvas").first.evaluate(
+        """c => {
+          const pixels = c.getContext('2d').getImageData(0,0,80,80).data;
+          return pixels[3] === 0 && pixels.some((v,i) => i % 4 === 3 && v > 200);
+        }"""
+    )
+    assert paper.locator(".nx-grove-tree-hit").count() == 6
+    assert paper.locator(".nx-grove-animal-hit").count() == 3
+    assert paper.get_by_text("収穫権：6回", exact=True).is_visible()
+    dialog.get_by_label("植樹する空き地").select_option("3")
+    dialog.get_by_role("button", name="選択した空き地に植樹", exact=True).click()
+    assert paper.locator(".nx-grove-tree-hit").count() == 7
+    assert paper.locator("[data-plot-id='3']").count() == 0
+    dialog.get_by_role("button", name="自動植樹", exact=True).click()
+    assert paper.locator(".nx-grove-tree-hit").count() == 8
+    paper.locator("[data-tree-id='paper-demo-tree:0']").press("Enter")
+    dialog.get_by_role("button", name="八重桜を収穫", exact=True).click()
+    assert dialog.get_by_text("桜蜜 × 1", exact=True).is_visible()
+    assert paper.get_by_text("収穫権：7回", exact=True).is_visible()
+    dialog.get_by_role("button", name="夜にする", exact=True).click()
+    assert paper.get_attribute("data-phase") == "夜"
+    seasons = dialog.get_by_label("景色の季節（試遊のみ）")
+    for season in "夏秋冬庭春":
+        seasons.select_option(season)
+        dialog.locator(f'[data-season="{season}"]').wait_for()
+        assert paper.get_attribute("data-season") == season
+        if season == "夏":
+            heading = paper.locator(".nx-grove-stage-title").inner_text()
+            assert "ひまわりの入江" in heading and "春" not in heading and "桜" not in heading
+        assert paper.get_attribute("data-phase") == "夜"
+        assert paper.locator(".nx-grove-tree-hit").count() == 8
+        assert dialog.get_by_text("桜蜜 × 1", exact=True).is_visible()
+    dialog.get_by_role("button", name="旧版へ切替", exact=True).click()
+    dialog.locator('[data-art-version="classic"]').wait_for()
+    assert seasons.count() == 0
+    assert paper.locator(".nx-grove-tree-hit").count() == 6
+    assert paper.get_by_text("収穫権：6回", exact=True).is_visible()
+    dialog.get_by_role("button", name="新版へ切替", exact=True).click()
+    dialog.locator('[data-art-version="premium"]').wait_for()
+    assert paper.locator(".nx-grove-tree-hit").count() == 6
+    assert paper.get_attribute("data-phase") == "昼"
+    dialog.get_by_role("button", name="森へ戻る", exact=True).click()
+    assert stage.locator(".nx-grove-tree-hit").count() == 9
+    assert stage.get_by_text("収穫権：20回", exact=True).is_visible()
     dialog.get_by_role("button", name="全ステージを一望").click()
     atlas = dialog.locator(".nx-grove-panorama")
     assert atlas.locator("canvas").count() == 30
@@ -329,6 +387,7 @@ def run_grove(browser, width):
         dialog.get_by_role("button", name=harvest, exact=True).click()
     for _ in range(3):
         stage.get_by_role("button", name="ウサギを調べる", exact=True).click()
+        assert dialog.get_by_role("button", name="ウサギを食肉加工", exact=True).is_disabled()
         dialog.get_by_role("button", name="ウサギの素材採取", exact=True).click()
     dialog.get_by_role("button", name="倉庫・加工", exact=True).click()
     assert dialog.get_by_text("トマト × 3", exact=True).is_visible()
@@ -336,6 +395,13 @@ def run_grove(browser, width):
     assert dialog.get_by_text("ケチャップ × 1", exact=True).is_visible()
     assert dialog.get_by_role("button", name="ケチャップを作る", exact=True).is_disabled()
     dialog.get_by_role("button", name="料理", exact=True).click()
+    recipes = dialog.get_by_label("作りたい料理", exact=True)
+    assert recipes.locator("option").count() == 50
+    ingredient = dialog.get_by_label("食材から料理を探す", exact=True)
+    ingredient.select_option("tree-material-chestnut")
+    assert recipes.input_value() == "chestnut-rice"
+    assert dialog.get_by_role("button", name="料理を完成", exact=True).is_disabled()
+    ingredient.select_option("")
     dialog.get_by_label("幻想の隠し味・装飾（ゲーム内）").select_option("tree-material-star-tree")
     dialog.get_by_role("button", name="料理を完成", exact=True).click()
     assert dialog.get_by_text("🍳 ケチャップオムライス", exact=False).is_visible()
@@ -351,6 +417,7 @@ def run_grove(browser, width):
     dialog.get_by_role("button", name="この2本を合成", exact=True).click()
     assert stage.get_by_role("button", name="星座の木 Vを選択", exact=True).is_visible()
     dialog.get_by_role("button", name="合成・星座", exact=True).click()
+    assert dialog.get_by_text("品種改良の組み合わせ（15種）", exact=True).is_visible()
     assert dialog.locator(".nx-grove-card p").filter(has_text="✨").count() == 1
     dialog.get_by_role("button", name="森・動物", exact=True).click()
     dialog.get_by_role("button", name="夜空を試す", exact=True).click()
@@ -440,6 +507,74 @@ def run_grove(browser, width):
     dialog.get_by_role("button", name="森へ戻る").click()
     dialog.get_by_role("button", name="樹木図鑑", exact=True).click()
     assert dialog.get_by_text("累計 1本", exact=False).is_visible()
+    # Export the actual confirmed forest, never the demo. Re-import on an
+    # isolated fresh browser context and verify the exact same snapshot.
+    dialog.get_by_role("button", name="学習履歴", exact=True).click()
+    with page.expect_download() as downloaded:
+        dialog.get_by_text("森を完全バックアップ（JSON）", exact=True).click()
+    payload = downloaded.value.path().read_bytes()
+    original = json.loads(payload)
+    assert original["data"]["grove"]["ecosystem"]["earnedTrees"] == 1
+    assert len(original["data"]["grove"]["ecosystem"]["animals"]) == 1
+    other = browser.new_context(viewport={"width": width, "height": 850}, service_workers="block")
+    other.route("**/*", serve_local)
+    new_page = other.new_page()
+    new_page.goto(ORIGIN, wait_until="domcontentloaded")
+    new_page.locator("#nx-roadmap-launch").click(timeout=30000)
+    destination = new_page.locator("#nx-roadmap-dialog")
+    destination.get_by_role("button", name="学習履歴", exact=True).click()
+    for _ in range(2):
+        destination.get_by_label("森の完全バックアップJSON").set_input_files(
+            {"name": "forest.json", "mimeType": "application/json", "buffer": payload}
+        )
+        new_page.once("dialog", lambda prompt: prompt.accept())
+        destination.get_by_role("button", name="森を完全復元", exact=True).click()
+        destination.get_by_text("森の完全復元を確認しました", exact=True).wait_for()
+    with new_page.expect_download() as repeated:
+        destination.get_by_text("森を完全バックアップ（JSON）", exact=True).click()
+    restored = json.loads(repeated.value.path().read_bytes())
+    assert restored["data"] == original["data"]
+    other.close()
+    context.close()
+
+
+def run_kitchen(browser, width):
+    context = browser.new_context(viewport={"width": width, "height": 850}, service_workers="block")
+    context.route("**/*", serve_local)
+    page = context.new_page()
+    page.goto(ORIGIN, wait_until="domcontentloaded")
+    page.locator("#nx-roadmap-launch").click(timeout=30000)
+    dialog = page.locator("#nx-roadmap-dialog")
+    dialog.get_by_role("button", name="ひびの森で遊ぶ・試遊", exact=True).click()
+    dialog.get_by_role("button", name="試遊の森", exact=True).click()
+    dialog.get_by_role("button", name="森のキッチン", exact=True).click()
+    kitchen = dialog.locator(".nx-kitchen")
+    assert kitchen.locator(".nx-kitchen-recipe").count() == 10
+    assert kitchen.locator("img").count() == 10
+    kitchen.locator("img").first.scroll_into_view_if_needed()
+    kitchen.locator("img").first.evaluate("image => image.decode()")
+    assert kitchen.locator("img").first.evaluate("image => image.naturalWidth > 0")
+    assert (
+        kitchen.get_by_role("link", name="原典の完成写真・レシピ")
+        .first.get_attribute("href")
+        .startswith("https://")
+    )
+    assert kitchen.evaluate("e => e.scrollWidth <= e.clientWidth + 1")
+    kitchen.get_by_role("button", name="鶏の照り焼き", exact=True).click()
+    detail = kitchen.locator(".nx-kitchen-detail")
+    assert detail.get_by_role("button", name="森でこの料理を完成").is_disabled()
+    detail.get_by_role("button", name="＋ 作りたい", exact=True).click()
+    detail.get_by_role("checkbox").first.check()
+    assert detail.get_by_text("手持ち確認 1/5", exact=False).is_visible()
+    kitchen.get_by_role("button", name="作りたい", exact=True).click()
+    assert kitchen.locator(".nx-kitchen-recipe").count() == 1
+    dialog.get_by_role("button", name="森・動物", exact=True).click()
+    dialog.get_by_role("button", name="森のキッチン", exact=True).click()
+    assert detail.get_by_role("checkbox").first.is_checked()
+    assert detail.get_by_role("button", name="作りたい ✓", exact=True).is_visible()
+    assert page.evaluate(
+        "Object.keys(localStorage).every(k => !k.startsWith('nexus-grove-real-kitchen:'))"
+    )
     context.close()
 
 
@@ -453,6 +588,7 @@ if __name__ == "__main__":
         for viewport_width in (390, 1280):
             run_browser(browser, viewport_width)
             run_grove(browser, viewport_width)
+            run_kitchen(browser, viewport_width)
             print(
                 f"{args.engine} {viewport_width}px: roadmap, timer, reload, gesture, grove demo, processing and persistence passed"
             )
