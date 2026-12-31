@@ -656,12 +656,15 @@ async function openMiniTimer() {
           hint.textContent =
             '動画を読み込めません。通信状態を確認し、小窓を閉じて再試行してください。計測は継続します。';
         });
-        video.src = new URL(
-          '../../assets/study-hls/' + (looping ? 'pomodoro' : 'clock') + '.m3u8',
-          import.meta.url,
-        ).href;
-        // Keep qualification names on this device. Safari decides whether PiP renders captions.
-        if (typeof VTTCue === 'function') {
+        // Safari PiP can omit WebVTT. Static exam labels stay visible throughout each cycle.
+        const exam = looping && qualifications().find((item) => item.id === active.qualification);
+        const playlist = exam
+          ? 'exams/' + encodeURIComponent(exam.id)
+          : looping
+            ? 'pomodoro'
+            : 'clock';
+        video.src = new URL('../../assets/study-hls/' + playlist + '.m3u8', import.meta.url).href;
+        if (!exam && typeof VTTCue === 'function') {
           try {
             const track = video.addTextTrack('captions', '試験名', 'ja');
             const cue = new VTTCue(
