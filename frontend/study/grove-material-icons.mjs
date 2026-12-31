@@ -200,17 +200,45 @@ const positions = new Map(
   ].map((id, index) => [id, index]),
 );
 
+const kitchenIcons = [
+  'pumpkin',
+  'corn',
+  'broccoli',
+  'eggplant',
+  'paprika',
+  'okra',
+  'sweet_potato',
+  'lotus',
+  'avocado',
+  'zucchini',
+  'lemon',
+  'cauliflower',
+  'cheese',
+  'kiwi',
+  'orange',
+  'blueberry',
+];
+
 export function withMaterialIcon(label, id) {
-  const index = positions.get(id);
+  const food = kitchenIcons.indexOf(id);
+  const index = food >= 0 ? food : positions.get(id);
   if (index === undefined) return label;
   const icon = document.createElement('span');
   icon.className = 'nx-material-icon';
   icon.setAttribute('aria-hidden', 'true');
   const sheet = Math.floor(index / 28);
-  const url = new URL('../../assets/grove/materials-' + sheet + '.webp', import.meta.url);
+  const url =
+    food >= 0
+      ? new URL('../../assets/grove-kitchen/ingredients.webp', import.meta.url)
+      : new URL('../../assets/grove/materials-' + sheet + '.webp', import.meta.url);
   icon.style.backgroundImage = 'url("' + url.href + '")';
   icon.style.backgroundPosition =
     ((index % 7) * 100) / 6 + '% ' + ((Math.floor(index / 7) % 4) * 100) / 3 + '%';
+  if (food >= 0) {
+    icon.style.backgroundSize = '400% 400%';
+    icon.style.backgroundPosition =
+      ((food % 4) * 100) / 3 + '% ' + (Math.floor(food / 4) * 100) / 3 + '%';
+  }
   label.prepend(icon);
   return label;
 }

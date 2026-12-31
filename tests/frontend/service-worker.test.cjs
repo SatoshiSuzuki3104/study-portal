@@ -492,8 +492,8 @@ test('recipe artwork is fetched when viewed, not on app install, and retained fo
     return new Response('recipe artwork');
   });
   await w.lifecycle('install');
-  for (let i = 0; i < 5; i++) {
-    const asset = 'assets/grove-kitchen/recipe-art-' + i + '.webp';
+  for (const file of ['ingredients', ...Array.from({ length: 6 }, (_, i) => 'recipe-art-' + i)]) {
+    const asset = 'assets/grove-kitchen/' + file + '.webp';
     assert.ok(fs.existsSync(path.join(__dirname, '../..', asset)));
     assert.ok(!w.config.ASSETS.includes('./' + asset));
     online = true;

@@ -238,7 +238,7 @@ export function kitchenPanel({ state, demo, run, onView, node, button, generated
       details.append(image);
     }
     if (art?.generated)
-      details.append(node('small', 'AI生成イメージ（実際の調理結果ではありません）'));
+      details.append(node('small', '完成イメージ（実際の調理結果ではありません）'));
     const reference = REFERENCE_PHOTOS[recipe.id];
     if (reference) {
       const credit = node('small', '参考実写：' + reference.subject + ' ｜ ');
@@ -296,7 +296,7 @@ export function kitchenPanel({ state, demo, run, onView, node, button, generated
       }[requirement];
       const info = withMaterialIcon(
         node('span', ingredient.name + ' ' + amount + ' ｜ ' + requirementLabel),
-        ingredient.gameMaterialId,
+        ingredient.gameMaterialId ?? id,
       );
       if (note) info.append(node('small', note));
       const stock = ingredient.gameMaterialId
@@ -428,10 +428,12 @@ export function kitchenPanel({ state, demo, run, onView, node, button, generated
   browser.append(result, list, pages);
   layout.append(browser, details);
   root.append(
-    node('h2', generated ? 'AI料理のレシピ集' : 'ネットレシピ'),
+    node('h2', generated ? '森の料理のレシピ集' : 'おうちレシピ'),
     node(
       'p',
-      generated ? '完成イメージはAI生成です。' : '出典と参考写真のあるレシピを食材から探せます。',
+      generated
+        ? '盛り付けの参考に、創作した完成イメージを掲載しています。'
+        : '出典と参考写真のあるレシピを食材から探せます。',
     ),
     filters,
     layout,

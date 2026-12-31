@@ -284,7 +284,7 @@ self.addEventListener('fetch', (event) => {
   const isKitchenArt =
     !u.search &&
     u.pathname.startsWith(KITCHEN_ART) &&
-    /^recipe-art-[0-4]\.webp$/.test(u.pathname.slice(KITCHEN_ART.length));
+    /^(?:recipe-art-[0-5]|ingredients)\.webp$/.test(u.pathname.slice(KITCHEN_ART.length));
   if (
     !isGroveArt &&
     !isKitchenArt &&

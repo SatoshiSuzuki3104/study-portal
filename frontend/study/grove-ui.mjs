@@ -992,8 +992,8 @@ export function grovePanel({
   for (const [id, name] of [
     ['forest', '森・動物'],
     ['inventory', '倉庫・加工'],
-    ['cuisine', 'AI料理'],
-    ['kitchen', 'ネットレシピ'],
+    ['cuisine', '森の料理'],
+    ['kitchen', 'おうちレシピ'],
     ['fusion', '合成・星座'],
     ['collection', '図鑑・履歴'],
   ]) {
@@ -1107,7 +1107,7 @@ export function grovePanel({
     );
     wrapper.append(card);
   } else if (view === 'cuisine') {
-    const card = section('森の食材でAI料理を作る');
+    const card = section('森の食材で料理を作る');
     const aiRecipes = RECIPES.filter((recipe) => gameRecipeArtFor(recipe.id)?.generated);
     const choices = aiRecipes.map((recipe) => {
       const checklist = recipeChecklist(state, recipe.id);
