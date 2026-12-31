@@ -1,6 +1,8 @@
+import { paintLandmarks } from './grove-landmarks.mjs';
 // The planting order is shared with the timer forest.
 import { TREE_SPECIES, CELESTIAL_FUSIONS, seasonForMonth } from './grove-tree-catalog.mjs';
 import { SPECIES, variantAppearance } from './grove-catalog.mjs';
+import { MINIMUM_FOOD_POPULATION } from './grove-ecosystem.mjs';
 import { jstDate } from './roadmap-core.mjs';
 
 const W = 1200;
@@ -596,7 +598,7 @@ function skyLayer(ctx, light, id, t) {
       }
     }
   }
-  ctx.globalAlpha = overcast ? 0.44 : 1;
+  ctx.globalAlpha = id === 'sun' || id === 'moon' ? 0 : overcast ? 0.44 : 1;
   glow(ctx, x, y, night ? 102 : 215, night ? '#a3dcf681' : '#fff1abde');
   glow(ctx, x, y, 58, '#ffefca99');
   oval(ctx, x, y, night ? 25 : 32, night ? 25 : 32, night ? '#fff0ce' : '#fffee1');
@@ -610,6 +612,7 @@ function skyLayer(ctx, light, id, t) {
         2 + (i % 4),
         '#babaab50',
       );
+  ctx.globalAlpha = overcast ? 0.44 : 1;
   for (let i = 0; i < (overcast ? 15 : 7); i++) {
     const cx = ((noise(i + 45) * 1600 + t * (4 + (i % 4) * 2)) % 1600) - 200;
     const cy = 30 + noise(i + 49) * 155;
@@ -978,8 +981,10 @@ function atmosphere(ctx, id, t, weather) {
     if (deep) {
       const y = H - ((p * H + t * (12 + noise(i) * 21)) % H);
       const bx = x + Math.sin(y * 0.021 + i) * 9;
+      ctx.globalAlpha = Math.min(1, 0.1 + y / 620);
       oval(ctx, bx, y, 1 + (i % 4), 1 + (i % 4), '#96f7ff49');
       if (i % 6 === 0) glow(ctx, bx, y, 16, '#48ffe883');
+      ctx.globalAlpha = 1;
     } else if (sea) {
       const y = 225 + ((p * 575 + t * 14) % 575);
       const sx = x + Math.sin(t + i) * 19;
@@ -1276,6 +1281,7 @@ function animateGrove(
         field(land, id, light);
         if (river) stream(land, id, night);
       }
+      paintLandmarks(land, id, light, { oval, line, star, gradient, glow, noise });
     }
     if (!deep) skyLayer(ctx, light, id, t);
     ctx.drawImage(land.canvas, 0, 0, W, H);
@@ -1549,7 +1555,7 @@ function drawAnimal(canvas, species, appearance, t, id, light, size, gait) {
 function projection(cell) {
   return [(cell.x / W) * 100, (cell.y / H) * 100];
 }
-function fusionResult(left, right) {
+export function fusionResult(left, right) {
   const recipe = CELESTIAL_FUSIONS.find(
     ([a, b]) =>
       (a === left.speciesId && b === right.speciesId) ||
@@ -1952,6 +1958,29 @@ export function groveScene({
         mark();
         const actions = [];
         if (!species.protected) {
+          const population = animals.filter(
+            (row) =>
+              row.island === animal.island &&
+              row.speciesId === animal.speciesId &&
+              row.status === 'active',
+          ).length;
+          const enough = population >= MINIMUM_FOOD_POPULATION;
+          if (animal.status === 'resting') actions.push(n('p', '休養中です。素材は採取済みです。'));
+          else {
+            if (!species.food)
+              actions.push(n('p', '素材採取でHPが0になると素材を受け取り、この個体は休養します。'));
+            if (species.food || species.meatId)
+              actions.push(
+                n(
+                  'p',
+                  '同じ島の活動中の仲間 ' +
+                    population +
+                    '匹 ／ 食肉加工には' +
+                    MINIMUM_FOOD_POPULATION +
+                    '匹以上必要です。HPが0になると加工が完了し、個体は島を離れます。',
+                ),
+              );
+          }
           const collect = button(
             species.name + 'の素材採取',
             () => {
@@ -1960,7 +1989,7 @@ export function groveScene({
             },
             'nx-grove-harvest',
           );
-          collect.disabled = animal.status !== 'active';
+          collect.disabled = animal.status !== 'active' || (species.food && !enough);
           actions.push(collect);
           if (species.meatId) {
             const meat = button(
@@ -1975,7 +2004,7 @@ export function groveScene({
               },
               'nx-grove-harvest',
             );
-            meat.disabled = collect.disabled;
+            meat.disabled = collect.disabled || !enough;
             actions.push(meat);
           }
         } else actions.push(n('p', '観察のみ（採取・食肉加工不可）'));

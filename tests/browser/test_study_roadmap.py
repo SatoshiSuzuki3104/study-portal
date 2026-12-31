@@ -347,6 +347,22 @@ def run_grove(browser, width):
     dialog.get_by_role("button", name="全ステージを一望").click()
     atlas = dialog.locator(".nx-grove-panorama")
     assert atlas.locator("canvas").count() == 30
+    # Compare unplanted landscapes so differences cannot come from earned trees.
+    assert page.evaluate("""async () => {
+      const { BIOMES } = await import('/frontend/study/grove-catalog.mjs');
+      const { landscapePreview } = await import('/frontend/study/grove-scene.mjs');
+      return [false, true].every(night => {
+        const prints = BIOMES.map(({id}) => {
+          const tile = landscapePreview(id, [], night);
+          const pixels = tile.getContext('2d').getImageData(0, 0, 240, 160).data;
+          let hash = 0;
+          for(let i = 0; i < pixels.length; i+=13) hash = (hash * 31 + pixels[i]) | 0;
+          tile.width = 0;
+          return hash;
+        });
+        return new Set(prints).size === 30;
+      });
+    }""")
     assert atlas.locator("button").last.is_disabled()
     atlas.locator("button").nth(1).click()
     assert stage.get_attribute("data-biome") == "desert"
@@ -387,15 +403,28 @@ def run_grove(browser, width):
         dialog.get_by_role("button", name=harvest, exact=True).click()
     for _ in range(3):
         stage.get_by_role("button", name="ウサギを調べる", exact=True).click()
+        assert dialog.get_by_role("button", name="ウサギを食肉加工", exact=True).is_disabled()
         dialog.get_by_role("button", name="ウサギの素材採取", exact=True).click()
     dialog.get_by_role("button", name="倉庫・加工", exact=True).click()
+    assert dialog.get_by_text("✓ 加工可能", exact=True).is_visible()
     assert dialog.get_by_text("トマト × 3", exact=True).is_visible()
     dialog.get_by_role("button", name="ケチャップを作る", exact=True).click()
     assert dialog.get_by_text("ケチャップ × 1", exact=True).is_visible()
     assert dialog.get_by_role("button", name="ケチャップを作る", exact=True).is_disabled()
     dialog.get_by_role("button", name="料理", exact=True).click()
+    recipes = dialog.get_by_label("作りたい料理", exact=True)
+    omelet = recipes.locator('option[value="omurice"]')
+    assert "作成可能" in omelet.inner_text()
+    assert "材料不足" in recipes.locator('option[value="bamboo-rice"]').inner_text()
+    assert recipes.locator("option").count() == 50
+    ingredient = dialog.get_by_label("食材から料理を探す", exact=True)
+    ingredient.select_option("tree-material-chestnut")
+    assert recipes.input_value() == "chestnut-rice"
+    assert dialog.get_by_role("button", name="料理を完成", exact=True).is_disabled()
+    ingredient.select_option("")
     dialog.get_by_label("幻想の隠し味・装飾（ゲーム内）").select_option("tree-material-star-tree")
     dialog.get_by_role("button", name="料理を完成", exact=True).click()
+    assert "材料不足" in omelet.inner_text()
     assert dialog.get_by_text("🍳 ケチャップオムライス", exact=False).is_visible()
     dialog.get_by_role("button", name="森・動物", exact=True).click()
     stars = stage.get_by_role("button", name="星座の木 IVを選択", exact=True)
@@ -409,6 +438,7 @@ def run_grove(browser, width):
     dialog.get_by_role("button", name="この2本を合成", exact=True).click()
     assert stage.get_by_role("button", name="星座の木 Vを選択", exact=True).is_visible()
     dialog.get_by_role("button", name="合成・星座", exact=True).click()
+    assert dialog.get_by_text("品種改良の組み合わせ（15種）", exact=True).is_visible()
     assert dialog.locator(".nx-grove-card p").filter(has_text="✨").count() == 1
     dialog.get_by_role("button", name="森・動物", exact=True).click()
     dialog.get_by_role("button", name="夜空を試す", exact=True).click()
@@ -529,6 +559,46 @@ def run_grove(browser, width):
     context.close()
 
 
+def run_kitchen(browser, width):
+    context = browser.new_context(viewport={"width": width, "height": 850}, service_workers="block")
+    context.route("**/*", serve_local)
+    page = context.new_page()
+    page.goto(ORIGIN, wait_until="domcontentloaded")
+    page.locator("#nx-roadmap-launch").click(timeout=30000)
+    dialog = page.locator("#nx-roadmap-dialog")
+    dialog.get_by_role("button", name="ひびの森で遊ぶ・試遊", exact=True).click()
+    dialog.get_by_role("button", name="試遊の森", exact=True).click()
+    dialog.get_by_role("button", name="森のキッチン", exact=True).click()
+    kitchen = dialog.locator(".nx-kitchen")
+    assert kitchen.locator(".nx-kitchen-recipe").count() == 10
+    assert kitchen.locator("img").count() == 10
+    kitchen.locator("img").first.scroll_into_view_if_needed()
+    kitchen.locator("img").first.evaluate("image => image.decode()")
+    assert kitchen.locator("img").first.evaluate("image => image.naturalWidth > 0")
+    assert (
+        kitchen.get_by_role("link", name="原典の完成写真・レシピ")
+        .first.get_attribute("href")
+        .startswith("https://")
+    )
+    assert kitchen.evaluate("e => e.scrollWidth <= e.clientWidth + 1")
+    kitchen.get_by_role("button", name="鶏の照り焼き", exact=True).click()
+    detail = kitchen.locator(".nx-kitchen-detail")
+    assert detail.get_by_role("button", name="森でこの料理を完成").is_disabled()
+    detail.get_by_role("button", name="＋ 作りたい", exact=True).click()
+    detail.get_by_role("checkbox").first.check()
+    assert detail.get_by_text("手持ち確認 1/5", exact=False).is_visible()
+    kitchen.get_by_role("button", name="作りたい", exact=True).click()
+    assert kitchen.locator(".nx-kitchen-recipe").count() == 1
+    dialog.get_by_role("button", name="森・動物", exact=True).click()
+    dialog.get_by_role("button", name="森のキッチン", exact=True).click()
+    assert detail.get_by_role("checkbox").first.is_checked()
+    assert detail.get_by_role("button", name="作りたい ✓", exact=True).is_visible()
+    assert page.evaluate(
+        "Object.keys(localStorage).every(k => !k.startsWith('nexus-grove-real-kitchen:'))"
+    )
+    context.close()
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--engine", choices=("chromium", "webkit"), default="chromium")
@@ -539,6 +609,7 @@ if __name__ == "__main__":
         for viewport_width in (390, 1280):
             run_browser(browser, viewport_width)
             run_grove(browser, viewport_width)
+            run_kitchen(browser, viewport_width)
             print(
                 f"{args.engine} {viewport_width}px: roadmap, timer, reload, gesture, grove demo, processing and persistence passed"
             )

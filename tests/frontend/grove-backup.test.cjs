@@ -105,7 +105,7 @@ test('scope, checksum, malformed histories and active timers fail closed', async
   await assert.rejects(backup.createGroveBackup(ledger, scope, at, qualifications), /計測/);
 });
 
-async function processedFixture() {
+async function processedFixture(withFlavour = false) {
   const [backup, core, adapter, ecosystem, log] = await modules;
   const ledger = core.emptyLedger();
   const duration = 625 * 60000;
@@ -150,9 +150,23 @@ async function processedFixture() {
     { id: 'ketchup', scope, at, processingId: 'tomato-ketchup', confirmed: true },
     at,
   );
+  if (withFlavour) {
+    state = ecosystem.harvestTree(
+      state,
+      { id: 'harvest-flavour', scope, at, ordinal: ++ordinal, treeId: treeId('star-tree') },
+      at,
+    );
+  }
   state = ecosystem.cookRecipe(
     state,
-    { id: 'omurice', scope, at, recipeId: 'omurice', confirmed: true },
+    {
+      id: 'omurice',
+      scope,
+      at,
+      recipeId: 'omurice',
+      confirmed: true,
+      flavourId: withFlavour ? 'tree-material-star-tree' : null,
+    },
     at,
   );
   const parent = state.trees.find((tree) => tree.speciesId === 'star-tree');
@@ -306,4 +320,69 @@ test('a skipped claimed queue entry with no credit remains restorable', async ()
   assert.equal(backup.restoreVerifiedGroveBackup(target, data, scope, at, qualifications), true);
   assert.deepEqual(target.grove, ledger.grove);
   assert.deepEqual(target.groveStudyQueue, ledger.groveStudyQueue);
+});
+
+test('cooking validates exact required ingredients and optional flavour in all backup paths', async () => {
+  for (const withFlavour of [false, true]) {
+    const { backup, core, ledger } = await processedFixture(withFlavour);
+    const good = await backup.createGroveBackup(ledger, scope, at, qualifications);
+    const verified = await backup.verifyGroveBackup(good, scope, at, qualifications);
+    const restored = core.emptyLedger();
+    assert.equal(
+      backup.restoreVerifiedGroveBackup(restored, verified, scope, at, qualifications),
+      true,
+    );
+    assert.deepEqual(restored.grove, ledger.grove);
+    const mutations = [
+      (state) => {
+        const meal = state.meals[0];
+        const index = meal.consumed.findIndex((row) => row.materialId === 'ingredient-egg');
+        const [omitted] = meal.consumed.splice(index, 1);
+        const lot = state.lots.find((row) => row.id === omitted.lotId);
+        lot.remaining += omitted.quantity;
+        state.inventory[lot.materialId] += omitted.quantity;
+      },
+    ];
+    if (withFlavour) {
+      mutations.push(
+        (state) => {
+          state.meals[0].fantasyFlavour.effect = 'forged-effect';
+        },
+        (state) => {
+          const meal = state.meals[0];
+          const index = meal.consumed.findIndex(
+            (row) => row.materialId === 'tree-material-star-tree',
+          );
+          const [omitted] = meal.consumed.splice(index, 1);
+          const lot = state.lots.find((row) => row.id === omitted.lotId);
+          lot.remaining += omitted.quantity;
+          state.inventory[lot.materialId] += omitted.quantity;
+        },
+        (state) => {
+          state.meals[0].fantasyFlavour = null;
+          state.events.find((row) => row.type === 'cook').flavourId = null;
+        },
+      );
+    }
+    for (const mutate of mutations) {
+      const forged = structuredClone(good);
+      mutate(forged.data.grove.ecosystem);
+      recomputeChecksum(forged);
+      await assert.rejects(
+        backup.createGroveBackup(forged.data, scope, at, qualifications),
+        /内容が不正/,
+      );
+      await assert.rejects(
+        backup.verifyGroveBackup(forged, scope, at, qualifications),
+        /内容が不正/,
+      );
+      const target = core.emptyLedger();
+      const before = structuredClone(target);
+      assert.throws(
+        () => backup.restoreVerifiedGroveBackup(target, forged.data, scope, at, qualifications),
+        /内容が不正/,
+      );
+      assert.deepEqual(target, before);
+    }
+  }
 });

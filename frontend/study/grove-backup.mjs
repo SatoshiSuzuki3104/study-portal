@@ -3,7 +3,7 @@
 import { createEcosystem, TREES_PER_ISLAND, MATERIAL_COLLECTION_STEP } from './grove-ecosystem.mjs';
 import { SPECIES, VARIANTS } from './grove-catalog.mjs';
 import { TREE_SPECIES, CELESTIAL_FUSIONS, CELESTIAL_PATTERNS } from './grove-tree-catalog.mjs';
-import { RECIPES, PROCESSING_RECIPES } from './grove-cuisine-catalog.mjs';
+import { RECIPES, PROCESSING_RECIPES, FANTASY_FLAVOURS } from './grove-cuisine-catalog.mjs';
 import { emptyLedger, mergeBackup } from './roadmap-core.mjs';
 import { emptyGrove, restoreGrove, TREE_MS } from './grove-log.mjs';
 
@@ -146,6 +146,16 @@ function validateEcosystem(game, scope, now, eligible) {
     }
     return used;
   };
+  // Aggregate requirements too: an optional flavour may use the same
+  // material as a recipe ingredient. Preserve the actual historical lot IDs.
+  const requireIngredients = (used, ingredients, flavour) => {
+    const expected = new Map();
+    for (const row of ingredients) {
+      expected.set(row.materialId, (expected.get(row.materialId) ?? 0) + row.units);
+    }
+    if (flavour) expected.set(flavour.materialId, (expected.get(flavour.materialId) ?? 0) + 1);
+    requireValid(same(Object.fromEntries(used), Object.fromEntries(expected)));
+  };
   let ordinal = 0,
     planned = 0;
   for (const [index, event] of game.events.entries()) {
@@ -281,27 +291,32 @@ function validateEcosystem(game, scope, now, eligible) {
           event.materialId === recipe.output.materialId &&
           event.quantity === recipe.output.units,
       );
-      const used = consume(event.consumed, event.at);
-      requireValid(
-        same(
-          Object.fromEntries(used),
-          Object.fromEntries(recipe.inputs.map((row) => [row.materialId, row.units])),
-        ),
-      );
+      requireIngredients(consume(event.consumed, event.at), recipe.inputs, null);
       const lot = addLot(event, 'processed-lot:' + event.id, 'processing', event.id);
       requireValid(lot.processingId === event.processingId && same(lot.parentLots, event.consumed));
     } else if (event.type === 'cook') {
       const meal = meals.get(event.mealId);
+      const recipe = RECIPES.find((row) => row.id === event.recipeId);
+      const flavour =
+        event.flavourId === null
+          ? null
+          : FANTASY_FLAVOURS.find((row) => row.materialId === event.flavourId);
       requireValid(
         meal &&
           meal.id === 'meal:' + event.id &&
           !mealIds.has(meal.id) &&
           meal.createdAt === event.at &&
           meal.recipeId === event.recipeId &&
-          RECIPES.some((recipe) => recipe.id === meal.recipeId) &&
-          (meal.fantasyFlavour?.materialId ?? null) === event.flavourId,
+          recipe &&
+          (event.flavourId === null
+            ? meal.fantasyFlavour === null
+            : flavour &&
+              same(meal.fantasyFlavour, {
+                materialId: flavour.materialId,
+                effect: flavour.effect,
+              })),
       );
-      consume(meal.consumed, event.at);
+      requireIngredients(consume(meal.consumed, event.at), recipe.ingredients, flavour);
       mealIds.add(meal.id);
       first(recipeDiscoveries, meal.recipeId, event.at);
     } else requireValid(false);
