@@ -240,18 +240,51 @@ def run_two_devices(browser):
         remote = row["payload"]["groveReplica"]
         assert remote["revision"] == 3
         assert remote["backup"]["data"]["grove"]["ecosystem"]["events"][-1]["id"] == "pc-second"
+        saved_row = deepcopy(row)
+        saved_writes = writes.copy()
+        for _ in range(3):
+            phone.context.set_offline(True)
+            phone.locator("#grove-sync-status").filter(has_text="オフライン").wait_for()
+            phone.context.set_offline(False)
+            phone.locator("#grove-sync-status").filter(has_text="競合").wait_for()
+            assert phone.evaluate("() => fixtureSnapshot()") == before
+            assert row == saved_row and writes == saved_writes
         phone.get_by_role("button", name="競合した森を比較").click()
         box = phone.locator("#grove-conflict")
         with phone.expect_download() as download:
             box.get_by_text("この端末の森を保存", exact=True).click()
         archive = download.value.path()
         assert json.loads(archive.read_text())["data"] == before["data"]
-        box.get_by_label("端末の退避ファイル").set_input_files(archive)
+        local_file = {
+            "name": "phone.json",
+            "mimeType": "application/json",
+            "buffer": archive.read_bytes(),
+        }
         phone.on("dialog", lambda dialog: dialog.accept())
         apply = box.get_by_text("クラウドの森をこの端末に採用")
+        # A valid PC backup cannot stand in for the phone's unsynced harvest.
+        picker = box.get_by_label("端末の退避ファイル")
+        picker.set_input_files(
+            {
+                "name": "pc.json",
+                "mimeType": "application/json",
+                "buffer": json.dumps(remote["backup"]).encode(),
+            }
+        )
+        apply.click()
+        phone.get_by_text(
+            "この端末の最新のバックアップを選んでください。", exact=False
+        ).first.wait_for(state="attached")
+        assert phone.evaluate("() => fixtureSnapshot()") == before
+        assert row == saved_row and writes == saved_writes
+        picker.set_input_files(local_file)
         # Pause after explicit confirmation but before the archive has been read.
         # Closing the dialog or changing accounts must invalidate that choice.
         for switch_account in (False, True):
+            phone.wait_for_function(
+                """() => document.querySelector('#grove-conflict input')
+                    ?.files[0]?.name === 'phone.json'"""
+            )
             phone.evaluate("""() => {
               const input = document.querySelector('#grove-conflict input');
               const file = input.files[0];
@@ -280,7 +313,7 @@ def run_two_devices(browser):
                 "button", name="森で遊ぶ", exact=True
             ).click()
             box.get_by_text("競合した森を比較").click()
-            box.get_by_label("端末の退避ファイル").set_input_files(archive)
+            box.get_by_label("端末の退避ファイル").set_input_files(local_file)
         row.update(revision=6, updated_at="v6")
         remote["revision"] = 4
         apply.click()
@@ -290,7 +323,7 @@ def run_two_devices(browser):
         assert phone.evaluate("() => fixtureSnapshot()") == before
         box.get_by_text("変更せず保留").click()
         box.get_by_text("競合した森を比較").click()
-        box.get_by_label("端末の退避ファイル").set_input_files(archive)
+        box.get_by_label("端末の退避ファイル").set_input_files(local_file)
         apply.click()
         box.wait_for(state="hidden")
         assert phone.evaluate("() => fixtureSnapshot()")["data"] == remote["backup"]["data"]
