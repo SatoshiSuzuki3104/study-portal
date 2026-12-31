@@ -14,6 +14,7 @@ import {
   FANTASY_FLAVOURS,
   PROCESSING_RECIPES,
 } from './grove-cuisine-catalog.mjs';
+import { kitchenPanel } from './grove-kitchen-ui.mjs';
 import { availableHarvestOrdinals } from './grove-mvp.mjs';
 import {
   unlockedIslandCount,
@@ -981,6 +982,7 @@ export function grovePanel({
     ['forest', '森・動物'],
     ['inventory', '倉庫・加工'],
     ['cuisine', '料理'],
+    ['kitchen', '森のキッチン'],
     ['fusion', '合成・星座'],
     ['collection', '図鑑・履歴'],
   ]) {
@@ -990,6 +992,10 @@ export function grovePanel({
   }
   wrapper.append(tabs);
   const run = (type, data) => onAction({ type, data });
+  if (view === 'kitchen') {
+    wrapper.append(kitchenPanel({ state, demo, run, onView, node, button }));
+    return wrapper;
+  }
   const trees = state.trees.filter((tree) => tree.status === 'active');
   const animals = state.animals.filter((animal) => animal.status !== 'processed');
   const credits = availableHarvestOrdinals(state);
