@@ -561,6 +561,7 @@
   align-items: stretch;
 }
 .nx-grove-stage {
+  scroll-margin-top: 74px;
   position: relative;
   width: 100%;
   aspect-ratio: 3/2;
@@ -1584,4 +1585,15 @@
   to {
     transform: translateY(-0.4rem) rotate(12deg);
   }
+}
+
+.nx-grove-full .nx-grove .nx-grove-upper-basket {
+  top: 14%;
+  bottom: auto;
+  min-width: 0;
+  padding: 5px 8px;
+}
+
+.nx-grove-upper-basket::before {
+  display: none;
 }
