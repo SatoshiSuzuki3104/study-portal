@@ -649,9 +649,18 @@ def run_grove(browser, width):
         dialog.get_by_role("button", name="トマトの木を収穫", exact=True).click()
     # Pointer capture must allow dragging a tree onto the basket (one credit only).
     stage.locator("canvas.nx-grove-landscape").wait_for()
-    stage.scroll_into_view_if_needed()
+    # A sticky dialog header can cover the top of a stage inside the viewport.
+    # Center the gesture and verify both actual hit targets before the drag.
+    stage.evaluate("s => s.scrollIntoView({block:'center',behavior:'instant'})")
+    basket = stage.get_by_role("button", name="選んだ木を収穫かごへ", exact=True)
+    for target in (tomato, basket):
+        target.click(trial=True)
+        assert target.evaluate("""el => {
+            const r = el.getBoundingClientRect();
+            return el.contains(document.elementFromPoint(r.x+r.width/2, r.y+r.height/2));
+        }""")
     src = tomato.bounding_box()
-    dst = stage.get_by_role("button", name="選んだ木を収穫かごへ", exact=True).bounding_box()
+    dst = basket.bounding_box()
     page.mouse.move(src["x"] + src["width"] / 2, src["y"] + src["height"] / 2)
     page.mouse.down()
     page.mouse.move(dst["x"] + dst["width"] / 2, dst["y"] + dst["height"] / 2, steps=8)
