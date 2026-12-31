@@ -23,7 +23,6 @@ import {
   recipeChecklist,
   ecosystemDay,
   ecosystemHistory,
-  nightConstellations,
   collectAnimalMaterial,
   cookRecipe,
   fuseCelestialTrees,
@@ -1047,13 +1046,12 @@ export function grovePanel({
       ),
     );
     wrapper.append(bar);
-    const nightTime = Date.parse(jstDate(Date.now()) + 'T20:00:00+09:00');
     wrapper.append(
       groveScene({
         trees: trees.filter((row) => row.island === island),
         animals: animals.filter((row) => row.island === island),
         biome,
-        patterns: nightConstellations(state, nightTime),
+        patterns: CELESTIAL_PATTERNS.filter((p) => Object.hasOwn(state.constellations, p.id)),
         nightPreview: demo && nightPreview,
         credits,
         inventory: state.inventory,
