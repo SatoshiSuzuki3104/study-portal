@@ -452,6 +452,9 @@ function drawWaterRoots(ctx, x, y) {
 }
 // Osaka, the same location as HOME. NOAA fractional-year approximation,
 // including the conventional 90.833 degree sunrise/sunset zenith.
+export function osakaSeconds(now) {
+  return (now / 1000 + 9 * 3600) % 86400;
+}
 export function groveLight(now, data, preview = false) {
   const local = new Date(now + 9 * 3600000);
   const year = local.getUTCFullYear();
@@ -826,6 +829,9 @@ function animateGrove(
     stage.setAttribute('aria-busy', 'true');
     stage.append(loader);
   }
+  const sky = skyWindows[id] ? new Path2D(skyWindows[id]) : null;
+  const skyLayer = sky && patterns.length && id === 'cloud' ? layer() : null;
+  skyLayer?.scale(scale, scale);
   const land = layer();
   land.scale(scale, scale);
   let trees;
@@ -879,7 +885,7 @@ function animateGrove(
       parts?.base(land);
     }
     ctx.drawImage(land.canvas, 0, 0, W, H);
-    parts?.draw(ctx, t, light.seconds);
+    parts?.draw(ctx, t, osakaSeconds(Date.now()));
     reflect?.(ctx, t);
     animateLandscape(ctx, id, light, t, reduced.matches ? null : tap, brush);
     const muted = deep || ['aurora', 'star', 'dream', 'volcano'].includes(id);
@@ -901,10 +907,19 @@ function animateGrove(
     ctx.fillStyle = gradient(ctx, 0, 0, H, ['#020827e8', '#121d51ab', '#10143685']);
     ctx.fillRect(0, 0, W, H);
     ctx.restore();
-    const visible =
-      !deep && (night || light.dusk > 0.5) ? skyPatterns(patterns, light.seconds) : [];
+    const visible = sky && (night || light.dusk > 0.5) ? skyPatterns(patterns, light.seconds) : [];
     stage.dataset.stars = visible.map((p) => p.id).join(' ');
-    if (visible.length) drawConstellations(ctx, visible, t, light.dusk);
+    if (visible.length) {
+      skyLayer?.clearRect(0, 0, W, H);
+      drawConstellations(skyLayer ?? ctx, visible, t, light.dusk, sky);
+      if (skyLayer) {
+        skyLayer.save();
+        skyLayer.globalCompositeOperation = 'destination-out';
+        parts?.draw(skyLayer, t);
+        skyLayer.restore();
+        ctx.drawImage(skyLayer.canvas, 0, 0, W, H);
+      }
+    }
     const player = trial?.player;
     const effect = player?.update(time, reduced.matches);
     const tilt = effect ? (x) => player.treeTilt(effect, x) : null;
@@ -974,17 +989,45 @@ export function skyPatterns(patterns, seconds) {
   const start = (Math.floor(seconds / 60) * 5) % patterns.length;
   return patterns.concat(patterns).slice(start, start + 5);
 }
-function drawConstellations(ctx, patterns, t, dusk) {
+// Negative space above the painted skyline, in 1200 × 800 artwork coordinates.
+// Enclosed biomes have no sky. The same clip covers stars, lines and glow.
+export const skyWindows = {
+  meadow:
+    'M502 0H1024L995 61L961 91L905 105L844 132L782 100L715 63L679 82L645 108L615 88L570 54L502 105L454 94L408 125L352 98L307 73L337 50L411 26L468 47L505 27Z',
+  desert: 'M521 0H939L909 36L850 68L786 67L737 102L661 80L591 120L436 120L405 69Z',
+  ocean: 'M535 0H1040L1005 99L955 144L895 166L789 160L739 141L697 144L652 126L628 119L604 135Z',
+  cherry: 'M780 0H827L787 41L698 85L627 107L538 88L586 63L688 69Z',
+  autumn: 'M674 0H904L819 32L767 63L696 54L657 68L614 51Z',
+  rainforest: 'M635 0H802L741 42L691 61L660 93L610 92Z',
+  oasis: 'M583 0H1034L968 41L945 9L911 59L866 42L812 72L767 55L688 73L564 96Z',
+  glacier: 'M391 0H957V50L887 85L774 54L708 12L646 68L589 75L532 34L482 49L394 34Z',
+  spring: 'M382 0H645L574 28L543 13L483 32L415 37Z',
+  cloud: 'M0 0H1200V157H0Z',
+  sky: 'M302 0H740L664 28L606 41L556 102L448 70L381 48L340 26Z',
+  thunder:
+    'M130 0H1132V110L1031 126L942 101L867 140L751 106L663 134L546 128L474 78L366 119L310 67L249 92L223 48L136 88Z',
+  star: 'M246 0H908V135H353L315 78L273 63Z',
+  moon: 'M151 0H884L846 54L842 136L507 141L383 130L285 97L234 122L151 134Z',
+  sun: 'M202 0H353L339 64L254 37L195 64ZM861 0H1066L997 39L923 76Z',
+  rainbow: 'M486 0H963L895 59L844 49L730 108L640 116L544 136L428 130L396 60Z',
+  salt: 'M0 0H1200V132H897L774 145L603 124L417 135L315 98L164 125H0Z',
+  candy: 'M361 0H662L585 62L494 71L416 44Z',
+  aurora: 'M227 0H1100L1046 64L963 83L836 115L743 129L616 108L510 61L478 77L420 52L366 92L288 76Z',
+  dream: 'M429 0H681L626 58L563 87L549 16L534 64L493 96Z',
+};
+
+function drawConstellations(ctx, patterns, t, dusk, sky) {
   const { sin } = Math;
   ctx.save();
+  ctx.clip(sky);
   ctx.globalAlpha = Math.min(1, (dusk - 0.5) * 2);
   ctx.shadowColor = '#8ecaff';
   ctx.shadowBlur = 6;
   const count = Math.min(patterns.length, 5);
   for (let i = 0; i < count; i++) {
     const points = patterns[i].points.map(([x, y]) => [
-      600 + (i - (count - 1) / 2) * 182 + (x - 50) * 1.3,
-      32 + y + sin(i * 3) * 14,
+      640 + (i - (count - 1) / 2) * 136 + (x - 50) * 1.08,
+      7 + y * 0.85 + sin(i * 3) * 7,
     ]);
     line(ctx, '#dcf5ff85', 1.5, ...points);
     for (const [x, y] of points) star(ctx, x, y, 4.1 + 0.6 * sin(t * 0.91 + x), '#fff6c3');
@@ -1322,7 +1365,7 @@ export function groveScene({
     .filter((e) => e.species && e.cell);
   const visitors = [];
   stage.append(canvas);
-  if (patterns.length && !['abyss', 'vent'].includes(biome.id)) {
+  if (patterns.length && skyWindows[biome.id]) {
     const stars = n('span', '', 'nx-grove-sr');
     stars.setAttribute('role', 'img');
     stars.setAttribute('aria-label', '獲得した星空 ' + patterns.map((p) => p.name).join('、'));
