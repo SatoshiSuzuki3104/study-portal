@@ -1,11 +1,12 @@
 """Isolated real IDB: synchronization replica application and transaction races."""
 
 import argparse
+import re
+from copy import deepcopy
 
 from playwright.sync_api import sync_playwright
 
-from test_study_roadmap import ORIGIN, serve_local
-from copy import deepcopy
+from test_study_roadmap import ORIGIN, ROOT, serve_local
 
 
 def run(browser):
@@ -111,30 +112,51 @@ def run(browser):
 
 
 def run_two_devices(browser):
-    remote = None
     scope = "isolated-two-device-sync"
+    cloud = (ROOT / "cloud.js").read_text(encoding="utf-8")
+    transport = cloud[
+        cloud.index("  let groveCache =") : cloud.index("  window.portalTimerHistory =")
+    ]
+    row = {"revision": 1, "payload": {}, "updated_at": "v1"}
+    writes = []
 
-    def read(target):
-        assert target == scope
-        return deepcopy(remote)
-
-    def cas(target, request):
-        nonlocal remote
-        assert target == scope
-        revision = remote["revision"] if remote else 0
-        if revision != request["expectedRevision"]:
+    def request(path, options):
+        if not options.get("method"):
+            return [deepcopy(row)]
+        assert path == "/rest/v1/rpc/study_portal_commit"
+        body = options["body"]
+        writes.append(body["p_expected"])
+        if len(writes) == 1:
+            # A legacy PWA saved an unrelated field between GET and CAS.
+            row.update(revision=2, updated_at="v2", payload={"legacy": "keep"})
+        if body["p_expected"] != row["revision"]:
             return {"ok": False}
-        remote = {"revision": revision + 1, "backup": deepcopy(request["backup"])}
-        return {"ok": True, "revision": revision + 1}
+        revision = row["revision"] + 1
+        row.update(
+            revision=revision, updated_at=f"v{revision}", payload=deepcopy(body["p_payload"])
+        )
+        return {"ok": True, "revision": revision}
 
     devices = []
     for width in (1280, 390):
         ctx = browser.new_context(viewport={"width": width, "height": 850}, service_workers="block")
         ctx.route("**/*", serve_local)
         page = ctx.new_page()
-        page.expose_function("fixtureRead", read)
-        page.expose_function("fixtureCas", cas)
+        page.expose_function("fixtureRequest", request)
         page.goto(ORIGIN, wait_until="domcontentloaded")
+        page.locator("#nx-roadmap-launch").wait_for()
+        page.evaluate(
+            """scope => {
+              const session = {user:{id:'fixture'}}, canSyncStudy = target => target === scope;
+              const account = () => scope, token = async () => 'fixture', schedule = () => {};
+              const plain = value => value && typeof value === 'object';
+              const clone = structuredClone, request = window.fixtureRequest;
+              let confirmedRemote = null;
+            """
+            + transport
+            + "}",
+            scope,
+        )
         page.evaluate(
             """async scope => {
               const core = await import('/frontend/study/roadmap-core.mjs');
@@ -148,10 +170,8 @@ def run_two_devices(browser):
               const localStore = sync.createGroveLocalStore({
                 repository, currentScope:() => scope, clock, qualificationIds
               });
-              const remoteStore = {read:window.fixtureRead, cas:window.fixtureCas};
-              window.fixtureSync = () => sync.synchronizeGrove({
-                scope, localStore, remoteStore, now:clock, qualificationIds
-              });
+              window.portalDiscoveryContext = () => ({scope});
+              window.dispatchEvent(new Event('nexus-discovery-context'));
               window.fixtureSnapshot = async () => {
                 const saved = await localStore.read(scope);
                 return {data:saved.backup.data, base:saved.base};
@@ -175,28 +195,55 @@ def run_two_devices(browser):
             }""",
             scope,
         )
+        page.locator("#nx-roadmap-launch").click()
+        page.locator(".nx-roadmap-dialog").get_by_role(
+            "button", name="森で遊ぶ", exact=True
+        ).click()
+        page.locator("#grove-sync-status").wait_for(state="attached")
         devices.append((ctx, page))
     pc, phone = (item[1] for item in devices)
     try:
+        for ctx, _ in devices:
+            ctx.set_offline(True)
         pc.evaluate("() => fixtureSeed()")
-        assert pc.evaluate("() => fixtureSync()")["action"] == "synced"
-        assert phone.evaluate("() => fixtureSync()")["action"] == "synced"
+
+        def reconnect(page, revision):
+            status = page.locator("#grove-sync-status")
+            status.filter(has_text="オフライン").wait_for()
+            page.context.set_offline(False)
+            status.filter(has_text=re.compile("^森の最終同期")).wait_for(timeout=15000)
+            assert page.evaluate("async () => (await fixtureSnapshot()).base?.revision") == revision
+
+        reconnect(pc, 1)
+        assert writes == [1, 2] and row["payload"]["legacy"] == "keep"
+        reconnect(phone, 1)
         assert pc.evaluate("() => fixtureSnapshot()") == phone.evaluate("() => fixtureSnapshot()")
+        phone.context.set_offline(True)
         phone.evaluate("() => fixtureHarvest('phone-first', 1)")
-        assert phone.evaluate("() => fixtureSync()")["action"] == "synced"
-        assert pc.evaluate("() => fixtureSync()")["action"] == "synced"
+        reconnect(phone, 2)
+        pc.context.set_offline(True)
+        reconnect(pc, 2)
         assert pc.evaluate("() => fixtureSnapshot()") == phone.evaluate("() => fixtureSnapshot()")
-        # Both offline copies consume ordinal 2 independently. The first CAS wins;
-        # the other retains its entire local candidate and reports a conflict.
+        for ctx, _ in devices:
+            ctx.set_offline(True)
         pc.evaluate("() => fixtureHarvest('pc-second', 2)")
         phone.evaluate("() => fixtureHarvest('phone-second', 2)")
         before = phone.evaluate("() => fixtureSnapshot()")
-        assert pc.evaluate("() => fixtureSync()")["action"] == "synced"
-        result = phone.evaluate("() => fixtureSync()")
-        assert result["action"] == "conflict" and result["reason"] == "concurrent-changes"
+        reconnect(pc, 3)
+        phone.context.set_offline(False)
+        phone.locator("#grove-sync-status").filter(has_text="競合").wait_for()
         assert phone.evaluate("() => fixtureSnapshot()") == before
+        remote = row["payload"]["groveReplica"]
         assert remote["revision"] == 3
         assert remote["backup"]["data"]["grove"]["ecosystem"]["events"][-1]["id"] == "pc-second"
+        # Even a successful legacy row replacement cannot trigger a blind re-upload.
+        pc.context.set_offline(True)
+        preserved = pc.evaluate("() => fixtureSnapshot()")
+        row.update(revision=6, updated_at="v6", payload={"legacy": "keep"})
+        pc.context.set_offline(False)
+        pc.locator("#grove-sync-status").filter(has_text="競合").wait_for()
+        assert pc.evaluate("() => fixtureSnapshot()") == preserved
+        assert writes == [1, 2, 3, 4]
     finally:
         for ctx, _ in devices:
             ctx.close()
