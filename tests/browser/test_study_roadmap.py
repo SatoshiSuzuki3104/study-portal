@@ -570,18 +570,41 @@ def run_kitchen(browser, width):
     dialog.get_by_role("button", name="試遊の森", exact=True).click()
     dialog.get_by_role("button", name="森のキッチン", exact=True).click()
     kitchen = dialog.locator(".nx-kitchen")
-    assert kitchen.locator(".nx-kitchen-recipe").count() == 10
+    assert kitchen.locator(".nx-kitchen-recipe").count() == 18
+    assert kitchen.get_by_text("84件", exact=False).first.is_visible()
+    assert kitchen.locator(".nx-kitchen-recipe.is-selected").count() == 1
     assert kitchen.locator("img").count() == 10
     kitchen.locator("img").first.scroll_into_view_if_needed()
     kitchen.locator("img").first.evaluate("image => image.decode()")
     assert kitchen.locator("img").first.evaluate("image => image.naturalWidth > 0")
     assert (
-        kitchen.get_by_role("link", name="原典の完成写真・レシピ")
+        kitchen.get_by_role("link", name="原典の完成写真・レシピ", exact=False)
         .first.get_attribute("href")
         .startswith("https://")
     )
     assert kitchen.evaluate("e => e.scrollWidth <= e.clientWidth + 1")
+    kitchen.get_by_role("combobox", name="料理シリーズ").select_option("fish")
+    assert kitchen.locator(".nx-kitchen-recipe").count() == 6
+    assert kitchen.get_by_role("button", name="サバの味噌煮", exact=True).is_visible()
+    kitchen.get_by_role("combobox", name="食材から探す").select_option("salmon_fillet")
+    assert kitchen.locator(".nx-kitchen-recipe").count() == 1
+    assert (
+        kitchen.get_by_role("button", name="鮭のホイル焼き", exact=True).get_attribute(
+            "aria-pressed"
+        )
+        == "true"
+    )
+    kitchen.get_by_role("button", name="絞り込み解除").click()
+    kitchen.get_by_role("combobox", name="食材から探す").select_option("tree-material-chestnut")
+    assert kitchen.get_by_role("button", name="栗ご飯", exact=True).is_visible()
+    assert kitchen.locator(".nx-kitchen-recipe").count() == 1
+    kitchen.get_by_role("button", name="絞り込み解除").click()
     kitchen.get_by_role("button", name="鶏の照り焼き", exact=True).click()
+    assert (
+        kitchen.get_by_role("button", name="鶏の照り焼き", exact=True).get_attribute("aria-pressed")
+        == "true"
+    )
+    assert kitchen.locator(".nx-kitchen-recipe.is-selected").count() == 1
     detail = kitchen.locator(".nx-kitchen-detail")
     assert detail.get_by_role("button", name="森でこの料理を完成").is_disabled()
     detail.get_by_role("button", name="＋ 作りたい", exact=True).click()

@@ -1314,76 +1314,170 @@
 }
 
 /* Real-life recipe references, independent of game quantities. */
-.nx-kitchen-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
-  gap: 8px;
-}
-.nx-kitchen-recipe {
-  border: 1px solid var(--line, #8a9bad);
-  border-radius: 10px;
-  padding: 10px;
-  display: grid;
-  gap: 6px;
+.nx-kitchen {
   min-width: 0;
+  color: #eef8f2;
 }
-.nx-kitchen-recipe button {
-  text-align: left;
+.nx-kitchen-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px;
+}
+.nx-kitchen-filters > label {
+  flex: 1 1 180px;
+  display: grid;
+  gap: 4px;
+  min-width: 0;
   font-weight: 700;
 }
-.nx-kitchen [aria-pressed='true'] {
-  background: #23734c;
-  color: #fff;
+.nx-kitchen-filters select {
+  min-height: 44px;
+  font-size: 16px;
+  color-scheme: dark;
 }
-.nx-kitchen-detail {
+.nx-kitchen-filters button {
+  min-height: 44px;
+}
+.nx-kitchen-browser {
+  min-width: 0;
   display: grid;
   gap: 10px;
-  border: 1px solid var(--line, #8a9bad);
+}
+.nx-kitchen-results {
+  font-weight: 700;
+  color: #d7e8b0;
+}
+.nx-kitchen-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 148px), 1fr));
+  gap: 10px;
+}
+.nx-kitchen-recipe {
+  min-width: 0;
+  display: grid;
+  border: 2px solid transparent;
   border-radius: 12px;
-  padding: 12px;
+}
+.nx-grove-full .nx-grove .nx-kitchen .nx-kitchen-recipe .nx-kitchen-select {
+  display: grid;
+  align-content: start;
+  gap: 7px;
+  min-width: 0;
+  height: 100%;
+  padding: 8px;
+  background: #214342;
+  color: #f3fff6;
+  text-align: left;
+  font-size: 15px;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+.nx-grove-full .nx-grove .nx-kitchen .nx-kitchen-recipe.is-selected {
+  border-color: #e0f6a7;
+  box-shadow: 0 0 0 2px #b4d75d55;
+}
+.nx-grove-full .nx-grove .nx-kitchen .nx-kitchen-recipe.is-selected .nx-kitchen-select {
+  background: #315545;
+  border-color: #c6e894;
+}
+.nx-kitchen-select:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+.nx-kitchen-visual {
+  display: block;
+  position: relative;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.nx-kitchen-photo,
+.nx-kitchen-no-photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+.nx-kitchen-no-photo {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  background: linear-gradient(145deg, #3b544a, #193632);
+  color: #e1f1db;
+  font-size: 12px;
+}
+.nx-kitchen-selected {
+  position: absolute;
+  inset: 6px 6px auto auto;
+  background: #e0f6a7;
+  color: #173c28;
+  padding: 4px 7px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 800;
+}
+.nx-grove-full .nx-grove .nx-kitchen small {
+  color: #d3e9df;
+  opacity: 1;
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.nx-grove-full .nx-grove .nx-kitchen a {
+  color: #c5edff;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+.nx-kitchen-detail {
+  min-width: 0;
+  display: grid;
+  gap: 10px;
+  border: 1px solid #9fbdac;
+  border-radius: 12px;
+  padding: 14px;
+  background: #183534;
+}
+.nx-kitchen-detail-selection {
+  color: #e0f6a7;
+  font-size: 13px;
 }
 .nx-kitchen-ingredient {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   column-gap: 10px;
   align-items: center;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--line, #8a9bad);
+  padding: 10px 0;
+  border-bottom: 1px solid #789a89;
   cursor: pointer;
 }
 .nx-kitchen-ingredient input {
   grid-row: span 2;
   width: 20px;
   height: 20px;
-  accent-color: #23734c;
+  accent-color: #81b968;
 }
 .nx-kitchen-ingredient small {
   display: block;
 }
 .nx-kitchen-safety {
-  border-inline-start: 3px solid #b47827;
+  border-inline-start: 3px solid #efc180;
   padding-inline-start: 8px;
 }
-
-.nx-kitchen-photo {
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-  border-radius: 8px;
-}
-
 .nx-kitchen-layout {
   display: grid;
-  gap: 12px;
+  gap: 16px;
   align-items: start;
   min-width: 0;
-}
-.nx-kitchen-recipe small {
-  overflow-wrap: anywhere;
 }
 @media (min-width: 900px) {
   .nx-kitchen-layout {
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+@media (max-width: 420px) {
+  .nx-kitchen-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
   }
 }
 
