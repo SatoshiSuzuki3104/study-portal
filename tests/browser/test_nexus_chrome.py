@@ -260,9 +260,15 @@ def run_extension(playwright):
             browser.route("**/*", serve)
             portal = browser.pages[0]
             portal.add_init_script(f"""if (location.hostname === '{PORTAL_HOST}') {{
+              // Isolate extension-triggered traffic from the portal's automatic
+              // polling, including focus/visibility events caused by opening tabs.
+              // The exact read/write/verify contract below is still asserted.
               const nativeInterval = window.setInterval;
               window.setInterval = (callback, delay, ...args) =>
                 delay === 20000 ? 0 : nativeInterval(callback, delay, ...args);
+              window.addEventListener('focus', event => event.stopImmediatePropagation(), true);
+              document.addEventListener('visibilitychange',
+                event => event.stopImmediatePropagation(), true);
               localStorage.setItem('techStudyPortal.v2.config', JSON.stringify({{
                 url:'{PROJECT}', key:'sb_publishable_synthetic'
               }}));
@@ -296,7 +302,7 @@ def run_extension(playwright):
             expect(start).to_be_enabled(timeout=45000)
             expect(progress).to_contain_text("新規登録 3件")
             expect(progress).to_contain_text("登録済みスキップ 3件")
-            assert [name for name, _ in requests] == ["read", "write", "verify"]
+            assert [name for name, _ in requests] == ["read", "write", "verify"], requests
             print(f"5-day fixture requests and JSON bytes: {requests}")
             assert visits.count("exams") == 1
             delta = sent_additions[0]
@@ -326,13 +332,13 @@ def run_extension(playwright):
             expect(progress).to_contain_text("新規登録 4件")
             assert len(commits) == 2
             assert visits.count("exams") == 1
-            assert [name for name, _ in requests] == ["verify", "write", "verify"]
+            assert [name for name, _ in requests] == ["verify", "write", "verify"], requests
             requests.clear()
             start.click()
             expect(start).to_be_disabled()
             expect(start).to_be_enabled(timeout=45000)
             expect(progress).to_contain_text("新規登録 0件")
-            assert [name for name, _ in requests] == ["verify"]
+            assert [name for name, _ in requests] == ["verify"], requests
             print(f"duplicate fixture requests and JSON bytes: {requests}")
             assert len(commits) == 2
 

@@ -3,7 +3,7 @@
 import { createEcosystem, TREES_PER_ISLAND, MATERIAL_COLLECTION_STEP } from './grove-ecosystem.mjs';
 import { SPECIES, VARIANTS } from './grove-catalog.mjs';
 import { TREE_SPECIES, CELESTIAL_FUSIONS, CELESTIAL_PATTERNS } from './grove-tree-catalog.mjs';
-import { RECIPES, PROCESSING_RECIPES } from './grove-cuisine-catalog.mjs';
+import { RECIPES, PROCESSING_RECIPES, FANTASY_FLAVOURS } from './grove-cuisine-catalog.mjs';
 import { emptyLedger, mergeBackup } from './roadmap-core.mjs';
 import { emptyGrove, restoreGrove, TREE_MS } from './grove-log.mjs';
 
@@ -54,7 +54,7 @@ async function fingerprint(file) {
 // Audit the saved event/lot ledger instead of re-running today's random draws or
 // today's collection rules over historical events. Catalog identities are stable,
 // but a later rule change must never rewrite an already obtained organism.
-function validateEcosystem(game, scope, now, claimed) {
+function validateEcosystem(game, scope, now, eligible) {
   createEcosystem(scope, game.seed); // existing scope/seed contract
   requireValid(game.schema === 1 && game.scope === scope && scope !== 'grove-demo');
   requireValid(game.stageLayout === undefined || same(game.stageLayout, { version: 1, scope }));
@@ -127,6 +127,7 @@ function validateEcosystem(game, scope, now, claimed) {
   };
   const consume = (rows, at) => {
     requireValid(Array.isArray(rows) && rows.length > 0);
+    const used = new Map();
     for (const row of rows) {
       const lot = lots.get(row.lotId);
       const count = remaining.get(row.lotId);
@@ -139,7 +140,21 @@ function validateEcosystem(game, scope, now, claimed) {
           count >= row.quantity,
       );
       remaining.set(row.lotId, count - row.quantity);
+      const total = (used.get(row.materialId) ?? 0) + row.quantity;
+      requireValid(Number.isSafeInteger(total));
+      used.set(row.materialId, total);
     }
+    return used;
+  };
+  // Aggregate requirements too: an optional flavour may use the same
+  // material as a recipe ingredient. Preserve the actual historical lot IDs.
+  const requireIngredients = (used, ingredients, flavour) => {
+    const expected = new Map();
+    for (const row of ingredients) {
+      expected.set(row.materialId, (expected.get(row.materialId) ?? 0) + row.units);
+    }
+    if (flavour) expected.set(flavour.materialId, (expected.get(flavour.materialId) ?? 0) + 1);
+    requireValid(same(Object.fromEntries(used), Object.fromEntries(expected)));
   };
   let ordinal = 0,
     planned = 0;
@@ -149,7 +164,7 @@ function validateEcosystem(game, scope, now, claimed) {
       requireValid(
         planned === ordinal &&
           event.id.startsWith('study-progress:') &&
-          claimed.has(event.id.slice(15)),
+          eligible.has(event.id.slice(15)),
       );
       let last = index;
       while (game.events[last + 1]?.type === 'tree') last++;
@@ -257,11 +272,15 @@ function validateEcosystem(game, scope, now, claimed) {
       if (!state.hp) {
         const species = speciesCatalog.get(animal.speciesId);
         requireValid(
-          [species.materialId, species.meatId].filter(Boolean).includes(event.materialId) &&
-            event.quantity === 1,
+          [species.materialId, species.meatId, species.produceId]
+            .filter(Boolean)
+            .includes(event.materialId) && event.quantity === 1,
         );
         state.status =
-          species.food || event.materialId === species.meatId ? 'processed' : 'resting';
+          (species.food && event.materialId === species.materialId) ||
+          event.materialId === species.meatId
+            ? 'processed'
+            : 'resting';
         const lot = addLot(event, 'animal-lot:' + event.id, 'animal', animal.id);
         requireValid(
           lot.island === animal.island &&
@@ -270,22 +289,38 @@ function validateEcosystem(game, scope, now, claimed) {
         );
       } else requireValid(event.lotId === undefined);
     } else if (event.type === 'process') {
-      requireValid(PROCESSING_RECIPES.some((recipe) => recipe.id === event.processingId));
-      consume(event.consumed, event.at);
+      const recipe = PROCESSING_RECIPES.find((row) => row.id === event.processingId);
+      requireValid(
+        recipe &&
+          event.materialId === recipe.output.materialId &&
+          event.quantity === recipe.output.units,
+      );
+      requireIngredients(consume(event.consumed, event.at), recipe.inputs, null);
       const lot = addLot(event, 'processed-lot:' + event.id, 'processing', event.id);
       requireValid(lot.processingId === event.processingId && same(lot.parentLots, event.consumed));
     } else if (event.type === 'cook') {
       const meal = meals.get(event.mealId);
+      const recipe = RECIPES.find((row) => row.id === event.recipeId);
+      const flavour =
+        event.flavourId === null
+          ? null
+          : FANTASY_FLAVOURS.find((row) => row.materialId === event.flavourId);
       requireValid(
         meal &&
           meal.id === 'meal:' + event.id &&
           !mealIds.has(meal.id) &&
           meal.createdAt === event.at &&
           meal.recipeId === event.recipeId &&
-          RECIPES.some((recipe) => recipe.id === meal.recipeId) &&
-          (meal.fantasyFlavour?.materialId ?? null) === event.flavourId,
+          recipe &&
+          (event.flavourId === null
+            ? meal.fantasyFlavour === null
+            : flavour &&
+              same(meal.fantasyFlavour, {
+                materialId: flavour.materialId,
+                effect: flavour.effect,
+              })),
       );
-      consume(meal.consumed, event.at);
+      requireIngredients(consume(meal.consumed, event.at), recipe.ingredients, flavour);
       mealIds.add(meal.id);
       first(recipeDiscoveries, meal.recipeId, event.at);
     } else requireValid(false);
@@ -335,7 +370,7 @@ function validateData(data, scope, now, qualificationIds) {
   const queue = data.groveStudyQueue ?? [];
   unique(queue, (row) => row.id);
   const entries = new Map(queue.map((row) => [row.id, row]));
-  const sessions = new Map(data.sessions.map((row) => [row.id, row]));
+  const sessions = new Map(check.sessions.map((row) => [row.id, row]));
   for (const entry of queue) {
     requireValid(
       timestamp(entry.start, now) &&
@@ -354,18 +389,31 @@ function validateData(data, scope, now, qualificationIds) {
     unique(game.claimed, (id) => id);
     const claimed = new Set(game.claimed);
     let maximum = 0;
+    const eligible = new Set();
     for (const id of claimed) {
       const entry = entries.get(id);
       requireValid(entry);
+      const row = sessions.get(id);
       const duration = entry.end - entry.start;
-      if (duration <= 86_400_000) maximum += duration;
+      const matchesOriginal = (record) =>
+        record.review === false && record.start === entry.start && record.end === entry.end;
+      // Claiming also settles skipped queue entries. Only a non-review source
+      // interval or its preserved revision can justify historical credit.
+      if (
+        duration <= 86_400_000 &&
+        (matchesOriginal(row) || (row.revisions || []).some(matchesOriginal))
+      ) {
+        eligible.add(id);
+        maximum += duration;
+        requireValid(Number.isSafeInteger(maximum));
+      }
     }
     requireValid(
       game.ms <= maximum && game.ecosystem?.earnedTrees === Math.floor(game.ms / TREE_MS),
     );
     // Complete transfers only contain settled queue entries.
     requireValid(queue.every((entry) => claimed.has(entry.id)));
-    validateEcosystem(game.ecosystem, scope, now, claimed);
+    validateEcosystem(game.ecosystem, scope, now, eligible);
     requireValid(
       game.ecosystem.events.filter((event) => event.type === 'tree').length ===
         game.ecosystem.earnedTrees,
