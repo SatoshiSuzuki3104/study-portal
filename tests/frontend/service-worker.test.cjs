@@ -464,7 +464,7 @@ test('grove paintings are cached on demand and available on a second offline vis
     for (const suffix of [
       '',
       '-small',
-      ...(['machine', 'cloud', 'ocean', 'meadow'].includes(id) ? ['-back'] : []),
+      ...(['machine', 'cloud', 'ocean', 'meadow', 'abyss'].includes(id) ? ['-back'] : []),
     ]) {
       const asset = 'assets/grove-worlds/' + id + suffix + '.webp';
       assert.ok(fs.existsSync(path.join(__dirname, '../..', asset)), asset);
