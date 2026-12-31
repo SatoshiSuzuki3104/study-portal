@@ -136,6 +136,16 @@ const atlasIds = [
     'original-supper-skewer',
     'original-supper-stuffed',
   ],
+  [
+    'original-bistro-pizza',
+    'original-bistro-lasagna',
+    'original-bistro-risotto',
+    'original-bistro-stroganoff',
+    'original-bistro-lamb',
+    'original-bistro-paella',
+    'original-bistro-greek',
+    'original-bistro-ratatouille',
+  ],
 ];
 
 const generated = new Map(

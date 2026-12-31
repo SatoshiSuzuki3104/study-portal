@@ -241,6 +241,13 @@ const kitchenIcons = [
   'tenderloin',
   'long_onion',
   'shredded_cheese',
+  'mozzarella',
+  'lasagna',
+  'button_mushroom',
+  'beef_slice',
+  'lamb',
+  'mussels',
+  'feta',
 ];
 
 export function withMaterialIcon(label, id, ingredientId = id) {
