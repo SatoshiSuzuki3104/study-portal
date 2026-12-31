@@ -1716,6 +1716,14 @@ def check_cloud_restore(browser):
         desktop.wait_for_function("document.querySelector('#syncBadge').textContent === '同期済み'")
         assert saved_records(desktop, ACCOUNT) == remote["payload"]["records"]
         desktop.wait_for_function("portalDiscoveryContext()?.completed === 1")
+        sync_time = desktop.locator("#syncTime")
+        expect(sync_time).to_be_hidden()
+        summary = desktop.locator("#cloudPanel summary", has_text="最終同期")
+        summary.click()
+        expect(sync_time).to_be_visible()
+        expect(sync_time).to_contain_text("最終同期：")
+        summary.click()
+        expect(sync_time).to_be_hidden()
         check_origin(desktop)
         assert len(checks) == 4
         # Background polls may have completed during check_origin.
