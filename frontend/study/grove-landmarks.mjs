@@ -224,14 +224,32 @@ function ship(image) {
     60,
     'M833 164L844 167L847 149L851 154L855 134L860 133L861 125L863 133L869 134L871 153L873 141L877 141L876 130L879 138L882 141L886 156L896 166L887 169L897 168L885 174L882 180L849 182L842 172Z',
   );
-  return (c, t) =>
-    place(
-      c,
-      boat,
-      865 + sin(t * 0.063) * 61,
-      153 + sin(t * 1.08) * 1.6,
-      0.025 * sin(t * 1.08 + 0.8),
-    );
+  return (c, t) => {
+    const { x, water, angle } = sailingPosition(t);
+    c.save();
+    c.translate(x, water);
+    // Short broken reflections underneath the hull, attenuated by depth.
+    for (let d = 0; d < 17; d += 2) {
+      c.globalAlpha = 0.35 * (1 - d / 17);
+      c.drawImage(boat, 0, 55 - d * 3, 68, 3, -34 + sin(d + t * 1.5) * 2, d, 68, 1.5);
+    }
+    c.globalAlpha = 1;
+    c.beginPath();
+    c.rect(-38, -65, 76, 65);
+    c.clip();
+    place(c, boat, 0, -25, angle);
+    c.restore();
+  };
+}
+export function sailingPosition(t) {
+  return {
+    x: 865 + sin(t * 0.063) * 54,
+    water: 191 + sin(t * 1.08) * 0.65,
+    angle: 0.018 * sin(t * 1.08 + 0.8),
+  };
+}
+export function handAngles(seconds) {
+  return { hour: (seconds * PI) / 21600, minute: (seconds * PI) / 1800 };
 }
 // Rebuild the occluded brass rim from its exposed sector, leaving open
 // spaces between the spokes. The staircase and banner remain in front.
@@ -308,10 +326,11 @@ function clockwork(image) {
     c.save();
     c.translate(254, 138);
     c.save();
-    c.rotate((seconds * PI) / 21600 + 0.89);
+    const angles = handAngles(seconds);
+    c.rotate(angles.hour + Math.atan2(83, 67));
     c.drawImage(hour, -84, -68);
     c.restore();
-    c.rotate((seconds * PI) / 1800 - 0.82);
+    c.rotate(angles.minute - Math.atan2(84, 79));
     c.drawImage(minute, -3, -81);
     c.drawImage(cap, -16, -16);
     c.restore();
@@ -366,8 +385,8 @@ const regions = {
   wetland: [312, 70, 589, 190],
   aurora: [0, 0, 1200, 168],
   dream: [300, 0, 560, 214],
-  machine: [63, 0, 362, 270],
-  cloud: [528, 62, 449, 150],
+  machine: [423, 40, 104, 143],
+  cloud: [675, 62, 203, 150],
   meadow: [128, 10, 491, 170],
 };
 export function reflections(id, image) {
