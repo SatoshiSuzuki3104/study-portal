@@ -1,0 +1,81 @@
+.nx-hidden-bird {
+  position: fixed;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 7px;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.nx-hidden-bird[hidden] {
+  display: none;
+}
+.nx-hidden-bird canvas,
+.nx-bird-journal canvas {
+  width: 44px;
+  height: 38.5px;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.nx-hidden-bird:focus-visible {
+  outline: 2px solid #499d91;
+}
+.nx-hidden-bird:hover,
+.nx-hidden-bird:disabled {
+  background: transparent;
+  opacity: 1;
+}
+.nx-bird-plus {
+  position: absolute;
+  top: -6px;
+  right: 2px;
+  color: #207f55;
+  font-weight: 800;
+  text-shadow: 0 1px #fff;
+  pointer-events: none;
+}
+.nx-bird-toast {
+  position: fixed;
+  z-index: 1000;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100vw - 24px);
+  background: #1e5346;
+  color: #fff;
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-size: 14px;
+  pointer-events: none;
+}
+.nx-bird-journal {
+  width: min(420px, calc(100% - 24px));
+  color: var(--txt);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 20px;
+}
+.nx-bird-journal-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  white-space: pre-line;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.nx-bird-undiscovered {
+  filter: brightness(0) opacity(0.35);
+}
+.nx-bird-journal label {
+  display: block;
+  margin: 12px 0;
+}
