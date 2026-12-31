@@ -1386,3 +1386,148 @@
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   }
 }
+
+/* Grove workshop and field journal */
+.nx-grove-full .nx-grove .nx-grove-tabs button {
+  min-height: 42px;
+  padding-inline: clamp(9px, 2vw, 24px);
+  border-radius: 22px;
+}
+.nx-workshop > .nx-grove-card {
+  width: min(100%, 1060px);
+  margin-inline: auto;
+  box-sizing: border-box;
+  padding: clamp(14px, 3vw, 32px);
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+  background: linear-gradient(135deg, #214643, #162f32);
+  border-top: 2px solid #b4ce90;
+}
+.nx-workshop .nx-grove-card h3 {
+  margin: 0;
+  font-size: 18px;
+  letter-spacing: 0.06em;
+  color: #e6efbe;
+}
+.nx-workshop :is(p, ol) {
+  margin: 0;
+  line-height: 1.75;
+}
+.nx-workshop :is(input, select) {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  box-sizing: border-box;
+  font-size: 16px;
+  color-scheme: dark;
+}
+.nx-workshop .nx-grove-nav select {
+  flex: 1 1 150px;
+}
+.nx-workshop .nx-grove-card > button,
+.nx-workshop .nx-grove-card > div > button {
+  min-height: 42px;
+}
+.nx-grove-full .nx-grove.nx-workshop .nx-grove-card > button:enabled,
+.nx-grove-full .nx-grove.nx-workshop .nx-menu button[aria-pressed='true'],
+.nx-grove-full .nx-grove.nx-workshop .nx-menu + div > button:enabled {
+  background: #d9ecac;
+  color: #183c31;
+  font-weight: 700;
+}
+.nx-stock {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 9px;
+  align-items: start;
+}
+.nx-stock > *,
+.nx-history details,
+.nx-menu + div ol {
+  padding: 12px 15px;
+  border: 1px solid #94c3ac40;
+  border-radius: 12px;
+  background: #0d292abb;
+}
+.nx-stock > :is(div.nx-grove-nav, p:first-child:has(~ details)),
+.nx-stock details[open] {
+  grid-column: 1/-1;
+}
+.nx-workshop summary {
+  cursor: pointer;
+  line-height: 1.7;
+}
+.nx-history details {
+  margin-top: 8px;
+  border-left: 3px solid #9dcfae;
+}
+.nx-ready {
+  color: #c9ef9f;
+}
+.nx-short {
+  color: #ffc398;
+}
+.nx-stars {
+  background: linear-gradient(145deg, #14263f, #22384a);
+  padding: 12px;
+  border-radius: 16px;
+}
+.nx-menu,
+.nx-menu + div,
+.nx-grove-ingredient {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+}
+.nx-menu {
+  padding: 14px;
+  background: #102e2e;
+  border-radius: 14px;
+}
+.nx-menu + div ol {
+  padding-left: 36px;
+}
+.nx-pair {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+@media (min-width: 900px) {
+  .nx-workshop > .nx-grove-card:has(> .nx-menu) {
+    grid-template-columns: 335px minmax(0, 1fr);
+    align-items: start;
+  }
+  .nx-workshop .nx-grove-card:has(> .nx-menu) > :is(h3, .nx-grove-plate, small) {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 760px) {
+  .nx-pair {
+    flex-direction: column;
+  }
+  .nx-menu {
+    max-height: 220px;
+    overflow: auto;
+  }
+  .nx-grove-full .nx-grove .nx-grove-tabs {
+    flex-wrap: wrap;
+  }
+  .nx-grove-full .nx-grove .nx-grove-tabs button {
+    flex: 1 1 30%;
+    font-size: 13px;
+  }
+}
+@media (max-width: 560px) {
+  .nx-workshop .nx-stock {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .nx-stock > * {
+    padding: 10px;
+    overflow-wrap: anywhere;
+  }
+  .nx-workshop .nx-grove-ingredient {
+    gap: 4px;
+    font-size: 14px;
+  }
+}
