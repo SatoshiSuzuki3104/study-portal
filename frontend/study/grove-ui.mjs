@@ -1,3 +1,4 @@
+import { withMaterialIcon } from './grove-material-icons.mjs';
 import { BIOMES, SPECIES, VARIANTS, variantAppearance } from './grove-catalog.mjs';
 import { fusionResult, groveScene, landscapePreview } from './grove-scene.mjs';
 import {
@@ -15,6 +16,7 @@ import {
   PROCESSING_RECIPES,
 } from './grove-cuisine-catalog.mjs';
 import { kitchenPanel } from './grove-kitchen-ui.mjs';
+import { gameRecipeArtFor, renderRecipeImage, renderRecipeCredit } from './grove-recipe-art.mjs';
 import { availableHarvestOrdinals } from './grove-mvp.mjs';
 import {
   unlockedIslandCount,
@@ -615,7 +617,9 @@ function collectionPanel(state, demo) {
     for (const row of rows.slice(catalogPage * 20, catalogPage * 20 + 20)) {
       const detail = node('details');
       detail.style.overflowWrap = 'anywhere';
-      detail.append(node('summary', (row.discovered ? '✓ ' : '◼ 未発見：') + row.name));
+      const summary = node('summary', (row.discovered ? '✓ ' : '◼ 未発見：') + row.name);
+      if (row.category === 'material' && row.discovered) withMaterialIcon(summary, row.id);
+      detail.append(summary);
       detail.append(node('p', row.info));
       if (
         row.category === 'tree' ||
@@ -1078,7 +1082,7 @@ export function grovePanel({
     const stock = node('div', '', 'nx-stock');
     card.append(stock);
     for (const [id, quantity] of entries)
-      stock.append(node('p', materialName(id) + ' × ' + quantity));
+      stock.append(withMaterialIcon(node('p', materialName(id) + ' × ' + quantity), id));
     if (!entries.length) card.append(node('p', '収穫した材料がここに入ります。'));
     const recipe = PROCESSING_RECIPES[0];
     const input = recipe.inputs[0];
@@ -1091,8 +1095,14 @@ export function grovePanel({
         ready ? '✓ 加工可能' : 'トマトがあと' + (input.units - count) + '個必要',
         ready ? 'nx-ready' : 'nx-short',
       ),
-      node('p', 'トマト ' + count + ' / ' + input.units + ' → ケチャップ1個'),
-      button('ケチャップを作る', () => run('process', { processingId: recipe.id }), !ready),
+      withMaterialIcon(
+        node('p', 'トマト ' + count + ' / ' + input.units + ' → ケチャップ1個'),
+        input.materialId,
+      ),
+      withMaterialIcon(
+        button('ケチャップを作る', () => run('process', { processingId: recipe.id }), !ready),
+        recipe.output.materialId,
+      ),
       node('small', recipe.note),
     );
     wrapper.append(card);
@@ -1170,6 +1180,13 @@ export function grovePanel({
         node('p', '材料（2人分）　／　所持数・必要数'),
         ingredients,
       );
+      const recipeArt = gameRecipeArtFor(recipe.id);
+      const art = renderRecipeImage(recipeArt, recipe.name);
+      if (art) {
+        art.classList.add('nx-recipe-preview');
+        const credit = renderRecipeCredit(recipeArt);
+        details.querySelector('h3').after(art, ...(credit ? [credit] : []));
+      }
       details
         .querySelector('h3')
         .after(
@@ -1186,7 +1203,7 @@ export function grovePanel({
       for (const row of checklist) {
         const tile = node('div', '', 'nx-grove-ingredient');
         tile.append(
-          node('span', row.name + '　' + row.amount),
+          withMaterialIcon(node('span', row.name + '　' + row.amount), row.materialId),
           node(
             'strong',
             (row.ready ? '✓ ' : '不足 ') + row.available + ' / ' + row.units,

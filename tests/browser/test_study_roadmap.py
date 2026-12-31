@@ -597,6 +597,7 @@ def run_grove(browser, width):
     page.emulate_media(reduced_motion="no-preference")
     dialog.get_by_role("button", name="倉庫・加工", exact=True).click()
     assert dialog.get_by_text("✓ 加工可能", exact=True).is_visible()
+    assert dialog.locator(".nx-stock .nx-material-icon").first.is_visible()
     assert dialog.get_by_text("トマト × 3", exact=True).is_visible()
     dialog.get_by_role("button", name="ケチャップを作る", exact=True).click()
     assert dialog.get_by_text("ケチャップ × 1", exact=True).is_visible()
@@ -610,6 +611,7 @@ def run_grove(browser, width):
     ingredient = dialog.get_by_label("食材から料理を探す", exact=True)
     ingredient.select_option("tree-material-chestnut")
     assert recipes.input_value() == "chestnut-rice"
+    assert dialog.locator(".nx-grove-ingredient .nx-material-icon").first.is_visible()
     assert dialog.get_by_role("button", name="料理を完成", exact=True).is_disabled()
     ingredient.select_option("")
     dialog.get_by_label("幻想の隠し味・装飾（ゲーム内）").select_option("tree-material-star-tree")
@@ -688,6 +690,29 @@ def run_grove(browser, width):
     assert dialog.get_by_role("heading", name="開発記念館", exact=True).is_visible()
     dialog.get_by_role("button", name="図鑑・履歴", exact=True).click()
     assert dialog.get_by_text("ケチャップオムライス 完成", exact=True).is_visible()
+    dialog.get_by_label("図鑑を選択").select_option("material")
+    assert dialog.locator("summary .nx-material-icon").first.is_visible()
+    assert page.evaluate("""async () => {
+      const {collectionEntries} = await import('/frontend/study/grove-ui.mjs');
+      const {createGroveDemo} = await import('/frontend/study/grove-mvp.mjs');
+      const {withMaterialIcon} = await import('/frontend/study/grove-material-icons.mjs');
+      const items = collectionEntries(createGroveDemo(Date.now())).filter(r => r.category === 'material');
+      const positions = new Set();
+      const sheets = new Set();
+      for (const item of items) {
+        const icon = withMaterialIcon(document.createElement('span'), item.id).firstChild;
+        const {backgroundImage, backgroundPosition} = icon.style;
+        sheets.add(backgroundImage.slice(5, -2));
+        positions.add(backgroundImage + backgroundPosition);
+      }
+      for (const url of sheets) {
+        const image = new Image();
+        image.src = url;
+        await image.decode();
+        if (image.naturalWidth !== 896 || image.naturalHeight !== 512) return false;
+      }
+      return positions.size === items.length;
+    }""")
     dialog.get_by_label("図鑑を選択").select_option("cuisine")
     dialog.get_by_label("図鑑を検索").fill("オムライス")
     dialog.get_by_text("✓ ケチャップオムライス", exact=True).click()
@@ -778,19 +803,55 @@ def run_kitchen(browser, width):
     dialog.get_by_role("button", name="試遊の森", exact=True).click()
     dialog.get_by_role("button", name="森のキッチン", exact=True).click()
     kitchen = dialog.locator(".nx-kitchen")
-    assert kitchen.locator(".nx-kitchen-recipe").count() == 10
-    assert kitchen.locator("img").count() == 10
+    assert kitchen.locator(".nx-kitchen-recipe").count() == 18
+    assert kitchen.get_by_text("84件", exact=False).first.is_visible()
+    assert kitchen.locator(".nx-kitchen-recipe.is-selected").count() == 1
+    assert kitchen.locator(".nx-kitchen-recipe img").count() == 10
+    assert kitchen.locator(".nx-kitchen-recipe .nx-recipe-generated").count() == 8
+    kitchen.get_by_role("button", name="ケチャップオムライス", exact=True).click()
+    generated = kitchen.locator(".nx-kitchen-detail .nx-recipe-generated")
+    assert generated.is_visible()
+    assert generated.evaluate("""async element => {
+      const image = new Image();
+      image.src = getComputedStyle(element).backgroundImage.slice(5,-2);
+      await image.decode();
+      return image.naturalWidth > 0;
+    }""")
+    assert kitchen.get_by_text("AI生成イメージ（実際の調理結果ではありません）").is_visible()
+    kitchen.get_by_role("button", name="サバの味噌煮", exact=True).click()
     kitchen.locator("img").first.scroll_into_view_if_needed()
     kitchen.locator("img").first.evaluate("image => image.decode()")
     assert kitchen.locator("img").first.evaluate("image => image.naturalWidth > 0")
     assert (
-        kitchen.get_by_role("link", name="原典の完成写真・レシピ")
+        kitchen.get_by_role("link", name="原典の完成写真・レシピ", exact=False)
         .first.get_attribute("href")
         .startswith("https://")
     )
     assert kitchen.evaluate("e => e.scrollWidth <= e.clientWidth + 1")
+    kitchen.get_by_role("combobox", name="料理シリーズ").select_option("fish")
+    assert kitchen.locator(".nx-kitchen-recipe").count() == 6
+    assert kitchen.get_by_role("button", name="サバの味噌煮", exact=True).is_visible()
+    kitchen.get_by_role("combobox", name="食材から探す").select_option("salmon_fillet")
+    assert kitchen.locator(".nx-kitchen-recipe").count() == 1
+    assert (
+        kitchen.get_by_role("button", name="鮭のホイル焼き", exact=True).get_attribute(
+            "aria-pressed"
+        )
+        == "true"
+    )
+    kitchen.get_by_role("button", name="絞り込み解除").click()
+    kitchen.get_by_role("combobox", name="食材から探す").select_option("tree-material-chestnut")
+    assert kitchen.get_by_role("button", name="栗ご飯", exact=True).is_visible()
+    assert kitchen.locator(".nx-kitchen-recipe").count() == 1
+    kitchen.get_by_role("button", name="絞り込み解除").click()
     kitchen.get_by_role("button", name="鶏の照り焼き", exact=True).click()
+    assert (
+        kitchen.get_by_role("button", name="鶏の照り焼き", exact=True).get_attribute("aria-pressed")
+        == "true"
+    )
+    assert kitchen.locator(".nx-kitchen-recipe.is-selected").count() == 1
     detail = kitchen.locator(".nx-kitchen-detail")
+    assert detail.locator(".nx-kitchen-ingredient .nx-material-icon").first.is_visible()
     assert detail.get_by_role("button", name="森でこの料理を完成").is_disabled()
     detail.get_by_role("button", name="＋ 作りたい", exact=True).click()
     detail.get_by_role("checkbox").first.check()
