@@ -543,6 +543,46 @@ def run_grove(browser, width):
     context.close()
 
 
+def run_kitchen(browser, width):
+    context = browser.new_context(viewport={"width": width, "height": 850}, service_workers="block")
+    context.route("**/*", serve_local)
+    page = context.new_page()
+    page.goto(ORIGIN, wait_until="domcontentloaded")
+    page.locator("#nx-roadmap-launch").click(timeout=30000)
+    dialog = page.locator("#nx-roadmap-dialog")
+    dialog.get_by_role("button", name="ひびの森で遊ぶ・試遊", exact=True).click()
+    dialog.get_by_role("button", name="試遊の森", exact=True).click()
+    dialog.get_by_role("button", name="森のキッチン", exact=True).click()
+    kitchen = dialog.locator(".nx-kitchen")
+    assert kitchen.locator(".nx-kitchen-recipe").count() == 10
+    assert kitchen.locator("img").count() == 10
+    kitchen.locator("img").first.scroll_into_view_if_needed()
+    kitchen.locator("img").first.evaluate("image => image.decode()")
+    assert kitchen.locator("img").first.evaluate("image => image.naturalWidth > 0")
+    assert (
+        kitchen.get_by_role("link", name="原典の完成写真・レシピ")
+        .first.get_attribute("href")
+        .startswith("https://")
+    )
+    assert kitchen.evaluate("e => e.scrollWidth <= e.clientWidth + 1")
+    kitchen.get_by_role("button", name="鶏の照り焼き", exact=True).click()
+    detail = kitchen.locator(".nx-kitchen-detail")
+    assert detail.get_by_role("button", name="森でこの料理を完成").is_disabled()
+    detail.get_by_role("button", name="＋ 作りたい", exact=True).click()
+    detail.get_by_role("checkbox").first.check()
+    assert detail.get_by_text("手持ち確認 1/5", exact=False).is_visible()
+    kitchen.get_by_role("button", name="作りたい", exact=True).click()
+    assert kitchen.locator(".nx-kitchen-recipe").count() == 1
+    dialog.get_by_role("button", name="森・動物", exact=True).click()
+    dialog.get_by_role("button", name="森のキッチン", exact=True).click()
+    assert detail.get_by_role("checkbox").first.is_checked()
+    assert detail.get_by_role("button", name="作りたい ✓", exact=True).is_visible()
+    assert page.evaluate(
+        "Object.keys(localStorage).every(k => !k.startsWith('nexus-grove-real-kitchen:'))"
+    )
+    context.close()
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--engine", choices=("chromium", "webkit"), default="chromium")
@@ -553,6 +593,7 @@ if __name__ == "__main__":
         for viewport_width in (390, 1280):
             run_browser(browser, viewport_width)
             run_grove(browser, viewport_width)
+            run_kitchen(browser, viewport_width)
             print(
                 f"{args.engine} {viewport_width}px: roadmap, timer, reload, gesture, grove demo, processing and persistence passed"
             )
