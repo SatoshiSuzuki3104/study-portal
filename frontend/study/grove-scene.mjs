@@ -1,4 +1,4 @@
-import { animateLandscape, paintTerrain } from './grove-landmarks.mjs';
+import { animateLandscape } from './grove-landmarks.mjs';
 // The planting order is shared with the timer forest.
 import { TREE_SPECIES, CELESTIAL_FUSIONS, seasonForMonth } from './grove-tree-catalog.mjs';
 import { SPECIES, variantAppearance } from './grove-catalog.mjs';
@@ -90,9 +90,6 @@ function star(ctx, x, y, r, color) {
       y + Math.sin((i * Math.PI) / 4) * (i % 2 ? r * 0.28 : r),
     ]),
   );
-}
-function seed(i) {
-  return ((i * 73 + 19) % 101) / 101;
 }
 function treeKind(id) {
   if (/palm/.test(id)) return 'palm';
@@ -298,162 +295,6 @@ function drawTree(ctx, species, x, y, size = 1, shadow = true) {
   ctx.restore();
 }
 // Aquatic locations retain the invisible logical cells; there is no land platform.
-function drawOcean(ctx, night, sunX) {
-  ctx.fillStyle = gradient(
-    ctx,
-    0,
-    220,
-    H,
-    night ? ['#477788', '#225966', '#112f49'] : ['#8bcfd6', '#3b9eb6', '#146881'],
-  );
-  ctx.fillRect(0, 220, W, H - 220);
-  line(ctx, night ? '#b1d2e04d' : '#e8ffffa0', 1.6, 0, 220, W, 220);
-  // Perspective-scaled wavelets: continuous sea, no checkerboard or islands.
-  for (let i = 0; i < 128; i++) {
-    const y = 225 + seed(i * 3 + 9) * 560;
-    const x = seed(i * 7 + 4) * (W + 100) - 50;
-    const depth = (y - 220) / 580;
-    const length = 11 + depth * (38 + seed(i) * 65);
-    const color = i % 4 === 0 ? '#d9ffff70' : '#c5f6f337';
-    line(
-      ctx,
-      color,
-      0.8 + depth * 2,
-      x,
-      y,
-      x + length * 0.28,
-      y - 2 - depth * 4,
-      x + length * 0.68,
-      y + depth * 3,
-      x + length,
-      y,
-    );
-  }
-  for (let i = 0; i < 16; i++) {
-    const y = 230 + i * i * 2.15,
-      x = sunX + (seed(i) - 0.5) * (55 + i * 3);
-    line(ctx, night ? '#d9f7ff36' : '#fff6c744', 3, x - 20 - i, y, x + 12 + i, y);
-  }
-}
-function kelp(ctx, x, y, size, bright) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(size, size);
-  for (let i = 0; i < 5; i++) {
-    const offset = (i - 2) * 8,
-      h = 30 + seed(i + Math.round(x)) * 32;
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.bezierCurveTo(offset * 2, -h * 0.35, -offset * 0.9, -h * 0.7, offset, -h);
-    ctx.strokeStyle = bright ? '#53bdb7' : '#2e747f';
-    ctx.lineWidth = 2.4;
-    ctx.stroke();
-    for (let j = 1; j < 5; j++) {
-      const y = (-h * j) / 5;
-      oval(
-        ctx,
-        offset * (j / 5) + (j % 2 ? 6 : -6),
-        y,
-        8,
-        2.5,
-        bright ? '#469e9b' : '#245c6c',
-        j % 2 ? -0.5 : 0.5,
-      );
-    }
-  }
-  ctx.restore();
-}
-function drawAbyss(ctx, night) {
-  ctx.fillStyle = gradient(
-    ctx,
-    0,
-    0,
-    H,
-    night ? ['#07162c', '#102c43', '#071f31'] : ['#113a59', '#09273e', '#071e2f'],
-  );
-  ctx.fillRect(0, 0, W, H);
-  // Dim diffuse light filtering from far above, never a surface sky or sun.
-  for (let i = 0; i < 5; i++) {
-    const x = 110 + i * 210;
-    poly(ctx, night ? '#4ebbc307' : '#67d9de0d', [
-      [x, 0],
-      [x + 38, 0],
-      [x + 220, 490],
-      [x + 95, 455],
-    ]);
-  }
-  poly(ctx, '#102b3d', [
-    [0, 270],
-    [90, 233],
-    [180, 300],
-    [303, 238],
-    [445, 300],
-    [590, 248],
-    [732, 280],
-    [895, 220],
-    [1050, 285],
-    [1200, 240],
-    [1200, 800],
-    [0, 800],
-  ]);
-  // A continuous sediment basin fills the bottom of the frame.
-  ctx.beginPath();
-  ctx.moveTo(0, 365);
-  ctx.bezierCurveTo(205, 259, 370, 309, 570, 286);
-  ctx.bezierCurveTo(805, 265, 1038, 321, 1200, 280);
-  ctx.lineTo(W, H);
-  ctx.lineTo(0, H);
-  ctx.closePath();
-  ctx.fillStyle = gradient(ctx, 0, 285, H, ['#175268', '#174256', '#102e40']);
-  ctx.fill();
-  for (let i = 0; i < 122; i++) {
-    const x = seed(i * 7 + 3) * W,
-      y = 325 + seed(i * 11 + 10) * 475;
-    oval(ctx, x, y, 1 + seed(i) * 5, 0.6 + seed(i + 1) * 2, '#6bafa72b');
-  }
-  // Rock contours and patches of coral on the edges, leaving harvest targets unobscured.
-  for (const [x, y, r] of [
-    [65, 480, 70],
-    [1145, 520, 64],
-    [80, 710, 95],
-    [1080, 740, 82],
-    [250, 763, 57],
-    [980, 350, 41],
-    [240, 350, 39],
-  ]) {
-    oval(ctx, x, y + 12, r * 1.25, r * 0.25, '#071c2b9c');
-    poly(ctx, '#295267', [
-      [x - r, y],
-      [x - r * 0.55, y - r * 0.55],
-      [x + r * 0.15, y - r * 0.72],
-      [x + r * 0.75, y - r * 0.28],
-      [x + r, y + 8],
-      [x, y + r * 0.24],
-    ]);
-    poly(ctx, '#3f6c78', [
-      [x - r * 0.55, y - r * 0.55],
-      [x + r * 0.15, y - r * 0.72],
-      [x + r * 0.75, y - r * 0.28],
-      [x - r * 0.03, y - r * 0.11],
-    ]);
-    kelp(ctx, x - r * 0.45, y - r * 0.2, r / 65, true);
-  }
-  for (let i = 0; i < 31; i++) {
-    const x = seed(i * 11 + 4) * W,
-      y = seed(i * 13 + 17) * H;
-    ctx.beginPath();
-    ctx.arc(x, y, 1.6 + seed(i + 6) * 5, 0, Math.PI * 2);
-    ctx.strokeStyle = '#a7e9ee38';
-    ctx.lineWidth = 1.1;
-    ctx.stroke();
-  }
-  for (let i = 0; i < 22; i++) {
-    const x = seed(i * 17 + 10) * W,
-      y = seed(i * 9 + 5) * H;
-    oval(ctx, x, y, 2, 2, '#a3f7e931');
-    oval(ctx, x, y, 0.9, 0.9, '#c5ffeea0');
-  }
-}
 function drawWaterRoots(ctx, x, y) {
   ctx.save();
   ctx.translate(x, y);
@@ -552,99 +393,6 @@ function glow(ctx, x, y, r, color) {
   ctx.fillStyle = g;
   ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
 }
-const skies = { desert: ['#589bb7', '#f7cc92', '#fff3bf'] };
-function skyLayer(ctx, light, id, t) {
-  const { night, weather, x, y, twilight } = light;
-  const overcast = weather >= 2;
-
-  const stars = night;
-  const colors = night
-    ? ['#081732', '#1c3862', '#527697']
-    : skies[id]
-      ? skies[id]
-      : overcast
-        ? ['#5385a2', '#98bcc7', '#dee5ce']
-        : ['#419acc', '#8fd7ea', '#fff1bd'];
-  ctx.fillStyle = gradient(ctx, 0, 0, 282, colors);
-  ctx.fillRect(0, 0, W, H);
-  if (twilight) {
-    ctx.globalAlpha = twilight * (overcast ? 0.62 : 1);
-    ctx.fillStyle = gradient(ctx, 0, 0, 244, ['#514376', '#de7382', '#ffae60', '#ffe39c']);
-    ctx.fillRect(0, 0, W, H);
-    ctx.globalAlpha = 1;
-  }
-  if (!night && light.dusk) {
-    ctx.globalAlpha = light.dusk;
-    ctx.fillStyle = gradient(ctx, 0, 0, 282, ['#081732', '#1c3862', '#527697']);
-    ctx.fillRect(0, 0, W, H);
-    ctx.globalAlpha = 1;
-  }
-  if (stars) {
-    glow(ctx, 380, 60, 320, '#797cfa45');
-    for (let i = 0; i < 145; i++) {
-      const sx = noise(i) * W,
-        sy = noise(i + 232) * 236;
-      ctx.globalAlpha = 0.58 + 0.38 * Math.sin(t * (0.6 + noise(i)) + i);
-      if (i % 9 === 0) {
-        glow(ctx, sx, sy, 13, '#96e0ff86');
-        star(ctx, sx, sy, 4.8, '#fff7cb');
-      } else oval(ctx, sx, sy, 1.2, 1.2, '#ffffff');
-    }
-    ctx.globalAlpha = 1;
-  }
-  const radius = night ? 25 : 32;
-  ctx.globalAlpha = overcast ? 0.44 : 1;
-  glow(ctx, x, y, night ? 102 : 215, night ? '#a3dcf681' : '#fff1abde');
-  glow(ctx, x, y, 58, '#ffefca99');
-  oval(ctx, x, y, radius, radius, night ? '#fff0ce' : '#fffee1');
-  if (night)
-    for (let i = 0; i < 8; i++)
-      oval(
-        ctx,
-        x + noise(i) * 30 - 15,
-        y + noise(i + 3) * 30 - 15,
-        2 + (i % 4),
-        2 + (i % 4),
-        '#babaab50',
-      );
-  ctx.globalAlpha = overcast ? 0.44 : 1;
-
-  for (let i = 0; i < (overcast ? 15 : 7); i++) {
-    const cx = ((noise(i + 45) * 1600 + t * (4 + (i % 4) * 2)) % 1600) - 200;
-    const cy = 30 + noise(i + 49) * 155;
-    const size = 0.52 + noise(i) * 0.82;
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.scale(size, size);
-    ctx.globalAlpha = night || skies[id] ? 0.18 : overcast ? 0.86 : 0.64;
-    const fill = gradient(
-      ctx,
-      0,
-      -43,
-      12,
-      night
-        ? ['#93b2cc', '#32446a']
-        : twilight > 0.4
-          ? ['#ffe5ae', '#ec947f', '#a15e80']
-          : overcast
-            ? ['#e3edf2', '#adbfce', '#798fa9']
-            : ['#ffffea', '#fffef6', '#cee8ef'],
-    );
-    ctx.beginPath();
-    for (let j = 0; j < 14; j++) {
-      const dx = (j - 7) * 17,
-        r = 13 + noise(i * 40 + j) * 31 * (1 - Math.abs(dx) / 145);
-      ctx.moveTo(dx + 1.55 * r, 3 - r * 0.65);
-      ctx.ellipse(dx, 3 - r * 0.65, 1.55 * r, r * 0.8, 0, 0, Math.PI * 2);
-    }
-    ctx.fillStyle = fill;
-    ctx.fill();
-    oval(ctx, 5, 7, 152, 3, night ? '#8298ba' : '#fff0cc');
-    ctx.restore();
-  }
-  ctx.globalAlpha = 1;
-}
-
 const environments = {
   meadow: ['#599e76', '#b4d878', '#599e51', '#266747'],
   desert: ['#c38468', '#ffdc8a', '#e6a555', '#975438'],
@@ -673,49 +421,6 @@ const environments = {
   aurora: ['#487795', '#cee7ec', '#8fb8cc', '#474981'],
   dream: ['#a164a3', '#e7bceb', '#ad84d3', '#58539e'],
 };
-function current(z) {
-  const y = 258 + 600 * z;
-  const bend = Math.sin(z * 9.6 - 1.42) * (40 + 260 * z) + Math.cos(z * 16) * 32;
-  return {
-    x: 685 + bend + Math.exp(-z * 23) * Math.sin(z * 65) * 84,
-    y,
-    width: 2 + 135 * z ** 1.5,
-  };
-}
-function stream(ctx, night) {
-  const shore = [],
-    other = [];
-  for (let i = 0; i <= 240; i++) {
-    const { x, y, width } = current(i / 240),
-      ripple = 2 * Math.sin(i / 3) + noise(i) * 3;
-    shore.push([x - width - ripple, y]);
-    other.push([x + width + ripple, y]);
-  }
-  ctx.lineJoin = 'round';
-  ctx.lineWidth = 5;
-  poly(
-    ctx,
-    gradient(
-      ctx,
-      0,
-      260,
-      H,
-      night ? ['#588ba5', '#25527c', '#0b3553'] : ['#c5f2ea', '#4bbac3', '#20889f', '#195f7c'],
-    ),
-    shore.concat(other.reverse()),
-    night ? '#54869c' : '#b8e6bb',
-  );
-}
-function flowing(ctx, t, night) {
-  for (let i = 0; i < 150; i++) {
-    const z = (noise(i) + t * 0.084) % 1,
-      a = current(z),
-      x = a.x + a.width * (noise(i + 23) - 0.5) * 1.66;
-    ctx.globalAlpha = 0.23 + 0.42 * Math.sin(z * Math.PI);
-    line(ctx, night ? '#7be5f6' : '#edfffb', 1 + z * 2, x, a.y, x + 5 + 18 * z, a.y - 1);
-  }
-  ctx.globalAlpha = 1;
-}
 function atmosphere(ctx, id, t, weather) {
   const deep = id === 'abyss' || id === 'vent';
   const sea = id === 'ocean' || id === 'coral';
@@ -752,12 +457,8 @@ function atmosphere(ctx, id, t, weather) {
     } else if (desert) {
       const sx = (x + t * (32 + p * 36)) % W;
       line(ctx, '#fff4ca70', 1, sx, 300 + p * 480, sx + 24, 299 + p * 480);
-    } else if (
-      !rain &&
-      !snow &&
-      (id === 'cherry' || id === 'autumn' || id === 'volcano' || id === 'meadow')
-    ) {
-      const rising = id === 'volcano' || (id !== 'cherry' && id !== 'autumn');
+    } else if (!rain && !snow && (id === 'cherry' || id === 'autumn' || id === 'meadow')) {
+      const rising = id === 'meadow';
       const y = (p * 800 + t * (9 + (i % 18))) % 800;
       const px = x + Math.sin(i + t * 0.7) * 20;
       if (rising) {
@@ -774,13 +475,6 @@ function atmosphere(ctx, id, t, weather) {
   }
 }
 
-function hasStream(id) {
-  return id === 'meadow';
-}
-function bank(y) {
-  return current(Math.max(0, (y - 258) / 600));
-}
-// Keep the original planting order. Spread rows across the banks, away from the current.
 export function forestPlots(id) {
   // Distribute early plantings before filling the intervening gaps.
   const slots = [
@@ -792,17 +486,8 @@ export function forestPlots(id) {
       const i = slots[cell.order];
       const row = Math.floor(i / 5),
         col = i % 5;
-      const y = 303 + row * 103 + noise(i + 15) * 9;
-      const { x: mid, width } = bank(y);
-      let x = 160 + col * 213 + (row % 2) * 42;
-      if (hasStream(id)) {
-        const left = Math.max(1, Math.min(4, Math.round((mid - 80) / 208)));
-        const start = col < left ? 106 : mid + width + 50;
-        const end = col < left ? mid - width - 50 : 1094;
-        x =
-          start +
-          (end - start) * (col < left ? (col + 0.5) / left : (col - left + 0.5) / (5 - left));
-      }
+      const y = (id === 'volcano' ? 362 + row * 89 : 331 + row * 96) + noise(i + 15) * 7;
+      const x = 160 + col * 213 + (row % 2) * 42;
       return { ...cell, x, y, size: 0.52 + row * 0.117 };
     })
     .sort((a, b) => a.order - b.order);
@@ -884,20 +569,15 @@ export function animalScale(id) {
 // Choose a continuous clear stretch once per visitor, including the full sprite above its feet.
 export function animalTrail(id, species, i, entries, fit = 1) {
   const flying = species.motion === 'fly';
-  const stream = hasStream(id);
-  const swimming = stream && species.motion === 'swim';
   let best;
   for (let y = flying ? 105 : 350; y <= (flying ? 215 : 766); y += 16) {
     const size = fit * animalScale(species.id) * (flying ? 0.85 : 0.42 + y / 1100);
     const radius = 42 * size;
-    const { x, width } = bank(y);
     const blocked = entries
       .filter(({ cell }) => y >= cell.y - 190 * cell.size && y - 80 * size <= cell.y + 6)
       .map(({ cell }) => [cell.x - 94 * cell.size - radius, cell.x + 94 * cell.size + radius]);
-    if (stream && !flying && !swimming)
-      blocked.push([x - width - radius - 14, x + width + radius + 14]);
-    let start = swimming ? x - width * 0.48 : 62 + radius;
-    const end = swimming ? x + width * 0.48 : 1138 - radius;
+    let start = 62 + radius;
+    const end = 1138 - radius;
     blocked.push([end, Infinity]);
     for (const [left, right] of blocked.sort((a, b) => a[0] - b[0])) {
       const length = left - start;
@@ -969,9 +649,7 @@ function animateGrove(
 ) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
-  const water = id === 'ocean',
-    deep = ['abyss', 'vent'].includes(id);
-  const river = hasStream(id);
+  const deep = ['abyss', 'vent'].includes(id);
   const scale = canvas.width / W;
   ctx.scale(scale, scale);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -994,6 +672,7 @@ function animateGrove(
         y: ((event.clientY - rect.top) * H) / rect.height,
       };
     });
+  let background;
   const land = layer();
   land.scale(scale, scale);
   let trees;
@@ -1036,21 +715,24 @@ function animateGrove(
           '分';
       }
       land.clearRect(0, 0, W, H);
-      if (id === 'abyss') drawAbyss(land, night);
-      if (water) drawOcean(land, night, light.x);
-      paintTerrain(
-        land,
-        id,
-        light,
-        entries.map((entry) => entry.cell),
-        brush,
-      );
-      if (river) stream(land, night);
+      const colors =
+        environments[id] ||
+        (deep ? ['#051728', '#113454', '#06273e'] : ['#a6efff', '#238fa6', '#135377']);
+      land.fillStyle = gradient(land, 0, 0, H, colors);
+      land.fillRect(0, 0, W, H);
+      if (background) land.drawImage(background, 0, 0, W, H);
+      land.save();
+      land.globalAlpha = night
+        ? deep || ['aurora', 'star', 'dream', 'volcano'].includes(id)
+          ? 0.18
+          : 0.52
+        : Math.max(light.dusk * 0.48, light.twilight * 0.28);
+      land.fillStyle = light.twilight > 0.4 && !night ? '#d75a38' : '#08133b';
+      land.fillRect(0, 0, W, H);
+      land.restore();
     }
-    if (river || water || id === 'desert' || id === 'rainbow') skyLayer(ctx, light, id, t);
     ctx.drawImage(land.canvas, 0, 0, W, H);
-    if (river) flowing(ctx, t, night);
-    animateLandscape(ctx, id, light, t, tap, brush);
+    animateLandscape(ctx, id, light, t, reduced.matches ? null : tap, brush);
     if (patterns.length && night && !deep) drawConstellations(ctx, patterns);
     const player = trial?.player;
     const effect = player?.update(time, reduced.matches);
@@ -1058,7 +740,7 @@ function animateGrove(
     for (const tree of trees) tree(ctx, t, tilt);
     if (effect) player.paint(ctx, effect);
     for (const move of visitors) move(t, light);
-    atmosphere(ctx, id, t, weather);
+    if (id !== 'volcano') atmosphere(ctx, id, t, weather);
   }
   // Only the active, visible dialog needs a frame loop.
 
@@ -1072,7 +754,27 @@ function animateGrove(
       if (reduced.matches && stage.isConnected && !document.hidden && !stage.hidden)
         paint(performance.now());
     };
+  // The atlas loads small plates only. A cached thumbnail also works offline
+  // when a full-size scene has never been visited.
+  function loadPlate(small) {
+    const picture = new Image();
+    picture.onload = () => {
+      background = picture;
+      canvas.dataset.art = small ? 'thumbnail' : 'full';
+      key = '';
+      paint(stillAt ?? performance.now());
+    };
+    picture.onerror = () => {
+      if (!small) loadPlate(true);
+      else canvas.dataset.art = 'fallback';
+    };
+    picture.src = new URL(
+      '../../assets/grove-worlds/' + id + (small ? '-small' : '') + '.webp',
+      import.meta.url,
+    ).href;
+  }
   paint(stillAt ?? 0);
+  loadPlate(stillAt !== null);
   if (stillAt === null) requestAnimationFrame(frame);
 }
 function drawConstellations(ctx, patterns) {

@@ -351,11 +351,17 @@ def run_grove(browser, width):
     assert page.evaluate("""async () => {
       const { BIOMES } = await import('/frontend/study/grove-catalog.mjs');
       const { landscapePreview } = await import('/frontend/study/grove-scene.mjs');
-      return [false, true].every(night => {
-        const prints = BIOMES.map(({id}) => {
+      async function painted(tile) {
+        while (!tile.dataset.art) await new Promise(resolve => setTimeout(resolve, 20));
+        if (tile.dataset.art !== 'thumbnail') throw Error('Missing grove painting');
+      }
+      for (const night of [false, true]) {
+        const prints = await Promise.all(BIOMES.map(async ({id}) => {
           const tile = landscapePreview(id, [], night);
+          await painted(tile);
           if (!night && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
             const next = landscapePreview(id, [], night, 1250);
+            await painted(next);
             if (next.toDataURL() === tile.toDataURL()) throw Error('Static landscape: ' + id);
             next.width = 0;
           }
@@ -364,9 +370,10 @@ def run_grove(browser, width):
           for(let i = 0; i < pixels.length; i+=13) hash = (hash * 31 + pixels[i]) | 0;
           tile.width = 0;
           return hash;
-        });
-        return new Set(prints).size === 30;
-      });
+        }));
+        if (new Set(prints).size !== 30) return false;
+      }
+      return true;
     }""")
     assert atlas.locator("button").last.is_disabled()
     atlas.locator("button").nth(1).click()
@@ -463,6 +470,7 @@ def run_grove(browser, width):
     assert stage.get_attribute("data-terrain") == "open-water"
     assert stage.get_by_role("button", name="波の木を選択", exact=True).is_visible()
     assert stage.get_by_role("button", name="カモメを調べる", exact=True).is_visible()
+    stage.locator("canvas.nx-grove-landscape[data-art=full]").wait_for()
     water = stage.locator("canvas.nx-grove-landscape").evaluate(
         "c => Array.from(c.getContext('2d').getImageData(600,720,1,1).data)"
     )
@@ -472,6 +480,7 @@ def run_grove(browser, width):
     assert stage.get_by_role("button", name="深海発光樹を選択", exact=True).is_visible()
     assert stage.get_by_role("button", name="発光クラゲを調べる", exact=True).is_visible()
     assert not dialog.get_by_role("img", name="獲得した星空", exact=False).count()
+    stage.locator("canvas.nx-grove-landscape[data-art=full]").wait_for()
     sky = stage.locator("canvas.nx-grove-landscape").evaluate(
         "c => Array.from(c.getContext('2d').getImageData(1010,100,1,1).data)"
     )
