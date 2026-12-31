@@ -54,11 +54,20 @@ export function realRecipeProgress(recipe, checked) {
   };
 }
 
-export function kitchenPanel({ state, demo, run, onView, node, button }) {
+export function kitchenPanel({ state, demo, run, onView, node, button, generated = false }) {
   const root = node('section', '', 'nx-grove-card nx-kitchen');
   const preferences = loadPreferences(state.scope, demo);
   const valid = (id) => KITCHEN_RECIPES.some((recipe) => recipe.id === id);
-  let selected = valid(preferences.selected) ? preferences.selected : KITCHEN_RECIPES[0].id;
+  const recipes = KITCHEN_RECIPES.filter((recipe) =>
+    generated
+      ? recipeArtFor(recipe.id)?.generated
+      : recipe.sourceUrl && !recipeArtFor(recipe.id)?.generated,
+  );
+  const ids = new Set(recipes.map((recipe) => recipe.id));
+  const matching = (options) => filterKitchenRecipes(options).filter((row) => ids.has(row.id));
+  const lookup = KITCHEN_LOOKUP.filter((row) => matching({ ingredient: row.key }).length);
+  const selectionKey = generated ? 'selectedAI' : 'selected';
+  let selected = ids.has(preferences[selectionKey]) ? preferences[selectionKey] : recipes[0].id;
   const favourites = new Set(
     Array.isArray(preferences.favourites) ? preferences.favourites.filter(valid) : [],
   );
@@ -87,7 +96,8 @@ export function kitchenPanel({ state, demo, run, onView, node, button }) {
   function persist() {
     if (
       !savePreferences(state.scope, demo, {
-        selected,
+        ...preferences,
+        [selectionKey]: selected,
         favourites: [...favourites],
         checklist,
       })
@@ -104,7 +114,7 @@ export function kitchenPanel({ state, demo, run, onView, node, button }) {
   }
 
   function filteredRecipes() {
-    return filterKitchenRecipes({ series, ingredient, wanted: wantedOnly ? favourites : null });
+    return matching({ series, ingredient, wanted: wantedOnly ? favourites : null });
   }
 
   function drawList() {
@@ -345,7 +355,7 @@ export function kitchenPanel({ state, demo, run, onView, node, button }) {
 
   const filters = node('div', '', 'nx-kitchen-filters');
   const mode = node('div', '', 'nx-grove-nav');
-  const all = button('すべて（' + KITCHEN_RECIPES.length + '）', () => setWanted(false));
+  const all = button('すべて（' + recipes.length + '）', () => setWanted(false));
   const wanted = button('作りたい', () => setWanted(true));
   function setWanted(next) {
     wantedOnly = next;
@@ -358,8 +368,8 @@ export function kitchenPanel({ state, demo, run, onView, node, button }) {
   seriesSelect.setAttribute('aria-label', '料理シリーズ');
   seriesSelect.append(new Option('全シリーズ', ''));
   for (const [id, name] of KITCHEN_SERIES) {
-    const count = filterKitchenRecipes({ series: id }).length;
-    seriesSelect.append(new Option(name + '（' + count + '）', id));
+    const count = matching({ series: id }).length;
+    if (count) seriesSelect.append(new Option(name + '（' + count + '）', id));
   }
   seriesSelect.addEventListener('change', () => {
     series = seriesSelect.value;
@@ -371,7 +381,7 @@ export function kitchenPanel({ state, demo, run, onView, node, button }) {
   const ingredientSelect = node('select');
   ingredientSelect.setAttribute('aria-label', '食材から探す');
   ingredientSelect.append(new Option('全食材', ''));
-  const inStock = KITCHEN_LOOKUP.filter(
+  const inStock = lookup.filter(
     (row) => row.gameMaterialId && (state.inventory[row.gameMaterialId] ?? 0) > 0,
   );
   if (inStock.length) {
@@ -388,9 +398,7 @@ export function kitchenPanel({ state, demo, run, onView, node, button }) {
   for (const [id, name] of KITCHEN_INGREDIENT_GROUPS) {
     const group = node('optgroup');
     group.label = name;
-    for (const row of KITCHEN_LOOKUP.filter(
-      (item) => item.group === id && !stocked.has(item.key),
-    )) {
+    for (const row of lookup.filter((item) => item.group === id && !stocked.has(item.key))) {
       group.append(new Option(row.name, row.key));
     }
     if (group.children.length) ingredientSelect.append(group);
@@ -420,13 +428,16 @@ export function kitchenPanel({ state, demo, run, onView, node, button }) {
   browser.append(result, list, pages);
   layout.append(browser, details);
   root.append(
-    node('h2', '森のキッチン'),
-    node('p', '料理のシリーズ、収穫した食材から現実の料理を探す。'),
+    node('h2', generated ? 'AI料理のレシピ集' : 'ネットレシピ'),
+    node(
+      'p',
+      generated ? '完成イメージはAI生成です。' : '出典と参考写真のあるレシピを食材から探せます。',
+    ),
     filters,
     layout,
     notice,
   );
-  const initialPage = KITCHEN_RECIPES.findIndex((recipe) => recipe.id === selected);
+  const initialPage = recipes.findIndex((recipe) => recipe.id === selected);
   page = Math.floor(Math.max(0, initialPage) / pageSize);
   refresh();
   return root;

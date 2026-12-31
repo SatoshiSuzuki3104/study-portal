@@ -992,8 +992,8 @@ export function grovePanel({
   for (const [id, name] of [
     ['forest', '森・動物'],
     ['inventory', '倉庫・加工'],
-    ['cuisine', '料理'],
-    ['kitchen', '森のキッチン'],
+    ['cuisine', 'AI料理'],
+    ['kitchen', 'ネットレシピ'],
     ['fusion', '合成・星座'],
     ['collection', '図鑑・履歴'],
   ]) {
@@ -1107,8 +1107,9 @@ export function grovePanel({
     );
     wrapper.append(card);
   } else if (view === 'cuisine') {
-    const card = section('料理を作る');
-    const choices = RECIPES.map((recipe) => {
+    const card = section('森の食材でAI料理を作る');
+    const aiRecipes = RECIPES.filter((recipe) => gameRecipeArtFor(recipe.id)?.generated);
+    const choices = aiRecipes.map((recipe) => {
       const checklist = recipeChecklist(state, recipe.id);
       const missing = checklist.filter((row) => !row.ready).length;
       return { recipe, checklist, missing };
@@ -1117,7 +1118,7 @@ export function grovePanel({
     const chosen = select('作りたい料理', [], '', draw);
     const details = node('div');
     const ingredients = new Set(
-      RECIPES.flatMap((recipe) => recipe.ingredients.map((i) => i.materialId)),
+      aiRecipes.flatMap((recipe) => recipe.ingredients.map((i) => i.materialId)),
     );
     const filter = select(
       '食材から料理を探す',
@@ -1249,7 +1250,7 @@ export function grovePanel({
       }
       card.append(plate, node('small', timeLabel(meal.createdAt)));
     }
-    wrapper.append(card);
+    wrapper.append(card, kitchenPanel({ state, demo, run, onView, node, button, generated: true }));
   } else if (view === 'fusion') {
     const card = section('樹木の合成');
     const options = trees.map((tree) => [
