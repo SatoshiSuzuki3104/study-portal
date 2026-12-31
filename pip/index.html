@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ja">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>小窓テスト | NEXUS</title>
+  <style>
+    *{box-sizing:border-box}
+    body{background:#eef5f2;color:#143b36;font:16px/1.65 system-ui,sans-serif;margin:0 auto;padding:24px 16px;max-width:900px}
+    header{color:#146757;font-weight:700;letter-spacing:.12em;font-size:13px}
+    h1{font-size:26px;margin:6px 0}
+    p{margin:8px 0 20px}
+    main{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr))}
+    section{background:white;padding:16px;border-radius:18px;box-shadow:0 3px 16px #143b3610}
+    h2{margin:0 0 12px;font-size:17px}
+    b{display:inline-block;text-align:center;background:#d2f5dc;border-radius:9px;width:32px;line-height:32px;margin-right:8px}
+    video{display:block;aspect-ratio:16/9;width:100%;background:#142b2b;border-radius:10px}
+    button{font:inherit;font-weight:bold;background:#096754;color:white;border:0;border-radius:10px;padding:12px 16px;margin:12px 0;width:100%}
+    a{color:#086351}
+    output,footer{display:block;font-size:14px;color:#435f59}
+    footer{margin-top:20px}
+  </style>
+  <header>NEXUS　/　Safari</header>
+  <h1>タイマーの小窓テスト</h1>
+  <p>
+    動画の ▶
+    を押し、数字が進んだら「小窓を開く」をタップ。Goodnotesに切り替えて10秒間、数字が進むか見てください。小窓を閉じて次の動画も試せます。
+  </p>
+  <main></main>
+  <footer>
+    各2分・30fps。どちらも音は出ません。学習履歴には保存されません。<br />小窓が出ない場合は「動画だけ開く」から全画面再生し、ホームに戻ってみてください。
+  </footer>
+  <script>
+    for (const id of ['A','B']) {
+      const card=document.createElement('section');
+      card.innerHTML='<h2><b>'+id+'</b>'+(id==='A'?'無音の音声トラックあり':'音声トラックなし')+'</h2><video controls playsinline preload="metadata" src="timer-'+id+'.mp4"></video><button>'+id+' の小窓を開く</button><output>まず動画を再生してください。</output><a href="timer-'+id+'.mp4">動画だけ開く ↗</a>';
+      document.querySelector('main').append(card);
+      const v=card.querySelector('video'), status=card.querySelector('output');
+      const show=text=>status.textContent=text;
+      const check=()=> {
+        if(document.pictureInPictureElement===v||v.webkitPresentationMode==='picture-in-picture') show('小窓で表示中です。');
+        else show('通常表示です。');
+      };
+      v.onplaying=()=>show('再生中です。小窓を開けます。');
+      v.onerror=()=>show('読み込みエラー '+v.error?.code);
+      for(const event of ['webkitpresentationmodechanged','enterpictureinpicture','leavepictureinpicture']) v.addEventListener(event,check);
+      card.querySelector('button').onclick=async()=>{
+        if(v.paused) return show('動画の ▶ を押してからもう一度お試しください。');
+        try {
+          if(document.pictureInPictureEnabled && v.requestPictureInPicture) await v.requestPictureInPicture();
+          else if(v.webkitSupportsPresentationMode?.('picture-in-picture') && v.webkitSetPresentationMode) v.webkitSetPresentationMode('picture-in-picture');
+          else return show('Safariで小窓が利用できません。動画だけ開いてみてください。');
+          setTimeout(check,900);
+        } catch(error) {show('小窓を開けませんでした（'+error.name+'）');}
+      };
+    }
+  </script>
+</html>
