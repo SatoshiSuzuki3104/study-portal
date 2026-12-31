@@ -79,3 +79,32 @@ test('時計の連続運針、航路の水深、閉鎖空間の遮蔽', async ()
   for (const id of ['machine', 'abyss', 'volcano', 'vent', 'crystal', 'coral'])
     assert.equal(skyWindows[id], undefined);
 });
+
+test('全30面で25区画のタップ範囲が交差せず、前景と地面が定義されている', async () => {
+  const { forestPlots } = await import('../../frontend/study/grove-scene.mjs');
+  const { depthProfiles } = await import('../../frontend/study/grove-depth.mjs');
+  const { BIOMES } = await import('../../frontend/study/grove-catalog.mjs');
+  for (const { id } of BIOMES) {
+    const [edge, outline] = depthProfiles[id];
+    assert.match(outline, /^M0 .*1200 /);
+    const plots = forestPlots(id);
+    for (const p of plots) {
+      assert.ok(p.y > edge && p.size < 0.7);
+      for (const q of plots)
+        if (p.order < q.order)
+          assert.ok(Math.abs(p.x - q.x) >= 1200 * 0.076 || Math.abs(p.y - q.y) >= 800 * 0.118, id);
+    }
+  }
+});
+test('星座は遮蔽物をまたがず、収まらない場合は巡回する', async () => {
+  const { starSlots } = await import('../../frontend/study/grove-depth.mjs');
+  const { skyPatterns } = await import('../../frontend/study/grove-scene.mjs');
+  const mask = new Uint8Array(60 * 30);
+  assert.deepEqual(starSlots(mask, 60, 30), []);
+  for (let i = 0; i < mask.length; i++) if (Math.abs((i % 60) - 30) > 4) mask[i] = 255;
+  const slots = starSlots(mask, 60, 30);
+  assert.equal(slots.length, 2);
+  for (const { x, r } of slots) assert.ok(x + r <= 104 || x - r >= 140);
+  assert.deepEqual(skyPatterns([1, 2, 3], 60, 2), [3, 1]);
+  assert.deepEqual(skyPatterns([1], 60, 0), []);
+});

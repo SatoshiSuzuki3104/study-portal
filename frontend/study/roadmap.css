@@ -469,12 +469,23 @@
   border-radius: 18px;
   box-shadow: 0 20px 90px #041c2277;
 }
+/* The header owns its row, so it cannot intercept a tree or a drop target. */
+.nx-roadmap-dialog.nx-grove-full[open] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
 .nx-grove-full .nx-roadmap-header {
+  position: static;
+  flex: none;
   background: #163534;
   color: var(--grove-ink);
   z-index: 300;
 }
 .nx-grove-full .nx-roadmap-body {
+  overflow: auto;
+  min-height: 0;
+  grid-auto-rows: max-content;
   padding: 12px 18px 18px;
   gap: 9px;
 }
@@ -617,6 +628,17 @@
   box-shadow: 0 4px 18px #16393444;
   font-weight: 700;
 }
+.nx-grove-full .nx-grove .nx-grove-basket.nx-grove-upper-basket {
+  top: 1.5%;
+  bottom: auto;
+  min-width: 0;
+  padding: 5px 8px;
+}
+
+.nx-grove-basket.nx-grove-upper-basket::before {
+  display: none;
+}
+
 .nx-grove-basket:before {
   content: '＋';
   display: block;
