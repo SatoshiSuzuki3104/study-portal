@@ -65,3 +65,17 @@ test('大阪の時計と獲得済み星座の巡回', async () => {
     assert.deepEqual(shown, new Set(earned));
   }
 });
+test('時計の連続運針、航路の水深、閉鎖空間の遮蔽', async () => {
+  const { osakaSeconds, skyWindows } = await import('../../frontend/study/grove-scene.mjs');
+  const { handAngles, sailingPosition } = await import('../../frontend/study/grove-landmarks.mjs');
+  assert.equal(osakaSeconds(Date.parse('2026-05-01T15:00:00.500Z')), 0.5);
+  const a = handAngles(3 * 3600 + 30 * 60);
+  assert.ok(Math.abs(a.hour - (7 * Math.PI) / 12) < 1e-10);
+  assert.ok(Math.abs((a.minute % (Math.PI * 2)) - Math.PI) < 1e-10);
+  for (let t = 0; t < 101; t += 0.1) {
+    const { water, x } = sailingPosition(t);
+    assert.ok(water > 188 && x >= 811 && x <= 919);
+  }
+  for (const id of ['machine', 'abyss', 'volcano', 'vent', 'crystal', 'coral'])
+    assert.equal(skyWindows[id], undefined);
+});
