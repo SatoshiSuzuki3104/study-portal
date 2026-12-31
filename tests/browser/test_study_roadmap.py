@@ -169,6 +169,7 @@ def run_ipad_timer(browser):
       };
     }""")
     dialog = page.locator("#nx-roadmap-dialog")
+    assert dialog.get_by_text("小窓で学習を開始", exact=True).is_visible()
     dialog.get_by_text("学習を開始（アプリ移動後も継続）", exact=True).click()
     mini = dialog.locator("[data-study-mini]")
     mini.wait_for()
@@ -220,11 +221,10 @@ def run_mini_timer(browser, width):
     launch.wait_for()
     launch.click()
     dialog = page.locator("#nx-roadmap-dialog")
-    dialog.get_by_text("学習を開始（アプリ移動後も継続）", exact=True).click()
+    dialog.get_by_text("小窓で学習を開始", exact=True).click()
     dialog.get_by_text("外部学習中（アプリ移動後も開始時刻から計算）").wait_for()
     page.wait_for_function("async () => !!(await testLedger.read(testScope)).active")
     first = page.evaluate("async () => (await testLedger.read(testScope)).active")
-    dialog.get_by_text("小窓でタイマーを表示", exact=True).click()
     page.wait_for_function("window.testPip && testPip.document.title === 'NEXUS 学習タイマー'")
     page.evaluate("""() => {
       window.testClock += 6 * 60 * 1000;

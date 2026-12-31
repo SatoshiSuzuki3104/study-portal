@@ -948,7 +948,7 @@ function renderPanel() {
   renderTick();
 }
 async function start(id, mode) {
-  await change((saved) => {
+  return change((saved) => {
     recoverSession(saved, Date.now());
     startSession(saved, {
       id: crypto.randomUUID(),
@@ -1470,20 +1470,7 @@ function renderTimer() {
       ),
       button('停止・登録', stop, 'primary'),
     );
-    if (active.mode === 'external') {
-      if (supportsMiniTimer()) {
-        const miniButton = button('小窓でタイマーを表示', () => {
-          if (miniTimer) {
-            closeMiniTimer();
-            feedback('小窓を閉じました。学習計測は継続しています。');
-            renderTick();
-          } else void openMiniTimer();
-        });
-        miniButton.dataset.studyMini = '';
-        body.append(miniButton);
-      } else
-        body.append(node('small', 'このブラウザは小窓表示に非対応です。学習計測は継続します。'));
-    } else {
+    if (active.mode !== 'external') {
       body.append(
         button('アプリ移動後も計測する', () =>
           change((saved) => {
@@ -1493,6 +1480,22 @@ function renderTimer() {
         ),
       );
     }
+    const miniButton = button('小窓でタイマーを表示', async () => {
+      if (miniTimer) {
+        closeMiniTimer();
+        feedback('小窓を閉じました。学習計測は継続しています。');
+        renderTick();
+        return;
+      }
+      if (active.mode !== 'external') {
+        feedback('先に「アプリ移動後も計測する」を押してください。');
+        return;
+      }
+      await openMiniTimer();
+    });
+    miniButton.dataset.studyMini = '';
+    miniButton.disabled = !supportsMiniTimer();
+    body.append(miniButton);
   } else {
     const picker = qualificationButtons();
     body.append(
@@ -1504,10 +1507,24 @@ function renderTimer() {
         () => start(picker.value(), 'external'),
         'primary',
       ),
+      button('小窓で学習を開始', async () => {
+        if (!supportsMiniTimer()) {
+          feedback('小窓はこの環境では利用できません。通常の開始ボタンで継続計測できます。');
+          return;
+        }
+        if (await start(picker.value(), 'external')) await openMiniTimer();
+      }),
       button('NEXUS内だけで計測（画面を離れると停止）', () => start(picker.value(), 'nexus')),
       node('small', 'Goodnotes・ChatGPT・参考書などの学習も、停止・登録まで計測します。'),
     );
   }
+  if (!supportsMiniTimer())
+    body.append(
+      node(
+        'small',
+        'この環境では小窓を利用できません。アプリ内ブラウザを避け、iPhone・iPadはSafari、PC・Androidは最新版のChromeで開いてください。',
+      ),
+    );
   if (timerConflicts.length)
     body.append(button('学習履歴の競合を確認', () => openPanel('history')));
   const metric = node('p', '', 'nx-roadmap-metric');
