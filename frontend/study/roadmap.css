@@ -628,7 +628,7 @@
   box-shadow: 0 4px 18px #16393444;
   font-weight: 700;
 }
-.nx-grove-full .nx-grove .nx-grove-upper-basket {
+.nx-grove-full .nx-grove .nx-grove-basket.nx-grove-upper-basket {
   top: 1.5%;
   bottom: auto;
   min-width: 0;
