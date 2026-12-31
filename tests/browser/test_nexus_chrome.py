@@ -269,6 +269,14 @@ def run_extension(playwright):
               window.addEventListener('focus', event => event.stopImmediatePropagation(), true);
               document.addEventListener('visibilitychange',
                 event => event.stopImmediatePropagation(), true);
+              // Grove startup sync also reads the account row asynchronously.
+              // Its real replica/CAS behaviour is covered by the roadmap and
+              // storage regressions, not this extension's HTTP-count fixture.
+              Object.defineProperty(window, 'portalGroveStore', {{
+                configurable: true,
+                get: () => undefined,
+                set: () => {{}}
+              }});
               localStorage.setItem('techStudyPortal.v2.config', JSON.stringify({{
                 url:'{PROJECT}', key:'sb_publishable_synthetic'
               }}));

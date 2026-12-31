@@ -146,6 +146,57 @@ def run_browser(browser, width):
     context.close()
 
 
+def run_ipad_timer(browser):
+    context = browser.new_context(service_workers="block")
+    context.route("**/*", serve_local)
+    page = context.new_page()
+    if not page.evaluate(
+        """document.createElement('video').canPlayType('video/mp4; codecs="avc1.4D401F"')"""
+    ):
+        context.close()
+        print("iPad clock playback skipped (H.264 unavailable)")
+        return
+    page.goto(ORIGIN, wait_until="domcontentloaded")
+    page.locator("#nx-roadmap-launch").click()
+    page.evaluate("""() => {
+      Object.defineProperty(navigator, 'platform', {value:'MacIntel'});
+      Object.defineProperty(navigator, 'maxTouchPoints', {value:5});
+      Object.defineProperty(window, 'documentPictureInPicture', {value:undefined});
+      HTMLCanvasElement.prototype.captureStream = undefined;
+      HTMLVideoElement.prototype.webkitSupportsPresentationMode = () => true;
+      HTMLVideoElement.prototype.webkitSetPresentationMode = function(mode) {
+        window.testMode = mode;
+      };
+    }""")
+    dialog = page.locator("#nx-roadmap-dialog")
+    assert dialog.get_by_text("小窓で学習を開始", exact=True).is_visible()
+    dialog.get_by_text("学習を開始（アプリ移動後も継続）", exact=True).click()
+    mini = dialog.locator("[data-study-mini]")
+    mini.wait_for()
+    page.evaluate("window.realNow = Date.now; Date.now = () => realNow() + 3661000")
+    mini.click()
+    dialog.get_by_text("小窓を開く", exact=True).click(timeout=12000)
+    assert page.evaluate("window.testMode") == "picture-in-picture"
+    video = dialog.locator("video")
+    assert video.evaluate("v => !v.srcObject && v.duration === 86400")
+    page.wait_for_function("document.querySelector('#nx-roadmap-dialog video').currentTime >= 3661")
+    start = video.evaluate("v => v.currentTime")
+    # Block JS ticks while the native video clock continues.
+    assert (
+        video.evaluate("""async v => {
+      const end = performance.now() + 2100;
+      while (performance.now() < end) {}
+      await new Promise(resolve => setTimeout(resolve, 50));
+      return v.currentTime;
+    }""")
+        >= start + 1
+    )
+    dialog.get_by_text("小窓表示を終了", exact=True).click()
+    assert video.count() == 0
+    assert page.locator("#nx-roadmap-launch.is-running").count() == 1
+    context.close()
+
+
 def run_mini_timer(browser, width):
     # The OS PiP surface is mocked; the actual app, browser document, IDB and
     # interval logic run. Physical iOS/Android PiP remains a separate manual test.
@@ -170,11 +221,10 @@ def run_mini_timer(browser, width):
     launch.wait_for()
     launch.click()
     dialog = page.locator("#nx-roadmap-dialog")
-    dialog.get_by_text("学習を開始（アプリ移動後も継続）", exact=True).click()
+    dialog.get_by_text("小窓で学習を開始", exact=True).click()
     dialog.get_by_text("外部学習中（アプリ移動後も開始時刻から計算）").wait_for()
     page.wait_for_function("async () => !!(await testLedger.read(testScope)).active")
     first = page.evaluate("async () => (await testLedger.read(testScope)).active")
-    dialog.get_by_text("小窓でタイマーを表示", exact=True).click()
     page.wait_for_function("window.testPip && testPip.document.title === 'NEXUS 学習タイマー'")
     page.evaluate("""() => {
       window.testClock += 6 * 60 * 1000;
@@ -749,6 +799,8 @@ if __name__ == "__main__":
             print(
                 f"{args.engine} {viewport_width}px: roadmap, timer, reload, gesture, grove demo, processing and persistence passed"
             )
+        if args.engine == "chromium":
+            run_ipad_timer(browser)
         run_context_regression(browser)
         print(f"{args.engine}: real IDB account switch, zero-hour plan, budget restore passed")
         browser.close()
