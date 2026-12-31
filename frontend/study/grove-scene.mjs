@@ -1,3 +1,4 @@
+import { paintLandmarks } from './grove-landmarks.mjs';
 // The planting order is shared with the timer forest.
 import { TREE_SPECIES, CELESTIAL_FUSIONS, seasonForMonth } from './grove-tree-catalog.mjs';
 import { SPECIES, variantAppearance } from './grove-catalog.mjs';
@@ -597,7 +598,7 @@ function skyLayer(ctx, light, id, t) {
       }
     }
   }
-  ctx.globalAlpha = overcast ? 0.44 : 1;
+  ctx.globalAlpha = id === 'sun' || id === 'moon' ? 0 : overcast ? 0.44 : 1;
   glow(ctx, x, y, night ? 102 : 215, night ? '#a3dcf681' : '#fff1abde');
   glow(ctx, x, y, 58, '#ffefca99');
   oval(ctx, x, y, night ? 25 : 32, night ? 25 : 32, night ? '#fff0ce' : '#fffee1');
@@ -611,6 +612,7 @@ function skyLayer(ctx, light, id, t) {
         2 + (i % 4),
         '#babaab50',
       );
+  ctx.globalAlpha = overcast ? 0.44 : 1;
   for (let i = 0; i < (overcast ? 15 : 7); i++) {
     const cx = ((noise(i + 45) * 1600 + t * (4 + (i % 4) * 2)) % 1600) - 200;
     const cy = 30 + noise(i + 49) * 155;
@@ -1277,6 +1279,7 @@ function animateGrove(
         field(land, id, light);
         if (river) stream(land, id, night);
       }
+      paintLandmarks(land, id, light, { oval, line, star, gradient, glow, noise });
     }
     if (!deep) skyLayer(ctx, light, id, t);
     ctx.drawImage(land.canvas, 0, 0, W, H);
