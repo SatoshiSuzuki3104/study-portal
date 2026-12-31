@@ -625,7 +625,7 @@
   padding: 5px 8px;
 }
 
-.nx-grove-upper-basket::before {
+.nx-grove-basket.nx-grove-upper-basket::before {
   display: none;
 }
 
