@@ -1,6 +1,8 @@
 import contract from '../../../nexus-ai/cloud-prompt-contract.v1.json' with { type: 'json' };
 import { validateInput, validateOutput, makeGeminiBody, outputContractReason, validateDiscoveryInput, validateDiscoveryOutput, makeDiscoveryGeminiBody } from './contract.mjs';
 
+import { validateKitchenPhotoInput, validateKitchenPhotoOutput, makeKitchenPhotoGeminiBody } from './kitchen-photo.mjs';
+
 const ORIGIN = 'https://satoshisuzuki3104.github.io';
 const MODEL = 'gemini-3.1-flash-lite';
 const cors = { 'Access-Control-Allow-Origin': ORIGIN, 'Access-Control-Allow-Headers': 'authorization, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS', Vary: 'Origin' };
@@ -18,7 +20,7 @@ Deno.serve(async (req) => {
   const auth = req.headers.get('authorization');
   if (!auth?.startsWith('Bearer ')) return reply(401, { error: 'login_required' });
   let stage = 'auth_request';
-  let input: ReturnType<typeof validateDiscoveryInput> | ReturnType<typeof validateInput> | undefined;
+  let input: ReturnType<typeof validateDiscoveryInput> | ReturnType<typeof validateInput> | ReturnType<typeof validateKitchenPhotoInput> | undefined;
   try {
     const user = await fetch(url + '/auth/v1/user', { headers: { apikey: anon, Authorization: auth }, signal: AbortSignal.any([req.signal, AbortSignal.timeout(8000)]), redirect: 'error' });
     stage = 'auth_response';
@@ -33,7 +35,7 @@ Deno.serve(async (req) => {
       const { done, value } = await reader.read();
       if (done) break;
       size += value.length;
-      if (size > 32768) { await reader.cancel(); return reply(413, { error: 'too_large' }); }
+      if (size > 500000) { await reader.cancel(); return reply(413, { error: 'too_large' }); }
       chunks.push(value);
     }
     const bytes = new Uint8Array(size);
@@ -41,7 +43,9 @@ Deno.serve(async (req) => {
     for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.length; }
     try {
       const body = JSON.parse(new TextDecoder().decode(bytes));
-      if (body?.profile === 'discovery_dialogue') input = validateDiscoveryInput(body);
+      if (body?.profile === 'kitchen_photo') input = validateKitchenPhotoInput(body);
+      else if (size > 32768) return reply(413, { error: 'too_large' });
+      else if (body?.profile === 'discovery_dialogue') input = validateDiscoveryInput(body);
       else if (body?.profile === undefined) input = validateInput(body);
       else return reply(400, { error: 'invalid_input' });
     }
@@ -66,7 +70,7 @@ Deno.serve(async (req) => {
     const upstream = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + MODEL + ':generateContent', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-      body: JSON.stringify('item' in input ? makeDiscoveryGeminiBody(input) : makeGeminiBody(contract, input)),
+      body: JSON.stringify('image' in input ? makeKitchenPhotoGeminiBody(input) : 'item' in input ? makeDiscoveryGeminiBody(input) : makeGeminiBody(contract, input)),
       signal: AbortSignal.any([req.signal, AbortSignal.timeout(35000)]),
       redirect: 'error',
     });
@@ -80,6 +84,9 @@ Deno.serve(async (req) => {
     const raw = candidate.content?.parts?.filter((p: { thought?: boolean }) => !p.thought).map((p: { text?: string }) => p.text || '').join('');
     const parsed = JSON.parse(raw);
     stage = 'output_contract';
+    if ('image' in input) {
+      return reply(200, { profile: 'kitchen_photo', recipeId: input.recipeId, answer: validateKitchenPhotoOutput(parsed) });
+    }
     if ('item' in input) {
       const answer = validateDiscoveryOutput(parsed, input);
       return reply(200, { profile: 'discovery_dialogue', itemId: input.item.id, answer });

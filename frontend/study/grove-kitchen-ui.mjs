@@ -10,6 +10,7 @@ import {
 import { recipeChecklist } from './grove-ecosystem.mjs';
 import { withMaterialIcon } from './grove-material-icons.mjs';
 import { recipeArtFor, renderRecipeImage } from './grove-recipe-art.mjs';
+import { kitchenDiary } from './grove-kitchen-diary.mjs';
 
 // This list records user intentions only. No game reward, inventory, event or
 // learning record is changed by a real-world checkbox or favourite.
@@ -75,6 +76,8 @@ export function kitchenPanel({ state, demo, run, onView, node, button }) {
   const pageSize = 18;
   const result = node('p', '', 'nx-kitchen-results');
   result.setAttribute('role', 'status');
+  const diarySummary = node('p', '料理写真登録・AI評価の進捗を読み込み中', 'nx-kitchen-results');
+  diarySummary.setAttribute('role', 'status');
   const pages = node('div', '', 'nx-grove-line nx-kitchen-pages');
   const list = node('div', '', 'nx-kitchen-grid');
   const details = node('div', '', 'nx-kitchen-detail');
@@ -317,6 +320,17 @@ export function kitchenPanel({ state, demo, run, onView, node, button }) {
     if (recipe.season) details.append(node('small', recipe.season));
     if (recipe.notes) details.append(node('small', recipe.notes));
     if (recipe.safety) details.append(node('p', recipe.safety, 'nx-kitchen-safety'));
+    details.append(
+      kitchenDiary({
+        scope: state.scope,
+        demo,
+        recipe,
+        recipeIds: KITCHEN_RECIPES.map((row) => row.id),
+        node,
+        button,
+        summary: diarySummary,
+      }),
+    );
     details.append(node('h3', '森で料理する'));
     if (recipe.gameRecipeId) {
       const rows = recipeChecklist(state, recipe.gameRecipeId);
@@ -422,6 +436,7 @@ export function kitchenPanel({ state, demo, run, onView, node, button }) {
   root.append(
     node('h2', '森のキッチン'),
     node('p', '料理のシリーズ、収穫した食材から現実の料理を探す。'),
+    ...(demo ? [] : [diarySummary]),
     filters,
     layout,
     notice,

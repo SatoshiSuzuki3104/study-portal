@@ -146,6 +146,7 @@ test('install caches all declared app files and preserves compatibility entrypoi
     'frontend/study/grove-kitchen-ui.mjs',
     'frontend/study/grove-kitchen-catalog.mjs',
     'frontend/study/grove-recipe-art.mjs',
+    'frontend/study/grove-kitchen-diary.mjs',
     'assets/grove-kitchen/recipe_001.jpg',
     'assets/grove-kitchen/recipe_002.jpg',
     'assets/grove-kitchen/recipe_003.jpg',

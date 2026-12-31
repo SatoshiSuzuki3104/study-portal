@@ -868,6 +868,73 @@ def run_kitchen(browser, width):
     context.close()
 
 
+def run_kitchen_diary(browser, width):
+    # Actual IndexedDB and resized JPEG; provider is a deterministic fixture.
+    context = browser.new_context(viewport={"width": width, "height": 850}, service_workers="block")
+    context.route("**/*", serve_local)
+    page = context.new_page()
+    page.route(
+        ORIGIN + "/diary-test",
+        lambda route: route.fulfill(content_type="text/html", body='<main id="app"></main>'),
+    )
+    page.goto(ORIGIN + "/diary-test")
+    page.evaluate("""async () => {
+      const { kitchenDiary } = await import('/frontend/study/grove-kitchen-diary.mjs');
+      let scope = 'account-a';
+      window.portalDiscoveryContext = () => ({ scope });
+      window.calls = 0;
+      window.portalAskDiscovery = async (requestedScope, payload) => {
+        if (requestedScope !== scope || payload.profile !== 'kitchen_photo' ||
+            !payload.image.startsWith('/9j/') || payload.image.length > 480000) throw Error('invalid fixture request');
+        window.calls++;
+        return {profile: 'kitchen_photo', recipeId: payload.recipeId, answer: {
+          suitable: true, scores: {recipe:25,presentation:25,appetite:25,photography:23},
+          impression:'彩りが良い', advice:'光を工夫'
+        }};
+      };
+      const node = (tag, value='', style='') => {
+        const el = document.createElement(tag); el.textContent = value; el.className = style; return el;
+      };
+      const button = (value, action, disabled=false) => {
+        const el=node('button',value); el.disabled=disabled; el.onclick=action; return el;
+      };
+      window.renderDiary = (nextScope) => {
+        scope=nextScope;
+        const root=document.querySelector('#app');
+        const summary=node('p'); summary.id='progress';
+        root.replaceChildren(summary,kitchenDiary({scope,demo:false,recipe:{id:'recipe_001',name:'料理'},
+          recipeIds:['recipe_001','recipe_002'],node,button,summary}));
+      };
+      renderDiary(scope);
+    }""")
+    page.get_by_text("料理写真登録 0/2", exact=False).wait_for()
+    page.get_by_label("料理写真").set_input_files(str(ROOT / "assets/grove-kitchen/recipe_001.jpg"))
+    page.get_by_role("button", name="写真を登録", exact=True).click()
+    page.get_by_role("button", name="AIに写真を評価してもらう").wait_for()
+    assert page.evaluate("calls") == 0
+    assert "1/2（50%）" in page.locator("#progress").inner_text()
+    page.once("dialog", lambda prompt: prompt.accept())
+    page.get_by_role("button", name="AIに写真を評価してもらう").click()
+    page.get_by_text("SSS ｜ 98/100点", exact=True).wait_for()
+    assert page.evaluate("calls") == 1
+    assert page.locator("#progress").inner_text().count("1/2（50%）") == 2
+    assert page.get_by_role("button", name="もう一度AI評価").is_enabled()
+    page.evaluate("renderDiary('account-b')")
+    page.get_by_text("まだ写真がありません。").wait_for()
+    assert "0/2（0%）" in page.locator("#progress").inner_text()
+    page.evaluate("renderDiary('account-a')")
+    page.get_by_text("SSS ｜ 98/100点", exact=True).wait_for()
+    assert page.locator("img").evaluate(
+        "async image => { await image.decode(); return image.naturalWidth > 0; }"
+    )
+    assert page.evaluate("calls") == 1
+    page.once("dialog", lambda prompt: prompt.accept())
+    page.get_by_role("button", name="この記録を削除").click()
+    page.get_by_text("まだ写真がありません。").wait_for()
+    assert "0/2（0%）" in page.locator("#progress").inner_text()
+    context.close()
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--engine", choices=("chromium", "webkit"), default="chromium")
@@ -880,6 +947,7 @@ if __name__ == "__main__":
             run_mini_timer(browser, viewport_width)
             run_grove(browser, viewport_width)
             run_kitchen(browser, viewport_width)
+            run_kitchen_diary(browser, viewport_width)
             print(
                 f"{args.engine} {viewport_width}px: roadmap, timer, reload, gesture, grove demo, processing and persistence passed"
             )

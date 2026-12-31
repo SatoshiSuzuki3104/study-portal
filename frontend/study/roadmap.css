@@ -1725,3 +1725,28 @@
 .nx-recipe-preview .nx-kitchen-photo {
   height: 100%;
 }
+
+.nx-kitchen-diary {
+  display: grid;
+  gap: 8px;
+  border-top: 1px solid currentColor;
+  padding-top: 12px;
+}
+.nx-kitchen-diary-entry {
+  display: grid;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid #729487;
+  border-radius: 12px;
+  margin-block: 8px;
+}
+.nx-kitchen-diary-entry img {
+  width: 100%;
+  max-width: 360px;
+  max-height: 260px;
+  object-fit: contain;
+  border-radius: 8px;
+}
+.nx-kitchen-diary input {
+  max-width: 100%;
+}
