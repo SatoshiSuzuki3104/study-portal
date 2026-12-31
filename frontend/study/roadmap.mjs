@@ -412,10 +412,16 @@ function closeMiniTimer() {
   miniTimer = null;
   view.close();
 }
+function useAppleClock() {
+  return (
+    /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  );
+}
 function supportsMiniTimer() {
   return (
     !!window.documentPictureInPicture?.requestWindow ||
-    (typeof HTMLCanvasElement.prototype.captureStream === 'function' &&
+    ((useAppleClock() || typeof HTMLCanvasElement.prototype.captureStream === 'function') &&
       (!!document.pictureInPictureEnabled ||
         typeof HTMLVideoElement.prototype.webkitSetPresentationMode === 'function'))
   );
@@ -483,40 +489,72 @@ async function openMiniTimer() {
 
     // Video PiP is the only browser overlay available on many mobile devices.
     // Keep the element connected and request PiP with a second explicit tap after playback is ready.
-    const canvas = document.createElement('canvas');
-    canvas.width = 560;
-    canvas.height = 240;
-    const ctx = canvas.getContext('2d');
-    if (!ctx || typeof canvas.captureStream !== 'function')
-      throw Error('このブラウザは小窓表示に対応していません');
-    view.draw = (label) => {
-      ctx.fillStyle = '#142b2b';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = '#b9e3cf';
-      ctx.font = '24px system-ui';
-      ctx.fillText(title, 22, 46, 516);
-      ctx.fillStyle = '#fff';
-      ctx.font = 'bold 88px monospace';
-      ctx.fillText(label, 22, 155, 516);
-      ctx.fillStyle = '#b9e3cf';
-      ctx.font = '23px system-ui';
-      ctx.fillText('NEXUS 学習計測中', 22, 210);
-    };
-    view.draw(timeLabel(Date.now() - active.start));
     const video = document.createElement('video');
-    video.muted = true;
+    const apple = useAppleClock();
+    video.muted = !apple;
     video.playsInline = true;
     video.setAttribute('aria-label', '学習タイマーの小窓プレビュー');
     video.style.cssText = 'display:block;width:100%;max-width:240px;border-radius:8px';
-    const stream = canvas.captureStream(1);
-    video.srcObject = stream;
+    let stream;
+    let clockUrl;
+    const controller = new AbortController();
+    if (apple) {
+      // The media decoder advances even when WebKit suspends page timers.
+      const sync = () => {
+        if (miniTimer !== view || !video.readyState || video.seeking) return;
+        const elapsed = Math.max(0, (Date.now() - active.start) / 1000);
+        if (elapsed >= video.duration) {
+          closeMiniTimer();
+          feedback('小窓の表示は24時間までです。計測は継続しています。');
+        } else if (Math.abs(video.currentTime - elapsed) > 0.5) video.currentTime = elapsed;
+      };
+      view.draw = sync;
+      video.addEventListener('loadedmetadata', sync);
+      video.addEventListener('playing', sync);
+      video.addEventListener('seeked', sync);
+      video.addEventListener('ended', sync);
+    } else {
+      const canvas = document.createElement('canvas');
+      canvas.width = 560;
+      canvas.height = 240;
+      const ctx = canvas.getContext('2d');
+      if (!ctx || typeof canvas.captureStream !== 'function')
+        throw Error('このブラウザは小窓表示に対応していません');
+      view.draw = (label) => {
+        ctx.fillStyle = '#142b2b';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#b9e3cf';
+        ctx.font = '24px system-ui';
+        ctx.fillText(title, 22, 46, 516);
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 88px monospace';
+        ctx.fillText(label, 22, 155, 516);
+        ctx.fillStyle = '#b9e3cf';
+        ctx.font = '23px system-ui';
+        ctx.fillText('NEXUS 学習計測中', 22, 210);
+      };
+      view.draw(timeLabel(Date.now() - active.start));
+      stream = canvas.captureStream(1);
+      video.srcObject = stream;
+    }
     const preview = node('div');
     preview.style.cssText = 'padding:8px;display:grid;gap:6px;justify-items:start';
     const enter = button('小窓を開く', async () => {
       if (!miniMatches(view)) return closeMiniTimer();
       enter.disabled = true;
       try {
-        if (document.pictureInPictureEnabled && video.requestPictureInPicture)
+        if (apple) {
+          view.draw();
+          if (miniTimer !== view) return;
+          if (video.paused) void video.play().catch(() => {});
+        }
+        if (
+          apple &&
+          video.webkitSupportsPresentationMode?.('picture-in-picture') &&
+          video.webkitSetPresentationMode
+        )
+          video.webkitSetPresentationMode('picture-in-picture');
+        else if (document.pictureInPictureEnabled && video.requestPictureInPicture)
           await video.requestPictureInPicture();
         else if (
           video.webkitSupportsPresentationMode?.('picture-in-picture') &&
@@ -526,6 +564,14 @@ async function openMiniTimer() {
         else throw Error('動画の小窓表示に非対応です');
         if (miniTimer !== view) view.close();
       } catch {
+        if (apple && miniTimer === view) {
+          video.controls = true;
+          enter.disabled = false;
+          feedback(
+            '動画の再生ボタンと小窓アイコンをお試しください。iPadの設定で「ピクチャ・イン・ピクチャ」も確認してください。',
+          );
+          return;
+        }
         if (miniTimer === view) closeMiniTimer();
         feedback('この端末では小窓を開けません。学習計測は継続しています。');
       }
@@ -543,7 +589,13 @@ async function openMiniTimer() {
         } catch {}
       video.pause();
       video.srcObject = null;
-      for (const track of stream.getTracks()) track.stop();
+      controller.abort();
+      if (clockUrl) {
+        video.removeAttribute('src');
+        video.load();
+        URL.revokeObjectURL(clockUrl);
+      }
+      for (const track of stream?.getTracks() ?? []) track.stop();
       preview.remove();
     };
     const exited = () => {
@@ -559,14 +611,28 @@ async function openMiniTimer() {
     });
     video.addEventListener('enterpictureinpicture', () => (enter.disabled = true));
     miniTimer = view;
+    if (apple) {
+      feedback('小窓用の動画を準備しています…');
+      const response = await fetch(new URL('../../assets/study-clock.mp4', import.meta.url), {
+        signal: controller.signal,
+      });
+      if (!response.ok) throw Error('clock');
+      const blob = await response.blob();
+      if (miniTimer !== view) return;
+      clockUrl = URL.createObjectURL(blob.slice(0, blob.size, 'video/mp4'));
+      video.src = clockUrl;
+    }
     await video.play();
     if (miniTimer === view && miniMatches(view)) {
       enter.disabled = false;
       feedback('「小窓を開く」を押してください。小窓が閉じても学習計測は継続します。');
     }
   } catch {
+    if (miniTimer !== view && view.close) return;
     if (miniTimer === view) closeMiniTimer();
-    feedback('この端末では小窓を開けません。学習計測は継続しています。');
+    feedback(
+      '小窓の準備に失敗しました。通信状態を確認し、Safariで再試行してください。学習計測は継続しています。',
+    );
   } finally {
     miniOpening = false;
   }
