@@ -4,6 +4,7 @@ import { RECIPES, REAL_INGREDIENTS } from './grove-cuisine-catalog.mjs';
 import { REAL_RECIPES, RECIPE_INGREDIENTS } from './grove-real-recipes.mjs';
 
 export const KITCHEN_SERIES = Object.freeze([
+  ['main', '主菜（メイン料理）'],
   ['fish', '魚料理'],
   ['seafood', '貝・甲殻類料理'],
   ['beef', '牛肉料理'],
@@ -30,10 +31,31 @@ export const KITCHEN_SERIES = Object.freeze([
 
 // Explicit dish tags (multi-series, not inferred from incidental seasonings).
 const seriesRows = {
-  fish: ['recipe_001', 'recipe_002', 'recipe_008'],
+  main: [
+    'recipe_001',
+    'recipe_006',
+    'recipe_008',
+    'recipe_009',
+    'recipe_014',
+    'recipe_019',
+    'recipe_020',
+    'recipe_021',
+    'recipe_022',
+    'nikujaga',
+    'omelet',
+    'pork-ginger',
+    'rabbit-stew',
+    'camel-curry',
+    'duck-roast',
+    'egg-roll',
+    'tomato-egg',
+    'ginger-pork',
+    'tofu-chili',
+  ],
+  fish: ['recipe_020', 'recipe_021', 'recipe_022', 'recipe_001', 'recipe_002', 'recipe_008'],
   seafood: ['recipe_007'],
   beef: ['nikujaga', 'gyudon'],
-  pork: ['recipe_018', 'pork-ginger', 'tonjiru', 'ginger-pork'],
+  pork: ['recipe_019', 'recipe_018', 'pork-ginger', 'tonjiru', 'ginger-pork'],
   chicken: ['recipe_006', 'oyakodon', 'curry-rice'],
   game: ['recipe_009', 'recipe_010', 'rabbit-stew', 'camel-curry', 'duck-roast'],
   egg: ['recipe_017', 'omurice', 'omelet', 'fried-rice', 'egg-roll', 'tomato-egg', 'egg-soup'],
@@ -117,6 +139,12 @@ const materialIngredients = Object.fromEntries(
 
 // These real-life ingredients have no game equivalent. Do not invent stock IDs.
 const extraIngredients = {
+  mince: ['合いびき肉', '肉'],
+  loin: ['豚ロース厚切り', '肉'],
+  green_pepper: ['ピーマン', '野菜'],
+  horse_mackerel: ['アジ開き', '魚介'],
+  minced_pork: ['豚ひき肉', '肉'],
+  crumbs: ['パン粉', '穀物'],
   radish: ['ラディッシュ', '野菜'],
   mango: ['マンゴー', '果物'],
   green_bean: ['さやいんげん', '野菜'],
@@ -203,7 +231,7 @@ const ownRows = [
   [
     'sardine-salt',
     'イワシの塩焼き',
-    ['fish'],
+    ['main', 'fish'],
     '焼く',
     [
       ['sardine', '2尾'],
@@ -215,7 +243,7 @@ const ownRows = [
   [
     'tuna-steak',
     'マグロの醤油ステーキ',
-    ['fish'],
+    ['main', 'fish'],
     '焼く',
     [
       ['tuna', '200g'],
@@ -241,7 +269,7 @@ const ownRows = [
   [
     'shrimp-garlic',
     'エビのガーリック炒め',
-    ['seafood'],
+    ['main', 'seafood'],
     '炒める',
     [
       ['shrimp', '180g'],
@@ -254,7 +282,7 @@ const ownRows = [
   [
     'scallop-butter',
     'ホタテのバター醤油焼き',
-    ['seafood'],
+    ['main', 'seafood'],
     '焼く',
     [
       ['scallop', '6個'],
@@ -266,7 +294,7 @@ const ownRows = [
   [
     'squid-ginger',
     'イカの生姜炒め',
-    ['seafood'],
+    ['main', 'seafood'],
     '炒める',
     [
       ['squid', '180g'],
@@ -744,7 +772,7 @@ const ownRows = [
   [
     'orchard-tofu',
     'こんがり豆腐ステーキ',
-    ['bean'],
+    ['main', 'bean'],
     '焼く',
     [
       ['tofu', '木綿1丁'],
@@ -831,6 +859,137 @@ const ownRows = [
       ['butter', '10g'],
     ],
     '芯と皮を取り除いた果肉をくし形に切る。バターで両面を焼き、砂糖を振って薄く色づくまで加熱する。',
+  ],
+  [
+    'main-hamburg',
+    'デミ風ハンバーグ',
+    ['main', 'beef', 'pork'],
+    '焼く',
+    [
+      ['mince', '250g'],
+      ['onion', '1/2個'],
+      ['crumbs', '大さじ3'],
+      ['milk', '大さじ2'],
+      ['salt', '少々'],
+      ['butter', '10g'],
+      ['grove-ingredient-ketchup', '大さじ3'],
+      ['red_wine', '大さじ2'],
+      ['soy', '小さじ1'],
+    ],
+    '玉ねぎを刻んでバターで炒めて冷ます。牛乳に浸したパン粉、肉、塩と練り、小判形にして両面を焼く。蓋をして蒸し焼きにし、仕上げにワインとケチャップ、醤油を煮詰めてかける。肉は中心温度75℃で1分以上加熱する。',
+  ],
+  [
+    'main-cutlet',
+    'ロースとんかつ',
+    ['main', 'pork'],
+    '揚げる',
+    [
+      ['loin', '2枚（各120g）'],
+      ['salt', '少々'],
+      ['grove-ingredient-flour', '大さじ2'],
+      ['egg', '1個'],
+      ['crumbs', '1カップ'],
+      ['cooking_oil', '揚げ油適量'],
+      ['cabbage', '葉2枚'],
+    ],
+    '肉の筋を切り塩を振る。小麦粉、溶き卵、パン粉の順に付け、170度の油で返しながら揚げる。油を切って食べやすく切り、千切りキャベツを添える。肉は中心温度75℃で1分以上加熱する。',
+  ],
+  [
+    'main-lemon',
+    '鶏もも肉のレモン焼き',
+    ['main', 'chicken'],
+    '焼く',
+    [
+      ['chicken_thigh', '2枚（計400g）'],
+      ['lemon', '1/2個'],
+      ['salt', '小さじ1/2'],
+      ['pepper', '少々'],
+      ['olive_oil', '小さじ1'],
+    ],
+    '皮を残して肉の厚みをそろえ、塩と胡椒を振る。油を引き、皮を下にしてこんがり焼く。裏返して蓋をして火を通し、レモンを搾る。肉は中心温度75℃で1分以上加熱する。',
+  ],
+  [
+    'main-pepper',
+    '牛肉とピーマンの細切り炒め',
+    ['main', 'beef'],
+    '炒める',
+    [
+      ['grove-animal-cow', '牛薄切り肉200g'],
+      ['green_pepper', '4個'],
+      ['grove-ingredient-starch', '小さじ2'],
+      ['soy', '大さじ1'],
+      ['sake', '大さじ1'],
+      ['sugar', '小さじ1'],
+      ['sesame_oil', '小さじ2'],
+    ],
+    '牛肉とピーマンを細切りにする。牛肉に片栗粉をまぶし、ごま油で炒める。肉に火が通ったらピーマンを加え、酒、醤油、砂糖を煮からめる。肉は中心温度75℃で1分以上加熱する。',
+  ],
+  [
+    'main-cream',
+    '鮭としめじのクリーム煮',
+    ['main', 'fish', 'mushroom'],
+    '煮る',
+    [
+      ['salmon_fillet', '2切れ'],
+      ['shimeji', '100g'],
+      ['milk', '200ml'],
+      ['grove-ingredient-flour', '大さじ1'],
+      ['butter', '15g'],
+      ['salt', '少々'],
+    ],
+    '鮭に塩を振り水気を拭いて小麦粉をまぶす。バターで両面を焼き、ほぐしたしめじを炒める。牛乳を少しずつ加えて弱火でとろみがつき、鮭の中まで火が通るまで煮る。',
+  ],
+  [
+    'main-aji',
+    'アジフライ',
+    ['main', 'fish'],
+    '揚げる',
+    [
+      ['horse_mackerel', 'フライ用2尾'],
+      ['salt', '少々'],
+      ['grove-ingredient-flour', '大さじ2'],
+      ['egg', '1個'],
+      ['crumbs', '1カップ'],
+      ['cooking_oil', '揚げ油適量'],
+      ['lemon', '1/4個'],
+    ],
+    '骨を除いたアジの水気を拭き、塩を振る。小麦粉、溶き卵、パン粉を順に付け、170度の油で中まで火を通す。油を切りレモンを添える。',
+  ],
+  [
+    'main-chili',
+    'ぷりぷりエビチリ',
+    ['main', 'seafood'],
+    '炒める',
+    [
+      ['shrimp', '240g'],
+      ['grove-ingredient-starch', '大さじ1'],
+      ['garlic', '1片'],
+      ['ginger', '5g'],
+      ['grove-ingredient-chili', '少々'],
+      ['grove-ingredient-ketchup', '大さじ3'],
+      ['water', '60ml'],
+      ['sugar', '小さじ1'],
+      ['cooking_oil', '大さじ1'],
+    ],
+    '背わたを取ったエビの水気を拭き、片栗粉をまぶす。油で刻んだ香味野菜と唐辛子を炒め、エビを加える。水、砂糖、ケチャップを加え、中心まで火を通して煮からめる。',
+  ],
+  [
+    'main-balls',
+    '甘酢肉だんご',
+    ['main', 'pork'],
+    '焼く',
+    [
+      ['minced_pork', '250g'],
+      ['onion', '1/4個'],
+      ['grove-ingredient-starch', '大さじ2'],
+      ['ginger', '5g'],
+      ['soy', '大さじ1'],
+      ['grove-ingredient-vinegar', '大さじ1'],
+      ['sugar', '大さじ1'],
+      ['water', '大さじ3'],
+      ['cooking_oil', '小さじ2'],
+    ],
+    '豚ひき肉、刻んだ玉ねぎ、片栗粉、おろし生姜を練って一口大に丸める。油で転がしながら焼き、水を入れて蓋をして蒸す。醤油、酢、砂糖を加えて煮詰める。肉は中心温度75℃で1分以上加熱する。',
   ],
 ];
 

@@ -2,16 +2,16 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const load = () => import('../../frontend/study/grove-real-recipes.mjs');
 
-test('18 sourced recipes preserve ingredients and reference-only image policy', async () => {
+test('22 sourced recipes preserve ingredients and reference-only image policy', async () => {
   const { REAL_RECIPES, RECIPE_INGREDIENTS, REFERENCE_PHOTOS } = await load();
   const { RECIPES, REAL_INGREDIENTS } =
     await import('../../frontend/study/grove-cuisine-catalog.mjs');
-  assert.equal(REAL_RECIPES.length, 18);
-  assert.equal(Object.keys(RECIPE_INGREDIENTS).length, 57);
-  assert.equal(new Set(REAL_RECIPES.map((row) => row.id)).size, 18);
+  assert.equal(REAL_RECIPES.length, 22);
+  assert.equal(Object.keys(RECIPE_INGREDIENTS).length, 63);
+  assert.equal(new Set(REAL_RECIPES.map((row) => row.id)).size, 22);
   assert.equal(
     REAL_RECIPES.reduce((sum, row) => sum + row.ingredients.length, 0),
-    121,
+    147,
   );
   for (const recipe of REAL_RECIPES) {
     assert.ok(recipe.yield && recipe.publisher && recipe.summary);
@@ -79,7 +79,7 @@ test('kitchen expands existing recipes without duplicating game recipes or chang
   const { RECIPES, REAL_INGREDIENTS } =
     await import('../../frontend/study/grove-cuisine-catalog.mjs');
   const { REAL_RECIPES } = await load();
-  assert.equal(KITCHEN_RECIPES.length, 116);
+  assert.equal(KITCHEN_RECIPES.length, 128);
   assert.equal(new Set(KITCHEN_RECIPES.map((recipe) => recipe.id)).size, KITCHEN_RECIPES.length);
   assert.equal(new Set(KITCHEN_RECIPES.map((recipe) => recipe.name)).size, KITCHEN_RECIPES.length);
   assert.equal(KITCHEN_RECIPES.filter((recipe) => recipe.gameRecipeId).length, RECIPES.length);
@@ -110,7 +110,7 @@ test('kitchen expands existing recipes without duplicating game recipes or chang
   const salmon = filterKitchenRecipes({ series: 'fish', ingredient: 'salmon_fillet' });
   assert.deepEqual(
     salmon.map((row) => row.id),
-    ['recipe_008'],
+    ['recipe_008', 'original-main-cream'],
   );
   assert.deepEqual(
     filterKitchenRecipes({ ingredient: 'tree-material-chestnut' }).map((row) => row.name),
@@ -127,7 +127,7 @@ test('kitchen expands existing recipes without duplicating game recipes or chang
   assert.equal(filterKitchenRecipes({ series: 'fish', wanted: new Set(['recipe_006']) }).length, 0);
 });
 
-test('all 116 kitchen and 50 game recipes have distinct, source-labelled imagery', async () => {
+test('all 128 kitchen and 50 game recipes have distinct, source-labelled imagery', async () => {
   const { KITCHEN_RECIPES } = await import('../../frontend/study/grove-kitchen-catalog.mjs');
   const { RECIPES } = await import('../../frontend/study/grove-cuisine-catalog.mjs');
   const { recipeArtFor, gameRecipeArtFor } =
@@ -152,7 +152,7 @@ test('all 116 kitchen and 50 game recipes have distinct, source-labelled imagery
       assert.equal(bytes.toString('ascii', 8, 12), 'WEBP');
     } else assert.ok(art.reference.author && art.reference.license);
   }
-  assert.equal(positions.size, 116);
-  assert.equal(generated, 98);
+  assert.equal(positions.size, 128);
+  assert.equal(generated, 106);
   for (const recipe of RECIPES) assert.ok(gameRecipeArtFor(recipe.id), recipe.id);
 });

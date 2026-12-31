@@ -116,6 +116,16 @@ const atlasIds = [
     'original-orchard-cherry',
     'original-orchard-pineapple',
   ],
+  [
+    'original-main-hamburg',
+    'original-main-cutlet',
+    'original-main-lemon',
+    'original-main-pepper',
+    'original-main-cream',
+    'original-main-aji',
+    'original-main-chili',
+    'original-main-balls',
+  ],
 ];
 
 const generated = new Map(

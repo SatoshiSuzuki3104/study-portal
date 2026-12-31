@@ -494,8 +494,8 @@ test('recipe artwork is fetched when viewed, not on app install, and retained fo
   await w.lifecycle('install');
   for (const file of [
     'ingredients.webp',
-    ...Array.from({ length: 7 }, (_, i) => 'recipe-art-' + i + '.webp'),
-    ...Array.from({ length: 8 }, (_, i) => 'recipe_01' + (i + 1) + '.jpg'),
+    ...Array.from({ length: 8 }, (_, i) => 'recipe-art-' + i + '.webp'),
+    ...Array.from({ length: 12 }, (_, i) => 'recipe_0' + (i + 11) + '.jpg'),
   ]) {
     const asset = 'assets/grove-kitchen/' + file;
     assert.ok(fs.existsSync(path.join(__dirname, '../..', asset)));

@@ -225,6 +225,14 @@ const kitchenIcons = [
   'yellow_pepper',
   'cherry',
   'pineapple',
+  'mince',
+  'loin',
+  'chicken_thigh',
+  'green_pepper',
+  'salmon_fillet',
+  'horse_mackerel',
+  'shrimp',
+  'minced_pork',
 ];
 
 export function withMaterialIcon(label, id) {
@@ -238,7 +246,10 @@ export function withMaterialIcon(label, id) {
   // The lower two rows share a sheet with the eight corresponding dishes.
   const url =
     food >= 16
-      ? new URL('../../assets/grove-kitchen/recipe-art-6.webp', import.meta.url)
+      ? new URL(
+          '../../assets/grove-kitchen/recipe-art-' + (6 + Math.floor((food - 16) / 8)) + '.webp',
+          import.meta.url,
+        )
       : food >= 0
         ? new URL('../../assets/grove-kitchen/ingredients.webp', import.meta.url)
         : new URL('../../assets/grove/materials-' + sheet + '.webp', import.meta.url);
@@ -250,7 +261,7 @@ export function withMaterialIcon(label, id) {
     icon.style.backgroundPosition =
       ((food % 4) * 100) / 3 +
       '% ' +
-      (Math.floor((food >= 16 ? food - 8 : food) / 4) * 100) / 3 +
+      (Math.floor((food >= 16 ? 8 + (food % 8) : food) / 4) * 100) / 3 +
       '%';
   }
   label.prepend(icon);

@@ -898,11 +898,16 @@ def run_kitchen(browser, width):
     dialog.get_by_role("button", name="試遊の森", exact=True).click()
     dialog.get_by_role("button", name="森の料理", exact=True).click()
     kitchen = dialog.locator(".nx-kitchen")
+    kitchen.get_by_role("combobox", name="料理シリーズ").select_option("main")
+    kitchen.get_by_role("combobox", name="食材から探す").select_option("mince")
+    assert kitchen.get_by_role("button", name="デミ風ハンバーグ", exact=True).is_visible()
+    assert kitchen.locator(".nx-kitchen-detail .nx-recipe-generated").is_visible()
+    kitchen.get_by_role("button", name="絞り込み解除").click()
     kitchen.get_by_role("combobox", name="食材から探す").select_option("pumpkin")
     assert kitchen.get_by_role("button", name="かぼちゃのポタージュ", exact=True).is_visible()
     assert kitchen.locator(".nx-kitchen-ingredient .nx-material-icon").first.is_visible()
     kitchen.get_by_role("button", name="絞り込み解除").click()
-    assert kitchen.get_by_text("98件", exact=False).first.is_visible()
+    assert kitchen.get_by_text("106件", exact=False).first.is_visible()
     assert kitchen.locator(".nx-kitchen-recipe img").count() == 0
     kitchen.get_by_role("button", name="ケチャップオムライス", exact=True).click()
     generated = kitchen.locator(".nx-kitchen-detail .nx-recipe-generated")
@@ -921,10 +926,16 @@ def run_kitchen(browser, width):
     dialog.get_by_role("button", name="おうちレシピ", exact=True).click()
     kitchen = dialog.locator(".nx-kitchen")
     assert kitchen.locator(".nx-kitchen-recipe").count() == 18
-    assert kitchen.get_by_text("18件", exact=False).first.is_visible()
+    assert kitchen.get_by_text("22件", exact=False).first.is_visible()
     assert kitchen.locator(".nx-kitchen-recipe.is-selected").count() == 1
     assert kitchen.locator(".nx-kitchen-recipe img").count() == 18
     assert kitchen.locator(".nx-kitchen-recipe .nx-recipe-generated").count() == 0
+    kitchen.get_by_role("combobox", name="料理シリーズ").select_option("main")
+    assert kitchen.locator(".nx-kitchen-recipe").count() == 9
+    kitchen.get_by_role("button", name="豚の角煮", exact=True).click()
+    kitchen.locator(".nx-kitchen-detail img").evaluate("image => image.decode()")
+    assert kitchen.locator(".nx-recipe-generated").count() == 0
+    kitchen.get_by_role("button", name="絞り込み解除").click()
     kitchen.get_by_role("button", name="大学芋", exact=True).click()
     detail = kitchen.locator(".nx-kitchen-detail")
     detail.locator("img").evaluate("image => image.decode()")
@@ -949,7 +960,7 @@ def run_kitchen(browser, width):
     )
     assert kitchen.evaluate("e => e.scrollWidth <= e.clientWidth + 1")
     kitchen.get_by_role("combobox", name="料理シリーズ").select_option("fish")
-    assert kitchen.locator(".nx-kitchen-recipe").count() == 3
+    assert kitchen.locator(".nx-kitchen-recipe").count() == 6
     assert kitchen.get_by_role("button", name="サバの味噌煮", exact=True).is_visible()
     kitchen.get_by_role("combobox", name="食材から探す").select_option("salmon_fillet")
     assert kitchen.locator(".nx-kitchen-recipe").count() == 1
