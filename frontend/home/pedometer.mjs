@@ -1,0 +1,294 @@
+// Daily totals are explicitly supplied by the user; never estimate missing steps.
+export const MALE_AVERAGES = { adult: 7763, thirties: 8880, workingAge: 8564 };
+const SOURCE = 'https://www.mhlw.go.jp/content/001742495.pdf#page=52';
+const MAX_DAYS = 3660;
+const DAY = 86400000;
+
+export function jstDate(now = Date.now(), offset = 0) {
+  return new Date(now + 9 * 3600000 + offset * DAY).toISOString().slice(0, 10);
+}
+
+export function validDay(date) {
+  return (
+    /^\d{4}-\d{2}-\d{2}$/.test(date) &&
+    Number.isFinite(Date.parse(date)) &&
+    new Date(date).toISOString().slice(0, 10) === date
+  );
+}
+
+function validSteps(steps) {
+  return Number.isSafeInteger(steps) && steps >= 0 && steps <= 1000000;
+}
+
+export function parseStepsCsv(csv, today = jstDate()) {
+  const lines = csv
+    .replace(/^\uFEFF/, '')
+    .trim()
+    .split(/\r?\n/);
+  if (
+    lines.shift()?.trim().toLowerCase() !== 'date,steps' ||
+    !lines.length ||
+    lines.length > MAX_DAYS
+  )
+    throw Error('CSVの先頭行は date,steps とし、日別集計値を入力してください。');
+  const values = {};
+  for (const line of lines) {
+    const [date, value, ...extra] = line.trim().split(',');
+    const steps = Number(value);
+    if (
+      extra.length ||
+      !validDay(date) ||
+      date > today ||
+      !/^\d+$/.test(value || '') ||
+      !validSteps(steps)
+    )
+      throw Error('CSVに不正な日付または歩数があります。');
+    if (Object.hasOwn(values, date) && values[date] !== steps)
+      throw Error('CSV内に同日の異なる歩数があります。');
+    values[date] = steps;
+  }
+  return values;
+}
+
+export function addTotals(existing, totals, now = new Date().toISOString()) {
+  const next = { ...existing };
+  for (const [date, steps] of Object.entries(totals)) {
+    if (Object.hasOwn(next, date) && next[date].steps !== steps)
+      throw Error(date + ' の記録が異なります。手動で修正してから取り込んでください。');
+    if (!Object.hasOwn(next, date)) next[date] = { steps, source: 'CSV', updated: now };
+  }
+  if (Object.keys(next).length > MAX_DAYS) throw Error('記録の保存上限に達しました。');
+  return next;
+}
+
+export function graphSeries(records, mode, now = Date.now()) {
+  if (mode === 'day') {
+    return Array.from({ length: 7 }, (_, index) => {
+      const date = jstDate(now, index - 6);
+      return {
+        label: date.slice(5),
+        value: records[date]?.steps ?? null,
+        count: records[date] ? 1 : 0,
+        total: 1,
+      };
+    });
+  }
+  return Array.from({ length: 4 }, (_, index) => {
+    const start = (index - 3) * 7 - 6;
+    const dates = Array.from({ length: 7 }, (_, day) => jstDate(now, start + day));
+    const known = dates.flatMap((date) => (records[date] ? [records[date].steps] : []));
+    return {
+      label: dates[0].slice(5) + '〜' + dates[6].slice(5),
+      value: known.length
+        ? Math.round(known.reduce((sum, steps) => sum + steps, 0) / known.length)
+        : null,
+      count: known.length,
+      total: 7,
+    };
+  });
+}
+
+function element(tag, text = '', className = '') {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+
+function start() {
+  const station = document.querySelector('#homePane .home-station');
+  if (!station || document.getElementById('homePedometer')) return;
+  const root = element('section', '', 'card nx-steps');
+  root.id = 'homePedometer';
+  root.setAttribute('aria-labelledby', 'homePedometerTitle');
+  root.innerHTML = `<h2 id="homePedometerTitle">万歩計</h2>
+    <div class="nx-steps-summary"><strong data-today>未取得</strong><span data-source></span></div>
+    <div class="nx-steps-controls">
+      <label>表示<select data-mode><option value="day">直近7日</option><option value="week">直近4週・1日平均</option></select></label>
+      <label>比較対象<select data-average><option value="adult">男性（20歳以上）</option><option value="thirties">男性（30代）</option><option value="workingAge">男性（20〜64歳）</option></select></label>
+    </div>
+    <div class="nx-steps-chart" data-chart></div>
+    <p class="muted nx-steps-caption"><a href="${SOURCE}" target="_blank" rel="noopener noreferrer">厚生労働省 令和6年国民健康・栄養調査（図12）</a> ／ 集団平均、目標値ではありません。</p>
+    <details><summary>歩数を登録・取り込む</summary>
+      <form data-form class="nx-steps-controls">
+        <label>日付<input data-date type="date" required></label>
+        <label>歩数<input data-value type="number" min="0" max="1000000" step="1" required inputmode="numeric"></label>
+        <button type="submit" class="small">登録</button>
+      </form>
+      <label>日別集計済みCSV（date,steps）<input data-import type="file" accept=".csv,text/csv"></label>
+      <p class="muted">スマホのヘルスケア等で確認した歩数を手入力、または日別集計CSVを取り込めます。自動連携は未対応。記録はこの端末内のみ、ログインアカウント別（ゲストは端末内）です。</p>
+    </details>
+    <p data-status role="status" class="muted"></p>`;
+  station.append(root);
+  const find = (name) => root.querySelector('[data-' + name + ']');
+  const currentScope = () => window.portalDiscoveryContext?.()?.scope || null;
+  const key = (scope) => 'nexus.home.steps.v1:' + encodeURIComponent(scope);
+  const dateInput = find('date');
+  const valueInput = find('value');
+  let scope = null;
+  let records = {};
+  let available = false;
+
+  function read(target) {
+    const raw = localStorage.getItem(key(target));
+    if (raw === null) return {};
+    const parsed = JSON.parse(raw);
+    if (
+      !parsed ||
+      Array.isArray(parsed) ||
+      typeof parsed !== 'object' ||
+      Object.keys(parsed).length > MAX_DAYS ||
+      Object.entries(parsed).some(
+        ([day, row]) =>
+          !validDay(day) ||
+          !validSteps(row?.steps) ||
+          !['CSV', '手入力'].includes(row.source) ||
+          !Number.isFinite(Date.parse(row.updated)),
+      )
+    )
+      throw Error('保存データを読み取れません。上書きせず停止しました。');
+    return parsed;
+  }
+
+  function render() {
+    const today = jstDate();
+    dateInput.max = today;
+    const row = records[today];
+    find('today').textContent = row ? row.steps.toLocaleString('ja-JP') + ' 歩' : '未取得';
+    find('source').textContent = row
+      ? row.source +
+        '・登録 ' +
+        new Date(row.updated).toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo' })
+      : '本日の記録なし';
+    const average = MALE_AVERAGES[find('average').value] ?? MALE_AVERAGES.adult;
+    const series = graphSeries(records, find('mode').value);
+    const max = Math.max(average * 1.2, ...series.map((item) => item.value ?? 0));
+    const chart = find('chart');
+    const plot = element('div', '', 'nx-steps-plot');
+    plot.style.gridTemplateColumns = 'repeat(' + series.length + ', minmax(0, 1fr))';
+    const line = element('div', '', 'nx-steps-average');
+    line.style.bottom = (average / max) * 100 + '%';
+    line.setAttribute('aria-hidden', 'true');
+    plot.append(line);
+    const labels = element('div', '', 'nx-steps-labels');
+    labels.style.gridTemplateColumns = plot.style.gridTemplateColumns;
+    for (const item of series) {
+      const column = element('div', '', 'nx-steps-column');
+      const bar = element('div', '', 'nx-steps-bar');
+      if (item.value !== null) bar.style.height = (item.value / max) * 100 + '%';
+      else column.classList.add('nx-steps-missing');
+      const value = element('span', item.value === null ? '—' : item.value.toLocaleString('ja-JP'));
+      column.append(bar, value);
+      column.setAttribute('aria-hidden', 'true');
+      plot.append(column);
+      labels.append(
+        element('span', item.label + (item.total > 1 ? ' (' + item.count + '/7日)' : '')),
+      );
+    }
+    const legend = element('p', '┄ 男性平均 ' + average.toLocaleString('ja-JP') + ' 歩/日');
+    const accessible = element(
+      'p',
+      series
+        .map((item) => item.label + ' ' + (item.value === null ? '未取得' : item.value + '歩'))
+        .join('、'),
+      'nx-steps-sr',
+    );
+    chart.replaceChildren(legend, plot, labels, accessible);
+    for (const control of root.querySelectorAll('input, button')) control.disabled = !available;
+  }
+
+  function refresh() {
+    const target = currentScope();
+    if (target === scope && available) return;
+    scope = target;
+    records = {};
+    available = false;
+    dateInput.value = jstDate();
+    valueInput.value = '';
+    find('import').value = '';
+    find('status').textContent = '';
+    try {
+      if (scope) {
+        records = read(scope);
+        available = true;
+      } else find('status').textContent = '保存先を確認しています。';
+    } catch (error) {
+      find('status').textContent = error.message;
+    }
+    render();
+  }
+
+  function save(target, next) {
+    if (!available || target !== scope || target !== currentScope())
+      throw Error('アカウントが切り替わりました。再度操作してください。');
+    if (Object.keys(next).length > MAX_DAYS) throw Error('記録の保存上限に達しました。');
+    localStorage.setItem(key(target), JSON.stringify(next));
+    records = next;
+    render();
+  }
+
+  find('form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const target = scope;
+    const day = dateInput.value;
+    const steps = Number(valueInput.value);
+    try {
+      if (
+        !target ||
+        !available ||
+        !validDay(day) ||
+        day > jstDate() ||
+        !valueInput.value ||
+        !validSteps(steps)
+      )
+        throw Error('日付と歩数を確認してください。');
+      const previous = read(target);
+      if (
+        previous[day] &&
+        previous[day].steps !== steps &&
+        !window.confirm(day + ' の歩数を修正しますか？')
+      )
+        return;
+      save(target, {
+        ...previous,
+        [day]: { steps, source: '手入力', updated: new Date().toISOString() },
+      });
+      find('status').textContent = '歩数を端末に登録しました。';
+    } catch (error) {
+      find('status').textContent = error.message;
+    }
+  });
+  find('import').addEventListener('change', async (event) => {
+    const target = scope;
+    const file = event.target.files?.[0];
+    try {
+      if (!file || !target || !available) return;
+      if (file.size > 300000) throw Error('CSVファイルが大きすぎます。');
+      const totals = parseStepsCsv(await file.text());
+      if (target !== currentScope()) throw Error('アカウントが切り替わりました。');
+      save(target, addTotals(read(target), totals));
+      find('status').textContent = 'CSVを取り込みました（同一日の同一値は重複保存しません）。';
+    } catch (error) {
+      find('status').textContent = error.message;
+    } finally {
+      event.target.value = '';
+    }
+  });
+  for (const name of ['mode', 'average']) find(name).addEventListener('change', render);
+  window.addEventListener('nexus-discovery-context', refresh);
+  window.addEventListener('storage', (event) => {
+    if (scope && event.key === key(scope)) {
+      available = false;
+      refresh();
+    }
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+      refresh();
+      render();
+    }
+  });
+  refresh();
+}
+
+if (typeof document !== 'undefined') start();
