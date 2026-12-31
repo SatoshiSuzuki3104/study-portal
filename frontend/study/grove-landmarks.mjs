@@ -100,6 +100,7 @@ function brassWheel(c, x, y, teeth, pitch, angle) {
     step = (PI * 2) / teeth;
   c.save();
   c.translate(x, y);
+  c.globalAlpha = 0.87;
   const brass = c.createLinearGradient(-r, -r, r * 0.65, r);
   ['#552b15', '#ffdf85', '#b36a2c', '#713911', '#e5ab52', '#613215'].forEach((color, i) =>
     brass.addColorStop(i / 5, color),
@@ -131,7 +132,21 @@ function brassWheel(c, x, y, teeth, pitch, angle) {
     c.fillRect(0, -r * 0.071, r * 0.76, r * 0.142);
     c.fillStyle = '#ffdd86';
     c.fillRect(0, -r * 0.071, r * 0.73, 1.7);
+    c.beginPath();
+    c.arc(0.838 * r, 0, r * 0.033, 0, 2 * PI);
+    c.fillStyle = '#422a1d';
+    c.fill();
+    c.beginPath();
+    c.arc(0.838 * r - 1, -1, r * 0.023, 0, 2 * PI);
+    c.fillStyle = '#fbd783';
+    c.fill();
     c.fillStyle = brass;
+  }
+  for (const scale of [0.74, 0.91]) {
+    c.beginPath();
+    c.arc(0, 0, scale * r, 0, 2 * PI);
+    c.strokeStyle = scale === 0.74 ? '#ffde92' : '#7f4827';
+    c.stroke();
   }
   for (const [size, paint] of [
     [0.32, brass],

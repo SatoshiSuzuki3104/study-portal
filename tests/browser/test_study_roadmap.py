@@ -421,11 +421,14 @@ def run_grove(browser, width):
     # WebKit waits for a stable hit target. Use the scene's accessible
     # stationary pose while keeping real pointer clicks and inventory checks.
     page.emulate_media(reduced_motion="reduce")
+    roster = dialog.get_by_label("島の動物を選択", exact=True)
+    roster.select_option("demo-cow")
+    assert dialog.get_by_role("button", name="牛乳を採取する", exact=True).is_enabled()
+    stage.scroll_into_view_if_needed()
+    stage.get_by_role("button", name="ニワトリを調べる", exact=True).click()
     for _ in range(3):
-        stage.get_by_role("button", name="ニワトリを調べる", exact=True).click()
         assert dialog.get_by_role("button", name="ニワトリを食肉加工（鶏肉）").is_disabled()
         dialog.get_by_role("button", name="卵を採取する", exact=True).click()
-    stage.get_by_role("button", name="ニワトリを調べる", exact=True).click()
     assert dialog.get_by_role("button", name="卵を採取する", exact=True).is_disabled()
     for _ in range(3):
         stage.get_by_role("button", name="ウサギを調べる", exact=True).click()

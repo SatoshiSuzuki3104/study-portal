@@ -698,7 +698,7 @@ export function animalScale(id) {
 }
 
 // Choose a continuous clear stretch once per visitor, including the full sprite above its feet.
-export function animalTrail(id, species, i, entries, fit = 1) {
+export function animalTrail(id, species, i, entries, fit = 1, trails = []) {
   const flying = species.motion === 'fly';
   let best;
   for (let y = flying ? 105 : 350; y <= (flying ? 215 : 766); y += 16) {
@@ -713,8 +713,16 @@ export function animalTrail(id, species, i, entries, fit = 1) {
     for (const [left, right] of blocked.sort((a, b) => a[0] - b[0])) {
       const length = left - start;
       const target = flying ? 110 + (i % 4) * 30 : 400 + ((i * 137 + 235) % 355);
+      // Prefer separate swept hit areas even when the accessibility setting freezes motion.
+      const overlaps = trails.some(
+        (other) =>
+          Math.abs(other.y - 40 * other.size - (y - 40 * size)) < 92 &&
+          left + 90 > other.start &&
+          start < other.start + other.length + 90,
+      );
       const score =
         Math.min(length, 320) -
+        (overlaps ? 340 : 0) -
         Math.abs(y - target) * 0.75 +
         (start > 600 === Boolean(i % 2) ? 45 : 0);
       if (length > 0 && (!best || score > best.score)) best = { start, length, y, size, score };
@@ -722,16 +730,17 @@ export function animalTrail(id, species, i, entries, fit = 1) {
       if (start >= end) break;
     }
   }
-  if (!best && fit > 0.3) return animalTrail(id, species, i, entries, fit * 0.85);
+  if (!best && fit > 0.3) return animalTrail(id, species, i, entries, fit * 0.85, trails);
   return best;
 }
 
-function wander(a, art, species, appearance, id, i, entries) {
-  const trail = animalTrail(id, species, i, entries);
+function wander(a, art, species, appearance, id, i, entries, trails) {
+  const trail = animalTrail(id, species, i, entries, 1, trails);
   if (!trail) {
     a.hidden = true;
     return () => {};
   }
+  trails.push(trail);
   const { start, length, y, size } = trail;
   // Match the 80-unit swept box used by animalTrail, independent of CSS width.
   a.style.width = (80 / W) * 100 + '%';
@@ -1592,106 +1601,127 @@ export function groveScene({
   const visibleAnimals = [...animals].sort(
     (a, b) => Number(a.status !== 'active') - Number(b.status !== 'active'),
   );
-  for (const [i, animal] of visibleAnimals.slice(0, 8).entries()) {
+  const trails = [];
+  const roster = n('select');
+  roster.setAttribute('aria-label', '島の動物を選択');
+  roster.append(new Option('動物を一覧から選ぶ（' + visibleAnimals.length + '匹）', ''));
+  function inspectAnimal(animal) {
+    const species = SPECIES.find((s) => s.id === animal.speciesId);
+    if (!species) return;
+    roster.value = animal.id;
+    selected = null;
+    candidate = null;
+    picking = false;
+    mark();
+    const actions = [];
+    if (!species.protected) {
+      const population = animals.filter(
+        (row) =>
+          row.island === animal.island &&
+          row.speciesId === animal.speciesId &&
+          row.status === 'active',
+      ).length;
+      const enough = population >= MINIMUM_FOOD_POPULATION;
+      if (animal.status === 'resting') actions.push(n('p', '休養中です。素材は採取済みです。'));
+      else {
+        if (!species.food)
+          actions.push(n('p', '素材採取でHPが0になると素材を受け取り、この個体は休養します。'));
+        if (species.food || species.meatId)
+          actions.push(
+            n(
+              'p',
+              '同じ島の活動中の仲間 ' +
+                population +
+                '匹 ／ 食肉加工には' +
+                MINIMUM_FOOD_POPULATION +
+                '匹以上必要です。HPが0になると加工が完了し、個体は島を離れます。',
+            ),
+          );
+      }
+      if (species.produceId) {
+        const name = foodName(species.produceId);
+        const produce = button(
+          name + 'を採取する',
+          () => run('collect', { animalId: animal.id, collectProduce: true }),
+          'nx-grove-harvest',
+        );
+        produce.disabled = animal.status !== 'active';
+        if (!produce.disabled)
+          actions.push(
+            n(
+              'p',
+              name +
+                'は1匹から採れます。あと' +
+                Math.ceil(animal.hp / MATERIAL_COLLECTION_STEP) +
+                '回で1つ受け取り、休養に入ります。以後この個体からは採取・加工できません。',
+            ),
+          );
+        actions.push(produce);
+      }
+      const collect = button(
+        species.food
+          ? species.name + 'を食肉加工（' + species.materialName + '）'
+          : species.name + 'の素材採取',
+        () => {
+          if (
+            !species.food ||
+            window.confirm(
+              'HPが0になると' +
+                species.materialName +
+                'を受け取り、この個体は島を離れます。続けますか？',
+            )
+          )
+            run('collect', { animalId: animal.id });
+        },
+        'nx-grove-harvest',
+      );
+      collect.disabled = animal.status !== 'active' || (species.food && !enough);
+      actions.push(collect);
+      if (species.meatId) {
+        const meat = button(
+          species.name + 'を食肉加工',
+          () => {
+            if (
+              window.confirm(
+                '同じ島に同種が5匹以上必要です。HPが0になると肉に加工されます。続けますか？',
+              )
+            )
+              run('collect', { animalId: animal.id, processMeat: true });
+          },
+          'nx-grove-harvest',
+        );
+        meat.disabled = collect.disabled || !enough;
+        actions.push(meat);
+      }
+    } else actions.push(n('p', '観察のみ（採取・食肉加工不可）'));
+    inspector.replaceChildren(
+      n('div', '動物', 'nx-grove-inspect-kicker'),
+      n('h3', species.name),
+      n('p', 'HP ' + animal.hp + '/' + animal.maxHp + ' ／ ATK ' + animal.attack),
+      ...actions,
+    );
+  }
+  roster.addEventListener('change', () => {
+    const animal = animals.find((row) => row.id === roster.value);
+    if (animal) inspectAnimal(animal);
+    else show(null);
+  });
+  for (const [i, animal] of visibleAnimals.entries()) {
     const species = SPECIES.find((s) => s.id === animal.speciesId);
     if (!species) continue;
-    const a = button(
-      '',
-      () => {
-        selected = null;
-        candidate = null;
-        picking = false;
-        mark();
-        const actions = [];
-        if (!species.protected) {
-          const population = animals.filter(
-            (row) =>
-              row.island === animal.island &&
-              row.speciesId === animal.speciesId &&
-              row.status === 'active',
-          ).length;
-          const enough = population >= MINIMUM_FOOD_POPULATION;
-          if (animal.status === 'resting') actions.push(n('p', '休養中です。素材は採取済みです。'));
-          else {
-            if (!species.food)
-              actions.push(n('p', '素材採取でHPが0になると素材を受け取り、この個体は休養します。'));
-            if (species.food || species.meatId)
-              actions.push(
-                n(
-                  'p',
-                  '同じ島の活動中の仲間 ' +
-                    population +
-                    '匹 ／ 食肉加工には' +
-                    MINIMUM_FOOD_POPULATION +
-                    '匹以上必要です。HPが0になると加工が完了し、個体は島を離れます。',
-                ),
-              );
-          }
-          if (species.produceId) {
-            const name = foodName(species.produceId);
-            const produce = button(
-              name + 'を採取する',
-              () => run('collect', { animalId: animal.id, collectProduce: true }),
-              'nx-grove-harvest',
-            );
-            produce.disabled = animal.status !== 'active';
-            if (!produce.disabled)
-              actions.push(
-                n(
-                  'p',
-                  name +
-                    'は1匹から採れます。あと' +
-                    Math.ceil(animal.hp / MATERIAL_COLLECTION_STEP) +
-                    '回で1つ受け取り、休養に入ります。以後この個体からは採取・加工できません。',
-                ),
-              );
-            actions.push(produce);
-          }
-          const collect = button(
-            species.food
-              ? species.name + 'を食肉加工（' + species.materialName + '）'
-              : species.name + 'の素材採取',
-            () => {
-              if (
-                !species.food ||
-                window.confirm(
-                  'HPが0になると' +
-                    species.materialName +
-                    'を受け取り、この個体は島を離れます。続けますか？',
-                )
-              )
-                run('collect', { animalId: animal.id });
-            },
-            'nx-grove-harvest',
-          );
-          collect.disabled = animal.status !== 'active' || (species.food && !enough);
-          actions.push(collect);
-          if (species.meatId) {
-            const meat = button(
-              species.name + 'を食肉加工',
-              () => {
-                if (
-                  window.confirm(
-                    '同じ島に同種が5匹以上必要です。HPが0になると肉に加工されます。続けますか？',
-                  )
-                )
-                  run('collect', { animalId: animal.id, processMeat: true });
-              },
-              'nx-grove-harvest',
-            );
-            meat.disabled = collect.disabled || !enough;
-            actions.push(meat);
-          }
-        } else actions.push(n('p', '観察のみ（採取・食肉加工不可）'));
-        inspector.replaceChildren(
-          n('div', '動物', 'nx-grove-inspect-kicker'),
-          n('h3', species.name),
-          n('p', 'HP ' + animal.hp + '/' + animal.maxHp + ' ／ ATK ' + animal.attack),
-          ...actions,
-        );
-      },
-      'nx-grove-animal-hit',
+    roster.append(
+      new Option(
+        i +
+          1 +
+          '　' +
+          species.name +
+          ' ・ ' +
+          (animal.status === 'active' ? 'HP ' + animal.hp : '休養中'),
+        animal.id,
+      ),
     );
+    if (i >= 8) continue;
+    const a = button('', () => inspectAnimal(animal), 'nx-grove-animal-hit');
     a.dataset.motion = species.motion;
     a.setAttribute('aria-label', species.name + 'を調べる');
     const art = n('canvas');
@@ -1708,6 +1738,7 @@ export function groveScene({
             biome.id,
             i,
             entries,
+            trails,
           ),
     );
     a.append(art, n('span', species.name, 'nx-grove-animal-tag'));
@@ -1781,7 +1812,12 @@ export function groveScene({
         /* Optional trial may be unavailable offline. */
       });
   }
+  if (!paper && animals.length) side.append(roster);
   side.append(inspector);
+  if (!paper && lastEvent?.type === 'collect') {
+    const current = animals.find((a) => a.id === lastEvent.animalId);
+    if (current) inspectAnimal(current);
+  }
   if (!paper) side.append(harvestGuide(biome, entries, animals));
   root.append(stage, side);
   return root;
