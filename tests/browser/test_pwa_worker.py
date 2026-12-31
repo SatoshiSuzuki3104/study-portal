@@ -26,6 +26,12 @@ INTELLIGENCE_SCRIPT = re.search(
 ).group(1)
 DISCOVERY_SCRIPT = re.search(r'src="(nexus-discovery\.js\?v=[^"]+)"', HTML).group(1)
 HOME_ASSETS = re.findall(r'(?:src|href)="(frontend/home/observatory\.(?:css|js)\?v=[^"]+)"', HTML)
+BIRD_ASSETS = re.findall(r'(?:src|href)="(frontend/home/hidden-birds\.(?:css|mjs)\?v=[^"]+)"', HTML)
+BIRD_ART = "frontend/home/" + re.search(
+    r"from ['\"]\./(hidden-bird-art\.mjs\?v=[^'\"]+)['\"]",
+    (ROOT / "frontend/home/hidden-birds.mjs").read_text(encoding="utf-8"),
+).group(1)
+BIRD_ASSETS.append(BIRD_ART)
 WORLD_LOADER = re.findall(r'src="(world-loader\.js\?v=[^"]+)"', HTML)
 WORLD_BUNDLE = re.findall(
     r"'(world500\.js\?v=[^']+)'", (ROOT / "world-loader.js").read_text(encoding="utf-8")
@@ -154,6 +160,7 @@ def check_asset_payload_traffic(browser, validators=False):
         re.search(r'src="(frontend/home/character-art\.js\?v=[^"]+)"', HTML).group(1),
     )
     assert all("./" + asset in urls for asset in offline_scene_assets)
+    assert len(BIRD_ASSETS) == 3 and all("./" + asset in urls for asset in BIRD_ASSETS)
     targets = (
         "world500-catalog.js?v=6.0",
         world_bundle,
@@ -436,7 +443,7 @@ def main(executable_path=None):
             )
             assert portrait == [200, "fixture"], portrait
             assert len(HOME_ASSETS) == 2, HOME_ASSETS
-            for asset in HOME_ASSETS:
+            for asset in (*HOME_ASSETS, *BIRD_ASSETS):
                 assert WORKER.count(f"'./{asset}'") == 1, asset
             server.unavailable = True
             assert page.evaluate(
@@ -444,6 +451,7 @@ def main(executable_path=None):
                 ".every(response => response.ok))",
                 [
                     *HOME_ASSETS,
+                    *BIRD_ASSETS,
                     "assets/startup/observatory.webp",
                     "assets/paper-discovery-atlas.webp",
                 ],

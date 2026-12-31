@@ -1,0 +1,192 @@
+// Original pixel art. Weights are NEXUS encounter mechanics, not real wildlife rarity.
+export const SPECIES = {
+  woodcock: { name: 'アメリカヤマシギ', rarity: '通常', weight: 44, motion: '揺れ歩き' },
+  tit: { name: 'シマエナガ', rarity: '通常', weight: 31, motion: 'ホップ' },
+  kingfisher: { name: 'カワセミ', rarity: 'ややレア', weight: 10, motion: '水面へのダイブ' },
+  hoopoe: { name: 'ヤツガシラ', rarity: 'レア', weight: 6, motion: '冠羽を開く' },
+  ptarmigan: { name: 'ライチョウ', rarity: 'レア', weight: 4, motion: '雪上の歩行' },
+  snowyOwl: { name: 'シロフクロウ', rarity: '激レア', weight: 3, motion: '首を回す・瞬き' },
+  shoebill: { name: 'ハシビロコウ', rarity: '伝説', weight: 2, motion: '静止からお辞儀' },
+};
+
+export function chooseSpecies(roll) {
+  const total = Object.values(SPECIES).reduce((sum, item) => sum + item.weight, 0);
+  let target = Math.max(0, Math.min(0.999999999, roll)) * total;
+  for (const [id, item] of Object.entries(SPECIES)) {
+    target -= item.weight;
+    if (target < 0) return id;
+  }
+  return 'woodcock';
+}
+
+// A stable encounter ID determines the unusual double-motion variant; reloading cannot reroll it.
+export function specialMotion(id) {
+  let hash = 2166136261;
+  for (const char of id) {
+    hash ^= char.codePointAt(0);
+    hash = Math.imul(hash, 16777619);
+  }
+  return (hash >>> 0) % 20 === 0;
+}
+
+// Pixel coordinates, not scaled/vector silhouettes: feet and torsos move on different phases.
+export function drawBird(canvas, species, phase = 0) {
+  const ctx = canvas.getContext('2d');
+  const rect = (color, x, y, w, h) => {
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y, w, h);
+  };
+  ctx.clearRect(0, 0, 32, 28);
+  const dark = '#392d30';
+  if (species === 'woodcock') {
+    const step = [0, 1, 1, 0, 0, -1, -1, 0][phase % 8];
+    const foot = phase % 8 >= 4 ? 1 : -1;
+    rect('#916b50', 10 + foot, 21, 2, 5);
+    rect(dark, 9 + foot, 25, 4, 1);
+    rect('#76513b', 16 - foot, 21, 2, 5);
+    rect(dark, 15 - foot, 25, 4, 1);
+    ctx.save();
+    ctx.translate(step, phase % 4 === 2 ? -1 : 0);
+    rect(dark, 3, 13, 5, 4);
+    rect(dark, 5, 10, 17, 9);
+    rect(dark, 7, 8, 14, 13);
+    rect(dark, 10, 7, 9, 15);
+    rect('#a16842', 6, 11, 15, 7);
+    rect('#c69461', 8, 9, 12, 11);
+    rect('#edc18b', 9, 18, 11, 3);
+    rect('#85563f', 6, 11, 4, 6);
+    rect('#724635', 10, 11, 9, 5);
+    rect('#d29b67', 11, 10, 7, 2);
+    rect('#b27c52', 12, 13, 6, 2);
+    rect('#e0aa75', 9, 16, 5, 2);
+    rect(dark, 18, 5, 6, 10);
+    rect(dark, 19, 4, 4, 1);
+    rect(dark, 24, 7, 1, 5);
+    rect('#bd8350', 19, 5, 5, 9);
+    rect('#f1c991', 20, 8, 4, 4);
+    rect('#66432c', 19, 7, 5, 1);
+    rect(dark, 23, 9, 2, 2);
+    rect('#fff3c8', 23, 9, 1, 1);
+    rect('#79544a', 24, 12, 3, 2);
+    rect('#a98269', 27, 13, 2, 1);
+    rect('#a98269', 29, 14, 2, 1);
+    rect(dark, 30, 15, 1, 1);
+    ctx.restore();
+  } else if (species === 'tit') {
+    const hop = [0, 0, -2, -4, -2, 0, 0, 0][phase % 8];
+    rect('#74575a', 16, 23 + hop, 2, 3);
+    rect('#74575a', 21, 23 + hop, 2, 3);
+    ctx.save();
+    ctx.translate(0, hop);
+    rect(dark, 1, 12, 13, 3);
+    rect('#797686', 3, 12, 9, 1);
+    rect(dark, 10, 8, 17, 14);
+    rect(dark, 14, 5, 10, 3);
+    rect(dark, 13, 22, 11, 2);
+    rect('#c8c8d0', 11, 9, 15, 13);
+    rect('#fffdf5', 14, 6, 10, 16);
+    rect('#fffdf5', 12, 10, 14, 9);
+    rect('#9a8c97', 11, 15, 6, 4);
+    rect('#ddd2cf', 12, 18, 6, 3);
+    rect('#f4e2da', 19, 20, 5, 2);
+    rect(dark, 23, 10, 2, phase % 8 === 6 ? 1 : 2);
+    rect(dark, 27, 13, 2, 1);
+    ctx.restore();
+  } else {
+    drawRareBird(ctx, rect, species, phase);
+  }
+}
+
+function drawRareBird(ctx, rect, species, phase) {
+  const dark = '#34343f';
+  const p = phase % 8;
+  const foot = p < 4 ? 0 : 2;
+  ctx.save();
+  if (species === 'kingfisher') {
+    // Blue crown and wing, rusty breast and a long pointed bill; dip and return.
+    ctx.translate(0, [0, 0, 1, 4, 5, 3, 1, 0][p]);
+    rect('#5a4540', 12, 22, 2, 3);
+    rect('#5a4540', 17, 22, 2, 3);
+    rect(dark, 7, 12, 15, 10);
+    rect('#e58c4e', 12, 14, 10, 8);
+    rect('#214e86', 5, 13, 10, 7);
+    rect('#229cce', 8, 12, 8, 4);
+    rect('#154a83', 14, 5, 10, 10);
+    rect('#42c6e4', 15, 5, 8, 3);
+    rect('#f2dfce', 19, 11, 5, 3);
+    rect(dark, 22, 8, 2, 2);
+    rect('#f1eede', 22, 8, 1, 1);
+    rect(dark, 24, 10, 8, 2);
+    rect('#222a38', 30, 12, 2, 1);
+  } else if (species === 'hoopoe') {
+    // Distinctive orange crown with black tips opens and closes.
+    rect('#685047', 12, 22, 2, 4);
+    rect('#685047', 18, 22, 2, 4);
+    rect(dark, 5, 13, 16, 10);
+    rect('#dba475', 11, 12, 11, 9);
+    rect('#f7e3c7', 6, 15, 9, 2);
+    rect('#f7e3c7', 7, 19, 9, 2);
+    rect('#d69460', 17, 8, 8, 8);
+    const spread = p >= 2 && p <= 5;
+    for (let i = 0; i < 5; i++) {
+      const x = 19 - i * 2;
+      const y = spread ? 3 + Math.abs(i - 2) : 6;
+      rect('#df985d', x, y, 2, 8 - y + 4);
+      rect(dark, x, y, 2, 2);
+    }
+    rect(dark, 22, 10, 2, 2);
+    rect('#54423c', 25, 13, 5, 1);
+    rect(dark, 29, 14, 3, 1);
+  } else if (species === 'ptarmigan') {
+    // Winter plumage; red eyebrow and feathered legs.
+    rect('#9ca5ad', 11 + foot, 22, 3, 4);
+    rect('#9ca5ad', 18 - foot, 22, 3, 4);
+    ctx.translate(p % 4 === 2 ? 1 : 0, p % 4 === 2 ? -1 : 0);
+    rect('#6d7782', 4, 13, 20, 9);
+    rect('#f3f4f2', 7, 11, 17, 12);
+    rect('#fffdf5', 10, 9, 12, 13);
+    rect('#e4e6e5', 6, 15, 10, 5);
+    rect('#6d7782', 19, 6, 8, 10);
+    rect('#fffdf5', 20, 6, 7, 9);
+    rect('#b94a47', 23, 8, 3, 1);
+    rect(dark, 24, 9, 2, 2);
+    rect(dark, 27, 11, 3, 2);
+  } else if (species === 'snowyOwl') {
+    // Rounded white owl with bars and blinking yellow eyes.
+    rect('#77818b', 11, 24, 4, 2);
+    rect('#77818b', 18, 24, 4, 2);
+    rect('#838a94', 7, 7, 18, 18);
+    rect('#f6f7f2', 9, 5, 14, 19);
+    rect('#fffdf8', 7, 9, 18, 12);
+    for (let i = 0; i < 3; i++) {
+      rect('#a5a7ad', 10, 16 + i * 3, 3, 1);
+      rect('#a5a7ad', 19, 16 + i * 3, 3, 1);
+    }
+    const shift = p >= 3 && p <= 5 ? 2 : 0;
+    rect(dark, 10 + shift, 10, 4, 3);
+    rect(dark, 18 + shift, 10, 4, 3);
+    if (p !== 6) {
+      rect('#eaba4c', 11 + shift, 10, 2, 2);
+      rect('#eaba4c', 19 + shift, 10, 2, 2);
+    }
+    rect('#514f50', 15 + shift, 14, 2, 2);
+  } else if (species === 'shoebill') {
+    // Slate plumage, broad shoe-shaped bill; slow bow after a still pause.
+    rect('#6f7b88', 12, 19, 2, 7);
+    rect('#6f7b88', 18, 19, 2, 7);
+    rect(dark, 10, 25, 5, 1);
+    rect(dark, 17, 25, 5, 1);
+    rect('#4b596a', 7, 11, 14, 10);
+    rect('#7c8c9a', 9, 10, 13, 10);
+    rect('#607180', 8, 13, 9, 5);
+    const bow = [0, 0, 0, 1, 4, 4, 2, 0][p];
+    rect('#768b99', 17, 6, 6, 10);
+    ctx.translate(bow, bow);
+    rect('#607180', 17, 3, 9, 9);
+    rect('#a3acb4', 18, 4, 7, 6);
+    rect(dark, 23, 5, 2, 2);
+    rect('#b7a087', 24, 7, 7 - bow, 5);
+    rect('#776f69', 25, 11, 5 - bow, 1);
+  }
+  ctx.restore();
+}
