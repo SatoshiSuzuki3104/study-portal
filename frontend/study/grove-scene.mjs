@@ -1,3 +1,5 @@
+import { splitPainting, skyWindows } from './grove-depth.mjs';
+export { skyWindows };
 import { animateLandscape, backOrigins, repairedArt, reflections } from './grove-landmarks.mjs';
 // The planting order is shared with the timer forest.
 import { REAL_INGREDIENTS, RECIPES } from './grove-cuisine-catalog.mjs';
@@ -274,7 +276,7 @@ function fruit(ctx, kind, x, y, s = 1, shape) {
   }
   ctx.restore();
 }
-function drawTree(ctx, species, x, y, size = 1, shadow = true) {
+function drawTree(ctx, species, x, y, size = 1, shadow = true, palette) {
   const kind = treeKind(species.id),
     colors =
       {
@@ -285,7 +287,9 @@ function drawTree(ctx, species, x, y, size = 1, shadow = true) {
         'mushroom-tree': ['#39324e', '#6d3966', '#bc537c', '#ffb36e'],
         'candy-tree': ['#944473', '#de6799', '#ff9ebf', '#ffe8ce'],
         'aurora-tree': ['#20366a', '#317995', '#46beae', '#9fffe3'],
-      }[species.id] || plant[kind];
+      }[species.id] ||
+      palette ||
+      plant[kind];
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(size, size);
@@ -622,9 +626,11 @@ export function forestPlots(id) {
       const i = slots[cell.order];
       const row = Math.floor(i / 5),
         col = i % 5;
-      const y = (id === 'volcano' ? 362 + row * 89 : 331 + row * 96) + noise(i + 15) * 7;
-      const x = 160 + col * 213 + (row % 2) * 42;
-      return { ...cell, x, y, size: 0.52 + row * 0.117 };
+      // Opposite half-row offsets keep adjacent crowns and tap targets apart.
+      const offset = [0, 108, 4, 112, 8][row];
+      const x = 116 + col * 214 + offset + (noise(i + 35) - 0.5) * 8;
+      const y = (id === 'volcano' ? 356 + row * 83 : 324 + row * 91) + noise(i + 15) * 11;
+      return { ...cell, x, y, size: 0.45 + row * 0.051 };
     })
     .sort((a, b) => a.order - b.order);
 }
@@ -651,6 +657,175 @@ function lighting(ctx, id, light, depth) {
   ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
   ctx.restore();
 }
+// Only the rendering changes. One bed always maps to one saved tree and one action.
+const habitats = {
+  meadow: ['grove', '#32663b', '#84b543', '#fff3b3'],
+  desert: ['dune', '#5b6640', '#c7b556', '#ffcb72'],
+  ocean: ['kelp', '#126e71', '#47c7ae', '#cafbfb'],
+  abyss: ['kelp', '#236895', '#52c3e7', '#8efff8'],
+  volcano: ['ember', '#793343', '#d35422', '#ffce5d'],
+  cherry: ['grove', '#8f4b68', '#ee93ac', '#ffe5e4'],
+  bamboo: ['cane', '#2e6848', '#75a445', '#e7f499'],
+  autumn: ['grove', '#95392b', '#de5621', '#ffbd43'],
+  rainforest: ['grove', '#134d42', '#418c4e', '#dcdf68'],
+  oasis: ['dune', '#266358', '#66a955', '#ffe785'],
+  coral: ['kelp', '#a43d6f', '#fc8580', '#ffe3c1'],
+  vent: ['kelp', '#754552', '#ce6760', '#ffde90'],
+  glacier: ['pine', '#25628c', '#75bbd2', '#e4ffff'],
+  spring: ['pine', '#354759', '#698178', '#f8faf8'],
+  cloud: ['cloud', '#896693', '#ebafba', '#fff5d9'],
+  sky: ['cloud', '#45849c', '#a1dae1', '#fff9db'],
+  thunder: ['ember', '#523d87', '#9678ca', '#fff3ac'],
+  star: ['orbit', '#453a83', '#8f77c9', '#ffe5ae'],
+  moon: ['orbit', '#414967', '#9299bf', '#e2f6ff'],
+  sun: ['orbit', '#ae532d', '#f7ae38', '#fff8ab'],
+  rainbow: ['grove', '#317464', '#8bc977', '#ffabdb'],
+  crystal: ['shard', '#45316e', '#9a6ddb', '#eeecff'],
+  fungus: ['caps', '#783858', '#dc6c42', '#ffe689'],
+  salt: ['shard', '#93567e', '#ed9dba', '#fff8e7'],
+  candy: ['caps', '#af4570', '#fa8aa6', '#ffffda'],
+  machine: ['brass', '#553632', '#b77436', '#fce093'],
+  fossil: ['shard', '#88401d', '#e28429', '#ffe9a3'],
+  wetland: ['pond', '#276043', '#7db555', '#ffe0ec'],
+  aurora: ['pine', '#193c63', '#359489', '#b8fff4'],
+  dream: ['cloud', '#775ba3', '#c593d4', '#fff0bf'],
+};
+function bed(ctx, species, id, seed) {
+  const [shape, dark, mid, light] = habitats[id];
+  const crop = species.id.startsWith('pantry-');
+  const native = species.biomeId === id;
+  const grain = treeKind(species.id) === 'rice' && crop;
+  if (!native && !crop) {
+    drawTree(ctx, species, 0, 0, 1, false);
+    return;
+  }
+  const bunch = grain || crop || shape === 'shard' || shape === 'caps' || shape === 'pond';
+  const shoots = bunch
+    ? [
+        [-9, -9, 0.77],
+        [9, -8, 0.83],
+        [-15, -1, 0.72],
+        [1, 0, 0.95],
+        [15, 1, 0.67],
+      ]
+    : [[0, 0, 1]];
+  for (const [x, y, s] of shoots) {
+    ctx.save();
+    ctx.translate(x, y);
+    const k = s * (0.87 + 0.17 * noise(seed + x + 42));
+    ctx.scale(k, k);
+    ctx.rotate((noise(seed + 43 + x) - 0.5) * 0.2);
+    if (grain) {
+      for (let j = -2; j <= 2; j++) {
+        const top = -18 + Math.abs(j) * 2;
+        line(ctx, '#658442', 1, 0, 0, j * 2, -9, j * 2.5, top);
+        oval(ctx, j * 2.5, top, 1.15, 3.5, '#f1d584', j * 0.16);
+        oval(ctx, j * 2.5 - 0.3, top - 1, 0.4, 1.8, '#fff3bd', j * 0.16);
+      }
+    } else if (shape === 'shard') {
+      const tint =
+        species.id === 'pantry-salt' ? '#76deff' : species.id === 'pantry-sugar' ? '#fbb4de' : mid;
+      const h = (crop ? 19 : 31) + noise(seed + x) * 10;
+      ctx.rotate(x * 0.022);
+      poly(ctx, dark, [
+        [-6, -3],
+        [-7, -h + 8],
+        [0, -h],
+        [7, -h + 9],
+        [5, 0],
+        [-3, 1],
+      ]);
+      poly(ctx, tint, [
+        [0, -h],
+        [7, -h + 9],
+        [3, -2],
+        [0, 0],
+      ]);
+      poly(ctx, light, [
+        [0, -h],
+        [-6, -h + 8],
+        [-1, -h + 11],
+        [6, -h + 9],
+      ]);
+      line(ctx, '#ffffffbf', 0.62, -6, -h + 8, -1, -h + 11, 0, -2);
+      star(ctx, -2, -h + 8, 2.5, '#fffaff');
+    } else if (shape === 'cloud') {
+      const h = crop ? 16 : 32;
+      line(ctx, dark, 2, 0, 0, -2, -h * 0.48, 2, -h);
+      for (let j = -2; j <= 2; j++) {
+        const r = (crop ? 4 : 9) - Math.abs(j) * 0.9;
+        const u = j * r * 0.92,
+          v = -h + j * j * r * 0.24;
+        oval(ctx, u, v, r * 1.22, r, gradient(ctx, u, v - r, v + r, [light, mid, dark]));
+        oval(ctx, u - 1, v - r * 0.57, r * 0.57, r * 0.26, '#ffffff99', -0.25);
+      }
+      if (crop) star(ctx, 0, -h, 3, light);
+      else for (const a of [-9, 0, 9]) star(ctx, a, -h + 4 + Math.abs(a) * 0.35, 2.7, '#fff9cb');
+    } else if (shape === 'kelp' || shape === 'pond' || shape === 'cane') {
+      for (let j = -2; j <= 2; j++) {
+        const u = j * (bunch ? 3 : 7),
+          v = -(bunch ? 16 : 36) + Math.abs(j) * 3;
+        if (shape === 'pond') {
+          oval(ctx, u, -2, 5.8, 2.6, mid, j * 0.15);
+          for (let l = -1; l <= 1; l++) oval(ctx, u + l * 1.6, -5, 1.7, 3.6, light, l * 0.6);
+        } else {
+          line(ctx, dark, 2.6, 0, 0, u * 0.6, v * 0.44, u, v);
+          line(ctx, mid, 1.4, 0, 0, u * 0.6, v * 0.44, u, v);
+          oval(ctx, u, v, 2.3, 4.2, light, j * 0.22);
+          for (const l of [-1, 1]) oval(ctx, u * 0.74 + l * 2, v * 0.7, 1.7, 4, mid, l * 0.97);
+        }
+      }
+    } else if (shape === 'caps') {
+      const h = 12 + noise(seed + x) * 10;
+      line(ctx, light, 3, 0, 0, 1, -h);
+      oval(ctx, 1, -h, 8, 4, dark);
+      oval(ctx, 1, -h - 2, 8, 5, gradient(ctx, 0, -h - 7, -h + 3, [light, mid, dark]));
+      for (let i = -1; i <= 1; i++) oval(ctx, i * 4, -h - 3 + (i % 2), 1, 0.8, light);
+    } else if (crop) {
+      for (let j = -2; j <= 2; j++) oval(ctx, j * 2.4, -5, 2.6, 6.8, j % 2 ? mid : dark, j * 0.48);
+      fruit(ctx, treeKind(species.id), 0, -10, 1.1, nativeFruits[species.id]);
+    } else if (shape === 'pine') {
+      line(ctx, dark, 3, 0, 0, 0, -35);
+      for (let j = 0; j < 4; j++) {
+        const v = -8 - j * 8,
+          u = 19 - j * 3;
+        poly(ctx, dark, [
+          [-u, v],
+          [0, v - 18],
+          [u, v],
+          [0, v + 3],
+        ]);
+        poly(ctx, mid, [
+          [-u, v],
+          [0, v - 18],
+          [1, v],
+        ]);
+        poly(ctx, light, [
+          [-u * 0.8, v - 3],
+          [0, v - 18],
+          [u * 0.8, v - 3],
+          [0, v - 8],
+        ]);
+      }
+    } else if (shape === 'orbit' || shape === 'brass') {
+      line(ctx, dark, 3, 0, 0, 0, -32);
+      for (const [u, v, r] of [
+        [-10, -20, 8],
+        [11, -24, 8],
+        [0, -34, 11],
+      ]) {
+        line(ctx, mid, 1.4, 0, -11, u, v);
+        if (shape === 'brass') fruit(ctx, 'normal', u, v, 2, 'gear');
+        else {
+          oval(ctx, u, v, r, r, gradient(ctx, u, v - r, v + r, [light, mid, dark]));
+          oval(ctx, u, v, r * 1.45, r * 0.19, '#ffeab28c', -0.4);
+          star(ctx, u - r * 0.35, v - r * 0.46, 2.6, light);
+        }
+      }
+    } else drawTree(ctx, species, 0, 0, 1, false, [dark, mid, mid, light]);
+    ctx.restore();
+  }
+}
 function treesFor(entries, id, light) {
   return [...entries]
     .sort((a, b) => a.cell.y - b.cell.y)
@@ -662,28 +837,31 @@ function treesFor(entries, id, light) {
       g.save();
       g.translate(96, 196);
       g.scale(SCALE, SCALE);
-      drawTree(g, species, 0, 0, 1, false);
+      bed(g, species, id, cell.order);
       g.restore();
       lighting(g, id, light, cell.size);
-      return (ctx, t, tilt) => {
-        ctx.save();
-        ctx.translate(cell.x, cell.y);
-        ctx.scale(cell.size, cell.size);
-        if (['ocean', 'coral'].includes(id)) {
+      return {
+        y: cell.y,
+        tree(ctx, t, tilt) {
           ctx.save();
-          ctx.scale(SCALE, SCALE);
-          drawWaterRoots(ctx, 0, 0);
+          ctx.translate(cell.x, cell.y);
+          ctx.scale(cell.size, cell.size);
+          if (['ocean', 'coral'].includes(id)) {
+            ctx.save();
+            ctx.scale(SCALE, SCALE);
+            drawWaterRoots(ctx, 0, 0);
+            ctx.restore();
+          } else {
+            const shift = (600 - light.x) * 0.09;
+            oval(ctx, shift / 2, 3, 54 + Math.abs(shift) * 0.42, 13, '#102b383d', -shift * 0.003);
+            oval(ctx, 0, 1, 24, 7, '#15282e57');
+          }
+          if (tilt) ctx.rotate(tilt(cell.x));
+          const wind = Math.sin(t * 1.45 + cell.x / 230) + 0.42 * Math.sin(t * 2.8 + cell.y / 42);
+          ctx.transform(1, 0, wind * (light.weather === 3 ? 0.055 : 0.032), 1, 0, 0);
+          ctx.drawImage(sprite, -96, -196);
           ctx.restore();
-        } else {
-          const shift = (600 - light.x) * 0.09;
-          oval(ctx, shift / 2, 3, 54 + Math.abs(shift) * 0.42, 13, '#102b383d', -shift * 0.003);
-          oval(ctx, 0, 1, 24, 7, '#15282e57');
-        }
-        if (tilt) ctx.rotate(tilt(cell.x));
-        const wind = Math.sin(t * 1.45 + cell.x / 230) + 0.42 * Math.sin(t * 2.8 + cell.y / 42);
-        ctx.transform(1, 0, wind * (light.weather === 3 ? 0.055 : 0.032), 1, 0, 0);
-        ctx.drawImage(sprite, -96, -196);
-        ctx.restore();
+        },
       };
     });
 }
@@ -749,7 +927,7 @@ function wander(a, art, species, appearance, id, i, entries, trails) {
   const { start, length, y, size } = trail;
   // Match the 80-unit swept box used by animalTrail, independent of CSS width.
   a.style.width = (80 / W) * 100 + '%';
-  art.style.transformOrigin = 'center';
+
   let elapsed = i * 5.7,
     previous = 0,
     held = false,
@@ -760,24 +938,35 @@ function wander(a, art, species, appearance, id, i, entries, trails) {
   });
   for (const event of ['pointerup', 'pointercancel', 'lostpointercapture'])
     a.addEventListener(event, () => (held = false));
-  return (t, light) => {
+  // Keep the accessible hit target in the DOM. Composite its pixels at foot depth.
+  art.style.opacity = '0';
+  let x = start,
+    right = true;
+  function move(t, light, ctx) {
     const dt = Math.min(0.16, Math.max(0, t - previous));
     previous = t;
-    if (ready && (held || a.matches(':hover,:focus-visible'))) return;
-    ready = true;
-    elapsed += dt;
-    const fly = species.motion === 'fly',
-      swim = species.motion === 'swim';
-    const p = elapsed * (fly ? 0.32 : 0.19);
-    const x = start + length * (0.5 + 0.49 * Math.sin(p));
-    const right = Math.cos(p) > 0;
-    a.style.left = (x / W) * 100 + '%';
-    a.style.top = ((y - 40 * size) / H) * 100 + '%';
-    art.style.transform = 'scale(' + (right !== swim ? size : -size) + ',' + size + ')';
-    const gait =
-      species.motion === 'walk' ? ((right ? x : -x) * Math.PI) / (18 * size) : elapsed * 9;
-    drawAnimal(art, species, appearance, elapsed, id, light, size, gait);
-  };
+    if (!ready || !(held || a.matches(':hover,:focus-visible'))) {
+      ready = true;
+      elapsed += dt;
+      const fly = species.motion === 'fly';
+      const p = elapsed * (fly ? 0.32 : 0.19);
+      x = start + length * (0.5 + 0.49 * Math.sin(p));
+      right = Math.cos(p) > 0;
+      a.style.left = (x / W) * 100 + '%';
+      a.style.top = ((y - 40 * size) / H) * 100 + '%';
+
+      const gait =
+        species.motion === 'walk' ? ((right ? x : -x) * Math.PI) / (18 * size) : elapsed * 9;
+      drawAnimal(art, species, appearance, elapsed, id, light, size, gait);
+    }
+    ctx.save();
+    ctx.translate(x, y - 40 * size);
+    ctx.scale(right !== (species.motion === 'swim') ? size : -size, size);
+    ctx.drawImage(art, -40, -40);
+    ctx.restore();
+  }
+  move.y = y;
+  return move;
 }
 
 // Reuse one decoded scene across harvests without retaining the entire atlas.
@@ -830,11 +1019,10 @@ function animateGrove(
     stage.append(loader);
   }
   const sky = skyWindows[id] ? new Path2D(skyWindows[id]) : null;
-  const skyLayer = sky && patterns.length && id === 'cloud' ? layer() : null;
-  skyLayer?.scale(scale, scale);
+  let planes;
   const land = layer();
   land.scale(scale, scale);
-  let trees;
+  let actors;
   let key = '',
     light,
     checked = -Infinity;
@@ -850,13 +1038,17 @@ function animateGrove(
       phase,
       reduced.matches,
       weather,
-      Math.round(light.dusk * 10),
-      Math.round(light.twilight * 8),
+      light.dusk > 0.5,
+      Math.round(light.dusk * 30),
+      Math.round(light.twilight * 55),
       Math.round(light.x),
     ].join('/');
     if (key !== next) {
       key = next;
-      trees = treesFor(entries, id, light);
+      const trees = treesFor(entries, id, light);
+      actors = [...trees, ...visitors.map((move) => ({ move, y: move.y ?? 800 }))].sort(
+        (a, b) => a.y - b.y,
+      );
       stage.dataset.phase = deep ? '深海' : phase;
       stage.dataset.weather = ['未取得', '晴れ', '曇り', '雨', '雪'][weather];
       title.textContent =
@@ -883,49 +1075,32 @@ function animateGrove(
       land.fillRect(0, 0, W, H);
       if (background) land.drawImage(background, 0, 0, W, H);
       parts?.base(land);
+      planes = splitPainting(land, id, light, layer, scale);
     }
-    ctx.drawImage(land.canvas, 0, 0, W, H);
+    const visible =
+      sky && (night || light.dusk > 0.5)
+        ? skyPatterns(patterns, light.seconds, planes.slots.length)
+        : [];
+    stage.dataset.stars = visible.map((p) => p.id).join(' ');
+    planes.air?.(ctx);
+    if (visible.length) drawConstellations(ctx, visible, t, light.dusk, sky, planes.slots);
+    planes.ridge(ctx);
+    planes.field(ctx);
+    ctx.save();
+    ctx.globalAlpha = 1 - light.dusk * 0.36;
     parts?.draw(ctx, t, osakaSeconds(Date.now()));
     reflect?.(ctx, t);
-    animateLandscape(ctx, id, light, t, reduced.matches ? null : tap, brush);
-    const muted = deep || ['aurora', 'star', 'dream', 'volcano'].includes(id);
-    ctx.save();
-    if (!muted) {
-      ctx.globalAlpha = light.twilight * (1 - light.dusk);
-      ctx.fillStyle = gradient(
-        ctx,
-        0,
-        0,
-        H,
-        light.morning
-          ? ['#d4919e77', '#ffbc6699', '#ffcf8133']
-          : ['#74388299', '#ff7333ba', '#862f4244'],
-      );
-      ctx.fillRect(0, 0, W, H);
-    }
-    ctx.globalAlpha = light.dusk * (muted ? 0.38 : 1);
-    ctx.fillStyle = gradient(ctx, 0, 0, H, ['#020827e8', '#121d51ab', '#10143685']);
-    ctx.fillRect(0, 0, W, H);
     ctx.restore();
-    const visible = sky && (night || light.dusk > 0.5) ? skyPatterns(patterns, light.seconds) : [];
-    stage.dataset.stars = visible.map((p) => p.id).join(' ');
-    if (visible.length) {
-      skyLayer?.clearRect(0, 0, W, H);
-      drawConstellations(skyLayer ?? ctx, visible, t, light.dusk, sky);
-      if (skyLayer) {
-        skyLayer.save();
-        skyLayer.globalCompositeOperation = 'destination-out';
-        parts?.draw(skyLayer, t);
-        skyLayer.restore();
-        ctx.drawImage(skyLayer.canvas, 0, 0, W, H);
-      }
-    }
+    animateLandscape(ctx, id, light, t, reduced.matches ? null : tap, brush);
     const player = trial?.player;
     const effect = player?.update(time, reduced.matches);
     const tilt = effect ? (x) => player.treeTilt(effect, x) : null;
-    for (const tree of trees) tree(ctx, t, tilt);
+    for (const actor of actors) {
+      if (actor.tree) actor.tree(ctx, t, tilt);
+      else actor.move(t, light, ctx);
+    }
     if (effect) player.paint(ctx, effect);
-    for (const move of visitors) move(t, light);
+    planes.front(ctx);
     if (id !== 'volcano') atmosphere(ctx, id, t, weather);
   }
   // Only the active, visible dialog needs a frame loop.
@@ -984,39 +1159,13 @@ function animateGrove(
   } else loadPlate(stillAt !== null);
   if (stillAt === null) requestAnimationFrame(frame);
 }
-export function skyPatterns(patterns, seconds) {
-  if (patterns.length <= 5) return patterns;
-  const start = (Math.floor(seconds / 60) * 5) % patterns.length;
-  return patterns.concat(patterns).slice(start, start + 5);
+export function skyPatterns(patterns, seconds, limit = 5) {
+  if (!limit) return [];
+  if (patterns.length <= limit) return patterns;
+  const start = (Math.floor(seconds / 60) * limit) % patterns.length;
+  return patterns.concat(patterns).slice(start, start + limit);
 }
-// Negative space above the painted skyline, in 1200 × 800 artwork coordinates.
-// Enclosed biomes have no sky. The same clip covers stars, lines and glow.
-export const skyWindows = {
-  meadow:
-    'M502 0H1024L995 61L961 91L905 105L844 132L782 100L715 63L679 82L645 108L615 88L570 54L502 105L454 94L408 125L352 98L307 73L337 50L411 26L468 47L505 27Z',
-  desert: 'M521 0H939L909 36L850 68L786 67L737 102L661 80L591 120L436 120L405 69Z',
-  ocean: 'M535 0H1040L1005 99L955 144L895 166L789 160L739 141L697 144L652 126L628 119L604 135Z',
-  cherry: 'M780 0H827L787 41L698 85L627 107L538 88L586 63L688 69Z',
-  autumn: 'M674 0H904L819 32L767 63L696 54L657 68L614 51Z',
-  rainforest: 'M635 0H802L741 42L691 61L660 93L610 92Z',
-  oasis: 'M583 0H1034L968 41L945 9L911 59L866 42L812 72L767 55L688 73L564 96Z',
-  glacier: 'M391 0H957V50L887 85L774 54L708 12L646 68L589 75L532 34L482 49L394 34Z',
-  spring: 'M382 0H645L574 28L543 13L483 32L415 37Z',
-  cloud: 'M0 0H1200V157H0Z',
-  sky: 'M302 0H740L664 28L606 41L556 102L448 70L381 48L340 26Z',
-  thunder:
-    'M130 0H1132V110L1031 126L942 101L867 140L751 106L663 134L546 128L474 78L366 119L310 67L249 92L223 48L136 88Z',
-  star: 'M246 0H908V135H353L315 78L273 63Z',
-  moon: 'M151 0H884L846 54L842 136L507 141L383 130L285 97L234 122L151 134Z',
-  sun: 'M202 0H353L339 64L254 37L195 64ZM861 0H1066L997 39L923 76Z',
-  rainbow: 'M486 0H963L895 59L844 49L730 108L640 116L544 136L428 130L396 60Z',
-  salt: 'M0 0H1200V132H897L774 145L603 124L417 135L315 98L164 125H0Z',
-  candy: 'M361 0H662L585 62L494 71L416 44Z',
-  aurora: 'M227 0H1100L1046 64L963 83L836 115L743 129L616 108L510 61L478 77L420 52L366 92L288 76Z',
-  dream: 'M429 0H681L626 58L563 87L549 16L534 64L493 96Z',
-};
-
-function drawConstellations(ctx, patterns, t, dusk, sky) {
+function drawConstellations(ctx, patterns, t, dusk, sky, slots) {
   const { sin } = Math;
   ctx.save();
   ctx.clip(sky);
@@ -1025,12 +1174,15 @@ function drawConstellations(ctx, patterns, t, dusk, sky) {
   ctx.shadowBlur = 6;
   const count = Math.min(patterns.length, 5);
   for (let i = 0; i < count; i++) {
+    const slot = slots[Math.floor(((i + 0.5) * slots.length) / count)];
+    const size = (slot.r - 7) / 50;
     const points = patterns[i].points.map(([x, y]) => [
-      640 + (i - (count - 1) / 2) * 136 + (x - 50) * 1.08,
-      7 + y * 0.85 + sin(i * 3) * 7,
+      slot.x + (x - 50) * size,
+      slot.y + (y - 50) * size,
     ]);
     line(ctx, '#dcf5ff85', 1.5, ...points);
-    for (const [x, y] of points) star(ctx, x, y, 4.1 + 0.6 * sin(t * 0.91 + x), '#fff6c3');
+    for (const [x, y] of points)
+      star(ctx, x, y, Math.min(4, slot.r * 0.083) + 0.35 * sin(t * 0.91 + x), '#fff6c3');
   }
   ctx.restore();
 }
@@ -1396,6 +1548,7 @@ export function groveScene({
   basket.setAttribute('aria-label', '選んだ木を収穫かごへ');
   basket.disabled = credits.length === 0;
   basket.append(n('small', '収穫権：' + credits.length + '回'));
+  if (!paper) basket.classList.add('nx-grove-upper-basket');
   stage.append(basket);
   const announcement = n('div', '', 'nx-grove-scene-live');
   announcement.setAttribute('role', 'status');
@@ -1508,7 +1661,7 @@ export function groveScene({
       ac.translate(75, 124);
       ac.scale(paper ? 1.9 : 2.65, paper ? 1.9 : 2.65);
       if (paper) paper.drawTree(ac, e.species, 0, 0);
-      else drawTree(ac, e.species, 0, 0, 1);
+      else bed(ac, e.species, biome.id, e.cell.order);
     }
     const material = n('div', '', 'nx-grove-material');
     const token = n('canvas');
@@ -1592,7 +1745,7 @@ export function groveScene({
       ac.translate(65, 112);
       ac.scale(paper ? 1.7 : 2.3, paper ? 1.7 : 2.3);
       if (paper) paper.drawTree(ac, e.species, 0, 0);
-      else drawTree(ac, e.species, 0, 0, 1, false);
+      else bed(ac, e.species, biome.id, e.cell.order);
     }
     stage.append(art);
     return art;
@@ -1644,8 +1797,8 @@ export function groveScene({
     );
     el.setAttribute('aria-label', entry.species.name + 'を選択');
     el.dataset.treeId = entry.tree.id;
-    el.style.width = Math.max(7, entry.cell.size * (paper ? 17 : 12)) + '%';
-    el.style.height = Math.max(12, entry.cell.size * (paper ? 28 : 21)) + '%';
+    el.style.width = (paper ? Math.max(7, entry.cell.size * 17) : 7.6) + '%';
+    el.style.height = (paper ? Math.max(12, entry.cell.size * 28) : 11.8) + '%';
     el.style.left = x + '%';
     el.style.top = y + '%';
     el.style.zIndex = String(100 + Math.round(entry.cell.y / 10));
