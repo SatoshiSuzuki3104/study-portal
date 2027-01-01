@@ -484,22 +484,60 @@ async function cherrySource(season) {
   return modelSource(sheet);
 }
 
+// Project each cut edge from the root. The light is on the left by day,
+// on the right by night. Keep the canopy clear of the next terrace.
+export function paperProjection(night, spread, flip) {
+  const direction = night ? -1 : 1;
+  return [flip ? -spread : spread, 0, -direction * 0.54 * spread, -0.22 * spread, 0, 0];
+}
+
 function treeRenderer(models, cherry) {
+  // At most three silhouettes per landscape. Preserve the holes between
+  // branches, including the winter bare twigs, without reading back pixels.
+  const silhouettes = new Map();
+  function face(ctx, key, night) {
+    if (cherry && key === 'blossom') ctx.drawImage(cherry(night), -26, -50, 52, 52);
+    else sprite(ctx, models(night), key, -29, -58, 58);
+  }
+  function silhouette(key) {
+    if (silhouettes.has(key)) return silhouettes.get(key);
+    const mask = document.createElement('canvas');
+    mask.width = mask.height = 174;
+    const ink = mask.getContext('2d');
+    if (!ink) return null;
+    ink.scale(3, 3);
+    ink.translate(29, 58);
+    face(ink, key, false);
+    ink.globalCompositeOperation = 'source-in';
+    ink.fillStyle = '#352339';
+    ink.fillRect(-29, -58, 58, 58);
+    silhouettes.set(key, mask);
+    return mask;
+  }
   return (ctx, species, x, y, size = 1, unfolding = 1, night = false, flip = false) => {
     const spread = Math.max(0.12, unfolding);
+    const key = premiumTreeModel(species);
+    const mask = silhouette(key);
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(size, size);
-    contactShadow(ctx, night ? -8 : 9, 1, 24 * spread, 5);
-    contactShadow(ctx, 0, -1, 9 * spread, 3);
-    ctx.save();
+    if (mask) {
+      ctx.save();
+      ctx.transform(...paperProjection(night, spread, flip));
+      ctx.globalAlpha = night ? 0.19 : 0.25;
+      ctx.drawImage(mask, -29, -58, 58, 58);
+      ctx.restore();
+    }
+    contactShadow(ctx, 0, -1, 10 * spread, 3);
     ctx.scale(flip ? -spread : spread, Math.max(0.35, spread));
-    // Flat source cells contain precisely cut alpha silhouettes; bottom edge
-    // is anchored to the plot. Tree variants use three distinct paper forms.
-    const key = premiumTreeModel(species);
-    if (cherry && key === 'blossom') ctx.drawImage(cherry(night), -26, -50, 52, 52);
-    else sprite(ctx, models(night), key, -29, -58, 58);
-    ctx.restore();
+    if (mask) {
+      // Offset the backing sheet away from the light, even on mirrored trees.
+      ctx.save();
+      ctx.globalAlpha = 0.64;
+      ctx.drawImage(mask, -29 + (flip === night ? 0.72 : -0.72), -57.18, 58, 58);
+      ctx.restore();
+    }
+    face(ctx, key, night);
     ctx.restore();
   };
 }
