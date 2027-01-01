@@ -558,6 +558,17 @@ def run_grove(browser, width):
     paper = dialog.locator('[data-stage-id="b11:cherry:0"]')
     paper.wait_for()
     assert paper.get_attribute("data-art-version") == "premium"
+    guide = dialog.get_by_text("科学博物館の展示ガイド", exact=True)
+    guide.click()
+    themes = dialog.get_by_label("展示テーマ", exact=True)
+    assert themes.input_value() == "spring-garden"
+    assert themes.locator("option").count() == 21
+    dialog.get_by_role("button", name="桜", exact=True).click()
+    source = dialog.get_by_role("link", name="出典を開く")
+    assert source.get_attribute("href").startswith("https://www.nps.gov/")
+    themes.select_option("cosmos")
+    assert source.count() == 0
+    guide.click()
     # The decoded photograph and transparent model atlas must both render.
     # Sample the pink blossoms above the watermill.
     assert paper.locator("canvas.nx-grove-landscape").evaluate(
@@ -592,6 +603,29 @@ def run_grove(browser, width):
         seasons.select_option(season)
         dialog.locator(f'[data-season="{season}"]').wait_for()
         assert paper.get_attribute("data-season") == season
+        exhibits = {"春": 2, "夏": 3, "秋": 2, "冬": 1}
+        explore = dialog.get_by_role("button", name="島の展示を探す")
+        if season in exhibits:
+            explore.click()
+            targets = paper.locator(".nx-paper-exhibits button")
+            targets.first.wait_for()
+            assert targets.count() == exhibits[season]
+            for target in targets.all():
+                title = target.get_attribute("aria-label").removesuffix("の解説を読む")
+                if width == 390:
+                    target.tap()
+                else:
+                    target.press("Enter")
+                card = dialog.locator(".nx-paper-fact")
+                assert card.locator("h4").inner_text() == title
+                assert card.locator("a").get_attribute("href").startswith("https://")
+                card.get_by_role("button", name="解説を閉じる").click()
+                assert target.evaluate("el => document.activeElement === el")
+            dialog.get_by_role("button", name="展示探索を終了").click()
+            assert paper.locator("[inert]").count() == 0
+            assert paper.get_by_text("収穫権：7回", exact=True).is_visible()
+        else:
+            assert explore.count() == 0
         if season == "夏":
             heading = paper.locator(".nx-grove-stage-title").inner_text()
             assert "ひまわりの入江" in heading and "春" not in heading and "桜" not in heading

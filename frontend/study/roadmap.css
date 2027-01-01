@@ -1775,3 +1775,48 @@
   width: 20px;
   height: 20px;
 }
+
+.nx-paper-fact:empty {
+  display: none;
+}
+.nx-paper-fact {
+  padding: 12px;
+  border-left: 3px solid #e7bc79;
+  background: var(--grove-panel);
+  overflow-wrap: anywhere;
+}
+.nx-paper-fact h4 {
+  margin: 0;
+}
+.nx-paper-fact a {
+  display: inline-block;
+  margin: 6px 12px 6px 0;
+}
+.nx-paper-exhibits {
+  position: absolute;
+  inset: 0;
+  z-index: 220;
+}
+.nx-grove-full .nx-grove .nx-grove-stage .nx-paper-exhibits > button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: clamp(44px, 11%, 76px);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 2px solid #fff8ce;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 2px #573921ab,
+    inset 0 0 8px #ffef9f;
+  background: transparent;
+}
+.nx-grove-full .nx-grove .nx-paper-exhibits > button:is(:hover, :focus-visible) {
+  outline: 3px solid #124e4b;
+  outline-offset: 3px;
+}
+.nx-grove-stage:has(.nx-paper-exhibits) > :is(.nx-grove-stage-title, button) {
+  visibility: hidden;
+}
+.nx-grove-islandbar:has([aria-pressed='true']) > [inert] {
+  display: none;
+}

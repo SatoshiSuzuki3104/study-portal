@@ -1,5 +1,5 @@
 const CACHE =
-  'study-portal-v6.0-shared-ui-final-3-statistics-6-range-integrity-7-regression-8-clock-axis-5-startup-gallery-14-scenes105-observers-home-labo1-watercolor-logo-20261209-discovery-39-eso-gallery-planets-size-lazy-memory1-lazy-world6-axis10-etag1-restore512-backup521-restore521-mobile-layout-discovery40-audit-v91-css-air-intervals-discovery-history-utc-chart-datum-gaps-photos228-card-backup521-review-first95-study-protection-discovery-preservation-audit-collapse-finite-event-ledger-chart-details-attempt-backup-egress485-analytics-layers-observation-cards-backdrop566-observation-quality-intelligence-home-storage-startup-weather1-news-fields-nature517-home-weather-research-legacy-snapshot-origin2-direct511-dialogue545-exp615-discovery-dialogue-panel-discovery-owner-ai-origin3-home-conversation-navigation-scroll-scheduled-digest-observation-list-science-evidence-home-central1-area-all1-previous-edition-home-portraits1-welcome1-home-todo1-news-filters1-news-previews1-knowledge-discovery1-home-redesign1-gallery-focus1-chart-preview1-atlas693-coverage1-forecast-history1-precision529-wx-area1-atlas2-atlas3-atlas4-public-run-errors-exp-news-archive1-photo-filter1-paper-discovery1-paper-keywords1-paper-quality1-final03-cosmos-final04-photos3-media2-obs5-photos9-roadmap1-grove-mvp1-facilities28-journal-grove-world1-explore1-aquatic1-grove-backup859-paper860-grove-sync859-home840-cuisine818-kitchen1-landmarks30-preserve3-painted30-farm-sky-motion-horizon-abyss-backup859-integrity2-hidden-birds2-kitchen-series2-materials196-recipe-art1-depth-pedometer840-phone-today-art-migrate2-grove-review3-home-columns-fantasy-cuisine1';
+  'study-portal-v6.0-shared-ui-final-3-statistics-6-range-integrity-7-regression-8-clock-axis-5-startup-gallery-14-scenes105-observers-home-labo1-watercolor-logo-20261209-discovery-39-eso-gallery-planets-size-lazy-memory1-lazy-world6-axis10-etag1-restore512-backup521-restore521-mobile-layout-discovery40-audit-v91-css-air-intervals-discovery-history-utc-chart-datum-gaps-photos228-card-backup521-review-first95-study-protection-discovery-preservation-audit-collapse-finite-event-ledger-chart-details-attempt-backup-egress485-analytics-layers-observation-cards-backdrop566-observation-quality-intelligence-home-storage-startup-weather1-news-fields-nature517-home-weather-research-legacy-snapshot-origin2-direct511-dialogue545-exp615-discovery-dialogue-panel-discovery-owner-ai-origin3-home-conversation-navigation-scroll-scheduled-digest-observation-list-science-evidence-home-central1-area-all1-previous-edition-home-portraits1-welcome1-home-todo1-news-filters1-news-previews1-knowledge-discovery1-home-redesign1-gallery-focus1-chart-preview1-atlas693-coverage1-forecast-history1-precision529-wx-area1-atlas2-atlas3-atlas4-public-run-errors-exp-news-archive1-photo-filter1-paper-discovery1-paper-keywords1-paper-quality1-final03-cosmos-final04-photos3-media2-obs5-photos9-roadmap1-grove-mvp1-facilities28-journal-grove-world1-explore1-aquatic1-grove-backup859-paper860-grove-sync859-home840-cuisine818-kitchen1-landmarks30-preserve3-painted30-farm-sky-motion-horizon-abyss-backup859-integrity2-hidden-birds2-kitchen-series2-materials196-recipe-art1-depth-pedometer840-phone-today-art-migrate2-grove-review3-home-columns-grove-archive-choice1-fantasy-cuisine1';
 const ICON_CACHE = 'nexus-world-icons-v1';
 const ENTRY = './%E6%8A%80%E8%A1%93%E8%B3%87%E6%A0%BC%20Study%20Portal%20Ver.2.6.html';
 const ASSETS = [
@@ -108,14 +108,56 @@ const ENTRY_URL = new URL(ENTRY, APP_ROOT).href;
 const LEGACY_ENTRY_PATH = new URL('./index.html', APP_ROOT).pathname;
 const ENCYCLOPEDIA_PATH = new URL('./assets/world-encyclopedia/', APP_ROOT).pathname;
 const WORLD_ICONS_PATH = new URL('./assets/world-icons/', APP_ROOT).pathname;
+// Keep the real install handler within the bounded static health probe, before the growing art digest map.
+const APP_ASSETS = new Map(
+  ASSETS.map((asset) => {
+    const url = new URL(asset, APP_ROOT);
+    return [url.pathname, url.href];
+  }),
+);
+self.addEventListener('install', (event) =>
+  event.waitUntil(
+    (async () => {
+      const c = await caches.open(CACHE);
+      await c.addAll(
+        Array.from(APP_ASSETS.values(), (url) => new Request(url, { cache: 'reload' })),
+      );
+      await self.skipWaiting();
+    })(),
+  ),
+);
 // BEGIN GENERATED GROVE ART SHA256
 const GROVE_ART_DIGESTS = {
   'assets/startup/asto.webp': '6127360d429b539b356b2513b1755575631165852b98de0a1c66c0c57c8fa274',
+  'assets/startup/asto-concern.webp':
+    'eae3609e628def7a3a0260e7c711b19c76772730e677ca20ce9ba56ed28d0404',
+  'assets/startup/asto-surprise.webp':
+    '3eeebb89e91d17a514fe1c970e27f61cd83d681f1a67da7d0c38efe767f09240',
   'assets/startup/terra.webp': 'dc151952eb24b84656b65a64a07bb3a9652501b9225ab9543d2961e35e9341e8',
+  'assets/startup/terra-concern.webp':
+    'ad2eb9ee5e8603044e5662fdc1daf07d1847f616609f4237655ef3878e886a58',
+  'assets/startup/terra-surprise.webp':
+    'd4dd38f7fe707c4ca8a2842e709f0a255d35e184560d94e0fe4897c02fe165ae',
   'assets/startup/meteo.webp': '3f086a39c2ef5a095641cb2ae68a320416d888aeeae3638edb6e808b99a27c47',
+  'assets/startup/meteo-concern.webp':
+    'a85ef984274b575eb6eaee819c1c778f699212d30cd1805d13298db53d2c9755',
+  'assets/startup/meteo-surprise.webp':
+    '878cedefa61befbd3ae252519a389749b600daabe965425488e5cebfb0a0950b',
   'assets/startup/labo.webp': '4316b95f17dd4be70e1c92302008c33d1d01d196024613d336651291b29de743',
+  'assets/startup/labo-concern.webp':
+    '122b4f3d434918bd5b0c92a794ea5f7304e320963495535f68f764d2a81a1406',
+  'assets/startup/labo-surprise.webp':
+    '4fb4ba593a63bffc6e5d5da30057cf3f553952de143d013f32de1aa3f9b1cba3',
   'assets/startup/rio.webp': 'fb3c8666309e06fd8e8dd914b35613376451164e3654b214ef7b3252cab7c343',
+  'assets/startup/rio-concern.webp':
+    '5b0b93d8321dbb1f012f3f80e16ffec9eef11239b4ac3a79d2866ec8193efc22',
+  'assets/startup/rio-surprise.webp':
+    'e84f343a4c3e9741a638d6baba6477f827063928490386f9be07b296b3fce69f',
   'assets/startup/infra.webp': 'eb9445a878c54900fcea6d995596f391424f9a0d6882b576390bcf070106148d',
+  'assets/startup/infra-concern.webp':
+    '9fcaa5dabf6d1c2189a70f271f1f2884875aa4a7becfe3f600fed3e2521bf5f2',
+  'assets/startup/infra-surprise.webp':
+    '354c2cd06649c53b1fed9fc7cd04eaf61ed3641f6c3152fda1d3a732a7794e41',
   'assets/grove-worlds/abyss-back.webp':
     'e5aa7a58081a1d46da67468ccedfa69b68ab6254e2e9d52c0248e1a73bf5f178',
   'assets/grove-worlds/abyss-small.webp':
@@ -370,23 +412,6 @@ const GROVE_ART_DIGESTS = {
     '259f67f68dc9b42cb1c2f742b40815539523d439664c80de48ffb1585e63bee8',
 };
 // END GENERATED GROVE ART SHA256
-const APP_ASSETS = new Map(
-  ASSETS.map((asset) => {
-    const url = new URL(asset, APP_ROOT);
-    return [url.pathname, url.href];
-  }),
-);
-self.addEventListener('install', (event) =>
-  event.waitUntil(
-    (async () => {
-      const c = await caches.open(CACHE);
-      await c.addAll(
-        Array.from(APP_ASSETS.values(), (url) => new Request(url, { cache: 'reload' })),
-      );
-      await self.skipWaiting();
-    })(),
-  ),
-);
 self.addEventListener('activate', (event) =>
   event.waitUntil(
     (async () => {
@@ -600,7 +625,11 @@ self.addEventListener('fetch', (event) => {
         }
         if (!validator || network.status === 304)
           network = await fetch(event.request, { cache: 'no-cache', signal: controller.signal });
-        if (network.ok && (!isIcon || isPngResponse(network))) {
+        if (
+          network.ok &&
+          (!artDigest || (await matchesGroveArt(network, artDigest))) &&
+          (!isIcon || isPngResponse(network))
+        ) {
           try {
             await c?.put(cacheKey, network.clone());
           } catch (_) {}
@@ -617,12 +646,17 @@ self.addEventListener('fetch', (event) => {
         return network;
       }
       const saved = await matchSafely(c, cacheKey);
-      if (saved?.ok && (!isIcon || isPngResponse(saved))) return saved;
+      if (
+        saved?.ok &&
+        (!artDigest || (await matchesGroveArt(saved, artDigest))) &&
+        (!isIcon || isPngResponse(saved))
+      )
+        return saved;
       if (artDigest) {
         const retained = await retainedGroveArtMatch(event.request, artDigest);
         if (retained) return retained;
       }
-      if (isIcon && network?.ok) return new Response(null, { status: 502 });
+      if ((artDigest || isIcon) && network?.ok) return new Response(null, { status: 502 });
       if (isEncy) {
         const retained = await retainedEncyclopediaMatch(event.request);
         if (retained) return retained;

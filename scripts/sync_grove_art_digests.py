@@ -13,7 +13,8 @@ END = "// END GENERATED GROVE ART SHA256"
 
 def image_paths():
     for name in ("asto", "terra", "meteo", "labo", "rio", "infra"):
-        yield ROOT / "assets/startup" / f"{name}.webp"
+        for suffix in ("", "-concern", "-surprise"):
+            yield ROOT / "assets/startup" / f"{name}{suffix}.webp"
     for path in sorted((ROOT / "assets/grove-worlds").glob("*.webp")):
         if re.fullmatch(r"[a-z]+(?:-(?:small|back))?\.webp", path.name):
             yield path
