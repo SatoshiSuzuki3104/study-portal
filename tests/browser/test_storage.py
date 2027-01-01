@@ -134,7 +134,7 @@ def check_home_touch(browser):
     question = page.locator("#homeReview > .sp32Face h3")
     expect(question).to_have_text("onehand-b")
     assert page.evaluate("state.homeReviewProgress") == saved
-    page.locator("#homeReview > .sp32Face .homeReviewSwipe").tap()
+    page.locator("#homeReview > .homeReviewControls .homeReviewSwipe").tap()
     expect(page.locator("#homeReview > .sp32Face strong")).to_have_text("確認解答")
     page.evaluate("portalDB.flush()")
     page.reload()
@@ -151,22 +151,42 @@ def check_home_touch(browser):
     answer = face.locator("p").filter(has_text="正しい")
     assert answer.inner_text() == "正しい。逆は誤りです。"
     expect(answer.locator("strong")).to_have_text(["正しい", "誤り"])
-    # The real HOME layout keeps the touch surface reachable at narrow phone widths.
-    for width in (320, 390, 430):
+    # The same compact control sits above both questions on phone and tablet.
+    for width in (320, 390, 430, 768, 1024, 1366):
         page.set_viewport_size({"width": width, "height": 844})
-        swipe.scroll_into_view_if_needed()
-        box = swipe.bounding_box()
-        assert box and box["width"] >= 76 and box["height"] >= 76
-        assert width - box["x"] - box["width"] <= 12
-        grades = face.locator(".homeReviewGrade")
-        for index, offset in enumerate((-92, -46, 46, 92)):
-            grade = grades.nth(index).bounding_box()
-            assert grade["x"] == box["x"] - (80 if index in (1, 2) else 0)
-            assert grade["y"] + grade["height"] / 2 == box["y"] + box["height"] / 2 + offset
-        assert box["x"] >= 0 and box["x"] + box["width"] <= width
-        assert box["y"] >= 0 and box["y"] + box["height"] <= 844
-    page.set_viewport_size({"width": 1280, "height": 844})
-    expect(swipe).to_be_hidden()
+        for pad in (
+            page.locator("#homeReview > .homeReviewControls .homeReviewPad"),
+            face.locator(".homeReviewPad"),
+        ):
+            center = pad.locator(".homeReviewSwipe")
+            center.scroll_into_view_if_needed()
+            box = center.bounding_box()
+            assert box and box["width"] >= 76 and box["height"] >= 76
+            assert box["x"] >= 0 and box["x"] + box["width"] <= width
+            assert box["y"] >= 0 and box["y"] + box["height"] <= 844
+            assert center.evaluate("e => getComputedStyle(e).borderRadius") == "50%"
+            assert center.inner_text() == "フリック"
+            grades = pad.locator(".homeReviewGrade")
+            expect(grades).to_have_count(4)
+            for grade in grades.all():
+                label = grade.get_attribute("data-direction")
+                target = grade.bounding_box()
+                assert target and target["height"] >= 44
+                assert target["x"] >= 0 and target["x"] + target["width"] <= width
+                if label == "up":
+                    assert target["y"] + target["height"] <= box["y"]
+                elif label == "down":
+                    assert target["y"] >= box["y"] + box["height"]
+                elif label == "inward":
+                    assert target["x"] + target["width"] <= box["x"]
+                else:
+                    assert target["x"] >= box["x"] + box["width"]
+            question = (
+                face.locator("h3")
+                if pad.locator("xpath=ancestor::*[@id='pastExamFace']").count()
+                else page.locator("#homeReview > .sp32Face h3")
+            )
+            assert box["y"] + box["height"] <= question.bounding_box()["y"]
     expect(face.get_by_role("button", name="理解してる", exact=True)).to_be_enabled()
     page.set_viewport_size({"width": 390, "height": 844})
     swipe.scroll_into_view_if_needed()
@@ -175,7 +195,7 @@ def check_home_touch(browser):
     session = page.context.new_cdp_session(page)
     for kind, points in (
         ("touchStart", [{"x": x, "y": y}]),
-        ("touchMove", [{"x": x - 60, "y": y - 35}]),
+        ("touchMove", [{"x": x - 60, "y": y}]),
         ("touchEnd", []),
     ):
         session.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": points})
