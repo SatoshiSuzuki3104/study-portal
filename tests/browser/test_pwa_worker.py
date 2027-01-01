@@ -87,6 +87,73 @@ class FixtureHandler(BaseHTTPRequestHandler):
         pass
 
 
+def check_portrait_quota_retry(browser, server, base):
+    """Exercise quota injection over real Cache Storage and a later worker activation."""
+    server.unavailable = False
+    server.worker = WORKER.replace(CACHE_NAME, PREVIOUS_CACHE)
+    context = browser.new_context()
+    page = context.new_page()
+    try:
+        page.goto(base + "fixture.html")
+        page.evaluate(
+            "async () => { await navigator.serviceWorker.register('./sw.js'); await navigator.serviceWorker.ready; }"
+        )
+        page.wait_for_function("!!navigator.serviceWorker.controller")
+        data = base64.b64encode((ROOT / PORTRAIT).read_bytes()).decode("ascii")
+        page.evaluate(
+            """async ([name, path, encoded]) => {
+                const cache = await caches.open(name);
+                const bytes = Uint8Array.from(atob(encoded), ch => ch.charCodeAt(0));
+                await cache.put('./' + path, new Response(bytes, {headers: {'Content-Type': 'image/webp'}}));
+                await cache.put('./assets/startup/asto.webp', new Response('wrong revision'));
+            }""",
+            [PREVIOUS_CACHE, PORTRAIT, data],
+        )
+
+        def update(source):
+            page.evaluate("() => { window.previousWorker = navigator.serviceWorker.controller; }")
+            server.worker = source
+            page.evaluate("async () => (await navigator.serviceWorker.ready).update()")
+            page.wait_for_function(
+                """() => navigator.serviceWorker.controller !== window.previousWorker &&
+                    navigator.serviceWorker.controller?.state === 'activated'"""
+            )
+
+        def assert_portrait():
+            server.unavailable = True
+            actual = page.evaluate(
+                """async path => {
+                    const response = await fetch('./' + path);
+                    const digest = await crypto.subtle.digest('SHA-256', await response.arrayBuffer());
+                    return [response.status, Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('')];
+                }""",
+                PORTRAIT,
+            )
+            assert actual == [200, hashlib.sha256((ROOT / PORTRAIT).read_bytes()).hexdigest()]
+            assert page.evaluate(
+                "() => fetch('./assets/startup/asto.webp').then(r => !r.ok).catch(() => true)"
+            )
+
+        quota = """
+        const __originalPut = Cache.prototype.put;
+        Cache.prototype.put = function(request, response) {
+            if (new URL(typeof request === 'string' ? request : request.url).pathname.endsWith('/assets/startup/labo.webp'))
+                return Promise.reject(new DOMException('injected quota', 'QuotaExceededError'));
+            return __originalPut.call(this, request, response);
+        };
+        """
+        update(quota + WORKER)
+        assert page.evaluate("async name => (await caches.keys()).includes(name)", PREVIOUS_CACHE)
+        assert_portrait()
+        server.unavailable = False
+        update(WORKER.replace(CACHE_NAME, CACHE_NAME + "-retry-fixture"))
+        assert page.evaluate("async name => !(await caches.keys()).includes(name)", PREVIOUS_CACHE)
+        assert_portrait()
+    finally:
+        server.unavailable = False
+        context.close()
+
+
 def check_asset_payload_traffic(browser, validators=False):
     """Measure real tracked asset bodies on a local no-store origin, not wire bytes."""
     entry = re.search(r"^const ENTRY = '([^']+)';$", WORKER, re.M).group(1)
@@ -421,7 +488,7 @@ def main(executable_path=None):
             changed_art = "assets/grove-worlds/abyss.webp"
             old_images = [
                 [asset, base64.b64encode((ROOT / asset).read_bytes()).decode("ascii")]
-                for asset in grove_assets
+                for asset in [*grove_assets, PORTRAIT]
             ]
             old_images.append(
                 [changed_art, base64.b64encode(b"old image revision").decode("ascii")]
@@ -462,11 +529,14 @@ def main(executable_path=None):
             portrait = page.evaluate(
                 """async path => {
                     const response = await fetch('./' + path);
-                    return [response.status, await response.text()];
+                    const digest = await crypto.subtle.digest('SHA-256', await response.arrayBuffer());
+                    return [response.status, Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('')];
                 }""",
                 PORTRAIT,
             )
-            assert portrait == [200, "fixture"], portrait
+            assert portrait == [200, hashlib.sha256((ROOT / PORTRAIT).read_bytes()).hexdigest()], (
+                portrait
+            )
             for asset in grove_assets:
                 actual = page.evaluate(
                     """async path => {
@@ -556,6 +626,7 @@ def main(executable_path=None):
             assert "Ver.2.6.html" in page.url
             check_asset_payload_traffic(browser)
             check_asset_payload_traffic(browser, validators=True)
+            check_portrait_quota_retry(browser, server, base)
             browser.close()
     finally:
         server.shutdown()

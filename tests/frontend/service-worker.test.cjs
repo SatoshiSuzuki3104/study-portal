@@ -50,7 +50,11 @@ function worker(
         ) {
           throw Error('quota exceeded');
         }
-        if (failArtMigration && name === config.CACHE && key(r).includes('/assets/grove-')) {
+        if (
+          failArtMigration &&
+          name === config.CACHE &&
+          (key(r).includes('/assets/grove-') || key(r).includes('/assets/startup/'))
+        ) {
           throw Error('art quota exceeded');
         }
         map.set(key(r), v.clone());
@@ -236,10 +240,14 @@ test('character art preserves offline access without precaching the HOME portrai
   }
 
   const updated = worker();
-  await updated.store('study-portal-old').put(portrait, new Response('previous portrait'));
+  const portraitBytes = groveAssetBytes('assets/startup/labo.webp');
+  await updated.store('study-portal-old').put(portrait, new Response(portraitBytes));
   await updated.lifecycle('install');
   await updated.lifecycle('activate');
-  assert.equal(await (await updated.fetchEvent(portrait)).text(), 'previous portrait');
+  assert.deepEqual(
+    Buffer.from(await (await updated.fetchEvent(portrait)).arrayBuffer()),
+    portraitBytes,
+  );
   assert.equal(updated.stores.has('study-portal-old'), false);
 });
 test('activation migrates old encyclopedia resources but leaves unrelated caches alone', async () => {
@@ -516,6 +524,7 @@ const groveAssetBytes = (asset) => fs.readFileSync(path.join(__dirname, '../..',
 test('grove art digest map matches all existing lazy images, without precaching them', () => {
   const w = worker();
   const names = [
+    ...['asto', 'terra', 'meteo', 'labo', 'rio', 'infra'].map((id) => `assets/startup/${id}.webp`),
     ...fs
       .readdirSync(path.join(__dirname, '../../assets/grove-worlds'))
       .filter((name) => /^[a-z]+(-(small|back))?\.webp$/.test(name))
@@ -576,4 +585,33 @@ test('migration quota failure retains old art and only verified unchanged bytes 
     groveAssetBytes(unchanged),
   );
   assert.equal((await w.fetchEvent(scope + changed)).status, 0);
+});
+
+test('portrait quota fallback uses release-verified bytes and retries migration on next activation', async () => {
+  const w = worker(undefined, { failArtMigration: true });
+  const old = w.store('study-portal-old');
+  const portrait = 'assets/startup/labo.webp';
+  const other = 'assets/startup/asto.webp';
+  await old.put(scope + portrait, new Response(groveAssetBytes(portrait)));
+  await old.put(scope + other, new Response('wrong portrait'));
+  await w.lifecycle('install');
+  await w.lifecycle('activate');
+  assert.equal(w.stores.has('study-portal-old'), true);
+  assert.deepEqual(
+    Buffer.from(await (await w.fetchEvent(scope + portrait)).arrayBuffer()),
+    groveAssetBytes(portrait),
+  );
+  assert.equal((await w.fetchEvent(scope + other)).status, 0);
+  const next = worker();
+  const retry = next.store('study-portal-old');
+  await retry.put(scope + portrait, await old.match(scope + portrait));
+  await retry.put(scope + other, await old.match(scope + other));
+  await next.lifecycle('install');
+  await next.lifecycle('activate');
+  assert.equal(next.stores.has('study-portal-old'), false);
+  assert.deepEqual(
+    Buffer.from(await (await next.fetchEvent(scope + portrait)).arrayBuffer()),
+    groveAssetBytes(portrait),
+  );
+  assert.equal((await next.fetchEvent(scope + other)).status, 0);
 });

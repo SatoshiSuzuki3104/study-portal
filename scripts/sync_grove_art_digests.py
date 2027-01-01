@@ -12,6 +12,8 @@ END = "// END GENERATED GROVE ART SHA256"
 
 
 def image_paths():
+    for name in ("asto", "terra", "meteo", "labo", "rio", "infra"):
+        yield ROOT / "assets/startup" / f"{name}.webp"
     for path in sorted((ROOT / "assets/grove-worlds").glob("*.webp")):
         if re.fullmatch(r"[a-z]+(?:-(?:small|back))?\.webp", path.name):
             yield path
@@ -25,7 +27,8 @@ def generated_block():
     for path in image_paths():
         key = path.relative_to(ROOT).as_posix()
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
-        lines.append(f"  '{key}':\n    '{digest}',")
+        line = f"  '{key}': '{digest}',"
+        lines.append(line if len(line) <= 100 else f"  '{key}':\n    '{digest}',")
     return "\n".join([*lines, "};", END])
 
 

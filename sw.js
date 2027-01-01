@@ -1,5 +1,5 @@
 const CACHE =
-  'study-portal-v6.0-shared-ui-final-3-statistics-6-range-integrity-7-regression-8-clock-axis-5-startup-gallery-14-scenes105-observers-home-labo1-watercolor-logo-20261209-discovery-39-eso-gallery-planets-size-lazy-memory1-lazy-world6-axis10-etag1-restore512-backup521-restore521-mobile-layout-discovery40-audit-v91-css-air-intervals-discovery-history-utc-chart-datum-gaps-photos228-card-backup521-review-first95-study-protection-discovery-preservation-audit-collapse-finite-event-ledger-chart-details-attempt-backup-egress485-analytics-layers-observation-cards-backdrop566-observation-quality-intelligence-home-storage-startup-weather1-news-fields-nature517-home-weather-research-legacy-snapshot-origin2-direct511-dialogue545-exp615-discovery-dialogue-panel-discovery-owner-ai-origin3-home-conversation-navigation-scroll-scheduled-digest-observation-list-science-evidence-home-central1-area-all1-previous-edition-home-portraits1-welcome1-home-todo1-news-filters1-news-previews1-knowledge-discovery1-home-redesign1-gallery-focus1-chart-preview1-atlas693-coverage1-forecast-history1-precision529-wx-area1-atlas2-atlas3-atlas4-public-run-errors-exp-news-archive1-photo-filter1-paper-discovery1-paper-keywords1-paper-quality1-final03-cosmos-final04-photos3-media2-obs5-photos9-roadmap1-grove-mvp1-facilities28-journal-grove-world1-explore1-aquatic1-grove-backup859-paper860-grove-sync859-home840-cuisine818-kitchen1-landmarks30-preserve3-painted30-farm-sky-motion-horizon-abyss-backup859-integrity2-hidden-birds2-kitchen-series2-materials196-recipe-art1-depth-pedometer840-phone-today-art-migrate1';
+  'study-portal-v6.0-shared-ui-final-3-statistics-6-range-integrity-7-regression-8-clock-axis-5-startup-gallery-14-scenes105-observers-home-labo1-watercolor-logo-20261209-discovery-39-eso-gallery-planets-size-lazy-memory1-lazy-world6-axis10-etag1-restore512-backup521-restore521-mobile-layout-discovery40-audit-v91-css-air-intervals-discovery-history-utc-chart-datum-gaps-photos228-card-backup521-review-first95-study-protection-discovery-preservation-audit-collapse-finite-event-ledger-chart-details-attempt-backup-egress485-analytics-layers-observation-cards-backdrop566-observation-quality-intelligence-home-storage-startup-weather1-news-fields-nature517-home-weather-research-legacy-snapshot-origin2-direct511-dialogue545-exp615-discovery-dialogue-panel-discovery-owner-ai-origin3-home-conversation-navigation-scroll-scheduled-digest-observation-list-science-evidence-home-central1-area-all1-previous-edition-home-portraits1-welcome1-home-todo1-news-filters1-news-previews1-knowledge-discovery1-home-redesign1-gallery-focus1-chart-preview1-atlas693-coverage1-forecast-history1-precision529-wx-area1-atlas2-atlas3-atlas4-public-run-errors-exp-news-archive1-photo-filter1-paper-discovery1-paper-keywords1-paper-quality1-final03-cosmos-final04-photos3-media2-obs5-photos9-roadmap1-grove-mvp1-facilities28-journal-grove-world1-explore1-aquatic1-grove-backup859-paper860-grove-sync859-home840-cuisine818-kitchen1-landmarks30-preserve3-painted30-farm-sky-motion-horizon-abyss-backup859-integrity2-hidden-birds2-kitchen-series2-materials196-recipe-art1-depth-pedometer840-phone-today-art-migrate2';
 const ICON_CACHE = 'nexus-world-icons-v1';
 const ENTRY = './%E6%8A%80%E8%A1%93%E8%B3%87%E6%A0%BC%20Study%20Portal%20Ver.2.6.html';
 const ASSETS = [
@@ -110,6 +110,12 @@ const ENCYCLOPEDIA_PATH = new URL('./assets/world-encyclopedia/', APP_ROOT).path
 const WORLD_ICONS_PATH = new URL('./assets/world-icons/', APP_ROOT).pathname;
 // BEGIN GENERATED GROVE ART SHA256
 const GROVE_ART_DIGESTS = {
+  'assets/startup/asto.webp': '6127360d429b539b356b2513b1755575631165852b98de0a1c66c0c57c8fa274',
+  'assets/startup/terra.webp': 'dc151952eb24b84656b65a64a07bb3a9652501b9225ab9543d2961e35e9341e8',
+  'assets/startup/meteo.webp': '3f086a39c2ef5a095641cb2ae68a320416d888aeeae3638edb6e808b99a27c47',
+  'assets/startup/labo.webp': '4316b95f17dd4be70e1c92302008c33d1d01d196024613d336651291b29de743',
+  'assets/startup/rio.webp': 'fb3c8666309e06fd8e8dd914b35613376451164e3654b214ef7b3252cab7c343',
+  'assets/startup/infra.webp': 'eb9445a878c54900fcea6d995596f391424f9a0d6882b576390bcf070106148d',
   'assets/grove-worlds/abyss-back.webp':
     'e5aa7a58081a1d46da67468ccedfa69b68ab6254e2e9d52c0248e1a73bf5f178',
   'assets/grove-worlds/abyss-small.webp':
@@ -252,11 +258,6 @@ const GROVE_ART_DIGESTS = {
     '675d2f0c30716c6ac73ca3065cc129836788c291c6d9b8987b0faa2f49b42fab',
 };
 // END GENERATED GROVE ART SHA256
-const LAZY_PORTRAITS = new Set(
-  ['asto', 'terra', 'meteo', 'labo', 'rio', 'infra'].map(
-    (id) => new URL(`./assets/startup/${id}.webp`, APP_ROOT).href,
-  ),
-);
 const APP_ASSETS = new Map(
   ASSETS.map((asset) => {
     const url = new URL(asset, APP_ROOT);
@@ -295,9 +296,7 @@ self.addEventListener('activate', (event) =>
               }
               const digest = groveArtDigest(url);
               if (
-                (digest ||
-                  LAZY_PORTRAITS.has(url.href) ||
-                  url.pathname.startsWith(ENCYCLOPEDIA_PATH)) &&
+                (digest || url.pathname.startsWith(ENCYCLOPEDIA_PATH)) &&
                 !(await current.match(req))
               ) {
                 const response = await old.match(req);
@@ -458,7 +457,7 @@ self.addEventListener('fetch', (event) => {
   const isEncy = u.pathname.startsWith(ENCYCLOPEDIA_PATH);
   const isIcon = isWorldIcon(u);
   const artDigest = groveArtDigest(u);
-  if (!artDigest && !appAsset && !isEncy && !isIcon && !LAZY_PORTRAITS.has(u.href)) return;
+  if (!artDigest && !appAsset && !isEncy && !isIcon) return;
   /* Individual JSON is cached only after schema/revision validation by the encyclopedia loader. */ if (
     isEncy &&
     ['items/', 'status/'].some((part) => u.pathname.startsWith(ENCYCLOPEDIA_PATH + part))
