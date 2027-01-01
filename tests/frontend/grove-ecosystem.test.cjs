@@ -786,47 +786,87 @@ test('fantasy dishes remain separate and consume the exact magical materials onc
   const { KITCHEN_RECIPES } = await import('../../frontend/study/grove-kitchen-catalog.mjs');
   const { gameRecipeArtFor } = await import('../../frontend/study/grove-recipe-art.mjs');
   const { TREE_SPECIES } = await import('../../frontend/study/grove-tree-catalog.mjs');
-  assert.equal(FANTASY_RECIPES.length, 1);
-  const [recipe] = FANTASY_RECIPES;
-  assert.equal(GAME_RECIPES.length, RECIPES.length + 1);
-  assert.ok(!RECIPES.some((row) => row.id === recipe.id));
-  assert.ok(!KITCHEN_RECIPES.some((row) => row.id === recipe.id || row.gameRecipeId === recipe.id));
-  const art = gameRecipeArtFor(recipe.id);
-  assert.equal(art.image, recipe.illustration);
-  assert.ok(art.generated && art.standalone);
-  const initial = core.createEcosystem(scope, 'seed');
-  const event = { id: 'fantasy-meal', scope, at, recipeId: recipe.id, confirmed: true };
-  assert.throws(() => core.cookRecipe(initial, event, at), /不足/);
-  for (const row of recipe.ingredients) {
-    assert.ok(FANTASY_FLAVOURS.some((flavour) => flavour.materialId === row.materialId));
-    assert.ok(TREE_SPECIES.some((tree) => tree.materialId === row.materialId));
-    initial.inventory[row.materialId] = row.units;
-    initial.lots.push({
-      id: 'lot-' + row.materialId,
-      materialId: row.materialId,
-      at,
-      quantity: row.units,
-      remaining: row.units,
-      sourceType: 'tree',
-      sourceId: 'fixture',
-      island: 0,
-    });
-  }
-  const before = structuredClone(initial);
-  const checklist = core.recipeChecklist(initial, recipe.id);
+  assert.equal(FANTASY_RECIPES.length, 33);
+  assert.equal(GAME_RECIPES.length, RECIPES.length + FANTASY_RECIPES.length);
+  assert.equal(new Set(GAME_RECIPES.map((row) => row.id)).size, GAME_RECIPES.length);
+  assert.equal(new Set(GAME_RECIPES.map((row) => row.name)).size, GAME_RECIPES.length);
+  const [original] = FANTASY_RECIPES;
+  assert.equal(original.id, 'fantasy-nebula-parfait');
   assert.deepEqual(
-    checklist.map((row) => row.name),
+    core.recipeChecklist(core.createEcosystem(scope, 'seed'), original.id).map((row) => row.name),
     ['星糖', '月光蜜', '青光の実'],
   );
-  assert.ok(checklist.every((row) => row.ready));
-  const next = core.cookRecipe(initial, event, at);
-  assert.deepEqual(initial, before);
-  assert.equal(next.meals[0].recipeId, recipe.id);
-  assert.equal(next.recipeDiscoveries[recipe.id], at);
-  assert.equal(next.meals[0].fantasyFlavour, null);
-  assert.ok(recipe.ingredients.every((row) => next.inventory[row.materialId] === 0));
-  assert.equal(next.meals[0].consumed.length, 3);
-  assert.equal(core.cookRecipe(next, event, at), next);
+  const artPositions = new Set();
+  const materialCombinations = new Set();
+  for (const recipe of FANTASY_RECIPES) {
+    assert.ok(!RECIPES.some((row) => row.id === recipe.id));
+    assert.ok(
+      !KITCHEN_RECIPES.some((row) => row.id === recipe.id || row.gameRecipeId === recipe.id),
+    );
+    assert.ok(recipe.steps.length >= 2 && recipe.category.startsWith('幻想'));
+    assert.equal(
+      new Set(recipe.ingredients.map((row) => row.materialId)).size,
+      recipe.ingredients.length,
+    );
+    const combination = recipe.ingredients
+      .map((row) => row.materialId + ':' + row.units)
+      .sort()
+      .join('|');
+    assert.ok(!materialCombinations.has(combination), recipe.id);
+    materialCombinations.add(combination);
+    const art = gameRecipeArtFor(recipe.id);
+    assert.equal(art.image, recipe.illustration);
+    assert.ok(art.generated);
+    if (recipe === original) assert.ok(art.standalone);
+    else {
+      assert.ok(!art.standalone);
+      assert.ok(art.column >= 0 && art.column < 4 && art.row >= 0 && art.row < 4);
+    }
+    const position = [art.image, art.column, art.row].join(':');
+    assert.ok(!artPositions.has(position), recipe.id);
+    artPositions.add(position);
+    const bytes = require('node:fs').readFileSync(
+      require('node:path').join(__dirname, '../..', art.image),
+    );
+    assert.equal(bytes.toString('ascii', 8, 12), 'WEBP');
+    const initial = core.createEcosystem(scope, 'seed');
+    const event = {
+      id: 'fantasy-meal-' + recipe.id,
+      scope,
+      at,
+      recipeId: recipe.id,
+      confirmed: true,
+    };
+    assert.throws(() => core.cookRecipe(initial, event, at), /不足/);
+    for (const row of recipe.ingredients) {
+      assert.ok(Number.isSafeInteger(row.units) && row.units > 0);
+      assert.equal(row.amount, row.units + '個');
+      assert.ok(FANTASY_FLAVOURS.some((flavour) => flavour.materialId === row.materialId));
+      assert.ok(TREE_SPECIES.some((tree) => tree.materialId === row.materialId));
+      initial.inventory[row.materialId] = row.units;
+      initial.lots.push({
+        id: 'lot-' + row.materialId,
+        materialId: row.materialId,
+        at,
+        quantity: row.units,
+        remaining: row.units,
+        sourceType: 'tree',
+        sourceId: 'fixture',
+        island: 0,
+      });
+    }
+    const before = structuredClone(initial);
+    const checklist = core.recipeChecklist(initial, recipe.id);
+    assert.ok(checklist.every((row) => row.ready));
+    const next = core.cookRecipe(initial, event, at);
+    assert.deepEqual(initial, before);
+    assert.equal(next.meals[0].recipeId, recipe.id);
+    assert.equal(next.recipeDiscoveries[recipe.id], at);
+    assert.equal(next.meals[0].fantasyFlavour, null);
+    assert.ok(recipe.ingredients.every((row) => next.inventory[row.materialId] === 0));
+    assert.equal(next.meals[0].consumed.length, recipe.ingredients.length);
+    assert.equal(core.cookRecipe(next, event, at), next);
+  }
 });
 
 test('all 50 processing recipes have reachable materials and consume exactly once', async () => {

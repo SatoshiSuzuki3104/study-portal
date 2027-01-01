@@ -182,7 +182,17 @@ export function recipeArtFor(id) {
 
 export function gameRecipeArtFor(id) {
   const fantasy = FANTASY_RECIPES.find((recipe) => recipe.id === id);
-  if (fantasy) return { image: fantasy.illustration, generated: true, standalone: true };
+  if (fantasy) {
+    const tile = fantasy.illustrationTile;
+    return tile == null
+      ? { image: fantasy.illustration, generated: true, standalone: true }
+      : {
+          image: fantasy.illustration,
+          column: tile % 4,
+          row: Math.floor(tile / 4),
+          generated: true,
+        };
+  }
   return recipeArtFor(KITCHEN_RECIPES.find((recipe) => recipe.gameRecipeId === id)?.id);
 }
 

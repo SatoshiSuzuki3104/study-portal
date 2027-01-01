@@ -182,6 +182,18 @@ async function processedFixture(withFlavour = false, withFantasy = false) {
       { id: 'nebula', scope, at, recipeId: 'fantasy-nebula-parfait', confirmed: true },
       at,
     );
+    for (const speciesId of ['star-tree', 'star-tree', 'glow-tree']) {
+      state = ecosystem.harvestTree(
+        state,
+        { id: 'fantasy-' + ++ordinal, scope, at, ordinal, treeId: treeId(speciesId) },
+        at,
+      );
+    }
+    state = ecosystem.cookRecipe(
+      state,
+      { id: 'star-jelly', scope, at, recipeId: 'fantasy-star-jelly', confirmed: true },
+      at,
+    );
   }
   const parent = state.trees.find((tree) => tree.speciesId === 'star-tree');
   state = ecosystem.fuseCelestialTrees(
@@ -440,7 +452,10 @@ test('fantasy dish backup restores and rejects forged material provenance', asyn
   const target = core.emptyLedger();
   assert.equal(backup.restoreVerifiedGroveBackup(target, data, scope, at, qualifications), true);
   assert.deepEqual(target.grove, ledger.grove);
-  assert.equal(target.grove.ecosystem.meals.at(-1).recipeId, 'fantasy-nebula-parfait');
+  assert.deepEqual(
+    target.grove.ecosystem.meals.slice(-2).map((meal) => meal.recipeId),
+    ['fantasy-nebula-parfait', 'fantasy-star-jelly'],
+  );
   const forged = structuredClone(file);
   const state = forged.data.grove.ecosystem;
   const [omitted] = state.meals.at(-1).consumed.splice(0, 1);
