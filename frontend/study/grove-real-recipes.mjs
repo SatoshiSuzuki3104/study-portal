@@ -600,7 +600,7 @@ export const REAL_RECIPES = Object.freeze([
     category: '米飯',
     method: '握る',
     yield: '作りやすい分量',
-    equipment: [],
+    equipment: ['氷水', '清潔なふきん'],
     ingredients: [
       ['cooked_rice', '適量', 'required', null, null],
       ['salt', 'ひとつまみ', 'required', null, null],
@@ -952,7 +952,7 @@ export const REAL_RECIPES = Object.freeze([
     ],
     alternatives: {},
     summary:
-      '豆腐は水気を拭き、小麦粉を薄く付けて揚げる。ししとうは水分を拭き取り、破裂防止の切れ目を入れて素揚げする。だし、醤油、みりんを煮立てて注ぎ、薬味をのせる。',
+      '豆腐は切ってペーパーにのせ、5〜10分水を切る。全面に小麦粉をまぶし、余分な粉を落として揚げる。ししとうは水分を拭き取り、破裂防止の切れ目を入れて素揚げする。だし、醤油、みりんを煮立てて注ぎ、薬味をのせる。',
     publisher: '白ごはん.com',
     sourceUrl: 'https://www.sirogohan.com/recipe/agedasi/',
     photoUrl: 'https://www.sirogohan.com/_files/recipe/images/agedasi/agedasiyoko.JPG',
@@ -1199,7 +1199,7 @@ export const REAL_RECIPES = Object.freeze([
       ['salt', '2つまみ', 'required', null, null],
       ['sugar', '下味2つまみとたれ大さじ1と1/2', 'required', null, null],
       ['soy', '下味小さじ1とたれ大さじ1と1/2', 'required', null, null],
-      ['garlic', 'おろし少々', 'required', null, null],
+      ['garlic', 'おろしにんにく（チューブ約0.5cm）', 'required', null, null],
       ['pepper', '少々', 'required', null, null],
       ['starch', '衣大さじ1と1/2とたれ大さじ1/2', 'required', null, null],
       ['sake', '大さじ1/2', 'required', null, null],
@@ -1242,7 +1242,7 @@ export const REAL_RECIPES = Object.freeze([
     ],
     alternatives: {},
     summary:
-      '筋切りした豚肉に塩胡椒を振り、薄力粉、卵、パン粉を付けて中心まで十分に揚げる。だし、水、醤油、みりん、砂糖で玉ねぎを煮て、切ったかつを加える。卵を回しかけて火を通し、ごはんにのせて三つ葉を添える。',
+      '筋切りした豚肉に塩胡椒を振り、薄力粉、卵、パン粉を付けて中心まで十分に揚げる。薄切りの玉ねぎを耐熱皿に広げ、ラップをして電子レンジ（600W）で1分加熱する。だし、水、醤油、みりん、砂糖を煮立て、玉ねぎと切ったかつを1〜2分煮る。溶き卵を回しかけて弱火で火を通し、蓋をして1〜2分蒸らす。ごはんにのせて三つ葉を添える。',
     publisher: '味の素パーク',
     sourceUrl: 'https://park.ajinomoto.co.jp/recipe/card/704016/',
     photoUrl:
@@ -1500,7 +1500,7 @@ export const REAL_RECIPES = Object.freeze([
       ['egg', '1個分', 'required', null, '衣'],
       ['crumbs', '30g', 'required', null, '衣'],
       ['butter', '大さじ1/2', 'required', null, null],
-      ['cooking_oil', '少々', 'required', null, '炒め用'],
+      ['cooking_oil', '少々', 'required', null, '成形時に手に塗る分'],
       ['cooking_oil', '適量', 'required', null, '揚げ用'],
       ['lettuce', '適量', 'required', null, null],
       ['mini', '4個', 'required', null, null],
@@ -1508,7 +1508,7 @@ export const REAL_RECIPES = Object.freeze([
     ],
     alternatives: {},
     summary:
-      '玉ねぎをバターで炒めて冷ます。合いびき肉、牛乳でふやかしたパン粉、卵、調味料と練り、チーズを包む。薄力粉、卵、パン粉を付けて揚げ、肉の中心を75℃で1分以上加熱する。野菜とレモンを添える。',
+      '玉ねぎをバターで炒めて冷ます。合いびき肉、牛乳でふやかしたパン粉、卵、調味料と練り、8等分する。手に油を薄く塗り、各々にチーズを半枚ずつ包む。薄力粉、卵、パン粉を付けて揚げ、肉の中心を75℃で1分以上加熱する。野菜とレモンを添える。',
     publisher: '味の素パーク',
     sourceUrl: 'https://park.ajinomoto.co.jp/recipe/card/704060/',
     photoUrl:
@@ -1639,7 +1639,7 @@ export const REAL_RECIPES = Object.freeze([
     ],
     alternatives: {},
     summary:
-      '白菜と豚肉を食べやすく切り、ブロッコリーを下ゆでする。油で肉、エビ、野菜、しめじを炒め、うずら卵を加える。スープの素と水、酒、調味料、片栗粉を合わせて加え、肉とエビに十分火を通し、ごま油で仕上げる。',
+      '白菜と豚肉を食べやすく切り、ブロッコリーを下ゆでする。油で肉、エビ、白菜の芯としめじを炒め、うずら卵を加える。スープの素と水、酒、調味料、片栗粉を合わせて加え、混ぜながら約2分煮る。白菜の葉、ブロッコリーの順に加え、肉とエビに十分火を通し、ごま油で仕上げる。',
     publisher: '味の素パーク',
     sourceUrl: 'https://park.ajinomoto.co.jp/recipe/card/706049/',
     photoUrl:
@@ -1754,13 +1754,13 @@ export const REAL_RECIPES = Object.freeze([
       ['soy', '大さじ4', 'required', null, null],
       ['sugar', '大さじ3', 'required', null, null],
       ['sesame', '大さじ2', 'required', null, null],
-      ['sesame_oil', '大さじ1', 'required', null, '肉の下味用'],
+      ['sesame_oil', '大さじ1', 'required', null, '合わせ調味料用'],
       ['gochu', '小さじ2', 'required', null, null],
       ['sesame_oil', '大さじ2', 'required', null, '炒め用'],
     ],
     alternatives: {},
     summary:
-      '春雨を表示どおりに戻して水気を切る。刻んだ香味野菜、醤油、砂糖、ごま、ごま油、コチュジャンを合わせる。細切り野菜と牛肉を炒めて十分に加熱し、春雨とたれを加えて汁気を飛ばす。',
+      '春雨を表示どおりにゆで、水洗いして水気を切り、食べやすく切る。刻んだ香味野菜、醤油、砂糖、ごま、ごま油、コチュジャンを合わせる。ごま油大さじ1で細切り野菜を炒めて取り出す。残りの大さじ1で牛肉を炒め、春雨、野菜、たれを加えて炒め合わせ、肉に十分火を通す。',
     publisher: '味の素パーク',
     sourceUrl: 'https://park.ajinomoto.co.jp/recipe/card/707841/',
     photoUrl:
@@ -1796,7 +1796,7 @@ export const REAL_RECIPES = Object.freeze([
     ],
     alternatives: {},
     summary:
-      '牛肉をコチュジャン、酒、醤油、砂糖、にんにくで調味し、ごま油で中まで炒める。もやし、ほうれん草、にんじんはそれぞれゆで、水気を切ってナムル用の調味料で和える。ごはんに肉と野菜を彩りよく並べる。',
+      '牛肉をコチュジャン、酒、醤油、砂糖、にんにくで調味し、ごま油で中まで炒める。フライパンに大豆もやし、ほうれん草、にんじんを重ね、分量外の塩少々と水1/4カップを加える。蓋をして2〜3分蒸し煮にし、水気を切ってナムル用の調味料で和える。ごはんに肉と野菜を彩りよく並べる。',
     publisher: '味の素パーク',
     sourceUrl: 'https://park.ajinomoto.co.jp/recipe/card/707585/',
     photoUrl:
@@ -1852,7 +1852,7 @@ export const REAL_RECIPES = Object.freeze([
     ],
     alternatives: {},
     summary:
-      '玉ねぎを刻んで合いびき肉と油で炒め、肉の中心を75℃で1分以上加熱する。コンソメと塩胡椒、ケチャップ、ソースで調味する。ごはんにレタス、肉、角切りトマト、生食用チーズをのせる。',
+      'ケチャップとソースを混ぜておく。刻んだ玉ねぎを油で炒め、透き通ったら合いびき肉とコンソメを加え、肉の中心を75℃で1分以上加熱する。塩胡椒で調える。ごはんにレタス、肉、角切りトマト、生食用チーズをのせ、混ぜておいたソースをかける。',
     publisher: '味の素パーク',
     sourceUrl: 'https://park.ajinomoto.co.jp/recipe/card/706282/',
     photoUrl:
@@ -1881,7 +1881,7 @@ export const REAL_RECIPES = Object.freeze([
     ],
     alternatives: {},
     summary:
-      '砂抜きしたアサリの殻を洗う。にんにくを油で熱して魚の両面を焼き、アサリ、野菜、オリーブ、水、コンソメ、酒を加える。蓋をして魚と貝の中まで加熱し、開かなかった貝は除く。',
+      '砂抜きしたアサリの殻を洗う。にんにくを油で熱して魚の両面を焼き、アサリ、野菜、オリーブ、水、コンソメ、酒を加える。蓋をして約10分蒸し焼きにし、魚と貝の中まで火を通して、開かなかった貝は除く。',
     publisher: '味の素パーク',
     sourceUrl: 'https://park.ajinomoto.co.jp/recipe/card/804017/',
     photoUrl:
@@ -1920,7 +1920,7 @@ export const REAL_RECIPES = Object.freeze([
     ],
     alternatives: {},
     summary:
-      '一口大にした具を種類ごとに串に刺し、だしと塩胡椒で調味する。小麦粉、だし入り溶き卵、パン粉の順に付けて揚げる。豚肉は中心を75℃で1分以上加熱する。二種のソースに水とだしを合わせ、キャベツと添える。',
+      'エビは殻と背わたを取り、れんこんは半月切りにしてかために下ゆでする。食べやすく切った具を種類ごとに串に刺し、だしと塩胡椒で調味する。小麦粉、だし入り溶き卵、パン粉の順に付けて揚げる。豚肉は中心を75℃で1分以上加熱する。二種のソースに水とだしを加えてひと煮立ちさせ、キャベツと添える。',
     publisher: '味の素パーク',
     sourceUrl: 'https://park.ajinomoto.co.jp/recipe/card/704425/',
     photoUrl:
