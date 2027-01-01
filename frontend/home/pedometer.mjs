@@ -99,17 +99,25 @@ export function graphSeries(records, mode, now = Date.now()) {
       };
     });
   }
+  const [year, month, day] = jstDate(now).split('-').map(Number);
   return Array.from({ length: 4 }, (_, index) => {
-    const start = (index - 3) * 7 - 6;
-    const dates = Array.from({ length: 7 }, (_, day) => jstDate(now, start + day));
+    const monthly = mode === 'month';
+    const endMonth = month + index - 3;
+    const total = monthly
+      ? index === 3
+        ? day
+        : new Date(Date.UTC(year, endMonth, 0)).getUTCDate()
+      : 7;
+    const start = monthly ? Date.UTC(year, endMonth - 1, 1) : now + ((index - 3) * 7 - 6) * DAY;
+    const dates = Array.from({ length: total }, (_, offset) => jstDate(start, offset));
     const known = dates.flatMap((date) => (records[date] ? [records[date].steps] : []));
     return {
-      label: dates[0].slice(5) + '〜' + dates[6].slice(5),
+      label: monthly ? dates[0].slice(0, 7) : dates[0].slice(5) + '〜' + dates[6].slice(5),
       value: known.length
         ? Math.round(known.reduce((sum, steps) => sum + steps, 0) / known.length)
         : null,
       count: known.length,
-      total: 7,
+      total,
     };
   });
 }
@@ -130,7 +138,7 @@ function start() {
   root.innerHTML = `<h2 id="homePedometerTitle">万歩計</h2>
     <div class="nx-steps-summary"><strong data-today>未取得</strong><span data-source></span></div>
     <div class="nx-steps-controls">
-      <label>表示<select data-mode><option value="day">直近7日</option><option value="week">直近4週・1日平均</option></select></label>
+      <label>表示<select data-mode><option value="day">直近7日</option><option value="week">直近4週・1日平均</option><option value="month">直近4か月・1日平均</option></select></label>
       <label>比較対象<select data-average><option value="adult">男性（20歳以上）</option><option value="thirties">男性（30代）</option><option value="workingAge">男性（20〜64歳）</option></select></label>
     </div>
     <div class="nx-steps-chart" data-chart></div>
@@ -244,7 +252,11 @@ function start() {
       column.setAttribute('aria-hidden', 'true');
       plot.append(column);
       labels.append(
-        element('span', item.label + (item.total > 1 ? ' (' + item.count + '/7日)' : '')),
+        element(
+          'span',
+          item.label +
+            (find('mode').value !== 'day' ? ' (' + item.count + '/' + item.total + '日)' : ''),
+        ),
       );
     }
     const legend = element('p', '┄ 男性平均 ' + average.toLocaleString('ja-JP') + ' 歩/日');
