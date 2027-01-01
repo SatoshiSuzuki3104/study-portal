@@ -45,6 +45,25 @@ test('painted patches grow toward the foreground and remain inside the scene at 
   assert.ok(meadowPatchScale(inner.at(-1), 11) > meadowPatchScale(inner[0], 11));
 });
 
+test('meadow placement is organically staggered but stable and keeps 25 separate tap targets', async () => {
+  const { forestPlots, islandCells } = await import('../../frontend/study/grove-scene.mjs');
+  const plots = forestPlots('meadow');
+  const identities = islandCells().sort((a, b) => a.order - b.order);
+  assert.deepEqual(
+    plots.map(({ i, order }) => ({ i, order })),
+    identities.map(({ i, order }) => ({ i, order })),
+  );
+  assert.deepEqual(plots, forestPlots('meadow'));
+  assert.equal(new Set(plots.map(({ y }) => y)).size, 25);
+  // The first eleven plots have no horizontal planting rows.
+  assert.ok(new Set(plots.slice(0, 11).map(({ y }) => Math.round(y / 20))).size >= 9);
+  for (const [i, p] of plots.entries()) {
+    for (const q of plots.slice(i + 1)) {
+      assert.ok(Math.abs(p.x - q.x) >= 91.2 || Math.abs(p.y - q.y) >= 94.4);
+    }
+  }
+});
+
 test('the transparent atlas has all 70 cells and stays below 1 MB', () => {
   const atlas = fs.readFileSync(path.join(__dirname, '../../assets/grove-worlds/crops.webp'));
   assert.equal(atlas.toString('ascii', 0, 4), 'RIFF');

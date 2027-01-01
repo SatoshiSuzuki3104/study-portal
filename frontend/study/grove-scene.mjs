@@ -731,7 +731,47 @@ function atmosphere(ctx, id, t, weather) {
   }
 }
 
+// Organic meadow anchors are an art-direction layout, not a new save format.
+// Their stable order preserves tree identity, tap targets and reload positions.
+// Non-meadow stages and explicitly placed paper-garden plots remain unchanged.
+const MEADOW_ANCHORS = Object.freeze([
+  [932, 429],
+  [288, 352],
+  [423, 695],
+  [187, 568],
+  [1035, 604],
+  [706, 345],
+  [535, 510],
+  [160, 430],
+  [760, 649],
+  [830, 502],
+  [466, 397],
+  [1071, 334],
+  [112, 682],
+  [627, 724],
+  [357, 527],
+  [291, 652],
+  [900, 668],
+  [1080, 463],
+  [680, 507],
+  [852, 320],
+  [115, 314],
+  [579, 326],
+  [932, 554],
+  [1080, 718],
+  [577, 616],
+]);
+
 export function forestPlots(id) {
+  if (id === 'meadow') {
+    return islandCells()
+      .map((cell) => {
+        const [x, y] = MEADOW_ANCHORS[cell.order];
+        // Continuous perspective; no row-based sizing or random movement.
+        return { ...cell, x, y, size: 0.45 + (y - 300) * (0.2 / 425) };
+      })
+      .sort((a, b) => a.order - b.order);
+  }
   // Distribute early plantings before filling the intervening gaps.
   const slots = [
     11, 1, 23, 5, 14, 3, 21, 8, 17, 10, 2, 19, 7, 24, 0, 12, 16, 4, 22, 6, 18, 9, 15, 13, 20,
@@ -768,7 +808,7 @@ function meadowCropLighting(ctx, light) {
   ctx.restore();
 }
 
-// The plot coordinates and selection stay unchanged; sparse beds occupy a
+// The stable anchor and selection remain independent of crop size; sparse beds occupy a
 // generous patch, while a fully planted island leaves room for its neighbors.
 export function meadowPatchScale(cell, count) {
   const sparse = Math.max(0, Math.min(1, (25 - count) / 14));
