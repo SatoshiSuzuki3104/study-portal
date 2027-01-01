@@ -15,8 +15,12 @@ def image_paths():
     for path in sorted((ROOT / "assets/grove-worlds").glob("*.webp")):
         if re.fullmatch(r"[a-z]+(?:-(?:small|back))?\.webp", path.name):
             yield path
-    for path in sorted((ROOT / "assets/grove-kitchen").glob("recipe-art-*.webp")):
-        if re.fullmatch(r"recipe-art-\d+\.webp", path.name):
+    for path in sorted((ROOT / "assets/grove-kitchen").iterdir()):
+        # Recipes 001–010 are already in the app precache.
+        if re.fullmatch(
+            r"(?:(?:recipe-art-\d+|ingredients)\.webp|recipe_0(?:1[1-9]|[234]\d|5[0-7])\.jpg)",
+            path.name,
+        ):
             yield path
 
 

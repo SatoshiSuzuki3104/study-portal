@@ -371,9 +371,9 @@ async function retainedGroveArtMatch(request, digest) {
   return undefined;
 }
 
-// Only generic encyclopedia resources may use a retained migration cache.
+// Only generic encyclopedia resources and exact HOME portrait URLs use this fallback.
 // Never load old application scripts or unverified individual articles here.
-async function retainedEncyclopediaMatch(request) {
+async function retainedResourceMatch(request) {
   try {
     for (const name of (await caches.keys()).reverse()) {
       if (!name.startsWith('study-portal-') || name === CACHE) continue;
@@ -512,8 +512,8 @@ self.addEventListener('fetch', (event) => {
         if (retained) return retained;
       }
       if (isIcon && network?.ok) return new Response(null, { status: 502 });
-      if (isEncy) {
-        const retained = await retainedEncyclopediaMatch(event.request);
+      if (isEncy || LAZY_PORTRAITS.has(u.href)) {
+        const retained = await retainedResourceMatch(event.request);
         if (retained) return retained;
       }
       if (event.request.mode === 'navigate') {

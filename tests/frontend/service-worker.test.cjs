@@ -10,7 +10,7 @@ function worker(
   network = async () => {
     throw Error('offline');
   },
-  { failMigration = false, failArtMigration = false, failOpen = false, failRead = false } = {},
+  { failMigration = false, failArtMigration, failOpen = false, failRead = false } = {},
 ) {
   const handlers = new Map(),
     stores = new Map();
@@ -50,7 +50,7 @@ function worker(
         ) {
           throw Error('quota exceeded');
         }
-        if (failArtMigration && name === config.CACHE && key(r).includes('/assets/grove-')) {
+        if (failArtMigration?.() && name === config.CACHE && key(r).includes('/assets/grove-')) {
           throw Error('art quota exceeded');
         }
         map.set(key(r), v.clone());
@@ -522,7 +522,13 @@ test('grove art digest map matches all existing lazy images, without precaching 
       .map((name) => 'assets/grove-worlds/' + name),
     ...fs
       .readdirSync(path.join(__dirname, '../../assets/grove-kitchen'))
-      .filter((name) => /^recipe-art-\d+\.webp$/.test(name))
+      .filter((name) => {
+        const recipe = /^recipe_(\d{3})\.jpg$/.exec(name);
+        return (
+          /^(recipe-art-\d+|ingredients)\.webp$/.test(name) ||
+          (recipe && Number(recipe[1]) >= 11 && Number(recipe[1]) <= 57)
+        );
+      })
       .map((name) => 'assets/grove-kitchen/' + name),
   ].sort();
   assert.deepEqual(Object.keys(w.config.GROVE_ART_DIGESTS).sort(), names);
@@ -562,12 +568,17 @@ test('activation preserves unchanged visited grove and kitchen art but refuses r
 });
 
 test('migration quota failure retains old art and only verified unchanged bytes are available offline', async () => {
-  const w = worker(undefined, { failArtMigration: true });
+  let full = true;
+  const w = worker(undefined, { failArtMigration: () => full });
   const unchanged = 'assets/grove-worlds/meadow.webp';
   const changed = 'assets/grove-worlds/abyss.webp';
   const old = w.store('study-portal-old');
   await old.put(scope + unchanged, new Response(groveAssetBytes(unchanged)));
   await old.put(scope + changed, new Response('wrong revision'));
+  const portrait = scope + 'assets/startup/labo.webp';
+  const script = scope + 'portal4.js';
+  await old.put(portrait, new Response('labo'));
+  await old.put(script, new Response('obsolete'));
   await w.lifecycle('install');
   await w.lifecycle('activate');
   assert.equal(w.stores.has('study-portal-old'), true);
@@ -576,4 +587,14 @@ test('migration quota failure retains old art and only verified unchanged bytes 
     groveAssetBytes(unchanged),
   );
   assert.equal((await w.fetchEvent(scope + changed)).status, 0);
+  assert.equal(await (await w.fetchEvent(portrait)).text(), 'labo');
+  assert.notEqual(await (await w.fetchEvent(script)).text(), 'obsolete');
+  full = false;
+  await w.lifecycle('activate');
+  assert.equal(w.stores.has('study-portal-old'), false);
+  assert.equal(await (await w.fetchEvent(portrait)).text(), 'labo');
+  assert.deepEqual(
+    Buffer.from(await (await w.fetchEvent(scope + unchanged)).arrayBuffer()),
+    groveAssetBytes(unchanged),
+  );
 });
