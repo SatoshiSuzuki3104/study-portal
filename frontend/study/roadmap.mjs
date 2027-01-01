@@ -4,6 +4,7 @@ import {
   createLedgerRepository,
   dateMs,
   daysUntil,
+  upcomingExam,
   emptyLedger,
   finishSession,
   forecast,
@@ -424,6 +425,7 @@ function cycleInfo(active) {
 }
 function renderTick() {
   if (memoDay !== jstDate(Date.now())) renderHomeMemos();
+  if (scope && countdownDay !== jstDate(Date.now())) renderCountdown();
   const active = ledger.active;
   const label = active ? timeLabel(Date.now() - active.start) : '◷';
   launch.textContent = label;
@@ -854,6 +856,52 @@ function renderMemos() {
     body.append(section);
   }
 }
+const countdown = node('section', '', 'card');
+countdown.id = 'homeExamCountdown';
+countdown.hidden = true;
+document.getElementById('homePane')?.prepend(countdown);
+let countdownDay = '';
+
+function renderCountdown() {
+  const expanded = countdown.querySelector('details')?.open ?? false;
+  countdown.replaceChildren();
+  countdown.hidden = !scope || scope !== hostScope();
+  if (countdown.hidden) return;
+  const now = Date.now();
+  countdownDay = jstDate(now);
+  const exams = [];
+  for (const { id, name } of qualifications()) {
+    const plan = ledger.plans[id];
+    if (plan?.status === 'acquired') continue;
+    const exam = upcomingExam(id, plan?.exam || hostPlan(id).exam, now);
+    exams.push({ name, target: ledger.targets.includes(id), ...exam });
+  }
+  exams.sort(
+    (a, b) =>
+      Number(!!b.date) - Number(!!a.date) || Number(b.target) - Number(a.target) || a.days - b.days,
+  );
+  countdown.hidden = !exams.length;
+  if (!exams.length) return;
+  const more = node('details');
+  more.open = expanded;
+  more.append(node('summary', 'ほかの試験（' + (exams.length - 1) + '件）'));
+  for (const [index, exam] of exams.entries()) {
+    const row = node('div');
+    const remaining = exam.days ? 'まで あと' + exam.days + '日' : 'は本日';
+    row.append(node('strong', exam.name + (exam.date ? '試験' + remaining : '　試験日未定')));
+    if (exam.date) {
+      const date = node(
+        'time',
+        '試験日 ' + exam.date.replaceAll('-', '/') + '（' + exam.source + '）',
+      );
+      date.dateTime = exam.date;
+      row.append(node('br'), date);
+    }
+    (index ? more : countdown).append(row);
+  }
+  if (exams.length > 1) countdown.append(more);
+}
+
 const homeHarvest = node('section', '', 'card');
 homeHarvest.id = 'homeGroveHarvest';
 homeHarvest.hidden = true;
@@ -940,6 +988,7 @@ function updateState(next) {
   if (ledger.active && ledger.active.id !== next.active?.id) studyAudio.pause();
   ledger = next;
   renderHomeMemos();
+  renderCountdown();
   renderHomeHarvest();
   updateJournal();
   syncResults();
