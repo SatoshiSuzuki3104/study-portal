@@ -86,9 +86,11 @@ test('card CSV preserves formulas as text and rejects malformed batches before s
   const state = { v15: { sp32: { cards: {} } } };
   let saves = 0;
   const api = vm.runInNewContext(
-    code + '\n({cardCsvCell, parseCardCsv, importCardCsv, CARD_CSV_FORMAT})',
+    code +
+      '\n({cardCsvCell, parseCardCsv, importCardCsv, CARD_CSV_FORMAT, cardCsvReconcilePlan, cardProvenanceFromCsv, cardProvenanceColumns, cardCheckLabel})',
     {
       TextEncoder,
+      URL,
       state,
       sp32Read: () => state.v15.sp32.cards,
       sp32Data: () => state.v15.sp32,
@@ -186,6 +188,64 @@ test('card CSV preserves formulas as text and rejects malformed batches before s
   assert.match(message, /重複 1001枚/);
   assert.equal(saves, 6);
   assert.equal(Object.keys(state.v15.sp32.cards).length, 1005);
+  const verified = api.cardProvenanceFromCsv({
+    生成元: 'AI生成',
+    AI確認状態: 'AI確認済み',
+    AI確認日: '2026-12-31',
+    出典: '資料',
+    根拠URL: 'https://example.org/source',
+    独立検証状態: '未独立検証',
+  });
+  assert.equal(verified.aiCheckedDate, '2026-12-31');
+  assert.equal(verified.source, '資料');
+  assert.equal(api.cardProvenanceColumns(verified).根拠URL, 'https://example.org/source');
+  assert.equal(api.cardCheckLabel(verified), '2026年12月31日 AI確認済み（CSV申告・独立未検証）');
+  assert.equal(api.cardCheckLabel({ source: 'AI生成・未独立検証' }), 'AI未確認');
+  assert.equal(api.cardProvenanceFromCsv({ AI確認日: '2026-12-31' }).aiCheckStatus, 'AI確認済み');
+  assert.equal(
+    api.cardProvenanceFromCsv({
+      出典: 'AI生成・回答照合済｜2026-12-31｜資料｜https://example.org/source',
+    }).aiCheckedDate,
+    '2026-12-31',
+  );
+  assert.throws(() => api.cardProvenanceFromCsv({ AI確認日: '2026-02-31' }), /確認日/);
+  assert.throws(() => api.cardProvenanceFromCsv({ AI確認状態: 'AI確認済み' }), /確認日/);
+  assert.throws(() => api.cardProvenanceFromCsv({ 根拠URL: 'javascript:alert(1)' }), /根拠URL/);
+
+  const oldId = JSON.stringify(['test', '元の問題', 'A']);
+  const targetId = JSON.stringify(['test', '整理後の問題', 'A']);
+  const otherId = JSON.stringify(['test', '別問題', 'B']);
+  const old = {
+    [oldId]: { key: 'test', q: '元の問題', a: 'A', viewCounts: { device: 2 } },
+    [otherId]: { key: 'test', q: '別問題', a: 'B' },
+  };
+  const targets = [
+    ['問題キー', '問題', '答え', 'ヒント', '難易度', '出典', 'AI確認日', api.CARD_CSV_FORMAT],
+    ['test', '整理後の問題', 'A', '', '未分類', '資料', '2026-12-31', ''],
+  ]
+    .map((row) => row.map(api.cardCsvCell).join(','))
+    .join('\n');
+  const mapping = [
+    ['旧問題キー', '旧問題', '旧答え', '新問題キー', '新問題', '新答え', '処理'],
+    ['test', '元の問題', 'A', 'test', '整理後の問題', 'A', '統合'],
+  ]
+    .map((row) => row.map(api.cardCsvCell).join(','))
+    .join('\n');
+  const plan = api.cardCsvReconcilePlan(targets, mapping, old);
+  assert.equal(plan.updated, 1);
+  assert.equal(plan.archived, 1);
+  assert.equal(plan.cards[oldId].mergedInto, targetId);
+  assert.equal(plan.cards[oldId].viewCounts.device, 2);
+  assert.equal(plan.cards[targetId].aiCheckedDate, '2026-12-31');
+  assert.equal(plan.cards[otherId], old[otherId]);
+  assert.equal(old[oldId].retired, undefined);
+  const repeated = api.cardCsvReconcilePlan(targets, mapping, plan.cards);
+  assert.equal(repeated.updated + repeated.archived, 0);
+  const aliases = vm.runInNewContext(
+    html.slice(html.indexOf('const cardAliasCache'), html.indexOf('const sp32EventCache')) +
+      '\ncardHistoryIds',
+  );
+  assert.deepEqual(Array.from(aliases(plan.cards, targetId)), [targetId, oldId]);
 });
 
 test('past exam display removes combination instructions but keeps the subject and references', () => {
@@ -258,7 +318,7 @@ test('card retries shorten the previous interval once per day and recover on the
   }
 });
 
-test('one-handed swipe distinguishes four grades, mirrors inward diagonals and rejects horizontal movement', () => {
+test('one-handed swipe uses four cardinal directions and mirrors both horizontal grades', () => {
   const html = fs.readFileSync('技術資格 Study Portal Ver.2.6.html', 'utf8');
   const start = html.indexOf('function homeReviewCorrect');
   const end = html.indexOf('function recordCardReview', start);
@@ -270,10 +330,13 @@ test('one-handed swipe distinguishes four grades, mirrors inward diagonals and r
     assert.equal(swipe(4, 60, hand), '間違えた');
     assert.equal(swipe(10, 10, hand), null);
     const inward = hand === 'right' ? -60 : 60;
+    assert.equal(swipe(inward, 0, hand), '理解してる');
     assert.equal(swipe(inward, -35, hand), '理解してる');
-    assert.equal(swipe(inward, 35, hand), '分からない');
-    assert.equal(swipe(inward, 0, hand), null);
-    assert.equal(swipe(-inward, 35, hand), null);
+    assert.equal(swipe(-inward, 0, hand), '分からない');
+    assert.equal(swipe(-inward, 35, hand), '分からない');
+    assert.equal(swipe(inward, 60, hand), null);
+    assert.equal(swipe(27, 0, hand), null);
+    assert.equal(swipe(28, 0, hand), hand === 'right' ? '分からない' : '理解してる');
   }
   for (const result of ['理解できた', '理解してる', '今理解']) assert.equal(correct(result), true);
   for (const result of ['分からない', '間違えた']) assert.equal(correct(result), false);

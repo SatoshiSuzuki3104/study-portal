@@ -935,26 +935,41 @@ function conflictPanel() {
           }),
         );
       }
-      if (review.acceptShared) {
+      if (review.acceptShared || review.acceptSharedAfterArchives) {
+        const needsBothArchives = Boolean(review.acceptSharedAfterArchives);
         const input = node('input');
         input.type = 'file';
         input.accept = '.json';
+        const sharedInput = node('input');
+        sharedInput.type = 'file';
+        sharedInput.accept = '.json';
         const apply = button('クラウドの森をこの端末に採用', async () => {
           if (!reviewing() || apply.disabled || waiting) return;
           const file = input.files?.[0];
           if (!file || file.size > GROVE_BACKUP_LIMIT)
             return feedback('退避した端末のJSONを選択してください。');
+          const sharedFile = sharedInput.files?.[0];
+          if (needsBothArchives && (!sharedFile || sharedFile.size > GROVE_BACKUP_LIMIT))
+            return feedback('退避したクラウドのJSONも選択してください。');
           if (
             !window.confirm(
-              'この端末の森をクラウドの森に置き換えます。端末だけの収穫結果は退避ファイルに残ります。続けますか？',
+              needsBothArchives
+                ? 'この端末の森をクラウドの森に置き換えます。端末だけの学習履歴・樹木・在庫などは退避JSONのみに残り、既存の森に直接上書き復元できません。両方のJSONを安全な場所に保管してください。続けますか？'
+                : 'この端末の森をクラウドの森に置き換えます。端末だけの収穫結果は退避ファイルに残ります。続けますか？',
             )
           )
             return;
           apply.disabled = true;
           try {
             const content = await file.text();
+            const sharedContent = needsBothArchives ? await sharedFile.text() : null;
             if (!reviewing()) return;
-            await review.acceptShared(JSON.parse(content));
+            if (needsBothArchives)
+              await review.acceptSharedAfterArchives(
+                JSON.parse(content),
+                JSON.parse(sharedContent),
+              );
+            else await review.acceptShared(JSON.parse(content));
             if (!reviewing()) return;
             groveConflict = false;
             details.replaceChildren();
@@ -976,11 +991,14 @@ function conflictPanel() {
         details.append(
           node(
             'p',
-            '合算はできません。先にこの端末の森を保存し、退避したファイルを選択してください。',
+            needsBothArchives
+              ? '合算はできません。両方の森を保存してJSONを選択してください。採用後、端末だけの学習履歴・樹木・在庫などは退避JSONのみに残り、既存の森には直接上書き復元できません。'
+              : '合算はできません。先にこの端末の森を保存し、退避したファイルを選択してください。',
           ),
           field('端末の退避ファイル', input),
-          apply,
         );
+        if (needsBothArchives) details.append(field('クラウドの退避ファイル', sharedInput));
+        details.append(apply);
       } else
         details.append(node('p', '履歴の欠落や巻き戻りを防ぐため、置き換えを停止しています。'));
       details.append(button('変更せず保留', () => details.replaceChildren()));

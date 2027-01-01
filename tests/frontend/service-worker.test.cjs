@@ -127,6 +127,20 @@ function worker(
     skipped: () => skipped,
   };
 }
+test('actual install registration is inside the bounded static probe before the growing digest map', () => {
+  const probe = fs.readFileSync(
+    path.join(__dirname, '../../scripts/nexus_sre_static_probe.py'),
+    'utf8',
+  );
+  const limit = Number(/^LIMIT = (\d+)$/m.exec(probe)?.[1]);
+  assert.ok(Number.isSafeInteger(limit) && limit > 0);
+  const bytes = Buffer.from(src);
+  const registration = Buffer.from("self.addEventListener('install'");
+  assert.ok(bytes.subarray(0, limit).includes(registration));
+  assert.ok(
+    bytes.indexOf(registration) < bytes.indexOf(Buffer.from('// BEGIN GENERATED GROVE ART SHA256')),
+  );
+});
 test('install caches all declared app files and preserves compatibility entrypoints', async () => {
   const w = worker();
   await w.lifecycle('install');
@@ -219,9 +233,13 @@ test('character art preserves offline access without precaching the HOME portrai
   const atlas = scope + 'assets/startup/observers.webp';
   const portrait = scope + 'assets/startup/labo.webp';
   let online = true;
-  const w = worker(async () => {
+  const w = worker(async (request) => {
     if (!online) throw Error('offline');
-    return new Response('portrait');
+    return new Response(
+      request.url.includes('/assets/') && !request.url.includes('?')
+        ? groveAssetBytes(request.url.slice(scope.length))
+        : 'app',
+    );
   });
   await w.lifecycle('install');
   const cache = w.store(w.config.CACHE);
@@ -232,11 +250,17 @@ test('character art preserves offline access without precaching the HOME portrai
   );
   for (const url of portraits) {
     assert.equal(await cache.match(url), undefined);
-    assert.equal(await (await w.fetchEvent(url)).text(), 'portrait');
+    assert.deepEqual(
+      Buffer.from(await (await w.fetchEvent(url)).arrayBuffer()),
+      groveAssetBytes(url.slice(scope.length)),
+    );
   }
   online = false;
   for (const url of portraits) {
-    assert.equal(await (await w.fetchEvent(url)).text(), 'portrait');
+    assert.deepEqual(
+      Buffer.from(await (await w.fetchEvent(url)).arrayBuffer()),
+      groveAssetBytes(url.slice(scope.length)),
+    );
   }
 
   const updated = worker();
@@ -479,9 +503,13 @@ test('cached and live batch requests use the numbering API of the loaded HTML', 
 
 test('grove paintings are cached on demand and available on a second offline visit', async () => {
   let online = true;
-  const w = worker(async () => {
+  const w = worker(async (request) => {
     if (!online) throw Error('offline');
-    return new Response('painting');
+    return new Response(
+      request.url.includes('/assets/') && !request.url.includes('?')
+        ? groveAssetBytes(request.url.slice(scope.length))
+        : 'app',
+    );
   });
   await w.lifecycle('install');
   const { BIOMES } = await import('../../frontend/study/grove-catalog.mjs');
@@ -495,17 +523,27 @@ test('grove paintings are cached on demand and available on a second offline vis
       assert.ok(fs.existsSync(path.join(__dirname, '../..', asset)), asset);
       assert.ok(!w.config.ASSETS.includes('./' + asset));
       online = true;
-      assert.equal(await (await w.fetchEvent(scope + asset)).text(), 'painting');
+      assert.deepEqual(
+        Buffer.from(await (await w.fetchEvent(scope + asset)).arrayBuffer()),
+        groveAssetBytes(asset),
+      );
       online = false;
-      assert.equal(await (await w.fetchEvent(scope + asset)).text(), 'painting');
+      assert.deepEqual(
+        Buffer.from(await (await w.fetchEvent(scope + asset)).arrayBuffer()),
+        groveAssetBytes(asset),
+      );
     }
 });
 
 test('recipe artwork is fetched when viewed, not on app install, and retained for offline viewing', async () => {
   let online = true;
-  const w = worker(async () => {
+  const w = worker(async (request) => {
     if (!online) throw Error('offline');
-    return new Response('recipe artwork');
+    return new Response(
+      request.url.includes('/assets/') && !request.url.includes('?')
+        ? groveAssetBytes(request.url.slice(scope.length))
+        : 'app',
+    );
   });
   await w.lifecycle('install');
   for (const file of [
@@ -517,9 +555,15 @@ test('recipe artwork is fetched when viewed, not on app install, and retained fo
     assert.ok(fs.existsSync(path.join(__dirname, '../..', asset)));
     assert.ok(!w.config.ASSETS.includes('./' + asset));
     online = true;
-    assert.equal(await (await w.fetchEvent(scope + asset)).text(), 'recipe artwork');
+    assert.deepEqual(
+      Buffer.from(await (await w.fetchEvent(scope + asset)).arrayBuffer()),
+      groveAssetBytes(asset),
+    );
     online = false;
-    assert.equal(await (await w.fetchEvent(scope + asset)).text(), 'recipe artwork');
+    assert.deepEqual(
+      Buffer.from(await (await w.fetchEvent(scope + asset)).arrayBuffer()),
+      groveAssetBytes(asset),
+    );
   }
 });
 
@@ -528,7 +572,9 @@ const groveAssetBytes = (asset) => fs.readFileSync(path.join(__dirname, '../..',
 test('grove art digest map matches all existing lazy images, without precaching them', () => {
   const w = worker();
   const names = [
-    ...['asto', 'terra', 'meteo', 'labo', 'rio', 'infra'].map((id) => `assets/startup/${id}.webp`),
+    ...['asto', 'terra', 'meteo', 'labo', 'rio', 'infra'].flatMap((id) =>
+      ['', '-concern', '-surprise'].map((suffix) => `assets/startup/${id}${suffix}.webp`),
+    ),
     ...fs
       .readdirSync(path.join(__dirname, '../../assets/grove-worlds'))
       .filter((name) => /^[a-z]+(-(small|back))?\.webp$/.test(name))
@@ -622,4 +668,72 @@ test('portrait quota fallback uses release-verified bytes and retries migration 
     groveAssetBytes(portrait),
   );
   assert.equal((await next.fetchEvent(scope + other)).status, 0);
+});
+
+test('expression art survives 503 and quota-limited migration, rejecting changed bytes', async () => {
+  const files = Object.keys(worker().config.GROVE_ART_DIGESTS).filter((name) =>
+    /-(concern|surprise)\.webp$/.test(name),
+  );
+  assert.equal(files.length, 12);
+  let online = true;
+  const first = worker(async (request) =>
+    online
+      ? new Response(
+          groveAssetBytes(new URL(request.url).pathname.slice(new URL(scope).pathname.length)),
+        )
+      : new Response(null, { status: 503 }),
+  );
+  for (const file of files) {
+    online = true;
+    await first.fetchEvent(scope + file);
+    online = false;
+    assert.deepEqual(
+      Buffer.from(await (await first.fetchEvent(scope + file)).arrayBuffer()),
+      groveAssetBytes(file),
+    );
+  }
+  for (const failArtMigration of [true, false]) {
+    const w = worker(undefined, { failArtMigration });
+    const old = w.store('study-portal-previous');
+    for (const file of files)
+      await old.put(
+        scope + file,
+        new Response(file === files[0] ? 'old revision' : groveAssetBytes(file)),
+      );
+    await w.lifecycle('install');
+    await w.lifecycle('activate');
+    assert.equal(w.stores.has('study-portal-previous'), failArtMigration);
+    assert.equal((await w.fetchEvent(scope + files[0])).ok, false);
+    for (const file of files.slice(1))
+      assert.deepEqual(
+        Buffer.from(await (await w.fetchEvent(scope + file)).arrayBuffer()),
+        groveAssetBytes(file),
+      );
+  }
+});
+
+test('wrong 200 cannot replace verified art or escape through active cache on 503', async () => {
+  for (const [asset, other] of [
+    ['assets/grove-kitchen/recipe_011.jpg', 'assets/grove-kitchen/recipe_012.jpg'],
+    ['assets/startup/labo.webp', 'assets/startup/asto.webp'],
+  ]) {
+    const url = scope + asset;
+    const good = groveAssetBytes(asset),
+      bad = groveAssetBytes(other);
+    let reply = () => new Response(bad);
+    const w = worker(async () => reply());
+    const cache = w.store(w.config.CACHE);
+    assert.equal((await w.fetchEvent(url)).status, 502);
+    assert.equal(await cache.match(url), undefined);
+    for (const respond of [
+      () => new Response(good),
+      () => new Response(bad),
+      () => new Response(null, { status: 503 }),
+    ]) {
+      reply = respond;
+      assert.deepEqual(Buffer.from(await (await w.fetchEvent(url)).arrayBuffer()), good);
+    }
+    await cache.put(url, new Response(bad));
+    assert.equal((await w.fetchEvent(url)).status, 503);
+  }
 });

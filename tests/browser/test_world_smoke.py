@@ -25,7 +25,10 @@ def check_home_review(browser, document):
     page.route(url, lambda route: route.fulfill(content_type="text/html", body=markup))
     page.goto(url)
     html = HTML.read_text(encoding="utf-8")
-    code = html[html.index("function homeReviewQueue") : html.index("function sp32RenderCards")]
+    code = (
+        html[html.index("const cardAliasCache") : html.index("const sp32EventCache")]
+        + html[html.index("function homeReviewQueue") : html.index("function sp32RenderCards")]
+    )
     script = (
         """
         const $ = id => document.getElementById(id);
@@ -167,6 +170,27 @@ def check_home_review(browser, document):
     ]
     button("今日の再挑戦 1").click()
     expect(button("過去問の一問一答・解説")).to_have_count(0)
+    # Synthetic provenance and math fixture; the vendored script is served locally.
+    page.route(
+        "**/assets/world-encyclopedia/vendor/mathjax/tex-svg-full.js",
+        lambda route: route.fulfill(
+            path=ROOT / "assets/world-encyclopedia/vendor/mathjax/tex-svg-full.js",
+            content_type="application/javascript",
+        ),
+    )
+    page.evaluate(r"""() => {
+        const fixture = document.createElement('section');
+        fixture.id = 'cardMathFixture';
+        fixture.append(cardMathText('div', String.raw`通常文 \(\frac{1}{2}\)`),
+            cardMathText('div', String.raw`\(\href{https://example.com}{x}\)`));
+        document.body.append(fixture);
+        db.cards.x.aiCheckStatus = 'AI確認済み';
+        db.cards.x.aiCheckedDate = '2026-12-25';
+        fixture.append(el('p', cardCheckLabel(db.cards.x)));
+    }""")
+    expect(page.locator("#cardMathFixture mjx-container svg")).to_have_count(1, timeout=15000)
+    expect(page.locator("#cardMathFixture")).to_contain_text(r"\href")
+    expect(page.locator("#cardMathFixture")).to_contain_text("2026年12月25日 AI確認済み")
     # Synthetic exam packet, including a legacy link without stored question text.
     page.add_script_tag(
         content=(
@@ -324,15 +348,19 @@ def check_home_review(browser, document):
       state.homeReviewMode = 'due';
       refreshHomeReview();
     }""")
-    ai_pad = page.locator("#homeReview > .sp32Face .homeReviewPad")
+    ai_pad = page.locator("#homeReview > .homeReviewControls .homeReviewPad")
     exam_pad = face.locator(".homeReviewPad")
     expect(ai_pad).to_be_visible()
+    expect(ai_pad.locator(".homeReviewSwipe")).to_have_text("フリック")
+    expect(ai_pad.locator(".homeReviewGrade")).to_have_count(4)
+    expect(page.locator("#homeReview > .sp32Face .homeReviewPad")).to_have_count(0)
+    expect(page.locator("#homeReview > .homeReviewControls > .homeReviewGrade")).to_have_count(0)
     assert (
         ai_pad.evaluate("e => getComputedStyle(e.querySelector('.homeReviewSwipe')).touchAction")
         == "none"
     )
 
-    # Pointer events target the real swipe control; cancellation and outward gestures never grade.
+    # Pointer events target the real swipe control; cancellation and ambiguous diagonals never grade.
     def flick(pad, dx, dy, cancel=False, real=False):
         control = pad.locator(".homeReviewSwipe")
         if real:
@@ -365,8 +393,15 @@ def check_home_review(browser, document):
     before = page.evaluate("Object.keys(db.cardReviews).length")
     flick(ai_pad, -60, 0)  # Face down: no grading.
     assert page.evaluate("Object.keys(db.cardReviews).length") == before
+    # Tapping can scroll the page; compare layout coordinates relative to the toolbar.
+    placement = """e => {
+      const a = e.getBoundingClientRect(), b = e.parentElement.getBoundingClientRect();
+      return [a.x - b.x, a.y - b.y, a.width, a.height];
+    }"""
+    pad_before = ai_pad.evaluate(placement)
     ai_pad.locator(".homeReviewSwipe").tap()
     expect(button("理解してる")).to_be_enabled()
+    assert ai_pad.evaluate(placement) == pad_before
     flick(ai_pad, 60, 60)
     flick(ai_pad, -60, 0, cancel=True)
     assert page.evaluate("Object.keys(db.cardReviews).length") == before
@@ -376,7 +411,7 @@ def check_home_review(browser, document):
     if exam_pad.count():
         expect(exam_pad).to_have_attribute("data-hand", "left")
     question = page.locator("#homeReview > .sp32Face h3").inner_text()
-    flick(ai_pad, 60, -35, real=True)
+    flick(ai_pad, 60, 0, real=True)
     assert page.evaluate("Object.values(db.cardReviews).at(-1).result") == "理解してる"
     assert page.evaluate("Object.keys(db.cardReviews).length") == before + 1
     expect(page.locator("#homeReview > .sp32Face h3")).not_to_have_text(question)
@@ -399,6 +434,13 @@ def check_home_review(browser, document):
     flick(exam_pad, 0, 60, real=True)
     assert page.evaluate("Object.values(db.cardReviews).at(-1).result") == "間違えた"
     assert page.evaluate("localStorage.getItem('techStudyPortal.homeReviewHand')") == "left"
+    for _ in range(4):
+        if exam_pad.count():
+            break
+        face.get_by_role("button", name="次の過去問", exact=True).click()
+    exam_pad.locator(".homeReviewSwipe").tap()
+    flick(exam_pad, -60, 0, real=True)
+    assert page.evaluate("Object.values(db.cardReviews).at(-1).result") == "分からない"
     diary = (ROOT / "diary418.js").read_text()
     page.add_script_tag(
         content=(
