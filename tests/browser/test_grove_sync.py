@@ -319,6 +319,43 @@ def run_two_devices(browser, asymmetric=False):
             }
             local_picker = box.get_by_label("端末の退避ファイル")
             cloud_picker = box.get_by_label("クラウドの退避ファイル")
+            viewport = phone.viewport_size
+            for width in (390, 820, 1280):
+                phone.set_viewport_size({"width": width, "height": 860})
+                assert box.evaluate("""panel => {
+                  const root = document.documentElement, saved = root.dataset.theme;
+                  const luminance = color => color.match(/[0-9.]+/g).slice(0,3).reduce((sum,c,i)=>{
+                    const v = Number(c)/255;
+                    return sum + [0.2126,0.7152,0.0722][i]*(v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4);
+                  },0);
+                  function check(el) {
+                    const s = getComputedStyle(el);
+                    const a = luminance(s.color), b = luminance(s.backgroundColor);
+                    if (s.opacity !== '1' || s.backgroundColor === 'rgba(0, 0, 0, 0)' ||
+                        (Math.max(a,b)+0.05)/(Math.min(a,b)+0.05) < 4.5)
+                      throw Error([root.dataset.theme, el.tagName, s.color, s.backgroundColor,s.opacity]);
+                  }
+                  for (const theme of ['dark','light','green','sepia']) {
+                    root.dataset.theme = theme;
+                    check(document.querySelector('#grove-sync-status'));
+                    check(panel.querySelector('.nx-grove-card'));
+                    for (const el of panel.querySelectorAll('button,input')) {
+                      const disabled = el.disabled;
+                      el.disabled=false;
+                      check(el);
+                      el.focus();
+                      check(el);
+                      el.disabled=true;
+                      check(el);
+                      el.disabled=disabled;
+                    }
+                    if (panel.scrollWidth > panel.clientWidth + 1) throw Error('conflict panel overflow');
+                  }
+                  if (saved === undefined) delete root.dataset.theme;
+                  else root.dataset.theme=saved;
+                  return true;
+                }""")
+            phone.set_viewport_size(viewport)
             local_picker.set_input_files(local_file)
             apply.click()
             phone.get_by_text(

@@ -1820,3 +1820,47 @@
 .nx-grove-islandbar:has([aria-pressed='true']) > [inert] {
   display: none;
 }
+
+/* Recovery controls sit outside .nx-grove, including the system file picker. */
+.nx-grove-full #grove-sync-status,
+.nx-grove-full #grove-conflict .nx-grove-card {
+  color: #effaf0;
+  background: #1c3837;
+  border-radius: 10px;
+  padding: 0.75rem;
+  overflow-wrap: anywhere;
+}
+.nx-grove-full #grove-conflict :is(label, p, small, strong) {
+  color: #effaf0;
+}
+.nx-grove-full #grove-conflict :is(button, input) {
+  color-scheme: dark;
+  color: #effaf0;
+  background: #254848;
+  border: 1px solid #a7cfc0;
+  border-radius: 9px;
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+  white-space: normal;
+  padding: 0.6rem;
+}
+.nx-grove-full #grove-conflict input::file-selector-button {
+  color: #123536;
+  background: #d7e8b0;
+  border: none;
+  border-radius: 5px;
+  padding: 0.45rem;
+}
+.nx-grove-full #grove-conflict :is(button, input):focus {
+  outline: 3px solid #ffe58b;
+  outline-offset: 2px;
+}
+.nx-grove-full #grove-conflict :is(button, input):disabled {
+  opacity: 1;
+  color: #d2e1de;
+  -webkit-text-fill-color: currentColor;
+  background: #304341;
+  border-style: dashed;
+  cursor: not-allowed;
+}
