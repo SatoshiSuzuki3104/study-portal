@@ -25,8 +25,8 @@
         portrait,
         joy: { src: atlas, position: (100 * index) / (rows.length - 1), scale: rows.length },
         neutral: portrait,
-        surprise: null,
-        concern: null,
+        surprise: { src: `assets/startup/${id}-surprise.webp` },
+        concern: { src: `assets/startup/${id}-concern.webp` },
       },
     };
   });

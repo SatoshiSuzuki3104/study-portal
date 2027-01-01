@@ -524,7 +524,9 @@ const groveAssetBytes = (asset) => fs.readFileSync(path.join(__dirname, '../..',
 test('grove art digest map matches all existing lazy images, without precaching them', () => {
   const w = worker();
   const names = [
-    ...['asto', 'terra', 'meteo', 'labo', 'rio', 'infra'].map((id) => `assets/startup/${id}.webp`),
+    ...['asto', 'terra', 'meteo', 'labo', 'rio', 'infra'].flatMap((id) =>
+      ['', '-concern', '-surprise'].map((suffix) => `assets/startup/${id}${suffix}.webp`),
+    ),
     ...fs
       .readdirSync(path.join(__dirname, '../../assets/grove-worlds'))
       .filter((name) => /^[a-z]+(-(small|back))?\.webp$/.test(name))
@@ -614,4 +616,46 @@ test('portrait quota fallback uses release-verified bytes and retries migration 
     groveAssetBytes(portrait),
   );
   assert.equal((await next.fetchEvent(scope + other)).status, 0);
+});
+
+test('expression art survives 503 and quota-limited migration, rejecting changed bytes', async () => {
+  const files = Object.keys(worker().config.GROVE_ART_DIGESTS).filter((name) =>
+    /-(concern|surprise)\.webp$/.test(name),
+  );
+  assert.equal(files.length, 12);
+  let online = true;
+  const first = worker(async (request) =>
+    online
+      ? new Response(
+          groveAssetBytes(new URL(request.url).pathname.slice(new URL(scope).pathname.length)),
+        )
+      : new Response(null, { status: 503 }),
+  );
+  for (const file of files) {
+    online = true;
+    await first.fetchEvent(scope + file);
+    online = false;
+    assert.deepEqual(
+      Buffer.from(await (await first.fetchEvent(scope + file)).arrayBuffer()),
+      groveAssetBytes(file),
+    );
+  }
+  for (const failArtMigration of [true, false]) {
+    const w = worker(undefined, { failArtMigration });
+    const old = w.store('study-portal-previous');
+    for (const file of files)
+      await old.put(
+        scope + file,
+        new Response(file === files[0] ? 'old revision' : groveAssetBytes(file)),
+      );
+    await w.lifecycle('install');
+    await w.lifecycle('activate');
+    assert.equal(w.stores.has('study-portal-previous'), failArtMigration);
+    assert.equal((await w.fetchEvent(scope + files[0])).ok, false);
+    for (const file of files.slice(1))
+      assert.deepEqual(
+        Buffer.from(await (await w.fetchEvent(scope + file)).arrayBuffer()),
+        groveAssetBytes(file),
+      );
+  }
 });

@@ -411,15 +411,28 @@ def check(browser, local, width, height, device):
         preview = gallery.locator(".nx-character-preview img")
         expect(preview).to_have_attribute("loading", "lazy")
         expect(preview).to_have_attribute("src", "assets/startup/infra.webp")
+        profile = gallery.locator("[data-profile]")
         for index, character_id in enumerate(("asto", "terra", "meteo", "labo", "rio", "infra")):
             character.select_option(character_id)
             expect(preview).to_have_attribute("src", f"assets/startup/{character_id}.webp")
+            quote = page.evaluate(
+                "id => NexusCharacterArt.characters.find(c => c.id === id).quote", character_id
+            )
+            role = "観測研究所の案内役。" if character_id == "labo" else ""
+            expect(profile).to_be_visible()
+            expect(profile).to_have_text(f"{role}「{quote}」")
             expression.select_option("joy")
             expect(preview).to_have_attribute("src", "assets/startup/observers.webp")
             expect(preview).to_have_css("object-position", f"{20 * index}% 50%")
-        expression.select_option(label="驚き（未制作）")
-        expect(gallery.get_by_role("status")).to_have_text("未制作 · 喜びの画像を表示")
-        expect(preview).to_have_attribute("src", "assets/startup/observers.webp")
+            for mood in ("surprise", "concern"):
+                expression.select_option(mood)
+                expect(preview).to_have_attribute(
+                    "src", f"assets/startup/{character_id}-{mood}.webp"
+                )
+                preview.scroll_into_view_if_needed()
+                expect(preview).to_have_js_property("complete", True)
+                preview.evaluate("img => img.decode()")
+                expect(gallery.get_by_role("status")).to_have_text("")
         assert gallery.evaluate("el => el.scrollWidth <= el.clientWidth")
         page.keyboard.press("Escape")
         expect(gallery).to_have_count(0)
@@ -520,12 +533,18 @@ def check(browser, local, width, height, device):
                 "src", "assets/startup/observers.webp"
             )
             page.wait_for_function("document.querySelector('.nx-guide-face img').naturalWidth > 0")
+            blocked_art.add("labo-surprise.webp")
+            trigger.click()
+            gallery.get_by_label("表情").select_option("surprise")
+            expect(gallery.get_by_role("status")).to_have_text("読込失敗 · 喜びの画像を表示")
+            expect(preview).to_have_css("object-position", "60% 50%")
+            gallery.get_by_role("button", name="閉じる").click()
             blocked_art.add("observers.webp")
             page.reload(wait_until="load")
             expect(scene.locator(".nx-guide-face img")).to_have_count(0)
             trigger.click()
             gallery.get_by_label("表情").select_option("surprise")
-            expect(gallery.get_by_role("status")).to_have_text("未制作 · 代替画像を読み込めません")
+            expect(gallery.get_by_role("status")).to_have_text("画像を読み込めません")
             expect(gallery.locator(".nx-character-preview img")).to_have_count(0)
             gallery.get_by_role("button", name="閉じる").click()
             expect(trigger).to_be_focused()
