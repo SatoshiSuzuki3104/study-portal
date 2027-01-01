@@ -1,5 +1,5 @@
 const CACHE =
-  'study-portal-v6.0-shared-ui-final-3-statistics-6-range-integrity-7-regression-8-clock-axis-5-startup-gallery-14-scenes105-observers-home-labo1-watercolor-logo-20261209-discovery-39-eso-gallery-planets-size-lazy-memory1-lazy-world6-axis10-etag1-restore512-backup521-restore521-mobile-layout-discovery40-audit-v91-css-air-intervals-discovery-history-utc-chart-datum-gaps-photos228-card-backup521-review-first95-study-protection-discovery-preservation-audit-collapse-finite-event-ledger-chart-details-attempt-backup-egress485-analytics-layers-observation-cards-backdrop566-observation-quality-intelligence-home-storage-startup-weather1-news-fields-nature517-home-weather-research-legacy-snapshot-origin2-direct511-dialogue545-exp615-discovery-dialogue-panel-discovery-owner-ai-origin3-home-conversation-navigation-scroll-scheduled-digest-observation-list-science-evidence-home-central1-area-all1-previous-edition-home-portraits1-welcome1-home-todo1-news-filters1-news-previews1-knowledge-discovery1-home-redesign1-gallery-focus1-chart-preview1-atlas693-coverage1-forecast-history1-precision529-wx-area1-atlas2-atlas3-atlas4-public-run-errors-exp-news-archive1-photo-filter1-paper-discovery1-paper-keywords1-paper-quality1-final03-cosmos-final04-photos3-media2-obs5-photos9-roadmap1-grove-mvp1-facilities28-journal-grove-world1-explore1-aquatic1-grove-backup859-paper860-grove-sync859-home840-cuisine818-kitchen1-landmarks30-preserve3-painted30-farm-sky-motion-horizon-abyss-backup859-integrity2-hidden-birds2-kitchen-series2-materials196-recipe-art1-depth-pedometer840-phone-today';
+  'study-portal-v6.0-shared-ui-final-3-statistics-6-range-integrity-7-regression-8-clock-axis-5-startup-gallery-14-scenes105-observers-home-labo1-watercolor-logo-20261209-discovery-39-eso-gallery-planets-size-lazy-memory1-lazy-world6-axis10-etag1-restore512-backup521-restore521-mobile-layout-discovery40-audit-v91-css-air-intervals-discovery-history-utc-chart-datum-gaps-photos228-card-backup521-review-first95-study-protection-discovery-preservation-audit-collapse-finite-event-ledger-chart-details-attempt-backup-egress485-analytics-layers-observation-cards-backdrop566-observation-quality-intelligence-home-storage-startup-weather1-news-fields-nature517-home-weather-research-legacy-snapshot-origin2-direct511-dialogue545-exp615-discovery-dialogue-panel-discovery-owner-ai-origin3-home-conversation-navigation-scroll-scheduled-digest-observation-list-science-evidence-home-central1-area-all1-previous-edition-home-portraits1-welcome1-home-todo1-news-filters1-news-previews1-knowledge-discovery1-home-redesign1-gallery-focus1-chart-preview1-atlas693-coverage1-forecast-history1-precision529-wx-area1-atlas2-atlas3-atlas4-public-run-errors-exp-news-archive1-photo-filter1-paper-discovery1-paper-keywords1-paper-quality1-final03-cosmos-final04-photos3-media2-obs5-photos9-roadmap1-grove-mvp1-facilities28-journal-grove-world1-explore1-aquatic1-grove-backup859-paper860-grove-sync859-home840-cuisine818-kitchen1-landmarks30-preserve3-painted30-farm-sky-motion-horizon-abyss-backup859-integrity2-hidden-birds2-kitchen-series2-materials196-recipe-art1-depth-pedometer840-phone-today-art-migrate2';
 const ICON_CACHE = 'nexus-world-icons-v1';
 const ENTRY = './%E6%8A%80%E8%A1%93%E8%B3%87%E6%A0%BC%20Study%20Portal%20Ver.2.6.html';
 const ASSETS = [
@@ -108,13 +108,156 @@ const ENTRY_URL = new URL(ENTRY, APP_ROOT).href;
 const LEGACY_ENTRY_PATH = new URL('./index.html', APP_ROOT).pathname;
 const ENCYCLOPEDIA_PATH = new URL('./assets/world-encyclopedia/', APP_ROOT).pathname;
 const WORLD_ICONS_PATH = new URL('./assets/world-icons/', APP_ROOT).pathname;
-const GROVE_ART = new URL('./assets/grove-worlds/', APP_ROOT).pathname;
-const KITCHEN_ART = new URL('./assets/grove-kitchen/', APP_ROOT).pathname;
-const LAZY_PORTRAITS = new Set(
-  ['asto', 'terra', 'meteo', 'labo', 'rio', 'infra'].map(
-    (id) => new URL(`./assets/startup/${id}.webp`, APP_ROOT).href,
-  ),
-);
+// BEGIN GENERATED GROVE ART SHA256
+const GROVE_ART_DIGESTS = {
+  'assets/startup/asto.webp': '6127360d429b539b356b2513b1755575631165852b98de0a1c66c0c57c8fa274',
+  'assets/startup/terra.webp': 'dc151952eb24b84656b65a64a07bb3a9652501b9225ab9543d2961e35e9341e8',
+  'assets/startup/meteo.webp': '3f086a39c2ef5a095641cb2ae68a320416d888aeeae3638edb6e808b99a27c47',
+  'assets/startup/labo.webp': '4316b95f17dd4be70e1c92302008c33d1d01d196024613d336651291b29de743',
+  'assets/startup/rio.webp': 'fb3c8666309e06fd8e8dd914b35613376451164e3654b214ef7b3252cab7c343',
+  'assets/startup/infra.webp': 'eb9445a878c54900fcea6d995596f391424f9a0d6882b576390bcf070106148d',
+  'assets/grove-worlds/abyss-back.webp':
+    'e5aa7a58081a1d46da67468ccedfa69b68ab6254e2e9d52c0248e1a73bf5f178',
+  'assets/grove-worlds/abyss-small.webp':
+    '043a06ab007b39687ec9102ae0ea2d0608c5f340c51a37f6c034649367dacfff',
+  'assets/grove-worlds/abyss.webp':
+    '3f7525f6615a4c4c0abd639684299f2de35021831a6b08dff6ef2dff3fbe10a3',
+  'assets/grove-worlds/aurora-small.webp':
+    '7fcd9b0b8f6bde0f418da84e5f327e2aa47183841852cbbabc0d661ff7a08c1d',
+  'assets/grove-worlds/aurora.webp':
+    '34a9f6243e14ba7e095af9a213519e1365069a759fe1746debdf344acc862431',
+  'assets/grove-worlds/autumn-small.webp':
+    '90e9709b97b40543dad653cdb5360df7d98d564ed9fbebbe4453c695c439f03d',
+  'assets/grove-worlds/autumn.webp':
+    '40ecbf5e0f104c916a9f3953bbb45792227361e9a93218fe172e243baab26827',
+  'assets/grove-worlds/bamboo-small.webp':
+    'c9cc87e25369ba639ccbbbd6d526b14f445cb9d0f4f01d8c0becf06c6904d109',
+  'assets/grove-worlds/bamboo.webp':
+    '228f48a6bc98ca8d5826f9d8a71609c30deb52d68586cba34413dbfda6bf87c9',
+  'assets/grove-worlds/candy-small.webp':
+    'b7813830551bf3f5b66d14e756899bc3771c5ec59bbcefd71af7925618b01c0e',
+  'assets/grove-worlds/candy.webp':
+    '02bb3695d816601b1cba7d6ca7610dac8cc2deef110e7f7970040dd9d3b00caa',
+  'assets/grove-worlds/cherry-small.webp':
+    '59afa15a123ace38e57841f06b5cc8d11d4b3cefba8d7826f835a92087f053c5',
+  'assets/grove-worlds/cherry.webp':
+    '45bab44a9384e1e1277019cebb900cf04c2dc8801674ec6fdd525eeab0a25057',
+  'assets/grove-worlds/cloud-back.webp':
+    'fa1232b9eb162f67c63909e713911db9c824ef340f15a30fc19159ef5e917485',
+  'assets/grove-worlds/cloud-small.webp':
+    '8c8d00c61f2ce7397d2f07c99854777b4b4fdbbfca625f68cb02301b4a8f3590',
+  'assets/grove-worlds/cloud.webp':
+    'a473ff22ff4c51fc822c563501887908523c0a805cb0c8cb33ca0ee03eeaf060',
+  'assets/grove-worlds/coral-small.webp':
+    'f4166665c8246a5bd35a5ea9ce2b9413e9a8f4c166c5758a3e97668f486db0c8',
+  'assets/grove-worlds/coral.webp':
+    '7c18dae2f40f2f2cac796b84d48c53ca495fc723ecb9f0a7567688ed5675985c',
+  'assets/grove-worlds/crystal-small.webp':
+    '6e26df73ed7f81e3043fab4f3b8bf7ea93514ea0685f2dd71b2125c8d46c2a1e',
+  'assets/grove-worlds/crystal.webp':
+    'bf6a85ef445ca28f1ed08f77cc92e0e81fdea3f73b8af8fa0dff9dec93caea3c',
+  'assets/grove-worlds/desert-small.webp':
+    '66c01053a40e39ec234a376ec3be14df2660c810cce098b65066f3fbe4033eb3',
+  'assets/grove-worlds/desert.webp':
+    '38790219522dc0234dba817dd4f7046fb4d1968895a14d8fe59b4eb6cf413dc7',
+  'assets/grove-worlds/dream-small.webp':
+    '36560772fcfd73441c7227317f73fdac0f9967ae0464b3c5ce7e50e6ccfa9c7c',
+  'assets/grove-worlds/dream.webp':
+    'd6dc4102aefc42f4229d80116e000f31f8b637e8055e7efe6dd7a00c2108c757',
+  'assets/grove-worlds/fossil-small.webp':
+    '1d40e6c2d6aede982c0dfde75a29fe69922b4e002c76eee8e456a2e05d11daa1',
+  'assets/grove-worlds/fossil.webp':
+    'c8905efe69d950f38494e95be8138d2ddd96d12492f465ee3049a4289b6d964b',
+  'assets/grove-worlds/fungus-small.webp':
+    'cb1e365ddf2485732a93cddf3e14419d2b860bdb84c0c6924a282ab8b1c5c6ce',
+  'assets/grove-worlds/fungus.webp':
+    'f2c332ae444df50e9e81d4709164048cb453fe50efcec108f322bf9c91e45601',
+  'assets/grove-worlds/glacier-small.webp':
+    '6c47a60108e984287facce9add382be60b7b4a9682e7a698a6e8393355897ec0',
+  'assets/grove-worlds/glacier.webp':
+    '1df6ccff7f4ed6be53826e24ded92e09146c25d6d63cbc676abb053c5c9524e4',
+  'assets/grove-worlds/machine-back.webp':
+    'ffeea44010969f8ca8cbb54d105e4b9f2c9ee44f8f49cea09159a4e1394b1948',
+  'assets/grove-worlds/machine-small.webp':
+    '029a3bbacee60893852ed3c6ca300d29a5ec3df5b5c07249db6276ecf2ea0e1f',
+  'assets/grove-worlds/machine.webp':
+    '73c598c6492ad042b13db1e036349a131787dac0728d2c4a061bcbff71bca078',
+  'assets/grove-worlds/meadow-back.webp':
+    'ce7aea547526d73523c353da03ed699b3bb6fe197658f94083f95aa9513c1633',
+  'assets/grove-worlds/meadow-small.webp':
+    'd58b3079b2437ec3cdf01fcddd6f1193d7b7c0772e57fc8ea45ce6e06bddd6bf',
+  'assets/grove-worlds/meadow.webp':
+    'e96bb6b9483114ffd2359169948f1f4063afe9b4be60b99162fcbe18dbf11579',
+  'assets/grove-worlds/moon-small.webp':
+    'f8a322de2f0fcd1dd030334e7fd813ed5f91b418a2f91f87497bcf179f6bd7e2',
+  'assets/grove-worlds/moon.webp':
+    '546d4da0282157acf449d8ccaadd0c376dc766496625b86acb8dca38345df283',
+  'assets/grove-worlds/oasis-small.webp':
+    '5c84be296bb84b1345fe263242c6ada1928f401766a11ca9f6d61ea62d8b7ed8',
+  'assets/grove-worlds/oasis.webp':
+    'c2912cb343f9828bb76282358dc0030ddc53f916ef80df39a159f431e3fdf494',
+  'assets/grove-worlds/ocean-back.webp':
+    '2ac1cdfa56a20a3048a1f2c8b7a1f5eb2cc14f161b54a416442f6917cd0ab093',
+  'assets/grove-worlds/ocean-small.webp':
+    '8d130b0ce3274b22d1244365356341a29579a2c54030c01d5fea8843eb8f3f78',
+  'assets/grove-worlds/ocean.webp':
+    'a0d09a0aff3d5a09f9f9e55ba62b69f53a1171ffef7af59670c56214250ab7d8',
+  'assets/grove-worlds/rainbow-small.webp':
+    '2d41efb4fe73fb57220d60f4e1a3498d43f96bd249a1a11a93e844a15c1aad86',
+  'assets/grove-worlds/rainbow.webp':
+    '0a8f6823c9058c94edc749d4e80a3659253a20cc922b05814d94ed0f859bc801',
+  'assets/grove-worlds/rainforest-small.webp':
+    '43903f27484fc5f018dbd766ec02198938ae52f0e4f5911e09f646d5a562dbe8',
+  'assets/grove-worlds/rainforest.webp':
+    'b08fa133277c4de7668fec28058b41a6d0f2bca1688c0c7427910e415e0a309b',
+  'assets/grove-worlds/salt-small.webp':
+    '6239269857bb0a3e8c273fe2ef167a5001350e26b3fe76666b99e1d06aa6d01a',
+  'assets/grove-worlds/salt.webp':
+    '9ca2cd8713f9f283eb7b2772369ca6553f65a1b55c6eee484c38549a3231ed06',
+  'assets/grove-worlds/sky-small.webp':
+    'c3cb0c4bff2b2c09eff0e8470912757172fc87b96dfebaccc3338b1e51f949f6',
+  'assets/grove-worlds/sky.webp':
+    'bf00074d0f3a8ab5954fc8f678e8ef74834066575351a867fb7ed803f0a9bb14',
+  'assets/grove-worlds/spring-small.webp':
+    'fd60c8ded2a506d2a142bfc3a1c7ffcdd6c440b60738afee96ae149c717964d9',
+  'assets/grove-worlds/spring.webp':
+    '0e5420f078cb943ac9efd46640743efb96592403098b08f155c8090bb571cc88',
+  'assets/grove-worlds/star-small.webp':
+    '23677379f56517d949edc63022c844ed6ad7808b482d970e2fe8a22499d2f2ee',
+  'assets/grove-worlds/star.webp':
+    '0cd8b71f3499d3e4a1f5e87e5d5ee446ef9baa925f9d6354b3ffd268be687352',
+  'assets/grove-worlds/sun-small.webp':
+    '056054fdcc74f097b2863f931265e64286f292550137a64c4e29f14c47aa21c6',
+  'assets/grove-worlds/sun.webp':
+    'f543c0db7f87b47a938147fe1255a17fed4968db714a9c1a74662971b28d4b56',
+  'assets/grove-worlds/thunder-small.webp':
+    '1f96d2be89649bce58c5f3ccd98840b7a101c02603c90823af92ffbea744c551',
+  'assets/grove-worlds/thunder.webp':
+    '9d8747f8951f6fcc8aa57258415684e1fdbb97a251810f37599a1d53c243c6f3',
+  'assets/grove-worlds/vent-small.webp':
+    'b657badb14c50dde21fbac13c76727ff173e27e565758d54d94eb2e003889057',
+  'assets/grove-worlds/vent.webp':
+    '19edbcfbfde860ca478d49120af458a999c5dd0be594a3c40bc48b07ef3b5027',
+  'assets/grove-worlds/volcano-small.webp':
+    '3a08904837e1ffd2f13a6c3b09645fcfb61dcccc19cff03733444c52b7453e45',
+  'assets/grove-worlds/volcano.webp':
+    '5a2ae5f3e0ce5fb2d6c75fb6a5f78ef7b6aca3edff0c476c12077f0e51236385',
+  'assets/grove-worlds/wetland-small.webp':
+    '187e63c875a70882a045c5f39f370d250dfb2ff635175ad2bf9426ec77686ec4',
+  'assets/grove-worlds/wetland.webp':
+    '2ef3859f9ae80fa6d7393d7b129bf756da7a57f8a94735c72500c3cac831d2d2',
+  'assets/grove-kitchen/recipe-art-0.webp':
+    '06685aa8aa48b3cce0c293bcc2a495fb5002d72b3c1579baf1fa930558c3ec5e',
+  'assets/grove-kitchen/recipe-art-1.webp':
+    'ce5cf56f677c318efce696c284b41a355731e00a39e1d29513b77842abfff99f',
+  'assets/grove-kitchen/recipe-art-2.webp':
+    '4e958bb40d937107688c3da48dd6c10ae761fc717d7f1291cb3162e0dbf278d5',
+  'assets/grove-kitchen/recipe-art-3.webp':
+    '8c85087e1ef66e19aac2a096d4f3486dccbffe18f63144d3167c742b98290dde',
+  'assets/grove-kitchen/recipe-art-4.webp':
+    '675d2f0c30716c6ac73ca3065cc129836788c291c6d9b8987b0faa2f49b42fab',
+};
+// END GENERATED GROVE ART SHA256
 const APP_ASSETS = new Map(
   ASSETS.map((asset) => {
     const url = new URL(asset, APP_ROOT);
@@ -151,12 +294,15 @@ self.addEventListener('activate', (event) =>
                 }
                 continue;
               }
+              const digest = groveArtDigest(url);
               if (
-                (LAZY_PORTRAITS.has(url.href) || url.pathname.startsWith(ENCYCLOPEDIA_PATH)) &&
+                (digest || url.pathname.startsWith(ENCYCLOPEDIA_PATH)) &&
                 !(await current.match(req))
               ) {
                 const response = await old.match(req);
-                if (response?.ok) await current.put(req, response);
+                if (response?.ok && (!digest || (await matchesGroveArt(response, digest)))) {
+                  await current.put(req, response);
+                }
               }
             }
             await caches.delete(k);
@@ -192,6 +338,36 @@ function isWorldIcon(url) {
 
 function isPngResponse(response) {
   return response?.ok && /^image\/png(?:\s*;|$)/i.test(response.headers.get('content-type') || '');
+}
+
+// Old unversioned images are safe only when their actual bytes match this release.
+function groveArtDigest(url) {
+  if (url.origin !== APP_ROOT.origin || url.search || !url.pathname.startsWith(APP_ROOT.pathname))
+    return null;
+  const key = url.pathname.slice(APP_ROOT.pathname.length);
+  return Object.hasOwn(GROVE_ART_DIGESTS, key) ? GROVE_ART_DIGESTS[key] : null;
+}
+
+async function matchesGroveArt(response, digest) {
+  if (!digest || response?.status !== 200) return false;
+  const bytes = await crypto.subtle.digest('SHA-256', await response.clone().arrayBuffer());
+  return (
+    Array.from(new Uint8Array(bytes), (byte) => byte.toString(16).padStart(2, '0')).join('') ===
+    digest
+  );
+}
+
+// A quota failure leaves the old cache intact. Only an independently verified
+// image from that cache is eligible for offline fallback, never an old script.
+async function retainedGroveArtMatch(request, digest) {
+  try {
+    for (const name of (await caches.keys()).reverse()) {
+      if (!name.startsWith('study-portal-') || name === CACHE) continue;
+      const response = await matchSafely(await caches.open(name), request);
+      if (await matchesGroveArt(response, digest)) return response;
+    }
+  } catch (_) {}
+  return undefined;
 }
 
 // Only generic encyclopedia resources may use a retained migration cache.
@@ -280,23 +456,8 @@ self.addEventListener('fetch', (event) => {
   }
   const isEncy = u.pathname.startsWith(ENCYCLOPEDIA_PATH);
   const isIcon = isWorldIcon(u);
-  const isGroveArt =
-    !u.search &&
-    u.pathname.startsWith(GROVE_ART) &&
-    /^[a-z]+(-(small|back))?\.webp$/.test(u.pathname.slice(GROVE_ART.length));
-  const isKitchenArt =
-    !u.search &&
-    u.pathname.startsWith(KITCHEN_ART) &&
-    /^recipe-art-[0-4]\.webp$/.test(u.pathname.slice(KITCHEN_ART.length));
-  if (
-    !isGroveArt &&
-    !isKitchenArt &&
-    !appAsset &&
-    !isEncy &&
-    !isIcon &&
-    !LAZY_PORTRAITS.has(u.href)
-  )
-    return;
+  const artDigest = groveArtDigest(u);
+  if (!artDigest && !appAsset && !isEncy && !isIcon) return;
   /* Individual JSON is cached only after schema/revision validation by the encyclopedia loader. */ if (
     isEncy &&
     ['items/', 'status/'].some((part) => u.pathname.startsWith(ENCYCLOPEDIA_PATH + part))
@@ -345,6 +506,10 @@ self.addEventListener('fetch', (event) => {
       }
       const saved = await matchSafely(c, cacheKey);
       if (saved?.ok && (!isIcon || isPngResponse(saved))) return saved;
+      if (artDigest) {
+        const retained = await retainedGroveArtMatch(event.request, artDigest);
+        if (retained) return retained;
+      }
       if (isIcon && network?.ok) return new Response(null, { status: 502 });
       if (isEncy) {
         const retained = await retainedEncyclopediaMatch(event.request);
