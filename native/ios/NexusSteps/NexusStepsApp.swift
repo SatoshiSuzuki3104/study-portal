@@ -47,7 +47,7 @@ struct StepsView: View {
                     if let snapshot {
                         Text(snapshot.day.label + "　" + snapshot.count.formatted() + " 歩")
                             .font(.title2.bold())
-                        Text("HealthKit集約値・取得時刻 (snapshot.readAt.formatted(.dateTime.hour().minute()))")
+                        Text("HealthKit集約値・取得時刻（端末時刻） \(snapshot.readAt.formatted(.dateTime.hour().minute()))")
                             .font(.footnote)
                     } else {
                         Text("未取得").font(.title2)
