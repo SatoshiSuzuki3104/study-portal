@@ -252,7 +252,7 @@ export function kitchenPanel({ state, demo, run, onView, node, button, generated
       details.append(image);
     }
     if (art?.generated)
-      details.append(node('small', 'AI生成の完成イメージ（実際の調理結果ではありません）'));
+      details.append(node('small', '創作料理の完成イメージ（実際の調理結果ではありません）'));
     const reference = REFERENCE_PHOTOS[recipe.id];
     if (reference) {
       const credit = node('small', '参考実写：' + reference.subject + ' ｜ ');
@@ -453,7 +453,7 @@ export function kitchenPanel({ state, demo, run, onView, node, button, generated
     node(
       'p',
       generated
-        ? '森の料理は創作レシピです。画像はAI生成です。現実の作り方とゲーム内の幻想素材は別です。'
+        ? '森の料理は創作レシピです。画像は創作イメージです。現実の作り方とゲーム内の幻想素材は別です。'
         : '出典と参考写真のあるレシピを食材から探せます。',
     ),
     filters,
