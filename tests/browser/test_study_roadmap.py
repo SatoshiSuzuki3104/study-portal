@@ -558,6 +558,17 @@ def run_grove(browser, width):
     paper = dialog.locator('[data-stage-id="b11:cherry:0"]')
     paper.wait_for()
     assert paper.get_attribute("data-art-version") == "premium"
+    guide = dialog.get_by_text("科学博物館の展示ガイド", exact=True)
+    guide.click()
+    themes = dialog.get_by_label("展示テーマ", exact=True)
+    assert themes.input_value() == "spring-garden"
+    assert themes.locator("option").count() == 21
+    dialog.get_by_role("button", name="桜", exact=True).click()
+    source = dialog.get_by_role("link", name="出典を開く")
+    assert source.get_attribute("href").startswith("https://www.nps.gov/")
+    themes.select_option("cosmos")
+    assert source.count() == 0
+    guide.click()
     # The decoded photograph and transparent model atlas must both render.
     # Sample the pink blossoms above the watermill.
     assert paper.locator("canvas.nx-grove-landscape").evaluate(
