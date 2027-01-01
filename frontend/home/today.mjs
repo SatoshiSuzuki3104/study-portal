@@ -238,6 +238,74 @@ const SEASONAL_OBSERVANCES = {
     1021: '秋の土用入り',
   },
 };
+// Brief cultural explanations for the expandable calendar guide. These are not predictions.
+const ROKUYO_GUIDE = {
+  大安: ['たいあん／だいあん', '祝い事に向くとされてきた日。'],
+  赤口: ['しゃっこう', '祝い事を控え、正午ごろは吉とされた日。'],
+  先勝: ['せんしょう', '早めに動くことや午前が吉とされた日。'],
+  友引: ['ともびき', '慶事に用いられ、葬儀は避ける習慣がある日。'],
+  先負: ['せんぷ', '急がず穏やかに過ごし、午後が吉とされた日。'],
+  仏滅: ['ぶつめつ', '昔の暦では祝い事を控えるとされた日。'],
+};
+const CHOKU_GUIDE = {
+  建: ['たつ', '建てる・物事を始めることを表す。'],
+  除: ['のぞく', '災いなどを取り除くことを表す。'],
+  満: ['みつ', '物事が満ちることを表す。'],
+  平: ['たいら', '物事が平らに整うことを表す。'],
+  定: ['さだん', '物事を決め、定めることを表す。'],
+  執: ['とる', '物事を執り行うことを表す。'],
+  破: ['やぶる', '物事を破ることを表す。'],
+  危: ['あやぶ', '危うさに気をつける意味の暦注。'],
+  成: ['なる', '物事が成ることを表す。'],
+  納: ['おさん', '物事を納めることを表す（収とも書く）。'],
+  開: ['ひらく', '物事を開くことを表す。'],
+  閉: ['とづ', '物事を閉じることを表す。'],
+};
+const STEM_READINGS =
+  'きのえ きのと ひのえ ひのと つちのえ つちのと かのえ かのと みずのえ みずのと'.split(' ');
+const BRANCH_READINGS = 'ね うし とら う たつ み うま ひつじ さる とり いぬ い'.split(' ');
+const BRANCH_ICONS = ['🐭', '🐮', '🐯', '🐰', '🐉', '🐍', '🐴', '🐏', '🐵', '🐓', '🐕', '🐗'];
+const MANSION_READINGS =
+  'かく こう てい ぼう しん び き と ぎゅう じょ きょ き しつ へき けい ろう い ぼう ひつ し しん せい き りゅう せい ちょう よく しん'.split(
+    ' ',
+  );
+const MONTH_READINGS =
+  'むつき きさらぎ やよい うづき さつき みなづき ふみづき はづき ながつき かんなづき しもつき しわす'.split(
+    ' ',
+  );
+const CUSTOM_GUIDE = {
+  寅の日: ['とらのひ', '十二支の寅にあたる日。金運や旅立ちに結び付ける伝承がある。'],
+  巳の日: ['みのひ', '十二支の巳にあたる日。弁財天と結び付けられてきた。'],
+  己巳の日: ['つちのとみのひ', '60日周期の己巳にあたる日。弁財天にゆかりのある縁日。'],
+  一粒万倍日: [
+    'いちりゅうまんばいび',
+    '一粒の種が多く実るというたとえから、物事の始まりに結び付ける暦注。',
+  ],
+  天赦日: ['てんしゃにち', '天が万物を許すという伝承に由来する吉日の一つ。'],
+  不成就日: ['ふじょうじゅび', '物事の成就に向かないとされた伝統的な暦注。'],
+  天恩日: ['てんおんにち', '天の恵みを受ける日として、慶事に良いとされた。'],
+  重日: ['じゅうにち', '出来事が重なるという伝承に基づく巳の日・亥の日。'],
+};
+const OBSERVANCE_GUIDE = {
+  三が日: ['さんがにち', '1月1日から3日までの新年を祝う期間。', '🎍'],
+  書き初め: ['かきぞめ', '年が明けて初めて書道をする正月の習慣。', '🖌️'],
+  初夢: ['はつゆめ', '新年に見る最初の夢を大切にする習慣。', '💭'],
+  '人日の節句（七草）': ['じんじつのせっく', '七草がゆを食べ、無病息災を願う行事。', '🌱'],
+  '上巳の節句（ひな祭り）': [
+    'じょうしのせっく',
+    'ひな人形を飾り、子どもの健やかな成長を願う行事。',
+    '🎎',
+  ],
+  端午の節句: ['たんごのせっく', 'こいのぼりなどを飾り、子どもの成長を願う行事。', '🎏'],
+  七夕の節句: ['たなばたのせっく', '星にちなんだ伝説や短冊に願いを書く行事。', '🎋'],
+  重陽の節句: ['ちょうようのせっく', '菊を用いて長寿を願う五節句の一つ。', '🌼'],
+  大晦日: ['おおみそか', '一年の最後の日。年越しの準備をする。', '🔔'],
+  節分: ['せつぶん', '立春の前日。豆まきなどで福を願う行事。', '🫘'],
+  八十八夜: ['はちじゅうはちや', '立春から数えて88日目。農作業の季節の目安。', '🍃'],
+  入梅: ['にゅうばい', '暦で梅雨の時期に入る目安の日。実際の梅雨入りとは異なる。', '☔'],
+  半夏生: ['はんげしょう', '夏の農作業の区切りとされた雑節。', '🌿'],
+  二百十日: ['にひゃくとおか', '立春から数えて210日目。風雨に備える農事の目安。', '🌾'],
+};
 const KOYOMI_SOURCE = 'https://eco.mtk.nao.ac.jp/koyomi/yoko/';
 const TRADITION_SOURCE = 'https://www.ndl.go.jp/koyomi/chapter3/';
 const SEASON_SOURCE = 'https://www.koyomi8.com/sub/72kou.html';
@@ -476,6 +544,79 @@ export function calendarFor(date) {
   };
 }
 
+// The same calculated daily values feed both the compact labels and the detailed guide.
+export function calendarDetailsFor(calendar) {
+  const readingFor = (zodiac) =>
+    STEM_READINGS[STEMS.indexOf(zodiac[0])] + BRANCH_READINGS[BRANCHES.indexOf(zodiac[1])];
+  const zodiacIcon = (zodiac) => BRANCH_ICONS[BRANCHES.indexOf(zodiac[1])];
+  const entry = (value, [reading, description]) => ({ value, reading, description });
+  const card = (label, icon, entries) => ({ label, icon, entries });
+  const moonAge = Number(calendar.moon.match(/月齢 ([\d.]+)/)[1]);
+  // Approximate phase pictogram, not a computed illuminated fraction or an observation.
+  const moonIcon = ['🌑', '🌒', '🌓', '🌔', '🌕', '🌖', '🌗', '🌘'][
+    Math.round((moonAge / 29.53) * 8) % 8
+  ];
+  const cards = [
+    card('六曜（ろくよう）', '📜', [entry(calendar.rokuyo, ROKUYO_GUIDE[calendar.rokuyo])]),
+    card('旧暦（きゅうれき）', '📅', [
+      entry(calendar.lunar, ['', '月の満ち欠けと季節を基にした昔の暦での日付。']),
+    ]),
+    card('日干支（ひのえと）', zodiacIcon(calendar.zodiac), [
+      entry(calendar.zodiac, [
+        readingFor(calendar.zodiac),
+        '十干と十二支を組み合わせた60日周期の日の名前。',
+      ]),
+    ]),
+    card('十二直（じゅうにちょく）', '⚖️', [entry(calendar.choku, CHOKU_GUIDE[calendar.choku])]),
+    card('二十八宿（にじゅうはっしゅく）', '✨', [
+      entry(calendar.mansion, [
+        MANSION_READINGS[LUNAR_MANSIONS.indexOf(calendar.mansion.slice(0, -1))] + 'しゅく',
+        '古代中国の星座に由来し、暦注として28日周期で割り当てられる名前。',
+      ]),
+    ]),
+    card('和風月名・年干支', zodiacIcon(calendar.yearZodiac), [
+      entry(calendar.monthName + '・' + calendar.yearZodiac, [
+        MONTH_READINGS[JAPANESE_MONTHS.indexOf(calendar.monthName)] +
+          '・' +
+          readingFor(calendar.yearZodiac),
+        '現在の暦の月に当てた和風月名と、元日区切りの年の干支。',
+      ]),
+    ]),
+    card('月齢（げつれい）', moonIcon, [
+      entry(calendar.moon.replace('月齢 ', ''), [
+        '',
+        '新月から日本時間正午までの経過日数。月の絵は満ち欠けの目安。',
+      ]),
+    ]),
+  ];
+  if (calendar.customs.length)
+    cards.push(
+      card(
+        '暦注・選日（せんじつ）',
+        '☀️',
+        calendar.customs.map((value) => entry(value, CUSTOM_GUIDE[value])),
+      ),
+    );
+  if (calendar.observances.length) {
+    const values = calendar.observances.flatMap((value) => value.split('・'));
+    const guide = (value) => {
+      if (value.endsWith('土用入り'))
+        return ['どよういり', '季節が切り替わる前の土用の始まり。', '🍂'];
+      if (value.endsWith('彼岸入り'))
+        return ['ひがんいり', '春分・秋分を中心とした彼岸の始まり。', '🌸'];
+      return OBSERVANCE_GUIDE[value];
+    };
+    cards.push(
+      card(
+        '年中行事・雑節',
+        guide(values[0])[2],
+        values.map((value) => entry(value, guide(value))),
+      ),
+    );
+  }
+  return cards;
+}
+
 function dayTitle(date) {
   return Number(date.slice(5, 7)) + '月' + Number(date.slice(8)) + '日';
 }
@@ -639,6 +780,18 @@ const TODAY_STYLE = `
 #homeTodayFacts .nx-calendar-description { margin:5px 0 8px; font-size:13px; line-height:1.6; }
 #homeTodayFacts .nx-calendar-labels { display:flex; flex-wrap:wrap; gap:5px; margin:6px 0; }
 #homeTodayFacts .nx-calendar-tag { padding:3px 7px; border-radius:6px; border:1px solid var(--line,#cbd3dc); background:var(--panel,#fff); font-size:12px; }
+#homeTodayFacts .nx-calendar-details { margin:8px 0 0; }
+#homeTodayFacts .nx-calendar-details > summary { cursor:pointer; list-style:none; display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:36px; padding:6px 10px; border:1px solid var(--line,#cbd3dc); border-radius:8px; background:var(--panel,#fff); color:var(--accent,#087b6d); font-size:13px; font-weight:700; }
+#homeTodayFacts .nx-calendar-details > summary::-webkit-details-marker { display:none; }
+#homeTodayFacts .nx-calendar-details > summary::after { content:'⌄'; font-size:17px; }
+#homeTodayFacts .nx-calendar-details[open] > summary::after { content:'⌃'; }
+#homeTodayFacts .nx-calendar-detail-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr)); gap:8px; margin:10px 0 0; }
+#homeTodayFacts .nx-calendar-detail-card { min-width:0; padding:9px; border:1px solid var(--line,#cbd3dc); border-radius:8px; background:var(--panel,#fff); }
+#homeTodayFacts .nx-calendar-detail-header { display:flex; align-items:center; gap:6px; font-size:11px; font-weight:700; color:var(--accent,#087b6d); }
+#homeTodayFacts .nx-calendar-detail-icon { font-size:20px; flex:none; line-height:1.2; }
+#homeTodayFacts .nx-calendar-detail-value { display:block; font-size:16px; line-height:1.45; margin-top:5px; }
+#homeTodayFacts .nx-calendar-detail-entry + .nx-calendar-detail-entry { margin-top:8px; padding-top:8px; border-top:1px solid var(--line,#cbd3dc); }
+#homeTodayFacts .nx-calendar-detail-text { margin:4px 0 0; font-size:12px; line-height:1.5; }
 #homeTodayFacts .nx-calendar-note { font-size:11px; line-height:1.5; margin:6px 0 0; }
 #homeTodayFacts .nx-today-list { display:grid;gap:8px;margin:0;padding:0;list-style:none; }
 #homeTodayFacts .nx-today-item { display:grid;grid-template-columns:30px minmax(0,1fr); gap:9px; padding:9px 10px;border:1px solid var(--line,#cbd3dc); border-radius:9px; background:var(--field,#f5f7fa); }
@@ -652,6 +805,9 @@ const TODAY_STYLE = `
 `;
 
 function renderCalendar(output, date) {
+  const wasOpen =
+    output.dataset.date === date && output.querySelector('.nx-calendar-details')?.open;
+  output.dataset.date = date;
   output.replaceChildren();
   const calendar = calendarFor(date);
   if (!calendar) {
@@ -708,6 +864,31 @@ function renderCalendar(output, date) {
     ...calendar.observances,
   ])
     labels.append(element('span', 'nx-calendar-tag', value));
+  const details = element('details', 'nx-calendar-details', '');
+  details.open = Boolean(wasOpen);
+  const summary = element('summary', '', details.open ? '暦の詳細を閉じる' : '暦の詳細を見る');
+  details.addEventListener('toggle', () => {
+    summary.textContent = details.open ? '暦の詳細を閉じる' : '暦の詳細を見る';
+  });
+  const grid = element('div', 'nx-calendar-detail-grid', '');
+  for (const item of calendarDetailsFor(calendar)) {
+    const card = element('div', 'nx-calendar-detail-card', '');
+    const header = element('div', 'nx-calendar-detail-header', '');
+    const icon = element('span', 'nx-calendar-detail-icon', item.icon);
+    icon.setAttribute('aria-hidden', 'true');
+    header.append(icon, element('span', '', item.label));
+    card.append(header);
+    for (const detail of item.entries) {
+      const entry = element('div', 'nx-calendar-detail-entry', '');
+      entry.append(element('strong', 'nx-calendar-detail-value', detail.value));
+      if (detail.reading)
+        entry.append(element('span', 'nx-calendar-reading muted', detail.reading));
+      entry.append(element('p', 'nx-calendar-detail-text', detail.description));
+      card.append(entry);
+    }
+    grid.append(card);
+  }
+  details.append(summary, grid);
   const note = element(
     'p',
     'nx-calendar-note muted',
@@ -720,7 +901,7 @@ function renderCalendar(output, date) {
     ' ／ ',
     sourceLink(SEASON_SOURCE, '七十二候'),
   );
-  output.append(visual, labels, note);
+  output.append(visual, labels, details, note);
 }
 
 function start() {

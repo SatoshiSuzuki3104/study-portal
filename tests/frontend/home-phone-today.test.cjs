@@ -181,3 +181,41 @@ test('every seasonal term has one distinct local generated thumbnail', async () 
   assert.equal(seasonArtFor('芹乃栄'), 'assets/home-koyomi/season-01.webp');
   assert.equal(seasonArtFor('unknown'), null);
 });
+
+test('expandable calendar guide covers every supported daily value without additional data', async () => {
+  const { calendarFor, calendarDetailsFor } = await import('../../frontend/home/today.mjs');
+  const first = calendarDetailsFor(calendarFor('2027-01-01'));
+  assert.equal(first.length, 9);
+  assert.equal(first[0].entries[0].value, '仏滅');
+  assert.equal(first[2].entries[0].reading, 'かのえたつ');
+  assert.equal(first[4].entries[0].reading, 'きしゅく');
+  assert.equal(first[5].entries[0].reading, 'むつき・ひのとひつじ');
+  assert.equal(first[6].entries[0].value, '23.1');
+  assert.equal(first[8].entries[0].value, '三が日');
+  for (let stamp = Date.UTC(2026, 0, 1); stamp < Date.UTC(2028, 0, 1); stamp += 86400000) {
+    const date = new Date(stamp).toISOString().slice(0, 10);
+    const calendar = calendarFor(date);
+    const cards = calendarDetailsFor(calendar);
+    assert.equal(
+      cards.length,
+      7 + Number(Boolean(calendar.customs.length)) + Number(Boolean(calendar.observances.length)),
+    );
+    const entries = cards.flatMap((card) => {
+      assert.ok(card.label && card.icon, date);
+      return card.entries;
+    });
+    for (const item of entries) {
+      assert.ok(item.value && item.description, date);
+      assert.ok(!String(item.reading).includes('undefined'), date);
+    }
+    for (const value of [
+      ...calendar.customs,
+      ...calendar.observances.flatMap((value) => value.split('・')),
+    ]) {
+      assert.ok(
+        entries.some((entry) => entry.value === value),
+        date + ': ' + value,
+      );
+    }
+  }
+});
