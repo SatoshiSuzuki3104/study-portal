@@ -587,7 +587,7 @@ function el(tag,text,cl){let e=document.createElement(tag);e.textContent=text;if
 function renderNav(){let nav=$('nav');nav.replaceChildren();const f=$('filter').value.toLowerCase();let arr=data.filter(a=>a.id!=='gasC').sort((a,b)=>Number(state.fav.includes(b.id))-Number(state.fav.includes(a.id)));for(let a of arr){if(f&&!(`${a.n} ${a.id==='shase'?'設備士試験(空気調和・衛生工学)':''} ${a.subjects.map(x=>x.n).join(' ')}`.toLowerCase().includes(f)))continue;let b=el('button','',a.id===qual().id?'active':'');b.append(el('span',(state.fav.includes(a.id)?'★ ':'')+a.n),el('small',String(a.subjects.length)));b.onclick=()=>resumeQualification(a.id);nav.append(b)}}
 function renderHistory(){let h=$('history');h.replaceChildren();if(!state.recent.length)h.append(el('small','まだ記録がありません'));for(let r of state.recent.slice(0,7)){let row=el('div','','history'),b=el('button',r.label);b.onclick=()=>{if(window.portalHasDraft?.()&&!confirm('未保存の入力があります。問題を切り替えますか？'))return;state.sel={...r.sel};render()};row.append(b);h.append(row)}}
 function sp40CleanPrompt(t){return String(t||'').replace(/\x60{3}(?:html|css|javascript|js|svg)[^\n]*\n[\s\S]*?\x60{3}/gi,'').split('\n').map(line=>{if(/HTML教材|HTMLファイル|HTMLプレビュー|最終照合・品質確認|品質上の注記|専用描画|sp-(?:gallery|lesson|term)|<\/?(?:style|script|html|svg)\b/i.test(line))return '';if(/弁理士試験への横断展開/.test(line)&&/^\s*(?:[#・*\d.　]+\s*)?弁理士試験への横断展開/.test(line))return '';return line.split(/(?<=。|；|;)/).filter(clause=>!(/弁理士/.test(clause)&&(/横断展開|固定枠|特別扱い/.test(clause)||(/過去問|探索|類似|調査|検索|関連問/.test(clause)&&/必須|必ず|優先/.test(clause)))&&!/限定しない|優先しない|必須としない|対等|特別扱いしない/.test(clause))).join('')}).join('\n')}
-function gen(){const a=qual(),b=sub(),saved=state.prompts[subjectKey()],custom=isPreviousStudyDefault(saved)?null:saved;const flags=`科目固有の重点：${b.focus}${a.id==='pe2'?"\n【技術士二次の番号規則】選択科目名と区分（必須Ⅰ、Ⅱ-1、Ⅱ-2、Ⅲ、総監択一・記述）も照合。登録コードqは、この科目に指定された印刷番号と登録用qの対応に従う。区分が違う問題が混在する場合は事前照合で停止。論述の公式正答がない場合は独自答案例と採点観点を区別。総監の選択科目は対応する一般部門の同一問題を使用。":""}${a.id==='act'?"\n【アクチュアリー固有】日本アクチュアリー会の当該年度の問題・解答例を照合し、実際の大問・小問・第I部／第II部の区分を使用。確率・統計、保険数理、会計・投資は仮定・記号・単位・計算過程・近似・丸めを明示し、分布、時間軸、キャッシュフロー、感度分析、比較グラフで可視化。論述は論点整理、根拠、答案例、制度の出題時点と現行との差を区別。選択肢がない問題は無理に作らない。自治体電気職への関連性が低い場合は無理に関連付けず、信頼性・故障確率・設備更新費用・リスク評価等の共通論点のみ説明。":''}${a.id==='sc'?'\n【SC固有】公開された筆記過去問のみ対象。選択年度の当時の科目名・設問番号を使用し、科目B・旧午後Ⅰ/Ⅱは全設問を個別に扱う。長文全体と設問の対応、根拠箇所、解答例・採点講評、字数制約、引っかけを整理。攻撃の仕組みは防御・検知・安全な検証の観点で説明。自治体の情報系・制御系（OT）分離、監視制御設備、遠隔保守、認証、ログ、バックアップなど実際に関係する論点を図解。RFC・IPA・JPCERT/CC等で確認し、現行仕様と出題当時を区別。非公開CBTの実問題は求めず、公開済み教材で学ぶ。':''}\n${state.opts.visual?'【写真・図解重視】実物写真、模式図、断面図、構造図、回路図、系統図、グラフなど論点に合った異なる図を第4章11の画像取得・表示品質規則に従って示してください。機器は構成部品・材質・動作原理・信号やエネルギーの流れまで説明。文字だけの説明にしない。\n':''}${state.opts.practical?'【自治体電気職の実務】実務重要度を★1～5で評価し、関連が強ければ公共施設の設計・積算・工事監督・点検・更新への具体的な応用を設備写真・図とともに詳しく説明。関連が薄い場合は無理に関連付けず明示。吹田市役所の外観写真は不要。\n':''}${state.opts.detail?'前提から導出・適用条件・限界まで、類題に対応できる詳細な解説を優先。':'基礎説明の重複を避ける。第3.13節の構造化と、定義・根拠・条件・例外・必須の横断調査・比較・周辺知識はすべて維持する。'}`;const official=fireLocal()?'特類の年度別公開問題は未確認。手元教材を使用する。':officialLink()[0];const reference=fireLocal()?('手元教材：'+(fireMaterial('q')?.file||'問題用紙未確認')+' ／ '+(fireMaterial('a')?.file||'解答未確認')+'。問題画像またはPDFを添付する。ChatGPTは端末内パスを直接閲覧できない。添付がなければ問題文・答えを推測しない。年度版と日付版を混同しない。'):localMaterial()?('手元教材「'+localMaterial().label+'」／PDFまたは問題画像を利用者が添付する。端末内ファイル名・パスからChatGPTは直接閲覧できない。添付がない場合は事前照合ゲートの問題資料方針に従う。指定Web参照先（補助）：'+link()[0]):link()[0];const common=studyCommon();const extra=custom||(common!==baseCommon&&common!==legacyBaseCommon?common:'');const scope=genreScope(),question=b.sectionSize?registrationQuestion():printedQuestion(),rule=b.sectionSize?registrationRule(b.sectionSize,b.count):"";const packet=JSON.stringify({scope,rows:[{q:question,genre:'短いジャンル名',topic:'具体的な出題論点',tags:[],cards:[],laws:[],practice:[]}]});const finalBody=baseCommon.replace('各カードの形式：','cardsの先頭には通常の復習カード（最大30問）の枠外で、解説対象の実際の問題文を小問・正誤肢ごとに最大30件、掲載順で登録する。正誤を判断する選択式では、正答肢だけでなく全選択肢を必ず1肢1枚に分ける。5肢なら同じ大問のcardsに過去問を5枚入れ、共通設問だけの6枚目は作らない。各qには判断に必要な題材・前提条件とその肢の原文だけを入れる。冒頭の肢番号、(a)〜(d)の正誤について、①〜⑤から選べ等の解答指示は省く。組合せ問題は各記述を1枚ずつ登録し、解答番号の組合せ表は登録しない。本文で参照する記号・数式は残す。各aはその記述自体の「正しい／誤り」と短い根拠を必ず含め、誤りなら正しい内容も示す。「誤っているものを選べ」でも記述の正誤を逆転させない。出力前に原文の肢番号と照合し欠落・重複を直す。即答できる場合は {\"kind\":\"exam\",\"q\":\"必要な前提と個別の記述の原文\",\"a\":\"解説で確認した正答と短い理由\"}。計算・図表・記述・長文など即答困難な場合は {\"kind\":\"reference\",\"q\":\"内容の分かる原文抜粋（一部省略）\",\"a\":\"解説参照\"}。qは160字以内、aは240字以内。抜粋は必ず一部省略と明示。原文が不明なら作らない。派生問題を混ぜない。文字数制限時は通常カードを先に減らす。通常の各カードの形式：').replace(/STUDY_PORTAL_META \{"scope":"SCOPE_VALUE"[^\n]+/,()=> 'STUDY_PORTAL_META '+packet);const additional=flags+(extra?'\n\n【対象科目の追加設定（共通仕様・照合ゲートに従属し、競合する旧装飾・登録指示は無効）】\n'+sp40CleanPrompt(extra):'');return preflightRule({scope,question:rule?questionLabel():question,official,reference,mode:modeInstruction(),additional})+'\n\n'+(rule?finalBody.replace('実際に解説した元問題の印刷上の大問番号。整数。',rule).replace('実際に解説した元問題の印刷上の問番号を使用','区分を含む印刷番号に対応する登録用qを使用').replace('印刷上の実際の問番号を使用する。',rule):finalBody)}
+function gen(){const a=qual(),b=sub(),saved=state.prompts[subjectKey()],custom=isPreviousStudyDefault(saved)?null:saved;const flags=`科目固有の重点：${b.focus}${a.id==='pe2'?"\n【技術士二次の番号規則】選択科目名と区分（必須Ⅰ、Ⅱ-1、Ⅱ-2、Ⅲ、総監択一・記述）も照合。登録コードqは、この科目に指定された印刷番号と登録用qの対応に従う。区分が違う問題が混在する場合は事前照合で停止。論述の公式正答がない場合は独自答案例と採点観点を区別。総監の選択科目は対応する一般部門の同一問題を使用。":""}${a.id==='act'?"\n【アクチュアリー固有】日本アクチュアリー会の当該年度の問題・解答例を照合し、実際の大問・小問・第I部／第II部の区分を使用。確率・統計、保険数理、会計・投資は仮定・記号・単位・計算過程・近似・丸めを明示し、分布、時間軸、キャッシュフロー、感度分析、比較グラフで可視化。論述は論点整理、根拠、答案例、制度の出題時点と現行との差を区別。選択肢がない問題は無理に作らない。自治体電気職への関連性が低い場合は無理に関連付けず、信頼性・故障確率・設備更新費用・リスク評価等の共通論点のみ説明。":''}${a.id==='sc'?'\n【SC固有】公開された筆記過去問のみ対象。選択年度の当時の科目名・設問番号を使用し、科目B・旧午後Ⅰ/Ⅱは全設問を個別に扱う。長文全体と設問の対応、根拠箇所、解答例・採点講評、字数制約、引っかけを整理。攻撃の仕組みは防御・検知・安全な検証の観点で説明。自治体の情報系・制御系（OT）分離、監視制御設備、遠隔保守、認証、ログ、バックアップなど実際に関係する論点を図解。RFC・IPA・JPCERT/CC等で確認し、現行仕様と出題当時を区別。非公開CBTの実問題は求めず、公開済み教材で学ぶ。':''}\n${state.opts.visual?'【写真・図解重視】実物写真、模式図、断面図、構造図、回路図、系統図、グラフなど論点に合った異なる図を第4章11の画像取得・表示品質規則に従って示してください。機器は構成部品・材質・動作原理・信号やエネルギーの流れまで説明。文字だけの説明にしない。\n':''}${state.opts.practical?'【自治体電気職の実務】実務重要度を★1～5で評価し、関連が強ければ公共施設の設計・積算・工事監督・点検・更新への具体的な応用を設備写真・図とともに詳しく説明。関連が薄い場合は無理に関連付けず明示。吹田市役所の外観写真は不要。\n':''}${state.opts.detail?'前提から導出・適用条件・限界まで、類題に対応できる詳細な解説を優先。':'基礎説明の重複を避ける。第3.13節の構造化と、定義・根拠・条件・例外・必須の横断調査・比較・周辺知識はすべて維持する。'}`;const official=fireLocal()?'特類の年度別公開問題は未確認。手元教材を使用する。':officialLink()[0];const reference=fireLocal()?('手元教材：'+(fireMaterial('q')?.file||'問題用紙未確認')+' ／ '+(fireMaterial('a')?.file||'解答未確認')+'。問題画像またはPDFを添付する。ChatGPTは端末内パスを直接閲覧できない。添付がなければ問題文・答えを推測しない。年度版と日付版を混同しない。'):localMaterial()?('手元教材「'+localMaterial().label+'」／PDFまたは問題画像を利用者が添付する。端末内ファイル名・パスからChatGPTは直接閲覧できない。添付がない場合は事前照合ゲートの問題資料方針に従う。指定Web参照先（補助）：'+link()[0]):link()[0];const common=studyCommon();const extra=custom||(common!==baseCommon&&common!==legacyBaseCommon?common:'');const scope=genreScope(),question=b.sectionSize?registrationQuestion():printedQuestion(),rule=b.sectionSize?registrationRule(b.sectionSize,b.count):"";const packet=JSON.stringify({scope,rows:[{q:question,genre:'短いジャンル名',topic:'具体的な出題論点',tags:[],cards:[],laws:[],practice:[]}]});const finalBody=baseCommon.replace('各カードの形式：','cardsの先頭には通常の復習カード（最大30問）の枠外で、解説対象の実際の問題文を小問・正誤肢ごとに最大30件、掲載順で登録する。正誤を判断する選択式では、正答肢だけでなく全選択肢を必ず1肢1枚に分ける。5肢なら同じ大問のcardsに過去問を5枚入れ、共通設問だけの6枚目は作らない。各qには判断に必要な題材・前提条件とその肢の原文だけを入れる。冒頭の肢番号、(a)〜(d)の正誤について、①〜⑤から選べ等の解答指示は省く。組合せ問題は各記述を1枚ずつ登録し、解答番号の組合せ表は登録しない。本文で参照する記号・数式は残す。各aはその記述自体の「正しい／誤り」と短い根拠を必ず含め、誤りなら正しい内容も示す。「誤っているものを選べ」でも記述の正誤を逆転させない。出力前に原文の肢番号と照合し欠落・重複を直す。即答できる場合は {\"kind\":\"exam\",\"q\":\"必要な前提と個別の記述の原文\",\"a\":\"解説で確認した正答と短い理由\"}。計算・図表・記述・長文など即答困難な場合は {\"kind\":\"reference\",\"q\":\"内容の分かる原文抜粋（一部省略）\",\"a\":\"解説参照\"}。qは160字以内、aは240字以内。抜粋は必ず一部省略と明示。原文が不明なら作らない。派生問題を混ぜない。文字数制限時は通常カードを先に減らす。通常の各カードの形式：').replace(/STUDY_PORTAL_META \{"scope":"SCOPE_VALUE"[^\n]+/,()=> 'STUDY_PORTAL_META '+packet);const additional=flags+(extra?'\n\n【対象科目の追加設定（共通仕様・照合ゲートに従属し、競合する旧装飾・登録指示は無効）】\n'+sp40CleanPrompt(extra):'');return preflightRule({scope,question:rule?questionLabel():question,official,reference,mode:modeInstruction(),additional})+'\n\n'+(rule?finalBody.replace('実際に解説した元問題の印刷上の大問番号。整数。',rule).replace('実際に解説した元問題の印刷上の問番号を使用','区分を含む印刷番号に対応する登録用qを使用').replace('印刷上の実際の問番号を使用する。',rule):finalBody)+'\n\n'+String.raw`【数式形式】本文および暗記カードの問題・答え・ヒントの数式はLaTeXで記述する。文中は \(...\)、独立した数式は \[...\] とし、普通の日本語や単位を不必要に数式化しない。登録用JSON文字列ではバックスラッシュを二重にエスケープ（例：\\(\\frac{a}{b}\\)）し、数式や括弧を途中で切らない。 `}
 const studySourceChoices=new Map();
 const studySourcePreferenceKey='nexus.study.source.preferences';
 try{const saved=JSON.parse(localStorage.getItem(studySourcePreferenceKey)||'{}');for(const [id,mode] of Object.entries(saved||{}))if(data.some(a=>a.id===id)&&['attachment','web'].includes(mode))studySourceChoices.set(id,mode)}catch(e){}
@@ -943,7 +943,7 @@ window.portalRecommendStatus=function(s){if(recommendScope==='account'&&s!=='同
 
 // Topic metadata is generated from the actual problem, not guessed from the opaque ChatGPT URL.
 function genreScope(){return subjectKey()+'|'+state.sel.year}
-function genreInstruction(){return `【Study Portal自動分類・解説末尾】\n本文解説は従来どおり。最後に登録用の分類データを、1行のコードブロックで出力する。形式：STUDY_PORTAL_META ${JSON.stringify({scope:genreScope(),rows:[{q:registrationQuestion(),genre:'短いジャンル名',topic:'具体的な出題論点',tags:[],cards:[],laws:[],practice:[]}]})}\n上記の値は書式例。scopeはそのまま使い、rowsには実際に解説した全大問の登録番号（整数）${registrationRule(sub().sectionSize,sub().count)}、ジャンル（6〜14文字程度）、具体的論点（40文字以内）を入れる。年度・科目・試験回が選択と異なる問題、問番号や内容が特定できない問題は登録対象にせず、推測で埋めない。小問は大問にまとめる。類似問題や発展欄の話題は混ぜない。引用符・改行を含む有効なJSONで出力し、登録行は1行にする。事前照合ゲートが停止した場合は登録コード自体を出さない。照合済みだが登録可能な解説がない場合も出さない。さらに各rowに任意の tags（共通分野名・最大8件、例：熱力学、流体力学、電気機器）、cards（重要数値・公式・混同事項の自力復習用。大問ごとに15問を目安に最大30問。difficultyは基礎（定義・公式）、応用（条件を変えた計算・判断）、難問（複数条件・例外）のいずれか。各5問を目指し、根拠が不足する場合は減らす。重複・言い換えは禁止。cardsの先頭には通常の復習カード（最大30問）の枠外で、解説対象の実際の問題文を小問・正誤肢ごとに最大30件、掲載順で登録する。正誤を判断する選択式では、正答肢だけでなく全選択肢を必ず1肢1枚に分ける。5肢なら同じ大問のcardsに過去問を5枚入れ、共通設問だけの6枚目は作らない。各qには判断に必要な題材・前提条件とその肢の原文だけを入れる。冒頭の肢番号、(a)〜(d)の正誤について、①〜⑤から選べ等の解答指示は省く。組合せ問題は各記述を1枚ずつ登録し、解答番号の組合せ表は登録しない。本文で参照する記号・数式は残す。各aはその記述自体の「正しい／誤り」と短い根拠を必ず含め、誤りなら正しい内容も示す。「誤っているものを選べ」でも記述の正誤を逆転させない。出力前に原文の肢番号と照合し欠落・重複を直す。即答できる場合は {"kind":"exam","q":"必要な前提と個別の記述の原文","a":"解説で確認した正答と短い理由"}。計算・図表・記述・長文など即答困難な場合は {"kind":"reference","q":"内容の分かる原文抜粋（一部省略）","a":"解説参照"}。qは160字以内、aは240字以内。抜粋は必ず一部省略と明示。原文が不明なら作らない。派生問題を混ぜない。文字数制限時は通常カードを先に減らす。通常は各 {"difficulty":"基礎","q":"問い","a":"答え（単位含む）","hint":"成立条件・混同注意"}）、laws（改正の比較が確認できる場合のみ、最大3件、各 {"name":"法令・規格名","then":"出題時の規定","now":"確認時の規定","asof":"確認基準日","url":"原典URL"}）、practice（実務で役立つ具体的設備・作業、最大5件）を追加する。根拠不明の数値や改正はカード等に含めない。元問題の学習に直結する情報のみ。60,000文字を超えない1行の有効なJSONとし、任意項目がなければ空配列にする。`}
+function genreInstruction(){return `【Study Portal自動分類・解説末尾】\n本文解説は従来どおり。最後に登録用の分類データを、1行のコードブロックで出力する。形式：STUDY_PORTAL_META ${JSON.stringify({scope:genreScope(),rows:[{q:registrationQuestion(),genre:'短いジャンル名',topic:'具体的な出題論点',tags:[],cards:[],laws:[],practice:[]}]})}\n上記の値は書式例。scopeはそのまま使い、rowsには実際に解説した全大問の登録番号（整数）${registrationRule(sub().sectionSize,sub().count)}、ジャンル（6〜14文字程度）、具体的論点（40文字以内）を入れる。年度・科目・試験回が選択と異なる問題、問番号や内容が特定できない問題は登録対象にせず、推測で埋めない。小問は大問にまとめる。類似問題や発展欄の話題は混ぜない。引用符・改行を含む有効なJSONで出力し、登録行は1行にする。事前照合ゲートが停止した場合は登録コード自体を出さない。照合済みだが登録可能な解説がない場合も出さない。さらに各rowに任意の tags（共通分野名・最大8件、例：熱力学、流体力学、電気機器）、cards（重要数値・公式・混同事項の自力復習用。大問ごとに15問を目安に最大30問。difficultyは基礎（定義・公式）、応用（条件を変えた計算・判断）、難問（複数条件・例外）のいずれか。各5問を目指し、根拠が不足する場合は減らす。重複・言い換えは禁止。cardsの先頭には通常の復習カード（最大30問）の枠外で、解説対象の実際の問題文を小問・正誤肢ごとに最大30件、掲載順で登録する。正誤を判断する選択式では、正答肢だけでなく全選択肢を必ず1肢1枚に分ける。5肢なら同じ大問のcardsに過去問を5枚入れ、共通設問だけの6枚目は作らない。各qには判断に必要な題材・前提条件とその肢の原文だけを入れる。冒頭の肢番号、(a)〜(d)の正誤について、①〜⑤から選べ等の解答指示は省く。組合せ問題は各記述を1枚ずつ登録し、解答番号の組合せ表は登録しない。本文で参照する記号・数式は残す。各aはその記述自体の「正しい／誤り」と短い根拠を必ず含め、誤りなら正しい内容も示す。「誤っているものを選べ」でも記述の正誤を逆転させない。出力前に原文の肢番号と照合し欠落・重複を直す。即答できる場合は {"kind":"exam","q":"必要な前提と個別の記述の原文","a":"解説で確認した正答と短い理由"}。計算・図表・記述・長文など即答困難な場合は {"kind":"reference","q":"内容の分かる原文抜粋（一部省略）","a":"解説参照"}。qは160字以内、aは240字以内。抜粋は必ず一部省略と明示。原文が不明なら作らない。派生問題を混ぜない。文字数制限時は通常カードを先に減らす。通常は各 {"difficulty":"基礎","q":"問い","a":"答え（単位含む）","hint":"成立条件・混同注意"}）、laws（改正の比較が確認できる場合のみ、最大3件、各 {"name":"法令・規格名","then":"出題時の規定","now":"確認時の規定","asof":"確認基準日","url":"原典URL"}）、practice（実務で役立つ具体的設備・作業、最大5件）を追加する。根拠不明の数値や改正はカード等に含めない。元問題の学習に直結する情報のみ。60,000文字を超えない1行の有効なJSONとし、任意項目がなければ空配列にする。`+'\n\n'+String.raw`【数式形式】本文および暗記カードの問題・答え・ヒントの数式はLaTeXで記述する。文中は \(...\)、独立した数式は \[...\] とし、普通の日本語や単位を不必要に数式化しない。登録用JSON文字列ではバックスラッシュを二重にエスケープ（例：\\(\\frac{a}{b}\\)）し、数式や括弧を途中で切らない。 `}
 function genreFor(k){let g=state.records?.[k]?.genre;if(g&&typeof g.label==='string'&&g.label.trim())return g;let t=state.v15?.learning?.[k]?.topics;if(Array.isArray(t)&&typeof t[0]==='string'&&t[0].trim())return {label:t[0],topic:t.join('、'),source:'既存の学習論点'};return null}
 function renderCurrentGenre(){let g=genreFor(recordKey());$('currentGenre').textContent=g?'問'+questionLabel()+'：'+g.label+(g.topic?' ｜ '+g.topic:''):'問'+questionLabel()+'：ジャンル未分類';}
 function isGenrePacket(t){return /^(?:SP26:|STUDY_PORTAL_META\s+)/.test(String(t).trim().replace(/^```(?:json|text)?\s*/i,''))}
@@ -1018,7 +1018,24 @@ function sp32Shift(d,n){return new Date(Date.parse(d+'T00:00:00Z')+n*86400000).t
 function sp32Diff(a,b){return Math.round((Date.parse(a+'T00:00:00Z')-Date.parse(b+'T00:00:00Z'))/86400000)}
 function sp32Text(x,n){return typeof x==='string'?x.trim().slice(0,n):''}
 function sp32Keys(){return [...new Set([...Object.keys(state.answers||{}),...Object.keys(state.records||{}),...Object.keys(state.v15.learning||{}),...Object.keys(sp32Read('meta'))])].filter(k=>{let m=keyMeta(k);return m.id!=='gasC'&&m.sel.sub>=0&&Number.isInteger(m.sel.q)&&m.sel.q>0&&m.sel.q<=200})}
-const sp32EventCache=new WeakMap();function sp32Events(name,key){let source=sp32Read(name),index=sp32EventCache.get(source);if(!index){index=new Map();for(let e of Object.values(source))if(e&&typeof e.key==='string'&&typeof e.correct==='boolean'&&!e.cancelled&&sp32Date(e.date)){if(!index.has(e.key))index.set(e.key,[]);index.get(e.key).push(e)}sp32EventCache.set(source,index)}return [...(index.get(key)||[])]}
+const cardAliasCache = new WeakMap();
+function cardHistoryIds(cards, id) {
+  if (cards[id]?.retired && cards[id]?.mergedInto) return [id];
+  let reverse = cardAliasCache.get(cards);
+  if (!reverse) {
+    reverse = new Map();
+    for (const [oldId, card] of Object.entries(cards)) {
+      if (!card?.retired || typeof card.mergedInto !== 'string') continue;
+      if (!reverse.has(card.mergedInto)) reverse.set(card.mergedInto, []);
+      reverse.get(card.mergedInto).push(oldId);
+    }
+    cardAliasCache.set(cards, reverse);
+  }
+  const seen = new Set([id]);
+  for (const current of seen) for (const prior of reverse.get(current) || []) seen.add(prior);
+  return [...seen];
+}
+const sp32EventCache=new WeakMap();function sp32Events(name,key,includeAliases=true){let source=sp32Read(name),index=sp32EventCache.get(source);if(!index){index=new Map();for(let e of Object.values(source))if(e&&typeof e.key==='string'&&typeof e.correct==='boolean'&&!e.cancelled&&sp32Date(e.date)){if(!index.has(e.key))index.set(e.key,[]);index.get(e.key).push(e)}sp32EventCache.set(source,index)}return name==='cardReviews' && includeAliases ? cardHistoryIds(sp32Read('cards'),key).flatMap(id=>index.get(id)||[]) : [...(index.get(key)||[])]}
 function sp32Attempts(k){return [...(Array.isArray(learn(k).attempts)?learn(k).attempts:[]),...sp32Events('reviews',k)].filter(a=>a&&typeof a.correct==='boolean'&&sp32Date(a.date)).sort((a,b)=>(a.date+' '+(a.time||'')).localeCompare(b.date+' '+(b.time||'')))}
 function sp32Schedule(events, initial = todayJST(), shortenRetry = false) {
   let stage = -1, last = null, correct = 0, interval = 1;
@@ -1074,7 +1091,7 @@ function sp32Ingest(k,r,url,now){
     if (!exam.some(c => c.q === q && c.a === entry.a && c.url === entry.url)) exam.push(entry);
   }
   let count = exam.length - before;
-  let unique=(a,b)=>[...new Map([...a,...b].map(x=>[JSON.stringify(x),x])).values()];if(count||m.tags.length||m.laws.length||m.practice.length)sp32Write('meta',k,{...old,...(exam.length ? {exam} : {}),tags:unique(old.tags||[],m.tags).slice(0,24),laws:unique(old.laws||[],m.laws).slice(0,20),practice:unique(old.practice||[],m.practice).slice(0,20)});for(const c of m.cards){let id=sp32CardKey(k,c.q,c.a);if(!Object.hasOwn(sp32Read('cards'),id)){sp32Write('cards',id,{...c,key:k,url:url||null,created:now,source:'AI生成・未独立検証'});count++}}return count}
+  let unique=(a,b)=>[...new Map([...a,...b].map(x=>[JSON.stringify(x),x])).values()];if(count||m.tags.length||m.laws.length||m.practice.length)sp32Write('meta',k,{...old,...(exam.length ? {exam} : {}),tags:unique(old.tags||[],m.tags).slice(0,24),laws:unique(old.laws||[],m.laws).slice(0,20),practice:unique(old.practice||[],m.practice).slice(0,20)});for(const c of m.cards){let id=sp32CardKey(k,c.q,c.a);if(!Object.hasOwn(sp32Read('cards'),id)){sp32Write('cards',id,{...c,key:k,url:url||null,created:now,origin:'AI生成',aiCheckStatus:'AI未確認',aiCheckedDate:'',source:'',sourceUrl:'',independentVerification:'未独立検証'});count++}}return count}
 
 const sp32Taxonomy=[['電気回路',/電気回路|交流回路|直流回路|キルヒホッフ|インピーダンス|共振回路/],['電磁気学',/電磁気|電磁誘導|電界|磁界|クーロン|マクスウェル/],['電気機器',/電動機|誘導機|同期機|変圧器|発電機|電気機器/],['電力・受配電',/受配電|送電|配電|遮断器|保護継電|短絡|電力系統/],['熱力学',/熱力学|断熱|等温|エントロピー|エンタルピー|熱機関|冷凍サイクル|温位|圧縮機/],['伝熱・熱交換',/伝熱|熱交換|熱貫流|熱伝導|熱抵抗|放射伝熱/],['流体力学',/流体|ポンプ|揚程|ベルヌーイ|キャビテーション|管路|圧力損失|送風機/],['材料・構造力学',/材料力学|構造力学|応力|ひずみ|座屈|曲げ|圧力容器/],['空調・換気',/空調|換気|冷房|暖房|冷凍|湿り空気|空気調和/],['給排水・水処理',/給水|排水|浄水|下水|水処理|汚泥|凝集|活性汚泥/],['大気・気象',/気象|大気|低気圧|降水|雲物理|数値予報|渦度/],['燃焼・公害',/燃焼|排ガス|ばいじん|脱硫|脱硝|大気汚染/],['計測・制御',/計測|制御|センサ|測定|フィードバック|PID/],['通信・情報',/通信|ネットワーク|無線|暗号|情報セキュリティ/],['建築・施工',/コンクリート|鉄筋|施工|建築|仮設|型枠/],['防災・消防',/消防|防火|排煙|避難|消火|火災/],['法令・規格',/法令|規格|基準|条文|法規|告示/],['省エネルギー',/省エネ|エネルギー管理|効率改善|省電力/]];
 function sp32Groups(){let groups=new Map();for(const k of sp32Keys()){let m=sp32Read('meta')[k]||{},g=genreFor(k),topics=Array.isArray(learn(k).topics)?learn(k).topics:[],terms=[g?.label,...topics,...(Array.isArray(m.tags)?m.tags:[])].map(x=>sp32Text(x,60)).filter(Boolean),text=[...terms,g?.topic].join(' ');let tags=new Set(terms);for(const [name,re] of sp32Taxonomy)if(re.test(text))tags.add(name);for(const t of tags){if(!groups.has(t))groups.set(t,new Set());groups.get(t).add(k)}}return groups}
@@ -1153,13 +1170,15 @@ function recordCardReview(key, result) {
   persist();
 }
 
-function cardStats(id, card) {
-  const events = sp32Events('cardReviews', id);
+function cardStats(id, card, includeAliases = true) {
+  const events = sp32Events('cardReviews', id, includeAliases);
   const understood = events.filter(e => e.correct).length;
   const unknown = events.filter(e => e.result === '分からない').length;
   const wrong = events.filter(e => e.result === '間違えた').length;
   return {
-    総閲覧回数: Object.values(card.viewCounts || {}).reduce((sum, n) => sum + n, 0), 解いた回数: events.length,
+    総閲覧回数: (includeAliases ? cardHistoryIds(sp32Read('cards'), id) : [id]).reduce((sum, cardId) =>
+      sum + Object.values((cardId === id ? card : sp32Read('cards')[cardId])?.viewCounts || {})
+        .reduce((total, n) => total + n, 0), 0), 解いた回数: events.length,
     理解できた: understood, 分からない: unknown, 間違えた: wrong,
     旧覚えていない: events.length - understood - unknown - wrong
   };
@@ -1228,14 +1247,14 @@ const CARD_TEMPLATE_MAX_BYTES = 64 * 1024 * 1024;
 
 function exportCardTemplate(currentOnly) {
   const exams = currentOnly ? [qual()] : data;
-  const rows = [CARD_TEMPLATE_HEADER];
+  const rows = [[...CARD_TEMPLATE_HEADER, '生成元','AI確認状態','AI確認日','出典','根拠URL','独立検証状態']];
   for (const exam of exams) {
     exam.subjects.forEach((subject, sub) => {
       for (const year of years({ id: exam.id, sub })) {
         const count = scopeQuestionCount(exam, sub, year);
         for (let q = 1; q <= count; q++) {
           const key = recommendKey({ id: exam.id, sub, year, q });
-          rows.push([exam.n, exam.id, subject.n, year, q, key, '', '', '', '']);
+          rows.push([exam.n, exam.id, subject.n, year, q, key, '', '', '', '', '', '', '', '', '', '']);
         }
       }
     });
@@ -1251,10 +1270,10 @@ function exportCardCsv() {
     if (!card?.q || !card.a || typeof card.key !== 'string') continue;
     const record = {
       問題キー: card.key, 資格: keyMeta(card.key).qualification, 問題: card.q, 答え: card.a,
-      ヒント: card.hint, 難易度: cardDifficulty(card), ...cardStats(id, card),
+      ヒント: card.hint, 難易度: cardDifficulty(card), ...cardStats(id, card, false),
       元問題の解説閲覧回数: questionViewStats(card.key).total,
       元問題の解答回数: sp32Attempts(card.key).length,
-      非表示: card.retired ? 1 : 0, 出典: card.source
+      非表示: card.retired ? 1 : 0, ...cardProvenanceColumns(card)
     };
     if (!rows.length) rows.push([...Object.keys(record), CARD_CSV_FORMAT]);
     rows.push([...Object.values(record), '']);
@@ -1314,6 +1333,64 @@ function cardCsvOwner() {
   return globalThis.portalDiscoveryContext ? globalThis.portalDiscoveryContext()?.scope : state;
 }
 
+function cardValidCheckDate(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value + 'T00:00:00Z');
+  if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0,10) !== value) return false;
+  return value <= new Date(Date.now() + 9 * 3600000).toISOString().slice(0,10);
+}
+function cardSourceLinks(value) {
+  const urls = typeof value === 'string' ? value.split('｜').filter(Boolean) : [];
+  if (urls.length > 8 || urls.some(url => {
+    try { const parsed = new URL(url); return !['http:','https:'].includes(parsed.protocol) || parsed.username || parsed.password; }
+    catch { return true; }
+  })) throw Error('根拠URLが不正です');
+  return urls.join('｜');
+}
+function cardProvenanceFromCsv(item) {
+  const raw = String(item.出典 || '').trim();
+  const text = value => {
+    const str = String(value || '').trim();
+    if (str.length > 2048 || /[\u0000-\u001f\u007f]/.test(str)) throw Error('出典・確認情報の形式が不正です');
+    return str;
+  };
+  const structured = ['生成元','AI確認状態','AI確認日','根拠URL','独立検証状態'].some(key => Object.hasOwn(item,key));
+  let origin = text(item.生成元), aiCheckStatus = text(item.AI確認状態), aiCheckedDate = text(item.AI確認日);
+  let source = text(raw), sourceUrl = text(item.根拠URL);
+  if (!structured) {
+    const legacy = raw.replace(/^CSV申告（独立未確認）｜/, '').split('｜');
+    if (legacy[0] === 'AI生成・回答照合済' && legacy.length >= 4 && cardValidCheckDate(legacy[1])) {
+      origin = 'AI生成'; aiCheckStatus = 'AI確認済み'; aiCheckedDate = legacy[1];
+      source = legacy[2]; sourceUrl = legacy.slice(3).join('｜');
+    } else if (legacy[0] === 'AI生成・未独立検証') {
+      origin = 'AI生成'; source = '';
+    }
+  }
+  if (aiCheckStatus && !['AI確認済み','AI未確認'].includes(aiCheckStatus)) throw Error('AI確認状態が不正です');
+  if (aiCheckedDate && (!cardValidCheckDate(aiCheckedDate) || aiCheckStatus === 'AI未確認'))
+    throw Error('AI確認日または状態が不正です');
+  if (aiCheckStatus === 'AI確認済み' && !aiCheckedDate) throw Error('AI確認日が必要です');
+  return { origin: origin || 'CSV取込', aiCheckStatus: aiCheckedDate ? 'AI確認済み' : 'AI未確認',
+    aiCheckedDate, source, sourceUrl: cardSourceLinks(sourceUrl), independentVerification: '未独立検証' };
+}
+function cardProvenanceColumns(card) {
+  let provenance;
+  try {
+    provenance = cardProvenanceFromCsv(Object.hasOwn(card, 'aiCheckStatus') ? {
+      生成元: card.origin, AI確認状態: card.aiCheckStatus, AI確認日: card.aiCheckedDate,
+      出典: card.source, 根拠URL: card.sourceUrl, 独立検証状態: card.independentVerification
+    } : { 出典: card.source });
+  } catch { provenance = { origin: card.origin || '', aiCheckStatus:'AI未確認', aiCheckedDate:'',
+    source: card.source || '', sourceUrl:'', independentVerification:'未独立検証' }; }
+  return { 生成元: provenance.origin, AI確認状態: provenance.aiCheckStatus, AI確認日: provenance.aiCheckedDate,
+    出典: provenance.source, 根拠URL: provenance.sourceUrl, 独立検証状態: provenance.independentVerification };
+}
+function cardCheckLabel(card) {
+  const info = cardProvenanceColumns(card);
+  if (info.AI確認状態 !== 'AI確認済み' || !cardValidCheckDate(info.AI確認日)) return 'AI未確認';
+  const [year,month,day] = info.AI確認日.split('-');
+  return year + '年' + month + '月' + day + '日 AI確認済み（CSV申告・独立未検証）';
+}
 function importCardCsv(text, legacy = false, report = toast, owner = cardCsvOwner()) {
   const [header = [], ...rows] = parseCardCsv(text);
   if (!header.includes('問題') || !header.includes('答え') || new Set(header).size !== header.length)
@@ -1340,6 +1417,7 @@ function importCardCsv(text, legacy = false, report = toast, owner = cardCsvOwne
       throw Error((index + 2) + ' 行目の列数・問題・答え・難易度を確認してください');
     if (q.length > 160 || a.length > 240 || hint.length > 240)
       throw Error((index + 2) + ' 行目の文字数が上限を超えています（問題160・答え240・ヒント240）');
+    const provenance = cardProvenanceFromCsv(item);
     const id = sp32CardKey(key, q, a);
     if (Object.hasOwn(cards, id) || pending.has(id)) continue;
     const { sel } = keyMeta(key);
@@ -1349,7 +1427,7 @@ function importCardCsv(text, legacy = false, report = toast, owner = cardCsvOwne
       throw Error((index + 2) + ' 行目の問題キーが不正です');
     usedFallback ||= !item.問題キー;
     pending.set(id, { key, q, a, hint, difficulty, retired: item.非表示 === '1',
-      source: 'CSV取込・未検証', created: new Date().toISOString() });
+      ...provenance, created: new Date().toISOString() });
   }
   const summary = '重複 ' + (rows.length - pending.size - blank) + '枚・未入力 ' + blank + '行';
   if (!pending.size) return report('新規カードはありません（' + summary + '）');
@@ -1380,6 +1458,80 @@ function importCardCsv(text, legacy = false, report = toast, owner = cardCsvOwne
       rest ? nextBatch : null);
   }
   nextBatch();
+}
+
+function cardCsvReconcilePlan(targetText, mappingText, cards) {
+  const [header, ...rows] = parseCardCsv(targetText, true);
+  const [mappingHeader, ...mappingRows] = parseCardCsv(mappingText, true);
+  const targetColumns = ['問題キー','問題','答え','ヒント','難易度','出典',CARD_CSV_FORMAT];
+  const mappingColumns = ['旧問題キー','旧問題','旧答え','新問題キー','新問題','新答え','処理'];
+  const validHeader = (columns, required) => columns && new Set(columns).size === columns.length &&
+    required.every(name => columns.includes(name));
+  if (!validHeader(header, targetColumns) || !validHeader(mappingHeader, mappingColumns))
+    throw Error('整理済CSV v2と整理対応表の見出しを確認してください');
+  const decode = cell => cell.replace(/^'(?='|\s*[=+@-])/, '');
+  const rowObject = (columns, row) => {
+    if (row.length !== columns.length) throw Error('CSVの列数が不正です');
+    return Object.fromEntries(columns.map((column, i) => [column, decode(row[i])]));
+  };
+  const targets = new Map();
+  for (const row of rows) {
+    const item = rowObject(header, row);
+    const { 問題キー: key, 問題: q, 答え: a, ヒント: hint, 難易度: difficulty } = item;
+    if (!key.trim() || !q.trim() || !a.trim() || q.length > 160 || a.length > 240 ||
+        hint.length > 240 || !Object.hasOwn(difficultyColors, difficulty)) throw Error('整理済CSVの内容が不正です');
+    const { sel } = keyMeta(key);
+    const exam = data.find(x => x.id === sel.id);
+    if (!exam || sel.sub < 0 || !years(sel).includes(sel.year) || recommendKey(sel) !== key ||
+        !Number.isInteger(sel.q) || sel.q < 1 || sel.q > scopeQuestionCount(exam, sel.sub, sel.year))
+      throw Error('整理済CSVの問題キーが不正です');
+    const id = sp32CardKey(key, q, a);
+    if (targets.has(id)) throw Error('整理済CSVに同一カードが複数あります');
+    targets.set(id, { key, q, a, hint, difficulty, ...cardProvenanceFromCsv(item) });
+  }
+  const mappings = new Map(), groups = new Map();
+  let missing = 0;
+  for (const row of mappingRows) {
+    const item = rowObject(mappingHeader, row);
+    const oldId = sp32CardKey(item.旧問題キー, item.旧問題, item.旧答え);
+    const newId = sp32CardKey(item.新問題キー, item.新問題, item.新答え);
+    if (!item.旧問題キー.trim() || !item.旧問題.trim() || !item.旧答え.trim() ||
+        !targets.has(newId) || mappings.has(oldId)) throw Error('整理対応表の重複または対応先が不正です');
+    mappings.set(oldId, newId);
+    if (!groups.has(newId)) groups.set(newId, []);
+    const old = cards[oldId];
+    if (!old || old.key !== item.旧問題キー || old.q !== item.旧問題 || old.a !== item.旧答え) {
+      missing++; continue;
+    }
+    if (old.mergedInto && old.mergedInto !== newId) throw Error('すでに別のカードへ整理された項目があります');
+    groups.get(newId).push(oldId);
+  }
+  if (groups.size !== targets.size) throw Error('整理済CSVと対応表が一致しません');
+  for (const [oldId, newId] of mappings)
+    if (oldId !== newId && targets.has(oldId)) throw Error('整理先が別の整理元になっています');
+  const next = { ...cards };
+  let updated = 0, archived = 0, unmatched = 0;
+  for (const [id, target] of targets) {
+    const originals = groups.get(id);
+    if (!originals.length) { unmatched++; continue; }
+    const prior = cards[id];
+    if (prior?.mergedInto) throw Error('整理先はすでに非表示の整理元です');
+    if (prior && (prior.key !== target.key || prior.q !== target.q || prior.a !== target.a))
+      throw Error('整理先の識別子が一致しません');
+    const source = originals.map(oldId => cards[oldId]).find(card => card.key === target.key);
+    if (!prior && !source) { unmatched++; continue; }
+    const base = prior || { created: source.created || new Date().toISOString(),
+      url: source.url, retired: originals.every(oldId => cards[oldId].retired) };
+    const replacement = { ...base, ...target };
+    if (JSON.stringify(prior) !== JSON.stringify(replacement)) { next[id] = replacement; updated++; }
+    for (const oldId of originals) {
+      if (oldId === id) continue;
+      const old = cards[oldId];
+      if (old.retired && old.mergedInto === id) continue;
+      next[oldId] = { ...old, retired: true, mergedInto: id }; archived++;
+    }
+  }
+  return { cards: next, updated, archived, missing, unmatched };
 }
 
 function cardCsvControls() {
@@ -1425,8 +1577,39 @@ function cardCsvControls() {
     } catch (error) { report('CSV取込エラー：' + error.message); }
     finally { file.disabled = false; }
   };
+  const reconcile = el('input');
+  reconcile.type = 'file'; reconcile.accept = '.csv,text/csv'; reconcile.multiple = true; reconcile.hidden = true;
+  reconcile.onchange = async () => {
+    const files = [...reconcile.files]; reconcile.value = '';
+    try {
+      const owner = cardCsvOwner();
+      if (files.length !== 2 || files.some(file => file.size > CARD_TEMPLATE_MAX_BYTES))
+        throw Error('整理済CSVと整理対応表の2ファイルを選択してください（各64 MiB以下）');
+      const texts = await Promise.all(files.map(async file =>
+        new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer())));
+      const targetIndex = texts.findIndex(text => text.split(/\r?\n/, 1)[0].includes(CARD_CSV_FORMAT));
+      if (targetIndex < 0 || !owner || owner !== cardCsvOwner()) throw Error('CSVまたは利用者を確認してください');
+      const previous = sp32Data();
+      const plan = cardCsvReconcilePlan(texts[targetIndex], texts[1-targetIndex], previous.cards || {});
+      const summary = '更新 ' + plan.updated + '枚、履歴付き非表示 ' + plan.archived +
+        '枚、元カード未一致 ' + plan.missing + '行、未一致の整理先 ' + plan.unmatched +
+        '枚。未一致・記録されていないカードは変更しません。';
+      if (!plan.updated && !plan.archived) return report(summary + ' 変更なし。');
+      report(summary + ' 先に学習記録のJSONバックアップを保存してください。', () => {
+        if (owner !== cardCsvOwner() || previous !== sp32Data())
+          return report('利用者または学習記録が変化しました。再度2ファイルを選択してください。');
+        if (!confirm(summary + '\nJSONバックアップを保存済みですか？ 整理反映しますか？')) return;
+        state.v15.sp32 = { ...previous, cards: plan.cards }; persist();
+        if (typeof storageOK !== 'undefined' && !storageOK) {
+          state.v15.sp32 = previous; return report('保存できませんでした。整理反映は中止しました。');
+        }
+        sp32RenderCards(); report(summary + ' 反映しました。学習イベントは保持しています。');
+      });
+      status.append(answerAction('JSONバックアップを出力', () => $('export').click()));
+    } catch (error) { report('整理CSVエラー：' + error.message); }
+  };
   bar.append(toggle, answerAction('全カードをCSV出力', exportCardCsv),
-    answerAction('CSV取込', () => file.click()), legacyLabel, file,
+    answerAction('CSV取込', () => file.click()), answerAction('整理済CSV＋対応表を反映', () => reconcile.click()), legacyLabel, file, reconcile,
     el('small', 'テンプレートは未入力行を除き1,000枚ずつ登録（64 MiBまで）。通常CSVは1,000枚・2 MiBまで。問題キー省略時は選択中の問題に追加。履歴は出力のみ。'), menu, status);
   return bar;
 }
@@ -1437,6 +1620,44 @@ function cardDifficulty(card) {
     ? card.difficulty : '未分類';
 }
 
+function cardMathReady() {
+  if (window.nexusMathJaxPromise) return window.nexusMathJaxPromise;
+  window.nexusMathJaxPromise = new Promise((resolve, reject) => {
+    if (window.MathJax?.tex2svgPromise) return reject(Error('既存MathJaxとの競合'));
+    window.MathJax = { loader: { load: [] }, tex: { packages: ['base', 'ams'], maxBuffer: 8192, maxMacros: 1000 },
+      svg: { fontCache: 'none' }, options: { enableAssistiveMml: false, enableMenu: false }, startup: { typeset: false } };
+    const script = el('script');
+    script.src = './assets/world-encyclopedia/vendor/mathjax/tex-svg-full.js';
+    script.onload = () => {
+      const startup = window.MathJax?.startup?.promise;
+      if (!startup) return reject(Error('数式初期化不可'));
+      startup.then(() => resolve(window.MathJax), reject);
+    };
+    script.onerror = () => { script.remove(); reject(Error('数式ライブラリ未取得')); };
+    document.head.append(script);
+  }).catch(error => { window.nexusMathJaxPromise = null; throw error; });
+  return window.nexusMathJaxPromise;
+}
+function cardMathText(tag, value, className) {
+  const text = String(value || ''), node = el(tag, '', className);
+  let last = 0;
+  for (const match of text.matchAll(/\\\((.*?)\\\)|\\\[(.*?)\\\]/gs)) {
+    node.append(document.createTextNode(text.slice(last, match.index)));
+    const latex = match[1] ?? match[2], span = el('span', match[0]);
+    node.append(span); last = match.index + match[0].length;
+    if (!latex.trim() || latex.length > 240 || /\\(?:require|href|url|html\w*|class|style|cssId|unicode|includegraphics|input|def|gdef|edef|newcommand|renewcommand|catcode|csname|let)\b/i.test(latex)) continue;
+    cardMathReady().then(math => math.tex2svgPromise(latex, { display: match[2] !== undefined }))
+      .then(rendered => {
+        if (!span.isConnected || rendered.querySelector('[data-mml-node="merror"]')) return;
+        rendered.setAttribute('aria-label', latex);
+        const svg = rendered.querySelector('svg');
+        if (svg) svg.style.maxWidth = '100%';
+        span.replaceChildren(rendered);
+      }).catch(() => { /* Keep the original formula visible when offline or invalid. */ });
+  }
+  node.append(document.createTextNode(text.slice(last)));
+  return node;
+}
 function renderCardFace(face, id, c, shown, open) {
   const level = cardDifficulty(c);
   const badge = el('small', level);
@@ -1448,9 +1669,10 @@ function renderCardFace(face, id, c, shown, open) {
     const days = (Date.parse(today) - Date.parse(last.date)) / 86400000;
     if (days > 0) face.append(el('small', days + '日ぶりの再復習'));
   }
-  face.append(el('div', activityDateLabel(c.key), 'muted'), el('h3', c.q));
-  if (shown) face.append(el('strong', c.a), el('p', c.hint || '', 'sp32Notice'));
-  face.append(el('p', (c.source || '出典未確認') + '｜次回 ' + due, 'muted'),
+  face.append(el('div', activityDateLabel(c.key), 'muted'), cardMathText('h3', c.q));
+  if (shown) face.append(cardMathText('strong', c.a), cardMathText('p', c.hint || '', 'sp32Notice'));
+  const provenance = cardProvenanceColumns(c);
+  face.append(el('p', cardCheckLabel(c) + '｜' + (provenance.出典 || '出典未確認') + '｜次回 ' + due, 'muted'),
     answerAction('元の問題へ', open));
   watchCard(face, id, c);
 }
@@ -1662,8 +1884,8 @@ function setupDailyCheckIn() {
   header.append(title, toggle);
   function appendDetails(container, card) {
     if (!card) return;
-    if (card.hint) container.append(el('p', card.hint, 'sp32Notice'));
-    if (card.source) container.append(el('p', card.source, 'muted'));
+    if (card.hint) container.append(cardMathText('p', card.hint, 'sp32Notice'));
+    container.append(el('p', cardCheckLabel(card) + '｜' + (cardProvenanceColumns(card).出典 || '出典未確認'), 'muted'));
     if (!card.key) return;
     const links = answerEntries(card.key);
     const controls = el('div', '');
@@ -1746,9 +1968,9 @@ function setupDailyCheckIn() {
       const actions = el('div', '', 'row');
       night.append(el('h2', events.length ? '寝る前の一問一答が途中です' : '今日はまだ一問一答を解いていません'),
         el('p', day + ' ・ 今日の合計 ' + events.length + ' / 10問 ・ あと' + remaining + '問'), face, actions);
-      face.append(el('h3', card.q));
+      face.append(cardMathText('h3', card.q));
       actions.append(answerAction('答えを表示', () => {
-        face.append(el('strong', card.a));
+        face.append(cardMathText('strong', card.a));
         appendDetails(face, card);
         actions.replaceChildren(...['分からない', '間違えた', '理解できた'].map(result =>
           answerAction(result, () => {
@@ -1970,7 +2192,7 @@ function setupHomeReview() {
         (!question.url && links.length === 1 ? links[0] : null);
       const text = compactExamQuestion(question.q) + (!question.a && !question.q.includes('一部省略') ? '（一部省略）' : '');
       originalFace.append(el('small', (examPosition + 1) + ' / ' + rows.length + '　' + activityDateLabel(key)),
-        el('h3', text));
+        cardMathText('h3', text));
       const controls = el('div', '', 'row');
       if (rows.length > 1) controls.append(answerAction('前の過去問', () => show(examPosition - 1)),
         answerAction('次の過去問', () => show(examPosition + 1)));
@@ -1980,7 +2202,7 @@ function setupHomeReview() {
         const answer = el('p');
         const parts = question.a.split(/(正しくない|正しくありません|不正解|誤っている|誤っています|誤った|間違っている|間違い|誤り|正しい|正解)/g);
         parts.forEach((part, i) => {
-          if (!(i % 2)) return answer.append(part);
+          if (!(i % 2)) return answer.append(cardMathText('span', part));
           const word = el('strong', part);
           word.style.color = /^(正しい|正解)$/.test(part) ? '#2563eb' : '#dc2626';
           answer.append(word);
@@ -2151,7 +2373,7 @@ const refreshHomeReview = setupHomeReview();
 $('sp32CardFace')?.after(cardCsvControls());
 function sp32RenderCards(){refreshHomeReview?.();let ctx=sp412CardContext(),rows=ctx.rows;sp412RenderFilters(ctx);if(sp32CardCurrent){let i=rows.findIndex(([id])=>id===sp32CardCurrent);if(i>=0)sp32CardIndex=i}sp32CardIndex=Math.max(0,Math.min(rows.length-1,sp32CardIndex));let pair=rows[sp32CardIndex],face=$('sp32CardFace');if(pair?.[0]!==sp32CardCurrent)sp32CardShown=false;sp32CardCurrent=pair?.[0]||null;face.replaceChildren();$('sp32CardCount').textContent=rows.length?`${sp32CardIndex+1} / ${rows.length}`:'0枚';for(let id of ['sp32CardPrev','sp32CardNext','sp32CardReveal','sp32CardShuffle','sp32CardRight','sp32CardWrong','sp32CardUnknown'])$(id).disabled=!pair||(['sp32CardRight','sp32CardWrong','sp32CardUnknown'].includes(id)&&!sp32CardShown);$('sp32CardRetire').disabled=!pair;$('sp32CardRetire').textContent=pair?.[1]?.retired?'復元する':'非表示にする';if(pair?.[1]?.retired){$('sp32CardRight').disabled=true;$('sp32CardWrong').disabled=true;$('sp32CardUnknown').disabled=true}$('sp32CardReveal').textContent=sp32CardShown?'答えを隠す':'答えを表示';if(!pair){resetPresentation(face);face.append(el('p','条件に一致するカードはありません。閲覧日・資格・復習条件を変更するか、元の問題にカードを追加してください。','muted'));return}let [id,c]=pair;renderCardFace(face,id,c,sp32CardShown,()=>activityNavigate(c.key))}
 function sp32MoveCard(n){resetPresentation($('sp32CardFace'));let rows=sp32CardRows();if(!rows.length)return;sp32CardIndex=(sp32CardIndex+n+rows.length)%rows.length;sp32CardCurrent=null;sp32CardShown=false;sp32RenderCards()}
-$('sp32CardRetire').onclick=()=>{let id=sp32CardCurrent,c=sp32Read('cards')[id];if(!c)return;if(!confirm(c.retired?'このカードを復元しますか？':'このカードを非表示にしますか？（後で復元できます）'))return;sp32Write('cards',id,{...c,retired:!c.retired});persist();sp32CardCurrent=null;sp32CardShown=false;sp32RenderCards()};$('sp32CardPrev').onclick=()=>sp32MoveCard(-1);$('sp32CardNext').onclick=()=>sp32MoveCard(1);$('sp32CardReveal').onclick=()=>{sp32CardShown=!sp32CardShown;sp32RenderCards()};$('sp32CardShuffle').onclick=()=>{let rows=sp32CardRows(),choices=rows.map((r,i)=>i).filter(i=>rows[i][0]!==sp32CardCurrent);if(!rows.length)return;sp32CardIndex=choices.length?choices[Math.floor(Math.random()*choices.length)]:0;sp32CardCurrent=null;sp32CardShown=false;sp32RenderCards()};$('sp32CardFilter').onchange=()=>{sp32CardIndex=0;sp32CardCurrent=null;sp32RenderCards()};function sp32RateCard(result){if(!sp32CardCurrent||!sp32CardShown)return;let previous=sp32CardCurrent,oldIndex=sp32CardIndex;resetPresentation($('sp32CardFace'));recordCardReview(previous,result);let rows=sp32CardRows(),i=rows.findIndex(([id])=>id===previous);sp32CardIndex=rows.length?(i>=0?(i+1)%rows.length:oldIndex%rows.length):0;sp32CardCurrent=null;sp32CardShown=false;sp32RenderCards();toast('暗記カードの復習を記録しました')}$('sp32CardRight').onclick=()=>sp32RateCard('理解できた');$('sp32CardWrong').onclick=()=>sp32RateCard('間違えた');$('sp32CardUnknown').onclick=()=>sp32RateCard('分からない');$('sp32CardSave').onclick=()=>{let q=sp32Text($('sp32CardQ').value,160),a=sp32Text($('sp32CardA').value,240),hint=sp32Text($('sp32CardHint').value,240),k=recordKey();if(!q||!a)return toast('問いと答えを入力してください');let id=sp32CardKey(k,q,a);if(Object.hasOwn(sp32Read('cards'),id))return toast('同じカードが登録済みです');sp32Write('cards',id,{q,a,hint,key:k,source:'本人入力',created:new Date().toISOString()});for(let x of ['sp32CardQ','sp32CardA','sp32CardHint'])$(x).value='';persist();sp32CardCurrent=id;sp32CardShown=false;sp32RenderCards();toast('暗記カードを保存しました')};
+$('sp32CardRetire').onclick=()=>{let id=sp32CardCurrent,c=sp32Read('cards')[id];if(!c)return;if(!confirm(c.retired?'このカードを復元しますか？':'このカードを非表示にしますか？（後で復元できます）'))return;sp32Write('cards',id,{...c,retired:!c.retired,...(c.retired?{mergedInto:null}:{})});persist();sp32CardCurrent=null;sp32CardShown=false;sp32RenderCards()};$('sp32CardPrev').onclick=()=>sp32MoveCard(-1);$('sp32CardNext').onclick=()=>sp32MoveCard(1);$('sp32CardReveal').onclick=()=>{sp32CardShown=!sp32CardShown;sp32RenderCards()};$('sp32CardShuffle').onclick=()=>{let rows=sp32CardRows(),choices=rows.map((r,i)=>i).filter(i=>rows[i][0]!==sp32CardCurrent);if(!rows.length)return;sp32CardIndex=choices.length?choices[Math.floor(Math.random()*choices.length)]:0;sp32CardCurrent=null;sp32CardShown=false;sp32RenderCards()};$('sp32CardFilter').onchange=()=>{sp32CardIndex=0;sp32CardCurrent=null;sp32RenderCards()};function sp32RateCard(result){if(!sp32CardCurrent||!sp32CardShown)return;let previous=sp32CardCurrent,oldIndex=sp32CardIndex;resetPresentation($('sp32CardFace'));recordCardReview(previous,result);let rows=sp32CardRows(),i=rows.findIndex(([id])=>id===previous);sp32CardIndex=rows.length?(i>=0?(i+1)%rows.length:oldIndex%rows.length):0;sp32CardCurrent=null;sp32CardShown=false;sp32RenderCards();toast('暗記カードの復習を記録しました')}$('sp32CardRight').onclick=()=>sp32RateCard('理解できた');$('sp32CardWrong').onclick=()=>sp32RateCard('間違えた');$('sp32CardUnknown').onclick=()=>sp32RateCard('分からない');$('sp32CardSave').onclick=()=>{let q=sp32Text($('sp32CardQ').value,160),a=sp32Text($('sp32CardA').value,240),hint=sp32Text($('sp32CardHint').value,240),k=recordKey();if(!q||!a)return toast('問いと答えを入力してください');let id=sp32CardKey(k,q,a);if(Object.hasOwn(sp32Read('cards'),id))return toast('同じカードが登録済みです');sp32Write('cards',id,{q,a,hint,key:k,source:'本人入力',created:new Date().toISOString()});for(let x of ['sp32CardQ','sp32CardA','sp32CardHint'])$(x).value='';persist();sp32CardCurrent=id;sp32CardShown=false;sp32RenderCards();toast('暗記カードを保存しました')};
 // Plans: count unique questions within chosen date range; never infer exam dates.
 $('sp32PlanQual').replaceChildren(...data.filter(a=>!['gasC','patent'].includes(a.id)).map(a=>new Option(a.n,a.id)));
 function sp32PlanLoad(){let p=sp32Read('plans')[$('sp32PlanQual').value];if(p?.deleted)p=null;$('sp32ExamDate').value=p?.exam||'';$('sp32StartDate').value=p?.start||todayJST();$('sp32Goal').value=p?.goal||'';$('sp32GoalType').value=p?.type||'register'}

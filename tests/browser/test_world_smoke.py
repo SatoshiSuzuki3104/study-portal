@@ -25,7 +25,10 @@ def check_home_review(browser, document):
     page.route(url, lambda route: route.fulfill(content_type="text/html", body=markup))
     page.goto(url)
     html = HTML.read_text(encoding="utf-8")
-    code = html[html.index("function homeReviewQueue") : html.index("function sp32RenderCards")]
+    code = (
+        html[html.index("const cardAliasCache") : html.index("const sp32EventCache")]
+        + html[html.index("function homeReviewQueue") : html.index("function sp32RenderCards")]
+    )
     script = (
         """
         const $ = id => document.getElementById(id);
@@ -151,6 +154,27 @@ def check_home_review(browser, document):
     ]
     button("今日の再挑戦 1").click()
     expect(button("過去問の一問一答・解説")).to_have_count(0)
+    # Synthetic provenance and math fixture; the vendored script is served locally.
+    page.route(
+        "**/assets/world-encyclopedia/vendor/mathjax/tex-svg-full.js",
+        lambda route: route.fulfill(
+            path=ROOT / "assets/world-encyclopedia/vendor/mathjax/tex-svg-full.js",
+            content_type="application/javascript",
+        ),
+    )
+    page.evaluate(r"""() => {
+        const fixture = document.createElement('section');
+        fixture.id = 'cardMathFixture';
+        fixture.append(cardMathText('div', String.raw`通常文 \(\frac{1}{2}\)`),
+            cardMathText('div', String.raw`\(\href{https://example.com}{x}\)`));
+        document.body.append(fixture);
+        db.cards.x.aiCheckStatus = 'AI確認済み';
+        db.cards.x.aiCheckedDate = '2026-12-25';
+        fixture.append(el('p', cardCheckLabel(db.cards.x)));
+    }""")
+    expect(page.locator("#cardMathFixture mjx-container svg")).to_have_count(1, timeout=15000)
+    expect(page.locator("#cardMathFixture")).to_contain_text(r"\href")
+    expect(page.locator("#cardMathFixture")).to_contain_text("2026年12月25日 AI確認済み")
     # Synthetic exam packet, including a legacy link without stored question text.
     page.add_script_tag(
         content=(
