@@ -87,8 +87,8 @@ def run(engine_name):
         expect(labels).to_have_count(4)
         expect(labels.last).to_have_text(f"{day[:7]} (1/{int(day[-2:])}日)")
         expect(root.locator("[data-chart]")).to_contain_text("8,880")
-        expect(page.locator("#homeTodayFacts")).to_contain_text("合成科学の試験")
         assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+        expect(page.locator("#homeTodayFacts")).to_contain_text("合成科学の試験")
         assert len(requests) == 1
         root.get_by_text("スマホの歩数自動取り込み（設定）", exact=True).click()
         root.get_by_role("button", name="連携URLを発行").click()
