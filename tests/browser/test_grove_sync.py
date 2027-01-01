@@ -1,6 +1,7 @@
 """Isolated real IDB: synchronization replica application and transaction races."""
 
 import argparse
+import json
 import re
 from copy import deepcopy
 
@@ -52,6 +53,32 @@ def run(browser):
             scope, localStore:local, remoteStore:remote, now, qualificationIds
           });
           await repository.update(scope, saved => { saved.budget.weekday = 7; });
+          // Abort after the restore write is queued, before IDB can commit it.
+          const original = await repository.read(scope);
+          const put = IDBObjectStore.prototype.put;
+          let aborted = false;
+          IDBObjectStore.prototype.put = function (...args) {
+            const request = put.apply(this, args);
+            if (args[1] === scope && args[0].grove) {
+              this.transaction.abort();
+              aborted = true;
+            }
+            return request;
+          };
+          try {
+            await repository.update(scope, saved => {
+              backup.restoreVerifiedGroveBackup(
+                saved, remoteState.backup.data, scope, now, qualificationIds
+              );
+            });
+            throw Error('Aborted restore reported success');
+          } catch (error) {
+            if (!aborted || error.message === 'Aborted restore reported success') throw error;
+          } finally {
+            IDBObjectStore.prototype.put = put;
+          }
+          if (JSON.stringify(await repository.read(scope)) !== JSON.stringify(original))
+            throw Error('Partial restore persisted');
           const first = await go();
           let stored = await repository.read(scope);
           const exact = JSON.stringify(stored.grove) === JSON.stringify(remoteInitial.grove);
@@ -138,7 +165,7 @@ def run_two_devices(browser):
         return {"ok": True, "revision": revision}
 
     devices = []
-    for width in (1280, 390):
+    for width in (1280, 390, 820):
         ctx = browser.new_context(viewport={"width": width, "height": 850}, service_workers="block")
         ctx.route("**/*", serve_local)
         page = ctx.new_page()
@@ -170,8 +197,11 @@ def run_two_devices(browser):
               const localStore = sync.createGroveLocalStore({
                 repository, currentScope:() => scope, clock, qualificationIds
               });
-              window.portalDiscoveryContext = () => ({scope});
-              window.dispatchEvent(new Event('nexus-discovery-context'));
+              window.fixtureAccount = (target = scope) => {
+                window.portalDiscoveryContext = () => ({scope: target});
+                window.dispatchEvent(new Event('nexus-discovery-context'));
+              };
+              fixtureAccount();
               window.fixtureSnapshot = async () => {
                 const saved = await localStore.read(scope);
                 return {data:saved.backup.data, base:saved.base};
@@ -201,7 +231,7 @@ def run_two_devices(browser):
         ).click()
         page.locator("#grove-sync-status").wait_for(state="attached")
         devices.append((ctx, page))
-    pc, phone = (item[1] for item in devices)
+    pc, phone, tablet = (item[1] for item in devices)
     try:
         for ctx, _ in devices:
             ctx.set_offline(True)
@@ -218,11 +248,15 @@ def run_two_devices(browser):
         assert writes == [1, 2] and row["payload"]["legacy"] == "keep"
         reconnect(phone, 1)
         assert pc.evaluate("() => fixtureSnapshot()") == phone.evaluate("() => fixtureSnapshot()")
+        reconnect(tablet, 1)
+        tablet.context.set_offline(True)
         phone.context.set_offline(True)
         phone.evaluate("() => fixtureHarvest('phone-first', 1)")
         reconnect(phone, 2)
         pc.context.set_offline(True)
         reconnect(pc, 2)
+        reconnect(tablet, 2)
+        assert tablet.evaluate("() => fixtureSnapshot()") == pc.evaluate("() => fixtureSnapshot()")
         assert pc.evaluate("() => fixtureSnapshot()") == phone.evaluate("() => fixtureSnapshot()")
         for ctx, _ in devices:
             ctx.set_offline(True)
@@ -236,10 +270,104 @@ def run_two_devices(browser):
         remote = row["payload"]["groveReplica"]
         assert remote["revision"] == 3
         assert remote["backup"]["data"]["grove"]["ecosystem"]["events"][-1]["id"] == "pc-second"
+        saved_row = deepcopy(row)
+        saved_writes = writes.copy()
+        for _ in range(3):
+            phone.context.set_offline(True)
+            phone.locator("#grove-sync-status").filter(has_text="オフライン").wait_for()
+            phone.context.set_offline(False)
+            phone.locator("#grove-sync-status").filter(has_text="競合").wait_for()
+            assert phone.evaluate("() => fixtureSnapshot()") == before
+            assert row == saved_row and writes == saved_writes
+        phone.get_by_role("button", name="競合した森を比較").click()
+        box = phone.locator("#grove-conflict")
+        with phone.expect_download() as download:
+            box.get_by_text("この端末の森を保存", exact=True).click()
+        archive = download.value.path()
+        assert json.loads(archive.read_text())["data"] == before["data"]
+        local_file = {
+            "name": "phone.json",
+            "mimeType": "application/json",
+            "buffer": archive.read_bytes(),
+        }
+        phone.on("dialog", lambda dialog: dialog.accept())
+        apply = box.get_by_text("クラウドの森をこの端末に採用")
+        # A valid PC backup cannot stand in for the phone's unsynced harvest.
+        picker = box.get_by_label("端末の退避ファイル")
+        picker.set_input_files(
+            {
+                "name": "pc.json",
+                "mimeType": "application/json",
+                "buffer": json.dumps(remote["backup"]).encode(),
+            }
+        )
+        apply.click()
+        phone.get_by_text(
+            "この端末の最新のバックアップを選んでください。", exact=False
+        ).first.wait_for(state="attached")
+        assert phone.evaluate("() => fixtureSnapshot()") == before
+        assert row == saved_row and writes == saved_writes
+        picker.set_input_files(local_file)
+        # Pause after explicit confirmation but before the archive has been read.
+        # Closing the dialog or changing accounts must invalidate that choice.
+        for switch_account in (False, True):
+            phone.wait_for_function(
+                """() => document.querySelector('#grove-conflict input')
+                    ?.files[0]?.name === 'phone.json'"""
+            )
+            phone.evaluate("""() => {
+              const input = document.querySelector('#grove-conflict input');
+              const button = input.closest('section').querySelectorAll('button');
+              window.pendingApply = [...button].find(el => el.textContent.includes('採用'));
+              // FileList wrappers may change between evaluate and click in WebKit.
+              const read = File.prototype.text;
+              const original = Object.getOwnPropertyDescriptor(File.prototype, 'text');
+              File.prototype.text = function () {
+                if (this.name !== 'phone.json') return read.call(this);
+                if (original) Object.defineProperty(File.prototype, 'text', original);
+                else delete File.prototype.text;
+                return new Promise(resolve => {
+                  window.resumeFile = () => resolve(read.call(this));
+                });
+              };
+            }""")
+            apply.click()
+            phone.wait_for_function("typeof window.resumeFile === 'function'")
+            if switch_account:
+                phone.evaluate("() => fixtureAccount('another-account')")
+                phone.locator("#nx-roadmap-launch").wait_for()
+                assert box.count() == 0
+                phone.evaluate("() => fixtureAccount()")
+            else:
+                phone.locator("#nx-roadmap-dialog").get_by_role(
+                    "button", name="閉じる", exact=True
+                ).first.click()
+            phone.evaluate("() => { resumeFile(); delete window.resumeFile; }")
+            phone.wait_for_function("!window.pendingApply.disabled")
+            assert phone.evaluate("() => fixtureSnapshot()") == before
+            phone.locator("#nx-roadmap-launch").click()
+            phone.locator("#nx-roadmap-dialog").get_by_role(
+                "button", name="森で遊ぶ", exact=True
+            ).click()
+            box.get_by_text("競合した森を比較").click()
+            box.get_by_label("端末の退避ファイル").set_input_files(local_file)
+        row.update(revision=6, updated_at="v6")
+        remote["revision"] = 4
+        apply.click()
+        phone.get_by_text("クラウドの森が変わりました。", exact=False).first.wait_for(
+            state="attached"
+        )
+        assert phone.evaluate("() => fixtureSnapshot()") == before
+        box.get_by_text("変更せず保留").click()
+        box.get_by_text("競合した森を比較").click()
+        box.get_by_label("端末の退避ファイル").set_input_files(local_file)
+        apply.click()
+        box.wait_for(state="hidden")
+        assert phone.evaluate("() => fixtureSnapshot()")["data"] == remote["backup"]["data"]
         # Even a successful legacy row replacement cannot trigger a blind re-upload.
         pc.context.set_offline(True)
         preserved = pc.evaluate("() => fixtureSnapshot()")
-        row.update(revision=6, updated_at="v6", payload={"legacy": "keep"})
+        row.update(revision=7, updated_at="v7", payload={"legacy": "keep"})
         pc.context.set_offline(False)
         pc.locator("#grove-sync-status").filter(has_text="競合").wait_for()
         assert pc.evaluate("() => fixtureSnapshot()") == preserved
@@ -259,5 +387,5 @@ if __name__ == "__main__":
             run(browser)
             run_two_devices(browser)
     print(
-        "PASS: real IDB replica transfer, scope, timer, transaction races and separate PC/mobile contexts"
+        "PASS: real IDB replica transfer, scope, timer, transaction races and separate PC/mobile/tablet contexts"
     )

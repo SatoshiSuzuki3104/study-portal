@@ -114,15 +114,79 @@ def check_home_touch(browser):
     page.evaluate("portalDB.flush()")
     page.reload()
     expect(page.locator("#homeTodo output")).to_have_text(["0", "5", "10"] + ["—"] * 9)
+    # A fresh launch must shuffle after IndexedDB restoration, not the empty startup state.
+    seed = page.evaluate("""() => {
+      for (const id of ['onehand-a', 'onehand-b'])
+        sp32Write('cards', id, {key: 'den|理論|2024|7', q: id, a: '確認解答'});
+      let seed = 1;
+      while (homeCardPosition('onehand-b', seed) < homeCardPosition('onehand-a', seed)) seed++;
+      state.homeReviewProgress = {seed, position: homeCardPosition('onehand-a', seed),
+        revealed: null, updated: Date.now()};
+      persist();
+      let next = 1;
+      while (next === seed || homeCardPosition('onehand-a', next) < homeCardPosition('onehand-b', next)) next++;
+      return next;
+    }""")
+    saved = page.evaluate("state.homeReviewProgress")
+    page.evaluate("portalDB.flush()")
+    page.add_init_script(f"Math.random = () => {seed} / 4294967296")
+    page.reload()
+    question = page.locator("#homeReview > .sp32Face h3")
+    expect(question).to_have_text("onehand-b")
+    assert page.evaluate("state.homeReviewProgress") == saved
+    page.locator("#homeReview > .sp32Face .homeReviewSwipe").tap()
+    expect(page.locator("#homeReview > .sp32Face strong")).to_have_text("確認解答")
+    page.evaluate("portalDB.flush()")
+    page.reload()
+    expect(question).to_have_text("onehand-b")
+    expect(page.locator("#homeReview > .sp32Face strong")).to_have_text("確認解答")
     page.evaluate("""() => {
       sp32Write('meta', 'den|理論|2024|7', {exam:[{q:'確認問題', a:'正しい。逆は誤りです。'}]});
       refreshHomeReview();
     }""")
     face = page.locator("#pastExamFace")
-    face.get_by_text("答えを表示", exact=True).tap()
+    swipe = face.locator(".homeReviewSwipe")
+    expect(swipe).to_be_visible()
+    swipe.tap()
     answer = face.locator("p").filter(has_text="正しい")
     assert answer.inner_text() == "正しい。逆は誤りです。"
     expect(answer.locator("strong")).to_have_text(["正しい", "誤り"])
+    # The real HOME layout keeps the touch surface reachable at narrow phone widths.
+    for width in (320, 390, 430):
+        page.set_viewport_size({"width": width, "height": 844})
+        swipe.scroll_into_view_if_needed()
+        box = swipe.bounding_box()
+        assert box and box["width"] >= 76 and box["height"] >= 76
+        assert width - box["x"] - box["width"] <= 12
+        grades = face.locator(".homeReviewGrade")
+        for index, offset in enumerate((-92, -46, 46, 92)):
+            grade = grades.nth(index).bounding_box()
+            assert grade["x"] == box["x"] - (80 if index in (1, 2) else 0)
+            assert grade["y"] + grade["height"] / 2 == box["y"] + box["height"] / 2 + offset
+        assert box["x"] >= 0 and box["x"] + box["width"] <= width
+        assert box["y"] >= 0 and box["y"] + box["height"] <= 844
+    page.set_viewport_size({"width": 1280, "height": 844})
+    expect(swipe).to_be_hidden()
+    expect(face.get_by_role("button", name="理解してる", exact=True)).to_be_enabled()
+    page.set_viewport_size({"width": 390, "height": 844})
+    swipe.scroll_into_view_if_needed()
+    box = swipe.bounding_box()
+    x, y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+    session = page.context.new_cdp_session(page)
+    for kind, points in (
+        ("touchStart", [{"x": x, "y": y}]),
+        ("touchMove", [{"x": x - 60, "y": y - 35}]),
+        ("touchEnd", []),
+    ):
+        session.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": points})
+    session.detach()
+    expect(face).to_contain_text("期限が来た過去問はありません")
+    review = page.evaluate("Object.values(sp32Read('cardReviews'))")
+    assert len(review) == 1 and review[0]["result"] == "理解してる"
+    assert (
+        page.evaluate("sp32CardSchedule(Object.values(sp32Read('cardReviews'))[0].key, {}).due")
+        == "2027-01-04"
+    )
     page.context.close()
 
 
@@ -1151,16 +1215,16 @@ def check_filter_sync(desktop, phone):
         sp32Write('cards', 'sample', {key:'den|理論|2024|1', difficulty:'難問', q:'Question', a:'Answer'});
         sp32RenderCards();
     }""")
-    selector = '#homeReview button[value="den"]'
+    selector = '#homeReview > .reviewMenus button[value="den"]'
     for label in ("資格", "難易度"):
-        desktop.locator("#homeReview summary").filter(has_text=label).click()
+        desktop.locator("#homeReview > .reviewMenus summary").filter(has_text=label).click()
     desktop.locator(selector).click()
     with desktop.expect_response(lambda r: r.url.endswith("/rpc/study_portal_commit")):
         desktop.get_by_role("checkbox", name="難問", exact=True).uncheck()
     expect(desktop.locator("#syncBadge")).to_have_text("同期済み")
     sync_device(phone)
     for label in ("資格", "難易度"):
-        phone.locator("#homeReview summary").filter(has_text=label).click()
+        phone.locator("#homeReview > .reviewMenus summary").filter(has_text=label).click()
     qualification = phone.locator(selector)
     hard = phone.get_by_role("checkbox", name="難問", exact=True)
     expect(qualification).to_have_attribute("aria-pressed", "false")
@@ -1360,7 +1424,7 @@ def check_review_resume(desktop, phone):
     sync_device(phone)
     sync_device(desktop)
     expect(desktop.locator("#homeReview .sp32Face strong")).to_have_text("Answer")
-    click(desktop, "理解できた")
+    click(desktop, "理解してる")
     assert current(desktop) == order[4]
     sync_device(desktop)
     sync_device(phone)
