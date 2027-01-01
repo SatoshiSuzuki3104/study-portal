@@ -4,6 +4,7 @@ import {
   createLedgerRepository,
   dateMs,
   daysUntil,
+  upcomingExam,
   emptyLedger,
   finishSession,
   forecast,
@@ -423,6 +424,7 @@ function cycleInfo(active) {
   return { label, detail: round + 1 + 'セット目　' + label + '　集中累計 ' + net };
 }
 function renderTick() {
+  if (scope && countdownDay !== jstDate(Date.now())) renderCountdown();
   const active = ledger.active;
   const label = active ? timeLabel(Date.now() - active.start) : '◷';
   launch.textContent = label;
@@ -752,6 +754,46 @@ async function openMiniTimer() {
     miniOpening = false;
   }
 }
+const countdown = node('section', '', 'card');
+countdown.id = 'homeExamCountdown';
+countdown.hidden = true;
+document.getElementById('homePane')?.prepend(countdown);
+let countdownDay = '';
+
+function renderCountdown() {
+  const expanded = countdown.querySelector('details')?.open ?? false;
+  countdown.replaceChildren();
+  countdown.hidden = !scope || scope !== hostScope();
+  if (countdown.hidden) return;
+  const now = Date.now();
+  countdownDay = jstDate(now);
+  const exams = [];
+  for (const id of ledger.targets) {
+    const plan = ledger.plans[id];
+    if (plan?.status === 'acquired') continue;
+    const exam = upcomingExam(id, plan?.exam || hostPlan(id).exam, now);
+    if (exam) exams.push({ ...exam, id });
+  }
+  exams.sort((a, b) => a.days - b.days);
+  countdown.hidden = !exams.length;
+  if (!exams.length) return;
+  const more = node('details');
+  more.open = expanded;
+  more.append(node('summary', 'ほかの試験（' + (exams.length - 1) + '件）'));
+  for (const [index, exam] of exams.entries()) {
+    const row = node('div');
+    row.append(
+      node(
+        'strong',
+        nameOf(exam.id) + '試験' + (exam.days ? 'まで あと' + exam.days + '日' : 'は本日'),
+      ),
+      node('small', '　' + exam.date.replaceAll('-', '/') + '（' + exam.source + '）'),
+    );
+    (index ? more : countdown).append(row);
+  }
+  if (exams.length > 1) countdown.append(more);
+}
+
 const homeHarvest = node('section', '', 'card');
 homeHarvest.id = 'homeGroveHarvest';
 homeHarvest.hidden = true;
@@ -837,6 +879,7 @@ async function collectAtHome(target, snapshot) {
 function updateState(next) {
   if (ledger.active && ledger.active.id !== next.active?.id) studyAudio.pause();
   ledger = next;
+  renderCountdown();
   renderHomeHarvest();
   updateJournal();
   syncResults();

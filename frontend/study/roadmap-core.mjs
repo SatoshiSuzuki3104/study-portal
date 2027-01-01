@@ -31,6 +31,40 @@ export function daysUntil(date, now) {
   return deadline === null ? null : Math.round((deadline - dateMs(jstDate(now))) / DAY_MS);
 }
 
+// First exam day estimates based on the usual exam weekends in 2027.
+// Regional and individually scheduled exams require a personal plan.
+const ESTIMATED_EXAMS = {
+  met: '2027-08-29',
+  pe: '2027-11-28',
+  den: '2027-08-21',
+  den2: '2027-11-14',
+  arch: '2027-07-25',
+  design2: '2027-09-12',
+  sekoE: '2027-07-11',
+  sekoP: '2027-09-05',
+  sekoT: '2027-09-05',
+  energy: '2027-08-01',
+  polA: '2027-10-03',
+  polW: '2027-10-03',
+  bmee: '2027-06-20',
+  gasK: '2027-11-14',
+  patent: '2027-05-16',
+};
+
+export function upcomingExam(id, personal, now) {
+  // 第67回 https://www.jmbsc.or.jp/jp/examination/examination-3.html
+  const official = id === 'met' ? '2027-01-31' : null;
+  for (const [date, source] of [
+    [personal, '登録日程'],
+    [official, '公式日程'],
+    [ESTIMATED_EXAMS[id], '予測'],
+  ]) {
+    const days = daysUntil(date, now);
+    if (days !== null && days >= 0) return { date, source, days };
+  }
+  return null;
+}
+
 export function emptyLedger() {
   return {
     schema: 1,
