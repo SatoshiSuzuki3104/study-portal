@@ -108,6 +108,24 @@ const ENTRY_URL = new URL(ENTRY, APP_ROOT).href;
 const LEGACY_ENTRY_PATH = new URL('./index.html', APP_ROOT).pathname;
 const ENCYCLOPEDIA_PATH = new URL('./assets/world-encyclopedia/', APP_ROOT).pathname;
 const WORLD_ICONS_PATH = new URL('./assets/world-icons/', APP_ROOT).pathname;
+// Keep the real install handler within the bounded static health probe, before the growing art digest map.
+const APP_ASSETS = new Map(
+  ASSETS.map((asset) => {
+    const url = new URL(asset, APP_ROOT);
+    return [url.pathname, url.href];
+  }),
+);
+self.addEventListener('install', (event) =>
+  event.waitUntil(
+    (async () => {
+      const c = await caches.open(CACHE);
+      await c.addAll(
+        Array.from(APP_ASSETS.values(), (url) => new Request(url, { cache: 'reload' })),
+      );
+      await self.skipWaiting();
+    })(),
+  ),
+);
 // BEGIN GENERATED GROVE ART SHA256
 const GROVE_ART_DIGESTS = {
   'assets/startup/asto.webp': '6127360d429b539b356b2513b1755575631165852b98de0a1c66c0c57c8fa274',
@@ -288,23 +306,6 @@ const GROVE_ART_DIGESTS = {
     'd086ac88632c4f74381e4f3eb309ce2194e14e5ea345cf4c6796cafabc49ecbf',
 };
 // END GENERATED GROVE ART SHA256
-const APP_ASSETS = new Map(
-  ASSETS.map((asset) => {
-    const url = new URL(asset, APP_ROOT);
-    return [url.pathname, url.href];
-  }),
-);
-self.addEventListener('install', (event) =>
-  event.waitUntil(
-    (async () => {
-      const c = await caches.open(CACHE);
-      await c.addAll(
-        Array.from(APP_ASSETS.values(), (url) => new Request(url, { cache: 'reload' })),
-      );
-      await self.skipWaiting();
-    })(),
-  ),
-);
 self.addEventListener('activate', (event) =>
   event.waitUntil(
     (async () => {

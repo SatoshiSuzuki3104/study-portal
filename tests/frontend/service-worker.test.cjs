@@ -127,6 +127,20 @@ function worker(
     skipped: () => skipped,
   };
 }
+test('actual install registration is inside the bounded static probe before the growing digest map', () => {
+  const probe = fs.readFileSync(
+    path.join(__dirname, '../../scripts/nexus_sre_static_probe.py'),
+    'utf8',
+  );
+  const limit = Number(/^LIMIT = (\d+)$/m.exec(probe)?.[1]);
+  assert.ok(Number.isSafeInteger(limit) && limit > 0);
+  const bytes = Buffer.from(src);
+  const registration = Buffer.from("self.addEventListener('install'");
+  assert.ok(bytes.subarray(0, limit).includes(registration));
+  assert.ok(
+    bytes.indexOf(registration) < bytes.indexOf(Buffer.from('// BEGIN GENERATED GROVE ART SHA256')),
+  );
+});
 test('install caches all declared app files and preserves compatibility entrypoints', async () => {
   const w = worker();
   await w.lifecycle('install');
