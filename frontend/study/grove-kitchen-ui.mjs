@@ -76,6 +76,17 @@ export function kitchenPanel({ state, demo, run, onView, node, button }) {
   const pageSize = 18;
   const result = node('p', '', 'nx-kitchen-results');
   result.setAttribute('role', 'status');
+  const homeIds = KITCHEN_RECIPES.filter(
+    (row) => row.sourceUrl && !recipeArtFor(row.id)?.generated,
+  ).map((row) => row.id);
+  const forestIds = new Set(
+    KITCHEN_RECIPES.filter((row) => row.gameRecipeId && recipeArtFor(row.id)?.generated).map(
+      (row) => row.gameRecipeId,
+    ),
+  );
+  const collected = [...forestIds].filter((id) =>
+    Object.hasOwn(state.recipeDiscoveries, id),
+  ).length;
   const diarySummary = node('p', '料理写真登録・AI評価の進捗を読み込み中', 'nx-kitchen-results');
   diarySummary.setAttribute('role', 'status');
   const pages = node('div', '', 'nx-grove-line nx-kitchen-pages');
@@ -320,16 +331,28 @@ export function kitchenPanel({ state, demo, run, onView, node, button }) {
     if (recipe.season) details.append(node('small', recipe.season));
     if (recipe.notes) details.append(node('small', recipe.notes));
     if (recipe.safety) details.append(node('p', recipe.safety, 'nx-kitchen-safety'));
+    diarySummary.hidden = !homeIds.includes(recipe.id);
     details.append(
-      kitchenDiary({
-        scope: state.scope,
-        demo,
-        recipe,
-        recipeIds: KITCHEN_RECIPES.map((row) => row.id),
-        node,
-        button,
-        summary: diarySummary,
-      }),
+      diarySummary.hidden
+        ? node(
+            'small',
+            '幻想料理の収集率（森で調理できる料理） ' +
+              collected +
+              '/' +
+              forestIds.size +
+              '（' +
+              (forestIds.size ? Math.floor((100 * collected) / forestIds.size) : 0) +
+              '%）。おうちレシピの写真進捗には含みません。',
+          )
+        : kitchenDiary({
+            scope: state.scope,
+            demo,
+            recipe,
+            recipeIds: homeIds,
+            node,
+            button,
+            summary: diarySummary,
+          }),
     );
     details.append(node('h3', '森で料理する'));
     if (recipe.gameRecipeId) {
@@ -436,8 +459,8 @@ export function kitchenPanel({ state, demo, run, onView, node, button }) {
   root.append(
     node('h2', '森のキッチン'),
     node('p', '料理のシリーズ、収穫した食材から現実の料理を探す。'),
-    ...(demo ? [] : [diarySummary]),
     filters,
+    ...(demo ? [] : [diarySummary]),
     layout,
     notice,
   );

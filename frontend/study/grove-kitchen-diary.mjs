@@ -50,7 +50,11 @@ export function diaryProgress(records, recipeIds) {
   );
   const rated = new Set(
     records
-      .filter((row) => catalog.has(row.recipeId) && row.rating?.suitable === true)
+      .filter(
+        (row) =>
+          catalog.has(row.recipeId) &&
+          evaluations(row).some((item) => item.rating.suitable === true),
+      )
       .map((row) => row.recipeId),
   );
   const percent = (count) => (catalog.size ? Math.round((count / catalog.size) * 1000) / 10 : 0);
@@ -61,6 +65,115 @@ export function diaryProgress(records, recipeIds) {
     postedPercent: percent(posted.size),
     ratedPercent: percent(rated.size),
   };
+}
+
+export function evaluations(row) {
+  return row.history ?? (row.rating ? [{ rating: row.rating, evaluatedAt: row.evaluatedAt }] : []);
+}
+
+// A single transaction captures both stores, even during edits in another tab.
+async function snapshot(scope) {
+  const rows = [];
+  await transaction(['entries', 'photos'], 'readonly', (tx) => {
+    const cursor = tx.objectStore('entries').index('scope').openCursor(scope);
+    cursor.onsuccess = () => {
+      const item = cursor.result;
+      if (!item) return;
+      const request = tx.objectStore('photos').get([scope, item.value.id]);
+      request.onsuccess = () => {
+        if (!request.result?.jpeg) {
+          tx.abort();
+          return;
+        }
+        const { id, recipeId, createdAt } = item.value;
+        rows.push({
+          id,
+          recipeId,
+          createdAt,
+          history: evaluations(item.value),
+          jpeg: request.result.jpeg,
+        });
+        item.continue();
+      };
+    };
+  });
+  return rows;
+}
+
+const encode = (value) => new TextEncoder().encode(value);
+async function archiveKey(password, salt) {
+  if (password.length < 12) throw Error('短いパスワード');
+  const key = await crypto.subtle.importKey('raw', encode(password), 'PBKDF2', false, [
+    'deriveKey',
+  ]);
+  return crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt, iterations: 600000, hash: 'SHA-256' },
+    key,
+    { name: 'AES-GCM', length: 256 },
+    false,
+    ['encrypt', 'decrypt'],
+  );
+}
+
+async function archive(scope, password, file) {
+  const bytes = file
+    ? new Uint8Array(await file.arrayBuffer())
+    : crypto.getRandomValues(new Uint8Array(28));
+  const key = await archiveKey(password, bytes.slice(0, 16));
+  const params = {
+    name: 'AES-GCM',
+    iv: bytes.slice(16, 28),
+    additionalData: encode('kitchen-v1/' + scope),
+  };
+  if (!file) {
+    const rows = await snapshot(scope);
+    return new Blob([
+      bytes,
+      await crypto.subtle.encrypt(params, key, encode(JSON.stringify(rows))),
+    ]);
+  }
+  const data = await crypto.subtle.decrypt(params, key, bytes.subarray(28));
+  const rows = JSON.parse(new TextDecoder().decode(data));
+  if (!Array.isArray(rows)) throw Error('形式不正');
+  const date = (value) => typeof value === 'string' && new Date(value).toISOString() === value;
+  return rows.map(({ id, recipeId, createdAt, history, jpeg }) => {
+    if (
+      typeof id !== 'string' ||
+      !/^[a-f0-9-]{36}$/.test(id) ||
+      typeof recipeId !== 'string' ||
+      !/^[\w-]{1,100}$/.test(recipeId) ||
+      !date(createdAt) ||
+      typeof jpeg !== 'string' ||
+      jpeg.length > PHOTO_LIMIT ||
+      !/^data:image\/jpeg;base64,\/9j\/[a-zA-Z0-9+/]+=*$/.test(jpeg)
+    )
+      throw Error('形式不正');
+    const checked = history.map(({ rating, evaluatedAt }) => {
+      if (!date(evaluatedAt)) throw Error('日時不正');
+      return { rating: gradePhoto(rating), evaluatedAt };
+    });
+    return {
+      entry: { scope, id, recipeId, createdAt, history: checked, ...checked.at(-1) },
+      photo: { scope, id, jpeg },
+    };
+  });
+}
+
+async function restoreMissing(rows) {
+  let count = 0;
+  await transaction(['entries', 'photos'], 'readwrite', (tx) => {
+    const entries = tx.objectStore('entries');
+    for (const { entry, photo } of rows) {
+      const check = entries.get([entry.scope, entry.id]);
+      check.onsuccess = () => {
+        if (check.result) return;
+        entries.add(entry);
+        tx.objectStore('photos').add(photo);
+        count++;
+      };
+    }
+  });
+  return count;
 }
 
 function openDiary() {
@@ -115,7 +228,10 @@ function saveRating(row, rating) {
     const request = store.get([row.scope, row.id]);
     request.onsuccess = () => {
       const entry = request.result;
-      if (entry) store.put({ ...entry, rating, evaluatedAt: new Date().toISOString() });
+      if (entry) {
+        const latest = { rating, evaluatedAt: new Date().toISOString() };
+        store.put({ ...entry, ...latest, history: [...evaluations(entry), latest] });
+      }
     };
   });
 }
@@ -153,6 +269,10 @@ export function kitchenDiary({ scope, demo, recipe, recipeIds, node, button, sum
   panel.append(node('h3', '料理フォト日誌'));
   if (demo) {
     panel.append(node('p', '試遊中は写真登録・AI評価を行いません。'));
+    return panel;
+  }
+  if (!scope || scope === 'guest' || window.portalDiscoveryContext?.()?.scope !== scope) {
+    summary.textContent = '写真日誌には本人ログインが必要です。';
     return panel;
   }
   const status = node('p', '', 'nx-kitchen-results');
@@ -203,13 +323,75 @@ export function kitchenDiary({ scope, demo, recipe, recipeIds, node, button, sum
     status,
     history,
   );
+  const backup = node('details');
+  const password = document.createElement('input');
+  password.type = 'password';
+  password.autocomplete = 'new-password';
+  password.setAttribute('aria-label', 'バックアップ用パスワード');
+  const source = document.createElement('input');
+  source.type = 'file';
+  source.accept = '.nxphoto';
+  source.setAttribute('aria-label', '復元ファイル');
+  async function transfer(importing) {
+    if (!isVisible() || busy) return;
+    const selected = source.files?.[0];
+    if (password.value.length < 12 || (importing && !selected)) {
+      status.textContent = '12文字以上のパスワードと、復元時はファイルを指定してください。';
+      return;
+    }
+    busy = true;
+    try {
+      const data = await archive(scope, password.value, importing ? selected : null);
+      if (!isVisible()) return;
+      if (importing) {
+        if (
+          !window.confirm(
+            data.length + '件を確認しました。既存の投稿は変更せず、不足する投稿を追加しますか？',
+          )
+        )
+          return;
+        const count = await restoreMissing(data);
+        if (!isVisible()) return;
+        status.textContent = count + '件を復元しました。';
+        await refresh();
+      } else {
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(data);
+        link.download = 'kitchen-' + Date.now() + '.nxphoto';
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+        status.textContent = '保存先でバックアップを確認してください。';
+      }
+    } catch {
+      status.textContent =
+        '処理できません。アカウント・パスワード・ファイル・空き容量を確認してください。';
+    } finally {
+      password.value = '';
+      busy = false;
+    }
+  }
+  let busy = false;
+  backup.append(
+    node('summary', '写真と評価の完全バックアップ'),
+    node(
+      'p',
+      '全料理の登録済み縮小写真・日時・全評価を暗号化します。撮影原本は含みません。復元には同じアカウントとパスワード（12文字以上）が必要です。',
+    ),
+    password,
+    button('暗号化して保存', () => transfer(false)),
+    source,
+    button('不足分を復元', () => transfer(true)),
+  );
+  panel.append(backup);
+  let revision = 0;
   async function refresh() {
+    const generation = ++revision;
     try {
       const entries = await listEntries(scope);
-      if (!isVisible()) return;
+      if (generation !== revision || !isVisible()) return;
       const progress = diaryProgress(entries, recipeIds);
       summary.textContent =
-        '料理写真登録 ' +
+        '現実の料理写真登録 ' +
         progress.posted +
         '/' +
         progress.total +
@@ -226,12 +408,21 @@ export function kitchenDiary({ scope, demo, recipe, recipeIds, node, button, sum
       const rows = entries
         .filter((row) => row.recipeId === recipe.id)
         .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+      const best = rows
+        .flatMap(evaluations)
+        .map((item) => item.rating)
+        .filter((r) => r.suitable)
+        .sort((a, b) => b.total - a.total)[0];
+      if (best)
+        history.append(
+          node('strong', 'この料理の最高得点 ' + best.total + '点（' + best.rank + '）'),
+        );
       if (!rows.length) history.append(node('p', 'まだ写真がありません。'));
       for (const row of rows) {
         const card = node('article', '', 'nx-kitchen-diary-entry');
         card.append(node('small', '登録日時：' + new Date(row.createdAt).toLocaleString('ja-JP')));
         const photo = await photoFor(scope, row.id);
-        if (!isVisible()) return;
+        if (generation !== revision || !isVisible()) return;
         if (!photo?.jpeg) {
           card.append(node('p', '写真を読み込めません'));
           history.append(card);
@@ -242,8 +433,7 @@ export function kitchenDiary({ scope, demo, recipe, recipeIds, node, button, sum
         image.alt = recipe.name + 'の登録写真';
         image.loading = 'lazy';
         card.append(image);
-        if (row.rating) {
-          const rating = row.rating;
+        for (const { rating, evaluatedAt } of [...evaluations(row)].reverse()) {
           card.append(
             node(
               'strong',
@@ -268,7 +458,7 @@ export function kitchenDiary({ scope, demo, recipe, recipeIds, node, button, sum
           card.append(
             node('p', rating.impression),
             node('p', '改善点：' + rating.advice),
-            node('small', '評価日時：' + new Date(row.evaluatedAt).toLocaleString('ja-JP')),
+            node('small', '評価日時：' + new Date(evaluatedAt).toLocaleString('ja-JP')),
           );
         }
         const key = scope + ':' + row.id;

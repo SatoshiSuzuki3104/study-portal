@@ -1024,9 +1024,33 @@ def run_kitchen_diary(browser, width):
     )
     assert page.evaluate("calls") == 1
     page.once("dialog", lambda prompt: prompt.accept())
+    page.get_by_role("button", name="もう一度AI評価").click()
+    page.get_by_text("この料理の最高得点 98点（SSS）").wait_for()
+    page.get_by_text("SSS ｜ 98/100点", exact=True).nth(1).wait_for()
+    page.locator("summary").click()
+    password = page.get_by_label("バックアップ用パスワード")
+    password.fill("synthetic-test-key")
+    with page.expect_download() as download:
+        page.get_by_text("暗号化して保存").click()
+    archive = download.value.path()
+    assert b"data:image" not in archive.read_bytes()
+    page.once("dialog", lambda prompt: prompt.accept())
     page.get_by_role("button", name="この記録を削除").click()
     page.get_by_text("まだ写真がありません。").wait_for()
     assert "0/2（0%）" in page.locator("#progress").inner_text()
+    password.fill("synthetic-test-key")
+    page.get_by_label("復元ファイル").set_input_files(archive)
+    page.once("dialog", lambda prompt: prompt.accept())
+    page.get_by_text("不足分を復元").click()
+    page.get_by_text("SSS ｜ 98/100点", exact=True).nth(1).wait_for()
+    assert page.evaluate("calls") == 2
+    page.evaluate("renderDiary('account-b')")
+    page.locator("summary").click()
+    password.fill("synthetic-test-key")
+    page.get_by_label("復元ファイル").set_input_files(archive)
+    page.get_by_text("不足分を復元").click()
+    page.get_by_text("処理できません。", exact=False).wait_for()
+    assert page.locator("img").count() == 0
     context.close()
 
 
