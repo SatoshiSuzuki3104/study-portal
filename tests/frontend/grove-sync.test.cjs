@@ -330,3 +330,139 @@ test('HOME cannot reissue credits after offline edits or a stale nonempty snapsh
   assert.equal(harvestFromHome({ ...received, homeHarvestTarget: 'all' }, scope, now + 2), 0);
   assert.deepEqual(received, spent.data);
 });
+
+test('conflict review requires an exact archive and never revives a spent harvest', async () => {
+  const { sync, base, save, changed, local } = await fixture();
+  const phone = await save(changed('phone', 1));
+  const pc = await save(changed('pc', 1));
+  let remote = { revision: 2, backup: await save(changed('other', 2)) };
+  let writes = 0;
+  const review = () =>
+    sync.reviewGroveConflict({
+      scope,
+      now: () => now + 200,
+      qualificationIds,
+      localStore: {
+        read: async () => ({ backup: phone, base }),
+        commit: async () => {
+          writes++;
+          return false;
+        },
+      },
+      remoteStore: { read: async () => remote },
+    });
+  assert.equal((await review()).acceptShared, undefined);
+  remote = { revision: 2, backup: pc };
+  const choice = await review();
+  await assert.rejects(choice.acceptShared(pc), /バックアップ/);
+  remote = { revision: 2, backup: local };
+  await assert.rejects(choice.acceptShared(phone), /クラウド/);
+  assert.equal(writes, 0);
+  remote = { revision: 2, backup: pc };
+  await assert.rejects(choice.acceptShared(phone), /端末の森/);
+  assert.equal(writes, 1);
+});
+
+test('asymmetric conflict can adopt shared only after both exact archives without rewriting cloud', async () => {
+  const { sync, initial, local, save, changed } = await fixture();
+  const [, backup, core, adapter, , log] = await modules;
+  const copy = structuredClone(initial);
+  const later = now + 25 * 60_000 + 1;
+  copy.sessions.push({
+    id: 'local-only',
+    qualification: 'met',
+    subject: '',
+    mode: 'nexus',
+    review: false,
+    start: now + 1,
+    end: later,
+  });
+  adapter.enqueueGroveStudy(copy, 'local-only');
+  adapter.claimGroveStudy(copy, scope, 'sync-seed', later);
+  log.syncTrees(copy, scope, later);
+  const deviceArchive = await save(copy, later + 100);
+  const cloudArchive = await save(changed('remote-harvest', 1));
+  assert.equal(deviceArchive.data.sessions.length, 2);
+  assert.equal(deviceArchive.data.grove.ecosystem.trees.length, 4);
+  assert.equal(cloudArchive.data.sessions.length, 1);
+  assert.equal(cloudArchive.data.grove.ecosystem.trees.length, 3);
+  assert.equal(
+    cloudArchive.data.grove.ecosystem.events.filter((e) => e.type === 'harvest').length,
+    1,
+  );
+  const { localStore, remoteStore } = stores({ revision: 1, backup: local });
+  const phone = localStore(local),
+    pc = localStore(local),
+    third = localStore(local);
+  const run = (store) =>
+    sync.synchronizeGrove({
+      scope,
+      localStore: store,
+      remoteStore,
+      now: later + 200,
+      qualificationIds,
+    });
+  for (const device of [phone, pc, third]) assert.equal((await run(device)).action, 'synced');
+  phone.edit(deviceArchive);
+  pc.edit(cloudArchive);
+  assert.equal((await run(pc)).action, 'synced');
+  assert.equal((await run(phone)).reason, 'concurrent-changes');
+  const before = await phone.read(scope);
+  const remote = await remoteStore.read(scope);
+  let cloudWrites = 0;
+  const originalCas = remoteStore.cas;
+  remoteStore.cas = async (...args) => {
+    cloudWrites++;
+    return originalCas(...args);
+  };
+  const review = () =>
+    sync.reviewGroveConflict({
+      scope,
+      localStore: phone,
+      remoteStore,
+      now: () => later + 200,
+      qualificationIds,
+    });
+  const choice = await review();
+  assert.equal(choice.acceptShared, undefined);
+  const accept = choice.acceptSharedAfterArchives;
+  assert.equal(typeof accept, 'function');
+  await assert.rejects(accept(deviceArchive));
+  await assert.rejects(accept(cloudArchive, deviceArchive));
+  await assert.rejects(accept(deviceArchive, local));
+  await assert.rejects(accept({ ...deviceArchive, checksum: 'invalid' }, cloudArchive));
+  assert.deepEqual(await phone.read(scope), before);
+  assert.deepEqual(await remoteStore.read(scope), remote);
+  const originalRead = remoteStore.read;
+  remoteStore.read = async (...args) => ({
+    ...(await originalRead(...args)),
+    revision: remote.revision + 1,
+  });
+  await assert.rejects(accept(deviceArchive, cloudArchive), /クラウドの森/);
+  remoteStore.read = originalRead;
+  phone.edit(local);
+  await assert.rejects(accept(deviceArchive, cloudArchive), /端末の森/);
+  phone.edit(deviceArchive);
+  await accept(deviceArchive, cloudArchive);
+  assert.deepEqual((await phone.read(scope)).backup.data, remote.backup.data);
+  assert.deepEqual((await phone.read(scope)).base, (await pc.read(scope)).base);
+  await assert.rejects(accept(deviceArchive, cloudArchive), /端末の森/);
+  for (const device of [third, phone, pc]) {
+    assert.equal((await run(device)).action, 'synced');
+    assert.deepEqual((await device.read(scope)).backup.data, remote.backup.data);
+  }
+  assert.deepEqual(await remoteStore.read(scope), remote);
+  assert.equal(cloudWrites, 0);
+  // Archives are intact and restorable in an isolated empty ledger. They do
+  // not provide in-place undo after choosing a different nonempty forest.
+  const data = await backup.verifyGroveBackup(deviceArchive, scope, later + 200, qualificationIds);
+  const empty = core.emptyLedger();
+  backup.restoreVerifiedGroveBackup(empty, data, scope, later + 200, qualificationIds);
+  assert.deepEqual((await save(empty, later + 100)).data, deviceArchive.data);
+  const nonempty = structuredClone(remote.backup.data);
+  assert.throws(
+    () => backup.restoreVerifiedGroveBackup(nonempty, data, scope, later + 200, qualificationIds),
+    /既存の森/,
+  );
+  assert.deepEqual(nonempty, remote.backup.data);
+});

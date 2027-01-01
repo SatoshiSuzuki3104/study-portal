@@ -34,6 +34,27 @@ def run_browser(browser, width):
     launch.wait_for(timeout=30000)
     launch.click()
     dialog = page.locator("#nx-roadmap-dialog")
+    dialog.get_by_role("button", name="MEMO", exact=True).click()
+    dialog.get_by_label("メモ内容").fill("復習ノート")
+    dialog.get_by_role("button", name="メモを追加", exact=True).click()
+    dialog.get_by_text("復習ノート").wait_for()
+    home = page.locator("#homeMemos")
+    for days in (4, 3, 0):
+        due = page.evaluate(
+            "d => new Date(Date.now()+d*86400000+32400000).toISOString().slice(0,10)", days
+        )
+        dialog.get_by_label("いつまでに").fill(due)
+        dialog.get_by_label("何をする").fill(f"課題{days}")
+        dialog.get_by_role("button", name="期日付きメモを追加").click()
+        dialog.get_by_text(f"課題{days}").wait_for()
+    page.reload(wait_until="domcontentloaded")
+    home.get_by_text("課題3").wait_for(state="attached")
+    assert "課題0" in home.text_content()
+    assert "課題4" not in home.text_content() and "復習ノート" not in home.text_content()
+    launch.click()
+    dialog.get_by_role("button", name="MEMO", exact=True).click()
+    dialog.get_by_text("復習ノート").wait_for()
+    dialog.get_by_role("button", name="タイマー", exact=True).click()
     picker = dialog.get_by_role("group", name="学習する資格")
     labels = picker.get_by_role("button").all_text_contents()
     assert len(labels) == len(set(labels)) and all(1 <= len(label) <= 3 for label in labels)
@@ -147,7 +168,7 @@ def run_browser(browser, width):
 
 
 def run_hls_timer(browser):
-    # Exercise Safari's media selection and local captions without relying on a desktop HLS decoder.
+    # Exercise Safari's media selection and native captions without relying on a desktop HLS decoder.
     context = browser.new_context(service_workers="block")
     context.route("**/*", serve_local)
     page = context.new_page()
@@ -160,7 +181,7 @@ def run_hls_timer(browser):
       HTMLVideoElement.prototype.canPlayType = type => type.includes("mpegurl") ? "maybe" : "";
       HTMLVideoElement.prototype.webkitSetPresentationMode = () => {};
       Object.defineProperty(HTMLVideoElement.prototype,'src',{
-        set(url){this.dataset.playlist=url;}
+        set(url){this.dataset.playlist=url;}, get(){return this.dataset.playlist;}
       });
       window.testClock = Date.now();
       Date.now = () => window.testClock;
@@ -221,10 +242,31 @@ def run_hls_timer(browser):
     assert not saved["active"] and len(saved["sessions"]) == 1
     row = saved["sessions"][0]
     assert row["subject"] == "構造" and row["end"] - row["start"] == 18 * 60000
+    dialog.locator("button[value=arch]").click()
+    subjects.select_option(label="構造")
     dialog.get_by_text("学習を開始（アプリ移動後も継続）", exact=True).click()
     dialog.locator("[data-study-mini]").click()
-    assert video.evaluate("v=>!v.loop && v.dataset.playlist.endsWith('/study-hls/clock.m3u8')")
-    assert video.evaluate("v=>v.title && v.textTracks[0].cues[0].text === v.title")
+    assert video.evaluate("v=>v.dataset.playlist.endsWith('/study-hls/elapsed/arch-3.m3u8')")
+    video.evaluate("v=>{v.addTextTrack('subtitles','試験名・科目','ja')}")
+    page.wait_for_function(
+        "document.querySelector('video[aria-label*=小窓]').textTracks[0].mode === 'showing'"
+    )
+    page.evaluate("testClock+=120000")
+    page.once("dialog", lambda d: d.accept())
+    dialog.get_by_text("NEXUSで停止・登録", exact=True).click()
+    dialog.get_by_text("学習時間を保存しました", exact=True).wait_for()
+    dialog.locator("button[value=met]").click()
+    subjects.select_option(label="学科専門")
+    dialog.get_by_text("学習を開始（アプリ移動後も継続）", exact=True).click()
+    dialog.locator("[data-study-mini]").click()
+    assert video.evaluate(
+        "v=>!v.loop && v.dataset.playlist.endsWith('/study-hls/elapsed/met-1.m3u8')"
+    )
+    assert video.evaluate("v=>v.title === '気象予報士 ／ 学科専門'")
+    page.once("dialog", lambda d: d.dismiss())
+    dialog.get_by_text("NEXUSで停止・登録", exact=True).click()
+    video.evaluate("v=>v.dispatchEvent(new Event('error'))")
+    assert video.evaluate("v=>v.dataset.playlist.endsWith('/study-hls/clock.m3u8')")
     dialog.get_by_text("小窓表示を終了", exact=True).click()
     assert page.locator("#nx-roadmap-launch.is-running").count() == 1
     context.close()
@@ -526,7 +568,7 @@ def run_grove(browser, width):
     stage = dialog.locator(".nx-grove-stage")
     stage.locator("canvas.nx-grove-landscape").wait_for()
     assert stage.is_visible() and stage.locator("canvas.nx-grove-landscape").is_visible()
-    assert stage.locator(".nx-grove-tree-hit").count() == 9
+    assert stage.locator(".nx-grove-tree-hit").count() == 11
     guide = dialog.locator(".nx-grove-guide")
     guide.locator("summary").click()
     assert "ニワトリ　1匹 → 卵・鶏肉" in guide.inner_text()
@@ -537,6 +579,17 @@ def run_grove(browser, width):
     paper = dialog.locator('[data-stage-id="b11:cherry:0"]')
     paper.wait_for()
     assert paper.get_attribute("data-art-version") == "premium"
+    guide = dialog.get_by_text("科学博物館の展示ガイド", exact=True)
+    guide.click()
+    themes = dialog.get_by_label("展示テーマ", exact=True)
+    assert themes.input_value() == "spring-garden"
+    assert themes.locator("option").count() == 21
+    dialog.get_by_role("button", name="桜", exact=True).click()
+    source = dialog.get_by_role("link", name="出典を開く")
+    assert source.get_attribute("href").startswith("https://www.nps.gov/")
+    themes.select_option("cosmos")
+    assert source.count() == 0
+    guide.click()
     # The decoded photograph and transparent model atlas must both render.
     # Sample the pink blossoms above the watermill.
     assert paper.locator("canvas.nx-grove-landscape").evaluate(
@@ -571,6 +624,29 @@ def run_grove(browser, width):
         seasons.select_option(season)
         dialog.locator(f'[data-season="{season}"]').wait_for()
         assert paper.get_attribute("data-season") == season
+        exhibits = {"春": 2, "夏": 3, "秋": 2, "冬": 1}
+        explore = dialog.get_by_role("button", name="島の展示を探す")
+        if season in exhibits:
+            explore.click()
+            targets = paper.locator(".nx-paper-exhibits button")
+            targets.first.wait_for()
+            assert targets.count() == exhibits[season]
+            for target in targets.all():
+                title = target.get_attribute("aria-label").removesuffix("の解説を読む")
+                if width == 390:
+                    target.tap()
+                else:
+                    target.press("Enter")
+                card = dialog.locator(".nx-paper-fact")
+                assert card.locator("h4").inner_text() == title
+                assert card.locator("a").get_attribute("href").startswith("https://")
+                card.get_by_role("button", name="解説を閉じる").click()
+                assert target.evaluate("el => document.activeElement === el")
+            dialog.get_by_role("button", name="展示探索を終了").click()
+            assert paper.locator("[inert]").count() == 0
+            assert paper.get_by_text("収穫権：7回", exact=True).is_visible()
+        else:
+            assert explore.count() == 0
         if season == "夏":
             heading = paper.locator(".nx-grove-stage-title").inner_text()
             assert "ひまわりの入江" in heading and "春" not in heading and "桜" not in heading
@@ -587,7 +663,7 @@ def run_grove(browser, width):
     assert paper.locator(".nx-grove-tree-hit").count() == 6
     assert paper.get_attribute("data-phase") == "昼"
     dialog.get_by_role("button", name="森へ戻る", exact=True).click()
-    assert stage.locator(".nx-grove-tree-hit").count() == 9
+    assert stage.locator(".nx-grove-tree-hit").count() == 11
     stage.locator("canvas.nx-grove-landscape").wait_for()
     assert stage.get_by_text("収穫権：20回", exact=True).is_visible()
     dialog.get_by_role("button", name="全ステージを一望").click()
@@ -638,6 +714,9 @@ def run_grove(browser, width):
     page.wait_for_timeout(450)
     assert rabbit.get_attribute("style") != before
     assert dialog.bounding_box()["width"] >= width * 0.94
+    stage.locator('canvas[data-crop-art="ready"]').wait_for()
+    for crop in ("トマト", "米", "薄力粉", "にんじん"):
+        assert stage.get_by_role("button", name=crop + "の木を選択", exact=True).count() == 1
     tomato = stage.get_by_role("button", name="トマトの木を選択", exact=True)
     tomato.hover()
     assert stage.get_by_text("トマトの木　→　トマト ×1", exact=True).is_visible()
@@ -645,6 +724,12 @@ def run_grove(browser, width):
         tomato.tap()
     else:
         tomato.click()
+    growth = dialog.get_by_role("button", name="成長を見る", exact=True)
+    growth.click()
+    dialog.get_by_role("button", name="芽", exact=True).wait_for()
+    dialog.get_by_role("button", name="収穫可能", exact=True).wait_for()
+    dialog.get_by_role("button", name="収穫後", exact=True).wait_for()
+    growth.wait_for()
     for _ in range(2):
         dialog.get_by_role("button", name="トマトの木を収穫", exact=True).click()
     # Pointer capture must allow dragging a tree onto the basket (one credit only).
@@ -694,15 +779,29 @@ def run_grove(browser, width):
     assert dialog.get_by_text("✓ 加工可能", exact=True).is_visible()
     assert dialog.locator(".nx-stock .nx-material-icon").first.is_visible()
     assert dialog.get_by_text("トマト × 3", exact=True).is_visible()
+    assert dialog.get_by_text("加工レシピ 50種", exact=False).is_visible()
+    recipe_search = dialog.get_by_role("searchbox", name="素材・加工品を検索")
+    recipe_picker = dialog.get_by_role("combobox", name="加工レシピを選択")
+    recipe_search.fill("ピザソース")
+    assert recipe_picker.input_value() == "pizza-sauce"
+    assert dialog.get_by_role("button", name="ピザソースを作る", exact=True).is_disabled()
+    recipe_search.fill("トマト")
+    recipe_picker.select_option("tomato-puree")
+    assert dialog.get_by_role("button", name="トマトピューレを作る", exact=True).is_enabled()
+    dialog.get_by_role("combobox", name="加工可能条件").select_option("ready")
+    assert recipe_picker.locator("option[value='tomato-sauce']").count() == 0
+    dialog.get_by_role("combobox", name="加工可能条件").select_option("")
+    recipe_search.fill("")
+    recipe_picker.select_option("tomato-ketchup")
     dialog.get_by_role("button", name="ケチャップを作る", exact=True).click()
     assert dialog.get_by_text("ケチャップ × 1", exact=True).is_visible()
     assert dialog.get_by_role("button", name="ケチャップを作る", exact=True).is_disabled()
-    dialog.get_by_role("button", name="料理", exact=True).click()
+    dialog.get_by_role("button", name="森の料理", exact=True).click()
     recipes = dialog.get_by_label("作りたい料理", exact=True)
     omelet = recipes.locator('option[value="omurice"]')
     assert "作成可能" in omelet.inner_text()
-    assert "材料不足" in recipes.locator('option[value="bamboo-rice"]').inner_text()
-    assert recipes.locator("option").count() == 50
+    assert recipes.locator('option[value="bamboo-rice"]').count() == 0
+    assert recipes.locator("option").count() == 48
     ingredient = dialog.get_by_label("食材から料理を探す", exact=True)
     ingredient.select_option("tree-material-chestnut")
     assert recipes.input_value() == "chestnut-rice"
@@ -896,13 +995,44 @@ def run_kitchen(browser, width):
     dialog = page.locator("#nx-roadmap-dialog")
     dialog.get_by_role("button", name="ひびの森で遊ぶ・試遊", exact=True).click()
     dialog.get_by_role("button", name="試遊の森", exact=True).click()
-    dialog.get_by_role("button", name="森のキッチン", exact=True).click()
+    dialog.get_by_role("button", name="幻想料理", exact=True).click()
+    assert dialog.get_by_role("heading", name="幻想料理", exact=True).is_visible()
+    recipes = dialog.get_by_label("作りたい料理", exact=True)
+    assert recipes.locator("option").count() == 1
+    assert recipes.input_value() == "fantasy-nebula-parfait"
+    assert dialog.get_by_role("heading", name="星雲パフェ", exact=True).is_visible()
+    assert dialog.get_by_text("現実の食材・調理とは無関係です。", exact=False).is_visible()
+    assert dialog.locator(".nx-kitchen").count() == 0
+    assert dialog.locator(".nx-grove-ingredient").count() == 3
+    assert dialog.get_by_role("button", name="料理を完成", exact=True).is_disabled()
+    image = dialog.locator(".nx-recipe-preview .nx-recipe-generated")
+    assert image.is_visible()
+    assert image.evaluate("""async element => {
+      const image = new Image();
+      image.src = getComputedStyle(element).backgroundImage.slice(5,-2);
+      await image.decode();
+      return image.naturalWidth === 640 && image.naturalHeight === 640
+        && getComputedStyle(element).backgroundSize === '100% 100%';
+    }""")
+    dialog.get_by_role("button", name="森の料理", exact=True).click()
+    assert (
+        dialog.get_by_label("作りたい料理", exact=True)
+        .locator('option[value="fantasy-nebula-parfait"]')
+        .count()
+        == 0
+    )
     kitchen = dialog.locator(".nx-kitchen")
-    assert kitchen.locator(".nx-kitchen-recipe").count() == 18
-    assert kitchen.get_by_text("84件", exact=False).first.is_visible()
-    assert kitchen.locator(".nx-kitchen-recipe.is-selected").count() == 1
-    assert kitchen.locator(".nx-kitchen-recipe img").count() == 10
-    assert kitchen.locator(".nx-kitchen-recipe .nx-recipe-generated").count() == 8
+    kitchen.get_by_role("combobox", name="料理シリーズ").select_option("main")
+    kitchen.get_by_role("combobox", name="食材から探す").select_option("mince")
+    assert kitchen.get_by_role("button", name="デミ風ハンバーグ", exact=True).is_visible()
+    assert kitchen.locator(".nx-kitchen-detail .nx-recipe-generated").is_visible()
+    kitchen.get_by_role("button", name="絞り込み解除").click()
+    kitchen.get_by_role("combobox", name="食材から探す").select_option("pumpkin")
+    assert kitchen.get_by_role("button", name="かぼちゃのポタージュ", exact=True).is_visible()
+    assert kitchen.locator(".nx-kitchen-ingredient .nx-material-icon").first.is_visible()
+    kitchen.get_by_role("button", name="絞り込み解除").click()
+    assert kitchen.get_by_text("130件", exact=False).first.is_visible()
+    assert kitchen.locator(".nx-kitchen-recipe img").count() == 0
     kitchen.get_by_role("button", name="ケチャップオムライス", exact=True).click()
     generated = kitchen.locator(".nx-kitchen-detail .nx-recipe-generated")
     assert generated.is_visible()
@@ -912,7 +1042,63 @@ def run_kitchen(browser, width):
       await image.decode();
       return image.naturalWidth > 0;
     }""")
-    assert kitchen.get_by_text("AI生成イメージ（実際の調理結果ではありません）").is_visible()
+    assert kitchen.get_by_text(
+        "創作料理の完成イメージ（実際の調理結果ではありません）", exact=True
+    ).is_visible()
+    assert kitchen.get_by_text("画像は創作イメージです。").is_visible()
+    kitchen.get_by_role("combobox", name="食材から探す").select_option("tree-material-chestnut")
+    assert kitchen.get_by_role("button", name="栗ご飯", exact=True).is_visible()
+    assert kitchen.locator(".nx-kitchen-recipe").count() == 1
+    kitchen.get_by_role("button", name="絞り込み解除").click()
+    dialog.get_by_role("button", name="おうちレシピ", exact=True).click()
+    kitchen = dialog.locator(".nx-kitchen")
+    assert kitchen.locator(".nx-kitchen-recipe").count() == 18
+    assert kitchen.get_by_text("57件", exact=False).first.is_visible()
+    assert kitchen.locator(".nx-kitchen-recipe.is-selected").count() == 1
+    assert kitchen.locator(".nx-kitchen-recipe img").count() == 18
+    assert kitchen.locator(".nx-kitchen-recipe .nx-recipe-generated").count() == 0
+    kitchen.get_by_role("combobox", name="料理シリーズ").select_option("main")
+    assert kitchen.get_by_text("44件", exact=False).first.is_visible()
+    assert kitchen.locator(".nx-kitchen-recipe").count() == 18
+    kitchen.get_by_role("button", name="次のページ").click()
+    assert kitchen.locator(".nx-kitchen-recipe").count() == 18
+    kitchen.get_by_role("button", name="回鍋肉", exact=True).click()
+    detail = kitchen.locator(".nx-kitchen-detail")
+    detail.locator("img").evaluate("image => image.decode()")
+    assert detail.locator("img").get_attribute("src").endswith("recipe_033.jpg")
+    assert (
+        detail.get_by_role("link", name="原典の完成写真", exact=False).get_attribute("href")
+        == "https://park.ajinomoto.co.jp/recipe/card/704735/"
+    )
+    kitchen.get_by_role("button", name="次のページ").click()
+    assert kitchen.locator(".nx-kitchen-recipe").count() == 8
+    kitchen.get_by_role("button", name="白身魚のアクアパッツァ", exact=True).click()
+    detail.locator("img").evaluate("image => image.decode()")
+    assert detail.locator("img").get_attribute("src").endswith("recipe_056.jpg")
+    assert (
+        detail.get_by_role("link", name="原典の完成写真", exact=False)
+        .get_attribute("href")
+        .startswith("https://park.ajinomoto.co.jp/recipe/card/")
+    )
+    for _ in range(2):
+        kitchen.get_by_role("button", name="前のページ").click()
+    kitchen.get_by_role("button", name="豚の角煮", exact=True).click()
+    kitchen.locator(".nx-kitchen-detail img").evaluate("image => image.decode()")
+    assert kitchen.locator(".nx-recipe-generated").count() == 0
+    kitchen.get_by_role("button", name="絞り込み解除").click()
+    kitchen.get_by_role("button", name="大学芋", exact=True).click()
+    detail = kitchen.locator(".nx-kitchen-detail")
+    detail.locator("img").evaluate("image => image.decode()")
+    assert (
+        detail.get_by_role("link", name="Ocdp")
+        .get_attribute("href")
+        .endswith("Daigaku-imo_002.jpg")
+    )
+    assert (
+        detail.get_by_role("link", name="原典の完成写真", exact=False)
+        .get_attribute("href")
+        .endswith("/recipe/daigakuimo/")
+    )
     kitchen.get_by_role("button", name="サバの味噌煮", exact=True).click()
     kitchen.locator("img").first.scroll_into_view_if_needed()
     kitchen.locator("img").first.evaluate("image => image.decode()")
@@ -924,7 +1110,7 @@ def run_kitchen(browser, width):
     )
     assert kitchen.evaluate("e => e.scrollWidth <= e.clientWidth + 1")
     kitchen.get_by_role("combobox", name="料理シリーズ").select_option("fish")
-    assert kitchen.locator(".nx-kitchen-recipe").count() == 6
+    assert kitchen.locator(".nx-kitchen-recipe").count() == 7
     assert kitchen.get_by_role("button", name="サバの味噌煮", exact=True).is_visible()
     kitchen.get_by_role("combobox", name="食材から探す").select_option("salmon_fillet")
     assert kitchen.locator(".nx-kitchen-recipe").count() == 1
@@ -934,10 +1120,6 @@ def run_kitchen(browser, width):
         )
         == "true"
     )
-    kitchen.get_by_role("button", name="絞り込み解除").click()
-    kitchen.get_by_role("combobox", name="食材から探す").select_option("tree-material-chestnut")
-    assert kitchen.get_by_role("button", name="栗ご飯", exact=True).is_visible()
-    assert kitchen.locator(".nx-kitchen-recipe").count() == 1
     kitchen.get_by_role("button", name="絞り込み解除").click()
     kitchen.get_by_role("button", name="鶏の照り焼き", exact=True).click()
     assert (
@@ -954,7 +1136,7 @@ def run_kitchen(browser, width):
     kitchen.get_by_role("button", name="作りたい", exact=True).click()
     assert kitchen.locator(".nx-kitchen-recipe").count() == 1
     dialog.get_by_role("button", name="森・動物", exact=True).click()
-    dialog.get_by_role("button", name="森のキッチン", exact=True).click()
+    dialog.get_by_role("button", name="おうちレシピ", exact=True).click()
     assert detail.get_by_role("checkbox").first.is_checked()
     assert detail.get_by_role("button", name="作りたい ✓", exact=True).is_visible()
     assert page.evaluate(
