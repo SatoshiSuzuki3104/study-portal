@@ -71,7 +71,22 @@ export function upcomingExam(id, personal, now) {
   return null;
 }
 
-export function examCountdownPhase(days) {
+function examCelebrationTime(now) {
+  return Number.isFinite(now) && new Date(now + JST_OFFSET).getUTCHours() >= 18;
+}
+
+export function examCountdownClockKey(now) {
+  return jstDate(now) + (examCelebrationTime(now) ? ':evening' : ':day');
+}
+
+export function examCountdownPhase(days, now) {
+  if (days === 0 && examCelebrationTime(now)) {
+    return {
+      key: 'celebration',
+      label: '試験お疲れ様でした！',
+      hint: 'ここまでの努力、本当にお疲れ様でした。今日はゆっくり休みましょう。',
+    };
+  }
   if (days === 0) return { key: 'today', label: '試験当日', hint: '持ち物・会場の最終確認' };
   if (days === 1) return { key: 'tomorrow', label: '試験前日', hint: '準備を済ませ、休息をとる' };
   if (days <= 7) return { key: 'final', label: '直前期', hint: '要点と間違えた問題を復習' };
@@ -102,6 +117,11 @@ export function examWeekday(date) {
   if (timestamp === null) return null;
   const day = new Date(timestamp + JST_OFFSET).getUTCDay();
   return { day, label: '日月火水木金土'[day] };
+}
+
+export function examIllustrationUrl(id) {
+  const name = /^[a-zA-Z][a-zA-Z0-9]*$/.test(id || '') ? id : 'generic';
+  return new URL('../../assets/study/exam-icons/' + name + '.webp', import.meta.url).href;
 }
 
 export function emptyLedger() {

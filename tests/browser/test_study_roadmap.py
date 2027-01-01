@@ -46,6 +46,17 @@ def run_exam_countdown(browser, width):
     ) == ["radio", "met", "telechief"]
     assert radio.locator("time").inner_text() == "2027/01/19（火）"
     assert radio.locator(".nx-exam-remaining strong").inner_text() == "17"
+    art = radio.locator(".nx-exam-art")
+    art.scroll_into_view_if_needed()
+    assert art.get_attribute("src").endswith("/exam-icons/radio.webp")
+    assert art.get_attribute("alt") == ""
+    art.evaluate("image => image.decode()")
+    assert art.evaluate("image => image.naturalWidth") == 196
+    assert (
+        card.locator('[data-qualification="met"] img')
+        .get_attribute("src")
+        .endswith("/exam-icons/met.webp")
+    )
     more = card.locator("details")
     assert more.get_attribute("open") is None
     more.locator("summary").evaluate("summary => summary.click()")
@@ -69,6 +80,15 @@ def run_exam_countdown(browser, width):
         )
         assert radio.locator(".nx-exam-remaining strong").inner_text() == remaining
         assert more.get_attribute("open") is not None
+    page.evaluate("window.testClock = Date.parse('2027-01-19T17:59:59+09:00')")
+    assert radio.get_attribute("data-phase") == "today"
+    page.evaluate("window.testClock += 1000")
+    card.locator('[data-qualification="radio"][data-phase="celebration"]').wait_for(
+        state="attached"
+    )
+    assert radio.get_by_text("試験お疲れ様でした！", exact=True).is_visible()
+    assert radio.locator(".nx-exam-art").get_attribute("src").endswith("/exam-icons/radio.webp")
+    assert more.get_attribute("open") is not None
     page.evaluate("window.testClock = Date.parse('2027-01-20T08:00:00+09:00')")
     card.locator('details [data-qualification="radio"][data-phase="planned"]').wait_for(
         state="attached"

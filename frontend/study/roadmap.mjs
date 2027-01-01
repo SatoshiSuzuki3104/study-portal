@@ -6,6 +6,8 @@ import {
   daysUntil,
   upcomingExam,
   examCountdownPhase,
+  examCountdownClockKey,
+  examIllustrationUrl,
   examCountdownGroups,
   examWeekday,
   emptyLedger,
@@ -428,7 +430,7 @@ function cycleInfo(active) {
 }
 function renderTick() {
   if (memoDay !== jstDate(Date.now())) renderHomeMemos();
-  if (scope && countdownDay !== jstDate(Date.now())) renderCountdown();
+  if (scope && countdownClockKey !== examCountdownClockKey(Date.now())) renderCountdown();
   const active = ledger.active;
   const label = active ? timeLabel(Date.now() - active.start) : '◷';
   launch.textContent = label;
@@ -863,20 +865,36 @@ const countdown = node('section', '', 'card');
 countdown.id = 'homeExamCountdown';
 countdown.hidden = true;
 document.getElementById('homePane')?.prepend(countdown);
-let countdownDay = '';
+let countdownClockKey = '';
 
-function examCountdownRow(exam) {
+function examCountdownRow(exam, now) {
   const row = node('article', '', 'nx-exam-row');
   row.dataset.qualification = exam.id;
+  const art = node('img', '', 'nx-exam-art');
+  art.alt = '';
+  art.loading = 'lazy';
+  art.decoding = 'async';
+  art.width = 196;
+  art.height = 196;
+  const generic = examIllustrationUrl('generic');
+  art.addEventListener('error', () => {
+    if (art.src !== generic) {
+      art.src = generic;
+    } else {
+      art.hidden = true;
+      row.classList.add('is-art-missing');
+    }
+  });
+  art.src = examIllustrationUrl(exam.id);
   const info = node('div', '', 'nx-exam-info');
   info.append(node('strong', exam.name));
-  row.append(info);
+  row.append(art, info);
   if (!exam.date) {
     row.dataset.phase = 'unknown';
     row.append(node('span', '日程未定', 'nx-exam-status'));
     return row;
   }
-  const phase = examCountdownPhase(exam.days);
+  const phase = examCountdownPhase(exam.days, now);
   row.dataset.phase = phase.key;
   const meta = node('div', '', 'nx-exam-meta');
   const date = node('time', exam.date.replaceAll('-', '/'));
@@ -892,6 +910,9 @@ function examCountdownRow(exam) {
   const remaining = node('div', '', 'nx-exam-remaining');
   if (exam.days > 0) {
     remaining.append(node('span', 'あと'), node('strong', String(exam.days)), node('span', '日'));
+  } else if (phase.key === 'celebration') {
+    remaining.append(node('strong', '🎉'));
+    remaining.setAttribute('aria-hidden', 'true');
   } else {
     remaining.append(node('strong', '本日'));
   }
@@ -909,7 +930,7 @@ function renderCountdown() {
   countdown.replaceChildren();
   if (countdown.hidden) return;
   const now = Date.now();
-  countdownDay = jstDate(now);
+  countdownClockKey = examCountdownClockKey(now);
   const exams = [];
   for (const { id, name } of qualifications()) {
     const plan = ledger.plans[id];
@@ -926,7 +947,7 @@ function renderCountdown() {
   countdown.append(heading);
   if (visible.length) {
     const grid = node('div', '', 'nx-exam-grid');
-    grid.append(...visible.map(examCountdownRow));
+    grid.append(...visible.map((exam) => examCountdownRow(exam, now)));
     countdown.append(grid);
   } else {
     countdown.append(node('p', '日程が登録・公表されている試験はありません。', 'muted'));
@@ -941,7 +962,7 @@ function renderCountdown() {
     ]) {
       if (!items.length) continue;
       const list = node('div', '', 'nx-exam-grid');
-      list.append(...items.map(examCountdownRow));
+      list.append(...items.map((exam) => examCountdownRow(exam, now)));
       more.append(node('h3', label + '（' + items.length + '件）'), list);
     }
     countdown.append(more);
