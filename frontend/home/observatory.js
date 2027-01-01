@@ -63,7 +63,7 @@
     dialog.innerHTML = `<h2 id="nx-character-title">公式キャラクターの表情</h2>
       <label>キャラクター <select data-character autofocus></select></label>
       <label>表情 <select data-expression></select></label>
-      <p data-profile hidden>観測研究所の案内役。</p>
+      <p data-profile></p>
       <div class="nx-character-preview" aria-hidden="true"></div>
       <p role="status"></p>
       <form method="dialog"><button type="submit">閉じる</button></form>`;
@@ -82,7 +82,8 @@
 
     function showCharacter() {
       const selected = art.characters.find(({ id }) => id === character.value);
-      dialog.querySelector('[data-profile]').hidden = selected.id !== 'labo';
+      const role = selected.id === 'labo' ? '観測研究所の案内役。' : '';
+      dialog.querySelector('[data-profile]').textContent = role + '「' + selected.quote + '」';
       expression.replaceChildren(
         ...Object.entries(art.expressions).map(([key, label]) => {
           const suffix = selected.images[key] ? '' : '（未制作）';

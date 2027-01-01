@@ -88,7 +88,42 @@ def check_birds(browser, local, width, height, device):
         expect(journal).to_contain_text(f"累計 {expected_count}回")
         expect(journal).to_contain_text("アメリカヤマシギ")
         expect(journal).to_contain_text("未発見" if device else "シマエナガ")
+        expect(journal.locator(".nx-bird-week b")).to_have_text(["0"] * 6 + [str(expected_count)])
+        if not device:
+            hunt = page.evaluate("JSON.parse(localStorage.getItem('nexus.hiddenBirds.hunt:guest'))")
+            assert len({row["tool"] for row in hunt["birds"]}) == 2
+            assert all(row["tool"] != "home" for row in hunt["birds"])
+            journal.get_by_role("button", name="ごほうびモード").click()
+            journal.get_by_role("button", name="閉じる").click()
+            page.locator("#themePickerClose").click()
+            page.evaluate("""localStorage.setItem('nexus.hiddenBirds.hunt:guest', JSON.stringify({
+              day:Math.floor((Date.now()+32400000)/86400000),
+              birds:[{tool:'chronicle',id:'hunt-one',species:'tit'},
+                     {tool:'cognition',id:'hunt-two',species:'woodcock'}]}))""")
+            page.locator("#modeDiary").click()
+            expect(bird).to_be_visible()
+            page.locator("#modeQual").click()
+            expect(bird).to_have_count(0)
+            page.locator("#modeMemory").click()
+            bird.click()
+            expect(page.locator(".nx-bird-toast")).to_contain_text("★ +1")
+            expect(bird).to_have_count(0)
+            page.locator("#modeDiary").click()
+            expect(bird).to_have_attribute("aria-label", "シマエナガを観察する")
+            bird.click()
+            expect(bird).to_have_count(0)
+            page.locator("#modeMemory").click()
+            page.locator("#modeHome").click()
+            expect(bird).to_have_count(0)
+            page.locator("#themePickerTrigger").click()
+            page.locator(".nx-bird-collection").click()
+            expect(journal).to_contain_text("今日の野鳥さがし達成！")
+            expect(journal.locator(".nx-bird-week b").last).to_have_text("4")
+            expect(journal).to_contain_text("★ 4")
         expect(journal).to_contain_text("記念の羽根")
+        expect(journal.locator(".nx-bird-feather")).to_have_count(0)
+        if not device:
+            check_rewards(page, journal, bird)
         journal.get_by_role("checkbox").uncheck()
         expect(journal.get_by_role("checkbox")).not_to_be_checked()
         journal.get_by_role("button", name="閉じる").click()
@@ -101,8 +136,64 @@ def check_birds(browser, local, width, height, device):
         context.close()
 
 
+def check_rewards(page, journal, bird):
+    for count, species, encounter, motion in (
+        (5, "kingfisher", "fifth", "reduce"),
+        (20, "ptarmigan", "rare-8", "no-preference"),
+        (50, "snowyOwl", "owl", "reduce"),
+    ):
+        journal.get_by_role("button", name="閉じる").click()
+        page.locator("#themePickerClose").click()
+        page.emulate_media(reduced_motion=motion)
+        page.evaluate(
+            """async ([count, species, id]) => {
+              const req = indexedDB.open('nexus-hidden-birds-v1');
+              const db = await new Promise(resolve => req.onsuccess = () => resolve(req.result));
+              const tx = db.transaction('sightings', 'readwrite');
+              const store = tx.objectStore('sightings');
+              const total = store.count();
+              total.onsuccess = () => {
+                for (let i = total.result; i < count - 1; i++)
+                  store.add({scope:'guest', id:'seed-'+i, species:'tit', foundAt:Date.now()});
+              };
+              await new Promise(resolve => tx.oncomplete = resolve);
+              db.close();
+              sessionStorage.setItem('nexus.hiddenBirds.session.v1:guest:appearance',
+                JSON.stringify({id, species}));
+            }""",
+            [count, species, encounter],
+        )
+        page.locator("#themePickerTrigger").click()
+        expect(bird).to_be_visible()
+        bird.click()
+        toast = page.locator(".nx-bird-toast")
+        expect(toast).to_contain_text(f"累計 {count}回")
+        expect(toast).to_contain_text("★ +3")
+        if count == 5:
+            expect(toast).to_contain_text("野鳥の観察者")
+            expect(bird).to_have_count(0)
+            page.locator(".nx-bird-collection").click()
+            expect(journal).to_contain_text("★ 7")
+            continue
+        feather = toast.locator(".nx-bird-feather")
+        expect(feather).to_be_visible()
+        if count == 20:
+            expect(toast).to_contain_text("レアモーション発見")
+            expect(toast).to_contain_text("銀の羽根")
+        else:
+            expect(toast).to_contain_text("森の小さな友達")
+            expect(feather).to_have_css("animation-name", "none")
+            page.emulate_media(reduced_motion="no-preference")
+            expect(feather).to_have_css("animation-name", "nx-bird-flourish")
+        expect(bird).to_have_count(0)
+        page.locator(".nx-bird-collection").click()
+        expect(journal.locator(".nx-bird-feather")).to_be_visible()
+        expect(journal).to_contain_text("初発見：")
+        expect(journal).to_contain_text("最終発見：")
+
+
 def check_bird_sync(browser):
-    """Use two independent browser profiles and only the existing mock account RPC."""
+    """Use three independent browser profiles and only the existing mock account RPC."""
     from copy import deepcopy
     import json
     from urllib.parse import parse_qs, urlsplit
@@ -152,7 +243,7 @@ def check_bird_sync(browser):
         context = browser.new_context(
             viewport={"width": width, "height": 950},
             service_workers="block",
-            has_touch=width < 600,
+            has_touch=width < 1000,
             reduced_motion="reduce",
         )
         page = context.new_page()
@@ -173,28 +264,37 @@ def check_bird_sync(browser):
         return context, page
 
     desktop_context, desktop = open_device(1280, "pc-bird", "kingfisher")
+    tablet_context, tablet = open_device(820, "tablet-bird", "hoopoe")
     phone_context, phone = open_device(390, "phone-bird", "shoebill")
     try:
         # Independent discoveries before explicit cross-device sync.
         for page, name, key in (
             (desktop, "カワセミ", "bird:pc-bird"),
+            (tablet, "ヤツガシラ", "bird:tablet-bird"),
             (phone, "ハシビロコウ", "bird:phone-bird"),
         ):
             bird = page.locator(".nx-hidden-bird")
             expect(bird).to_have_attribute("aria-label", name + "を観察する")
-            bird.click()
+            if page is desktop:
+                bird.click()
+            else:
+                bird.tap()
             expect(page.locator(".nx-bird-toast")).to_contain_text(name)
             page.wait_for_function("key => Boolean(state.birdSightings?.[key])", arg=key)
-        for page in (desktop, phone, desktop):
+        for page in (desktop, tablet, phone, desktop):
             sync_device(page)
-        assert set(remote["payload"]["birdSightings"]) == {"bird:pc-bird", "bird:phone-bird"}
+        assert set(remote["payload"]["birdSightings"]) == {
+            "bird:pc-bird",
+            "bird:tablet-bird",
+            "bird:phone-bird",
+        }
         assert all(
             set(row) == {"id", "species", "foundAt"}
             for row in remote["payload"]["birdSightings"].values()
         )
         assert remote["payload"]["records"] == original_records
         # Reopening the same account scope imports remote IDs into the existing local ledger.
-        for page in (desktop, phone):
+        for page in (desktop, tablet, phone):
             page.reload(wait_until="domcontentloaded")
             page.wait_for_function(
                 "document.querySelector('#syncBadge').textContent === '同期済み'"
@@ -202,7 +302,8 @@ def check_bird_sync(browser):
             page.locator("#themePickerTrigger").click()
             page.locator(".nx-bird-collection").click()
             journal = page.locator(".nx-bird-journal")
-            expect(journal).to_contain_text("累計 2回")
+            expect(journal).to_contain_text("累計 3回")
+            expect(journal).to_contain_text("ヤツガシラ")
             expect(journal).to_contain_text("カワセミ")
             expect(journal).to_contain_text("ハシビロコウ")
             journal.get_by_role("button", name="閉じる").click()
@@ -237,13 +338,17 @@ def check_bird_sync(browser):
         assert set(remote["payload"]["birdSightings"]) == {
             "bird:pc-bird",
             "bird:phone-bird",
+            "bird:tablet-bird",
             "bird:legacy-bird",
         }
         # Repeated normal sync does not create a new bird or touch the learning record.
         sync_device(desktop)
-        assert len(remote["payload"]["birdSightings"]) == 3
+        assert len(remote["payload"]["birdSightings"]) == 4
         assert remote["payload"]["records"] == original_records
-        print("PASS hidden birds account sync: desktop + phone, repeat sync, scope isolation")
+        print(
+            "PASS hidden birds account sync: desktop + tablet + phone, repeat sync, scope isolation"
+        )
     finally:
+        tablet_context.close()
         phone_context.close()
         desktop_context.close()

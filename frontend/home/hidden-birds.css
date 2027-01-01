@@ -42,13 +42,18 @@
   text-shadow: 0 1px #fff;
   pointer-events: none;
 }
-.nx-bird-toast {
+.nx-bird-stack {
+  display: grid;
+  gap: 6px;
+  pointer-events: none;
   position: fixed;
   z-index: 1000;
   bottom: 22px;
   left: 50%;
   transform: translateX(-50%);
   max-width: calc(100vw - 24px);
+}
+.nx-bird-toast {
   background: #1e5346;
   color: #fff;
   border-radius: 10px;
@@ -64,6 +69,39 @@
   border-radius: 14px;
   padding: 20px;
 }
+.nx-bird-week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  padding: 12px 6px;
+  background: #83c2aa20;
+  border-radius: 12px;
+  margin-block: 12px;
+}
+.nx-bird-week strong {
+  grid-column: 1 / -1;
+  text-align: center;
+  margin-bottom: 10px;
+}
+.nx-bird-week div {
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+}
+.nx-bird-week span {
+  width: 55%;
+  border-radius: 5px 5px 0 0;
+  background: #489885;
+}
+.nx-bird-week div:last-child span {
+  background: #e39936;
+}
+.nx-bird-journal button[aria-pressed='true'] {
+  background: #1e5346;
+  color: white;
+}
 .nx-bird-journal-row {
   display: flex;
   align-items: center;
@@ -78,4 +116,28 @@
 .nx-bird-journal label {
   display: block;
   margin: 12px 0;
+}
+.nx-bird-toast .nx-bird-feather {
+  width: 32px;
+  height: 32px;
+  vertical-align: middle;
+  image-rendering: pixelated;
+  margin-right: 6px;
+}
+.nx-bird-journal .nx-bird-feather {
+  height: 44px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nx-bird-celebrate .nx-bird-feather {
+    animation: nx-bird-flourish 1.2s ease-out;
+  }
+  @keyframes nx-bird-flourish {
+    0% {
+      transform: translateY(6px) rotate(-30deg);
+    }
+    45% {
+      transform: translateY(-6px) rotate(18deg);
+      filter: drop-shadow(0 0 4px #ffd36a);
+    }
+  }
 }
