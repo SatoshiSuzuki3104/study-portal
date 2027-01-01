@@ -273,6 +273,61 @@ function scenery(ctx, source, season, t, wind) {
   ctx.restore();
 }
 
+// The mill bridge hides the channel between the two visible bends.
+export function streamPetalPose(age) {
+  const fall = Math.min(1, age / 2);
+  const drift = Math.max(0, age - 2);
+  const bend = Math.max(0, (age - 6) / 4);
+  const x =
+    104 +
+    18 * Math.sin(fall * Math.PI * 2) +
+    12 * drift +
+    33 * Math.sin(bend * Math.PI) -
+    76 * bend ** 2;
+  const y = 129 + 154 * fall + 26 * drift + 66 * bend ** 3;
+  const opacity = Math.min(1, age * 2, Math.max(0, 3.1 - age, age - 5.9) * 3, (10 - age) * 2);
+  return { x, y, opacity, fall };
+}
+
+function paperPetal(ctx, night) {
+  ctx.beginPath();
+  ctx.moveTo(0, 8);
+  ctx.bezierCurveTo(-8, 1, -6, -11, 0, -5);
+  ctx.bezierCurveTo(5, -12, 9, 0, 0, 8);
+  ctx.fillStyle = night ? '#bea2cd' : '#ef90ab';
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(0, 8);
+  ctx.bezierCurveTo(-8, 1, -6, -11, 0, -5);
+  ctx.lineTo(-1, 1);
+  ctx.fillStyle = night ? '#eadcf6' : '#fff1ef';
+  ctx.fill();
+}
+
+function streamPetals(ctx, time, night) {
+  for (let i = 0; i < 5; i++) {
+    const age = (time + i * 2.03) % 10;
+    const { x, y, opacity, fall } = streamPetalPose(age);
+    if (!opacity) continue;
+    ctx.save();
+    ctx.translate(x + 9 * Math.sin(i * 4), y);
+    const ripple = age - 2;
+    if (ripple >= 0 && ripple < 1) {
+      ctx.globalAlpha = 0.7 * (1 - ripple);
+      ctx.strokeStyle = '#fff5ea';
+      ctx.beginPath();
+      ctx.ellipse(-12 * ripple, -26 * ripple, 5 + ripple * 21, 2 + ripple * 7, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = opacity;
+    ctx.scale(1, 1 - 0.43 * fall ** 5);
+    ctx.rotate(age * 1.5 + i);
+    ctx.scale(1 - 0.8 * (1 - fall) * Math.sin(age * 5) ** 2, 1);
+    paperPetal(ctx, night);
+    ctx.restore();
+  }
+}
+
 function weather(ctx, time, season, night, wind) {
   const map = MAPS[season];
   const summer = season === '夏';
@@ -292,12 +347,17 @@ function weather(ctx, time, season, night, wind) {
       ctx.shadowBlur = 10;
     }
     ctx.beginPath();
+    if (season === '春' || season === '庭') {
+      ctx.scale(0.65 + 0.3 * Math.sin(phase * 2), 0.8);
+      paperPetal(ctx, night);
+      ctx.restore();
+      continue;
+    }
     if (season === '秋') {
       ctx.moveTo(-6, 0);
       ctx.quadraticCurveTo(0, -7, 7, 0);
       ctx.quadraticCurveTo(0, 6, -6, 0);
-    } else
-      ctx.ellipse(0, 0, 2.7, season === '春' || season === '庭' ? 5 : 2.7, 0, Math.PI * 2, 0, true);
+    } else ctx.ellipse(0, 0, 2.7, 2.7, 0, Math.PI * 2, 0, true);
     ctx.fill();
     ctx.restore();
   }
@@ -618,6 +678,7 @@ function sceneRenderer(garden, drawTree, season) {
       reflections(ctx, time, nightPreview, map);
       const wind = Math.sin(time * 0.72) + 0.38 * Math.sin(time * 1.7);
       scenery(ctx, surface, season, time, wind);
+      if (season === '春') streamPetals(ctx, time, nightPreview);
       for (const { cell, species, tree } of ordered) {
         const progress =
           tree.id === newTreeId && !reduced.matches ? Math.min(1, time * 1.25 + 0.12) : 1;
