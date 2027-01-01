@@ -66,9 +66,7 @@ def run(engine_name):
         expect(card).not_to_contain_text("皇帝")
         expect(card).not_to_contain_text("誕生日")
         expect(card).not_to_contain_text("歳旦祭")
-        expect(card.locator(".nx-today-item").filter(has_text="発電所")).to_have_count(
-            1
-        )
+        expect(card.locator(".nx-today-item").filter(has_text="発電所")).to_have_count(1)
         expect(card.get_by_text("Wikipedia 当日ページ")).to_have_attribute(
             "href", "https://ja.wikipedia.org/w/index.php?oldid=12345"
         )
