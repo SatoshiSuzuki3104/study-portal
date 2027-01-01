@@ -3,13 +3,14 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
+const { createHash, webcrypto } = require('node:crypto');
 const src = fs.readFileSync(path.join(__dirname, '../../sw.js'), 'utf8');
 const scope = 'https://example.invalid/study-portal/';
 function worker(
   network = async () => {
     throw Error('offline');
   },
-  { failMigration = false, failOpen = false, failRead = false } = {},
+  { failMigration = false, failArtMigration = false, failOpen = false, failRead = false } = {},
 ) {
   const handlers = new Map(),
     stores = new Map();
@@ -49,6 +50,9 @@ function worker(
         ) {
           throw Error('quota exceeded');
         }
+        if (failArtMigration && name === config.CACHE && key(r).includes('/assets/grove-')) {
+          throw Error('art quota exceeded');
+        }
         map.set(key(r), v.clone());
       },
       delete: async (r) => map.delete(key(r)),
@@ -73,6 +77,7 @@ function worker(
     Request,
     Response,
     AbortController,
+    crypto: webcrypto,
     setTimeout,
     clearTimeout,
     fetch: network,
@@ -85,7 +90,10 @@ function worker(
       delete: async (name) => stores.delete(name),
     },
   };
-  const config = vm.runInNewContext(src + '\n({CACHE,ICON_CACHE,ENTRY,ASSETS})', sandbox);
+  const config = vm.runInNewContext(
+    src + '\n({CACHE,ICON_CACHE,ENTRY,ASSETS,GROVE_ART_DIGESTS})',
+    sandbox,
+  );
   async function lifecycle(name) {
     let promise;
     handlers.get(name)({
@@ -501,4 +509,71 @@ test('recipe artwork is fetched when viewed, not on app install, and retained fo
     online = false;
     assert.equal(await (await w.fetchEvent(scope + asset)).text(), 'recipe artwork');
   }
+});
+
+const groveAssetBytes = (asset) => fs.readFileSync(path.join(__dirname, '../..', asset));
+
+test('grove art digest map matches all existing lazy images, without precaching them', () => {
+  const w = worker();
+  const names = [
+    ...fs
+      .readdirSync(path.join(__dirname, '../../assets/grove-worlds'))
+      .filter((name) => /^[a-z]+(-(small|back))?\.webp$/.test(name))
+      .map((name) => 'assets/grove-worlds/' + name),
+    ...fs
+      .readdirSync(path.join(__dirname, '../../assets/grove-kitchen'))
+      .filter((name) => /^recipe-art-\d+\.webp$/.test(name))
+      .map((name) => 'assets/grove-kitchen/' + name),
+  ].sort();
+  assert.deepEqual(Object.keys(w.config.GROVE_ART_DIGESTS).sort(), names);
+  for (const asset of names) {
+    assert.equal(
+      w.config.GROVE_ART_DIGESTS[asset],
+      createHash('sha256').update(groveAssetBytes(asset)).digest('hex'),
+    );
+    assert.ok(!w.config.ASSETS.includes('./' + asset));
+  }
+});
+
+test('activation preserves unchanged visited grove and kitchen art but refuses revised bytes and old scripts', async () => {
+  const w = worker();
+  const unchanged = [
+    'assets/grove-worlds/meadow.webp',
+    'assets/grove-worlds/meadow-small.webp',
+    'assets/grove-kitchen/recipe-art-0.webp',
+  ];
+  const changed = 'assets/grove-worlds/abyss.webp';
+  const old = w.store('study-portal-old');
+  for (const asset of unchanged) {
+    await old.put(scope + asset, new Response(groveAssetBytes(asset)));
+  }
+  await old.put(scope + changed, new Response('revised bytes'));
+  await old.put(scope + 'frontend/study/roadmap.mjs?v=4', new Response('old script'));
+  await w.lifecycle('install');
+  await w.lifecycle('activate');
+  assert.equal(w.stores.has('study-portal-old'), false);
+  for (const asset of unchanged) {
+    const response = await w.fetchEvent(scope + asset);
+    assert.equal(response.status, 200);
+    assert.deepEqual(Buffer.from(await response.arrayBuffer()), groveAssetBytes(asset));
+  }
+  assert.equal((await w.fetchEvent(scope + changed)).status, 0);
+  assert.equal(await (await w.fetchEvent(scope + 'frontend/study/roadmap.mjs?v=4')).text(), 'app');
+});
+
+test('migration quota failure retains old art and only verified unchanged bytes are available offline', async () => {
+  const w = worker(undefined, { failArtMigration: true });
+  const unchanged = 'assets/grove-worlds/meadow.webp';
+  const changed = 'assets/grove-worlds/abyss.webp';
+  const old = w.store('study-portal-old');
+  await old.put(scope + unchanged, new Response(groveAssetBytes(unchanged)));
+  await old.put(scope + changed, new Response('wrong revision'));
+  await w.lifecycle('install');
+  await w.lifecycle('activate');
+  assert.equal(w.stores.has('study-portal-old'), true);
+  assert.deepEqual(
+    Buffer.from(await (await w.fetchEvent(scope + unchanged)).arrayBuffer()),
+    groveAssetBytes(unchanged),
+  );
+  assert.equal((await w.fetchEvent(scope + changed)).status, 0);
 });
