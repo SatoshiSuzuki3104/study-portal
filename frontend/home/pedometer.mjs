@@ -136,6 +136,12 @@ function start() {
   root.id = 'homePedometer';
   root.setAttribute('aria-labelledby', 'homePedometerTitle');
   root.innerHTML = `<h2 id="homePedometerTitle">万歩計</h2>
+    <div data-guest hidden>
+      <p class="muted">ゲストの歩数は同じブラウザを使う人も閲覧できます。表示設定はタブ間で共有されます。非表示中も連携は続き、誰でも再表示できます。</p>
+      <button type="button" class="small" data-visibility aria-controls="homeStepsContent"></button>
+      <span data-warning role="status"></span>
+    </div>
+    <div id="homeStepsContent" data-content hidden>
     <div class="nx-steps-summary"><strong data-today>未取得</strong><span data-source></span></div>
     <div class="nx-steps-controls">
       <label>表示<select data-mode><option value="day">直近7日</option><option value="week">直近4週・1日平均</option><option value="month">直近4か月・1日平均</option></select></label>
@@ -160,7 +166,8 @@ function start() {
       <p data-phone-status class="muted" role="status"></p>
       <p class="muted">ショートカットで重複のない単一ソースの日別合計を求め、URL内の DATE と STEPS を日付（yyyy-MM-dd）と整数に置き換えて開きます。未取得時は送らないでください。別ブラウザ・ロック中・PWA間の動作はOSに依存します。</p>
     </details>
-    <p data-status role="status" class="muted"></p>`;
+    <p data-status role="status" class="muted"></p>
+    </div>`;
   station.append(root);
   const find = (name) => root.querySelector('[data-' + name + ']');
   const currentScope = () => window.portalDiscoveryContext?.()?.scope || null;
@@ -172,6 +179,44 @@ function start() {
   let available = false;
   let pendingPhone = null;
   const tokenKey = (target) => 'nexus.home.steps.phone.v1:' + encodeURIComponent(target);
+  const hiddenKey = 'nexus.home.steps.hidden:guest';
+  const toggle = find('visibility');
+  const content = find('content');
+
+  function updateVisibility() {
+    const guest = scope === 'guest';
+    find('guest').hidden = !guest;
+    find('warning').textContent = '';
+    let hidden = false;
+    if (guest) {
+      try {
+        hidden = localStorage.getItem(hiddenKey) === '1';
+      } catch {
+        hidden = true;
+        find('warning').textContent = '表示設定を読み込めません。';
+      }
+    }
+    content.hidden = hidden;
+    toggle.textContent = hidden ? '歩数を表示' : '歩数を非表示';
+    toggle.setAttribute('aria-expanded', String(!hidden));
+    if (hidden) {
+      find('link').value = '';
+      find('link').hidden = true;
+      for (const panel of content.querySelectorAll('details')) panel.open = false;
+    }
+  }
+
+  toggle.addEventListener('click', () => {
+    if (scope !== 'guest' || currentScope() !== scope) return;
+    try {
+      if (content.hidden) localStorage.removeItem(hiddenKey);
+      else localStorage.setItem(hiddenKey, '1');
+      updateVisibility();
+    } catch {
+      find('warning').textContent = '表示設定を変更できませんでした。';
+    }
+  });
+
   function collectPhone() {
     if (!location.hash.startsWith('#nx-steps-v1=')) return;
     const hash = location.hash;
@@ -268,7 +313,7 @@ function start() {
       'nx-steps-sr',
     );
     chart.replaceChildren(legend, plot, labels, accessible);
-    for (const control of root.querySelectorAll('input, button')) control.disabled = !available;
+    for (const control of content.querySelectorAll('input, button')) control.disabled = !available;
   }
 
   function refresh() {
@@ -278,6 +323,7 @@ function start() {
       return;
     }
     scope = target;
+    updateVisibility();
     records = {};
     available = false;
     dateInput.value = jstDate();
@@ -395,14 +441,17 @@ function start() {
   for (const name of ['mode', 'average']) find(name).addEventListener('change', render);
   window.addEventListener('nexus-discovery-context', refresh);
   window.addEventListener('storage', (event) => {
+    if (event.key === hiddenKey && scope === 'guest') updateVisibility();
     if (scope && event.key === key(scope)) {
       available = false;
       refresh();
     }
   });
+  window.addEventListener('pageshow', updateVisibility);
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) {
       refresh();
+      updateVisibility();
       render();
     }
   });
