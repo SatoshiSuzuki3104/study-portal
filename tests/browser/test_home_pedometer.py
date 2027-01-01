@@ -83,6 +83,11 @@ def run(engine_name):
         root.locator("[data-mode]").select_option("week")
         expect(root.locator("[data-chart]")).to_contain_text("1/7日")
         expect(page.locator("#homeTodayFacts")).to_contain_text("合成科学の試験")
+        facts = page.locator("#homeTodayFacts")
+        expect(facts).to_contain_text("原典未照合")
+        expect(facts.get_by_role("link", name="Wikipedia 当日ページ")).to_have_attribute(
+            "href", "https://ja.wikipedia.org/w/index.php?oldid=12345"
+        )
         assert len(requests) == 1
         root.get_by_text("スマホの歩数自動取り込み（設定）", exact=True).click()
         root.get_by_role("button", name="連携URLを発行").click()

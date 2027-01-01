@@ -120,6 +120,9 @@ export function createGroveDemo(now) {
     'star-tree',
     'constellation-iv',
     'constellation-iv',
+    // Two additional food crops in the isolated meadow trial only.
+    'pantry-flour',
+    'pantry-carrot',
   ];
   state.trees = speciesIds.map((speciesId, index) => ({
     id: 'demo-tree:' + index,
