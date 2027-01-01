@@ -248,6 +248,8 @@ const GROVE_ART_DIGESTS = {
     '187e63c875a70882a045c5f39f370d250dfb2ff635175ad2bf9426ec77686ec4',
   'assets/grove-worlds/wetland.webp':
     '2ef3859f9ae80fa6d7393d7b129bf756da7a57f8a94735c72500c3cac831d2d2',
+  'assets/grove-kitchen/ingredients.webp':
+    '2f5611a3d0a9ef3227e435c42a4451398804a4f1726ea2516cf69ed766072242',
   'assets/grove-kitchen/recipe-art-0.webp':
     '06685aa8aa48b3cce0c293bcc2a495fb5002d72b3c1579baf1fa930558c3ec5e',
   'assets/grove-kitchen/recipe-art-1.webp':
@@ -258,6 +260,8 @@ const GROVE_ART_DIGESTS = {
     '8c85087e1ef66e19aac2a096d4f3486dccbffe18f63144d3167c742b98290dde',
   'assets/grove-kitchen/recipe-art-4.webp':
     '675d2f0c30716c6ac73ca3065cc129836788c291c6d9b8987b0faa2f49b42fab',
+  'assets/grove-kitchen/recipe-art-5.webp':
+    'd086ac88632c4f74381e4f3eb309ce2194e14e5ea345cf4c6796cafabc49ecbf',
 };
 // END GENERATED GROVE ART SHA256
 const APP_ASSETS = new Map(

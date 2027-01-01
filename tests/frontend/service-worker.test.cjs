@@ -508,8 +508,8 @@ test('recipe artwork is fetched when viewed, not on app install, and retained fo
     return new Response('recipe artwork');
   });
   await w.lifecycle('install');
-  for (let i = 0; i < 5; i++) {
-    const asset = 'assets/grove-kitchen/recipe-art-' + i + '.webp';
+  for (const file of ['ingredients', ...Array.from({ length: 6 }, (_, i) => 'recipe-art-' + i)]) {
+    const asset = 'assets/grove-kitchen/' + file + '.webp';
     assert.ok(fs.existsSync(path.join(__dirname, '../..', asset)));
     assert.ok(!w.config.ASSETS.includes('./' + asset));
     online = true;
@@ -531,7 +531,7 @@ test('grove art digest map matches all existing lazy images, without precaching 
       .map((name) => 'assets/grove-worlds/' + name),
     ...fs
       .readdirSync(path.join(__dirname, '../../assets/grove-kitchen'))
-      .filter((name) => /^recipe-art-\d+\.webp$/.test(name))
+      .filter((name) => /^(ingredients|recipe-art-\d+)\.webp$/.test(name))
       .map((name) => 'assets/grove-kitchen/' + name),
   ].sort();
   assert.deepEqual(Object.keys(w.config.GROVE_ART_DIGESTS).sort(), names);

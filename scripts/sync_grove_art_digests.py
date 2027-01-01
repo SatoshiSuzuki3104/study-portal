@@ -17,8 +17,8 @@ def image_paths():
     for path in sorted((ROOT / "assets/grove-worlds").glob("*.webp")):
         if re.fullmatch(r"[a-z]+(?:-(?:small|back))?\.webp", path.name):
             yield path
-    for path in sorted((ROOT / "assets/grove-kitchen").glob("recipe-art-*.webp")):
-        if re.fullmatch(r"recipe-art-\d+\.webp", path.name):
+    for path in sorted((ROOT / "assets/grove-kitchen").glob("*.webp")):
+        if re.fullmatch(r"(?:ingredients|recipe-art-\d+)\.webp", path.name):
             yield path
 
 
