@@ -114,6 +114,8 @@ test('Ver.7.0.10 prompt preserves live selection, source policy and registration
     assert.ok(prompt.includes('その記述自体の「正しい／誤り」と短い根拠'));
     assert.ok(prompt.includes('空のrowsの出力'));
     assert.ok(prompt.includes('知識体系マップ'));
+    assert.ok(prompt.includes(String.raw`文中は \(...\)、独立した数式は \[...\]`));
+    assert.ok(prompt.includes(String.raw`\\(\\frac{a}{b}\\)`));
     assert.ok(prompt.includes('芋づる式展開'));
     assert.ok(prompt.includes('同一資格の類似過去問'));
     assert.ok(prompt.includes('異なる資格の類似過去問'));

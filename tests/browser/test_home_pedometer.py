@@ -14,7 +14,7 @@ def run(engine_name):
         if engine_name == "chromium" and os.getenv("NEXUS_CHROMIUM_EXECUTABLE"):
             options["executable_path"] = os.environ["NEXUS_CHROMIUM_EXECUTABLE"]
         browser = getattr(playwright, engine_name).launch(**options)
-        page = browser.new_page(viewport={"width": 390, "height": 844})
+        page = browser.new_context(viewport={"width": 390, "height": 844}).new_page()
         page.on("dialog", lambda dialog: dialog.accept())
         html = """
         <main id="homePane"><div class="home-station"></div></main>
@@ -82,7 +82,18 @@ def run(engine_name):
         expect(root.locator("[data-chart]")).to_contain_text("8,880")
         root.locator("[data-mode]").select_option("week")
         expect(root.locator("[data-chart]")).to_contain_text("1/7日")
+        root.locator("[data-mode]").select_option("month")
+        labels = root.locator(".nx-steps-labels span")
+        expect(labels).to_have_count(4)
+        expect(labels.last).to_have_text(f"{day[:7]} (1/{int(day[-2:])}日)")
+        expect(root.locator("[data-chart]")).to_contain_text("8,880")
+        assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
         expect(page.locator("#homeTodayFacts")).to_contain_text("合成科学の試験")
+        facts = page.locator("#homeTodayFacts")
+        expect(facts).to_contain_text("原典未照合")
+        expect(facts.get_by_role("link", name="Wikipedia 当日ページ")).to_have_attribute(
+            "href", "https://ja.wikipedia.org/w/index.php?oldid=12345"
+        )
         assert len(requests) == 1
         root.get_by_text("スマホの歩数自動取り込み（設定）", exact=True).click()
         root.get_by_role("button", name="連携URLを発行").click()
@@ -116,6 +127,34 @@ def run(engine_name):
         assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
         page.set_viewport_size({"width": 1280, "height": 900})
         expect(root.locator(".nx-steps-average")).to_be_visible()
+        page.set_viewport_size({"width": 390, "height": 844})
+        expect(root.locator("[data-guest]")).to_contain_text("誰でも再表示")
+        other = page.context.new_page()
+        other.route("**/*", fixture)
+        other.goto("https://fixture.invalid/")
+        expect(other.locator("[data-today]")).to_be_visible()
+        root.get_by_role("button", name="歩数を非表示").click()
+        expect(other.locator("[data-today]")).to_be_hidden()
+        other.close()
+        page.reload()
+        expect(root.locator("[data-content]")).to_be_hidden()
+        assert "8,420" not in root.inner_text()
+        page.evaluate("hash => location.hash = hash", fragment.replace("/3000", "/3100"))
+        page.wait_for_function("location.hash === ''")
+        expect(root.locator("[data-phone-status]")).to_contain_text("取り込みました")
+        expect(root.locator("[data-chart]")).to_be_hidden()
+        page.evaluate(
+            "scope = 'another-account'; window.dispatchEvent(new Event('nexus-discovery-context'))"
+        )
+        expect(root.locator("[data-guest]")).to_be_hidden()
+        expect(root.locator("[data-today]")).to_be_visible()
+        expect(root.locator("[data-today]")).to_have_text("未取得")
+        page.evaluate("scope = 'guest'; window.dispatchEvent(new Event('nexus-discovery-context'))")
+        expect(root.locator("[data-today]")).to_be_hidden()
+        root.get_by_role("button", name="歩数を表示", exact=True).click()
+        expect(root.locator("[data-today]")).to_have_text("8,420 歩")
+        expect(root.locator("[data-chart]")).to_contain_text("3,100")
+        assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
         browser.close()
 
 

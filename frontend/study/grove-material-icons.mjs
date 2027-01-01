@@ -200,17 +200,94 @@ const positions = new Map(
   ].map((id, index) => [id, index]),
 );
 
-export function withMaterialIcon(label, id) {
-  const index = positions.get(id);
+const kitchenIcons = [
+  'pumpkin',
+  'corn',
+  'broccoli',
+  'eggplant',
+  'paprika',
+  'okra',
+  'sweet_potato',
+  'lotus',
+  'avocado',
+  'zucchini',
+  'lemon',
+  'cauliflower',
+  'cheese',
+  'kiwi',
+  'orange',
+  'blueberry',
+  'radish',
+  'tofu',
+  'mango',
+  'green_bean',
+  'daikon',
+  'yellow_pepper',
+  'cherry',
+  'pineapple',
+  'mince',
+  'loin',
+  'chicken_thigh',
+  'green_pepper',
+  'salmon_fillet',
+  'horse_mackerel',
+  'shrimp',
+  'minced_pork',
+  'stew_beef',
+  'macaroni',
+  'wrappers',
+  'cabbage',
+  'cod',
+  'tenderloin',
+  'long_onion',
+  'shredded_cheese',
+  'mozzarella',
+  'lasagna',
+  'button_mushroom',
+  'beef_slice',
+  'lamb',
+  'mussels',
+  'feta',
+  null, // Last tile of sheet 9 repeats the existing eggplant.
+  'bagel',
+  'bacon',
+  'pastry',
+  'muffin',
+  'granola',
+  'raspberry',
+  'asari',
+  'peas',
+];
+
+export function withMaterialIcon(label, id, ingredientId = id) {
+  const food = ingredientId ? kitchenIcons.indexOf(ingredientId) : -1;
+  const index = food >= 0 ? food : positions.get(id);
   if (index === undefined) return label;
   const icon = document.createElement('span');
   icon.className = 'nx-material-icon';
   icon.setAttribute('aria-hidden', 'true');
   const sheet = Math.floor(index / 28);
-  const url = new URL('../../assets/grove/materials-' + sheet + '.webp', import.meta.url);
+  // The lower two rows share a sheet with the eight corresponding dishes.
+  const url =
+    food >= 16
+      ? new URL(
+          '../../assets/grove-kitchen/recipe-art-' + (6 + Math.floor((food - 16) / 8)) + '.webp',
+          import.meta.url,
+        )
+      : food >= 0
+        ? new URL('../../assets/grove-kitchen/ingredients.webp', import.meta.url)
+        : new URL('../../assets/grove/materials-' + sheet + '.webp', import.meta.url);
   icon.style.backgroundImage = 'url("' + url.href + '")';
   icon.style.backgroundPosition =
     ((index % 7) * 100) / 6 + '% ' + ((Math.floor(index / 7) % 4) * 100) / 3 + '%';
+  if (food >= 0) {
+    icon.style.backgroundSize = '400% 400%';
+    icon.style.backgroundPosition =
+      ((food % 4) * 100) / 3 +
+      '% ' +
+      (Math.floor((food >= 16 ? 8 + (food % 8) : food) / 4) * 100) / 3 +
+      '%';
+  }
   label.prepend(icon);
   return label;
 }

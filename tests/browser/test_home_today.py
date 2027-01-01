@@ -1,0 +1,104 @@
+"""Isolated daily calendar shortlist/layout regression, with synthetic public facts only."""
+
+import argparse
+import os
+from pathlib import Path
+
+from playwright.sync_api import expect, sync_playwright
+
+ROOT = Path(__file__).resolve().parents[2]
+DATE = "2027-01-01"
+WIKITEXT = """== できごと ==
+* 100年 - 皇帝が即位した。
+* 200年 - 王位継承が行われた。
+* 300年 - 教皇が就任した。
+* 1801年 - 小惑星ケレスを発見した。
+* 1900年 - 発電所が完成した。
+* 1900年 - 発電所が完成した。
+* 1901年 - 新しいワクチンを開発した。
+* 1902年 - 鉄道が開通した。
+* 1903年 - 新通貨が導入された。
+* 1904年 - 新しい食品を発売した。
+== 誕生日 ==
+* 科学者の誕生日
+== 記念日・年中行事 ==
+* 元日（元旦）
+* 歳旦祭（各社寺）
+"""
+
+
+def run(engine_name):
+    with sync_playwright() as playwright:
+        options = {}
+        if engine_name == "chromium" and os.getenv("NEXUS_CHROMIUM_EXECUTABLE"):
+            options["executable_path"] = os.environ["NEXUS_CHROMIUM_EXECUTABLE"]
+        browser = getattr(playwright, engine_name).launch(**options)
+        page = browser.new_page(viewport={"width": 390, "height": 844})
+        requests = []
+        page.add_init_script("Date.now = () => Date.parse('2027-01-01T01:00:00Z');")
+        html = """<!doctype html><html lang="ja"><meta name="viewport" content="width=device-width">
+        <style> *{box-sizing:border-box} body{margin:0;font:15px sans-serif}
+        :root{--panel:#fff;--field:#f8fafc;--line:#cbd3dc;--accent:#087b6d;--chart-warm:#a66813}
+        .home-station{width:min(100%,440px);padding:12px}
+        .card{border:1px solid var(--line);padding:16px;border-radius:12px}
+        h2{font-size:17px;margin:0 0 12px} .muted{font-size:12px}
+        </style><main id="homePane"><div class="home-station"></div></main>
+        <script type="module" src="/frontend/home/today.mjs"></script></html>"""
+
+        def fixture(route):
+            url = route.request.url
+            if url == "https://fixture.invalid/":
+                route.fulfill(content_type="text/html", body=html)
+            elif url == "https://fixture.invalid/frontend/home/today.mjs":
+                route.fulfill(path=ROOT / "frontend/home/today.mjs")
+            elif url.startswith("https://ja.wikipedia.org/w/api.php?"):
+                requests.append(url)
+                route.fulfill(json={"parse": {"revid": 12345, "wikitext": WIKITEXT}})
+            else:
+                route.abort()
+
+        page.route("**/*", fixture)
+        page.goto("https://fixture.invalid/")
+        card = page.locator("#homeTodayFacts")
+        expect(card.locator("[data-holiday]")).to_contain_text("元日")
+        expect(card.locator("[data-holiday] svg")).to_be_visible()
+        expect(card.locator(".nx-today-item:visible")).to_have_count(4)
+        expect(card).not_to_contain_text("皇帝")
+        expect(card).not_to_contain_text("誕生日")
+        expect(card).not_to_contain_text("歳旦祭")
+        expect(card.locator(".nx-today-item").filter(has_text="発電所")).to_have_count(1)
+        expect(card.get_by_text("Wikipedia 当日ページ")).to_have_attribute(
+            "href", "https://ja.wikipedia.org/w/index.php?oldid=12345"
+        )
+        card.locator("summary").click()
+        expect(card.locator(".nx-today-item:visible")).to_have_count(6)
+        for width in (320, 390, 820, 1280):
+            page.set_viewport_size({"width": width, "height": 900})
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        assert len(requests) == 1
+        page.reload()
+        expect(card.locator(".nx-today-item:visible")).to_have_count(4)
+        assert len(requests) == 1
+        page.evaluate(
+            """() => {
+                const key = 'nexus.home.today.v1';
+                const entry = JSON.parse(localStorage.getItem(key));
+                delete entry.selectionVersion;
+                entry.sections.history = ['1801年 - 小惑星ケレスを発見した。'];
+                localStorage.setItem(key, JSON.stringify(entry));
+            }"""
+        )
+        page.reload()
+        expect(card.locator("[data-info]")).to_contain_text("以前の取得内容")
+        expect(card.locator(".nx-today-item:visible")).to_have_count(1)
+        assert len(requests) == 1
+        card.get_by_role("button", name="参考情報を再取得").click()
+        expect(card.locator(".nx-today-item:visible")).to_have_count(4)
+        assert len(requests) == 2
+        browser.close()
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--engine", choices=["chromium", "webkit"], default="chromium")
+    run(parser.parse_args().engine)

@@ -3549,8 +3549,9 @@ const figures525 = {
   }
   let math526Promise;
   function math526() {
+    if (window.nexusMathJaxPromise) return window.nexusMathJaxPromise;
     if (math526Promise) return math526Promise;
-    math526Promise = new Promise((resolve, reject) => {
+    math526Promise = window.nexusMathJaxPromise = new Promise((resolve, reject) => {
       if (window.MathJax?.tex2svgPromise) {
         reject(Error('既存MathJaxとの競合を回避'));
         return;
@@ -3579,6 +3580,7 @@ const figures525 = {
       document.head.append(s);
     }).catch((e) => {
       math526Promise = null;
+      window.nexusMathJaxPromise = null;
       throw e;
     });
     return math526Promise;

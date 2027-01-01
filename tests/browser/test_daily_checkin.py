@@ -15,9 +15,9 @@ def check_daily(page):
     at("13T21:59")
     serve_portal(page)
     home = page.locator("#homePane")
-    notes = home.get_by_label("2026-12-12 の日記")
-    expect(notes).to_be_visible()
-    notes.fill("合成テスト")
+    notice = home.get_by_text("昨日（2026-12-12）の日記が未登録です")
+    expect(notice).to_be_visible()
+    expect(home.locator("textarea")).to_have_count(0)
     page.evaluate("""() => {
       for (let i = 0; i < 12; i++)
         sp32Write('cards', 'id'+i, {key:'den|A|2025|1', q:'質問'+i, a:'解答'+i});
@@ -25,7 +25,13 @@ def check_daily(page):
     }""")
     alert = home.get_by_text("今日はまだ一問一答を解いていません")
     expect(alert).to_have_count(0)
+
+    def open_night():
+        page.evaluate("window.dispatchEvent(new Event('pageshow'))")
+        home.locator('[aria-controls="bedtimeReview"]').click()
+
     at("13T22:00")
+    open_night()
     page.evaluate("refreshHomeReview()")
     expect(alert).to_be_visible()
     night = home.locator("#bedtimeReview")
@@ -33,10 +39,11 @@ def check_daily(page):
         if i in (1, 9):
             question = night.locator(".sp32Face h3").first.inner_text()
             if i == 1:
-                expect(notes).to_have_value("合成テスト")
+                expect(notice).to_be_visible()
                 at("14T00:01")
             page.evaluate("portalDB.flush()")
             page.reload()
+            open_night()
             expect(night).to_contain_text("途中です")
             expect(night).to_contain_text(f"あと{10 - i}問")
             expect(night.locator(".sp32Face h3").first).to_have_text(question)
@@ -48,6 +55,7 @@ def check_daily(page):
     at("14T03:59")
     page.evaluate("portalDB.flush()")
     page.reload()
+    open_night()
     expect(night.locator("article strong")).to_have_count(10)
     expect(alert).to_have_count(0)
     expect(night).not_to_contain_text("途中です")
@@ -57,17 +65,20 @@ def check_daily(page):
     }""")
     exam = home.locator("#pastExamReview")
     exam.get_by_text("答えを表示", exact=True).click()
-    exam.get_by_role("button", name="理解できた").click()
+    exam.get_by_role("button", name="理解してる", exact=True).click()
     expect(night.locator("article").filter(has_text="過去問テスト").locator("strong")).to_have_text(
         "正しい"
     )
+    expect(notice).to_be_visible()
     at("14T04:00")
-    page.evaluate("refreshHomeReview()")
+    page.evaluate("window.dispatchEvent(new Event('pageshow')); refreshHomeReview()")
     expect(night).to_be_hidden()
+    notice = home.get_by_text("昨日（2026-12-13）の日記が未登録です")
+    expect(notice).to_be_visible()
     page.evaluate(
         "state.diaryStudy.items['2026-12-13'] = {date: '2026-12-13'}; refreshHomeReview()"
     )
-    expect(home.get_by_label("2026-12-13 の日記")).to_be_hidden()
+    expect(notice).to_be_hidden()
 
     # A daytime rating counts even without a saved bedtime deck.
     at("14T12:00")
@@ -75,6 +86,7 @@ def check_daily(page):
     at("14T22:00")
     page.evaluate("portalDB.flush()")
     page.reload()
+    open_night()
     expect(night).to_contain_text("あと9問")
     for i in range(9):
         expect(night.locator(".sp32Face h3").first).not_to_have_text("質問0")
@@ -83,6 +95,7 @@ def check_daily(page):
         if i == 0:
             page.evaluate("portalDB.flush()")
             page.reload()
+            open_night()
             expect(night).to_contain_text("あと8問")
     expect(night.locator("article strong")).to_have_count(10)
     expect(night.get_by_text("答えを表示", exact=True)).to_have_count(0)
@@ -92,6 +105,7 @@ def check_daily(page):
     at("15T22:00")
     page.evaluate("portalDB.flush()")
     page.reload()
+    open_night()
     expect(night.locator("article strong")).to_have_count(10)
     expect(night).not_to_contain_text("途中です")
 
@@ -108,8 +122,8 @@ def check_score_only(page):
     assert page.evaluate(record + ".self") == scores
     page.clock.set_fixed_time(datetime.fromisoformat("2027-01-01T10:00:00+09:00"))
     page.reload()
-    notes = page.get_by_label("2026-12-31 の日記")
-    expect(notes).to_be_visible()
+    notice = page.get_by_text("昨日（2026-12-31）の日記が未登録です")
+    expect(notice).to_be_visible()
     page.on("dialog", lambda dialog: dialog.accept())
     for body in ("本文", "更新した本文"):
         page.evaluate(
@@ -122,13 +136,13 @@ def check_score_only(page):
         }""",
             body,
         )
-        expect(notes).to_be_hidden()
+        expect(notice).to_be_hidden()
         assert page.evaluate(record + ".summary.full") == body
         assert page.evaluate(record + ".self") == scores
     page.evaluate(record + ".deleted = true; refreshHomeReview()")
-    expect(notes).to_be_visible()
+    expect(notice).to_be_visible()
     page.evaluate(record + ".deleted = false; refreshHomeReview()")
-    expect(notes).to_be_hidden()
+    expect(notice).to_be_hidden()
     assert page.evaluate(record + ".self") == scores
 
 

@@ -12,14 +12,15 @@ END = "// END GENERATED GROVE ART SHA256"
 
 
 def image_paths():
+    for name in ("asto", "terra", "meteo", "labo", "rio", "infra"):
+        for suffix in ("", "-concern", "-surprise"):
+            yield ROOT / "assets/startup" / f"{name}{suffix}.webp"
     for path in sorted((ROOT / "assets/grove-worlds").glob("*.webp")):
         if re.fullmatch(r"[a-z]+(?:-(?:small|back))?\.webp", path.name):
             yield path
     for path in sorted((ROOT / "assets/grove-kitchen").iterdir()):
-        # Recipes 001–010 are already in the app precache.
-        if re.fullmatch(
-            r"(?:(?:recipe-art-\d+|ingredients)\.webp|recipe_0(?:1[1-9]|[234]\d|5[0-7])\.jpg)",
-            path.name,
+        if re.fullmatch(r"(?:ingredients|recipe-art-\d+)\.webp", path.name) or (
+            re.fullmatch(r"recipe_\d{3}\.jpg", path.name) and int(path.stem[7:]) > 10
         ):
             yield path
 
@@ -29,7 +30,8 @@ def generated_block():
     for path in image_paths():
         key = path.relative_to(ROOT).as_posix()
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
-        lines.append(f"  '{key}':\n    '{digest}',")
+        line = f"  '{key}': '{digest}',"
+        lines.append(line if len(line) <= 100 else f"  '{key}':\n    '{digest}',")
     return "\n".join([*lines, "};", END])
 
 

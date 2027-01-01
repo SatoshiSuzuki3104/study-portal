@@ -17,6 +17,79 @@ const W = 1200;
 const H = 800;
 const SCALE = 3.62;
 
+// One original transparent atlas, used by four existing food IDs. It is
+// loaded only in the meadow pilot. Never change records, yields or credits.
+const CROP_ROWS = Object.freeze({
+  'pantry-tomato': 0,
+  'pantry-rice': 1,
+  'pantry-flour': 2,
+  'pantry-carrot': 3,
+});
+const CROP_FRAME_WIDTH = 208;
+const CROP_FRAME_HEIGHT = 176;
+let cropAtlas;
+let cropAtlasRequest;
+
+export function cropVisualRow(biomeId, speciesId) {
+  return biomeId === 'meadow' && Object.hasOwn(CROP_ROWS, speciesId) ? CROP_ROWS[speciesId] : null;
+}
+
+// These are strictly visual phases. Harvest eligibility continues to come
+// exclusively from the existing transaction, not a wall-clock animation.
+export function cropVisualFrame(ageMs, harvestAgeMs = null) {
+  if (Number.isFinite(harvestAgeMs) && harvestAgeMs >= 0 && harvestAgeMs < 3600) {
+    if (harvestAgeMs < 1100) return 4;
+    if (harvestAgeMs < 2350) return 1;
+    return 2;
+  }
+  return Number.isFinite(ageMs) ? Math.min(3, Math.floor(Math.max(0, ageMs) / 1500)) : 3;
+}
+
+function loadCropAtlas() {
+  if (cropAtlas) return Promise.resolve(cropAtlas);
+  if (cropAtlasRequest) return cropAtlasRequest;
+  cropAtlasRequest = new Promise((resolve) => {
+    const image = new Image();
+    const timeout = setTimeout(() => finish(false), 4500);
+    function finish(ok) {
+      clearTimeout(timeout);
+      image.onload = image.onerror = null;
+      if (ok && image.naturalWidth === 1040 && image.naturalHeight === 704) cropAtlas = image;
+      resolve(cropAtlas ?? null);
+    }
+    image.onload = () => finish(true);
+    image.onerror = () => finish(false);
+    image.src = new URL('../../assets/grove-worlds/crops.webp', import.meta.url).href;
+  }).finally(() => {
+    cropAtlasRequest = null;
+  });
+  return cropAtlasRequest;
+}
+
+function drawCropFrame(ctx, atlas, row, frame, width, height) {
+  ctx.drawImage(
+    atlas,
+    frame * CROP_FRAME_WIDTH,
+    row * CROP_FRAME_HEIGHT,
+    CROP_FRAME_WIDTH,
+    CROP_FRAME_HEIGHT,
+    -width / 2,
+    -height,
+    width,
+    height,
+  );
+}
+
+// Bending increases toward the leaf tips; the root stays at the saved
+// terrain anchor. Use the original scene's frame loop, no extra timers.
+function drawCropWind(ctx, sprite, wind) {
+  for (let y = 0; y < 208; y += 26) {
+    const h = Math.min(27, 208 - y);
+    const shift = wind * Math.pow(Math.max(0, 196 - y) / 196, 2);
+    ctx.drawImage(sprite, 0, y, 192, h, -96 + shift, y - 196, 192, h);
+  }
+}
+
 const speciesById = new Map(TREE_SPECIES.map((tree) => [tree.id, tree]));
 const plant = {
   normal: ['#185e47', '#2d8755', '#69b867', '#b3df91'],
@@ -826,23 +899,43 @@ function bed(ctx, species, id, seed) {
     ctx.restore();
   }
 }
-function treesFor(entries, id, light) {
+function treesFor(entries, id, light, atlas, visual) {
   return [...entries]
     .sort((a, b) => a.cell.y - b.cell.y)
-    .map(({ cell, species }) => {
+    .map(({ cell, species, tree }) => {
       const sprite = n('canvas');
       sprite.width = 192;
       sprite.height = 208;
       const g = sprite.getContext('2d');
-      g.save();
-      g.translate(96, 196);
-      g.scale(SCALE, SCALE);
-      bed(g, species, id, cell.order);
-      g.restore();
-      lighting(g, id, light, cell.size);
+      const crop = atlas ? cropVisualRow(id, species.id) : null;
+      let frame = -1;
+      function repaint(next) {
+        g.clearRect(0, 0, 192, 208);
+        g.save();
+        g.translate(96, 196);
+        if (crop !== null) drawCropFrame(g, atlas, crop, next, 192, 160);
+        else {
+          g.scale(SCALE, SCALE);
+          bed(g, species, id, cell.order);
+        }
+        g.restore();
+        lighting(g, id, light, cell.size);
+        frame = next;
+      }
+      repaint(3);
       return {
         y: cell.y,
-        tree(ctx, t, tilt) {
+        tree(ctx, t, tilt, at) {
+          if (crop !== null && !visual.still) {
+            const elapsed = Math.max(0, at - visual.start);
+            const age = Number.isFinite(tree?.obtainedAt)
+              ? visual.openedAt - tree.obtainedAt + elapsed
+              : Infinity;
+            const next = visual.reduced()
+              ? 3
+              : cropVisualFrame(age, tree?.id === visual.harvestId ? elapsed : null);
+            if (next !== frame) repaint(next);
+          }
           ctx.save();
           ctx.translate(cell.x, cell.y);
           ctx.scale(cell.size, cell.size);
@@ -853,13 +946,23 @@ function treesFor(entries, id, light) {
             ctx.restore();
           } else {
             const shift = (600 - light.x) * 0.09;
-            oval(ctx, shift / 2, 3, 54 + Math.abs(shift) * 0.42, 13, '#102b383d', -shift * 0.003);
-            oval(ctx, 0, 1, 24, 7, '#15282e57');
+            if (crop !== null) {
+              oval(ctx, shift / 2, 2, 46 + Math.abs(shift) * 0.3, 9, '#22391c35', -shift * 0.003);
+              oval(ctx, 0, 0, 30, 5, '#213b332c');
+            } else {
+              oval(ctx, shift / 2, 3, 54 + Math.abs(shift) * 0.42, 13, '#102b383d', -shift * 0.003);
+              oval(ctx, 0, 1, 24, 7, '#15282e57');
+            }
           }
           if (tilt) ctx.rotate(tilt(cell.x));
           const wind = Math.sin(t * 1.45 + cell.x / 230) + 0.42 * Math.sin(t * 2.8 + cell.y / 42);
-          ctx.transform(1, 0, wind * (light.weather === 3 ? 0.055 : 0.032), 1, 0, 0);
-          ctx.drawImage(sprite, -96, -196);
+          if (crop !== null) {
+            const sway = visual.reduced() ? 0 : wind * (light.weather === 3 ? 7 : 4);
+            drawCropWind(ctx, sprite, sway);
+          } else {
+            ctx.transform(1, 0, wind * (light.weather === 3 ? 0.055 : 0.032), 1, 0, 0);
+            ctx.drawImage(sprite, -96, -196);
+          }
           ctx.restore();
         },
       };
@@ -982,6 +1085,7 @@ function animateGrove(
   visitors,
   stillAt = null,
   trial,
+  lastEvent,
 ) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
@@ -989,6 +1093,13 @@ function animateGrove(
   const scale = canvas.width / W;
   ctx.scale(scale, scale);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const visual = {
+    start: performance.now(),
+    openedAt: Date.now(),
+    still: stillAt !== null,
+    reduced: () => reduced.matches,
+    harvestId: lastEvent?.type === 'harvest' ? lastEvent.treeId : null,
+  };
   const layer = () => {
     const surface = document.createElement('canvas');
     surface.width = canvas.width;
@@ -1023,6 +1134,7 @@ function animateGrove(
   const land = layer();
   land.scale(scale, scale);
   let actors;
+  let atlas = cropAtlas;
   let key = '',
     light,
     checked = -Infinity;
@@ -1045,7 +1157,7 @@ function animateGrove(
     ].join('/');
     if (key !== next) {
       key = next;
-      const trees = treesFor(entries, id, light);
+      const trees = treesFor(entries, id, light, atlas, visual);
       actors = [...trees, ...visitors.map((move) => ({ move, y: move.y ?? 800 }))].sort(
         (a, b) => a.y - b.y,
       );
@@ -1096,7 +1208,7 @@ function animateGrove(
     const effect = player?.update(time, reduced.matches);
     const tilt = effect ? (x) => player.treeTilt(effect, x) : null;
     for (const actor of actors) {
-      if (actor.tree) actor.tree(ctx, t, tilt);
+      if (actor.tree) actor.tree(ctx, t, tilt, time);
       else actor.move(t, light, ctx);
     }
     if (effect) player.paint(ctx, effect);
@@ -1151,6 +1263,22 @@ function animateGrove(
       '../../assets/grove-worlds/' + id + (small ? '-small' : repair ? '-back' : '') + '.webp',
       import.meta.url,
     ).href;
+  }
+  // A failed or unavailable art request retains the previous vector render.
+  // The lazy atlas is shared by all four crops and reuses the existing cache.
+  if (entries.some(({ species }) => cropVisualRow(id, species.id) !== null)) {
+    canvas.dataset.cropArt = atlas ? 'ready' : 'loading';
+    if (!atlas)
+      void loadCropAtlas().then((image) => {
+        atlas = image;
+        canvas.dataset.cropArt = image ? 'ready' : 'fallback';
+        if (!image) return;
+        key = '';
+        // Do not reset genuine growth age, but give the harvest animation a
+        // chance to play when the requested art has finished loading.
+        if (visual.harvestId) visual.start = performance.now();
+        paint(stillAt ?? performance.now());
+      });
   }
   if (stillAt === null && lastScene?.id === id) {
     ({ background, parts, reflect } = lastScene);
@@ -1660,7 +1788,9 @@ export function groveScene({
     if (ac) {
       ac.translate(75, 124);
       ac.scale(paper ? 1.9 : 2.65, paper ? 1.9 : 2.65);
+      const crop = cropAtlas ? cropVisualRow(biome.id, e.species.id) : null;
       if (paper) paper.drawTree(ac, e.species, 0, 0);
+      else if (crop !== null) drawCropFrame(ac, cropAtlas, crop, 3, 49, 41.5);
       else bed(ac, e.species, biome.id, e.cell.order);
     }
     const material = n('div', '', 'nx-grove-material');
@@ -1692,6 +1822,40 @@ export function groveScene({
     const h = button(e.species.name + 'を収穫', () => harvest(e), 'nx-grove-harvest');
     h.disabled = !allowed(e);
     inspector.append(h);
+    const crop = !paper ? cropVisualRow(biome.id, e.species.id) : null;
+    if (crop !== null) {
+      const growth = button(
+        '成長を見る',
+        async () => {
+          growth.disabled = true;
+          const atlas = await loadCropAtlas();
+          if (!atlas || !art.isConnected) {
+            growth.disabled = false;
+            return;
+          }
+          const previewCtx = art.getContext('2d');
+          const phases = [0, 1, 2, 3, 4, 3];
+          const names = ['芽', '生育中', '実・穂の形成', '収穫可能', '収穫後'];
+          let index = 0;
+          function step() {
+            if (!art.isConnected) return;
+            const phase = phases[index++];
+            previewCtx.setTransform(1, 0, 0, 1, 75, 124);
+            previewCtx.clearRect(-75, -124, 150, 150);
+            drawCropFrame(previewCtx, atlas, crop, phase, 138, 117);
+            growth.textContent = names[phase];
+            if (index < phases.length) setTimeout(step, 1000);
+            else {
+              growth.disabled = false;
+              growth.textContent = '成長を見る';
+            }
+          }
+          step();
+        },
+        'nx-grove-secondary',
+      );
+      inspector.append(growth);
+    }
     const result = target && fusionResult(e.tree, target.tree);
     if (target) {
       const box = n('div', '', 'nx-grove-fusion-preview');
@@ -1744,7 +1908,9 @@ export function groveScene({
     if (ac) {
       ac.translate(65, 112);
       ac.scale(paper ? 1.7 : 2.3, paper ? 1.7 : 2.3);
+      const crop = cropAtlas ? cropVisualRow(biome.id, e.species.id) : null;
       if (paper) paper.drawTree(ac, e.species, 0, 0);
+      else if (crop !== null) drawCropFrame(ac, cropAtlas, crop, 3, 49, 41.5);
       else bed(ac, e.species, biome.id, e.cell.order);
     }
     stage.append(art);
@@ -2028,6 +2194,7 @@ export function groveScene({
       visitors,
       null,
       trial,
+      lastEvent,
     );
   if (lastEvent?.type === 'harvest') {
     const e = entries.find((e) => e.tree.id === lastEvent.treeId);

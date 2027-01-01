@@ -10,7 +10,7 @@ function worker(
   network = async () => {
     throw Error('offline');
   },
-  { failMigration = false, failArtMigration, failOpen = false, failRead = false } = {},
+  { failMigration = false, failArtMigration = false, failOpen = false, failRead = false } = {},
 ) {
   const handlers = new Map(),
     stores = new Map();
@@ -50,7 +50,11 @@ function worker(
         ) {
           throw Error('quota exceeded');
         }
-        if (failArtMigration?.() && name === config.CACHE && key(r).includes('/assets/grove-')) {
+        if (
+          failArtMigration &&
+          name === config.CACHE &&
+          (key(r).includes('/assets/grove-') || key(r).includes('/assets/startup/'))
+        ) {
           throw Error('art quota exceeded');
         }
         map.set(key(r), v.clone());
@@ -123,6 +127,20 @@ function worker(
     skipped: () => skipped,
   };
 }
+test('actual install registration is inside the bounded static probe before the growing digest map', () => {
+  const probe = fs.readFileSync(
+    path.join(__dirname, '../../scripts/nexus_sre_static_probe.py'),
+    'utf8',
+  );
+  const limit = Number(/^LIMIT = (\d+)$/m.exec(probe)?.[1]);
+  assert.ok(Number.isSafeInteger(limit) && limit > 0);
+  const bytes = Buffer.from(src);
+  const registration = Buffer.from("self.addEventListener('install'");
+  assert.ok(bytes.subarray(0, limit).includes(registration));
+  assert.ok(
+    bytes.indexOf(registration) < bytes.indexOf(Buffer.from('// BEGIN GENERATED GROVE ART SHA256')),
+  );
+});
 test('install caches all declared app files and preserves compatibility entrypoints', async () => {
   const w = worker();
   await w.lifecycle('install');
@@ -215,9 +233,13 @@ test('character art preserves offline access without precaching the HOME portrai
   const atlas = scope + 'assets/startup/observers.webp';
   const portrait = scope + 'assets/startup/labo.webp';
   let online = true;
-  const w = worker(async () => {
+  const w = worker(async (request) => {
     if (!online) throw Error('offline');
-    return new Response('portrait');
+    return new Response(
+      request.url.includes('/assets/') && !request.url.includes('?')
+        ? groveAssetBytes(request.url.slice(scope.length))
+        : 'app',
+    );
   });
   await w.lifecycle('install');
   const cache = w.store(w.config.CACHE);
@@ -228,18 +250,28 @@ test('character art preserves offline access without precaching the HOME portrai
   );
   for (const url of portraits) {
     assert.equal(await cache.match(url), undefined);
-    assert.equal(await (await w.fetchEvent(url)).text(), 'portrait');
+    assert.deepEqual(
+      Buffer.from(await (await w.fetchEvent(url)).arrayBuffer()),
+      groveAssetBytes(url.slice(scope.length)),
+    );
   }
   online = false;
   for (const url of portraits) {
-    assert.equal(await (await w.fetchEvent(url)).text(), 'portrait');
+    assert.deepEqual(
+      Buffer.from(await (await w.fetchEvent(url)).arrayBuffer()),
+      groveAssetBytes(url.slice(scope.length)),
+    );
   }
 
   const updated = worker();
-  await updated.store('study-portal-old').put(portrait, new Response('previous portrait'));
+  const portraitBytes = groveAssetBytes('assets/startup/labo.webp');
+  await updated.store('study-portal-old').put(portrait, new Response(portraitBytes));
   await updated.lifecycle('install');
   await updated.lifecycle('activate');
-  assert.equal(await (await updated.fetchEvent(portrait)).text(), 'previous portrait');
+  assert.deepEqual(
+    Buffer.from(await (await updated.fetchEvent(portrait)).arrayBuffer()),
+    portraitBytes,
+  );
   assert.equal(updated.stores.has('study-portal-old'), false);
 });
 test('activation migrates old encyclopedia resources but leaves unrelated caches alone', async () => {
@@ -471,9 +503,13 @@ test('cached and live batch requests use the numbering API of the loaded HTML', 
 
 test('grove paintings are cached on demand and available on a second offline visit', async () => {
   let online = true;
-  const w = worker(async () => {
+  const w = worker(async (request) => {
     if (!online) throw Error('offline');
-    return new Response('painting');
+    return new Response(
+      request.url.includes('/assets/') && !request.url.includes('?')
+        ? groveAssetBytes(request.url.slice(scope.length))
+        : 'app',
+    );
   });
   await w.lifecycle('install');
   const { BIOMES } = await import('../../frontend/study/grove-catalog.mjs');
@@ -487,27 +523,47 @@ test('grove paintings are cached on demand and available on a second offline vis
       assert.ok(fs.existsSync(path.join(__dirname, '../..', asset)), asset);
       assert.ok(!w.config.ASSETS.includes('./' + asset));
       online = true;
-      assert.equal(await (await w.fetchEvent(scope + asset)).text(), 'painting');
+      assert.deepEqual(
+        Buffer.from(await (await w.fetchEvent(scope + asset)).arrayBuffer()),
+        groveAssetBytes(asset),
+      );
       online = false;
-      assert.equal(await (await w.fetchEvent(scope + asset)).text(), 'painting');
+      assert.deepEqual(
+        Buffer.from(await (await w.fetchEvent(scope + asset)).arrayBuffer()),
+        groveAssetBytes(asset),
+      );
     }
 });
 
 test('recipe artwork is fetched when viewed, not on app install, and retained for offline viewing', async () => {
   let online = true;
-  const w = worker(async () => {
+  const w = worker(async (request) => {
     if (!online) throw Error('offline');
-    return new Response('recipe artwork');
+    return new Response(
+      request.url.includes('/assets/') && !request.url.includes('?')
+        ? groveAssetBytes(request.url.slice(scope.length))
+        : 'app',
+    );
   });
   await w.lifecycle('install');
-  for (let i = 0; i < 5; i++) {
-    const asset = 'assets/grove-kitchen/recipe-art-' + i + '.webp';
+  for (const file of [
+    'ingredients.webp',
+    ...Array.from({ length: 11 }, (_, i) => 'recipe-art-' + i + '.webp'),
+    ...Array.from({ length: 47 }, (_, i) => 'recipe_0' + (i + 11) + '.jpg'),
+  ]) {
+    const asset = 'assets/grove-kitchen/' + file;
     assert.ok(fs.existsSync(path.join(__dirname, '../..', asset)));
     assert.ok(!w.config.ASSETS.includes('./' + asset));
     online = true;
-    assert.equal(await (await w.fetchEvent(scope + asset)).text(), 'recipe artwork');
+    assert.deepEqual(
+      Buffer.from(await (await w.fetchEvent(scope + asset)).arrayBuffer()),
+      groveAssetBytes(asset),
+    );
     online = false;
-    assert.equal(await (await w.fetchEvent(scope + asset)).text(), 'recipe artwork');
+    assert.deepEqual(
+      Buffer.from(await (await w.fetchEvent(scope + asset)).arrayBuffer()),
+      groveAssetBytes(asset),
+    );
   }
 });
 
@@ -516,19 +572,20 @@ const groveAssetBytes = (asset) => fs.readFileSync(path.join(__dirname, '../..',
 test('grove art digest map matches all existing lazy images, without precaching them', () => {
   const w = worker();
   const names = [
+    ...['asto', 'terra', 'meteo', 'labo', 'rio', 'infra'].flatMap((id) =>
+      ['', '-concern', '-surprise'].map((suffix) => `assets/startup/${id}${suffix}.webp`),
+    ),
     ...fs
       .readdirSync(path.join(__dirname, '../../assets/grove-worlds'))
       .filter((name) => /^[a-z]+(-(small|back))?\.webp$/.test(name))
       .map((name) => 'assets/grove-worlds/' + name),
     ...fs
       .readdirSync(path.join(__dirname, '../../assets/grove-kitchen'))
-      .filter((name) => {
-        const recipe = /^recipe_(\d{3})\.jpg$/.exec(name);
-        return (
-          /^(recipe-art-\d+|ingredients)\.webp$/.test(name) ||
-          (recipe && Number(recipe[1]) >= 11 && Number(recipe[1]) <= 57)
-        );
-      })
+      .filter((name) =>
+        /^(?:(?:ingredients|recipe-art-\d+)\.webp|recipe_0(?:1[1-9]|[234]\d|5[0-7])\.jpg)$/.test(
+          name,
+        ),
+      )
       .map((name) => 'assets/grove-kitchen/' + name),
   ].sort();
   assert.deepEqual(Object.keys(w.config.GROVE_ART_DIGESTS).sort(), names);
@@ -568,17 +625,12 @@ test('activation preserves unchanged visited grove and kitchen art but refuses r
 });
 
 test('migration quota failure retains old art and only verified unchanged bytes are available offline', async () => {
-  let full = true;
-  const w = worker(undefined, { failArtMigration: () => full });
+  const w = worker(undefined, { failArtMigration: true });
   const unchanged = 'assets/grove-worlds/meadow.webp';
   const changed = 'assets/grove-worlds/abyss.webp';
   const old = w.store('study-portal-old');
   await old.put(scope + unchanged, new Response(groveAssetBytes(unchanged)));
   await old.put(scope + changed, new Response('wrong revision'));
-  const portrait = scope + 'assets/startup/labo.webp';
-  const script = scope + 'portal4.js';
-  await old.put(portrait, new Response('labo'));
-  await old.put(script, new Response('obsolete'));
   await w.lifecycle('install');
   await w.lifecycle('activate');
   assert.equal(w.stores.has('study-portal-old'), true);
@@ -587,14 +639,104 @@ test('migration quota failure retains old art and only verified unchanged bytes 
     groveAssetBytes(unchanged),
   );
   assert.equal((await w.fetchEvent(scope + changed)).status, 0);
-  assert.equal(await (await w.fetchEvent(portrait)).text(), 'labo');
-  assert.notEqual(await (await w.fetchEvent(script)).text(), 'obsolete');
-  full = false;
+});
+
+test('portrait quota fallback uses release-verified bytes and retries migration on next activation', async () => {
+  const w = worker(undefined, { failArtMigration: true });
+  const old = w.store('study-portal-old');
+  const portrait = 'assets/startup/labo.webp';
+  const other = 'assets/startup/asto.webp';
+  const script = scope + 'portal4.js';
+  await old.put(script, new Response('obsolete'));
+  await old.put(scope + portrait, new Response(groveAssetBytes(portrait)));
+  await old.put(scope + other, new Response('wrong portrait'));
+  await w.lifecycle('install');
   await w.lifecycle('activate');
-  assert.equal(w.stores.has('study-portal-old'), false);
-  assert.equal(await (await w.fetchEvent(portrait)).text(), 'labo');
+  assert.equal(w.stores.has('study-portal-old'), true);
   assert.deepEqual(
-    Buffer.from(await (await w.fetchEvent(scope + unchanged)).arrayBuffer()),
-    groveAssetBytes(unchanged),
+    Buffer.from(await (await w.fetchEvent(scope + portrait)).arrayBuffer()),
+    groveAssetBytes(portrait),
   );
+  assert.equal((await w.fetchEvent(scope + other)).status, 0);
+  assert.notEqual(await (await w.fetchEvent(script)).text(), 'obsolete');
+  const next = worker();
+  const retry = next.store('study-portal-old');
+  await retry.put(scope + portrait, await old.match(scope + portrait));
+  await retry.put(scope + other, await old.match(scope + other));
+  await next.lifecycle('install');
+  await next.lifecycle('activate');
+  assert.equal(next.stores.has('study-portal-old'), false);
+  assert.deepEqual(
+    Buffer.from(await (await next.fetchEvent(scope + portrait)).arrayBuffer()),
+    groveAssetBytes(portrait),
+  );
+  assert.equal((await next.fetchEvent(scope + other)).status, 0);
+});
+
+test('expression art survives 503 and quota-limited migration, rejecting changed bytes', async () => {
+  const files = Object.keys(worker().config.GROVE_ART_DIGESTS).filter((name) =>
+    /-(concern|surprise)\.webp$/.test(name),
+  );
+  assert.equal(files.length, 12);
+  let online = true;
+  const first = worker(async (request) =>
+    online
+      ? new Response(
+          groveAssetBytes(new URL(request.url).pathname.slice(new URL(scope).pathname.length)),
+        )
+      : new Response(null, { status: 503 }),
+  );
+  for (const file of files) {
+    online = true;
+    await first.fetchEvent(scope + file);
+    online = false;
+    assert.deepEqual(
+      Buffer.from(await (await first.fetchEvent(scope + file)).arrayBuffer()),
+      groveAssetBytes(file),
+    );
+  }
+  for (const failArtMigration of [true, false]) {
+    const w = worker(undefined, { failArtMigration });
+    const old = w.store('study-portal-previous');
+    for (const file of files)
+      await old.put(
+        scope + file,
+        new Response(file === files[0] ? 'old revision' : groveAssetBytes(file)),
+      );
+    await w.lifecycle('install');
+    await w.lifecycle('activate');
+    assert.equal(w.stores.has('study-portal-previous'), failArtMigration);
+    assert.equal((await w.fetchEvent(scope + files[0])).ok, false);
+    for (const file of files.slice(1))
+      assert.deepEqual(
+        Buffer.from(await (await w.fetchEvent(scope + file)).arrayBuffer()),
+        groveAssetBytes(file),
+      );
+  }
+});
+
+test('wrong 200 cannot replace verified art or escape through active cache on 503', async () => {
+  for (const [asset, other] of [
+    ['assets/grove-kitchen/recipe_011.jpg', 'assets/grove-kitchen/recipe_012.jpg'],
+    ['assets/startup/labo.webp', 'assets/startup/asto.webp'],
+  ]) {
+    const url = scope + asset;
+    const good = groveAssetBytes(asset),
+      bad = groveAssetBytes(other);
+    let reply = () => new Response(bad);
+    const w = worker(async () => reply());
+    const cache = w.store(w.config.CACHE);
+    assert.equal((await w.fetchEvent(url)).status, 502);
+    assert.equal(await cache.match(url), undefined);
+    for (const respond of [
+      () => new Response(good),
+      () => new Response(bad),
+      () => new Response(null, { status: 503 }),
+    ]) {
+      reply = respond;
+      assert.deepEqual(Buffer.from(await (await w.fetchEvent(url)).arrayBuffer()), good);
+    }
+    await cache.put(url, new Response(bad));
+    assert.equal((await w.fetchEvent(url)).status, 503);
+  }
 });
