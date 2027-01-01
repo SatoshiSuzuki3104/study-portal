@@ -52,3 +52,39 @@ test('weighted bird catalog is complete and each species has distinct visible an
   }
   assert.equal(images.size, Object.keys(SPECIES).length);
 });
+
+test('field guide covers every bird and medal tiers derive from distinct existing sightings', async () => {
+  const { SPECIES, BIRD_GUIDE, BIRD_MEDALS, birdMedals } =
+    await import('../../frontend/home/hidden-bird-art.mjs');
+  assert.deepEqual(Object.keys(BIRD_GUIDE), Object.keys(SPECIES));
+  for (const guide of Object.values(BIRD_GUIDE)) {
+    for (const key of ['scientific', 'habitat', 'reason', 'behavior', 'sourceName']) {
+      assert.ok(guide[key].length > 0);
+    }
+    assert.equal(new URL(guide.source).protocol, 'https:');
+  }
+  assert.deepEqual(
+    BIRD_MEDALS.map((medal) => medal.threshold),
+    [1, 5, 20, 50],
+  );
+  for (const count of [0, 1, 4, 5, 19, 20, 49, 50, 51]) {
+    const rows = Array.from({ length: count }, (_, i) => ({
+      id: 'bird-' + i,
+      species: 'woodcock',
+    }));
+    const result = birdMedals([...rows, ...rows, { id: 'unknown', species: 'unknown' }]);
+    assert.equal(result.counts.woodcock, count);
+    assert.equal(result.counts.tit, 0);
+    assert.equal(
+      result.species.woodcock.earned.length,
+      BIRD_MEDALS.filter((medal) => count >= medal.threshold).length,
+    );
+    assert.equal(
+      result.species.woodcock.next?.threshold,
+      BIRD_MEDALS.find((medal) => count < medal.threshold)?.threshold,
+    );
+    assert.equal(result.allDiscovered, false);
+  }
+  const all = Object.keys(SPECIES).map((species) => ({ id: species, species }));
+  assert.equal(birdMedals(all).allDiscovered, true);
+});

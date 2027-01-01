@@ -1,5 +1,13 @@
 // Original pixel sprites for HOME's optional, account-scoped bird sightings (#842).
-import { SPECIES, chooseSpecies, drawBird, specialMotion } from './hidden-bird-art.mjs?v=1';
+import {
+  SPECIES,
+  chooseSpecies,
+  drawBird,
+  specialMotion,
+  BIRD_GUIDE,
+  BIRD_MEDALS,
+  birdMedals,
+} from './hidden-bird-art.mjs?v=2';
 const START_CHANCE = 0.35;
 const OPEN_CHANCE = 0.15;
 const SIZE = 44;
@@ -155,6 +163,92 @@ function rewards(count) {
   ].filter(([threshold]) => count >= threshold);
 }
 
+function externalLink(url, label) {
+  const link = element('a', label);
+  link.href = url;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  return link;
+}
+
+function expandable(label, content) {
+  const button = element('button', label, 'nx-bird-guide-toggle');
+  button.type = 'button';
+  button.setAttribute('aria-expanded', 'false');
+  content.hidden = true;
+  button.addEventListener('click', () => {
+    content.hidden = !content.hidden;
+    button.setAttribute('aria-expanded', String(!content.hidden));
+  });
+  return button;
+}
+
+function renderBirdGuide(id) {
+  const info = BIRD_GUIDE[id];
+  const detail = element('section', '', 'nx-bird-guide-detail');
+  detail.append(
+    element('h3', SPECIES[id].name),
+    element('p', info.scientific + ' · ' + info.habitat),
+    element('h4', 'NEXUSに採用した理由'),
+    element('p', info.reason),
+    element('h4', '実物の見どころ'),
+    element('p', info.behavior),
+    element('p', 'ゲーム内の出現レア度は自然界での希少性とは異なります。'),
+    externalLink(info.source, '生態の出典：' + info.sourceName),
+  );
+  if (info.extraSource) detail.append(externalLink(info.extraSource, '行動の参考：上野動物園'));
+  detail.append(element('p', '生態の出典確認：2027-01-01'));
+  detail.append(element('h4', '実写モーション'));
+  detail.append(element('p', 'GIF準備中。実物の動作と再配布条件を確認後に掲載します。'));
+  if (info.footage) {
+    detail.append(
+      externalLink(info.footage[0], '実写映像候補を見る（外部）'),
+      element('p', info.footage[1] + ' · ' + info.footage[2]),
+    );
+  }
+  return detail;
+}
+
+function renderMedalCollection(rows) {
+  const result = birdMedals(rows);
+  const panel = element('section', '', 'nx-bird-medals');
+  panel.append(
+    element('h3', '野鳥勲章'),
+    element('p', '各鳥の累計観察回数で獲得。過去の発見記録も対象です。'),
+    element('p', result.allDiscovered ? '全7種観察記念章 獲得！' : '全7種観察記念章 未獲得'),
+  );
+  for (const [id, count] of Object.entries(result.counts)) {
+    const row = element('article', '', 'nx-bird-medal-row');
+    row.append(element('h4', count ? SPECIES[id].name + ' · ' + count + '回' : '？？？ 未発見'));
+    const medals = element('div', '', 'nx-bird-medal-grid');
+    for (const medal of BIRD_MEDALS) {
+      const earned = count >= medal.threshold;
+      const figure = element('figure', '', 'nx-bird-medal-cell');
+      const emblem = element(
+        'div',
+        '',
+        'nx-bird-medal ' + (earned ? 'nx-medal-' + medal.style : 'nx-medal-locked'),
+      );
+      const canvas = element('canvas');
+      canvas.width = 32;
+      canvas.height = 28;
+      canvas.setAttribute('aria-hidden', 'true');
+      if (earned) drawBird(canvas, id);
+      emblem.append(canvas);
+      figure.append(emblem, element('figcaption', medal.name + ' ' + medal.threshold + '回'));
+      figure.setAttribute('aria-label', medal.name + ' ' + (earned ? '獲得済み' : '未獲得'));
+      medals.append(figure);
+    }
+    const next = result.species[id].next;
+    row.append(
+      medals,
+      element('p', next ? '次の勲章まであと ' + (next.threshold - count) + '回' : '全勲章獲得済み'),
+    );
+    panel.append(row);
+  }
+  return panel;
+}
+
 const collection = element('button', '野鳥観察記録', 'small nx-bird-collection');
 collection.type = 'button';
 document.getElementById('designStudioFooter')?.append(collection);
@@ -206,6 +300,8 @@ collection.addEventListener('click', async () => {
           '回（ゲーム内）',
       ),
     );
+    const medals = renderMedalCollection(rows);
+    list.append(expandable('勲章コレクション', medals), medals);
     const date = new Intl.DateTimeFormat('ja-JP', {
       timeZone: 'Asia/Tokyo',
       dateStyle: 'medium',
@@ -238,7 +334,14 @@ collection.addEventListener('click', async () => {
             : '？？？ 未発見 · ' + species.rarity,
         ),
       );
-      list.append(item);
+      if (found.length) {
+        const detail = renderBirdGuide(id);
+        const toggle = expandable(species.name + 'の詳しい解説', detail);
+        item.append(toggle);
+        list.append(item, detail);
+      } else {
+        list.append(item);
+      }
     }
     list.append(
       element(
