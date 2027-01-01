@@ -245,7 +245,7 @@ def check_home_review(browser, document):
     toggle.click()
     assert bounds == face.get_by_text("答えを隠す").bounding_box()
     expect(face.locator("strong")).to_have_text(["正しい", "誤り"])
-    face.get_by_text("間違えた", exact=True).click()
+    face.get_by_role("button", name="間違えた", exact=True).click()
     exam.get_by_text("今日の再挑戦 1").click()
     expect(face).to_contain_text("編集,設問")
     expect(exam.get_by_role("button", name="シャッフル")).to_be_disabled()
@@ -258,6 +258,12 @@ def check_home_review(browser, document):
     exam.get_by_role("button", name="全カード", exact=True).click()
     page.locator("#homeReview summary").filter(has_text="資格").last.click()
     exam.locator("summary").filter(has_text="資格").click()
+    shared = page.locator("#homeQualificationFilter")
+    shared.locator("summary").click()
+    shared.get_by_role("button", name="資格z", exact=True).click()
+    expect(exam.locator("summary").filter(has_text="資格")).to_have_text("資格 2 / 3")
+    shared.get_by_role("button", name="全選択").click()
+    shared.locator("summary").click()
     exam.get_by_role("button", name="資格z", exact=True).click()
     expect(exam.locator("summary").filter(has_text="資格")).to_have_text("資格 2 / 3")
     expect(exam.get_by_role("button", name="資格z")).to_have_attribute("aria-pressed", "false")
@@ -326,13 +332,13 @@ def check_home_review(browser, document):
         == "none"
     )
 
-    # Pointer events target the real swipe control; cancellation and diagonals never grade.
+    # Pointer events target the real swipe control; cancellation and outward gestures never grade.
     def flick(pad, dx, dy, cancel=False, real=False):
         control = pad.locator(".homeReviewSwipe")
         if real:
             control.scroll_into_view_if_needed()
             box = control.bounding_box()
-            assert box is not None and box["width"] >= 120 and box["height"] >= 76
+            assert box is not None and box["width"] >= 76 and box["height"] >= 76
             x, y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
             session = page.context.new_cdp_session(page)
             for kind, points in (
@@ -370,7 +376,7 @@ def check_home_review(browser, document):
     if exam_pad.count():
         expect(exam_pad).to_have_attribute("data-hand", "left")
     question = page.locator("#homeReview > .sp32Face h3").inner_text()
-    flick(ai_pad, 60, 0, real=True)
+    flick(ai_pad, 60, -35, real=True)
     assert page.evaluate("Object.values(db.cardReviews).at(-1).result") == "理解してる"
     assert page.evaluate("Object.keys(db.cardReviews).length") == before + 1
     expect(page.locator("#homeReview > .sp32Face h3")).not_to_have_text(question)

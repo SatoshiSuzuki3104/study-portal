@@ -261,6 +261,7 @@ html:has(#storageStartup:not([hidden])){overflow:hidden}
 #homeReview .homeReviewPad { display: none; }
 @media (max-width: 700px) {
   #homeReview .homeReviewPad {
+    margin-inline: calc(50% - 50vw + 8px);
     display: flex;
     align-items: stretch;
     gap: 8px;
@@ -285,6 +286,40 @@ html:has(#storageStartup:not([hidden])){overflow:hidden}
   }
   #homeReview .homeReviewPad[data-hand="right"] { flex-direction: row-reverse; }
   #homeReview .homeReviewHand { min-width: 54px; }
+  #homeReview .homeReviewPad[data-shown="true"] {
+    display: grid;
+    grid-template-columns: repeat(2, 80px);
+    grid-template-rows: repeat(5, 46px);
+    gap: 0;
+    justify-content: start;
+    align-items: center;
+    background: transparent;
+    pointer-events: none;
+  }
+  #homeReview .homeReviewPad[data-shown="true"][data-hand="right"] {
+    justify-content: end;
+    --outer: 2;
+    --inner: 1;
+  }
+  #homeReview .homeReviewPad[data-shown="true"] button {
+    pointer-events: auto;
+    grid-column: var(--outer, 1);
+    width: 78px;
+    min-width: 0;
+    min-height: 44px;
+    padding: 2px;
+    margin: 0;
+    font-size: 12px;
+    justify-self: center;
+  }
+  #homeReview .homeReviewPad[data-shown="true"] .homeReviewSwipe {
+    grid-row: 2 / 5;
+    height: 76px;
+  }
+  #homeReview .homeReviewPad[data-shown="true"] :is(.homeReviewHand, .homeReviewGrade:nth-child(4), .homeReviewGrade:nth-child(5)) {
+    grid-column: var(--inner, 2);
+  }
+  #homeReview .homeReviewHand { grid-row: 5; }
 }
 #pastExamFace p strong { display:inline; font-size:inherit; margin:0 }
 #homeReview button[aria-controls="bedtimeReview"]::before { content:"☾"; margin-right:8px; color:#ffe49b; font-size:1.15em }
@@ -1191,10 +1226,14 @@ function homeReviewCorrect(result) {
 }
 
 function homeReviewSwipe(dx, dy, hand) {
-  const x = Math.abs(dx), y = Math.abs(dy);
-  if (Math.max(x, y) < 40 || Math.max(x, y) < 1.25 * Math.min(x, y)) return null;
-  if (y > x) return dy < 0 ? '今理解' : '間違えた';
-  return (dx < 0) === (hand === 'right') ? '理解してる' : '分からない';
+  if (Math.hypot(dx, dy) < 40) return null;
+  const inward = hand === 'right' ? -dx : dx;
+  const angle = Math.atan2(inward, -dy) * 180 / Math.PI;
+  if (Math.abs(angle) <= 25) return '今理解';
+  if (Math.abs(angle) >= 155) return '間違えた';
+  if (Math.abs(angle - 60) <= 25) return '理解してる';
+  if (Math.abs(angle - 120) <= 25) return '分からない';
+  return null;
 }
 
 function recordCardReview(key, result) {
@@ -1861,9 +1900,10 @@ function setupHomeReview() {
       pad.dataset.hand = hand;
       side.textContent = hand === 'right' ? '右手' : '左手';
       side.setAttribute('aria-label', '片手操作：' + side.textContent + '（切替）');
+      pad.dataset.shown = String(shown);
+      for (const button of gradeButtons) button.hidden = !shown;
       swipe.textContent = shown
-        ? (hand === 'right' ? '← 理解してる　→ 分からない' : '← 分からない　→ 理解してる') +
-          '\n↑ 今理解　↓ 間違えた'
+        ? 'フリック'
         : nextOnly ? '次の過去問へ（タップ）' : '答えを見る（タップ）';
       swipe.setAttribute('aria-label', shown
         ? '片手操作：フリックで採点、タップで答えを隠す'
@@ -1907,6 +1947,22 @@ function setupHomeReview() {
       if (pad.isConnected) toggle.click();
     };
     pad.append(swipe, side);
+    const gradeButtons = ['今理解', '理解してる', '分からない', '間違えた'].map((grade, index) => {
+      const button = el('button', grade, 'homeReviewGrade');
+      button.type = 'button';
+      button.setAttribute('aria-label', '片手採点：' + grade);
+      button.style.gridRow = String([1, 2, 4, 5][index]);
+      // A synthetic click after revealing the answer can land on a newly inserted grade.
+      let pressed = false;
+      button.onpointerdown = () => { pressed = true; };
+      button.onpointercancel = () => { pressed = false; };
+      button.onclick = event => {
+        if (!event.detail || pressed) ratings.get(grade)?.click();
+        pressed = false;
+      };
+      pad.append(button);
+      return button;
+    });
     update();
     return pad;
   }
@@ -1952,7 +2008,7 @@ function setupHomeReview() {
     label.prepend(box);
     filters.append(label);
   }
-  function qualificationFilter() {
+  function qualificationFilter(label = '資格') {
     const qualifications = el('div');
     const heading = el('div', '', 'row');
     const summary = el('small', '複数選択可・両方の一問一答に共通');
@@ -2002,12 +2058,16 @@ function setupHomeReview() {
         option.setAttribute('aria-pressed', String(active));
         if (active) selected++;
       }
-      menu.firstChild.textContent = '資格 ' + selected + ' / ' + names.size;
+      menu.firstChild.textContent = label + ' ' + selected + ' / ' + names.size;
       selectAll.disabled = selected === names.size;
       clearAll.disabled = selected === 0;
     }
     return { menu, update };
   }
+  const sharedQualifications = qualificationFilter('資格名で絞り込み');
+  sharedQualifications.menu.id = "homeQualificationFilter";
+  root.append(sharedQualifications.menu);
+  let cardQualifications;
   const qualificationMenu = qualificationFilter();
   const examQualificationMenu = qualificationFilter();
   function updateQualifications(cards) {
@@ -2018,6 +2078,7 @@ function setupHomeReview() {
       names.set(id, qualification);
     }
     qualificationMenu.update(names);
+    cardQualifications = names;
     difficultyMenu.firstChild.textContent = '難易度 ' + levels.size + ' / ' + levelBoxes.size;
   }
   const originals = el('div');
@@ -2056,6 +2117,7 @@ function setupHomeReview() {
       names.set(id, qualification);
     }
     examQualificationMenu.update(names);
+    sharedQualifications.update(new Map([...cardQualifications, ...names]));
     const all = allExams.filter(row => (!related || row.key === related.key)
       && !excluded.has(keyMeta(row.key).id));
     const cards = {};

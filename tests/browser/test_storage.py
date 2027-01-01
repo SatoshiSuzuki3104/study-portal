@@ -156,7 +156,13 @@ def check_home_touch(browser):
         page.set_viewport_size({"width": width, "height": 844})
         swipe.scroll_into_view_if_needed()
         box = swipe.bounding_box()
-        assert box and box["width"] >= 120 and box["height"] >= 76
+        assert box and box["width"] >= 76 and box["height"] >= 76
+        assert width - box["x"] - box["width"] <= 12
+        grades = face.locator(".homeReviewGrade")
+        for index, offset in enumerate((-92, -46, 46, 92)):
+            grade = grades.nth(index).bounding_box()
+            assert grade["x"] == box["x"] - (80 if index in (1, 2) else 0)
+            assert grade["y"] + grade["height"] / 2 == box["y"] + box["height"] / 2 + offset
         assert box["x"] >= 0 and box["x"] + box["width"] <= width
         assert box["y"] >= 0 and box["y"] + box["height"] <= 844
     page.set_viewport_size({"width": 1280, "height": 844})
@@ -169,7 +175,7 @@ def check_home_touch(browser):
     session = page.context.new_cdp_session(page)
     for kind, points in (
         ("touchStart", [{"x": x, "y": y}]),
-        ("touchMove", [{"x": x - 60, "y": y}]),
+        ("touchMove", [{"x": x - 60, "y": y - 35}]),
         ("touchEnd", []),
     ):
         session.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": points})
