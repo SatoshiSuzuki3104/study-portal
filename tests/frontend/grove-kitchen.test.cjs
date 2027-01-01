@@ -107,6 +107,13 @@ test('kitchen expands existing recipes without duplicating game recipes or chang
   assert.equal(new Set(KITCHEN_LOOKUP.map((row) => row.key)).size, KITCHEN_LOOKUP.length);
   assert.equal(KITCHEN_LOOKUP.find((row) => row.key === 'tree-material-chestnut').group, 'nut');
   assert.ok(KITCHEN_LOOKUP.every((row) => filterKitchenRecipes({ ingredient: row.key }).length));
+  for (const [series, names] of [
+    ['side', ['ゆで枝豆', 'きゅうりの酢の物', 'なすの田楽']],
+    ['staple', ['塩むすび', '親子丼', 'マルゲリータピザ']],
+  ]) {
+    const dishes = filterKitchenRecipes({ series }).map((row) => row.name);
+    for (const name of names) assert.ok(dishes.includes(name), name);
+  }
   const salmon = filterKitchenRecipes({ series: 'fish', ingredient: 'salmon_fillet' });
   assert.deepEqual(
     salmon.map((row) => row.id),

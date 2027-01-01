@@ -5,6 +5,8 @@ import { REAL_RECIPES, RECIPE_INGREDIENTS } from './grove-real-recipes.mjs';
 
 export const KITCHEN_SERIES = Object.freeze([
   ['main', '主菜（メイン料理）'],
+  ['side', '副菜'],
+  ['staple', '主食'],
   ['fish', '魚料理'],
   ['seafood', '貝・甲殻類料理'],
   ['beef', '牛肉料理'],
@@ -26,11 +28,63 @@ export const KITCHEN_SERIES = Object.freeze([
   ['preserve', '保存食・加工食品'],
   ['sauce', '調味料・ソース'],
   ['drink', '飲み物'],
-  ['dessert', '洋菓子'],
+  ['dessert', '菓子・デザート'],
 ]);
 
 // Explicit dish tags (multi-series, not inferred from incidental seasonings).
 const seriesRows = {
+  staple: [
+    'recipe_002',
+    'recipe_003',
+    'recipe_004',
+    'recipe_011',
+    'recipe_012',
+    'recipe_018',
+    'recipe_027',
+    'recipe_035',
+    'recipe_041',
+    'recipe_042',
+    'recipe_046',
+    'recipe_049',
+    'recipe_053',
+    'recipe_055',
+    'omurice',
+    'oyakodon',
+    'tomato-pasta',
+    'fried-rice',
+    'pancake',
+    'curry-rice',
+    'gyudon',
+    'chestnut-rice',
+    'sesame-rice',
+    'yaki-onigiri',
+    'garlic-pasta',
+    'garlic-toast',
+    'french-toast',
+    'ginger-congee',
+    'banana-toast',
+  ],
+  side: [
+    'recipe_005',
+    'recipe_007',
+    'recipe_013',
+    'recipe_025',
+    'recipe_028',
+    'recipe_029',
+    'recipe_030',
+    'recipe_045',
+    'cucumber-vinegar',
+    'egg-roll',
+    'tofu-ginger',
+    'cabbage-sesame',
+    'kinpira',
+    'potato-mash',
+    'carrot-glaze',
+    'tomato-salad',
+    'hash-potato',
+    'cucumber-garlic',
+    'wakame-salad',
+  ],
   main: [
     'recipe_057',
     'recipe_056',
@@ -458,7 +512,7 @@ const ownRows = [
   [
     'maitake-butter',
     '舞茸のバター炒め',
-    ['mushroom'],
+    ['mushroom', 'side'],
     '炒める',
     [
       ['maitake', '150g'],
@@ -470,7 +524,7 @@ const ownRows = [
   [
     'shiitake-grill',
     'しいたけの香ばし焼き',
-    ['mushroom'],
+    ['mushroom', 'side'],
     '焼く',
     [
       ['shiitake', '6枚'],
@@ -482,7 +536,7 @@ const ownRows = [
   [
     'mushroom-udon',
     'きのこうどん',
-    ['mushroom', 'noodle', 'soup'],
+    ['mushroom', 'noodle', 'soup', 'staple'],
     '煮る',
     [
       ['udon', '2玉'],
@@ -496,7 +550,7 @@ const ownRows = [
   [
     'bamboo-soy',
     'たけのこの醤油焼き',
-    ['mountain'],
+    ['mountain', 'side'],
     '焼く',
     [
       ['boiled_bamboo', '150g'],
@@ -509,7 +563,7 @@ const ownRows = [
   [
     'fuki-sesame',
     'ふきのごま和え',
-    ['mountain'],
+    ['mountain', 'side'],
     '和える',
     [
       ['boiled_fuki', '150g'],
@@ -522,7 +576,7 @@ const ownRows = [
   [
     'spinach-walnut',
     'ほうれん草のくるみ和え',
-    ['vegetable', 'nut'],
+    ['vegetable', 'nut', 'side'],
     '和える',
     [
       ['spinach', '1束'],
@@ -535,7 +589,7 @@ const ownRows = [
   [
     'asparagus-butter',
     'アスパラのバター焼き',
-    ['vegetable'],
+    ['vegetable', 'side'],
     '焼く',
     [
       ['asparagus', '6本'],
@@ -584,7 +638,7 @@ const ownRows = [
   [
     'cucumber-pickle',
     'きゅうりの即席酢漬け',
-    ['vegetable', 'preserve'],
+    ['vegetable', 'preserve', 'side'],
     '漬ける',
     [
       ['grove-ingredient-cucumber', '1本'],
@@ -623,7 +677,7 @@ const ownRows = [
   [
     'edamame-salad',
     '枝豆とトマトのサラダ',
-    ['bean', 'vegetable'],
+    ['bean', 'vegetable', 'side'],
     '和える',
     [
       ['edamame', '正味80g'],
@@ -636,7 +690,7 @@ const ownRows = [
   [
     'cheese-toast',
     'チーズトースト',
-    ['dairy', 'bread'],
+    ['dairy', 'bread', 'staple'],
     '焼く',
     [
       ['grove-ingredient-bread', '2枚'],
@@ -694,7 +748,7 @@ const ownRows = [
   [
     'cold-soba',
     '冷やしそば',
-    ['noodle'],
+    ['noodle', 'staple'],
     'ゆでる',
     [
       ['soba', '2人分'],
@@ -721,7 +775,7 @@ const ownRows = [
   [
     'garden-corn',
     'バターコーン',
-    ['vegetable'],
+    ['vegetable', 'side'],
     '炒める',
     [
       ['corn', '1本'],
@@ -733,7 +787,7 @@ const ownRows = [
   [
     'garden-broccoli',
     'ブロッコリーのごま和え',
-    ['vegetable'],
+    ['vegetable', 'side'],
     '和える',
     [
       ['broccoli', '150g'],
@@ -746,7 +800,7 @@ const ownRows = [
   [
     'garden-eggplant',
     'なすの田楽',
-    ['vegetable'],
+    ['vegetable', 'side'],
     '焼く',
     [
       ['eggplant', '2本'],
@@ -760,7 +814,7 @@ const ownRows = [
   [
     'garden-paprika',
     '赤パプリカのソテー',
-    ['vegetable'],
+    ['vegetable', 'side'],
     '炒める',
     [
       ['paprika', '2個'],
@@ -773,7 +827,7 @@ const ownRows = [
   [
     'garden-okra',
     'オクラのおかか和え',
-    ['vegetable'],
+    ['vegetable', 'side'],
     '和える',
     [
       ['okra', '10本'],
@@ -785,7 +839,7 @@ const ownRows = [
   [
     'garden-mash',
     'さつまいものミルクサラダ',
-    ['vegetable', 'dairy'],
+    ['vegetable', 'dairy', 'side'],
     'つぶす',
     [
       ['sweet_potato', '200g'],
@@ -797,7 +851,7 @@ const ownRows = [
   [
     'garden-lotus',
     'れんこんの煮物',
-    ['vegetable'],
+    ['vegetable', 'side'],
     '煮る',
     [
       ['lotus', '180g'],
@@ -810,7 +864,7 @@ const ownRows = [
   [
     'garden-avocado',
     'アボカドとトマトのサラダ',
-    ['vegetable'],
+    ['vegetable', 'side'],
     '和える',
     [
       ['avocado', '1個'],
@@ -824,7 +878,7 @@ const ownRows = [
   [
     'garden-zucchini',
     'ズッキーニのチーズ焼き',
-    ['vegetable', 'dairy'],
+    ['vegetable', 'dairy', 'side'],
     '焼く',
     [
       ['zucchini', '1本'],
@@ -836,7 +890,7 @@ const ownRows = [
   [
     'garden-ribbon',
     'にんじんのレモンラペ',
-    ['vegetable'],
+    ['vegetable', 'side'],
     '和える',
     [
       ['carrot', '1本'],
@@ -849,7 +903,7 @@ const ownRows = [
   [
     'garden-cauliflower',
     'カリフラワーのガーリックロースト',
-    ['vegetable'],
+    ['vegetable', 'side'],
     '焼く',
     [
       ['cauliflower', '200g'],
@@ -909,7 +963,7 @@ const ownRows = [
   [
     'orchard-radish',
     'ラディッシュときゅうりのサラダ',
-    ['vegetable'],
+    ['vegetable', 'side'],
     '和える',
     [
       ['radish', '5個'],
@@ -948,7 +1002,7 @@ const ownRows = [
   [
     'orchard-green_bean',
     'いんげんのごま炒め',
-    ['vegetable', 'bean'],
+    ['vegetable', 'bean', 'side'],
     '炒める',
     [
       ['green_bean', '150g'],
@@ -961,7 +1015,7 @@ const ownRows = [
   [
     'orchard-daikon',
     '大根のだし煮',
-    ['vegetable'],
+    ['vegetable', 'side'],
     '煮る',
     [
       ['daikon', '400g'],
@@ -975,7 +1029,7 @@ const ownRows = [
   [
     'orchard-yellow_pepper',
     '二色パプリカのきんぴら',
-    ['vegetable'],
+    ['vegetable', 'side'],
     '炒める',
     [
       ['yellow_pepper', '1個'],
@@ -1276,7 +1330,7 @@ const ownRows = [
   [
     'bistro-pizza',
     'マルゲリータピザ',
-    ['bread', 'dairy'],
+    ['bread', 'dairy', 'staple'],
     '焼く',
     [
       ['pizza_base', '市販の空焼き済み1枚'],
@@ -1291,7 +1345,7 @@ const ownRows = [
   [
     'bistro-lasagna',
     'ミートソースのラザニア',
-    ['beef', 'pork', 'dairy'],
+    ['beef', 'pork', 'dairy', 'staple'],
     '焼く',
     [
       ['lasagna', '6枚'],
@@ -1308,7 +1362,7 @@ const ownRows = [
   [
     'bistro-risotto',
     'きのこのチーズリゾット',
-    ['rice', 'mushroom', 'dairy'],
+    ['rice', 'mushroom', 'dairy', 'staple'],
     '煮る',
     [
       ['rice', '生米150g'],
@@ -1358,7 +1412,7 @@ const ownRows = [
   [
     'bistro-paella',
     'ムール貝とエビのパエリア',
-    ['rice', 'seafood'],
+    ['rice', 'seafood', 'staple'],
     '炊く',
     [
       ['rice', '生米1合'],
@@ -1375,7 +1429,7 @@ const ownRows = [
   [
     'bistro-greek',
     'フェタチーズのギリシャ風サラダ',
-    ['vegetable', 'dairy'],
+    ['vegetable', 'dairy', 'side'],
     '和える',
     [
       ['feta', '80g'],
@@ -1392,7 +1446,7 @@ const ownRows = [
   [
     'bistro-ratatouille',
     '夏野菜のラタトゥイユ',
-    ['vegetable'],
+    ['vegetable', 'side'],
     '煮る',
     [
       ['eggplant', '1本'],
@@ -1409,7 +1463,7 @@ const ownRows = [
   [
     'cafe-bagel',
     'サーモンとディルのベーグルサンド',
-    ['bread', 'fish'],
+    ['bread', 'fish', 'staple'],
     '挟む',
     [
       ['bagel', '2個'],
@@ -1423,7 +1477,7 @@ const ownRows = [
   [
     'cafe-blt',
     'BLTサンド',
-    ['bread', 'pork'],
+    ['bread', 'pork', 'staple'],
     '挟む',
     [
       ['bacon', '4枚'],
@@ -1437,7 +1491,7 @@ const ownRows = [
   [
     'cafe-quiche',
     'ほうれん草とハムのキッシュ',
-    ['egg', 'vegetable'],
+    ['egg', 'vegetable', 'side'],
     '焼く',
     [
       ['pastry', '18cm型1枚'],
@@ -1453,7 +1507,7 @@ const ownRows = [
   [
     'cafe-muffin',
     '目玉焼きのチーズマフィン',
-    ['bread', 'egg'],
+    ['bread', 'egg', 'staple'],
     '焼く',
     [
       ['muffin', '2個'],
@@ -1466,7 +1520,7 @@ const ownRows = [
   [
     'cafe-granola',
     'ラズベリーのミルクグラノーラ',
-    ['fruit', 'dairy'],
+    ['fruit', 'dairy', 'staple'],
     '盛る',
     [
       ['granola', '100g'],
