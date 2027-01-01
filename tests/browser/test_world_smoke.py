@@ -18,7 +18,7 @@ HTML = ROOT / "技術資格 Study Portal Ver.2.6.html"
 
 def check_home_review(browser, document):
     """Exercise the actual HOME controls with two synthetic cards and isolated storage."""
-    page = browser.new_page(viewport={"width": 390, "height": 844})
+    page = browser.new_page(viewport={"width": 390, "height": 844}, has_touch=True)
     page.route("**/*", lambda route: route.abort())
     markup = '<main id="homePane">' + str(document.select_one("#homeReview")) + "</main>"
     url = "https://home.test/"
@@ -29,7 +29,7 @@ def check_home_review(browser, document):
     script = (
         """
         const $ = id => document.getElementById(id);
-        const el = (tag, text) => Object.assign(document.createElement(tag), {textContent: text});
+        const el = (tag, text, cl = "") => Object.assign(document.createElement(tag), {textContent: text, className: cl});
         function answerAction(label, onclick) {
           return Object.assign(el('button', label), {onclick});
         }
@@ -42,13 +42,16 @@ def check_home_review(browser, document):
         const keyMeta = id => ({id, qualification: '資格' + id});
         const activityDateLabel = key => key;
         function sp32CardSchedule(id) {
-          const last = Object.values(db.cardReviews).filter(e => e.key === id).pop();
-          return {last, due: last ? new Date(Date.parse(last.date) + 86400000).toISOString().slice(0,10) : todayJST()};
+          const events = Object.values(db.cardReviews).filter(e => e.key === id);
+          return sp32Schedule(events, todayJST(), true);
         }
         const state = JSON.parse(localStorage.getItem('fixture') || '{}');
         function persist() { localStorage.setItem('fixture', JSON.stringify(state)); }
         function sp32RenderCards() { refreshHomeReview(); }
         """
+        + html[html.index("const sp32Intervals=") : html.index("function sp32Map")]
+        + html[html.index("function sp32Shift") : html.index("function sp32Diff")]
+        + html[html.index("function sp32Schedule(") : html.index("function sp32ReviewState")]
         + code
         + "refreshHomeReview();"
     )
@@ -92,46 +95,59 @@ def check_home_review(browser, document):
         button("次へ").click()
     button("次へ").click()
     expect(page.get_by_text("Q2", exact=True)).to_be_visible()
+    previous_progress = page.evaluate("state.homeReviewProgress")
+    seed = page.evaluate("""() => {
+      let seed = 1;
+      while (seed === state.homeReviewProgress.seed ||
+        homeCardPosition('x', seed) >= homeCardPosition('y', seed)) seed++;
+      return seed;
+    }""")
     page.reload()
+    page.evaluate("seed => { Math.random = () => seed / 4294967296; }", seed)
     page.add_script_tag(content=script)
-    expect(page.get_by_text("Q2", exact=True)).to_be_visible()
-    button("前へ").click()
     expect(page.get_by_text("Q1", exact=True)).to_be_visible()
-    expect(button("理解できた")).to_be_disabled()
-    position = button("理解できた").bounding_box()
+    assert page.evaluate("state.homeReviewProgress") == previous_progress
+    page.evaluate("refreshHomeReview()")
+    expect(page.get_by_text("Q1", exact=True)).to_be_visible()
+    expect(button("理解してる")).to_be_disabled()
+    position = button("理解してる").bounding_box()
     expect(page.locator("#homeReview")).to_contain_text("総閲覧回数 1")
     button("答えを表示").click()
-    assert button("理解できた").bounding_box() == position
+    assert button("理解してる").bounding_box() == position
     expect(page.locator("#homeReview")).to_contain_text("総閲覧回数 1")
     expect(page.get_by_text("A1", exact=True)).to_be_visible()
     page.reload()
     page.add_script_tag(content=script)
     expect(page.get_by_text("A1", exact=True)).to_be_visible()
-    expect(button("理解できた")).to_be_enabled()
+    expect(button("理解してる")).to_be_enabled()
     button("答えを隠す").click()
     page.reload()
     page.add_script_tag(content=script)
     expect(page.get_by_text("A1", exact=True)).to_have_count(0)
-    expect(button("理解できた")).to_be_disabled()
+    expect(button("理解してる")).to_be_disabled()
+    if page.get_by_text("Q2", exact=True).is_visible():
+        button("次へ").click()
     button("答えを表示").click()
     page.evaluate("db.cards.x.a = 'edited'; refreshHomeReview()")
     expect(page.get_by_text("edited", exact=True)).to_have_count(0)
-    expect(button("理解できた")).to_be_disabled()
+    expect(button("理解してる")).to_be_disabled()
     button("答えを表示").click()
     button("分からない").click()
     expect(page.get_by_text("Q2", exact=True)).to_be_visible()
     button("今日の再挑戦 1").click()
-    expect(button("理解できた")).to_be_disabled()
+    expect(button("理解してる")).to_be_disabled()
     button("答えを表示").click()
-    button("理解できた").click()
+    button("理解してる").click()
     expect(button("今日の再挑戦 0")).to_be_visible()
+    expect(button("期限到来 1")).to_be_visible()
+    page.evaluate("today = '2026-12-28'; refreshHomeReview()")
     expect(button("期限到来 1")).to_be_visible()
     page.evaluate("today = '2026-12-29'; refreshHomeReview()")
     button("期限到来 2").click()
     expect(page.locator("#homeReview")).to_contain_text("再復習を優先（残り1枚）")
     expect(page.get_by_text("3日ぶりの再復習")).to_be_visible()
     button("答えを表示").click()
-    button("理解できた").click()
+    button("理解してる").click()
     expect(page.get_by_text("Q2", exact=True)).to_be_visible()
     page.evaluate("delete db.cardReviews[Object.keys(db.cardReviews).pop()]; refreshHomeReview()")
     button("今日の再挑戦 0").click()
@@ -179,18 +195,22 @@ def check_home_review(browser, document):
     page.evaluate("refreshHomeReview()")
     assert page.evaluate("Object.keys(db.cards).length") == 2
     face = page.locator("#pastExamFace")
+    if not face.get_by_text("原文の設問", exact=True).is_visible():
+        button("次の過去問").click()
     expect(face).to_contain_text("原文の設問")
-    face.get_by_text("答えを表示").click()
+    face.get_by_text("答えを表示", exact=True).click()
     expect(face.get_by_text("正答")).to_be_visible()
     button("次の過去問").click()
     expect(face).to_contain_text("電流を求めよ（一部省略）")
     expect(face.get_by_text("答えを表示")).to_have_count(0)
     expect(face.get_by_role("link")).to_have_attribute("href", "https://chatgpt.com/c/mock")
     button("次の過去問").click()
-    expect(face).to_contain_text("1 / 2")
+    expect(face).to_contain_text("原文の設問")
     button("元の過去問を表示").click()
     expect(face).to_be_visible()
     expect(face).to_contain_text("1 / 2")
+    if not face.get_by_text("原文の設問", exact=True).is_visible():
+        button("次の過去問").click()
     expect(face).to_contain_text("原文の設問")
     button("前の過去問").click()
     expect(face).to_contain_text("電流を求めよ")
@@ -212,8 +232,10 @@ def check_home_review(browser, document):
     upload = {"name": "exam.csv", "mimeType": "text/csv", "buffer": edited.encode()}
     page.once("dialog", lambda prompt: prompt.accept())
     exam.locator("input").set_input_files(upload)
+    if not face.get_by_text("編集,設問", exact=True).is_visible():
+        button("次の過去問").click()
     expect(face).to_contain_text("編集,設問")
-    face.get_by_text("答えを表示").click()
+    face.get_by_text("答えを表示", exact=True).click()
     expect(face.get_by_text("新しい答え")).to_be_visible()
     exam.locator("input").set_input_files(upload)
     expect(exam).to_contain_text("登録内容と一致しません")
@@ -223,7 +245,7 @@ def check_home_review(browser, document):
     toggle.click()
     assert bounds == face.get_by_text("答えを隠す").bounding_box()
     expect(face.locator("strong")).to_have_text(["正しい", "誤り"])
-    face.get_by_text("間違えた").click()
+    face.get_by_text("間違えた", exact=True).click()
     exam.get_by_text("今日の再挑戦 1").click()
     expect(face).to_contain_text("編集,設問")
     expect(exam.get_by_role("button", name="シャッフル")).to_be_disabled()
@@ -247,7 +269,12 @@ def check_home_review(browser, document):
     exam.get_by_role("button", name="資格y").click()
     exam.locator("summary").filter(has_text="資格").click()
     expect(face).to_contain_text("1 / 3")
-    face.get_by_role("button", name="答えを表示").click()
+    if not face.get_by_text("編集,設問", exact=True).is_visible():
+        for _ in range(2):
+            face.get_by_role("button", name="次の過去問", exact=True).click()
+            if face.get_by_text("編集,設問", exact=True).is_visible():
+                break
+    face.get_by_role("button", name="答えを表示", exact=True).click()
     reviews = page.evaluate("JSON.stringify(db.cardReviews)")
     page.evaluate("""() => {
       const ids = [examReviewId({key:'x',index:0}), examReviewId({key:'x',index:1}),
@@ -259,15 +286,15 @@ def check_home_review(browser, document):
     }""")
     exam.get_by_role("button", name="シャッフル").click()
     expect(face.locator("h3")).not_to_have_text("編集,設問")
-    if face.get_by_role("button", name="理解できた").count():
-        expect(face.get_by_role("button", name="理解できた")).to_be_disabled()
+    if face.get_by_role("button", name="理解してる", exact=True).count():
+        expect(face.get_by_role("button", name="理解してる", exact=True)).to_be_disabled()
     order = []
     for _ in range(3):
         order.append(face.locator("h3").inner_text())
         before = face.locator("h3").inner_text()
         page.evaluate("refreshHomeReview()")
         expect(face.locator("h3")).to_have_text(before)
-        face.get_by_role("button", name="次の過去問").click()
+        face.get_by_role("button", name="次の過去問", exact=True).click()
     assert set(order) == {"編集,設問", "電流を求めよ（一部省略）", "別資格の過去問"}
     assert page.evaluate("JSON.stringify(db.cardReviews)") == reviews
     button("全カード").click()
@@ -275,7 +302,7 @@ def check_home_review(browser, document):
     before = page.evaluate("state.homeReviewProgress.seed")
     button("シャッフル").click()
     assert page.evaluate("state.homeReviewProgress.seed") != before
-    expect(button("理解できた")).to_be_disabled()
+    expect(button("理解してる")).to_be_disabled()
     assert page.evaluate("JSON.stringify(db.cardReviews)") == reviews
     exam.locator("summary").filter(has_text="資格").click()
     exam.get_by_role("button", name="全解除").click()
@@ -283,6 +310,89 @@ def check_home_review(browser, document):
     expect(exam.get_by_role("button", name="シャッフル")).to_be_disabled()
     exam.get_by_role("button", name="全選択").click()
     expect(face).to_contain_text("1 / 4")
+    # Real mobile styles and touch input for both decks, including a mirrored swipe.
+    styles = html[html.index("#homeReview .homeReviewPad {") : html.index("#pastExamFace p strong")]
+    page.add_style_tag(content=styles)
+    page.evaluate("""() => {
+      db.cardReviews = {};
+      state.homeReviewMode = 'due';
+      refreshHomeReview();
+    }""")
+    ai_pad = page.locator("#homeReview > .sp32Face .homeReviewPad")
+    exam_pad = face.locator(".homeReviewPad")
+    expect(ai_pad).to_be_visible()
+    assert (
+        ai_pad.evaluate("e => getComputedStyle(e.querySelector('.homeReviewSwipe')).touchAction")
+        == "none"
+    )
+
+    # Pointer events target the real swipe control; cancellation and diagonals never grade.
+    def flick(pad, dx, dy, cancel=False, real=False):
+        control = pad.locator(".homeReviewSwipe")
+        if real:
+            control.scroll_into_view_if_needed()
+            box = control.bounding_box()
+            assert box is not None and box["width"] >= 120 and box["height"] >= 76
+            x, y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+            session = page.context.new_cdp_session(page)
+            for kind, points in (
+                ("touchStart", [{"x": x, "y": y}]),
+                ("touchMove", [{"x": x + dx, "y": y + dy}]),
+                ("touchEnd", []),
+            ):
+                session.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": points})
+            session.detach()
+            return
+        event = {
+            "pointerId": 1,
+            "pointerType": "touch",
+            "isPrimary": True,
+            "clientX": 100,
+            "clientY": 100,
+        }
+        control.dispatch_event("pointerdown", event)
+        control.dispatch_event(
+            "pointercancel" if cancel else "pointerup",
+            {**event, "clientX": 100 + dx, "clientY": 100 + dy},
+        )
+
+    before = page.evaluate("Object.keys(db.cardReviews).length")
+    flick(ai_pad, -60, 0)  # Face down: no grading.
+    assert page.evaluate("Object.keys(db.cardReviews).length") == before
+    ai_pad.locator(".homeReviewSwipe").tap()
+    expect(button("理解してる")).to_be_enabled()
+    flick(ai_pad, 60, 60)
+    flick(ai_pad, -60, 0, cancel=True)
+    assert page.evaluate("Object.keys(db.cardReviews).length") == before
+    # Switch both pads together and rate with the mirrored direction.
+    ai_pad.locator(".homeReviewHand").click()
+    expect(ai_pad).to_have_attribute("data-hand", "left")
+    if exam_pad.count():
+        expect(exam_pad).to_have_attribute("data-hand", "left")
+    question = page.locator("#homeReview > .sp32Face h3").inner_text()
+    flick(ai_pad, 60, 0, real=True)
+    assert page.evaluate("Object.values(db.cardReviews).at(-1).result") == "理解してる"
+    assert page.evaluate("Object.keys(db.cardReviews).length") == before + 1
+    expect(page.locator("#homeReview > .sp32Face h3")).not_to_have_text(question)
+    expect(button("理解してる")).to_be_disabled()
+    expect(button("期限到来 1")).to_be_visible()
+    ai_pad.locator(".homeReviewSwipe").tap()
+    expect(button("理解してる")).to_be_enabled()
+    flick(ai_pad, 0, -60, real=True)
+    assert page.evaluate("Object.values(db.cardReviews).at(-1).result") == "今理解"
+    expect(button("期限到来 0")).to_be_visible()
+    # Grade one past-exam question with the same pad; reference-only rows remain navigable.
+    exam.get_by_role("button", name="全カード", exact=True).click()
+    for _ in range(4):
+        if face.get_by_role("button", name="答えを表示", exact=True).count():
+            break
+        face.get_by_role("button", name="次の過去問", exact=True).click()
+    expect(exam_pad).to_be_visible()
+    expect(exam_pad).to_have_attribute("data-hand", "left")
+    exam_pad.locator(".homeReviewSwipe").tap()
+    flick(exam_pad, 0, 60, real=True)
+    assert page.evaluate("Object.values(db.cardReviews).at(-1).result") == "間違えた"
+    assert page.evaluate("localStorage.getItem('techStudyPortal.homeReviewHand')") == "left"
     diary = (ROOT / "diary418.js").read_text()
     page.add_script_tag(
         content=(

@@ -257,3 +257,54 @@ test('card retries shorten the previous interval once per day and recover on the
     events.splice(-4);
   }
 });
+
+test('one-handed swipe distinguishes four grades, mirrors horizontal movement and rejects diagonals', () => {
+  const html = fs.readFileSync('技術資格 Study Portal Ver.2.6.html', 'utf8');
+  const start = html.indexOf('function homeReviewCorrect');
+  const end = html.indexOf('function recordCardReview', start);
+  const { swipe, correct } = vm.runInNewContext(
+    html.slice(start, end) + '\n({swipe: homeReviewSwipe, correct: homeReviewCorrect})',
+  );
+  assert.equal(swipe(-60, 5, 'right'), '理解してる');
+  assert.equal(swipe(60, 5, 'right'), '分からない');
+  assert.equal(swipe(60, 5, 'left'), '理解してる');
+  assert.equal(swipe(-60, 5, 'left'), '分からない');
+  for (const hand of ['right', 'left']) {
+    assert.equal(swipe(4, -60, hand), '今理解');
+    assert.equal(swipe(4, 60, hand), '間違えた');
+    assert.equal(swipe(10, 10, hand), null);
+    assert.equal(swipe(60, 60, hand), null);
+  }
+  for (const result of ['理解できた', '理解してる', '今理解']) assert.equal(correct(result), true);
+  for (const result of ['分からない', '間違えた']) assert.equal(correct(result), false);
+});
+
+test('new confidence grades preserve legacy reviews while scheduling now-understood tomorrow and mastery in at least three days', () => {
+  const html = fs.readFileSync('技術資格 Study Portal Ver.2.6.html', 'utf8');
+  const schedule = vm.runInNewContext(
+    [
+      html.match(/const sp32Intervals=.*;/)[0],
+      html.match(/function sp32Shift[^\n]+/)[0],
+      html.slice(html.indexOf('function sp32Schedule('), html.indexOf('function sp32ReviewState')),
+      'sp32Schedule',
+    ].join('\n'),
+    { todayJST: () => '2027-01-01' },
+  );
+  const event = (date, result, correct = true) => ({ date, result, correct });
+  const due = (events) => schedule(events, '2027-01-01', true).due;
+  assert.equal(due([event('2027-01-01', '理解できた')]), '2027-01-02');
+  assert.equal(due([event('2027-01-01', '理解してる')]), '2027-01-04');
+  assert.equal(due([event('2027-01-01', '今理解')]), '2027-01-02');
+  assert.equal(
+    due([event('2027-01-01', '理解してる'), event('2027-01-04', '理解してる')]),
+    '2027-01-11',
+  );
+  assert.equal(
+    due([event('2027-01-01', '理解してる'), event('2027-01-04', '今理解')]),
+    '2027-01-05',
+  );
+  assert.equal(
+    due([event('2027-01-01', '間違えた', false), event('2027-01-01', '理解してる')]),
+    '2027-01-04',
+  );
+});
