@@ -411,15 +411,24 @@ def check(browser, local, width, height, device):
         preview = gallery.locator(".nx-character-preview img")
         expect(preview).to_have_attribute("loading", "lazy")
         expect(preview).to_have_attribute("src", "assets/startup/infra.webp")
+        profile = gallery.locator("[data-profile]")
         for index, character_id in enumerate(("asto", "terra", "meteo", "labo", "rio", "infra")):
             character.select_option(character_id)
             expect(preview).to_have_attribute("src", f"assets/startup/{character_id}.webp")
+            quote = page.evaluate(
+                "id => NexusCharacterArt.characters.find(c => c.id === id).quote", character_id
+            )
+            role = "観測研究所の案内役。" if character_id == "labo" else ""
+            expect(profile).to_be_visible()
+            expect(profile).to_have_text(f"{role}「{quote}」")
             expression.select_option("joy")
             expect(preview).to_have_attribute("src", "assets/startup/observers.webp")
             expect(preview).to_have_css("object-position", f"{20 * index}% 50%")
-        expression.select_option(label="驚き（未制作）")
-        expect(gallery.get_by_role("status")).to_have_text("未制作 · 喜びの画像を表示")
-        expect(preview).to_have_attribute("src", "assets/startup/observers.webp")
+            for label in ("驚き（未制作）", "困り（未制作）"):
+                expression.select_option(label=label)
+                expect(gallery.get_by_role("status")).to_have_text("未制作 · 喜びの画像を表示")
+                expect(preview).to_have_attribute("src", "assets/startup/observers.webp")
+                expect(preview).to_have_css("object-position", f"{20 * index}% 50%")
         assert gallery.evaluate("el => el.scrollWidth <= el.clientWidth")
         page.keyboard.press("Escape")
         expect(gallery).to_have_count(0)
