@@ -1,4 +1,4 @@
-import { createGroveLocalStore, synchronizeGrove } from './grove-sync.mjs';
+import { createGroveLocalStore, reviewGroveConflict, synchronizeGrove } from './grove-sync.mjs';
 import {
   CHECKPOINT_MS,
   createLedgerRepository,
@@ -629,7 +629,21 @@ async function openMiniTimer() {
     });
     enter.disabled = true;
     const cancel = button('小窓表示を終了', closeMiniTimer);
-    preview.append(node('strong', title), video, enter, cancel);
+    preview.append(node('strong', title), video, enter);
+    if (apple) {
+      preview.append(
+        button(
+          'NEXUSで停止・登録',
+          () => {
+            if (!miniMatches(view)) return closeMiniTimer();
+            openPanel('timer');
+            return stop();
+          },
+          'primary',
+        ),
+      );
+    }
+    preview.append(cancel);
     dialog.insertBefore(preview, body);
     view.close = () => {
       if (document.pictureInPictureElement === video)
@@ -676,35 +690,42 @@ async function openMiniTimer() {
           enter.disabled = false;
           hint.textContent = '「小窓を開く」を押してください。通信が必要です。';
         });
+        let fallback = false;
         video.addEventListener('error', () => {
           if (miniTimer !== view) return;
+          if (!looping && !fallback && video.src.includes('/elapsed/')) {
+            fallback = true;
+            enter.disabled = true;
+            hint.textContent = '通常時計に切り替えました。動画の ▶ を押してください。';
+            video.src = new URL('../../assets/study-hls/clock.m3u8', import.meta.url).href;
+            return;
+          }
           enter.disabled = true;
           hint.textContent =
             '動画を読み込めません。通信状態を確認し、小窓を閉じて再試行してください。計測は継続します。';
         });
-        // Safari PiP can omit WebVTT. Static exam labels stay visible throughout each cycle.
-        const exam = looping && qualifications().find((item) => item.id === active.qualification);
+        const exam = qualifications().find((item) => item.id === active.qualification);
         const subjectIndex = exam ? studySubjects(exam.id).indexOf(active.subject) : -1;
-        const playlist = exam
-          ? 'exams/' + encodeURIComponent(exam.id) + (subjectIndex < 0 ? '' : '-' + subjectIndex)
-          : looping
-            ? 'pomodoro'
+        const key =
+          exam && encodeURIComponent(exam.id) + (subjectIndex < 0 ? '' : '-' + subjectIndex);
+        const playlist = looping
+          ? key
+            ? 'exams/' + key
+            : 'pomodoro'
+          : key
+            ? 'elapsed/' + key
             : 'clock';
-        video.src = new URL('../../assets/study-hls/' + playlist + '.m3u8', import.meta.url).href;
-        if (!exam && typeof VTTCue === 'function') {
-          try {
-            const track = video.addTextTrack('captions', '試験名', 'ja');
-            const cue = new VTTCue(
-              0,
-              looping ? 1800 : 86400,
-              title.replaceAll('&', '&amp;').replaceAll('<', '&lt;'),
-            );
-            track.addCue(cue);
-            track.mode = 'showing';
-          } catch {
-            hint.textContent = '試験名はプレビュー上部に表示します。動画の ▶ を押してください。';
-          }
+        // A native HLS subtitle rendition stays attached to the media, unlike DOM overlays.
+        if (!looping && key) {
+          const showTitle = () => {
+            for (const track of video.textTracks) {
+              if (track.label === '試験名・科目') track.mode = 'showing';
+            }
+          };
+          video.textTracks.addEventListener('addtrack', showTitle, { signal: controller.signal });
+          video.addEventListener('loadedmetadata', showTitle);
         }
+        video.src = new URL('../../assets/study-hls/' + playlist + '.m3u8', import.meta.url).href;
         return;
       }
       const response = await fetch(new URL('../../assets/study-clock.mp4', import.meta.url), {
@@ -821,6 +842,160 @@ function updateState(next) {
   syncResults();
   renderTick();
 }
+function downloadGrove(file, name) {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(file)], { type: 'application/json' }));
+  const link = node('a');
+  link.href = url;
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+// Closing a dialog leaves its DOM connected. Discard the archive input and
+// pending choice before another account or a later visit can reuse them.
+function clearGroveReview() {
+  document.getElementById('grove-conflict')?.remove();
+}
+dialog.addEventListener('close', () => {
+  if (!dialog.open) clearGroveReview();
+});
+function conflictPanel() {
+  const box = node('section');
+  box.id = 'grove-conflict';
+  box.hidden = !groveConflict;
+  const details = node('div');
+  const target = scope;
+  const current = () =>
+    dialog.open && box.isConnected && !box.hidden && target === scope && target === hostScope();
+  const compare = button('競合した森を比較', async () => {
+    if (!current() || waiting || compare.disabled) return;
+    compare.disabled = true;
+    details.replaceChildren();
+    const ticket = node('div');
+    details.append(ticket);
+    const reviewing = () => current() && ticket.isConnected;
+    try {
+      const remoteStore = window.portalGroveStore?.(target);
+      if (!remoteStore || !navigator.onLine) throw Error('オンラインで再確認してください。');
+      const qualificationIds = qualifications().map((item) => item.id);
+      const localStore = createGroveLocalStore({
+        repository: storage,
+        clock: Date.now,
+        qualificationIds,
+        currentScope: () => (reviewing() && !waiting ? target : null),
+      });
+      const review = await reviewGroveConflict({
+        scope: target,
+        localStore,
+        remoteStore,
+        now: Date.now,
+        qualificationIds,
+      });
+      if (!reviewing()) return;
+      for (const [key, label] of [
+        ['local', 'この端末'],
+        ['shared', 'クラウド'],
+      ]) {
+        const file = review[key];
+        details.append(node('h4', label));
+        if (!file) {
+          details.append(node('p', '森の保存データが見つかりません。'));
+          continue;
+        }
+        const game = file.data.grove?.ecosystem;
+        const harvests = game?.events.filter((event) => event.type === 'harvest') ?? [];
+        const last = harvests.at(-1);
+        details.append(
+          node(
+            'p',
+            '学習 ' +
+              file.data.sessions.length +
+              '件 ・ 樹木 ' +
+              (game?.trees.length ?? 0) +
+              '本 ・ 動物 ' +
+              (game?.animals.length ?? 0) +
+              '匹 ・ 収穫 ' +
+              harvests.length +
+              '回',
+          ),
+        );
+        if (last)
+          details.append(
+            node(
+              'p',
+              '最終収穫 ' +
+                new Date(last.at).toLocaleString('ja-JP') +
+                ' ・ ' +
+                (treeCatalog.find((tree) => tree.materialId === last.materialId)?.materialName ??
+                  last.materialId),
+            ),
+          );
+        details.append(
+          button(label + 'の森を保存', () => {
+            if (reviewing()) downloadGrove(file, 'nexus-grove-' + key + '.json');
+          }),
+        );
+      }
+      if (review.acceptShared) {
+        const input = node('input');
+        input.type = 'file';
+        input.accept = '.json';
+        const apply = button('クラウドの森をこの端末に採用', async () => {
+          if (!reviewing() || apply.disabled || waiting) return;
+          const file = input.files?.[0];
+          if (!file || file.size > GROVE_BACKUP_LIMIT)
+            return feedback('退避した端末のJSONを選択してください。');
+          if (
+            !window.confirm(
+              'この端末の森をクラウドの森に置き換えます。端末だけの収穫結果は退避ファイルに残ります。続けますか？',
+            )
+          )
+            return;
+          apply.disabled = true;
+          try {
+            const content = await file.text();
+            if (!reviewing()) return;
+            await review.acceptShared(JSON.parse(content));
+            if (!reviewing()) return;
+            groveConflict = false;
+            details.replaceChildren();
+            box.hidden = true;
+            feedback('クラウドの森を採用しました。');
+            await syncContext();
+            if (scope === target && dialog.open && panel === 'grove') renderPanel();
+          } catch (error) {
+            if (reviewing())
+              feedback(
+                error instanceof SyntaxError
+                  ? '退避ファイルの形式を確認してください。'
+                  : error.message,
+              );
+          } finally {
+            apply.disabled = false;
+          }
+        });
+        details.append(
+          node(
+            'p',
+            '合算はできません。先にこの端末の森を保存し、退避したファイルを選択してください。',
+          ),
+          field('端末の退避ファイル', input),
+          apply,
+        );
+      } else
+        details.append(node('p', '履歴の欠落や巻き戻りを防ぐため、置き換えを停止しています。'));
+      details.append(button('変更せず保留', () => details.replaceChildren()));
+    } catch (error) {
+      if (reviewing()) feedback(error.message);
+    } finally {
+      compare.disabled = false;
+    }
+  });
+  const card = node('div', '', 'nx-grove-card');
+  card.append(compare, details);
+  box.append(card);
+  return box;
+}
+let groveConflict = false;
 let groveBusy = false;
 let grovePending = false;
 let groveStatus = '';
@@ -831,6 +1006,8 @@ function groveStatusText() {
 function displayGroveStatus(text) {
   groveStatus = text;
   const status = document.getElementById('grove-sync-status');
+  const box = document.getElementById('grove-conflict');
+  if (box) box.hidden = !groveConflict;
   if (status) status.textContent = groveStatusText();
 }
 function queueGroveSync() {
@@ -894,6 +1071,7 @@ async function runGroveSync() {
     )
       result = await synchronizeGrove(syncOptions);
     if (scope !== target || target !== hostScope()) return;
+    groveConflict = result.action === 'conflict';
     if (result.action === 'synced') {
       const saved = await collectAtHome(target, await storage.read(target));
       if (scope !== target || target !== hostScope() || waiting) return;
@@ -946,6 +1124,8 @@ async function syncContext() {
   if (scope !== target) {
     studyAudio.pause();
     closeMiniTimer();
+    clearGroveReview();
+    groveConflict = false;
     lastGroveSync = '';
     groveStatus = '';
     sessions = [];
@@ -1833,7 +2013,7 @@ function renderTimer() {
       'p',
       scope === 'guest'
         ? '学習時間と履歴はこの端末だけに保存されます。'
-        : '保存した学習時間・履歴は同じアカウントの端末間で同期します。計測中のタイマーは開始した端末で停止してください。森と森の日記は端末別です。',
+        : '保存した学習時間・履歴は同じアカウントの端末間で同期します。計測中のタイマーは開始した端末で停止してください。森と森の日記の同期状態は「森で遊ぶ」で確認できます。',
       'muted',
     ),
   );
@@ -1841,7 +2021,10 @@ function renderTimer() {
 function renderGrove() {
   heading.textContent = '🌳 ひびの森';
   if (!groveDemo && scope !== 'guest')
-    body.append(Object.assign(node('small', groveStatusText()), { id: 'grove-sync-status' }));
+    body.append(
+      Object.assign(node('small', groveStatusText()), { id: 'grove-sync-status' }),
+      conflictPanel(),
+    );
   const groveState = groveDemo ? demoGrove : ledger.grove?.ecosystem;
   const lastEvent = groveState?.events.find(
     (row) =>
@@ -2769,14 +2952,7 @@ function renderHistory() {
           qualifications().map((item) => item.id),
         );
         if (scope !== target || hostScope() !== target) throw Error('保存対象が変わりました');
-        const url = URL.createObjectURL(
-          new Blob([JSON.stringify(file)], { type: 'application/json' }),
-        );
-        const link = node('a');
-        link.href = url;
-        link.download = 'nexus-grove-complete-backup.json';
-        link.click();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        downloadGrove(file, 'nexus-grove-complete-backup.json');
         feedback('森のバックアップを書き出しました。安全な場所に保管してください。');
       } catch (error) {
         feedback(error.message || '森のバックアップができません');
