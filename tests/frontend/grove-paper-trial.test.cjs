@@ -193,3 +193,14 @@ test('全6景の満植時に動物の全身が揺れる樹冠・根・画面端�
     }
   }
 });
+
+test('B11 春の花びらは着水後に橋の下で隠れ、滝の手前で消える', async () => {
+  const { streamPetalPose } = await import('../../frontend/study/grove-paper-premium.mjs');
+  assert.equal(streamPetalPose(2).y, 283);
+  assert.equal(streamPetalPose(10).opacity, 0);
+  for (let step = 0; step < 1000; step++) {
+    const { x, y, opacity } = streamPetalPose(step / 100);
+    if (y >= 312 && y <= 384) assert.equal(opacity, 0);
+    if (y >= 400 && y <= 530 && opacity > 0) assert.ok(x >= 130 && x <= 208);
+  }
+});
