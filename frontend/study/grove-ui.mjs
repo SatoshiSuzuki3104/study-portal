@@ -1199,11 +1199,7 @@ export function grovePanel({
         ),
         node('small', '完成品の現在庫：' + (state.inventory[output.materialId] || 0) + '個'),
         withMaterialIcon(
-          button(
-            recipe.name + 'を作る',
-            () => run('process', { processingId: recipe.id }),
-            !ready,
-          ),
+          button(recipe.name + 'を作る', () => run('process', { processingId: recipe.id }), !ready),
           output.materialId,
         ),
         node('small', recipe.note),

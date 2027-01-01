@@ -802,7 +802,10 @@ test('all 50 processing recipes have reachable materials and consume exactly onc
   }
   // Fixed point: any new intermediate must be obtainable from existing harvests.
   for (const recipe of PROCESSING_RECIPES) {
-    assert.ok(recipe.inputs.every((input) => reachable.has(input.materialId)), recipe.id);
+    assert.ok(
+      recipe.inputs.every((input) => reachable.has(input.materialId)),
+      recipe.id,
+    );
     reachable.add(recipe.output.materialId);
   }
   for (const recipe of PROCESSING_RECIPES) {
