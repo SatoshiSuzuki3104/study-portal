@@ -418,3 +418,38 @@ test('cooking validates exact required ingredients and optional flavour in all b
     }
   }
 });
+
+test('three-stage tomato processing survives verified backup and restores exact parent lots', async () => {
+  const { backup, core, ledger } = await processedFixture();
+  const [, , , ecosystem] = await modules;
+  let state = ledger.grove.ecosystem;
+  const harvest = (speciesId, ordinal) => {
+    const tree = state.trees.find((row) => row.speciesId === speciesId);
+    state = ecosystem.harvestTree(
+      state,
+      { id: 'chain-harvest-' + ordinal, scope, at, ordinal, treeId: tree.id },
+      at,
+    );
+  };
+  harvest('pantry-tomato', 10);
+  harvest('pantry-tomato', 11);
+  harvest('pantry-salt', 12);
+  harvest('pantry-garlic', 13);
+  for (const processingId of ['tomato-puree', 'tomato-sauce', 'pizza-sauce']) {
+    state = ecosystem.processMaterial(
+      state,
+      { id: processingId, scope, at, processingId, confirmed: true },
+      at,
+    );
+  }
+  assert.equal(state.inventory['ingredient-pizza-sauce'], 1);
+  assert.equal(state.inventory['ingredient-tomato-puree'], 0);
+  assert.equal(state.inventory['ingredient-tomato-sauce'], 0);
+  assert.ok(state.lots.at(-1).parentLots.some((row) => row.lotId === 'processed-lot:tomato-sauce'));
+  ledger.grove.ecosystem = state;
+  const file = await backup.createGroveBackup(ledger, scope, at, qualifications);
+  const data = await backup.verifyGroveBackup(file, scope, at, qualifications);
+  const target = core.emptyLedger();
+  backup.restoreVerifiedGroveBackup(target, data, scope, at, qualifications);
+  assert.deepEqual(target.grove.ecosystem, state);
+});

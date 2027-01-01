@@ -64,6 +64,57 @@ export const PANTRY_TREES = Object.freeze(
   ),
 );
 
+// Processed-only items do not add harvestable trees or alter the existing tree lottery.
+const PROCESSED_ROWS = [
+  ['tomato-puree', 'トマトピューレ', 'food'],
+  ['tomato-sauce', 'トマトソース', 'seasoning'],
+  ['dried-tomato', 'ドライトマト', 'food'],
+  ['tomato-juice', 'トマトジュース', 'food'],
+  ['pizza-sauce', 'ピザソース', 'seasoning'],
+  ['apple-juice', 'りんごジュース', 'food'],
+  ['apple-jam', 'りんごジャム', 'food'],
+  ['apple-compote', 'りんごのコンポート', 'food'],
+  ['banana-chips', 'バナナチップス', 'food'],
+  ['banana-puree', 'バナナピューレ', 'food'],
+  ['carrot-juice', 'にんじんジュース', 'food'],
+  ['carrot-puree', 'にんじんピューレ', 'food'],
+  ['mashed-potato', 'マッシュポテト', 'food'],
+  ['cucumber-pickle', 'きゅうりのピクルス', 'food'],
+  ['pickled-cabbage', 'キャベツの浅漬け', 'food'],
+  ['fried-onion', 'フライドオニオン', 'food'],
+  ['onion-paste', 'オニオンペースト', 'seasoning'],
+  ['garlic-paste', 'にんにくペースト', 'seasoning'],
+  ['ginger-paste', 'しょうがペースト', 'seasoning'],
+  ['chili-oil', 'ラー油', 'seasoning'],
+  ['garlic-oil', 'ガーリックオイル', 'seasoning'],
+  ['ground-sesame', 'すりごま', 'seasoning'],
+  ['cream', '生クリーム', 'food'],
+  ['cheese', 'チーズ', 'food'],
+  ['condensed-milk', '練乳', 'food'],
+  ['milk-powder', '粉乳', 'food'],
+  ['rice-flour', '米粉', 'staple'],
+  ['bread-crumbs', 'パン粉', 'staple'],
+  ['toast', 'トースト', 'staple'],
+  ['egg-mayo', '卵マヨソース', 'seasoning'],
+  ['mayonnaise', 'マヨネーズ', 'seasoning'],
+  ['sesame-dressing', 'ごまドレッシング', 'seasoning'],
+  ['teriyaki-sauce', '照り焼きのたれ', 'seasoning'],
+  ['sweet-vinegar', '甘酢', 'seasoning'],
+  ['miso-sauce', '味噌だれ', 'seasoning'],
+  ['honey-butter', 'はちみつバター', 'seasoning'],
+  ['cinnamon-sugar', 'シナモンシュガー', 'seasoning'],
+  ['dried-wakame', '乾燥わかめ', 'food'],
+  ['chestnut-paste', '栗ペースト', 'food'],
+  ['fruit-mix-juice', 'ミックスジュース', 'food'],
+  ['fruit-yogurt', 'フルーツヨーグルト', 'food'],
+];
+
+export const PROCESSED_INGREDIENTS = Object.freeze(
+  PROCESSED_ROWS.map(([id, name, category]) =>
+    Object.freeze({ id: 'ingredient-' + id, name, category }),
+  ),
+);
+
 export const REAL_INGREDIENTS = Object.freeze([
   Object.freeze({ id: 'tree-material-chestnut', name: '栗', category: 'food' }),
   ...PANTRY_TREES.map((tree) =>
@@ -94,18 +145,105 @@ export const FANTASY_FLAVOURS = Object.freeze([
   Object.freeze({ materialId: 'tree-material-glow-tree', name: '青光の実', effect: 'abyss-glow' }),
 ]);
 
-// Ingredient rows contain pantry key (or explicit animal material), display
-// amount for the real recipe, and game inventory units (default one).
+// Game-only quantities; these conversion ratios are not real cooking instructions.
+// Each row: ID, category, input key/unit pairs, output key, output units, optional label.
+const PROCESSING_ROWS = [
+  ['tomato-puree', '野菜・果物', [['tomato', 2]], 'tomato-puree', 1],
+  ['tomato-sauce', '調味料・だし', [['tomato-puree', 1], ['salt', 1]], 'tomato-sauce', 1],
+  ['dried-tomato', '保存加工', [['tomato', 2]], 'dried-tomato', 1],
+  ['tomato-juice', '野菜・果物', [['tomato', 2]], 'tomato-juice', 1],
+  ['pizza-sauce', '調味料・だし', [['tomato-sauce', 1], ['garlic', 1]], 'pizza-sauce', 1],
+  ['apple-juice', '野菜・果物', [['apple', 2]], 'apple-juice', 1],
+  ['apple-jam', '保存加工', [['apple', 2], ['sugar', 1]], 'apple-jam', 1],
+  ['apple-compote', '保存加工', [['apple', 1], ['sugar', 1]], 'apple-compote', 1],
+  ['banana-chips', '保存加工', [['banana', 2]], 'banana-chips', 1],
+  ['banana-puree', '野菜・果物', [['banana', 2]], 'banana-puree', 1],
+  ['carrot-juice', '野菜・果物', [['carrot', 2]], 'carrot-juice', 1],
+  ['carrot-puree', '野菜・果物', [['carrot', 2]], 'carrot-puree', 1],
+  ['mashed-potato', '野菜・果物', [['potato', 2], ['milk', 1]], 'mashed-potato', 1],
+  ['potato-starch', '穀物・粉類', [['potato', 3]], 'starch', 1],
+  ['cucumber-pickle', '保存加工', [['cucumber', 2], ['vinegar', 1]], 'cucumber-pickle', 1],
+  ['pickled-cabbage', '保存加工', [['cabbage', 2], ['salt', 1]], 'pickled-cabbage', 1],
+  ['fried-onion', '野菜・果物', [['onion', 2], ['oil', 1]], 'fried-onion', 1],
+  ['onion-paste', '野菜・果物', [['onion', 2]], 'onion-paste', 1],
+  ['garlic-paste', '調味料・だし', [['garlic', 2]], 'garlic-paste', 1],
+  ['ginger-paste', '調味料・だし', [['ginger', 2]], 'ginger-paste', 1],
+  ['chili-oil', '調味料・だし', [['chili', 1], ['sesame-oil', 1]], 'chili-oil', 1],
+  ['garlic-oil', '調味料・だし', [['garlic-paste', 1], ['oil', 1]], 'garlic-oil', 1],
+  ['ground-sesame', '調味料・だし', [['sesame', 2]], 'ground-sesame', 1],
+  ['sesame-oil', '調味料・だし', [['sesame', 3]], 'sesame-oil', 1],
+  ['kombu-dashi', '調味料・だし', [['kombu', 1], ['water', 1]], 'dashi', 1, '昆布だし'],
+  ['bonito-dashi', '調味料・だし', [['bonito', 1], ['water', 1]], 'dashi', 1, 'かつおだし'],
+  ['cream', '乳製品', [['milk', 2]], 'cream', 1],
+  ['butter', '乳製品', [['cream', 2]], 'butter', 1],
+  ['yogurt', '乳製品', [['milk', 2]], 'yogurt', 1],
+  ['cheese', '乳製品', [['milk', 3]], 'cheese', 1],
+  ['condensed-milk', '乳製品', [['milk', 2], ['sugar', 1]], 'condensed-milk', 1],
+  ['milk-powder', '乳製品', [['milk', 3]], 'milk-powder', 1],
+  ['rice-flour', '穀物・粉類', [['rice', 2]], 'rice-flour', 1],
+  ['pasta', '穀物・粉類', [['flour', 2], ['water', 1]], 'pasta', 1],
+  ['bread', '穀物・粉類', [['flour', 2], ['water', 1]], 'bread', 1],
+  ['bread-crumbs', '穀物・粉類', [['bread', 2]], 'bread-crumbs', 1],
+  ['toast', '穀物・粉類', [['bread', 1]], 'toast', 1],
+  ['mayonnaise', '調味料・だし', [['egg', 1], ['oil', 1], ['vinegar', 1]], 'mayonnaise', 1],
+  ['egg-mayo', '調味料・だし', [['egg', 1], ['mayonnaise', 1]], 'egg-mayo', 1],
+  [
+    'sesame-dressing',
+    '調味料・だし',
+    [
+      ['ground-sesame', 1],
+      ['vinegar', 1],
+      ['soy', 1],
+    ],
+    'sesame-dressing',
+    1,
+  ],
+  ['teriyaki-sauce', '調味料・だし', [['soy', 1], ['mirin', 1], ['sugar', 1]], 'teriyaki-sauce', 1],
+  ['sweet-vinegar', '調味料・だし', [['vinegar', 1], ['sugar', 1]], 'sweet-vinegar', 1],
+  ['miso-sauce', '調味料・だし', [['miso', 1], ['mirin', 1]], 'miso-sauce', 1],
+  ['honey-butter', '調味料・だし', [['honey', 1], ['butter', 1]], 'honey-butter', 1],
+  ['cinnamon-sugar', '調味料・だし', [['cinnamon', 1], ['sugar', 1]], 'cinnamon-sugar', 1],
+  ['dried-wakame', '保存加工', [['wakame', 2]], 'dried-wakame', 1],
+  ['chestnut-paste', '野菜・果物', [['tree-material-chestnut', 2], ['sugar', 1]], 'chestnut-paste', 1],
+  ['fruit-mix-juice', '野菜・果物', [['apple-juice', 1], ['banana-puree', 1]], 'fruit-mix-juice', 1],
+  ['fruit-yogurt', '乳製品', [['yogurt', 1], ['apple-compote', 1]], 'fruit-yogurt', 1],
+];
+
+const processingNames = new Map(
+  [...REAL_INGREDIENTS, ...PROCESSED_INGREDIENTS].map((row) => [row.id, row.name]),
+);
+
 export const PROCESSING_RECIPES = Object.freeze([
   Object.freeze({
     id: 'tomato-ketchup',
     name: 'ケチャップ',
+    category: '調味料・だし',
     inputs: Object.freeze([Object.freeze({ materialId: 'ingredient-tomato', units: 3 })]),
     output: Object.freeze({ materialId: 'ingredient-ketchup', units: 1 }),
     note: 'ゲーム内加工：トマト3個でケチャップ1個。実際のケチャップには酢・糖・塩なども使います。',
   }),
+  ...PROCESSING_ROWS.map(([id, category, inputs, output, units, label]) => {
+    const materialId = 'ingredient-' + output;
+    return Object.freeze({
+      id,
+      name: label || processingNames.get(materialId),
+      category,
+      inputs: Object.freeze(
+        inputs.map(([key, count]) =>
+          Object.freeze({
+            materialId: key.startsWith('tree-material-') ? key : 'ingredient-' + key,
+            units: count,
+          }),
+        ),
+      ),
+      output: Object.freeze({ materialId, units }),
+      note: '森のゲーム内加工です。個数・工程は実際の食品製造とは異なります。',
+    });
+  }),
 ]);
 
+// Ingredient rows contain pantry key (or explicit animal material), display
+// amount for the real recipe, and game inventory units (default one).
 const RECIPE_ROWS = [
   [
     'omurice',
