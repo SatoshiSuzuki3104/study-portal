@@ -547,7 +547,7 @@ def run_grove(browser, width):
     stage = dialog.locator(".nx-grove-stage")
     stage.locator("canvas.nx-grove-landscape").wait_for()
     assert stage.is_visible() and stage.locator("canvas.nx-grove-landscape").is_visible()
-    assert stage.locator(".nx-grove-tree-hit").count() == 9
+    assert stage.locator(".nx-grove-tree-hit").count() == 11
     guide = dialog.locator(".nx-grove-guide")
     guide.locator("summary").click()
     assert "ニワトリ　1匹 → 卵・鶏肉" in guide.inner_text()
@@ -608,7 +608,7 @@ def run_grove(browser, width):
     assert paper.locator(".nx-grove-tree-hit").count() == 6
     assert paper.get_attribute("data-phase") == "昼"
     dialog.get_by_role("button", name="森へ戻る", exact=True).click()
-    assert stage.locator(".nx-grove-tree-hit").count() == 9
+    assert stage.locator(".nx-grove-tree-hit").count() == 11
     stage.locator("canvas.nx-grove-landscape").wait_for()
     assert stage.get_by_text("収穫権：20回", exact=True).is_visible()
     dialog.get_by_role("button", name="全ステージを一望").click()
@@ -659,6 +659,9 @@ def run_grove(browser, width):
     page.wait_for_timeout(450)
     assert rabbit.get_attribute("style") != before
     assert dialog.bounding_box()["width"] >= width * 0.94
+    stage.locator('canvas[data-crop-art="ready"]').wait_for()
+    for crop in ("トマト", "米", "薄力粉", "にんじん"):
+        assert stage.get_by_role("button", name=crop + "の木を選択", exact=True).count() == 1
     tomato = stage.get_by_role("button", name="トマトの木を選択", exact=True)
     tomato.hover()
     assert stage.get_by_text("トマトの木　→　トマト ×1", exact=True).is_visible()
@@ -666,6 +669,12 @@ def run_grove(browser, width):
         tomato.tap()
     else:
         tomato.click()
+    growth = dialog.get_by_role("button", name="成長を見る", exact=True)
+    growth.click()
+    dialog.get_by_role("button", name="芽", exact=True).wait_for()
+    dialog.get_by_role("button", name="収穫可能", exact=True).wait_for()
+    dialog.get_by_role("button", name="収穫後", exact=True).wait_for()
+    growth.wait_for()
     for _ in range(2):
         dialog.get_by_role("button", name="トマトの木を収穫", exact=True).click()
     # Pointer capture must allow dragging a tree onto the basket (one credit only).
