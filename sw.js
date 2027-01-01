@@ -152,6 +152,8 @@ const GROVE_ART_DIGESTS = {
     'f4166665c8246a5bd35a5ea9ce2b9413e9a8f4c166c5758a3e97668f486db0c8',
   'assets/grove-worlds/coral.webp':
     '7c18dae2f40f2f2cac796b84d48c53ca495fc723ecb9f0a7567688ed5675985c',
+  'assets/grove-worlds/crops.webp':
+    '6bddeb0660f153f9a706d8b4ca3a25f4dd3ac795f55b21bf12cc8215d0ee51e4',
   'assets/grove-worlds/crystal-small.webp':
     '6e26df73ed7f81e3043fab4f3b8bf7ea93514ea0685f2dd71b2125c8d46c2a1e',
   'assets/grove-worlds/crystal.webp':
