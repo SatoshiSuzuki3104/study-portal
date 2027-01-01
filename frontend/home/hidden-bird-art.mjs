@@ -281,9 +281,9 @@ export const BIRD_GUIDE = {
 
 export const BIRD_MEDALS = [
   { threshold: 1, name: '初発見章', style: 'first' },
-  { threshold: 5, name: '銅章', style: 'bronze' },
-  { threshold: 20, name: '銀章', style: 'silver' },
-  { threshold: 50, name: '金章', style: 'gold' },
+  { threshold: 2, name: '銅章', style: 'bronze' },
+  { threshold: 3, name: '銀章', style: 'silver' },
+  { threshold: 5, name: '金章', style: 'gold' },
 ];
 
 // Counts are derived from the existing scope-scoped, unique sighting records.
@@ -308,4 +308,62 @@ export function birdMedals(rows) {
       ]),
     ),
   };
+}
+
+// Japan has a fixed UTC+09:00 offset. A week is Monday 00:00 JST to the next
+// Monday 00:00 JST, including weeks that span a month or calendar year.
+const DAY_MS = 86400000;
+const JST_OFFSET = 9 * 60 * 60 * 1000;
+
+export function birdWeekStart(timestamp) {
+  const day = Math.floor((timestamp + JST_OFFSET) / DAY_MS);
+  const daysSinceMonday = (((day + 3) % 7) + 7) % 7;
+  return (day - daysSinceMonday) * DAY_MS - JST_OFFSET;
+}
+
+// Build historical awards from existing sightings rather than resetting or
+// incrementing a separate stored counter. This makes sync and reload idempotent.
+export function birdMedalWeeks(rows, now = Date.now()) {
+  const current = birdWeekStart(now);
+  const byId = new Map();
+  for (const row of rows) {
+    if (
+      !row.id ||
+      !Object.hasOwn(SPECIES, row.species) ||
+      !Number.isFinite(row.foundAt) ||
+      row.foundAt < 0 ||
+      row.foundAt > now
+    )
+      continue;
+    const previous = byId.get(row.id);
+    if (!previous || row.foundAt < previous.foundAt) byId.set(row.id, row);
+  }
+  const groups = new Map([[current, []]]);
+  for (const row of byId.values()) {
+    const start = birdWeekStart(row.foundAt);
+    if (!groups.has(start)) groups.set(start, []);
+    groups.get(start).push(row);
+  }
+  return [...groups.entries()]
+    .sort(([a], [b]) => b - a)
+    .map(([start, sightings]) => ({
+      start,
+      end: start + 7 * DAY_MS,
+      current: start === current,
+      ...birdMedals(sightings),
+    }));
+}
+
+// Award notification for a newly committed sighting only, at its own week and
+// deterministic event order (including simultaneous timestamps across tabs).
+export function birdWeeklyAward(rows, sightingId) {
+  const sighting = rows.find((row) => row.id === sightingId);
+  if (!sighting || !Object.hasOwn(SPECIES, sighting.species) || !Number.isFinite(sighting.foundAt))
+    return null;
+  const earlier = rows.filter(
+    (row) =>
+      row.foundAt < sighting.foundAt || (row.foundAt === sighting.foundAt && row.id <= sighting.id),
+  );
+  const week = birdMedalWeeks(earlier, sighting.foundAt)[0];
+  return BIRD_MEDALS.find(({ threshold }) => week.counts[sighting.species] === threshold) || null;
 }

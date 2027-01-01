@@ -57,6 +57,7 @@ def check_birds(browser, local, width, height, device):
             page.keyboard.press("Enter")
         expect(page.locator(".nx-bird-toast")).to_contain_text("累計 1回")
         expect(page.locator(".nx-bird-toast")).to_contain_text("記念の羽根")
+        expect(page.locator(".nx-bird-toast")).to_contain_text("週間初発見章 獲得！")
         expect(bird).to_have_count(0)
         page.reload(wait_until="domcontentloaded")
         page.wait_for_function("document.getElementById('storageStartup').hidden")
@@ -104,12 +105,46 @@ def check_birds(browser, local, width, height, device):
         expect(medals).to_be_visible()
         expect(medals.locator(".nx-medal-first")).to_have_count(expected_count)
         expect(medals.locator(".nx-medal-locked")).to_have_count(28 - expected_count)
-        expect(medals).to_contain_text("次の勲章まであと 4回")
+        expect(medals).to_contain_text("次の勲章まであと 1回")
+        expect(medals).to_contain_text("毎週月曜日 0:00")
+        expect(medals.get_by_role("combobox", name="勲章の対象週")).to_be_visible()
         assert medals.evaluate("el => el.scrollWidth <= el.clientWidth")
         journal.get_by_role("button", name="勲章コレクション").click()
         expect(medals).not_to_be_visible()
         journal.get_by_role("checkbox").uncheck()
         expect(journal.get_by_role("checkbox")).not_to_be_checked()
+        journal.get_by_role("button", name="閉じる").click()
+        # Add a synthetic observation seven days earlier in the same isolated guest scope.
+        page.evaluate(
+            """async () => {
+              const db = await new Promise((resolve, reject) => {
+                const req = indexedDB.open('nexus-hidden-birds-v1');
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+              });
+              await new Promise((resolve, reject) => {
+                const tx = db.transaction('sightings', 'readwrite');
+                tx.objectStore('sightings').add({
+                  scope:'guest', id:'synthetic-previous-week', species:'woodcock',
+                  foundAt: Date.now() - 7 * 86400000
+                });
+                tx.oncomplete = resolve;
+                tx.onabort = () => reject(tx.error);
+              });
+              db.close();
+            }"""
+        )
+        page.locator(".nx-bird-collection").click()
+        expect(journal).to_contain_text(f"累計 {expected_count + 1}回")
+        journal.get_by_role("button", name="勲章コレクション").click()
+        week = medals.get_by_role("combobox", name="勲章の対象週")
+        expect(week.locator("option")).to_have_count(2)
+        expect(medals).to_contain_text(f"この週の観察 {expected_count}回")
+        week.select_option(index=1)
+        expect(medals).to_contain_text("この週の観察 1回")
+        expect(medals.locator(".nx-medal-first")).to_have_count(1)
+        week.select_option(index=0)
+        expect(medals.locator(".nx-medal-first")).to_have_count(expected_count)
         journal.get_by_role("button", name="閉じる").click()
         page.locator("#themePickerClose").click()
         page.reload(wait_until="domcontentloaded")

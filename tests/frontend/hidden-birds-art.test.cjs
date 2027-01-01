@@ -65,9 +65,9 @@ test('field guide covers every bird and medal tiers derive from distinct existin
   }
   assert.deepEqual(
     BIRD_MEDALS.map((medal) => medal.threshold),
-    [1, 5, 20, 50],
+    [1, 2, 3, 5],
   );
-  for (const count of [0, 1, 4, 5, 19, 20, 49, 50, 51]) {
+  for (const count of [0, 1, 2, 3, 4, 5, 6, 50]) {
     const rows = Array.from({ length: count }, (_, i) => ({
       id: 'bird-' + i,
       species: 'woodcock',
@@ -87,4 +87,52 @@ test('field guide covers every bird and medal tiers derive from distinct existin
   }
   const all = Object.keys(SPECIES).map((species) => ({ id: species, species }));
   assert.equal(birdMedals(all).allDiscovered, true);
+});
+
+test('weekly bird medals reset at Monday midnight JST and preserve earlier weeks', async () => {
+  const { SPECIES, birdWeekStart, birdMedalWeeks, birdWeeklyAward } =
+    await import('../../frontend/home/hidden-bird-art.mjs');
+  const monday = Date.parse('2027-01-03T15:00:00Z');
+  const previous = Date.parse('2026-12-27T15:00:00Z');
+  const next = Date.parse('2027-01-10T15:00:00Z');
+  assert.equal(birdWeekStart(monday - 1), previous);
+  assert.equal(birdWeekStart(monday), monday);
+  assert.equal(birdWeekStart(next - 1), monday);
+  assert.equal(birdWeekStart(next), next);
+  const rows = [
+    { id: 'sun', species: 'woodcock', foundAt: monday - 1 },
+    { id: 'mon', species: 'woodcock', foundAt: monday },
+    { id: 'mon2', species: 'woodcock', foundAt: monday + 1 },
+    { id: 'sun', species: 'woodcock', foundAt: monday },
+    { id: 'later', species: 'woodcock', foundAt: next + 100 },
+    { id: 'bad', species: 'woodcock', foundAt: NaN },
+    ...Object.keys(SPECIES)
+      .filter((species) => species !== 'woodcock')
+      .map((species) => ({ id: species, species, foundAt: monday + 2 })),
+  ];
+  const snapshot = birdMedalWeeks(rows, monday + 1000);
+  assert.deepEqual(
+    snapshot.map((week) => week.start),
+    [monday, previous],
+  );
+  assert.equal(snapshot[0].current, true);
+  assert.equal(snapshot[0].end, next);
+  assert.equal(snapshot[0].counts.woodcock, 2);
+  assert.equal(snapshot[0].species.woodcock.earned.length, 2);
+  assert.equal(snapshot[0].allDiscovered, true);
+  assert.equal(snapshot[1].counts.woodcock, 1);
+  assert.equal(snapshot[1].allDiscovered, false);
+  assert.deepEqual(birdMedalWeeks([...rows].reverse(), monday + 1000), snapshot);
+  const rolled = birdMedalWeeks(rows, next);
+  assert.equal(rolled[0].start, next);
+  assert.equal(rolled[0].counts.woodcock, 0);
+  assert.equal(rolled[0].allDiscovered, false);
+  assert.equal(rolled[1].counts.woodcock, 2);
+  assert.equal(rolled[1].allDiscovered, true);
+  assert.equal(rolled[2].counts.woodcock, 1);
+  const cleanRows = rows.filter((row) => row.id !== 'sun' || row.foundAt === monday - 1);
+  assert.equal(birdWeeklyAward(cleanRows, 'sun').name, '初発見章');
+  assert.equal(birdWeeklyAward(cleanRows, 'mon').name, '初発見章');
+  assert.equal(birdWeeklyAward(cleanRows, 'mon2').name, '銅章');
+  assert.equal(birdWeeklyAward(cleanRows, 'missing'), null);
 });

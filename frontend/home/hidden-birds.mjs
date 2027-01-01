@@ -6,7 +6,8 @@ import {
   specialMotion,
   BIRD_GUIDE,
   BIRD_MEDALS,
-  birdMedals,
+  birdMedalWeeks,
+  birdWeeklyAward,
 } from './hidden-bird-art.mjs?v=2';
 const START_CHANCE = 0.35;
 const OPEN_CHANCE = 0.15;
@@ -210,42 +211,81 @@ function renderBirdGuide(id) {
 }
 
 function renderMedalCollection(rows) {
-  const result = birdMedals(rows);
+  const weeks = birdMedalWeeks(rows);
+  const known = new Set(rows.map((row) => row.species));
   const panel = element('section', '', 'nx-bird-medals');
-  panel.append(
-    element('h3', '野鳥勲章'),
-    element('p', '各鳥の累計観察回数で獲得。過去の発見記録も対象です。'),
-    element('p', result.allDiscovered ? '全7種観察記念章 獲得！' : '全7種観察記念章 未獲得'),
-  );
-  for (const [id, count] of Object.entries(result.counts)) {
-    const row = element('article', '', 'nx-bird-medal-row');
-    row.append(element('h4', count ? SPECIES[id].name + ' · ' + count + '回' : '？？？ 未発見'));
-    const medals = element('div', '', 'nx-bird-medal-grid');
-    for (const medal of BIRD_MEDALS) {
-      const earned = count >= medal.threshold;
-      const figure = element('figure', '', 'nx-bird-medal-cell');
-      const emblem = element(
-        'div',
-        '',
-        'nx-bird-medal ' + (earned ? 'nx-medal-' + medal.style : 'nx-medal-locked'),
-      );
-      const canvas = element('canvas');
-      canvas.width = 32;
-      canvas.height = 28;
-      canvas.setAttribute('aria-hidden', 'true');
-      if (earned) drawBird(canvas, id);
-      emblem.append(canvas);
-      figure.append(emblem, element('figcaption', medal.name + ' ' + medal.threshold + '回'));
-      figure.setAttribute('aria-label', medal.name + ' ' + (earned ? '獲得済み' : '未獲得'));
-      medals.append(figure);
-    }
-    const next = result.species[id].next;
-    row.append(
-      medals,
-      element('p', next ? '次の勲章まであと ' + (next.threshold - count) + '回' : '全勲章獲得済み'),
-    );
-    panel.append(row);
+  const selector = element('select', '', 'nx-bird-medal-week');
+  selector.setAttribute('aria-label', '勲章の対象週');
+  const format = new Intl.DateTimeFormat('ja-JP', {
+    timeZone: 'Asia/Tokyo',
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+  });
+  for (const week of weeks) {
+    const label =
+      (week.current ? '今週 · ' : '') +
+      format.format(week.start) +
+      '〜' +
+      format.format(week.end - 1);
+    const option = element('option', label);
+    option.value = String(week.start);
+    selector.append(option);
   }
+  const content = element('div', '', 'nx-bird-medal-content');
+  panel.append(
+    element('h3', '週間野鳥勲章'),
+    element(
+      'p',
+      '毎週月曜日 0:00（日本時間）から新しい勲章を獲得できます。過去の勲章は保持されます。',
+    ),
+    selector,
+    content,
+  );
+  function renderWeek() {
+    const result = weeks.find((week) => String(week.start) === selector.value) || weeks[0];
+    const count = Object.values(result.counts).reduce((sum, value) => sum + value, 0);
+    content.replaceChildren(
+      element('p', 'この週の観察 ' + count + '回'),
+      element('p', result.allDiscovered ? '全7種観察記念章 獲得！' : '全7種観察記念章 未獲得'),
+    );
+    for (const [id, count] of Object.entries(result.counts)) {
+      const row = element('article', '', 'nx-bird-medal-row');
+      row.append(
+        element('h4', known.has(id) ? SPECIES[id].name + ' · ' + count + '回' : '？？？ 未発見'),
+      );
+      const medals = element('div', '', 'nx-bird-medal-grid');
+      for (const medal of BIRD_MEDALS) {
+        const earned = count >= medal.threshold;
+        const figure = element('figure', '', 'nx-bird-medal-cell');
+        const emblem = element(
+          'div',
+          '',
+          'nx-bird-medal ' + (earned ? 'nx-medal-' + medal.style : 'nx-medal-locked'),
+        );
+        const canvas = element('canvas');
+        canvas.width = 32;
+        canvas.height = 28;
+        canvas.setAttribute('aria-hidden', 'true');
+        if (earned) drawBird(canvas, id);
+        emblem.append(canvas);
+        figure.append(emblem, element('figcaption', medal.name + ' ' + medal.threshold + '回'));
+        figure.setAttribute('aria-label', medal.name + ' ' + (earned ? '獲得済み' : '未獲得'));
+        medals.append(figure);
+      }
+      const next = result.species[id].next;
+      row.append(
+        medals,
+        element(
+          'p',
+          next ? '次の勲章まであと ' + (next.threshold - count) + '回' : '全勲章獲得済み',
+        ),
+      );
+      content.append(row);
+    }
+  }
+  selector.addEventListener('change', renderWeek);
+  renderWeek();
   return panel;
 }
 
@@ -563,6 +603,7 @@ async function encounterAt(slot, anchors, chance) {
         animation = undefined;
         active.finished = true;
         const award = rewards(rows.length).find(([threshold]) => threshold === rows.length);
+        const weeklyAward = birdWeeklyAward(rows, draw.id);
         const message = element('span', '+1', 'nx-bird-plus');
         button.append(message);
         button.setAttribute('aria-label', '+1 ' + (award?.[1] || SPECIES[draw.species].name));
@@ -573,7 +614,8 @@ async function encounterAt(slot, anchors, chance) {
             rows.length +
             '回' +
             (special ? ' · レアモーション発見！' : '') +
-            (award ? ' · ' + award[1] + ' 獲得！' : ''),
+            (award ? ' · ' + award[1] + ' 獲得！' : '') +
+            (weeklyAward ? ' · 週間' + weeklyAward.name + ' 獲得！' : ''),
           'nx-bird-toast',
         );
         live.setAttribute('role', 'status');
