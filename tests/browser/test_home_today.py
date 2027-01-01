@@ -62,6 +62,8 @@ def run(engine_name):
         card = page.locator("#homeTodayFacts")
         expect(card.locator("[data-holiday]")).to_contain_text("元日")
         expect(card.locator("[data-holiday] svg")).to_be_visible()
+        expect(card.locator("[data-calendar]")).to_contain_text("雪下出麦")
+        expect(card.locator("[data-calendar]")).to_contain_text("雪の下で麦が芽を出し")
         expect(card.locator(".nx-today-item:visible")).to_have_count(4)
         expect(card).not_to_contain_text("皇帝")
         expect(card).not_to_contain_text("誕生日")
@@ -95,6 +97,26 @@ def run(engine_name):
         card.get_by_role("button", name="参考情報を再取得").click()
         expect(card.locator(".nx-today-item:visible")).to_have_count(4)
         assert len(requests) == 2
+        page.evaluate(
+            """() => {
+                Date.now = () => Date.parse('2027-01-02T01:00:00Z');
+                document.dispatchEvent(new Event('visibilitychange'));
+            }"""
+        )
+        expect(card.locator("[data-calendar]")).to_contain_text("大安")
+        expect(card.locator("[data-calendar]")).to_contain_text("巳の日")
+        expect(card.locator("[data-calendar]")).to_contain_text("月齢 24.1")
+        expect(card.locator("[data-calendar]")).to_contain_text("書き初め")
+        expect(card.locator(".nx-today-item:visible")).to_have_count(4)
+        page.context.set_offline(True)
+        page.evaluate(
+            """() => {
+                Date.now = () => Date.parse('2027-01-05T01:00:00Z');
+                document.dispatchEvent(new Event('visibilitychange'));
+            }"""
+        )
+        expect(card.locator("[data-calendar]")).to_contain_text("芹乃栄")
+        expect(card.locator("[data-calendar]")).not_to_contain_text("雪下出麦")
         browser.close()
 
 
