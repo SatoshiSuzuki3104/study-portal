@@ -424,6 +424,7 @@ function cycleInfo(active) {
   return { label, detail: round + 1 + 'セット目　' + label + '　集中累計 ' + net };
 }
 function renderTick() {
+  if (memoDay !== jstDate(Date.now())) renderHomeMemos();
   if (scope && countdownDay !== jstDate(Date.now())) renderCountdown();
   const active = ledger.active;
   const label = active ? timeLabel(Date.now() - active.start) : '◷';
@@ -754,6 +755,107 @@ async function openMiniTimer() {
     miniOpening = false;
   }
 }
+const homeMemos = node('section', '', 'card');
+homeMemos.id = 'homeMemos';
+homeMemos.hidden = true;
+document.getElementById('homeStudy')?.before(homeMemos);
+let memoDay = '';
+
+function memoText(item) {
+  const line = node('p', item.text);
+  line.style.whiteSpace = 'pre-wrap';
+  line.style.overflowWrap = 'anywhere';
+  if (item.due) line.prepend(node('strong', item.due + ' まで　'));
+  return line;
+}
+
+function renderHomeMemos() {
+  const now = Date.now();
+  memoDay = jstDate(now);
+  const limit = jstDate(now + 3 * 86400000);
+  const upcoming = (ledger.memos || []).filter((item) => item.due >= memoDay && item.due <= limit);
+  homeMemos.hidden = !scope || scope !== hostScope() || !upcoming.length;
+  homeMemos.replaceChildren();
+  if (homeMemos.hidden) return;
+  upcoming.sort((a, b) => a.due.localeCompare(b.due));
+  homeMemos.append(
+    node('h3', '期日が近いメモ'),
+    ...upcoming.map(memoText),
+    button('MEMOを開く', () => openPanel('memo')),
+  );
+}
+
+function renderMemos() {
+  heading.textContent = 'MEMO';
+  body.append(
+    node(
+      'small',
+      'このブラウザに保存します。期日付きメモは3日前から当日までHOMEにも表示します（日本時間）。',
+    ),
+  );
+  for (const dated of [false, true]) {
+    const section = node('section', '', 'card');
+    const text = node('textarea');
+    text.rows = 2;
+    text.style.width = '100%';
+    const due = input('date');
+    const list = node('div');
+    function refresh() {
+      list.replaceChildren();
+      for (const item of ledger.memos || []) {
+        if (Boolean(item.due) !== dated) continue;
+        const line = memoText(item);
+        line.append(
+          button('削除', async () => {
+            if (!confirm('このメモを削除しますか？')) return;
+            if (
+              await change(
+                (saved) => {
+                  saved.memos = saved.memos.filter((row) => row.id !== item.id);
+                },
+                '削除しました',
+                false,
+              )
+            )
+              refresh();
+          }),
+        );
+        list.append(line);
+      }
+    }
+    section.append(node('h3', dated ? '期日付きメモ' : '自由メモ'));
+    if (dated) section.append(field('いつまでに', due));
+    section.append(
+      field(dated ? '何をする' : 'メモ内容', text),
+      button(
+        dated ? '期日付きメモを追加' : 'メモを追加',
+        async () => {
+          const item = { id: crypto.randomUUID(), text: text.value.trim(), due: due.value };
+          if (!item.text) return feedback('内容を入力してください');
+          if (dated && !item.due) return feedback('期日を入力してください');
+          if (
+            await change(
+              (saved) => {
+                saved.memos ??= [];
+                saved.memos.unshift(item);
+              },
+              '追加しました',
+              false,
+            )
+          ) {
+            if (text.value.trim() === item.text) text.value = '';
+            if (due.value === item.due) due.value = '';
+            refresh();
+          }
+        },
+        'primary',
+      ),
+      list,
+    );
+    refresh();
+    body.append(section);
+  }
+}
 const countdown = node('section', '', 'card');
 countdown.id = 'homeExamCountdown';
 countdown.hidden = true;
@@ -885,6 +987,7 @@ async function collectAtHome(target, snapshot) {
 function updateState(next) {
   if (ledger.active && ledger.active.id !== next.active?.id) studyAudio.pause();
   ledger = next;
+  renderHomeMemos();
   renderCountdown();
   renderHomeHarvest();
   updateJournal();
@@ -1087,6 +1190,7 @@ function renderPanel() {
   const nav = node('div', '', 'nx-roadmap-tabs');
   for (const [key, label] of [
     ['timer', 'タイマー'],
+    ['memo', 'MEMO'],
     ['grove', '森で遊ぶ'],
     ['roadmap', 'ロードマップ'],
     ['history', '学習履歴'],
@@ -1098,6 +1202,7 @@ function renderPanel() {
   }
   body.append(nav);
   if (panel === 'timer') renderTimer();
+  if (panel === 'memo') renderMemos();
   if (panel === 'collection') renderCollection();
   if (panel === 'exercise') renderExercise();
   if (panel === 'journal') {
