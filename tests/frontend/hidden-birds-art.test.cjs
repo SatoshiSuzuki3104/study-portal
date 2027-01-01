@@ -89,13 +89,15 @@ test('field guide covers every bird and medal tiers derive from distinct existin
   assert.equal(birdMedals(all).allDiscovered, true);
 });
 
-test('weekly bird medals reset at Monday midnight JST and preserve earlier weeks', async () => {
+test('weekly bird medals reset at Monday 04:00 JST and preserve earlier weeks', async () => {
   const { SPECIES, birdWeekStart, birdMedalWeeks, birdWeeklyAward } =
     await import('../../frontend/home/hidden-bird-art.mjs');
-  const monday = Date.parse('2027-01-03T15:00:00Z');
-  const previous = Date.parse('2026-12-27T15:00:00Z');
-  const next = Date.parse('2027-01-10T15:00:00Z');
+  const monday = Date.parse('2027-01-03T19:00:00Z');
+  const previous = Date.parse('2026-12-27T19:00:00Z');
+  const next = Date.parse('2027-01-10T19:00:00Z');
   assert.equal(birdWeekStart(monday - 1), previous);
+  assert.equal(birdWeekStart(Date.parse('2027-01-04T00:00:00+09:00')), previous);
+  assert.equal(birdWeekStart(Date.parse('2027-01-04T03:59:59.999+09:00')), previous);
   assert.equal(birdWeekStart(monday), monday);
   assert.equal(birdWeekStart(next - 1), monday);
   assert.equal(birdWeekStart(next), next);

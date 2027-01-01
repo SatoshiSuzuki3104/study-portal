@@ -227,7 +227,8 @@ function renderMedalCollection(rows) {
       (week.current ? '今週 · ' : '') +
       format.format(week.start) +
       '〜' +
-      format.format(week.end - 1);
+      format.format(week.end) +
+      '（4時切替）';
     const option = element('option', label);
     option.value = String(week.start);
     selector.append(option);
@@ -235,10 +236,7 @@ function renderMedalCollection(rows) {
   const content = element('div', '', 'nx-bird-medal-content');
   panel.append(
     element('h3', '週間野鳥勲章'),
-    element(
-      'p',
-      '毎週月曜日 0:00（日本時間）から新しい勲章を獲得できます。過去の勲章は保持されます。',
-    ),
+    element('p', '毎週月曜日 04:00（日本時間）から翌月曜日 03:59まで。過去の勲章は保持されます。'),
     selector,
     content,
   );

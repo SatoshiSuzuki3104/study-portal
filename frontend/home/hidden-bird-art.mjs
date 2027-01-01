@@ -310,15 +310,16 @@ export function birdMedals(rows) {
   };
 }
 
-// Japan has a fixed UTC+09:00 offset. A week is Monday 00:00 JST to the next
-// Monday 00:00 JST, including weeks that span a month or calendar year.
+// Japan has a fixed UTC+09:00 offset. A week is Monday 04:00 JST to the next
+// Monday 04:00 JST, including weeks that span a month or calendar year.
 const DAY_MS = 86400000;
 const JST_OFFSET = 9 * 60 * 60 * 1000;
+const WEEK_START_HOUR_MS = 4 * 60 * 60 * 1000;
 
 export function birdWeekStart(timestamp) {
-  const day = Math.floor((timestamp + JST_OFFSET) / DAY_MS);
+  const day = Math.floor((timestamp + JST_OFFSET - WEEK_START_HOUR_MS) / DAY_MS);
   const daysSinceMonday = (((day + 3) % 7) + 7) % 7;
-  return (day - daysSinceMonday) * DAY_MS - JST_OFFSET;
+  return (day - daysSinceMonday) * DAY_MS - JST_OFFSET + WEEK_START_HOUR_MS;
 }
 
 // Build historical awards from existing sightings rather than resetting or
