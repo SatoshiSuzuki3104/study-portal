@@ -398,6 +398,8 @@ def check_home_diary_todo(browser):
         ["今日 1月1日（金）", "明日 1月2日（土）", "感情・生活の自己評価"]
     )
     page.clock.fast_forward(1)  # 04:00 JST, without navigation
+    expect(page.locator("#homePane textarea")).to_have_count(0)
+    expect(page.get_by_text("昨日（2027-01-01）の日記が未登録です")).to_be_hidden()
     expect(hint).to_contain_text("1月2日（土）の日記を開きます。")
     expect(headings).to_have_text(["今日 1月2日（土）"])
     expect(todo.get_by_role("slider")).to_have_count(0)
@@ -405,6 +407,7 @@ def check_home_diary_todo(browser):
 
     page.clock.set_fixed_time(datetime.fromisoformat("2027-01-02T19:00:00+00:00"))
     page.evaluate("window.dispatchEvent(new PageTransitionEvent('pageshow'))")
+    expect(page.get_by_text("昨日（2027-01-02）の日記が未登録です")).to_be_visible()
     expect(hint).to_contain_text("1月3日（日）の日記を開きます。")
     assert todo.locator("li").count() == 0
     assert "登録された予定はありません" in todo.inner_text()

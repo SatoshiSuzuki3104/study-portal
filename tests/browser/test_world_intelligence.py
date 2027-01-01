@@ -264,7 +264,7 @@ def check(browser, width, device):
         expect(activity.locator("#homeWorldChanges")).to_be_visible()
         expect(activity.locator("#homeStudy")).to_be_visible()
         expect(activity.locator("#homeGroveHarvest")).to_have_count(1)
-        expect(activity.locator("#homeTodoTitle")).to_be_visible()
+        expect(activity.locator(":scope > :first-child #homeTodoTitle")).to_be_visible()
         left = station.bounding_box()
         right = activity.bounding_box()
         digest = home.bounding_box()
@@ -278,7 +278,7 @@ def check(browser, width, device):
         else:
             assert abs(left["x"] - right["x"]) <= 1
             assert abs(left["width"] - right["width"]) <= 1
-            assert left_bottom <= right["y"] + 1
+            assert right_bottom <= left["y"] + 1
         assert digest["y"] >= max(left_bottom, right_bottom) - 1
         assert abs(digest["x"] - left["x"]) <= 1
         assert abs(digest["width"] - (right["x"] + right["width"] - left["x"])) <= 1
