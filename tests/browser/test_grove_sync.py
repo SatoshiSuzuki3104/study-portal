@@ -138,7 +138,7 @@ def run(browser):
     ctx.close()
 
 
-def run_two_devices(browser):
+def run_two_devices(browser, asymmetric=False):
     scope = "isolated-two-device-sync"
     cloud = (ROOT / "cloud.js").read_text(encoding="utf-8")
     transport = cloud[
@@ -210,11 +210,21 @@ def run_two_devices(browser):
                 const now = clock();
                 saved.sessions.push({
                   id:'study', qualification:'met', subject:'', mode:'nexus', review:false,
-                  start:now-90*60000, end:now-10
+                  start:now-110*60000, end:now-30*60000
                 });
                 adapter.enqueueGroveStudy(saved, 'study');
-                adapter.claimGroveStudy(saved, scope, 'two-device-seed', now-10);
-                log.syncTrees(saved, scope, now-10);
+                adapter.claimGroveStudy(saved, scope, 'two-device-seed', now-30*60000);
+                log.syncTrees(saved, scope, now-30*60000);
+              });
+              window.fixtureExtraStudy = () => repository.update(scope, saved => {
+                const now = clock();
+                saved.sessions.push({
+                  id:'local-only', qualification:'met', subject:'', mode:'nexus', review:false,
+                  start:now-25*60000-100, end:now-100
+                });
+                adapter.enqueueGroveStudy(saved, 'local-only');
+                adapter.claimGroveStudy(saved, scope, 'two-device-seed', now-100);
+                log.syncTrees(saved, scope, now-100);
               });
               window.fixtureHarvest = (id, ordinal) => repository.update(scope, saved => {
                 const now = clock();
@@ -261,7 +271,10 @@ def run_two_devices(browser):
         for ctx, _ in devices:
             ctx.set_offline(True)
         pc.evaluate("() => fixtureHarvest('pc-second', 2)")
-        phone.evaluate("() => fixtureHarvest('phone-second', 2)")
+        if asymmetric:
+            phone.evaluate("() => fixtureExtraStudy()")
+        else:
+            phone.evaluate("() => fixtureHarvest('phone-second', 2)")
         before = phone.evaluate("() => fixtureSnapshot()")
         reconnect(pc, 3)
         phone.context.set_offline(False)
@@ -292,6 +305,44 @@ def run_two_devices(browser):
         }
         phone.on("dialog", lambda dialog: dialog.accept())
         apply = box.get_by_text("クラウドの森をこの端末に採用")
+        if asymmetric:
+            assert len(before["data"]["sessions"]) == 2
+            assert len(remote["backup"]["data"]["sessions"]) == 1
+            with phone.expect_download() as cloud_download:
+                box.get_by_text("クラウドの森を保存", exact=True).click()
+            cloud_archive = cloud_download.value.path()
+            assert json.loads(cloud_archive.read_text())["data"] == remote["backup"]["data"]
+            cloud_file = {
+                "name": "cloud.json",
+                "mimeType": "application/json",
+                "buffer": cloud_archive.read_bytes(),
+            }
+            local_picker = box.get_by_label("端末の退避ファイル")
+            cloud_picker = box.get_by_label("クラウドの退避ファイル")
+            local_picker.set_input_files(local_file)
+            apply.click()
+            phone.get_by_text(
+                "退避したクラウドのJSONも選択してください。", exact=False
+            ).first.wait_for()
+            assert phone.evaluate("() => fixtureSnapshot()") == before
+            cloud_picker.set_input_files(local_file)
+            apply.click()
+            phone.get_by_text(
+                "クラウドの最新のバックアップを選んでください。", exact=False
+            ).first.wait_for()
+            assert phone.evaluate("() => fixtureSnapshot()") == before
+            assert row == saved_row and writes == saved_writes
+            cloud_picker.set_input_files(cloud_file)
+            apply.click()
+            box.wait_for(state="hidden")
+            assert phone.evaluate("() => fixtureSnapshot()")["data"] == remote["backup"]["data"]
+            assert row == saved_row and writes == saved_writes
+            reconnect(tablet, 3)
+            assert tablet.evaluate("() => fixtureSnapshot()") == phone.evaluate(
+                "() => fixtureSnapshot()"
+            )
+            assert row == saved_row and writes == saved_writes
+            return
         # A valid PC backup cannot stand in for the phone's unsynced harvest.
         picker = box.get_by_label("端末の退避ファイル")
         picker.set_input_files(
@@ -386,6 +437,7 @@ if __name__ == "__main__":
         with getattr(p, args.engine).launch(executable_path=args.executable_path) as browser:
             run(browser)
             run_two_devices(browser)
+            run_two_devices(browser, asymmetric=True)
     print(
         "PASS: real IDB replica transfer, scope, timer, transaction races and separate PC/mobile/tablet contexts"
     )
