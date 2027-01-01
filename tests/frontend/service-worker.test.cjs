@@ -233,9 +233,13 @@ test('character art preserves offline access without precaching the HOME portrai
   const atlas = scope + 'assets/startup/observers.webp';
   const portrait = scope + 'assets/startup/labo.webp';
   let online = true;
-  const w = worker(async () => {
+  const w = worker(async (request) => {
     if (!online) throw Error('offline');
-    return new Response('portrait');
+    return new Response(
+      request.url.includes('/assets/') && !request.url.includes('?')
+        ? groveAssetBytes(request.url.slice(scope.length))
+        : 'app',
+    );
   });
   await w.lifecycle('install');
   const cache = w.store(w.config.CACHE);
@@ -246,11 +250,17 @@ test('character art preserves offline access without precaching the HOME portrai
   );
   for (const url of portraits) {
     assert.equal(await cache.match(url), undefined);
-    assert.equal(await (await w.fetchEvent(url)).text(), 'portrait');
+    assert.deepEqual(
+      Buffer.from(await (await w.fetchEvent(url)).arrayBuffer()),
+      groveAssetBytes(url.slice(scope.length)),
+    );
   }
   online = false;
   for (const url of portraits) {
-    assert.equal(await (await w.fetchEvent(url)).text(), 'portrait');
+    assert.deepEqual(
+      Buffer.from(await (await w.fetchEvent(url)).arrayBuffer()),
+      groveAssetBytes(url.slice(scope.length)),
+    );
   }
 
   const updated = worker();
@@ -493,9 +503,13 @@ test('cached and live batch requests use the numbering API of the loaded HTML', 
 
 test('grove paintings are cached on demand and available on a second offline visit', async () => {
   let online = true;
-  const w = worker(async () => {
+  const w = worker(async (request) => {
     if (!online) throw Error('offline');
-    return new Response('painting');
+    return new Response(
+      request.url.includes('/assets/') && !request.url.includes('?')
+        ? groveAssetBytes(request.url.slice(scope.length))
+        : 'app',
+    );
   });
   await w.lifecycle('install');
   const { BIOMES } = await import('../../frontend/study/grove-catalog.mjs');
@@ -509,27 +523,47 @@ test('grove paintings are cached on demand and available on a second offline vis
       assert.ok(fs.existsSync(path.join(__dirname, '../..', asset)), asset);
       assert.ok(!w.config.ASSETS.includes('./' + asset));
       online = true;
-      assert.equal(await (await w.fetchEvent(scope + asset)).text(), 'painting');
+      assert.deepEqual(
+        Buffer.from(await (await w.fetchEvent(scope + asset)).arrayBuffer()),
+        groveAssetBytes(asset),
+      );
       online = false;
-      assert.equal(await (await w.fetchEvent(scope + asset)).text(), 'painting');
+      assert.deepEqual(
+        Buffer.from(await (await w.fetchEvent(scope + asset)).arrayBuffer()),
+        groveAssetBytes(asset),
+      );
     }
 });
 
 test('recipe artwork is fetched when viewed, not on app install, and retained for offline viewing', async () => {
   let online = true;
-  const w = worker(async () => {
+  const w = worker(async (request) => {
     if (!online) throw Error('offline');
-    return new Response('recipe artwork');
+    return new Response(
+      request.url.includes('/assets/') && !request.url.includes('?')
+        ? groveAssetBytes(request.url.slice(scope.length))
+        : 'app',
+    );
   });
   await w.lifecycle('install');
-  for (const file of ['ingredients', ...Array.from({ length: 6 }, (_, i) => 'recipe-art-' + i)]) {
-    const asset = 'assets/grove-kitchen/' + file + '.webp';
+  for (const file of [
+    'ingredients.webp',
+    ...Array.from({ length: 12 }, (_, i) => 'recipe-art-' + i + '.webp'),
+    ...Array.from({ length: 47 }, (_, i) => 'recipe_0' + (i + 11) + '.jpg'),
+  ]) {
+    const asset = 'assets/grove-kitchen/' + file;
     assert.ok(fs.existsSync(path.join(__dirname, '../..', asset)));
     assert.ok(!w.config.ASSETS.includes('./' + asset));
     online = true;
-    assert.equal(await (await w.fetchEvent(scope + asset)).text(), 'recipe artwork');
+    assert.deepEqual(
+      Buffer.from(await (await w.fetchEvent(scope + asset)).arrayBuffer()),
+      groveAssetBytes(asset),
+    );
     online = false;
-    assert.equal(await (await w.fetchEvent(scope + asset)).text(), 'recipe artwork');
+    assert.deepEqual(
+      Buffer.from(await (await w.fetchEvent(scope + asset)).arrayBuffer()),
+      groveAssetBytes(asset),
+    );
   }
 });
 
@@ -547,7 +581,11 @@ test('grove art digest map matches all existing lazy images, without precaching 
       .map((name) => 'assets/grove-worlds/' + name),
     ...fs
       .readdirSync(path.join(__dirname, '../../assets/grove-kitchen'))
-      .filter((name) => /^(ingredients|recipe-art-\d+)\.webp$/.test(name))
+      .filter((name) =>
+        /^(?:(?:ingredients|recipe-art-\d+)\.webp|recipe_0(?:1[1-9]|[234]\d|5[0-7])\.jpg)$/.test(
+          name,
+        ),
+      )
       .map((name) => 'assets/grove-kitchen/' + name),
   ].sort();
   assert.deepEqual(Object.keys(w.config.GROVE_ART_DIGESTS).sort(), names);
@@ -566,6 +604,7 @@ test('activation preserves unchanged visited grove and kitchen art but refuses r
     'assets/grove-worlds/meadow.webp',
     'assets/grove-worlds/meadow-small.webp',
     'assets/grove-kitchen/recipe-art-0.webp',
+    'assets/grove-kitchen/recipe-art-11.webp',
   ];
   const changed = 'assets/grove-worlds/abyss.webp';
   const old = w.store('study-portal-old');
@@ -671,5 +710,31 @@ test('expression art survives 503 and quota-limited migration, rejecting changed
         Buffer.from(await (await w.fetchEvent(scope + file)).arrayBuffer()),
         groveAssetBytes(file),
       );
+  }
+});
+
+test('wrong 200 cannot replace verified art or escape through active cache on 503', async () => {
+  for (const [asset, other] of [
+    ['assets/grove-kitchen/recipe_011.jpg', 'assets/grove-kitchen/recipe_012.jpg'],
+    ['assets/startup/labo.webp', 'assets/startup/asto.webp'],
+  ]) {
+    const url = scope + asset;
+    const good = groveAssetBytes(asset),
+      bad = groveAssetBytes(other);
+    let reply = () => new Response(bad);
+    const w = worker(async () => reply());
+    const cache = w.store(w.config.CACHE);
+    assert.equal((await w.fetchEvent(url)).status, 502);
+    assert.equal(await cache.match(url), undefined);
+    for (const respond of [
+      () => new Response(good),
+      () => new Response(bad),
+      () => new Response(null, { status: 503 }),
+    ]) {
+      reply = respond;
+      assert.deepEqual(Buffer.from(await (await w.fetchEvent(url)).arrayBuffer()), good);
+    }
+    await cache.put(url, new Response(bad));
+    assert.equal((await w.fetchEvent(url)).status, 503);
   }
 });

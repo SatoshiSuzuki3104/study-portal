@@ -411,3 +411,26 @@ test('restored overlapping device histories do not duplicate commemorative grove
   assert.equal(ledger.grove, undefined);
   assert.equal(ledger.groveStudyQueue, undefined);
 });
+
+test('HOME exam dates respect JST, personal plans and estimate labels', async () => {
+  const { upcomingExam } = await load();
+  const today = Date.parse('2027-01-30T15:00Z');
+  assert.deepEqual(upcomingExam('met', '', today), {
+    date: '2027-01-31',
+    source: '公式日程',
+    days: 0,
+  });
+  assert.equal(upcomingExam('met', '', today - 1).days, 1);
+  assert.equal(upcomingExam('met', '2027-02-01', today).source, '登録日程');
+  assert.equal(upcomingExam('met', '', today + 86400000).source, '予測');
+  assert.equal(upcomingExam('fireX', '', today), null);
+  assert.equal(upcomingExam('met', '', Date.parse('2028-01-01')), null);
+});
+
+test('official exam dates include telecommunications and both radio sessions', async () => {
+  const { upcomingExam } = await load();
+  const now = Date.parse('2027-01-01');
+  assert.equal(upcomingExam('telechief', '', now).days, 30);
+  assert.equal(upcomingExam('radio', '', now).date, '2027-01-19');
+  assert.equal(upcomingExam('radio', '', Date.parse('2027-01-21')).date, '2027-07-06');
+});

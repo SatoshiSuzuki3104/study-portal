@@ -11,7 +11,7 @@ import {
   TREE_SPECIES,
 } from './grove-tree-catalog.mjs';
 import {
-  RECIPES,
+  GAME_RECIPES,
   REAL_INGREDIENTS,
   FANTASY_FLAVOURS,
   PROCESSING_RECIPES,
@@ -511,13 +511,16 @@ export function harvestTree(state, event, now) {
 }
 
 export function recipeChecklist(state, recipeId) {
-  const recipe = RECIPES.find((row) => row.id === recipeId);
+  const recipe = GAME_RECIPES.find((row) => row.id === recipeId);
   if (!recipe) throw Error('料理レシピが不明です');
   return recipe.ingredients.map((ingredient) => {
     const available = state.inventory[ingredient.materialId] ?? 0;
     return {
       ...ingredient,
-      name: REAL_INGREDIENTS.find((row) => row.id === ingredient.materialId).name,
+      name:
+        REAL_INGREDIENTS.find((row) => row.id === ingredient.materialId)?.name ??
+        FANTASY_FLAVOURS.find((row) => row.materialId === ingredient.materialId)?.name ??
+        ingredient.materialId,
       available,
       ready: available >= ingredient.units,
     };

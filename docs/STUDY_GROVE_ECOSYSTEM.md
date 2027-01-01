@@ -91,9 +91,18 @@ icons, history and a diary-copy summary.
   constellation-IV trees. It exists only in module memory; no demo operation
   enters the account-scoped ledger, real progress, diary or backups. Reset
   simply replaces the demo state. Switch demo/real from the grove panel.
-- Tomato processing consumes three tracked tomato units and creates a
-  ketchup lot with its parent input lots. The omelet-rice recipe displays
-  general real ingredients/steps separately from fictional decoration.
+- The warehouse offers 50 game-only processing recipes (including the unchanged
+  three-tomato ketchup recipe), with 41 processed-only items. Filter by category,
+  ingredient or availability; each recipe shows the exact missing quantities
+  and output. Existing materials can also be produced by alternate recipes.
+  Multi-stage processing consumes the original tracked lots and records parent
+  lots, events and discoveries using the existing transaction. New processed-only
+  items do not change the tree lottery or the home-cooking ingredient registry.
+  The game quantities are not real food-production instructions. The omelet-rice
+  recipe displays general real ingredients/steps separately from fictional decoration.
+- Keep the expanded processing registry when rolling back the UI or restoring
+  backups created after this update: older validators do not recognize the new
+  processing event IDs. Do not delete those events or downgrade a saved forest.
 - Optional fields `groveStudyQueue` and `grove` are introduced in the existing
   account-scoped IDB ledger object (no DB/object-store name, root schema,
   timer-session shape or other storage key changes). Explicit live timer

@@ -1,5 +1,5 @@
 const CACHE =
-  'study-portal-v6.0-shared-ui-final-3-statistics-6-range-integrity-7-regression-8-clock-axis-5-startup-gallery-14-scenes105-observers-home-labo1-watercolor-logo-20261209-discovery-39-eso-gallery-planets-size-lazy-memory1-lazy-world6-axis10-etag1-restore512-backup521-restore521-mobile-layout-discovery40-audit-v91-css-air-intervals-discovery-history-utc-chart-datum-gaps-photos228-card-backup521-review-first95-study-protection-discovery-preservation-audit-collapse-finite-event-ledger-chart-details-attempt-backup-egress485-analytics-layers-observation-cards-backdrop566-observation-quality-intelligence-home-storage-startup-weather1-news-fields-nature517-home-weather-research-legacy-snapshot-origin2-direct511-dialogue545-exp615-discovery-dialogue-panel-discovery-owner-ai-origin3-home-conversation-navigation-scroll-scheduled-digest-observation-list-science-evidence-home-central1-area-all1-previous-edition-home-portraits1-welcome1-home-todo1-news-filters1-news-previews1-knowledge-discovery1-home-redesign1-gallery-focus1-chart-preview1-atlas693-coverage1-forecast-history1-precision529-wx-area1-atlas2-atlas3-atlas4-public-run-errors-exp-news-archive1-photo-filter1-paper-discovery1-paper-keywords1-paper-quality1-final03-cosmos-final04-photos3-media2-obs5-photos9-roadmap1-grove-mvp1-facilities28-journal-grove-world1-explore1-aquatic1-grove-backup859-paper860-grove-sync859-home840-cuisine818-kitchen1-landmarks30-preserve3-painted30-farm-sky-motion-horizon-abyss-backup859-integrity2-hidden-birds2-kitchen-series2-materials196-recipe-art1-depth-pedometer840-phone-today-art-migrate2-grove-review3-home-columns-grove-archive-choice1-bird-guide-media1';
+  'study-portal-v6.0-shared-ui-final-3-statistics-6-range-integrity-7-regression-8-clock-axis-5-startup-gallery-14-scenes105-observers-home-labo1-watercolor-logo-20261209-discovery-39-eso-gallery-planets-size-lazy-memory1-lazy-world6-axis10-etag1-restore512-backup521-restore521-mobile-layout-discovery40-audit-v91-css-air-intervals-discovery-history-utc-chart-datum-gaps-photos228-card-backup521-review-first95-study-protection-discovery-preservation-audit-collapse-finite-event-ledger-chart-details-attempt-backup-egress485-analytics-layers-observation-cards-backdrop566-observation-quality-intelligence-home-storage-startup-weather1-news-fields-nature517-home-weather-research-legacy-snapshot-origin2-direct511-dialogue545-exp615-discovery-dialogue-panel-discovery-owner-ai-origin3-home-conversation-navigation-scroll-scheduled-digest-observation-list-science-evidence-home-central1-area-all1-previous-edition-home-portraits1-welcome1-home-todo1-news-filters1-news-previews1-knowledge-discovery1-home-redesign1-gallery-focus1-chart-preview1-atlas693-coverage1-forecast-history1-precision529-wx-area1-atlas2-atlas3-atlas4-public-run-errors-exp-news-archive1-photo-filter1-paper-discovery1-paper-keywords1-paper-quality1-final03-cosmos-final04-photos3-media2-obs5-photos9-roadmap1-grove-mvp1-facilities28-journal-grove-world1-explore1-aquatic1-grove-backup859-paper860-grove-sync859-home840-cuisine818-kitchen1-landmarks30-preserve3-painted30-farm-sky-motion-horizon-abyss-backup859-integrity2-hidden-birds2-kitchen-series2-materials196-recipe-art1-depth-pedometer840-phone-today-art-migrate2-grove-review3-home-columns-grove-archive-choice1-fantasy-cuisine1-bird-guide-media1';
 const ICON_CACHE = 'nexus-world-icons-v1';
 const ENTRY = './%E6%8A%80%E8%A1%93%E8%B3%87%E6%A0%BC%20Study%20Portal%20Ver.2.6.html';
 const ASSETS = [
@@ -10,6 +10,8 @@ const ASSETS = [
   './frontend/study/grove-catalog.mjs',
   './frontend/study/grove-tree-catalog.mjs',
   './frontend/study/grove-material-icons.mjs',
+  './assets/grove/processed-0.svg',
+  './assets/grove/processed-1.svg',
   './assets/grove/materials-0.webp',
   './assets/grove/materials-1.webp',
   './assets/grove/materials-2.webp',
@@ -296,6 +298,10 @@ const GROVE_ART_DIGESTS = {
     '06685aa8aa48b3cce0c293bcc2a495fb5002d72b3c1579baf1fa930558c3ec5e',
   'assets/grove-kitchen/recipe-art-1.webp':
     'ce5cf56f677c318efce696c284b41a355731e00a39e1d29513b77842abfff99f',
+  'assets/grove-kitchen/recipe-art-10.webp':
+    'acb360d8c79dce5bbbbfed21205cf5528bd8b3d6328f54876aeb3cdedbb71ac6',
+  'assets/grove-kitchen/recipe-art-11.webp':
+    '32477df801b1aaf38b407cf14dbaa5ac6adeb25b23debc3db22593ac14347372',
   'assets/grove-kitchen/recipe-art-2.webp':
     '4e958bb40d937107688c3da48dd6c10ae761fc717d7f1291cb3162e0dbf278d5',
   'assets/grove-kitchen/recipe-art-3.webp':
@@ -304,6 +310,108 @@ const GROVE_ART_DIGESTS = {
     '675d2f0c30716c6ac73ca3065cc129836788c291c6d9b8987b0faa2f49b42fab',
   'assets/grove-kitchen/recipe-art-5.webp':
     'd086ac88632c4f74381e4f3eb309ce2194e14e5ea345cf4c6796cafabc49ecbf',
+  'assets/grove-kitchen/recipe-art-6.webp':
+    '10804c5372bd7050114599134c42941de75e752e2557061fbd3af10ce5e4fe97',
+  'assets/grove-kitchen/recipe-art-7.webp':
+    'd25b4a29e6848c3e6429e62b79365ff223adbe7c1d29566d63ea185d6526fdbe',
+  'assets/grove-kitchen/recipe-art-8.webp':
+    'ff788a6e9da34af70789843d20cc1a8effba976ef477b464a65353e0b3350630',
+  'assets/grove-kitchen/recipe-art-9.webp':
+    '1376a74c9c14222b160c13b8551a2ef1b50e09e6f0df6b052779b9b4a19863a4',
+  'assets/grove-kitchen/recipe_011.jpg':
+    '6748292276171f1b3e7873e985aa9eed00c630423bfe4070efa4a8465e04b2a6',
+  'assets/grove-kitchen/recipe_012.jpg':
+    '639a40104b36a6566beb20f23d07c555e8e928eaef1dfe06cdf054b78c4c0a3e',
+  'assets/grove-kitchen/recipe_013.jpg':
+    'b5a9bc927dc87ec6baafe81fbb74858025b2067a3d0768f763299a783171415b',
+  'assets/grove-kitchen/recipe_014.jpg':
+    'a3be17d12de08c3e15ee4058b21365496591666970e66c65e8245b596945a31a',
+  'assets/grove-kitchen/recipe_015.jpg':
+    '7ceafbf99606136c81bc58d10b172d0ec6718636b1b89e8600bbe2876b603ac7',
+  'assets/grove-kitchen/recipe_016.jpg':
+    '78ea7a153934e912a52fbf0617e80880c5eef44920e366ce173498dffceb8173',
+  'assets/grove-kitchen/recipe_017.jpg':
+    '6eb166c7e61d1ec50b4074210e58ec2dc9f598e66d2f49d1d1f79b8eb1fed27d',
+  'assets/grove-kitchen/recipe_018.jpg':
+    'ab6938c6684dd469b4df8b391165143909ab79bff43b15bf01525a1d7a3fab32',
+  'assets/grove-kitchen/recipe_019.jpg':
+    '2e38d20e3e4204825287ac1c04c34a9519db7cb7de1583e45279a2bdc8a71b51',
+  'assets/grove-kitchen/recipe_020.jpg':
+    '289cbca75ca4a95f6bec111f154ba63c98eb3ac37c5b3c30a95309e721baa571',
+  'assets/grove-kitchen/recipe_021.jpg':
+    '2969918c1b0398fc0c77374eee169d72e56aec828c21321df00468addc6509e7',
+  'assets/grove-kitchen/recipe_022.jpg':
+    'fc52cdb4f972f4e98eeb0ae8475a4ce267a3a693b734d13b27dc16b65ed6b62a',
+  'assets/grove-kitchen/recipe_023.jpg':
+    '932ed1f0d315b6deb771136ffaeec65183539186eca4cd3ce26dadf996c754e0',
+  'assets/grove-kitchen/recipe_024.jpg':
+    'f7984bfd4d58598dc81255dc3c3b402d0ebc43e4ea460f634a279ade292c1281',
+  'assets/grove-kitchen/recipe_025.jpg':
+    'ca62122b5e3e05621e65125104d8b59bb884c2b38ed8fe80ad907984860385e8',
+  'assets/grove-kitchen/recipe_026.jpg':
+    '83912dd000fb083d1991791a2eb5bf7a6ba2ebe9a076776d193af87a59df6abf',
+  'assets/grove-kitchen/recipe_027.jpg':
+    '8abe46392b04b0f430e3a3e962f688925efdd5c1c5088cda9d21c50cbe8329e4',
+  'assets/grove-kitchen/recipe_028.jpg':
+    '25e490f58cbceb18789b235555809124c6ccd5ebad6c698294887d5a12c12b1e',
+  'assets/grove-kitchen/recipe_029.jpg':
+    '378d3ea07e3bf6de7645bd30f69f1649b7c9153406f2ebc66c42cd0916ccfaa9',
+  'assets/grove-kitchen/recipe_030.jpg':
+    '74d0b95adfccb9dbf4f7e6e4962bfe175fe9059232d6c9ceb1edd6acbc072990',
+  'assets/grove-kitchen/recipe_031.jpg':
+    'f357015a692326541ef1718c8438305533273b1264b338c713a96a0c491b588c',
+  'assets/grove-kitchen/recipe_032.jpg':
+    'cf05a72acf3ccb5f9a832a3d8b0cd4321cd656bce3c8b18bf28d37e7cb6a9812',
+  'assets/grove-kitchen/recipe_033.jpg':
+    '12a8be3901f565d92ad13d1b6bc1ad06110d19f6ec090bdbeacfbaa5f3d79cd3',
+  'assets/grove-kitchen/recipe_034.jpg':
+    '6981d3a2c1a444d588c9e3a2b747ac628302d3baaffea3df6682d041c3285d2b',
+  'assets/grove-kitchen/recipe_035.jpg':
+    'f7aeb46aec98bff31c1582ef051d6ba6df03f4191bd3a1e2a62a9f6c3be1c897',
+  'assets/grove-kitchen/recipe_036.jpg':
+    'a26ad9ffc5a1988e1de90e5f6a57a9cfb77b3168da2ed8319c15daa579c27bcf',
+  'assets/grove-kitchen/recipe_037.jpg':
+    '05e9b9c83ad9e070a996bd234e879d5c7f4350922ec5e10ce432c2aac09844ec',
+  'assets/grove-kitchen/recipe_038.jpg':
+    'f568ce911a5b505460c8a44e8e12cae85ffe68a81210fe071ddb973c6e90a24e',
+  'assets/grove-kitchen/recipe_039.jpg':
+    'cf10515a4e1253834ae781cc7ce9ddb69cb47eb9effcc86d9b5f90c7b63e96f4',
+  'assets/grove-kitchen/recipe_040.jpg':
+    'b3f120be2d6123733eba80b33f03cdf773262729a666ed3b4feb681f3312ef1e',
+  'assets/grove-kitchen/recipe_041.jpg':
+    'ac27d065269af72a52578fa8ba2b62e4e6056540e41e69a293a6a4cda6784635',
+  'assets/grove-kitchen/recipe_042.jpg':
+    'bbc5ce4ca0dd140ce61233a3e889d7bb58840fa6cea2b7a752f7cac30842ceca',
+  'assets/grove-kitchen/recipe_043.jpg':
+    'a8afa63eee7c69c147905cb092fda2ecf2f2d84da8ef63630caac9c6634d35a7',
+  'assets/grove-kitchen/recipe_044.jpg':
+    '1b52c6a76402a28fd5ae19a988a310e8f6ec2655ed8ea7114de8896125352342',
+  'assets/grove-kitchen/recipe_045.jpg':
+    '039a55c7ca68ea996bf37d84d053cd994b71a754ea0a7f614296fbb6f7c940fc',
+  'assets/grove-kitchen/recipe_046.jpg':
+    '7a92575fe84f7ef9713efd085fb2595b905f57f4d84312a5e9542133c8313174',
+  'assets/grove-kitchen/recipe_047.jpg':
+    '84ffd75cb36dcce8af75e57c3b4e0b287fbf88c1a683aa1c2755d360bafe081b',
+  'assets/grove-kitchen/recipe_048.jpg':
+    '921149c775ed842f93d72e991d5be524a0c0b9e79b91a49ed3d958856e5c7dcc',
+  'assets/grove-kitchen/recipe_049.jpg':
+    'd291e8aa74180817f4730d83243abe327c9b5867f7cd6158e499da8f944a48b2',
+  'assets/grove-kitchen/recipe_050.jpg':
+    'd16d901954a4aac4223c77df15c63643a6c6d02d430d7f770f371bffaaa296c3',
+  'assets/grove-kitchen/recipe_051.jpg':
+    'e0b19de8279f7740f41f45ba8feceea34e619bfdbd85790bafee16f28bc15210',
+  'assets/grove-kitchen/recipe_052.jpg':
+    '351c777f3faf4924470572dba0f3ac0f9215e8f9babdcd68429295662ee4b797',
+  'assets/grove-kitchen/recipe_053.jpg':
+    '6b9b4810ac95ad7b0bcf87850a7f4914ab4ab7247995e14a564a0959e4e530f0',
+  'assets/grove-kitchen/recipe_054.jpg':
+    '1169f0af20d8470e9d39c93ad8ea40a0eda0696098d768103f28662198856637',
+  'assets/grove-kitchen/recipe_055.jpg':
+    '765e4923ad58485d9a2af01290ba3a310dbea1568398154623a6b02ce6ebdf47',
+  'assets/grove-kitchen/recipe_056.jpg':
+    'a0acbcc4fd39adb87813a6d2ebf982073ae15ebe15b3d7ad0f1aa8842bf8e0ba',
+  'assets/grove-kitchen/recipe_057.jpg':
+    '259f67f68dc9b42cb1c2f742b40815539523d439664c80de48ffb1585e63bee8',
 };
 // END GENERATED GROVE ART SHA256
 self.addEventListener('activate', (event) =>
@@ -519,7 +627,11 @@ self.addEventListener('fetch', (event) => {
         }
         if (!validator || network.status === 304)
           network = await fetch(event.request, { cache: 'no-cache', signal: controller.signal });
-        if (network.ok && (!isIcon || isPngResponse(network))) {
+        if (
+          network.ok &&
+          (!artDigest || (await matchesGroveArt(network, artDigest))) &&
+          (!isIcon || isPngResponse(network))
+        ) {
           try {
             await c?.put(cacheKey, network.clone());
           } catch (_) {}
@@ -536,12 +648,17 @@ self.addEventListener('fetch', (event) => {
         return network;
       }
       const saved = await matchSafely(c, cacheKey);
-      if (saved?.ok && (!isIcon || isPngResponse(saved))) return saved;
+      if (
+        saved?.ok &&
+        (!artDigest || (await matchesGroveArt(saved, artDigest))) &&
+        (!isIcon || isPngResponse(saved))
+      )
+        return saved;
       if (artDigest) {
         const retained = await retainedGroveArtMatch(event.request, artDigest);
         if (retained) return retained;
       }
-      if (isIcon && network?.ok) return new Response(null, { status: 502 });
+      if ((artDigest || isIcon) && network?.ok) return new Response(null, { status: 502 });
       if (isEncy) {
         const retained = await retainedEncyclopediaMatch(event.request);
         if (retained) return retained;
