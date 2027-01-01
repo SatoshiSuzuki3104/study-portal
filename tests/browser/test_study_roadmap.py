@@ -998,7 +998,7 @@ def run_kitchen(browser, width):
     dialog.get_by_role("button", name="幻想料理", exact=True).click()
     assert dialog.get_by_role("heading", name="幻想料理", exact=True).is_visible()
     recipes = dialog.get_by_label("作りたい料理", exact=True)
-    assert recipes.locator("option").count() == 1
+    assert recipes.locator("option").count() == 33
     assert recipes.input_value() == "fantasy-nebula-parfait"
     assert dialog.get_by_role("heading", name="星雲パフェ", exact=True).is_visible()
     assert dialog.get_by_text("現実の食材・調理とは無関係です。", exact=False).is_visible()
@@ -1014,6 +1014,21 @@ def run_kitchen(browser, width):
       return image.naturalWidth === 640 && image.naturalHeight === 640
         && getComputedStyle(element).backgroundSize === '100% 100%';
     }""")
+    recipes.select_option("fantasy-celestial-banquet")
+    assert dialog.get_by_role("heading", name="天体の晩餐", exact=True).is_visible()
+    assert dialog.locator(".nx-grove-ingredient").count() == 6
+    assert dialog.get_by_role("button", name="料理を完成", exact=True).is_disabled()
+    assert image.evaluate("""async element => {
+      const image = new Image();
+      image.src = getComputedStyle(element).backgroundImage.slice(5,-2);
+      await image.decode();
+      return image.naturalWidth === image.naturalHeight
+        && getComputedStyle(element).backgroundPosition === '100% 100%';
+    }""")
+    dialog.get_by_label("食材から料理を探す", exact=True).select_option("tree-material-ice-tree")
+    assert 1 < recipes.locator("option").count() < 33
+    assert recipes.locator('option[value="fantasy-ice-sherbet"]').count() == 1
+    assert recipes.locator('option[value="fantasy-nebula-parfait"]').count() == 0
     dialog.get_by_role("button", name="森の料理", exact=True).click()
     assert (
         dialog.get_by_label("作りたい料理", exact=True)

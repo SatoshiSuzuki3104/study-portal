@@ -605,6 +605,8 @@ test('activation preserves unchanged visited grove and kitchen art but refuses r
     'assets/grove-worlds/meadow-small.webp',
     'assets/grove-kitchen/recipe-art-0.webp',
     'assets/grove-kitchen/recipe-art-11.webp',
+    'assets/grove-kitchen/recipe-art-12.webp',
+    'assets/grove-kitchen/recipe-art-13.webp',
   ];
   const changed = 'assets/grove-worlds/abyss.webp';
   const old = w.store('study-portal-old');
