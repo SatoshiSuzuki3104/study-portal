@@ -4,6 +4,7 @@ The local HTTP origin serves synthetic app assets. No production DB or network.
 """
 
 import argparse
+import base64
 from collections import Counter
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import hashlib
@@ -84,6 +85,73 @@ class FixtureHandler(BaseHTTPRequestHandler):
 
     def log_message(self, format, *args):
         pass
+
+
+def check_portrait_quota_retry(browser, server, base):
+    """Exercise quota injection over real Cache Storage and a later worker activation."""
+    server.unavailable = False
+    server.worker = WORKER.replace(CACHE_NAME, PREVIOUS_CACHE)
+    context = browser.new_context()
+    page = context.new_page()
+    try:
+        page.goto(base + "fixture.html")
+        page.evaluate(
+            "async () => { await navigator.serviceWorker.register('./sw.js'); await navigator.serviceWorker.ready; }"
+        )
+        page.wait_for_function("!!navigator.serviceWorker.controller")
+        data = base64.b64encode((ROOT / PORTRAIT).read_bytes()).decode("ascii")
+        page.evaluate(
+            """async ([name, path, encoded]) => {
+                const cache = await caches.open(name);
+                const bytes = Uint8Array.from(atob(encoded), ch => ch.charCodeAt(0));
+                await cache.put('./' + path, new Response(bytes, {headers: {'Content-Type': 'image/webp'}}));
+                await cache.put('./assets/startup/asto.webp', new Response('wrong revision'));
+            }""",
+            [PREVIOUS_CACHE, PORTRAIT, data],
+        )
+
+        def update(source):
+            page.evaluate("() => { window.previousWorker = navigator.serviceWorker.controller; }")
+            server.worker = source
+            page.evaluate("async () => (await navigator.serviceWorker.ready).update()")
+            page.wait_for_function(
+                """() => navigator.serviceWorker.controller !== window.previousWorker &&
+                    navigator.serviceWorker.controller?.state === 'activated'"""
+            )
+
+        def assert_portrait():
+            server.unavailable = True
+            actual = page.evaluate(
+                """async path => {
+                    const response = await fetch('./' + path);
+                    const digest = await crypto.subtle.digest('SHA-256', await response.arrayBuffer());
+                    return [response.status, Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('')];
+                }""",
+                PORTRAIT,
+            )
+            assert actual == [200, hashlib.sha256((ROOT / PORTRAIT).read_bytes()).hexdigest()]
+            assert page.evaluate(
+                "() => fetch('./assets/startup/asto.webp').then(r => !r.ok).catch(() => true)"
+            )
+
+        quota = """
+        const __originalPut = Cache.prototype.put;
+        Cache.prototype.put = function(request, response) {
+            if (new URL(typeof request === 'string' ? request : request.url).pathname.endsWith('/assets/startup/labo.webp'))
+                return Promise.reject(new DOMException('injected quota', 'QuotaExceededError'));
+            return __originalPut.call(this, request, response);
+        };
+        """
+        update(quota + WORKER)
+        assert page.evaluate("async name => (await caches.keys()).includes(name)", PREVIOUS_CACHE)
+        assert_portrait()
+        server.unavailable = False
+        update(WORKER.replace(CACHE_NAME, CACHE_NAME + "-retry-fixture"))
+        assert page.evaluate("async name => !(await caches.keys()).includes(name)", PREVIOUS_CACHE)
+        assert_portrait()
+    finally:
+        server.unavailable = False
+        context.close()
 
 
 def check_asset_payload_traffic(browser, validators=False):
@@ -411,6 +479,30 @@ def main(executable_path=None):
             assert page.evaluate(
                 "async name => (await caches.keys()).includes(name)", PREVIOUS_CACHE
             )
+            # Simulate real visited images left by an older, unversioned SW cache.
+            grove_assets = [
+                "assets/grove-worlds/meadow.webp",
+                "assets/grove-worlds/meadow-small.webp",
+                "assets/grove-kitchen/recipe-art-0.webp",
+            ]
+            changed_art = "assets/grove-worlds/abyss.webp"
+            old_images = [
+                [asset, base64.b64encode((ROOT / asset).read_bytes()).decode("ascii")]
+                for asset in [*grove_assets, PORTRAIT]
+            ]
+            old_images.append(
+                [changed_art, base64.b64encode(b"old image revision").decode("ascii")]
+            )
+            page.evaluate(
+                """async ([name, entries]) => {
+                    const cache = await caches.open(name);
+                    for (const [asset, encoded] of entries) {
+                        const bytes = Uint8Array.from(atob(encoded), ch => ch.charCodeAt(0));
+                        await cache.put('./' + asset, new Response(bytes, {headers: {'Content-Type': 'image/webp'}}));
+                    }
+                }""",
+                [PREVIOUS_CACHE, old_images],
+            )
             page.evaluate("() => { window.previousWorker = navigator.serviceWorker.controller; }")
             server.worker = WORKER
             page.evaluate("async () => (await navigator.serviceWorker.ready).update()")
@@ -437,11 +529,36 @@ def main(executable_path=None):
             portrait = page.evaluate(
                 """async path => {
                     const response = await fetch('./' + path);
-                    return [response.status, await response.text()];
+                    const digest = await crypto.subtle.digest('SHA-256', await response.arrayBuffer());
+                    return [response.status, Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('')];
                 }""",
                 PORTRAIT,
             )
-            assert portrait == [200, "fixture"], portrait
+            assert portrait == [200, hashlib.sha256((ROOT / PORTRAIT).read_bytes()).hexdigest()], (
+                portrait
+            )
+            for asset in grove_assets:
+                actual = page.evaluate(
+                    """async path => {
+                        const response = await fetch('./' + path);
+                        const digest = await crypto.subtle.digest('SHA-256', await response.arrayBuffer());
+                        const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+                        return [response.status, hash];
+                    }""",
+                    asset,
+                )
+                assert actual == [200, hashlib.sha256((ROOT / asset).read_bytes()).hexdigest()], (
+                    asset
+                )
+            assert page.evaluate(
+                "async path => !(await (await caches.open(await caches.keys().then(keys => keys.find(key => key.startsWith('study-portal-'))))).match('./' + path))",
+                changed_art,
+            )
+            assert page.evaluate(
+                "async path => fetch('./' + path).then(response => !response.ok).catch(() => true)",
+                changed_art,
+            )
+
             assert len(HOME_ASSETS) == 2, HOME_ASSETS
             for asset in (*HOME_ASSETS, *BIRD_ASSETS):
                 assert WORKER.count(f"'./{asset}'") == 1, asset
@@ -509,6 +626,7 @@ def main(executable_path=None):
             assert "Ver.2.6.html" in page.url
             check_asset_payload_traffic(browser)
             check_asset_payload_traffic(browser, validators=True)
+            check_portrait_quota_retry(browser, server, base)
             browser.close()
     finally:
         server.shutdown()
