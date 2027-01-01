@@ -1113,9 +1113,7 @@ export function grovePanel({
     const fantasy = view === 'fantasy-cuisine';
     const card = section(fantasy ? '幻想料理' : '森の食材で料理を作る');
     if (fantasy)
-      card.append(
-        node('p', 'ゲーム内だけの架空料理です。現実の食材・調理とは無関係です。'),
-      );
+      card.append(node('p', 'ゲーム内だけの架空料理です。現実の食材・調理とは無関係です。'));
     const recipes = fantasy
       ? FANTASY_RECIPES
       : RECIPES.filter((recipe) => gameRecipeArtFor(recipe.id)?.generated);
@@ -1193,7 +1191,9 @@ export function grovePanel({
         ),
         node(
           'p',
-          fantasy ? '幻想素材（ゲーム内）　／　所持数・必要数' : '材料（2人分）　／　所持数・必要数',
+          fantasy
+            ? '幻想素材（ゲーム内）　／　所持数・必要数'
+            : '材料（2人分）　／　所持数・必要数',
         ),
         ingredients,
       );
@@ -1255,7 +1255,10 @@ export function grovePanel({
     }
     filterMenu('');
     const menuIds = new Set(recipes.map((recipe) => recipe.id));
-    for (const meal of state.meals.filter((row) => menuIds.has(row.recipeId)).slice(-5).reverse()) {
+    for (const meal of state.meals
+      .filter((row) => menuIds.has(row.recipeId))
+      .slice(-5)
+      .reverse()) {
       const plate = node(
         'div',
         '🍳 ' + (GAME_RECIPES.find((row) => row.id === meal.recipeId)?.name || meal.recipeId),

@@ -779,7 +779,6 @@ test('one chicken or cow can yield cooking ingredients once without processing',
   }
 });
 
-
 test('fantasy dishes remain separate and consume the exact magical materials once', async () => {
   const core = await load();
   const { RECIPES, FANTASY_RECIPES, GAME_RECIPES, FANTASY_FLAVOURS } =
@@ -815,7 +814,10 @@ test('fantasy dishes remain separate and consume the exact magical materials onc
   }
   const before = structuredClone(initial);
   const checklist = core.recipeChecklist(initial, recipe.id);
-  assert.deepEqual(checklist.map((row) => row.name), ['星糖', '月光蜜', '青光の実']);
+  assert.deepEqual(
+    checklist.map((row) => row.name),
+    ['星糖', '月光蜜', '青光の実'],
+  );
   assert.ok(checklist.every((row) => row.ready));
   const next = core.cookRecipe(initial, event, at);
   assert.deepEqual(initial, before);

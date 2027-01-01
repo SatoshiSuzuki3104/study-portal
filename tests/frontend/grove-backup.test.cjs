@@ -433,7 +433,6 @@ test('cooking validates exact required ingredients and optional flavour in all b
   }
 });
 
-
 test('fantasy dish backup restores and rejects forged material provenance', async () => {
   const { backup, core, ledger } = await processedFixture(false, true);
   const file = await backup.createGroveBackup(ledger, scope, at, qualifications);

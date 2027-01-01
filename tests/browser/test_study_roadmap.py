@@ -937,9 +937,12 @@ def run_kitchen(browser, width):
         && getComputedStyle(element).backgroundSize === '100% 100%';
     }""")
     dialog.get_by_role("button", name="森の料理", exact=True).click()
-    assert dialog.get_by_label("作りたい料理", exact=True).locator(
-        'option[value="fantasy-nebula-parfait"]'
-    ).count() == 0
+    assert (
+        dialog.get_by_label("作りたい料理", exact=True)
+        .locator('option[value="fantasy-nebula-parfait"]')
+        .count()
+        == 0
+    )
     kitchen = dialog.locator(".nx-kitchen")
     kitchen.get_by_role("combobox", name="料理シリーズ").select_option("main")
     kitchen.get_by_role("combobox", name="食材から探す").select_option("mince")
