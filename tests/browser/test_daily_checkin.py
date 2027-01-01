@@ -57,7 +57,7 @@ def check_daily(page):
     }""")
     exam = home.locator("#pastExamReview")
     exam.get_by_text("答えを表示", exact=True).click()
-    exam.get_by_role("button", name="理解できた").click()
+    exam.get_by_role("button", name="理解してる", exact=True).click()
     expect(night.locator("article").filter(has_text="過去問テスト").locator("strong")).to_have_text(
         "正しい"
     )

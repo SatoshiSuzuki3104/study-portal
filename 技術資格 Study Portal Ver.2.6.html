@@ -258,6 +258,69 @@ html:has(#storageStartup:not([hidden])){overflow:hidden}
 </style><link rel="stylesheet" href="portal4.css?v=6.0-shared-ui-final-v113-home-lab-ledger1-news-filters1"><link rel="stylesheet" href="frontend/home/observatory.css?v=12-paper-keywords"><script defer src="frontend/home/character-art.js?v=2"></script><script defer src="frontend/home/observatory.js?v=8"></script><style>
 #homeReview > details > summary, #pastExamReview > details > summary { border:0; padding:5px 0; font-size:12px; opacity:.8 }
 #pastExamReview .sp32Face { margin-block:14px }
+#homeReview .homeReviewPad { display: none; }
+@media (max-width: 700px) {
+  #homeReview .homeReviewPad {
+    margin-inline: calc(50% - 50vw + 8px);
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    position: sticky;
+    bottom: max(8px, env(safe-area-inset-bottom));
+    z-index: 2;
+    padding: 6px 0;
+    background: var(--card, #fff);
+  }
+  #homeReview .homeReviewSwipe {
+    flex: 1;
+    min-width: 0;
+    min-height: 76px;
+    font-size: clamp(12px, 3.5vw, 15px);
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    white-space: pre-line;
+    line-height: 1.5;
+    background: #087b70;
+    color: #fff;
+  }
+  #homeReview .homeReviewPad[data-hand="right"] { flex-direction: row-reverse; }
+  #homeReview .homeReviewHand { min-width: 54px; }
+  #homeReview .homeReviewPad[data-shown="true"] {
+    display: grid;
+    grid-template-columns: repeat(2, 80px);
+    grid-template-rows: repeat(5, 46px);
+    gap: 0;
+    justify-content: start;
+    align-items: center;
+    background: transparent;
+    pointer-events: none;
+  }
+  #homeReview .homeReviewPad[data-shown="true"][data-hand="right"] {
+    justify-content: end;
+    --outer: 2;
+    --inner: 1;
+  }
+  #homeReview .homeReviewPad[data-shown="true"] button {
+    pointer-events: auto;
+    grid-column: var(--outer, 1);
+    width: 78px;
+    min-width: 0;
+    min-height: 44px;
+    padding: 2px;
+    margin: 0;
+    font-size: 12px;
+    justify-self: center;
+  }
+  #homeReview .homeReviewPad[data-shown="true"] .homeReviewSwipe {
+    grid-row: 2 / 5;
+    height: 76px;
+  }
+  #homeReview .homeReviewPad[data-shown="true"] :is(.homeReviewHand, .homeReviewGrade:nth-child(4), .homeReviewGrade:nth-child(5)) {
+    grid-column: var(--inner, 2);
+  }
+  #homeReview .homeReviewHand { grid-row: 5; }
+}
 #pastExamFace p strong { display:inline; font-size:inherit; margin:0 }
 #homeReview button[aria-controls="bedtimeReview"]::before { content:"☾"; margin-right:8px; color:#ffe49b; font-size:1.15em }
 #homeReview > h3 { margin: 18px 0 8px }
@@ -1033,6 +1096,12 @@ function sp32Schedule(events, initial = todayJST(), shortenRetry = false) {
     if (!event.correct) {
       stage = -1;
       interval = 1;
+    } else if (shortenRetry && event.result === '今理解') {
+      stage = 0;
+      interval = 1;
+    } else if (shortenRetry && event.result === '理解してる') {
+      stage = Math.min(Math.max(stage + 1, 1), sp32Intervals.length - 1);
+      interval = sp32Intervals[stage];
     } else if (missed.has(event.date)) {
       // Apply once per study day. A clean review advances to the next longer step.
       interval = Math.max(1, Math.round(interval / 3));
@@ -1152,9 +1221,24 @@ function createCardRank() {
 }
 const cardRank = createCardRank();
 
+function homeReviewCorrect(result) {
+  return ['理解できた', '今理解', '理解してる'].includes(result);
+}
+
+function homeReviewSwipe(dx, dy, hand) {
+  if (Math.hypot(dx, dy) < 40) return null;
+  const inward = hand === 'right' ? -dx : dx;
+  const angle = Math.atan2(inward, -dy) * 180 / Math.PI;
+  if (Math.abs(angle) <= 25) return '今理解';
+  if (Math.abs(angle) >= 155) return '間違えた';
+  if (Math.abs(angle - 60) <= 25) return '理解してる';
+  if (Math.abs(angle - 120) <= 25) return '分からない';
+  return null;
+}
+
 function recordCardReview(key, result) {
   sp32Write('cardReviews', sp32Id(), {
-    key, result, correct: result === '理解できた', date: todayJST(), time: new Date().toISOString()
+    key, result, correct: homeReviewCorrect(result), date: todayJST(), time: new Date().toISOString()
   });
   persist();
 }
@@ -1802,6 +1886,86 @@ function setupHomeReview() {
   filters.setAttribute('aria-label', '難易度（複数選択可）');
   const levels = new Set();
   const excluded = new Set();
+  const handKey = 'techStudyPortal.homeReviewHand';
+  let hand = 'right', suppressTouchClickUntil = 0;
+  try { if (localStorage.getItem(handKey) === 'left') hand = 'left'; } catch {}
+  // Only the dedicated thumb surface captures vertical gestures; text remains scrollable.
+  function oneHandPad(shown, toggle, ratings, nextOnly = false) {
+    const pad = el('div', '', 'homeReviewPad');
+    const swipe = el('button', '', 'homeReviewSwipe');
+    const side = el('button', '', 'homeReviewHand');
+    swipe.type = side.type = 'button';
+    let gesture = null;
+    function update() {
+      pad.dataset.hand = hand;
+      side.textContent = hand === 'right' ? '右手' : '左手';
+      side.setAttribute('aria-label', '片手操作：' + side.textContent + '（切替）');
+      pad.dataset.shown = String(shown);
+      for (const button of gradeButtons) button.hidden = !shown;
+      swipe.textContent = shown
+        ? 'フリック'
+        : nextOnly ? '次の過去問へ（タップ）' : '答えを見る（タップ）';
+      swipe.setAttribute('aria-label', shown
+        ? '片手操作：フリックで採点、タップで答えを隠す'
+        : nextOnly ? '片手操作：次の過去問へ' : '片手操作：タップで答えを表示');
+    }
+    pad.updateHand = update;
+    pad.setShown = value => { shown = value; update(); };
+    side.onclick = () => {
+      hand = hand === 'right' ? 'left' : 'right';
+      try { localStorage.setItem(handKey, hand); } catch {}
+      for (const item of root.querySelectorAll('.homeReviewPad')) item.updateHand();
+    };
+    swipe.onpointerdown = event => {
+      if (event.pointerType === 'mouse') { suppressTouchClickUntil = 0; return; }
+      if (!event.isPrimary) { gesture = null; return; }
+      gesture = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
+      try { swipe.setPointerCapture(event.pointerId); } catch {}
+    };
+    swipe.onpointermove = event => {
+      if (gesture?.id === event.pointerId &&
+          Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) >= 12) gesture.moved = true;
+    };
+    swipe.onpointerup = event => {
+      if (!gesture || event.pointerId !== gesture.id) return;
+      const dx = event.clientX - gesture.x, dy = event.clientY - gesture.y;
+      const moved = gesture.moved;
+      gesture = null;
+      // Handle touch taps on release as well: browsers can suppress a synthetic
+      // click immediately after a swipe. Ignore the later click to avoid double action.
+      suppressTouchClickUntil = Date.now() + 750;
+      if (!pad.isConnected) return;
+      if (!moved && Math.hypot(dx, dy) < 12) return toggle.click();
+      const result = homeReviewSwipe(dx, dy, hand);
+      if (shown && result) ratings.get(result)?.click();
+    };
+    swipe.onpointercancel = () => { gesture = null; suppressTouchClickUntil = Date.now() + 750; };
+    swipe.onclick = event => {
+      // The following click may target a newly rendered pad, not the old one.
+      if (['touch', 'pen'].includes(event.pointerType) ||
+          (event.detail && Date.now() < suppressTouchClickUntil)) return;
+      if (pad.isConnected) toggle.click();
+    };
+    pad.append(swipe, side);
+    const gradeButtons = ['今理解', '理解してる', '分からない', '間違えた'].map((grade, index) => {
+      const button = el('button', grade, 'homeReviewGrade');
+      button.type = 'button';
+      button.setAttribute('aria-label', '片手採点：' + grade);
+      button.style.gridRow = String([1, 2, 4, 5][index]);
+      // A synthetic click after revealing the answer can land on a newly inserted grade.
+      let pressed = false;
+      button.onpointerdown = () => { pressed = true; };
+      button.onpointercancel = () => { pressed = false; };
+      button.onclick = event => {
+        if (!event.detail || pressed) ratings.get(grade)?.click();
+        pressed = false;
+      };
+      pad.append(button);
+      return button;
+    });
+    update();
+    return pad;
+  }
   const levelBoxes = new Map();
   let previousFilters;
   function restoreFilters() {
@@ -1844,7 +2008,7 @@ function setupHomeReview() {
     label.prepend(box);
     filters.append(label);
   }
-  function qualificationFilter() {
+  function qualificationFilter(label = '資格') {
     const qualifications = el('div');
     const heading = el('div', '', 'row');
     const summary = el('small', '複数選択可・両方の一問一答に共通');
@@ -1894,12 +2058,16 @@ function setupHomeReview() {
         option.setAttribute('aria-pressed', String(active));
         if (active) selected++;
       }
-      menu.firstChild.textContent = '資格 ' + selected + ' / ' + names.size;
+      menu.firstChild.textContent = label + ' ' + selected + ' / ' + names.size;
       selectAll.disabled = selected === names.size;
       clearAll.disabled = selected === 0;
     }
     return { menu, update };
   }
+  const sharedQualifications = qualificationFilter('資格名で絞り込み');
+  sharedQualifications.menu.id = "homeQualificationFilter";
+  root.append(sharedQualifications.menu);
+  let cardQualifications;
   const qualificationMenu = qualificationFilter();
   const examQualificationMenu = qualificationFilter();
   function updateQualifications(cards) {
@@ -1910,6 +2078,7 @@ function setupHomeReview() {
       names.set(id, qualification);
     }
     qualificationMenu.update(names);
+    cardQualifications = names;
     difficultyMenu.firstChild.textContent = '難易度 ' + levels.size + ' / ' + levelBoxes.size;
   }
   const originals = el('div');
@@ -1928,7 +2097,7 @@ function setupHomeReview() {
   let related = null;
   let examPosition = 0;
   let examMode = 'due';
-  let examSeed = null;
+  let examSeed = nextHomeReviewSeed(null);
   let revealedExam;
   function showRelated(card) {
     related = card;
@@ -1948,6 +2117,7 @@ function setupHomeReview() {
       names.set(id, qualification);
     }
     examQualificationMenu.update(names);
+    sharedQualifications.update(new Map([...cardQualifications, ...names]));
     const all = allExams.filter(row => (!related || row.key === related.key)
       && !excluded.has(keyMeta(row.key).id));
     const cards = {};
@@ -2026,17 +2196,18 @@ function setupHomeReview() {
           answer.append(word);
         });
         answer.hidden = revealedExam !== token;
-        const ratings = ['分からない', '間違えた', '理解できた'].map(result => {
+        const grades = ['分からない', '間違えた', '今理解', '理解してる'];
+        const ratings = grades.map(result => {
           const button = answerAction(result, () => {
             const current = sp32Read('meta')?.[key]?.exam?.[row.index];
             if (revealedExam !== token || !current || examToken({...row, question: current}) !== token)
               return renderOriginals();
             revealedExam = null;
-            if (related || examMode === 'all' || (examMode === 'retry' && result !== '理解できた'))
+            if (related || examMode === 'all' || (examMode === 'retry' && !homeReviewCorrect(result)))
               examPosition++;
             recordCardReview(row.id, result);
             sp32RenderCards();
-          }, result === '理解できた' ? 'small primary' : 'small');
+          }, result === '理解してる' ? 'small primary' : 'small');
           button.disabled = answer.hidden;
           return button;
         });
@@ -2045,10 +2216,14 @@ function setupHomeReview() {
           revealedExam = answer.hidden ? null : token;
           toggle.textContent = answer.hidden ? '答えを表示' : '答えを隠す';
           for (const button of ratings) button.disabled = answer.hidden;
+          pad.setShown(!answer.hidden);
         }, 'small primary');
-        originalFace.append(answer, el('small', '次回 ' + sp32CardSchedule(row.id, cards[row.id]).due));
+        const pad = oneHandPad(!answer.hidden, toggle, new Map(grades.map((grade, i) => [grade, ratings[i]])));
+        originalFace.append(answer, el('small', '次回 ' + sp32CardSchedule(row.id, cards[row.id]).due), pad);
         controls.insertBefore(toggle, controls.children[1] || null);
         controls.append(...ratings);
+      } else if (rows.length > 1) {
+        originalFace.append(oneHandPad(false, controls.children[1], new Map(), true));
       }
       if (link) controls.append(bindAnswerLink(el('a', '元の問題へ', 'small primary'), key, link));
       else controls.append(answerAction('解説URLを登録', () => gotoKey(key, true)));
@@ -2092,14 +2267,27 @@ function setupHomeReview() {
   function setPosition(seed, position, revealed = null) {
     state.homeReviewProgress = { seed, position, revealed, updated: Date.now() };
   }
+  let firstReview = true, launchShuffle = null;
   function renderReview(newSeed) {
     refreshDailyCheckIn();
     if (pane.hidden) { resetPresentation(face); return; }
     const mode = ['all', 'retry'].includes(state.homeReviewMode) ? state.homeReviewMode : 'due';
     restoreFilters();
     const progressState = state.homeReviewProgress;
-    const fresh = Number.isInteger(newSeed);
-    const seed = fresh ? newSeed : (progressState?.seed >>> 0);
+    // New launches shuffle face-down decks, but an opened answer resumes intact.
+    const signature = JSON.stringify(progressState ?? null);
+    const startup = $('storageStartup');
+    const ready = !startup || (startup.hidden && window.portalDB?.ready);
+    if (firstReview && ready) {
+      if (!Number.isSafeInteger(progressState?.revealed) && !Number.isInteger(newSeed))
+        launchShuffle = { signature, seed: nextHomeReviewSeed(progressState?.seed) };
+      firstReview = false;
+    }
+    // Do not create a synced progress update merely by opening the app.
+    if (launchShuffle && (launchShuffle.signature !== signature || Number.isInteger(newSeed)))
+      launchShuffle = null;
+    const fresh = Number.isInteger(newSeed) || !!launchShuffle;
+    const seed = launchShuffle?.seed ?? (fresh ? newSeed : (progressState?.seed >>> 0));
     const position = !fresh && Number.isSafeInteger(progressState?.position) ? progressState.position : 0;
     const cards = sp32Read('cards');
     updateQualifications(cards);
@@ -2162,17 +2350,19 @@ function setupHomeReview() {
       recordCardReview(id, result);
       sp32RenderCards();
     }
-    const wrong = answerAction('間違えた', () => rate('間違えた'));
-    const unknown = answerAction('分からない', () => rate('分からない'));
-    const right = answerAction('理解できた', () => rate('理解できた'), 'small primary');
-    unknown.disabled = wrong.disabled = right.disabled = !shown;
-    actions.append(answerAction('前へ', () => move(-1)),
-      answerAction(shown ? '答えを隠す' : '答えを表示', () => {
-        setPosition(seed, row.position, shown ? null : revision);
-        persist();
-        renderReview();
-      }, 'small primary'),
-      answerAction('次へ', () => move(1)), unknown, wrong, right,
+    const grades = ['分からない', '間違えた', '今理解', '理解してる'];
+    const ratings = new Map(grades.map(result => {
+      const button = answerAction(result, () => rate(result), result === '理解してる' ? 'small primary' : 'small');
+      button.disabled = !shown;
+      return [result, button];
+    }));
+    const toggle = answerAction(shown ? '答えを隠す' : '答えを表示', () => {
+      setPosition(seed, row.position, shown ? null : revision);
+      persist();
+      renderReview();
+    }, 'small primary');
+    actions.append(answerAction('前へ', () => move(-1)), toggle,
+      answerAction('次へ', () => move(1)), ...ratings.values(),
       answerAction('非表示にする', () => {
         const latest = sp32Read('cards')[id];
         if (!latest || !confirm('このカードを非表示にしますか？ 資格学習で復元できます。')) return;
@@ -2181,9 +2371,14 @@ function setupHomeReview() {
         persist();
         sp32RenderCards();
       }));
+    face.append(oneHandPad(shown, toggle, ratings));
     return row.position;
   }
   new MutationObserver(() => renderReview()).observe(pane, { attributes: true, attributeFilter: ['hidden'] });
+  const startup = $('storageStartup');
+  if (startup) new MutationObserver(() => {
+    if (startup.hidden) renderReview();
+  }).observe(startup, { attributes: true, attributeFilter: ['hidden'] });
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) renderReview();
   });
