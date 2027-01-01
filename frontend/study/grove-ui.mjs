@@ -11,6 +11,8 @@ import {
 import { TREE_SPECIES, CELESTIAL_PATTERNS, CELESTIAL_FUSIONS } from './grove-tree-catalog.mjs';
 import {
   RECIPES,
+  FANTASY_RECIPES,
+  GAME_RECIPES,
   REAL_INGREDIENTS,
   FANTASY_FLAVOURS,
   PROCESSING_RECIPES,
@@ -183,7 +185,7 @@ function historyName(event) {
   if (event.type === 'harvest' || event.materialId)
     return materialName(event.materialId) + ' +' + event.quantity;
   if (event.type === 'cook')
-    return RECIPES.find((row) => row.id === event.recipeId)?.name + ' 完成';
+    return GAME_RECIPES.find((row) => row.id === event.recipeId)?.name + ' 完成';
   if (event.type === 'exercise')
     return event.animalId
       ? (SPECIES.find((row) => row.id === event.speciesId)?.name || '動物') + 'と遭遇'
@@ -350,7 +352,7 @@ export function collectionEntries(state) {
       { stock: state.inventory[id] ?? 0 },
     );
   }
-  for (const recipe of RECIPES)
+  for (const recipe of GAME_RECIPES)
     add(
       'cuisine',
       recipe,
@@ -994,6 +996,7 @@ export function grovePanel({
     ['inventory', '倉庫・加工'],
     ['cuisine', '森の料理'],
     ['kitchen', 'おうちレシピ'],
+    ['fantasy-cuisine', '幻想料理'],
     ['fusion', '合成・星座'],
     ['collection', '図鑑・履歴'],
   ]) {
@@ -1106,10 +1109,17 @@ export function grovePanel({
       node('small', recipe.note),
     );
     wrapper.append(card);
-  } else if (view === 'cuisine') {
-    const card = section('森の食材で料理を作る');
-    const aiRecipes = RECIPES.filter((recipe) => gameRecipeArtFor(recipe.id)?.generated);
-    const choices = aiRecipes.map((recipe) => {
+  } else if (view === 'cuisine' || view === 'fantasy-cuisine') {
+    const fantasy = view === 'fantasy-cuisine';
+    const card = section(fantasy ? '幻想料理' : '森の食材で料理を作る');
+    if (fantasy)
+      card.append(
+        node('p', 'ゲーム内だけの架空料理です。現実の食材・調理とは無関係です。'),
+      );
+    const recipes = fantasy
+      ? FANTASY_RECIPES
+      : RECIPES.filter((recipe) => gameRecipeArtFor(recipe.id)?.generated);
+    const choices = recipes.map((recipe) => {
       const checklist = recipeChecklist(state, recipe.id);
       const missing = checklist.filter((row) => !row.ready).length;
       return { recipe, checklist, missing };
@@ -1117,17 +1127,20 @@ export function grovePanel({
     const menu = node('div', '', 'nx-menu');
     const chosen = select('作りたい料理', [], '', draw);
     const details = node('div');
-    const ingredients = new Set(
-      aiRecipes.flatMap((recipe) => recipe.ingredients.map((i) => i.materialId)),
-    );
+    const ingredients = new Set(recipes.flatMap((r) => r.ingredients.map((i) => i.materialId)));
     const filter = select(
       '食材から料理を探す',
       [
         ['', 'すべての食材'],
-        ...REAL_INGREDIENTS.filter((row) => ingredients.has(row.id)).map((row) => [
-          row.id,
-          row.name,
-        ]),
+        ...(fantasy
+          ? FANTASY_FLAVOURS.filter((row) => ingredients.has(row.materialId)).map((row) => [
+              row.materialId,
+              row.name,
+            ])
+          : REAL_INGREDIENTS.filter((row) => ingredients.has(row.id)).map((row) => [
+              row.id,
+              row.name,
+            ])),
       ],
       '',
       filterMenu,
@@ -1178,7 +1191,10 @@ export function grovePanel({
           missing ? '材料不足　あと' + missing + '種' : '✓ 作成可能',
           missing ? 'nx-short' : 'nx-ready',
         ),
-        node('p', '材料（2人分）　／　所持数・必要数'),
+        node(
+          'p',
+          fantasy ? '幻想素材（ゲーム内）　／　所持数・必要数' : '材料（2人分）　／　所持数・必要数',
+        ),
         ingredients,
       );
       const recipeArt = gameRecipeArtFor(recipe.id);
@@ -1227,21 +1243,22 @@ export function grovePanel({
         ],
         '',
       );
+      if (!fantasy) details.append(node('small', '幻想の隠し味・装飾（任意）'), flair);
       details.append(
-        node('small', '幻想の隠し味・装飾（任意）'),
-        flair,
         button(
           '料理を完成',
-          () => run('cook', { recipeId: recipe.id, flavourId: flair.value || null }),
+          () =>
+            run('cook', { recipeId: recipe.id, flavourId: fantasy ? null : flair.value || null }),
           missing > 0,
         ),
       );
     }
     filterMenu('');
-    for (const meal of state.meals.slice(-5).reverse()) {
+    const menuIds = new Set(recipes.map((recipe) => recipe.id));
+    for (const meal of state.meals.filter((row) => menuIds.has(row.recipeId)).slice(-5).reverse()) {
       const plate = node(
         'div',
-        '🍳 ' + (RECIPES.find((row) => row.id === meal.recipeId)?.name || meal.recipeId),
+        '🍳 ' + (GAME_RECIPES.find((row) => row.id === meal.recipeId)?.name || meal.recipeId),
         'nx-grove-plate',
       );
       if (meal.fantasyFlavour) {
@@ -1250,7 +1267,9 @@ export function grovePanel({
       }
       card.append(plate, node('small', timeLabel(meal.createdAt)));
     }
-    wrapper.append(card, kitchenPanel({ state, demo, run, onView, node, button, generated: true }));
+    wrapper.append(card);
+    if (!fantasy)
+      wrapper.append(kitchenPanel({ state, demo, run, onView, node, button, generated: true }));
   } else if (view === 'fusion') {
     const card = section('樹木の合成');
     const options = trees.map((tree) => [

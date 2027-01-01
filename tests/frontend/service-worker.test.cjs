@@ -510,7 +510,7 @@ test('recipe artwork is fetched when viewed, not on app install, and retained fo
   await w.lifecycle('install');
   for (const file of [
     'ingredients.webp',
-    ...Array.from({ length: 11 }, (_, i) => 'recipe-art-' + i + '.webp'),
+    ...Array.from({ length: 12 }, (_, i) => 'recipe-art-' + i + '.webp'),
     ...Array.from({ length: 47 }, (_, i) => 'recipe_0' + (i + 11) + '.jpg'),
   ]) {
     const asset = 'assets/grove-kitchen/' + file;
@@ -558,6 +558,7 @@ test('activation preserves unchanged visited grove and kitchen art but refuses r
     'assets/grove-worlds/meadow.webp',
     'assets/grove-worlds/meadow-small.webp',
     'assets/grove-kitchen/recipe-art-0.webp',
+    'assets/grove-kitchen/recipe-art-11.webp',
   ];
   const changed = 'assets/grove-worlds/abyss.webp';
   const old = w.store('study-portal-old');

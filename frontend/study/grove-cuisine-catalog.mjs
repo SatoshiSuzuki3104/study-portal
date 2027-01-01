@@ -963,3 +963,26 @@ export const RECIPES = Object.freeze(
     }),
   ),
 );
+
+// Fantasy dishes are game-only recipes. Do not include them in RECIPES, which
+// is the source of the normal cuisine and real-world recipe projection.
+export const FANTASY_RECIPES = Object.freeze([
+  Object.freeze({
+    id: 'fantasy-nebula-parfait',
+    name: '星雲パフェ',
+    category: '幻想菓子',
+    servings: 1,
+    illustration: 'assets/grove-kitchen/recipe-art-11.webp',
+    ingredients: Object.freeze([
+      Object.freeze({ materialId: 'tree-material-star-tree', amount: '2個', units: 2 }),
+      Object.freeze({ materialId: 'tree-material-moon-tree', amount: '1個', units: 1 }),
+      Object.freeze({ materialId: 'tree-material-glow-tree', amount: '2個', units: 2 }),
+    ]),
+    steps: Object.freeze([
+      '星糖の輝きと青光の実を重ね、星雲の層を作る。',
+      '月光蜜をかけると、きらめく星雲パフェが完成する。',
+    ]),
+  }),
+]);
+
+export const GAME_RECIPES = Object.freeze([...RECIPES, ...FANTASY_RECIPES]);

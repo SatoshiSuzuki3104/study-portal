@@ -1,5 +1,6 @@
 import { REFERENCE_PHOTOS } from './grove-real-recipes.mjs';
 import { KITCHEN_RECIPES } from './grove-kitchen-catalog.mjs';
+import { FANTASY_RECIPES } from './grove-cuisine-catalog.mjs';
 
 // Each row is a fixed 4×4 AI-generated culinary atlas in row-major order.
 // Keep the explicit IDs stable if recipe catalog order changes.
@@ -180,6 +181,8 @@ export function recipeArtFor(id) {
 }
 
 export function gameRecipeArtFor(id) {
+  const fantasy = FANTASY_RECIPES.find((recipe) => recipe.id === id);
+  if (fantasy) return { image: fantasy.illustration, generated: true, standalone: true };
   return recipeArtFor(KITCHEN_RECIPES.find((recipe) => recipe.gameRecipeId === id)?.id);
 }
 
@@ -196,7 +199,12 @@ export function renderRecipeImage(art, name) {
     tile.setAttribute('aria-label', '完成イメージ：' + name);
     tile.style.backgroundImage =
       'url("' + new URL('../../' + art.image, import.meta.url).href + '")';
-    tile.style.backgroundPosition = (art.column * 100) / 3 + '% ' + (art.row * 100) / 3 + '%';
+    if (art.standalone) {
+      tile.style.backgroundSize = '100% 100%';
+      tile.style.backgroundPosition = 'center';
+    } else {
+      tile.style.backgroundPosition = (art.column * 100) / 3 + '% ' + (art.row * 100) / 3 + '%';
+    }
     const label = document.createElement('small');
     label.className = 'nx-recipe-image-label';
     label.textContent = 'イメージ';
