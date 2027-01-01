@@ -371,29 +371,40 @@ export async function reviewGroveConflict({
   const review = { local: local.backup, shared: remote?.backup };
   if (
     !['concurrent-changes', 'first-sync-diverged'].includes(plan.reason) ||
-    emptyForest(remote.backup.data) ||
-    !retainsHistory(spentHistory(local.backup.data), spentHistory(remote.backup.data))
+    emptyForest(remote.backup.data)
   )
     return review;
-  return {
-    ...review,
-    async acceptShared(archive) {
-      const saved = await replica(archive, scope, now(), qualificationIds);
-      if (saved.digest !== plan.localDigest)
-        throw Error('この端末の最新のバックアップを選んでください。');
-      const latest = await remoteStore.read(scope);
-      if (
-        latest?.revision !== plan.expectedRevision ||
-        (await replica(latest.backup, scope, now(), qualificationIds)).digest !== plan.remoteDigest
-      )
-        throw Error('クラウドの森が変わりました。もう一度比較してください。');
-      const ok = await localStore.commit(scope, {
-        expectedBackup: local.backup,
-        expectedBase: local.base,
-        nextBackup: latest.backup,
-        confirmedBase: { scope, revision: latest.revision, digest: plan.remoteDigest },
-      });
-      if (!ok) throw Error('端末の森が変わりました。もう一度比較してください。');
-    },
+  const retainsLocalHistory = retainsHistory(
+    spentHistory(local.backup.data),
+    spentHistory(remote.backup.data),
+  );
+  const applyShared = async (archive, sharedArchive) => {
+    const saved = await replica(archive, scope, now(), qualificationIds);
+    if (saved.digest !== plan.localDigest)
+      throw Error('この端末の最新のバックアップを選んでください。');
+    if (!retainsLocalHistory) {
+      const savedShared = await replica(sharedArchive, scope, now(), qualificationIds);
+      if (savedShared.digest !== plan.remoteDigest)
+        throw Error('クラウドの最新のバックアップを選んでください。');
+    }
+    const latest = await remoteStore.read(scope);
+    if (
+      latest?.revision !== plan.expectedRevision ||
+      (await replica(latest.backup, scope, now(), qualificationIds)).digest !== plan.remoteDigest
+    )
+      throw Error('クラウドの森が変わりました。もう一度比較してください。');
+    const ok = await localStore.commit(scope, {
+      expectedBackup: local.backup,
+      expectedBase: local.base,
+      nextBackup: latest.backup,
+      confirmedBase: { scope, revision: latest.revision, digest: plan.remoteDigest },
+    });
+    if (!ok) throw Error('端末の森が変わりました。もう一度比較してください。');
   };
+  // Divergent history cannot be combined without reviving resource rights.
+  // Only an explicit local replacement after verifying BOTH archives is allowed.
+  // Automatic sync and server writes remain unchanged.
+  return retainsLocalHistory
+    ? { ...review, acceptShared: applyShared }
+    : { ...review, acceptSharedAfterArchives: applyShared };
 }

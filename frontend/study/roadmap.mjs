@@ -423,6 +423,7 @@ function cycleInfo(active) {
   return { label, detail: round + 1 + 'セット目　' + label + '　集中累計 ' + net };
 }
 function renderTick() {
+  if (memoDay !== jstDate(Date.now())) renderHomeMemos();
   const active = ledger.active;
   const label = active ? timeLabel(Date.now() - active.start) : '◷';
   launch.textContent = label;
@@ -752,6 +753,107 @@ async function openMiniTimer() {
     miniOpening = false;
   }
 }
+const homeMemos = node('section', '', 'card');
+homeMemos.id = 'homeMemos';
+homeMemos.hidden = true;
+document.getElementById('homeStudy')?.before(homeMemos);
+let memoDay = '';
+
+function memoText(item) {
+  const line = node('p', item.text);
+  line.style.whiteSpace = 'pre-wrap';
+  line.style.overflowWrap = 'anywhere';
+  if (item.due) line.prepend(node('strong', item.due + ' まで　'));
+  return line;
+}
+
+function renderHomeMemos() {
+  const now = Date.now();
+  memoDay = jstDate(now);
+  const limit = jstDate(now + 3 * 86400000);
+  const upcoming = (ledger.memos || []).filter((item) => item.due >= memoDay && item.due <= limit);
+  homeMemos.hidden = !scope || scope !== hostScope() || !upcoming.length;
+  homeMemos.replaceChildren();
+  if (homeMemos.hidden) return;
+  upcoming.sort((a, b) => a.due.localeCompare(b.due));
+  homeMemos.append(
+    node('h3', '期日が近いメモ'),
+    ...upcoming.map(memoText),
+    button('MEMOを開く', () => openPanel('memo')),
+  );
+}
+
+function renderMemos() {
+  heading.textContent = 'MEMO';
+  body.append(
+    node(
+      'small',
+      'このブラウザに保存します。期日付きメモは3日前から当日までHOMEにも表示します（日本時間）。',
+    ),
+  );
+  for (const dated of [false, true]) {
+    const section = node('section', '', 'card');
+    const text = node('textarea');
+    text.rows = 2;
+    text.style.width = '100%';
+    const due = input('date');
+    const list = node('div');
+    function refresh() {
+      list.replaceChildren();
+      for (const item of ledger.memos || []) {
+        if (Boolean(item.due) !== dated) continue;
+        const line = memoText(item);
+        line.append(
+          button('削除', async () => {
+            if (!confirm('このメモを削除しますか？')) return;
+            if (
+              await change(
+                (saved) => {
+                  saved.memos = saved.memos.filter((row) => row.id !== item.id);
+                },
+                '削除しました',
+                false,
+              )
+            )
+              refresh();
+          }),
+        );
+        list.append(line);
+      }
+    }
+    section.append(node('h3', dated ? '期日付きメモ' : '自由メモ'));
+    if (dated) section.append(field('いつまでに', due));
+    section.append(
+      field(dated ? '何をする' : 'メモ内容', text),
+      button(
+        dated ? '期日付きメモを追加' : 'メモを追加',
+        async () => {
+          const item = { id: crypto.randomUUID(), text: text.value.trim(), due: due.value };
+          if (!item.text) return feedback('内容を入力してください');
+          if (dated && !item.due) return feedback('期日を入力してください');
+          if (
+            await change(
+              (saved) => {
+                saved.memos ??= [];
+                saved.memos.unshift(item);
+              },
+              '追加しました',
+              false,
+            )
+          ) {
+            if (text.value.trim() === item.text) text.value = '';
+            if (due.value === item.due) due.value = '';
+            refresh();
+          }
+        },
+        'primary',
+      ),
+      list,
+    );
+    refresh();
+    body.append(section);
+  }
+}
 const homeHarvest = node('section', '', 'card');
 homeHarvest.id = 'homeGroveHarvest';
 homeHarvest.hidden = true;
@@ -837,6 +939,7 @@ async function collectAtHome(target, snapshot) {
 function updateState(next) {
   if (ledger.active && ledger.active.id !== next.active?.id) studyAudio.pause();
   ledger = next;
+  renderHomeMemos();
   renderHomeHarvest();
   updateJournal();
   syncResults();
@@ -935,26 +1038,41 @@ function conflictPanel() {
           }),
         );
       }
-      if (review.acceptShared) {
+      if (review.acceptShared || review.acceptSharedAfterArchives) {
+        const needsBothArchives = Boolean(review.acceptSharedAfterArchives);
         const input = node('input');
         input.type = 'file';
         input.accept = '.json';
+        const sharedInput = node('input');
+        sharedInput.type = 'file';
+        sharedInput.accept = '.json';
         const apply = button('クラウドの森をこの端末に採用', async () => {
           if (!reviewing() || apply.disabled || waiting) return;
           const file = input.files?.[0];
           if (!file || file.size > GROVE_BACKUP_LIMIT)
             return feedback('退避した端末のJSONを選択してください。');
+          const sharedFile = sharedInput.files?.[0];
+          if (needsBothArchives && (!sharedFile || sharedFile.size > GROVE_BACKUP_LIMIT))
+            return feedback('退避したクラウドのJSONも選択してください。');
           if (
             !window.confirm(
-              'この端末の森をクラウドの森に置き換えます。端末だけの収穫結果は退避ファイルに残ります。続けますか？',
+              needsBothArchives
+                ? 'この端末の森をクラウドの森に置き換えます。端末だけの学習履歴・樹木・在庫などは退避JSONのみに残り、既存の森に直接上書き復元できません。両方のJSONを安全な場所に保管してください。続けますか？'
+                : 'この端末の森をクラウドの森に置き換えます。端末だけの収穫結果は退避ファイルに残ります。続けますか？',
             )
           )
             return;
           apply.disabled = true;
           try {
             const content = await file.text();
+            const sharedContent = needsBothArchives ? await sharedFile.text() : null;
             if (!reviewing()) return;
-            await review.acceptShared(JSON.parse(content));
+            if (needsBothArchives)
+              await review.acceptSharedAfterArchives(
+                JSON.parse(content),
+                JSON.parse(sharedContent),
+              );
+            else await review.acceptShared(JSON.parse(content));
             if (!reviewing()) return;
             groveConflict = false;
             details.replaceChildren();
@@ -976,11 +1094,14 @@ function conflictPanel() {
         details.append(
           node(
             'p',
-            '合算はできません。先にこの端末の森を保存し、退避したファイルを選択してください。',
+            needsBothArchives
+              ? '合算はできません。両方の森を保存してJSONを選択してください。採用後、端末だけの学習履歴・樹木・在庫などは退避JSONのみに残り、既存の森には直接上書き復元できません。'
+              : '合算はできません。先にこの端末の森を保存し、退避したファイルを選択してください。',
           ),
           field('端末の退避ファイル', input),
-          apply,
         );
+        if (needsBothArchives) details.append(field('クラウドの退避ファイル', sharedInput));
+        details.append(apply);
       } else
         details.append(node('p', '履歴の欠落や巻き戻りを防ぐため、置き換えを停止しています。'));
       details.append(button('変更せず保留', () => details.replaceChildren()));
@@ -1197,6 +1318,7 @@ function renderPanel() {
   const nav = node('div', '', 'nx-roadmap-tabs');
   for (const [key, label] of [
     ['timer', 'タイマー'],
+    ['memo', 'MEMO'],
     ['grove', '森で遊ぶ'],
     ['roadmap', 'ロードマップ'],
     ['history', '学習履歴'],
@@ -1208,6 +1330,7 @@ function renderPanel() {
   }
   body.append(nav);
   if (panel === 'timer') renderTimer();
+  if (panel === 'memo') renderMemos();
   if (panel === 'collection') renderCollection();
   if (panel === 'exercise') renderExercise();
   if (panel === 'journal') {
