@@ -3,7 +3,7 @@
 import { createEcosystem, TREES_PER_ISLAND, MATERIAL_COLLECTION_STEP } from './grove-ecosystem.mjs';
 import { SPECIES, VARIANTS } from './grove-catalog.mjs';
 import { TREE_SPECIES, CELESTIAL_FUSIONS, CELESTIAL_PATTERNS } from './grove-tree-catalog.mjs';
-import { RECIPES, PROCESSING_RECIPES, FANTASY_FLAVOURS } from './grove-cuisine-catalog.mjs';
+import { GAME_RECIPES, PROCESSING_RECIPES, FANTASY_FLAVOURS } from './grove-cuisine-catalog.mjs';
 import { emptyLedger, mergeBackup } from './roadmap-core.mjs';
 import { emptyGrove, restoreGrove, TREE_MS } from './grove-log.mjs';
 
@@ -300,7 +300,7 @@ function validateEcosystem(game, scope, now, eligible) {
       requireValid(lot.processingId === event.processingId && same(lot.parentLots, event.consumed));
     } else if (event.type === 'cook') {
       const meal = meals.get(event.mealId);
-      const recipe = RECIPES.find((row) => row.id === event.recipeId);
+      const recipe = GAME_RECIPES.find((row) => row.id === event.recipeId);
       const flavour =
         event.flavourId === null
           ? null

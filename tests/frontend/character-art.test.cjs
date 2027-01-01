@@ -22,7 +22,8 @@ test('the six official characters have HOME portraits, quotes and the original j
       assert.ok(fs.existsSync(path.join(root, art.src)), art.src);
     }
     for (const key of Object.keys(expressions).filter((key) => key !== 'joy')) {
-      assert.equal(images[key], key === 'neutral' ? images.portrait : null);
+      if (key === 'neutral') assert.equal(images[key], images.portrait);
+      else assert.equal(images[key].src, `assets/startup/${id}-${key}.webp`);
     }
     assert.equal(images.portrait.src, `assets/startup/${id}.webp`);
   }

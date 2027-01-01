@@ -255,6 +255,34 @@ def check(browser, width, device):
             page.locator("#homeAiInsight").click()
             expect(page.locator("#toast")).to_contain_text("AI観測アシスタントは公開準備中")
         expect(home.get_by_text("経済産業省 · 太陽光発電の配信テスト")).to_be_visible()
+        # Both HOME columns contain useful cards; the news spans their full width.
+        station = page.locator("#homePane .home-columns > .home-station")
+        activity = page.locator("#homePane .home-columns > .home-activity")
+        expect(station.locator("#homeTodayFacts")).to_be_visible()
+        expect(station.locator("#homePedometer")).to_be_visible()
+        expect(station.locator("#homeWeather")).to_have_count(1)
+        expect(activity.locator("#homeWorldChanges")).to_be_visible()
+        expect(activity.locator("#homeStudy")).to_be_visible()
+        expect(activity.locator("#homeGroveHarvest")).to_have_count(1)
+        expect(activity.locator(":scope > :first-child #homeTodoTitle")).to_be_visible()
+        left = station.bounding_box()
+        right = activity.bounding_box()
+        digest = home.bounding_box()
+        assert left and right and digest
+        left_bottom = left["y"] + left["height"]
+        right_bottom = right["y"] + right["height"]
+        if width > 680:
+            assert abs(left["y"] - right["y"]) <= 1
+            assert left["x"] + left["width"] <= right["x"] + 1
+            assert right["width"] > left["width"]
+        else:
+            assert abs(left["x"] - right["x"]) <= 1
+            assert abs(left["width"] - right["width"]) <= 1
+            assert right_bottom <= left["y"] + 1
+        assert digest["y"] >= max(left_bottom, right_bottom) - 1
+        assert abs(digest["x"] - left["x"]) <= 1
+        assert abs(digest["width"] - (right["x"] + right["width"] - left["x"])) <= 1
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         expect(home.get_by_text(SAVED_SUMMARY, exact=True)).to_be_visible()
         expect(home.get_by_text("要約の作成日時", exact=False)).to_contain_text("2026/12/12")
         assert home.locator("img").count() == 0

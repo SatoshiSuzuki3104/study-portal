@@ -603,6 +603,8 @@ def main(executable_path=None):
                 "frontend/study/grove-explore.mjs",
                 "frontend/study/grove-log.mjs",
                 "frontend/study/grove-backup.mjs",
+                "frontend/study/grove-sync.mjs",
+                "frontend/study/roadmap.mjs?v=4",
                 "frontend/study/grove-planting.mjs",
                 "frontend/study/grove-paper-art.mjs",
                 "frontend/study/grove-paper-trial.mjs",

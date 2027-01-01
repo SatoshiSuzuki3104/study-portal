@@ -137,6 +137,139 @@ function button(label, action, disabled = false) {
   return result;
 }
 
+const GARDENS = { 春: 'spring', 夏: 'summer', 秋: 'autumn', 冬: 'winter' };
+
+// Centres on the 1200 × 800 premium paintings, independent of plant slots.
+const EXHIBITS = {
+  春: [
+    ['cherry', 55, 514],
+    ['pollen', 345, 278],
+  ],
+  夏: [
+    ['wind-chime', 344, 135],
+    ['sunflower', 62, 330],
+    ['tide', 1010, 490],
+  ],
+  秋: [
+    ['maple', 812, 84],
+    ['leaves', 960, 294],
+  ],
+  冬: [['snowflake', 185, 653]],
+};
+
+function showExhibit(card, exhibit, trigger) {
+  const source = element('a', '出典を開く（別タブ） · ' + exhibit.source.publisher);
+  source.href = exhibit.source.url;
+  source.target = '_blank';
+  source.rel = 'noopener noreferrer';
+  card.replaceChildren(
+    element('h4', exhibit.title),
+    element('p', exhibit.fact),
+    source,
+    button('解説を閉じる', () => {
+      card.replaceChildren();
+      trigger.focus();
+    }),
+  );
+}
+
+function islandExhibits(stage, toolbar, season, card) {
+  const layer = element('div', '', 'nx-paper-exhibits');
+  const controls = [...stage.children, ...toolbar.children, stage.nextElementSibling].filter(
+    (node) => node && !node.inert,
+  );
+  const toggle = button('島の展示を探す', async () => {
+    if (layer.isConnected) {
+      layer.remove();
+      for (const node of controls) node.inert = false;
+      card.replaceChildren();
+      toggle.textContent = '島の展示を探す';
+      toggle.setAttribute('aria-pressed', 'false');
+      return;
+    }
+    toggle.disabled = true;
+    try {
+      const { themeExhibitFact } = await import('./grove-theme-catalog.mjs');
+      if (!stage.isConnected) return;
+      layer.replaceChildren();
+      const hint = '輪の中の展示物を選んでください。舞台は架空で、解説は現実の科学や歴史です。';
+      card.textContent = hint;
+      for (const [id, x, y] of EXHIBITS[season]) {
+        const exhibit = themeExhibitFact(GARDENS[season] + '-garden', id);
+        if (!exhibit) continue;
+        const target = button('', () => {
+          showExhibit(card, exhibit, target);
+          card.focus();
+        });
+        target.setAttribute('aria-label', exhibit.title + 'の解説を読む');
+        target.title = exhibit.title;
+        target.style.left = 'max(24px, ' + x / 12 + '%)';
+        target.style.top = y / 8 + '%';
+        layer.append(target);
+      }
+      for (const node of controls) node.inert = true;
+      stage.append(layer);
+      toggle.textContent = '展示探索を終了';
+      toggle.setAttribute('aria-pressed', 'true');
+      layer.firstElementChild?.focus();
+    } catch {
+      card.textContent = '展示を読み込めませんでした。接続を確認し、もう一度お試しください。';
+    } finally {
+      toggle.disabled = false;
+    }
+  });
+  toggle.setAttribute('aria-pressed', 'false');
+  toolbar.prepend(toggle);
+}
+
+function exhibitGuide(season) {
+  const guide = element('details', '', 'nx-grove-card');
+  const summary = element('summary', '科学博物館の展示ガイド');
+  const body = element('div', '');
+  guide.append(summary, body);
+  guide.ontoggle = async () => {
+    if (!guide.open) return;
+    body.textContent = '展示を読み込んでいます…';
+    try {
+      const { GROVE_THEMES, groveTheme, themeExhibitFact } =
+        await import('./grove-theme-catalog.mjs');
+      const themes = element('select', '');
+      themes.setAttribute('aria-label', '展示テーマ');
+      for (const theme of GROVE_THEMES) {
+        const option = element('option', theme.name);
+        option.value = theme.id;
+        themes.append(option);
+      }
+      themes.value = (GARDENS[season] || 'spring') + '-garden';
+      const objects = element('div', '', 'nx-grove-islandbar');
+      const card = element('article', '');
+      card.setAttribute('aria-live', 'polite');
+      function showTheme() {
+        const theme = groveTheme(themes.value);
+        objects.replaceChildren();
+        card.replaceChildren();
+        for (const item of theme.exhibits) {
+          const exhibit = themeExhibitFact(theme.id, item.id);
+          if (!exhibit) continue;
+          const trigger = button(exhibit.title, () => showExhibit(card, exhibit, trigger));
+          objects.append(trigger);
+        }
+      }
+      themes.onchange = showTheme;
+      showTheme();
+      body.replaceChildren(
+        element('p', '舞台は架空です。展示物を選ぶと、現実の科学や歴史を読めます。'),
+        themes,
+        objects,
+        card,
+      );
+    } catch {
+      body.textContent = '展示を読み込めませんでした。接続を確認し、もう一度開いてください。';
+    }
+  };
+  return guide;
+}
+
 const CLASSIC_ART = {
   version: 'classic',
   plots: PAPER_PLOTS,
@@ -264,6 +397,11 @@ export function mountPaperTrial(root, applyAction, materialName, art = CLASSIC_A
         onPlant: remaining ? (plot) => plant('manual', plot) : null,
       },
     });
+    const exhibit = element('article', '', 'nx-paper-fact');
+    exhibit.tabIndex = -1;
+    exhibit.setAttribute('aria-live', 'polite');
+    if (art.version === 'premium' && EXHIBITS[season])
+      islandExhibits(scene.querySelector('.nx-grove-stage'), toolbar, season, exhibit);
     const materials = element('div', '', 'nx-grove-pocket');
     materials.append(element('strong', '試遊素材'));
     for (const [id, quantity] of Object.entries(state.inventory)) {
@@ -280,6 +418,8 @@ export function mountPaperTrial(root, applyAction, materialName, art = CLASSIC_A
       ),
       toolbar,
       live,
+      exhibitGuide(season),
+      exhibit,
       scene,
       materials,
     );

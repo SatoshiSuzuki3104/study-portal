@@ -779,6 +779,56 @@ test('one chicken or cow can yield cooking ingredients once without processing',
   }
 });
 
+test('fantasy dishes remain separate and consume the exact magical materials once', async () => {
+  const core = await load();
+  const { RECIPES, FANTASY_RECIPES, GAME_RECIPES, FANTASY_FLAVOURS } =
+    await import('../../frontend/study/grove-cuisine-catalog.mjs');
+  const { KITCHEN_RECIPES } = await import('../../frontend/study/grove-kitchen-catalog.mjs');
+  const { gameRecipeArtFor } = await import('../../frontend/study/grove-recipe-art.mjs');
+  const { TREE_SPECIES } = await import('../../frontend/study/grove-tree-catalog.mjs');
+  assert.equal(FANTASY_RECIPES.length, 1);
+  const [recipe] = FANTASY_RECIPES;
+  assert.equal(GAME_RECIPES.length, RECIPES.length + 1);
+  assert.ok(!RECIPES.some((row) => row.id === recipe.id));
+  assert.ok(!KITCHEN_RECIPES.some((row) => row.id === recipe.id || row.gameRecipeId === recipe.id));
+  const art = gameRecipeArtFor(recipe.id);
+  assert.equal(art.image, recipe.illustration);
+  assert.ok(art.generated && art.standalone);
+  const initial = core.createEcosystem(scope, 'seed');
+  const event = { id: 'fantasy-meal', scope, at, recipeId: recipe.id, confirmed: true };
+  assert.throws(() => core.cookRecipe(initial, event, at), /不足/);
+  for (const row of recipe.ingredients) {
+    assert.ok(FANTASY_FLAVOURS.some((flavour) => flavour.materialId === row.materialId));
+    assert.ok(TREE_SPECIES.some((tree) => tree.materialId === row.materialId));
+    initial.inventory[row.materialId] = row.units;
+    initial.lots.push({
+      id: 'lot-' + row.materialId,
+      materialId: row.materialId,
+      at,
+      quantity: row.units,
+      remaining: row.units,
+      sourceType: 'tree',
+      sourceId: 'fixture',
+      island: 0,
+    });
+  }
+  const before = structuredClone(initial);
+  const checklist = core.recipeChecklist(initial, recipe.id);
+  assert.deepEqual(
+    checklist.map((row) => row.name),
+    ['星糖', '月光蜜', '青光の実'],
+  );
+  assert.ok(checklist.every((row) => row.ready));
+  const next = core.cookRecipe(initial, event, at);
+  assert.deepEqual(initial, before);
+  assert.equal(next.meals[0].recipeId, recipe.id);
+  assert.equal(next.recipeDiscoveries[recipe.id], at);
+  assert.equal(next.meals[0].fantasyFlavour, null);
+  assert.ok(recipe.ingredients.every((row) => next.inventory[row.materialId] === 0));
+  assert.equal(next.meals[0].consumed.length, 3);
+  assert.equal(core.cookRecipe(next, event, at), next);
+});
+
 test('all 50 processing recipes have reachable materials and consume exactly once', async () => {
   const core = await load();
   const { PROCESSING_RECIPES, PROCESSED_INGREDIENTS, REAL_INGREDIENTS } =
