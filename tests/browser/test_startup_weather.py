@@ -429,6 +429,8 @@ def check(browser, local, width, height, device):
                 expect(preview).to_have_attribute(
                     "src", f"assets/startup/{character_id}-{mood}.webp"
                 )
+                preview.scroll_into_view_if_needed()
+                expect(preview).to_have_js_property("complete", True)
                 preview.evaluate("img => img.decode()")
                 expect(gallery.get_by_role("status")).to_have_text("")
         assert gallery.evaluate("el => el.scrollWidth <= el.clientWidth")
