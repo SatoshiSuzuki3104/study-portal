@@ -1820,3 +1820,116 @@
 .nx-grove-islandbar:has([aria-pressed='true']) > [inert] {
   display: none;
 }
+
+/* HOME: exam schedule uses the same theme tokens as the surrounding cards. */
+#homeExamCountdown .nx-exam-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-bottom: 12px;
+}
+#homeExamCountdown .nx-exam-heading h2 {
+  margin: 0;
+}
+.nx-exam-count {
+  color: var(--mut);
+  font-size: 12px;
+}
+.nx-exam-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+  gap: 8px;
+}
+.nx-exam-row {
+  --exam-tone: var(--mut);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 12px;
+  min-width: 0;
+  padding: 12px;
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--exam-tone);
+  border-radius: 10px;
+}
+.nx-exam-row[data-phase='month'] {
+  --exam-tone: var(--accent);
+}
+.nx-exam-row[data-phase='soon'] {
+  --exam-tone: var(--warning-ink);
+}
+.nx-exam-row:is([data-phase='final'], [data-phase='tomorrow'], [data-phase='today']) {
+  --exam-tone: var(--danger-ink);
+}
+.nx-exam-row:is([data-phase='tomorrow'], [data-phase='today']) {
+  background: color-mix(in srgb, var(--panel) 90%, var(--danger-ink));
+}
+.nx-exam-info {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+.nx-exam-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 6px;
+  margin-top: 4px;
+  color: var(--mut);
+  font-size: 12px;
+}
+.nx-exam-meta time {
+  white-space: nowrap;
+}
+.nx-exam-meta [data-weekday='6'] {
+  color: var(--blue);
+  color: light-dark(#185ba6, #86baff);
+  font-weight: 700;
+}
+.nx-exam-meta [data-weekday='0'] {
+  color: var(--danger-ink);
+  font-weight: 700;
+}
+.nx-exam-source {
+  padding: 1px 5px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.nx-exam-remaining {
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+  color: var(--exam-tone);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.nx-exam-remaining strong {
+  font-size: 26px;
+  line-height: 1.1;
+}
+.nx-exam-status {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  color: var(--exam-tone);
+  font-size: 12px;
+}
+.nx-exam-row[data-phase='unknown'] .nx-exam-status {
+  grid-column: 2;
+}
+.nx-exam-more {
+  margin-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.nx-exam-more > summary {
+  padding-block: 10px 2px;
+}
+.nx-exam-more h3 {
+  margin: 12px 0 8px;
+}

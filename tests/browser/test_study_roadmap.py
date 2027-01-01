@@ -25,6 +25,59 @@ def serve_local(route):
         route.abort()
 
 
+def run_exam_countdown(browser, width):
+    context = browser.new_context(viewport={"width": width, "height": 850}, service_workers="block")
+    context.route("**/*", serve_local)
+    page = context.new_page()
+    page.goto(ORIGIN, wait_until="domcontentloaded")
+    page.locator("#nx-roadmap-launch").wait_for(timeout=30000)
+    page.evaluate("""() => {
+      window.portalDiscoveryContext = () => ({scope: 'exam-countdown-fixture'});
+      window.testClock = Date.parse('2027-01-02T08:00:00+09:00');
+      Date.now = () => window.testClock;
+      window.dispatchEvent(new Event('nexus-discovery-context'));
+    }""")
+    card = page.locator("#homeExamCountdown")
+    radio = card.locator('[data-qualification="radio"]')
+    radio.wait_for(state="attached")
+    assert card.locator(".nx-exam-count").inner_text() == "30日以内 3件"
+    assert card.locator(":scope > .nx-exam-grid > article").evaluate_all(
+        "items => items.map(item => item.dataset.qualification)"
+    ) == ["radio", "met", "telechief"]
+    assert radio.locator("time").inner_text() == "2027/01/19（火）"
+    assert radio.locator(".nx-exam-remaining strong").inner_text() == "17"
+    more = card.locator("details")
+    assert more.get_attribute("open") is None
+    more.locator("summary").evaluate("summary => summary.click()")
+    saturday = card.locator('[data-qualification="den"] [data-weekday="6"]')
+    sunday = card.locator('[data-qualification="met"] [data-weekday="0"]')
+    assert saturday.inner_text() == "（土）"
+    assert sunday.inner_text() == "（日）"
+    assert saturday.evaluate("el => getComputedStyle(el).color") != sunday.evaluate(
+        "el => getComputedStyle(el).color"
+    )
+    assert card.evaluate("el => el.scrollWidth <= el.clientWidth + 1")
+    for date, phase, remaining in (
+        ("2027-01-05", "soon", "14"),
+        ("2027-01-12", "final", "7"),
+        ("2027-01-18", "tomorrow", "1"),
+        ("2027-01-19", "today", "本日"),
+    ):
+        page.evaluate("date => { window.testClock = Date.parse(date + 'T08:00:00+09:00'); }", date)
+        card.locator(f'[data-qualification="radio"][data-phase="{phase}"]').wait_for(
+            state="attached"
+        )
+        assert radio.locator(".nx-exam-remaining strong").inner_text() == remaining
+        assert more.get_attribute("open") is not None
+    page.evaluate("window.testClock = Date.parse('2027-01-20T08:00:00+09:00')")
+    card.locator('details [data-qualification="radio"][data-phase="planned"]').wait_for(
+        state="attached"
+    )
+    assert radio.locator("time").inner_text() == "2027/07/06（火）"
+    assert card.locator(".nx-exam-count").inner_text() == "30日以内 2件"
+    context.close()
+
+
 def run_browser(browser, width):
     context = browser.new_context(viewport={"width": width, "height": 850}, service_workers="block")
     context.route("**/*", serve_local)
@@ -1153,6 +1206,7 @@ if __name__ == "__main__":
     with sync_playwright() as playwright:
         browser = getattr(playwright, args.engine).launch(executable_path=args.executable_path)
         for viewport_width in (390, 1280):
+            run_exam_countdown(browser, viewport_width)
             run_browser(browser, viewport_width)
             run_mini_timer(browser, viewport_width)
             run_grove(browser, viewport_width)

@@ -434,3 +434,47 @@ test('official exam dates include telecommunications and both radio sessions', a
   assert.equal(upcomingExam('radio', '', now).date, '2027-01-19');
   assert.equal(upcomingExam('radio', '', Date.parse('2027-01-21')).date, '2027-07-06');
 });
+
+test('HOME countdown orders by date, shows every exam in 30 days and keeps unknown dates separate', async () => {
+  const { upcomingExam, examCountdownGroups } = await load();
+  const now = Date.parse('2027-01-02T08:00:00+09:00');
+  const exams = ['arch', 'met', 'telechief', 'radio', 'fireX'].map((id) => ({
+    id,
+    target: ['arch', 'met'].includes(id),
+    ...upcomingExam(id, '', now),
+  }));
+  const groups = examCountdownGroups(exams);
+  assert.equal(groups.nearCount, 3);
+  assert.deepEqual(
+    groups.visible.map((exam) => exam.id),
+    ['radio', 'met', 'telechief'],
+  );
+  assert.deepEqual(groups.later.map((exam) => exam.id), ['arch']);
+  assert.deepEqual(groups.undated.map((exam) => exam.id), ['fireX']);
+  assert.deepEqual(examCountdownGroups([exams[0]]).visible, [exams[0]]);
+  assert.deepEqual(examCountdownGroups([exams[4]]).visible, []);
+});
+
+test('HOME countdown phases and Japanese weekdays use the JST calendar date', async () => {
+  const { examCountdownPhase, examWeekday, upcomingExam } = await load();
+  const boundaries = [
+    [31, 'planned'],
+    [30, 'month'],
+    [15, 'month'],
+    [14, 'soon'],
+    [8, 'soon'],
+    [7, 'final'],
+    [2, 'final'],
+    [1, 'tomorrow'],
+    [0, 'today'],
+  ];
+  for (const [days, key] of boundaries) assert.equal(examCountdownPhase(days).key, key);
+  assert.deepEqual(examWeekday('2027-01-02'), { day: 6, label: '土' });
+  assert.deepEqual(examWeekday('2027-01-31'), { day: 0, label: '日' });
+  assert.deepEqual(examWeekday('2027-01-19'), { day: 2, label: '火' });
+  assert.equal(examWeekday('2027-02-30'), null);
+  const before = Date.parse('2027-01-18T23:59:59+09:00');
+  assert.equal(upcomingExam('radio', '', before).days, 1);
+  assert.equal(upcomingExam('radio', '', before + 1000).days, 0);
+  assert.equal(upcomingExam('radio', '', before + 86401000).date, '2027-07-06');
+});

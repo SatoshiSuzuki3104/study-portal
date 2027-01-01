@@ -5,6 +5,9 @@ import {
   dateMs,
   daysUntil,
   upcomingExam,
+  examCountdownPhase,
+  examCountdownGroups,
+  examWeekday,
   emptyLedger,
   finishSession,
   forecast,
@@ -862,10 +865,48 @@ countdown.hidden = true;
 document.getElementById('homePane')?.prepend(countdown);
 let countdownDay = '';
 
+function examCountdownRow(exam) {
+  const row = node('article', '', 'nx-exam-row');
+  row.dataset.qualification = exam.id;
+  const info = node('div', '', 'nx-exam-info');
+  info.append(node('strong', exam.name));
+  row.append(info);
+  if (!exam.date) {
+    row.dataset.phase = 'unknown';
+    row.append(node('span', '日程未定', 'nx-exam-status'));
+    return row;
+  }
+  const phase = examCountdownPhase(exam.days);
+  row.dataset.phase = phase.key;
+  const meta = node('div', '', 'nx-exam-meta');
+  const date = node('time', exam.date.replaceAll('-', '/'));
+  date.dateTime = exam.date;
+  const weekday = examWeekday(exam.date);
+  if (weekday) {
+    const label = node('span', '（' + weekday.label + '）');
+    label.dataset.weekday = String(weekday.day);
+    date.append(label);
+  }
+  meta.append(date, node('span', exam.source, 'nx-exam-source'));
+  info.append(meta);
+  const remaining = node('div', '', 'nx-exam-remaining');
+  if (exam.days > 0) {
+    remaining.append(node('span', 'あと'), node('strong', String(exam.days)), node('span', '日'));
+  } else {
+    remaining.append(node('strong', '本日'));
+  }
+  row.append(remaining);
+  const status = node('div', '', 'nx-exam-status');
+  status.append(node('b', phase.label));
+  if (phase.hint) status.append(node('span', phase.hint, 'muted'));
+  row.append(status);
+  return row;
+}
+
 function renderCountdown() {
   const expanded = countdown.querySelector('details')?.open ?? false;
-  countdown.replaceChildren();
   countdown.hidden = !scope || scope !== hostScope();
+  countdown.replaceChildren();
   if (countdown.hidden) return;
   const now = Date.now();
   countdownDay = jstDate(now);
@@ -874,32 +915,37 @@ function renderCountdown() {
     const plan = ledger.plans[id];
     if (plan?.status === 'acquired') continue;
     const exam = upcomingExam(id, plan?.exam || hostPlan(id).exam, now);
-    exams.push({ name, target: ledger.targets.includes(id), ...exam });
+    exams.push({ id, name, target: ledger.targets.includes(id), ...exam });
   }
-  exams.sort(
-    (a, b) =>
-      Number(!!b.date) - Number(!!a.date) || Number(b.target) - Number(a.target) || a.days - b.days,
-  );
   countdown.hidden = !exams.length;
   if (!exams.length) return;
-  const more = node('details');
-  more.open = expanded;
-  more.append(node('summary', 'ほかの試験（' + (exams.length - 1) + '件）'));
-  for (const [index, exam] of exams.entries()) {
-    const row = node('div');
-    const remaining = exam.days ? 'まで あと' + exam.days + '日' : 'は本日';
-    row.append(node('strong', exam.name + (exam.date ? '試験' + remaining : '　試験日未定')));
-    if (exam.date) {
-      const date = node(
-        'time',
-        '試験日 ' + exam.date.replaceAll('-', '/') + '（' + exam.source + '）',
-      );
-      date.dateTime = exam.date;
-      row.append(node('br'), date);
-    }
-    (index ? more : countdown).append(row);
+  const { nearCount, visible, later, undated } = examCountdownGroups(exams);
+  const heading = node('div', '', 'nx-exam-heading');
+  heading.append(node('h2', '試験カウントダウン'));
+  heading.append(node('span', '30日以内 ' + nearCount + '件', 'nx-exam-count'));
+  countdown.append(heading);
+  if (visible.length) {
+    const grid = node('div', '', 'nx-exam-grid');
+    grid.append(...visible.map(examCountdownRow));
+    countdown.append(grid);
+  } else {
+    countdown.append(node('p', '日程が登録・公表されている試験はありません。', 'muted'));
   }
-  if (exams.length > 1) countdown.append(more);
+  if (later.length || undated.length) {
+    const more = node('details', '', 'nx-exam-more');
+    more.open = expanded;
+    more.append(node('summary', 'ほかの試験（' + (later.length + undated.length) + '件）'));
+    for (const [label, items] of [
+      ['今後の試験', later],
+      ['日程未定', undated],
+    ]) {
+      if (!items.length) continue;
+      const list = node('div', '', 'nx-exam-grid');
+      list.append(...items.map(examCountdownRow));
+      more.append(node('h3', label + '（' + items.length + '件）'), list);
+    }
+    countdown.append(more);
+  }
 }
 
 const homeHarvest = node('section', '', 'card');
