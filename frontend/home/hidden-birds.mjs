@@ -8,7 +8,7 @@ import {
   BIRD_MEDALS,
   birdMedalWeeks,
   birdWeeklyAward,
-} from './hidden-bird-art.mjs?v=2';
+} from './hidden-bird-art.mjs?v=3';
 const START_CHANCE = 0.2;
 const OPEN_CHANCE = 0.04;
 const SIZE = 44;
@@ -250,13 +250,14 @@ function externalLink(url, label) {
   return link;
 }
 
-function expandable(label, content) {
+function expandable(label, content, onClose) {
   const button = element('button', label, 'nx-bird-guide-toggle');
   button.type = 'button';
   button.setAttribute('aria-expanded', 'false');
   content.hidden = true;
   button.addEventListener('click', () => {
     content.hidden = !content.hidden;
+    if (content.hidden) onClose?.();
     button.setAttribute('aria-expanded', String(!content.hidden));
   });
   return button;
@@ -278,14 +279,57 @@ function renderBirdGuide(id) {
   if (info.extraSource) detail.append(externalLink(info.extraSource, '行動の参考：上野動物園'));
   detail.append(element('p', '生態の出典確認：2027-01-01'));
   detail.append(element('h4', '実写モーション'));
-  detail.append(element('p', 'GIF準備中。実物の動作と再配布条件を確認後に掲載します。'));
-  if (info.footage) {
-    detail.append(
-      externalLink(info.footage[0], '実写映像候補を見る（外部）'),
-      element('p', info.footage[1] + ' · ' + info.footage[2]),
-    );
+  if (!info.footage) {
+    detail.append(element('p', 'GIF準備中。種・亜種と再配布条件を確認できた映像のみ掲載します。'));
+    return { detail };
   }
-  return detail;
+  const footage = info.footage;
+  const play = element('button', '実写GIFを見る', 'nx-bird-guide-toggle');
+  play.type = 'button';
+  play.setAttribute('aria-pressed', 'false');
+  const screen = element('div', '', 'nx-bird-gif-screen');
+  const status = element('p');
+  status.setAttribute('role', 'status');
+  let activeImage = null;
+  function stopGif() {
+    activeImage?.remove();
+    activeImage = null;
+    play.textContent = '実写GIFを見る';
+    play.setAttribute('aria-pressed', 'false');
+    status.textContent = '';
+  }
+  play.addEventListener('click', () => {
+    if (activeImage) return stopGif();
+    const img = element('img', '', 'nx-bird-gif');
+    activeImage = img;
+    img.alt = SPECIES[id].name + '：' + footage.caption;
+    img.width = footage.width;
+    img.height = footage.height;
+    img.decoding = 'async';
+    img.addEventListener('load', () => {
+      if (activeImage === img) status.textContent = '';
+    });
+    img.addEventListener('error', () => {
+      if (activeImage !== img) return;
+      stopGif();
+      status.textContent = '実写GIFを読み込めません。通信状態を確認して再生してください。';
+    });
+    status.textContent = '読み込み中…';
+    screen.append(img);
+    img.src = new URL('../../assets/bird-footage/' + footage.file, import.meta.url).href;
+    play.textContent = '停止';
+    play.setAttribute('aria-pressed', 'true');
+  });
+  detail.append(
+    element('p', footage.caption + '（実写映像の短縮・縮小GIF）'),
+    play,
+    screen,
+    status,
+    externalLink(footage.source, '元映像を見る（外部）'),
+    element('p', '撮影者：' + footage.author),
+    externalLink(footage.licenseUrl, footage.license),
+  );
+  return { detail, stopGif };
 }
 
 function renderMedalCollection(rows) {
@@ -496,8 +540,8 @@ collection.addEventListener('click', async () => {
         ),
       );
       if (found.length) {
-        const detail = renderBirdGuide(id);
-        const toggle = expandable(species.name + 'の詳しい解説', detail);
+        const { detail, stopGif } = renderBirdGuide(id);
+        const toggle = expandable(species.name + 'の詳しい解説', detail, stopGif);
         item.append(toggle);
         list.append(item, detail);
       } else {

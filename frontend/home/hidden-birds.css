@@ -224,3 +224,15 @@
   min-height: 44px;
   margin: 6px 0;
 }
+
+.nx-bird-gif {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 8px 0;
+  border-radius: 8px;
+}
+.nx-bird-gif-screen:empty,
+.nx-bird-guide-detail [role='status']:empty {
+  display: none;
+}

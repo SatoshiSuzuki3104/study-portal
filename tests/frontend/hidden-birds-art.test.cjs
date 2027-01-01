@@ -138,3 +138,27 @@ test('weekly bird medals reset at Monday 04:00 JST and preserve earlier weeks', 
   assert.equal(birdWeeklyAward(cleanRows, 'mon2').name, '銅章');
   assert.equal(birdWeeklyAward(cleanRows, 'missing'), null);
 });
+
+test('licensed wildlife GIFs remain authentic local animated assets with matching digests', async () => {
+  const { BIRD_GUIDE } = await import('../../frontend/home/hidden-bird-art.mjs');
+  const fs = require('node:fs');
+  const crypto = require('node:crypto');
+  const path = require('node:path');
+  const footageEntries = Object.entries(BIRD_GUIDE).filter(([, guide]) => guide.footage);
+  assert.equal(footageEntries.length, 6);
+  assert.equal(BIRD_GUIDE.tit.footage, undefined);
+  for (const [id, { footage }] of footageEntries) {
+    assert.equal(footage.file, id + '.gif');
+    assert.match(footage.license, /^CC BY(?:-SA)? [234]\.0$/);
+    assert.ok(footage.author && footage.caption);
+    assert.equal(new URL(footage.source).hostname, 'commons.wikimedia.org');
+    assert.equal(new URL(footage.licenseUrl).hostname, 'creativecommons.org');
+    const bytes = fs.readFileSync(path.join(__dirname, '../../assets/bird-footage', footage.file));
+    assert.equal(bytes.toString('ascii', 0, 6), 'GIF89a');
+    assert.equal(bytes.readUInt16LE(6), footage.width);
+    assert.equal(bytes.readUInt16LE(8), footage.height);
+    assert.ok(bytes.includes(Buffer.from('NETSCAPE2.0')));
+    assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'), footage.sha256);
+    assert.ok(bytes.length < 900000);
+  }
+});

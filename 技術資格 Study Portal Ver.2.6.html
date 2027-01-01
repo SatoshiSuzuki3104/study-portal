@@ -260,68 +260,71 @@ html:has(#storageStartup:not([hidden])){overflow:hidden}
 @media (max-width:680px) { #homePane .home-activity { order:-1 } }
 #homeReview > details > summary, #pastExamReview > details > summary { border:0; padding:5px 0; font-size:12px; opacity:.8 }
 #pastExamReview .sp32Face { margin-block:14px }
-#homeReview .homeReviewPad { display: none; }
-@media (max-width: 700px) {
+#homeReview .homeReviewPad {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+#homeReview .homeReviewSwipe, #homeReview .homeReviewHand { display: none; }
+#homeReview .homeReviewControls, #homeReview .homeReviewNav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+@media (any-pointer: coarse), (max-width: 700px) {
+  #homeReview .homeReviewControls { align-items: center; }
+  #homeReview .homeReviewNav { flex: 1 1 84px; }
+  #homeReview .homeReviewControls button { min-height: 44px; }
   #homeReview .homeReviewPad {
-    margin-inline: calc(50% - 50vw + 8px);
-    display: flex;
-    align-items: stretch;
-    gap: 8px;
-    position: sticky;
-    bottom: max(8px, env(safe-area-inset-bottom));
-    z-index: 2;
-    padding: 6px 0;
-    background: var(--card, #fff);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 76px minmax(0, 1fr);
+    grid-template-rows: 44px 76px 44px;
+    gap: 2px;
+    width: min(100%, 212px);
+    margin-inline-start: auto;
+    align-items: center;
   }
-  #homeReview .homeReviewSwipe {
-    flex: 1;
+  #homeReview .homeReviewPad[data-hand="left"] {
+    order: -1;
+    margin-inline: 0 auto;
+    --inward: 3;
+    --outward: 1;
+  }
+  #homeReview .homeReviewPad button {
+    margin: 0;
     min-width: 0;
-    min-height: 76px;
-    font-size: clamp(12px, 3.5vw, 15px);
+    width: 100%;
+    padding: 2px;
+    font-size: 12px;
+    line-height: 1.25;
+  }
+  #homeReview .homeReviewPad .homeReviewSwipe {
+    display: block;
+    grid-area: 2 / 2;
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    border: 1px solid #1d5f99;
+    background: #226ca5;
+    color: #fff;
+    font-weight: 700;
     touch-action: none;
     user-select: none;
     -webkit-user-select: none;
-    white-space: pre-line;
-    line-height: 1.5;
-    background: #087b70;
-    color: #fff;
+    -webkit-touch-callout: none;
   }
-  #homeReview .homeReviewPad[data-hand="right"] { flex-direction: row-reverse; }
-  #homeReview .homeReviewHand { min-width: 54px; }
-  #homeReview .homeReviewPad[data-shown="true"] {
-    display: grid;
-    grid-template-columns: repeat(2, 80px);
-    grid-template-rows: repeat(5, 46px);
-    gap: 0;
-    justify-content: start;
-    align-items: center;
-    background: transparent;
-    pointer-events: none;
+  #homeReview .homeReviewPad .homeReviewHand {
+    display: block;
+    grid-row: 3;
+    grid-column: var(--outward, 3);
   }
-  #homeReview .homeReviewPad[data-shown="true"][data-hand="right"] {
-    justify-content: end;
-    --outer: 2;
-    --inner: 1;
-  }
-  #homeReview .homeReviewPad[data-shown="true"] button {
-    pointer-events: auto;
-    grid-column: var(--outer, 1);
-    width: 78px;
-    min-width: 0;
-    min-height: 44px;
-    padding: 2px;
-    margin: 0;
-    font-size: 12px;
-    justify-self: center;
-  }
-  #homeReview .homeReviewPad[data-shown="true"] .homeReviewSwipe {
-    grid-row: 2 / 5;
-    height: 76px;
-  }
-  #homeReview .homeReviewPad[data-shown="true"] :is(.homeReviewHand, .homeReviewGrade:nth-child(4), .homeReviewGrade:nth-child(5)) {
-    grid-column: var(--inner, 2);
-  }
-  #homeReview .homeReviewHand { grid-row: 5; }
+  #homeReview .homeReviewGrade[data-direction="up"] { grid-area: 1 / 2; }
+  #homeReview .homeReviewGrade[data-direction="down"] { grid-area: 3 / 2; }
+  #homeReview .homeReviewGrade[data-direction="inward"] { grid-area: 2 / var(--inward, 1); }
+  #homeReview .homeReviewGrade[data-direction="outward"] { grid-area: 2 / var(--outward, 3); }
+  #homeReview .homeReviewGrade:disabled { opacity: .62; }
 }
 #pastExamFace p strong { display:inline; font-size:inherit; margin:0 }
 #homeReview button[aria-controls="bedtimeReview"]::before { content:"☾"; margin-right:8px; color:#ffe49b; font-size:1.15em }
@@ -1247,13 +1250,14 @@ function homeReviewCorrect(result) {
 }
 
 function homeReviewSwipe(dx, dy, hand) {
-  if (Math.hypot(dx, dy) < 40) return null;
-  const inward = hand === 'right' ? -dx : dx;
-  const angle = Math.atan2(inward, -dy) * 180 / Math.PI;
-  if (Math.abs(angle) <= 25) return '今理解';
-  if (Math.abs(angle) >= 155) return '間違えた';
-  if (Math.abs(angle - 60) <= 25) return '理解してる';
-  if (Math.abs(angle - 120) <= 25) return '分からない';
+  if (Math.hypot(dx, dy) < 28) return null;
+  const x = Math.abs(dx), y = Math.abs(dy);
+  // Prefer cardinal directions; do not guess when a gesture is close to a diagonal.
+  if (y > x * 1.4) return dy < 0 ? '今理解' : '間違えた';
+  if (x > y * 1.4) {
+    const inward = hand === 'right' ? dx < 0 : dx > 0;
+    return inward ? '理解してる' : '分からない';
+  }
   return null;
 }
 
@@ -2090,7 +2094,7 @@ function setupHomeReview() {
   const progress = el('p', '', 'muted');
   const face = el('div', '', 'sp32Face');
   face.setAttribute('aria-live', 'polite');
-  const actions = el('div', '', 'row');
+  const actions = el('div', '', 'row homeReviewControls');
   const filters = el('div', '', 'row');
   filters.setAttribute('role', 'group');
   filters.setAttribute('aria-label', '難易度（複数選択可）');
@@ -2099,25 +2103,23 @@ function setupHomeReview() {
   const handKey = 'techStudyPortal.homeReviewHand';
   let hand = 'right', suppressTouchClickUntil = 0;
   try { if (localStorage.getItem(handKey) === 'left') hand = 'left'; } catch {}
-  // Only the dedicated thumb surface captures vertical gestures; text remains scrollable.
-  function oneHandPad(shown, toggle, ratings, nextOnly = false) {
+  // The same four rating buttons serve desktop, taps and touch gestures.
+  // Only the round thumb surface captures gestures; surrounding text remains scrollable.
+  function oneHandPad(shown, toggle, ratings) {
     const pad = el('div', '', 'homeReviewPad');
-    const swipe = el('button', '', 'homeReviewSwipe');
+    const swipe = el('button', 'フリック', 'homeReviewSwipe');
     const side = el('button', '', 'homeReviewHand');
     swipe.type = side.type = 'button';
     let gesture = null;
     function update() {
       pad.dataset.hand = hand;
+      pad.dataset.shown = String(shown);
       side.textContent = hand === 'right' ? '右手' : '左手';
       side.setAttribute('aria-label', '片手操作：' + side.textContent + '（切替）');
-      pad.dataset.shown = String(shown);
-      for (const button of gradeButtons) button.hidden = !shown;
-      swipe.textContent = shown
-        ? 'フリック'
-        : nextOnly ? '次の過去問へ（タップ）' : '答えを見る（タップ）';
+      for (const button of ratings.values()) button.disabled = !shown;
       swipe.setAttribute('aria-label', shown
         ? '片手操作：フリックで採点、タップで答えを隠す'
-        : nextOnly ? '片手操作：次の過去問へ' : '片手操作：タップで答えを表示');
+        : '片手操作：タップで答えを表示');
     }
     pad.updateHand = update;
     pad.setShown = value => { shown = value; update(); };
@@ -2141,8 +2143,7 @@ function setupHomeReview() {
       const dx = event.clientX - gesture.x, dy = event.clientY - gesture.y;
       const moved = gesture.moved;
       gesture = null;
-      // Handle touch taps on release as well: browsers can suppress a synthetic
-      // click immediately after a swipe. Ignore the later click to avoid double action.
+      // Ignore a compatibility click that may arrive after a new card is rendered.
       suppressTouchClickUntil = Date.now() + 750;
       if (!pad.isConnected) return;
       if (!moved && Math.hypot(dx, dy) < 12) return toggle.click();
@@ -2150,29 +2151,30 @@ function setupHomeReview() {
       if (shown && result) ratings.get(result)?.click();
     };
     swipe.onpointercancel = () => { gesture = null; suppressTouchClickUntil = Date.now() + 750; };
+    swipe.onlostpointercapture = () => { gesture = null; };
     swipe.onclick = event => {
-      // The following click may target a newly rendered pad, not the old one.
       if (['touch', 'pen'].includes(event.pointerType) ||
           (event.detail && Date.now() < suppressTouchClickUntil)) return;
       if (pad.isConnected) toggle.click();
     };
-    pad.append(swipe, side);
-    const gradeButtons = ['今理解', '理解してる', '分からない', '間違えた'].map((grade, index) => {
-      const button = el('button', grade, 'homeReviewGrade');
-      button.type = 'button';
-      button.setAttribute('aria-label', '片手採点：' + grade);
-      button.style.gridRow = String([1, 2, 4, 5][index]);
-      // A synthetic click after revealing the answer can land on a newly inserted grade.
+    const directions = new Map([
+      ['今理解', 'up'], ['理解してる', 'inward'], ['分からない', 'outward'], ['間違えた', 'down']
+    ]);
+    for (const [grade, button] of ratings) {
+      button.classList.add('homeReviewGrade');
+      button.dataset.direction = directions.get(grade);
+      const rate = button.onclick;
+      // Do not let a compatibility click grade a freshly rendered card.
       let pressed = false;
       button.onpointerdown = () => { pressed = true; };
       button.onpointercancel = () => { pressed = false; };
       button.onclick = event => {
-        if (!event.detail || pressed) ratings.get(grade)?.click();
+        if (pad.isConnected && (!event.detail || pressed)) rate.call(button, event);
         pressed = false;
       };
       pad.append(button);
-      return button;
-    });
+    }
+    pad.append(swipe, side);
     update();
     return pad;
   }
@@ -2391,8 +2393,10 @@ function setupHomeReview() {
       const text = compactExamQuestion(question.q) + (!question.a && !question.q.includes('一部省略') ? '（一部省略）' : '');
       originalFace.append(el('small', (examPosition + 1) + ' / ' + rows.length + '　' + activityDateLabel(key)),
         cardMathText('h3', text));
-      const controls = el('div', '', 'row');
-      if (rows.length > 1) controls.append(answerAction('前の過去問', () => show(examPosition - 1)),
+      const controls = el('div', '', 'row homeReviewControls');
+      const nav = el('div', '', 'homeReviewNav');
+      controls.append(nav);
+      if (rows.length > 1) nav.append(answerAction('前の過去問', () => show(examPosition - 1)),
         answerAction('次の過去問', () => show(examPosition + 1)));
       if (question.a) {
         const row = rows[examPosition];
@@ -2425,18 +2429,15 @@ function setupHomeReview() {
           answer.hidden = !answer.hidden;
           revealedExam = answer.hidden ? null : token;
           toggle.textContent = answer.hidden ? '答えを表示' : '答えを隠す';
-          for (const button of ratings) button.disabled = answer.hidden;
           pad.setShown(!answer.hidden);
         }, 'small primary');
         const pad = oneHandPad(!answer.hidden, toggle, new Map(grades.map((grade, i) => [grade, ratings[i]])));
-        originalFace.append(answer, el('small', '次回 ' + sp32CardSchedule(row.id, cards[row.id]).due), pad);
-        controls.insertBefore(toggle, controls.children[1] || null);
-        controls.append(...ratings);
-      } else if (rows.length > 1) {
-        originalFace.append(oneHandPad(false, controls.children[1], new Map(), true));
+        originalFace.append(answer, el('small', '次回 ' + sp32CardSchedule(row.id, cards[row.id]).due));
+        nav.insertBefore(toggle, nav.children[1] || null);
+        controls.append(pad);
       }
-      if (link) controls.append(bindAnswerLink(el('a', '元の問題へ', 'small primary'), key, link));
-      else controls.append(answerAction('解説URLを登録', () => gotoKey(key, true)));
+      if (link) nav.append(bindAnswerLink(el('a', '元の問題へ', 'small primary'), key, link));
+      else nav.append(answerAction('解説URLを登録', () => gotoKey(key, true)));
       originalFace.prepend(controls);
     }
     show(examPosition);
@@ -2571,9 +2572,11 @@ function setupHomeReview() {
       persist();
       renderReview();
     }, 'small primary');
-    actions.append(answerAction('前へ', () => move(-1)), toggle,
-      answerAction('次へ', () => move(1)), ...ratings.values(),
-      answerAction('非表示にする', () => {
+    const nav = el('div', '', 'homeReviewNav');
+    nav.append(answerAction('前へ', () => move(-1)), toggle,
+      answerAction('次へ', () => move(1)));
+    actions.append(nav, oneHandPad(shown, toggle, ratings));
+    face.append(answerAction('非表示にする', () => {
         const latest = sp32Read('cards')[id];
         if (!latest || !confirm('このカードを非表示にしますか？ 資格学習で復元できます。')) return;
         sp32Write('cards', id, { ...latest, retired: true });
@@ -2581,7 +2584,6 @@ function setupHomeReview() {
         persist();
         sp32RenderCards();
       }));
-    face.append(oneHandPad(shown, toggle, ratings));
     return row.position;
   }
   new MutationObserver(() => renderReview()).observe(pane, { attributes: true, attributeFilter: ['hidden'] });
@@ -2717,6 +2719,6 @@ document.querySelector("main").inert=true;document.querySelector("aside").inert=
 <link rel="stylesheet" href="frontend/home/pedometer.css?v=1">
 <script type="module" src="frontend/home/pedometer.mjs?v=2"></script>
 <script type="module" src="frontend/home/today.mjs?v=1"></script>
-<link rel="stylesheet" href="frontend/home/hidden-birds.css?v=2">
-<script type="module" src="frontend/home/hidden-birds.mjs?v=3"></script>
+<link rel="stylesheet" href="frontend/home/hidden-birds.css?v=3">
+<script type="module" src="frontend/home/hidden-birds.mjs?v=4"></script>
 </body></html>

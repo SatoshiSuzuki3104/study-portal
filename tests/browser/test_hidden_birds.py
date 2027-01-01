@@ -1,5 +1,6 @@
 """Hidden bird sightings on the real HOME, with synthetic rolls and blocked external network."""
 
+import re
 from playwright.sync_api import expect
 
 from urllib.parse import quote
@@ -96,8 +97,16 @@ def check_birds(browser, local, width, height, device):
         expect(detail).to_be_visible()
         expect(detail).to_contain_text("Scolopax minor")
         expect(detail).to_contain_text("NEXUSに採用した理由")
-        expect(detail).to_contain_text("GIF準備中")
-        expect(detail.get_by_role("link", name="実写映像候補を見る（外部）")).to_be_visible()
+        expect(detail.get_by_role("link", name="元映像を見る（外部）")).to_be_visible()
+        expect(detail).to_contain_text("Rhododendrites")
+        expect(detail.locator(".nx-bird-gif")).to_have_count(0)
+        detail.get_by_role("button", name="実写GIFを見る").click()
+        gif = detail.locator(".nx-bird-gif")
+        expect(gif).to_be_visible()
+        page.wait_for_function("document.querySelector('.nx-bird-gif')?.naturalWidth > 0")
+        expect(gif).to_have_attribute("src", re.compile(r"/assets/bird-footage/woodcock\.gif$"))
+        detail.get_by_role("button", name="停止").click()
+        expect(gif).to_have_count(0)
         guide.click()
         expect(detail).not_to_be_visible()
         journal.get_by_role("button", name="勲章コレクション").click()
