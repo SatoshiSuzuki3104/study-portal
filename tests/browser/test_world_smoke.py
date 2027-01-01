@@ -68,14 +68,14 @@ def check_home_review(browser, document):
     page.locator("#homeReview summary").filter(has_text="難易度").click()
     hard.uncheck()
     expect(page.get_by_text("Q2", exact=True)).to_be_visible()
-    page.locator("#homeReview summary").filter(has_text="資格").click()
+    page.locator("#homeReview summary").filter(has_text="資格").last.click()
     qualification = button("資格y")
     qualification.click()
     expect(button("期限到来 0")).to_be_visible()
     page.reload()
     page.add_script_tag(content=script)
     for label in ("資格", "難易度"):
-        page.locator("#homeReview summary").filter(has_text=label).click()
+        page.locator("#homeReview summary").filter(has_text=label).last.click()
     expect(hard).not_to_be_checked()
     expect(qualification).to_have_attribute("aria-pressed", "false")
     expect(button("期限到来 0")).to_be_visible()
@@ -203,7 +203,7 @@ def check_home_review(browser, document):
     expect(face).to_be_visible()
     expect(button("元の過去問を表示")).to_have_count(0)
     exam = page.locator("#pastExamReview")
-    exam.locator("summary").click()
+    exam.locator("summary").filter(has_text="CSV入出力").click()
     with page.expect_download() as download:
         button("全過去問をCSV出力").click()
     csv = download.value.path().read_text(encoding="utf-8-sig")
@@ -226,6 +226,63 @@ def check_home_review(browser, document):
     face.get_by_text("間違えた").click()
     exam.get_by_text("今日の再挑戦 1").click()
     expect(face).to_contain_text("編集,設問")
+    expect(exam.get_by_role("button", name="シャッフル")).to_be_disabled()
+    # The two decks can be shuffled without adding review events.
+    page.evaluate("""() => {
+      sp32Read('meta').y = {exam: [{q: '別資格の過去問', a: '答え'}]};
+      sp32Read('meta').z = {exam: [{q: '過去問のみの資格', a: '答え'}]};
+      refreshHomeReview();
+    }""")
+    exam.get_by_role("button", name="全カード", exact=True).click()
+    page.locator("#homeReview summary").filter(has_text="資格").last.click()
+    exam.locator("summary").filter(has_text="資格").click()
+    exam.get_by_role("button", name="資格z", exact=True).click()
+    expect(exam.locator("summary").filter(has_text="資格")).to_have_text("資格 2 / 3")
+    expect(exam.get_by_role("button", name="資格z")).to_have_attribute("aria-pressed", "false")
+    expect(exam.get_by_role("button", name="資格y")).to_have_attribute("aria-pressed", "true")
+    exam.get_by_role("button", name="資格y").click()
+    expect(qualification).to_have_attribute("aria-pressed", "false")
+    expect(face).to_contain_text("1 / 2")
+    expect(button("シャッフル")).to_be_disabled()
+    exam.get_by_role("button", name="資格y").click()
+    exam.locator("summary").filter(has_text="資格").click()
+    expect(face).to_contain_text("1 / 3")
+    face.get_by_role("button", name="答えを表示").click()
+    reviews = page.evaluate("JSON.stringify(db.cardReviews)")
+    page.evaluate("""() => {
+      const ids = [examReviewId({key:'x',index:0}), examReviewId({key:'x',index:1}),
+        examReviewId({key:'y',index:0})];
+      let seed = 1;
+      while (ids.every(id => homeCardPosition(ids[0], seed) <= homeCardPosition(id, seed))) seed++;
+      const random = Math.random;
+      Math.random = () => { Math.random = random; return seed / 4294967296; };
+    }""")
+    exam.get_by_role("button", name="シャッフル").click()
+    expect(face.locator("h3")).not_to_have_text("編集,設問")
+    if face.get_by_role("button", name="理解できた").count():
+        expect(face.get_by_role("button", name="理解できた")).to_be_disabled()
+    order = []
+    for _ in range(3):
+        order.append(face.locator("h3").inner_text())
+        before = face.locator("h3").inner_text()
+        page.evaluate("refreshHomeReview()")
+        expect(face.locator("h3")).to_have_text(before)
+        face.get_by_role("button", name="次の過去問").click()
+    assert set(order) == {"編集,設問", "電流を求めよ（一部省略）", "別資格の過去問"}
+    assert page.evaluate("JSON.stringify(db.cardReviews)") == reviews
+    button("全カード").click()
+    button("答えを表示").click()
+    before = page.evaluate("state.homeReviewProgress.seed")
+    button("シャッフル").click()
+    assert page.evaluate("state.homeReviewProgress.seed") != before
+    expect(button("理解できた")).to_be_disabled()
+    assert page.evaluate("JSON.stringify(db.cardReviews)") == reviews
+    exam.locator("summary").filter(has_text="資格").click()
+    exam.get_by_role("button", name="全解除").click()
+    expect(face).to_contain_text("該当する過去問がありません")
+    expect(exam.get_by_role("button", name="シャッフル")).to_be_disabled()
+    exam.get_by_role("button", name="全選択").click()
+    expect(face).to_contain_text("1 / 4")
     diary = (ROOT / "diary418.js").read_text()
     page.add_script_tag(
         content=(

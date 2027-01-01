@@ -1136,6 +1136,12 @@ function homeCardPosition(id, seed) {
   return (b & 0x1fffff) * 4294967296 + (a >>> 0);
 }
 
+// Choose a new shuffle seed even if the random draw repeats.
+function nextHomeReviewSeed(previous) {
+  const seed = Math.floor(Math.random() * 4294967296);
+  return seed === previous ? (seed + 1) >>> 0 : seed;
+}
+
 // Keep each deck stable across reveals, navigation and review updates.
 function createCardRank() {
   const ranks = new Map();
@@ -1814,7 +1820,6 @@ function setupHomeReview() {
     if (Array.isArray(saved?.excluded)) {
       for (const id of saved.excluded) if (typeof id === 'string') excluded.add(id);
     }
-    previousOptions = undefined;
   }
   function applyFilters() {
     state.homeReviewFilters = {
@@ -1839,24 +1844,64 @@ function setupHomeReview() {
     label.prepend(box);
     filters.append(label);
   }
-  const qualifications = el('div');
-  const heading = el('div', '', 'row');
-  const summary = el('small');
-  const options = el('div', '', 'nx-qualification-buttons');
-  options.setAttribute('role', 'group');
-  options.setAttribute('aria-label', '復習する資格（複数選択可）');
-  function setAll(selected) {
-    for (const option of options.querySelectorAll('button')) {
-      if (selected) excluded.delete(option.value);
-      else excluded.add(option.value);
+  function qualificationFilter() {
+    const qualifications = el('div');
+    const heading = el('div', '', 'row');
+    const summary = el('small', '複数選択可・両方の一問一答に共通');
+    const options = el('div', '', 'nx-qualification-buttons');
+    options.setAttribute('role', 'group');
+    options.setAttribute('aria-label', '復習する資格（複数選択可）');
+    function changeSelection() {
+      related = revealedExam = null;
+      examPosition = 0;
+      applyFilters();
     }
-    applyFilters();
+    function setAll(selected) {
+      for (const option of options.querySelectorAll('button')) {
+        if (selected) excluded.delete(option.value);
+        else excluded.add(option.value);
+      }
+      changeSelection();
+    }
+    const selectAll = answerAction('全選択', () => setAll(true));
+    const clearAll = answerAction('全解除', () => setAll(false));
+    heading.append(summary, selectAll, clearAll);
+    qualifications.append(heading, options);
+    const menu = reviewMenu('資格', qualifications);
+    let previousOptions;
+    function update(names) {
+      menu.hidden = !names.size;
+      const signature = JSON.stringify([...names]);
+      if (signature !== previousOptions) {
+        previousOptions = signature;
+        options.replaceChildren();
+        for (const [id, name] of names) {
+          const option = answerAction(qualificationLabel(id, name), () => {
+            if (excluded.has(id)) excluded.delete(id);
+            else excluded.add(id);
+            changeSelection();
+          });
+          option.value = id;
+          option.title = name;
+          option.setAttribute('aria-description', name);
+          options.append(option);
+        }
+        groupQualifications(options);
+      }
+      let selected = 0;
+      for (const option of options.querySelectorAll('button')) {
+        const active = !excluded.has(option.value);
+        option.setAttribute('aria-pressed', String(active));
+        if (active) selected++;
+      }
+      menu.firstChild.textContent = '資格 ' + selected + ' / ' + names.size;
+      selectAll.disabled = selected === names.size;
+      clearAll.disabled = selected === 0;
+    }
+    return { menu, update };
   }
-  const selectAll = answerAction('全選択', () => setAll(true));
-  const clearAll = answerAction('全解除', () => setAll(false));
-  heading.append(summary, selectAll, clearAll);
-  qualifications.append(heading, options);
-  let previousOptions;
+  const qualificationMenu = qualificationFilter();
+  const examQualificationMenu = qualificationFilter();
   function updateQualifications(cards) {
     const names = new Map();
     for (const card of Object.values(cards)) {
@@ -1864,35 +1909,8 @@ function setupHomeReview() {
       const { id, qualification } = keyMeta(card.key);
       names.set(id, qualification);
     }
-    qualificationMenu.hidden = !names.size;
-    const signature = JSON.stringify([...names]);
-    if (signature !== previousOptions) {
-      previousOptions = signature;
-      options.replaceChildren();
-      for (const [id, name] of names) {
-        const option = answerAction(qualificationLabel(id, name), () => {
-          if (excluded.has(id)) excluded.delete(id);
-          else excluded.add(id);
-          applyFilters();
-        });
-        option.value = id;
-        option.title = name;
-        option.setAttribute('aria-description', name);
-        options.append(option);
-      }
-      groupQualifications(options);
-    }
-    let selected = 0;
-    for (const option of options.querySelectorAll('button')) {
-      const active = !excluded.has(option.value);
-      option.setAttribute('aria-pressed', String(active));
-      if (active) selected++;
-    }
-    summary.textContent = '複数選択可';
-    qualificationMenu.firstChild.textContent = '資格 ' + selected + ' / ' + names.size;
+    qualificationMenu.update(names);
     difficultyMenu.firstChild.textContent = '難易度 ' + levels.size + ' / ' + levelBoxes.size;
-    selectAll.disabled = selected === names.size;
-    clearAll.disabled = selected === 0;
   }
   const originals = el('div');
   const examControls = examCsvControls();
@@ -1902,12 +1920,15 @@ function setupHomeReview() {
   originalFace.setAttribute('aria-live', 'polite');
   const examModes = el('div', '', 'row');
   const examProgress = el('p', '', 'muted');
-  originals.append(el('h3', '過去問一問一答'), examProgress, examModes, originalFace,
+  const examMenus = el('div', '', 'reviewMenus');
+  examMenus.append(examQualificationMenu.menu);
+  originals.append(el('h3', '過去問一問一答'), examProgress, examModes, examMenus, originalFace,
     reviewMenu('CSV入出力', examControls));
   root.append(originals);
   let related = null;
   let examPosition = 0;
   let examMode = 'due';
+  let examSeed = null;
   let revealedExam;
   function showRelated(card) {
     related = card;
@@ -1920,8 +1941,15 @@ function setupHomeReview() {
   }
   function renderOriginals() {
     const metadata = sp32Read('meta') || {};
-    const all = examRows(metadata, related ? [related.key] : Object.keys(metadata))
-      .filter(row => !excluded.has(keyMeta(row.key).id));
+    const allExams = examRows(metadata);
+    const names = new Map();
+    for (const { key } of allExams) {
+      const { id, qualification } = keyMeta(key);
+      names.set(id, qualification);
+    }
+    examQualificationMenu.update(names);
+    const all = allExams.filter(row => (!related || row.key === related.key)
+      && !excluded.has(keyMeta(row.key).id));
     const cards = {};
     for (const row of all) {
       row.id = examReviewId(row);
@@ -1940,6 +1968,18 @@ function setupHomeReview() {
       if (examMode === 'due' && !queue.reviewCount)
         rows.push(...all.filter(row => !row.question.a));
     }
+    if (examSeed !== null) {
+      const positions = new Map(rows.map(row => [row.id, homeCardPosition(row.id, examSeed)]));
+      rows.sort((a, b) => positions.get(a.id) - positions.get(b.id));
+    }
+    const shuffle = answerAction('シャッフル', () => {
+      examSeed = nextHomeReviewSeed(examSeed);
+      examPosition = 0;
+      revealedExam = null;
+      renderOriginals();
+    });
+    shuffle.disabled = rows.length < 2;
+    examModes.append(shuffle);
     if (related) {
       const url = chatAnswerUrl(related.url);
       if (url) {
@@ -2023,9 +2063,8 @@ function setupHomeReview() {
     return menu;
   }
   const menus = el('div', '', 'reviewMenus');
-  const qualificationMenu = reviewMenu('資格', qualifications);
   const difficultyMenu = reviewMenu('難易度', filters);
-  menus.append(qualificationMenu, difficultyMenu);
+  menus.append(qualificationMenu.menu, difficultyMenu);
   root.append(progress, modes, menus, actions, face, reviewMenu('CSV入出力', cardCsvControls()));
   function renderModes(modes, progress, { reviewCount, reviewed, due, retry }, mode, select) {
     const goal = Math.min(5, reviewed + due);
@@ -2045,7 +2084,7 @@ function setupHomeReview() {
     startDeck();
   }
   function startDeck() {
-    const seed = Math.floor(Math.random() * 4294967296);
+    const seed = nextHomeReviewSeed(state.homeReviewProgress?.seed);
     const first = renderReview(seed);
     setPosition(seed, first ?? 0);
     persist();
@@ -2068,6 +2107,9 @@ function setupHomeReview() {
       levels, excluded, id => homeCardPosition(id, seed));
     const { active, retry } = queue;
     renderModes(modes, progress, queue, mode, selectMode);
+    const shuffle = answerAction('シャッフル', startDeck);
+    shuffle.disabled = active.length < 2;
+    modes.append(shuffle);
     face.replaceChildren();
     actions.replaceChildren();
     // A retired or no-longer-due card advances to its successor, wrapping at the end.
