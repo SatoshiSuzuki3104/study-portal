@@ -938,6 +938,13 @@ def run_grove(browser, width):
     dialog.get_by_role("button", name="森で遊ぶ", exact=True).click()
     dialog.get_by_role("button", name="確定した学習報酬を確認", exact=True).click()
     dialog.get_by_text("収穫権：1回", exact=True).wait_for()
+    # Only one minute has accrued after the first 25-minute milestone.
+    # Real elapsed wall time and reopening the screen must not mature a plant.
+    growing = dialog.locator(".nx-grove-tree-hit[data-growth-stage='0']")
+    assert growing.count() == 1
+    growing.click()
+    assert dialog.get_by_text("種・苗・あと学習 24分", exact=True).is_visible()
+    assert dialog.locator(".nx-grove-harvest").is_disabled()
     page.reload(wait_until="domcontentloaded")
     launch.wait_for(timeout=30000)
     launch.click()
@@ -946,6 +953,7 @@ def run_grove(browser, width):
     dialog.get_by_role("button", name="確定した学習報酬を確認", exact=True).click()
     dialog.get_by_text("学習報酬を確認しました", exact=True).wait_for()
     dialog.get_by_text("収穫権：1回", exact=True).wait_for()
+    assert dialog.locator(".nx-grove-tree-hit[data-growth-stage='0']").count() == 1
     assert dialog.bounding_box()["width"] <= width
     page.once("dialog", lambda prompt: prompt.accept())
     dialog.get_by_role("button", name="筋トレを記録（自己申告）", exact=True).click()

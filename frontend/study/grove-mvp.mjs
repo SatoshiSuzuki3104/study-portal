@@ -2,13 +2,14 @@
 // Demo is a totally separate state; its fixture never enters the study ledger.
 import {
   createEcosystem,
+  TREE_REWARD_MS,
   ensureStageLayout,
   recordIslandProgress,
   rewardStudyTree,
 } from './grove-ecosystem.mjs';
 import { SPECIES } from './grove-catalog.mjs';
 
-const TREE_MS = 25 * 60_000;
+const TREE_MS = TREE_REWARD_MS;
 
 export function enqueueGroveStudy(ledger, sessionId) {
   const row = ledger.sessions.find((session) => session.id === sessionId);
@@ -45,6 +46,16 @@ export function claimGroveStudy(ledger, scope, seed, now) {
     throw Error('森の保存形式が不明です。上書きしません');
   const next = structuredClone(current);
   next.ecosystem = ensureStageLayout(next.ecosystem, scope);
+  if (
+    next.ecosystem.growthClockMs !== undefined &&
+    (!Number.isSafeInteger(next.ecosystem.growthClockMs) ||
+      next.ecosystem.growthClockMs < 0 ||
+      next.ecosystem.growthClockMs > next.ms)
+  )
+    throw Error('森の成長記録を確認してください。上書きしません');
+  // Upgrade only a nonempty account. Do not edit legacy trees or add a
+  // persistent field to a pristine account on a read-only claim.
+  if (next.ms > 0) next.ecosystem.growthClockMs = next.ms;
   for (const entry of ledger.groveStudyQueue || []) {
     if (next.claimed.includes(entry.id) || entry.end > now) continue;
     const row = ledger.sessions.find((session) => session.id === entry.id);
@@ -62,7 +73,10 @@ export function claimGroveStudy(ledger, scope, seed, now) {
     )
       continue;
     const oldCount = Math.floor(next.ms / TREE_MS);
-    next.ms += row.end - row.start;
+    const total = next.ms + (row.end - row.start);
+    if (!Number.isSafeInteger(total)) throw Error('確定学習時間が不正です');
+    next.ms = total;
+    next.ecosystem.growthClockMs = next.ms;
     const count = Math.floor(next.ms / TREE_MS);
     if (count <= oldCount) continue;
     next.ecosystem = recordIslandProgress(

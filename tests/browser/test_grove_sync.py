@@ -34,7 +34,7 @@ def run(browser):
           const remoteInitial = core.emptyLedger();
           remoteInitial.sessions.push({
             id: 'study', qualification: 'met', subject: '', mode: 'nexus',
-            review: false, start: now - 75*60000, end: now - 2
+            review: false, start: now - 76*60000, end: now - 2
           });
           adapter.enqueueGroveStudy(remoteInitial, 'study');
           adapter.claimGroveStudy(remoteInitial, scope, 'isolated-seed', now - 2);
@@ -98,7 +98,7 @@ def run(browser):
           await repository.update(scope, saved => {
             saved.grove.ecosystem = ecosystem.harvestTree(saved.grove.ecosystem, {
               scope, id:'pc-harvest-two', ordinal: 2,
-              treeId:saved.grove.ecosystem.trees[0].id, at:now
+              treeId:saved.grove.ecosystem.trees[1].id, at:now
             }, now);
           });
           const racing = await local.commit(scope, {
@@ -229,7 +229,7 @@ def run_two_devices(browser, asymmetric=False):
               window.fixtureHarvest = (id, ordinal) => repository.update(scope, saved => {
                 const now = clock();
                 saved.grove.ecosystem = ecosystem.harvestTree(saved.grove.ecosystem, {
-                  scope, id, ordinal, treeId:saved.grove.ecosystem.trees[0].id, at:now
+                  scope, id, ordinal, treeId:saved.grove.ecosystem.trees[ordinal-1].id, at:now
                 }, now);
               });
             }""",

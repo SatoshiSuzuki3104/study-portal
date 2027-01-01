@@ -604,12 +604,15 @@ test('scoped stage layout migration only adds metadata, preserving legacy reward
   const migrated = adapter.claimGroveStudy(ledger, scope, 'unused-seed', at);
   assert.deepEqual(migrated.ecosystem.stageLayout, { version: 1, scope });
   assert.deepEqual(
-    { ...migrated.ecosystem, stageLayout: undefined },
+    { ...migrated.ecosystem, stageLayout: undefined, growthClockMs: undefined },
     {
       ...before.ecosystem,
       stageLayout: undefined,
+      growthClockMs: undefined,
     },
   );
+  assert.equal(migrated.ecosystem.growthClockMs, 25 * 60_000);
+  assert.equal(core.treeGrowth(migrated.ecosystem, ecosystem.trees[0]).mature, true);
   assert.equal(adapter.availableHarvestOrdinals(migrated.ecosystem).length, 1);
   assert.deepEqual(adapter.claimGroveStudy(ledger, scope, 'unused-seed', at), migrated);
   assert.deepEqual(JSON.parse(JSON.stringify(migrated)), migrated);
@@ -898,4 +901,65 @@ test('all 50 processing recipes have reachable materials and consume exactly onc
     );
     assert.equal(core.processMaterial(done, event, at), done);
   }
+});
+
+test('confirmed learning alone advances six growth stages, harvest starts regrowth, credits stay exact', async () => {
+  const core = await load();
+  const adapter = await import('../../frontend/study/grove-mvp.mjs');
+  const { harvestRoom, harvestFromHome } = await import('../../frontend/study/grove-explore.mjs');
+  const { emptyLedger } = await import('../../frontend/study/roadmap-core.mjs');
+  const ledger = emptyLedger();
+  let now = at - 120 * 60000;
+  let index = 0;
+  function study(minutes) {
+    const id = 'growth-' + ++index;
+    const start = now;
+    now += minutes * 60000;
+    ledger.sessions.push({ id, start, end: now, mode: 'nexus', review: false });
+    assert.equal(adapter.enqueueGroveStudy(ledger, id), true);
+    return adapter.claimGroveStudy(ledger, scope, 'growth-seed', now).ecosystem;
+  }
+  let state = study(25);
+  const id = state.trees[0].id;
+  const first = () => state.trees.find((tree) => tree.id === id);
+  const growth = () => core.treeGrowth(state, first());
+  // Weather / elapsed time / preview and repeated claim cannot mature the seed.
+  assert.equal(growth().stage, 0);
+  const unchanged = structuredClone(state);
+  state = adapter.claimGroveStudy(ledger, scope, 'growth-seed', now + 600000).ecosystem;
+  assert.deepEqual(state, unchanged);
+  ledger.homeHarvestTarget = 'all';
+  assert.equal(harvestFromHome(ledger, scope, now), 0);
+  assert.throws(
+    () => core.harvestTree(state, { id: 'early', scope, treeId: id, at: now, ordinal: 1 }, now),
+    /成長中/,
+  );
+  assert.equal(
+    harvestRoom(state, { id: 'auto-early', scope, at: now, island: 0, confirmed: true }, now),
+    state,
+  );
+  assert.deepEqual(adapter.availableHarvestOrdinals(state), [1]);
+  for (let stage = 1; stage <= 5; stage++) {
+    state = study(5);
+    assert.equal(growth().stage, stage);
+    assert.equal(growth().remainingMs, (5 - stage) * 5 * 60000);
+  }
+  assert.equal(state.trees.length, 2);
+  assert.equal(core.treeGrowth(state, state.trees[1]).stage, 0);
+  const event = { id: 'growth-harvest', scope, treeId: id, at: now, ordinal: 1 };
+  state = core.harvestTree(state, event, now);
+  assert.equal(growth().stage, 0);
+  assert.equal(state.lots.length, 1);
+  assert.equal(core.harvestTree(state, event, now), state);
+  assert.throws(
+    () => core.harvestTree(state, { ...event, id: 'early-second', ordinal: 2 }, now),
+    /成長中/,
+  );
+  ledger.grove.ecosystem = state;
+  state = study(25);
+  assert.equal(growth().mature, true);
+  assert.equal(core.treeGrowth(state, state.trees[1]).mature, true);
+  assert.equal(state.trees.length, 3);
+  assert.deepEqual(adapter.availableHarvestOrdinals(state), [2, 3]);
+  assert.equal(state.lots.length, 1);
 });

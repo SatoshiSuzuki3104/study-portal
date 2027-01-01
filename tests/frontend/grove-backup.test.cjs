@@ -76,7 +76,7 @@ test('older divergent backup cannot resurrect spent rights or replace a forest',
       id: 'harvest-two',
       scope,
       ordinal: 2,
-      treeId: ledger.grove.ecosystem.trees[0].id,
+      treeId: ledger.grove.ecosystem.trees[1].id,
       at: at + 1,
     },
     at + 1,
@@ -125,7 +125,13 @@ async function processedFixture(withFlavour = false, withFantasy = false) {
   }
   adapter.claimGroveStudy(ledger, scope, 'fixture-seed', at);
   let state = ledger.grove.ecosystem;
-  const treeId = (speciesId) => state.trees.find((tree) => tree.speciesId === speciesId).id;
+  const treeId = (speciesId) => {
+    const tree = state.trees.find(
+      (tree) => tree.speciesId === speciesId && ecosystem.treeGrowth(state, tree).mature,
+    );
+    assert.ok(tree, 'mature fixture tree for ' + speciesId);
+    return tree.id;
+  };
   let ordinal = 0;
   for (const speciesId of [
     'tomato',
@@ -183,7 +189,9 @@ async function processedFixture(withFlavour = false, withFantasy = false) {
       at,
     );
   }
-  const parent = state.trees.find((tree) => tree.speciesId === 'star-tree');
+  const parent = state.trees.find(
+    (tree) => tree.speciesId === 'star-tree' && ecosystem.treeGrowth(state, tree).mature,
+  );
   state = ecosystem.fuseCelestialTrees(
     state,
     {
@@ -455,7 +463,10 @@ test('three-stage tomato processing survives verified backup and restores exact 
   const [, , , ecosystem] = await modules;
   let state = ledger.grove.ecosystem;
   const harvest = (speciesId, ordinal) => {
-    const tree = state.trees.find((row) => row.speciesId === speciesId);
+    const tree = state.trees.find(
+      (row) => row.speciesId === speciesId && ecosystem.treeGrowth(state, row).mature,
+    );
+    assert.ok(tree, 'mature fixture tree for ' + speciesId);
     state = ecosystem.harvestTree(
       state,
       { id: 'chain-harvest-' + ordinal, scope, at, ordinal, treeId: tree.id },
@@ -483,4 +494,27 @@ test('three-stage tomato processing survives verified backup and restores exact 
   const target = core.emptyLedger();
   backup.restoreVerifiedGroveBackup(target, data, scope, at, qualifications);
   assert.deepEqual(target.grove.ecosystem, state);
+});
+
+test('growth clock and harvest start markers survive exact transfer and reject inconsistent growth records', async () => {
+  const { backup, core, ecosystem, ledger } = await fixture();
+  const file = await backup.createGroveBackup(ledger, scope, at, qualifications);
+  const data = await backup.verifyGroveBackup(file, scope, at, qualifications);
+  const target = core.emptyLedger();
+  backup.restoreVerifiedGroveBackup(target, data, scope, at, qualifications);
+  const state = target.grove.ecosystem;
+  assert.equal(state.growthClockMs, target.grove.ms);
+  assert.equal(ecosystem.treeGrowth(state, state.trees[0]).stage, 0);
+  assert.equal(ecosystem.treeGrowth(state, state.trees[1]).mature, true);
+  assert.equal(ecosystem.treeGrowth(state, state.trees[2]).stage, 0);
+  for (const change of [
+    (g) => g.growthClockMs++,
+    (g) => delete g.trees[0].growthStartMs,
+    (g) => g.events.find((e) => e.id === 'harvest-one').growthStartMs--,
+    (g) => (g.trees[2].growthStartMs = 0),
+  ]) {
+    const invalid = structuredClone(ledger);
+    change(invalid.grove.ecosystem);
+    await assert.rejects(backup.createGroveBackup(invalid, scope, at, qualifications));
+  }
 });
