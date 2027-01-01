@@ -1,17 +1,59 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 
-test('meadow harvest art maps only the four existing ingredient species', async () => {
+test('all registered meadow species have painted crop families, other stages stay unchanged', async () => {
   const { cropVisualRow } = await import('../../frontend/study/grove-scene.mjs');
   const { TREE_SPECIES } = await import('../../frontend/study/grove-tree-catalog.mjs');
-  const ids = ['pantry-tomato', 'pantry-rice', 'pantry-flour', 'pantry-carrot'];
-  ids.forEach((id, index) => {
-    assert.equal(cropVisualRow('meadow', id), index);
+  const ids = [
+    'pantry-tomato',
+    'pantry-rice',
+    'pantry-flour',
+    'pantry-carrot',
+    'pantry-oil',
+    'pantry-water',
+    'pantry-egg',
+    'pantry-salt',
+    'star-tree',
+    'constellation-iv',
+    'oak',
+  ];
+  ids.forEach((id, index) => assert.equal(cropVisualRow('meadow', id), index));
+  TREE_SPECIES.forEach(({ id }) => {
+    const row = cropVisualRow('meadow', id);
+    assert.ok(Number.isInteger(row) && row >= 0 && row < 14, id);
     assert.equal(cropVisualRow('desert', id), null);
-    assert.ok(TREE_SPECIES.some((tree) => tree.id === id));
   });
-  assert.equal(cropVisualRow('meadow', 'oak'), null);
   assert.equal(cropVisualRow('meadow', 'unknown'), null);
+});
+
+test('painted patches grow toward the foreground and remain inside the scene at full capacity', async () => {
+  const { forestPlots, meadowPatchScale } = await import('../../frontend/study/grove-scene.mjs');
+  const plots = forestPlots('meadow');
+  assert.equal(plots.length, 25);
+  for (const cell of plots) {
+    for (const count of [1, 11, 25]) {
+      const scale = meadowPatchScale(cell, count);
+      assert.ok(scale >= cell.size);
+      assert.ok(cell.x - scale * 128 >= 8 - 1e-8);
+      assert.ok(cell.x + scale * 128 <= 1192 + 1e-8);
+    }
+    assert.ok(meadowPatchScale(cell, 11) >= meadowPatchScale(cell, 25));
+  }
+  const inner = plots.filter((p) => p.x > 200 && p.x < 1000).sort((a, b) => a.y - b.y);
+  assert.ok(meadowPatchScale(inner.at(-1), 11) > meadowPatchScale(inner[0], 11));
+});
+
+test('the transparent atlas has all 70 cells and stays below 1 MB', () => {
+  const atlas = fs.readFileSync(path.join(__dirname, '../../assets/grove-worlds/crops.webp'));
+  assert.equal(atlas.toString('ascii', 0, 4), 'RIFF');
+  assert.equal(atlas.toString('ascii', 8, 12), 'WEBP');
+  assert.equal(atlas.toString('ascii', 12, 16), 'VP8X');
+  assert.equal(atlas[20] & 0x10, 0x10);
+  assert.equal(atlas.readUIntLE(24, 3) + 1, 224 * 5);
+  assert.equal(atlas.readUIntLE(27, 3) + 1, 192 * 14);
+  assert.ok(atlas.length < 1_000_000);
 });
 
 test('five visual phases advance without changing the harvest contract', async () => {

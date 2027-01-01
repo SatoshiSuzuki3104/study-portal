@@ -693,7 +693,7 @@ def run_grove(browser, width):
     page.wait_for_timeout(450)
     assert rabbit.get_attribute("style") != before
     assert dialog.bounding_box()["width"] >= width * 0.94
-    stage.locator('canvas[data-crop-art="ready"]').wait_for()
+    stage.locator('canvas[data-crop-art="ready"][data-crop-count="11"]').wait_for()
     for crop in ("トマト", "米", "薄力粉", "にんじん"):
         assert stage.get_by_role("button", name=crop + "の木を選択", exact=True).count() == 1
     tomato = stage.get_by_role("button", name="トマトの木を選択", exact=True)

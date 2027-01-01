@@ -17,21 +17,49 @@ const W = 1200;
 const H = 800;
 const SCALE = 3.62;
 
-// One original transparent atlas, used by four existing food IDs. It is
-// loaded only in the meadow pilot. Never change records, yields or credits.
+// Hand-painted meadow patches, independent of the saved species and harvest
+// contract. Each family has four growth stages and a harvested frame.
 const CROP_ROWS = Object.freeze({
   'pantry-tomato': 0,
   'pantry-rice': 1,
   'pantry-flour': 2,
   'pantry-carrot': 3,
+  'pantry-oil': 4,
+  'pantry-water': 5,
+  'pantry-egg': 6,
+  'pantry-salt': 7,
+  'star-tree': 8,
+  oak: 10,
 });
-const CROP_FRAME_WIDTH = 208;
-const CROP_FRAME_HEIGHT = 176;
+const CROP_FRAME_WIDTH = 224;
+const CROP_FRAME_HEIGHT = 192;
+const CROP_ROW_COUNT = 14;
+const PATCH_WIDTH = 256;
+const PATCH_HEIGHT = 224;
+const PATCH_ROOT = 204;
 let cropAtlas;
 let cropAtlasRequest;
 
 export function cropVisualRow(biomeId, speciesId) {
-  return biomeId === 'meadow' && Object.hasOwn(CROP_ROWS, speciesId) ? CROP_ROWS[speciesId] : null;
+  if (biomeId !== 'meadow' || !speciesById.has(speciesId)) return null;
+  if (Object.hasOwn(CROP_ROWS, speciesId)) return CROP_ROWS[speciesId];
+  // Representative botanical families for remaining existing species. The
+  // inspector and material inventory still use the exact original species.
+  if (/constellation|meteor|nebula|galaxy|binary|first-star|moon|aurora/.test(speciesId)) return 9;
+  if (/star|sun|cherry|maple|dream|lotus/.test(speciesId)) return 8;
+  if (/mushroom|fungus|shiitake|shimeji|enoki|maitake/.test(speciesId)) return 13;
+  if (/apple|plum|berry|lemon|mango|persimmon|banana|orange|grape|fruit|cacao/.test(speciesId))
+    return 11;
+  if (/oak|chestnut|nut|palm/.test(speciesId)) return 10;
+  if (/rice|bamboo/.test(speciesId)) return 1;
+  if (/wheat|flour|pasta|bread|barley|noodle/.test(speciesId)) return 2;
+  if (/carrot|radish|turnip|potato|onion/.test(speciesId)) return 3;
+  if (/olive|oil|sunflower|butter|honey/.test(speciesId)) return 4;
+  if (/water|wave|ice|snow|steam|glow/.test(speciesId)) return 5;
+  if (/egg/.test(speciesId)) return 6;
+  if (/salt|sugar|crystal|amber/.test(speciesId)) return 7;
+  if (/tomato|pepper|chili/.test(speciesId)) return 0;
+  return 12;
 }
 
 // These are strictly visual phases. Harvest eligibility continues to come
@@ -54,7 +82,12 @@ function loadCropAtlas() {
     function finish(ok) {
       clearTimeout(timeout);
       image.onload = image.onerror = null;
-      if (ok && image.naturalWidth === 1040 && image.naturalHeight === 704) cropAtlas = image;
+      if (
+        ok &&
+        image.naturalWidth === CROP_FRAME_WIDTH * 5 &&
+        image.naturalHeight === CROP_FRAME_HEIGHT * CROP_ROW_COUNT
+      )
+        cropAtlas = image;
       resolve(cropAtlas ?? null);
     }
     image.onload = () => finish(true);
@@ -74,7 +107,7 @@ function drawCropFrame(ctx, atlas, row, frame, width, height) {
     CROP_FRAME_WIDTH,
     CROP_FRAME_HEIGHT,
     -width / 2,
-    -height,
+    -height * (178 / CROP_FRAME_HEIGHT),
     width,
     height,
   );
@@ -83,10 +116,20 @@ function drawCropFrame(ctx, atlas, row, frame, width, height) {
 // Bending increases toward the leaf tips; the root stays at the saved
 // terrain anchor. Use the original scene's frame loop, no extra timers.
 function drawCropWind(ctx, sprite, wind) {
-  for (let y = 0; y < 208; y += 26) {
-    const h = Math.min(27, 208 - y);
-    const shift = wind * Math.pow(Math.max(0, 196 - y) / 196, 2);
-    ctx.drawImage(sprite, 0, y, 192, h, -96 + shift, y - 196, 192, h);
+  for (let y = 0; y < PATCH_HEIGHT; y += 28) {
+    const h = Math.min(29, PATCH_HEIGHT - y);
+    const shift = wind * Math.pow(Math.max(0, PATCH_ROOT - y) / PATCH_ROOT, 2);
+    ctx.drawImage(
+      sprite,
+      0,
+      y,
+      PATCH_WIDTH,
+      h,
+      -PATCH_WIDTH / 2 + shift,
+      y - PATCH_ROOT,
+      PATCH_WIDTH,
+      h,
+    );
   }
 }
 
@@ -708,6 +751,32 @@ export function forestPlots(id) {
     .sort((a, b) => a.order - b.order);
 }
 
+// Preserve the pigment and opacity of the painted assets. The vector tint
+// deliberately washes out distant shapes; applying it to paintings made
+// daylight crops look translucent and detached from the field.
+function meadowCropLighting(ctx, light) {
+  ctx.save();
+  ctx.globalCompositeOperation = 'source-atop';
+  ctx.fillStyle = light.night
+    ? '#182b514d'
+    : light.twilight > 0.35
+      ? '#a75b2617'
+      : light.weather >= 2
+        ? '#354c3b0c'
+        : '#ffdb8706';
+  ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+  ctx.restore();
+}
+
+// The plot coordinates and selection stay unchanged; sparse beds occupy a
+// generous patch, while a fully planted island leaves room for its neighbors.
+export function meadowPatchScale(cell, count) {
+  const sparse = Math.max(0, Math.min(1, (25 - count) / 14));
+  const extent = cell.size * (1.2 + 0.52 * sparse);
+  const edge = (2 * Math.min(cell.x - 8, W - 8 - cell.x)) / PATCH_WIDTH;
+  return Math.min(extent, edge);
+}
+
 function lighting(ctx, id, light, depth) {
   const palette = environments[id];
   const deep = id === 'abyss' || id === 'vent';
@@ -903,23 +972,25 @@ function treesFor(entries, id, light, atlas, visual) {
   return [...entries]
     .sort((a, b) => a.cell.y - b.cell.y)
     .map(({ cell, species, tree }) => {
-      const sprite = n('canvas');
-      sprite.width = 192;
-      sprite.height = 208;
-      const g = sprite.getContext('2d');
       const crop = atlas ? cropVisualRow(id, species.id) : null;
+      const sprite = n('canvas');
+      sprite.width = crop !== null ? PATCH_WIDTH : 192;
+      sprite.height = crop !== null ? PATCH_HEIGHT : 208;
+      const g = sprite.getContext('2d');
+      const patchScale = crop !== null ? meadowPatchScale(cell, entries.length) : cell.size;
       let frame = -1;
       function repaint(next) {
-        g.clearRect(0, 0, 192, 208);
+        g.clearRect(0, 0, sprite.width, sprite.height);
         g.save();
-        g.translate(96, 196);
-        if (crop !== null) drawCropFrame(g, atlas, crop, next, 192, 160);
+        g.translate(sprite.width / 2, crop !== null ? PATCH_ROOT : 196);
+        if (crop !== null) drawCropFrame(g, atlas, crop, next, PATCH_WIDTH, 216);
         else {
           g.scale(SCALE, SCALE);
           bed(g, species, id, cell.order);
         }
         g.restore();
-        lighting(g, id, light, cell.size);
+        if (crop !== null) meadowCropLighting(g, light);
+        else lighting(g, id, light, cell.size);
         frame = next;
       }
       repaint(3);
@@ -938,7 +1009,7 @@ function treesFor(entries, id, light, atlas, visual) {
           }
           ctx.save();
           ctx.translate(cell.x, cell.y);
-          ctx.scale(cell.size, cell.size);
+          ctx.scale(patchScale, patchScale);
           if (['ocean', 'coral'].includes(id)) {
             ctx.save();
             ctx.scale(SCALE, SCALE);
@@ -947,8 +1018,9 @@ function treesFor(entries, id, light, atlas, visual) {
           } else {
             const shift = (600 - light.x) * 0.09;
             if (crop !== null) {
-              oval(ctx, shift / 2, 2, 46 + Math.abs(shift) * 0.3, 9, '#22391c35', -shift * 0.003);
-              oval(ctx, 0, 0, 30, 5, '#213b332c');
+              // Soft contact shadow under the whole spreading patch.
+              oval(ctx, shift / 2, 3, 79 + Math.abs(shift) * 0.25, 12, '#2337162b', -shift * 0.003);
+              oval(ctx, 0, 1, 55, 7, '#24351935');
             } else {
               oval(ctx, shift / 2, 3, 54 + Math.abs(shift) * 0.42, 13, '#102b383d', -shift * 0.003);
               oval(ctx, 0, 1, 24, 7, '#15282e57');
@@ -991,8 +1063,15 @@ export function animalTrail(id, species, i, entries, fit = 1, trails = []) {
     const size = fit * animalScale(species.id) * (flying ? 0.85 : 0.42 + y / 1100);
     const radius = 42 * size;
     const blocked = entries
-      .filter(({ cell }) => y >= cell.y - 190 * cell.size && y - 80 * size <= cell.y + 6)
-      .map(({ cell }) => [cell.x - 94 * cell.size - radius, cell.x + 94 * cell.size + radius]);
+      .filter(({ cell }) => {
+        const depth = id === 'meadow' ? meadowPatchScale(cell, entries.length) : cell.size;
+        return y >= cell.y - 190 * depth && y - 80 * size <= cell.y + 6;
+      })
+      .map(({ cell }) => {
+        const half =
+          id === 'meadow' ? 110 * meadowPatchScale(cell, entries.length) : 94 * cell.size;
+        return [cell.x - half - radius, cell.x + half + radius];
+      });
     let start = 62 + radius;
     const end = 1138 - radius;
     blocked.push([end, Infinity]);
@@ -1265,13 +1344,16 @@ function animateGrove(
     ).href;
   }
   // A failed or unavailable art request retains the previous vector render.
-  // The lazy atlas is shared by all four crops and reuses the existing cache.
-  if (entries.some(({ species }) => cropVisualRow(id, species.id) !== null)) {
+  // The atlas is shared by all meadow patches and reuses the existing cache.
+  const cropCount = entries.filter(({ species }) => cropVisualRow(id, species.id) !== null).length;
+  if (cropCount) {
     canvas.dataset.cropArt = atlas ? 'ready' : 'loading';
+    canvas.dataset.cropCount = String(atlas ? cropCount : 0);
     if (!atlas)
       void loadCropAtlas().then((image) => {
         atlas = image;
         canvas.dataset.cropArt = image ? 'ready' : 'fallback';
+        canvas.dataset.cropCount = String(image ? cropCount : 0);
         if (!image) return;
         key = '';
         // Do not reset genuine growth age, but give the harvest animation a
