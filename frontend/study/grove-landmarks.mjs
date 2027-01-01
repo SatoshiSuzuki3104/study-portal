@@ -458,7 +458,7 @@ const regions = {
   dream: [300, 0, 560, 214],
   machine: [423, 40, 104, 143],
   cloud: [675, 62, 203, 150],
-  meadow: [128, 10, 491, 170],
+  meadow: [236, 253, 734, 136],
 };
 export function reflections(id, image) {
   if (!regions[id]) return null;

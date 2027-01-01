@@ -147,7 +147,7 @@ def check_browser(browser, width):
     notes.locator("summary").click()
     notes.locator("textarea").first.fill(json.dumps(NOTE, ensure_ascii=False))
     notes.get_by_role("button", name="形式検査", exact=False).click()
-    with page.expect_response(lambda r: r.url.endswith("/rpc/study_portal_commit")):
+    with page.expect_response(lambda r: r.url.endswith("/rpc/study_portal_commit"), timeout=25000):
         notes.get_by_role("button", name="研究ライブラリに保存").click()
     notes.get_by_role("button", name="読込：" + NOTE["question"]).wait_for()
 
