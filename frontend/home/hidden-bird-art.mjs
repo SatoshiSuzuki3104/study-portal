@@ -190,3 +190,223 @@ function drawRareBird(ctx, rect, species, phase) {
   }
   ctx.restore();
 }
+
+// Field notes are independent of encounter weights and never affect saved sightings.
+export const BIRD_GUIDE = {
+  woodcock: {
+    scientific: 'Scolopax minor',
+    habitat: '北米東部の森林、草地、林縁',
+    reason: '体を前後に揺らす独特の歩行。NEXUSの野鳥さがしのきっかけになった鳥。',
+    behavior:
+      '長い嘴で土を探ってミミズなどを捕らえる。揺れ歩きが土中のミミズを動かす可能性はあるが、確定した理由ではない。',
+    source: 'https://www.allaboutbirds.org/guide/American_Woodcock/overview',
+    sourceName: 'Cornell Lab of Ornithology',
+    footage: {
+      file: 'woodcock.gif',
+      source: 'https://commons.wikimedia.org/wiki/File:Woodcock_dancing_(36623).webm',
+      author: 'Rhododendrites',
+      license: 'CC BY-SA 4.0',
+      licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+      caption: '土の上で揺れながら向きを変える姿',
+      width: 216,
+      height: 122,
+      sha256: 'a7fff1f3ea91bd699a8f9d4a89ea16654a0a755eec7063d093efcda2459dc322',
+    },
+  },
+  tit: {
+    scientific: 'Aegithalos caudatus japonicus',
+    habitat: '北海道の森林や樹木のある公園',
+    reason: '白い顔と長い尾、枝先を軽やかに渡る小さな姿。ホップと首傾げのモチーフ。',
+    behavior: 'エナガの北海道亜種。枝先で昆虫やクモを探し、冬は羽毛を膨らませると丸く見える。',
+    source: 'https://www.ffpri.go.jp/skk/kenkyushokai/sikokudoshokubutu/enaga.html',
+    sourceName: '森林総合研究所',
+  },
+  kingfisher: {
+    scientific: 'Alcedo atthis',
+    habitat: '河川、池、湖などの水辺',
+    reason: '鮮やかな青と橙、素早い水面へのダイブ。',
+    behavior: '水辺の枝から小魚を狙い、水に飛び込む。羽の微細構造によって青く見える。',
+    source: 'https://www.rspb.org.uk/birds-and-wildlife/kingfisher',
+    sourceName: 'RSPB',
+    footage: {
+      file: 'kingfisher.gif',
+      source: 'https://commons.wikimedia.org/wiki/File:Kingfisher_2025_09_28_01.webm',
+      author: 'Alexis Lours',
+      license: 'CC BY 4.0',
+      licenseUrl: 'https://creativecommons.org/licenses/by/4.0',
+      caption: '枝の上で頭の向きを変える姿',
+      width: 216,
+      height: 192,
+      sha256: '07540c011bb3fa784e7e55ad9ff190057c9772f13557a0367db1b4274e6ffefb',
+    },
+  },
+  hoopoe: {
+    scientific: 'Upupa epops',
+    habitat: 'ヨーロッパ、アフリカ、アジアの開けた場所',
+    reason: '扇のように広がる冠羽。着地時などに冠羽を立てる姿を再現。',
+    behavior: '黒白の翼と長く細い嘴を持ち、地面で昆虫などを探す。',
+    source: 'https://www.artis.nl/en/artis-zoo/what-to-explore-in-artis-zoo/eurasian-hoopoe',
+    sourceName: 'ARTIS',
+    footage: {
+      file: 'hoopoe.gif',
+      source: 'https://commons.wikimedia.org/wiki/File:Upupa_epops_-_Common_hoopoe.webm',
+      author: 'Hectonichus',
+      license: 'CC BY-SA 4.0',
+      licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
+      caption: '地面で体や頭を動かす姿',
+      width: 208,
+      height: 156,
+      sha256: '37c7a334bd5ff3aa3c2bcb5c4c9c651fe0179eb40fad83bbe8c731b68c3e8df1',
+    },
+  },
+  ptarmigan: {
+    scientific: 'Lagopus muta',
+    habitat: '極地・高山の岩礫地やツンドラ',
+    reason: 'ふっくらした体と羽毛のある足で雪上を歩く姿。',
+    behavior: '冬は白く、夏は褐色の保護色になる。羽毛のある足は雪上の移動にも役立つ。',
+    source: 'https://www.allaboutbirds.org/guide/Rock_Ptarmigan/',
+    sourceName: 'Cornell Lab of Ornithology',
+    footage: {
+      file: 'ptarmigan.gif',
+      source:
+        'https://commons.wikimedia.org/wiki/File:Rock_ptarmigan_(Lagopus_muta)_at_Skaftafell_National_Park,_Iceland.webm',
+      author: 'Jason Eppink',
+      license: 'CC BY 2.0',
+      licenseUrl: 'https://creativecommons.org/licenses/by/2.0',
+      caption: '岩礫地で動くアイスランドの個体',
+      width: 208,
+      height: 156,
+      sha256: '42143580884ec637a3d1717ff89417bdc92533988b000c38564ada6eaf6d809c',
+    },
+  },
+  snowyOwl: {
+    scientific: 'Bubo scandiacus',
+    habitat: '北極圏のツンドラなど',
+    reason: '白い羽毛に黄色い目。静かな姿からの首の動きと瞬き。',
+    behavior: '開けた場所で待ち伏せし、視覚と聴覚を使って小動物などを捕らえる。',
+    source: 'https://www.allaboutbirds.org/guide/Snowy_Owl/lifehistory',
+    sourceName: 'Cornell Lab of Ornithology',
+    footage: {
+      file: 'snowyOwl.gif',
+      source: 'https://commons.wikimedia.org/wiki/File:2023-02-17_ZOO_LJUBLJANA_-_bird_39.webm',
+      author: 'NaIzletuSi ™',
+      license: 'CC BY 3.0',
+      licenseUrl: 'https://creativecommons.org/licenses/by/3.0',
+      caption: '飼育個体の小さな首の動き',
+      width: 216,
+      height: 122,
+      sha256: '3fd3c275b94fc5a9af78740e6cfb2642520149db5bf6d6ab138ed8522d75290f',
+    },
+  },
+  shoebill: {
+    scientific: 'Balaeniceps rex',
+    habitat: 'アフリカ東部・中央部の湿地',
+    reason: '大きな嘴で長く静止し、突然動く。お辞儀との落差が面白い。',
+    behavior:
+      '水辺で魚が近づくまでじっと待ち、すばやく捕らえる。飼育下では頭を下げるbowingも観察される。',
+    source: 'https://animals.sandiegozoo.org/animals/shoebill',
+    sourceName: 'San Diego Zoo',
+    extraSource: 'https://www.tokyo-zoo.net/en/ueno/blog/14423/index.html',
+    footage: {
+      file: 'shoebill.gif',
+      source: 'https://commons.wikimedia.org/wiki/File:Shoebill_(Balaeniceps_rex).webm',
+      author: 'Les Nuits Photographiques',
+      license: 'CC BY 3.0',
+      licenseUrl: 'https://creativecommons.org/licenses/by/3.0',
+      caption: '静止しながら微妙に頭を動かす飼育個体',
+      width: 192,
+      height: 196,
+      sha256: 'b9b4b89681b62234aa70062457899b08404a735801a76f8a5571dcb9c7cca420',
+    },
+  },
+};
+
+export const BIRD_MEDALS = [
+  { threshold: 1, name: '初発見章', style: 'first' },
+  { threshold: 2, name: '銅章', style: 'bronze' },
+  { threshold: 3, name: '銀章', style: 'silver' },
+  { threshold: 5, name: '金章', style: 'gold' },
+];
+
+// Counts are derived from the existing scope-scoped, unique sighting records.
+export function birdMedals(rows) {
+  const counts = Object.fromEntries(Object.keys(SPECIES).map((id) => [id, 0]));
+  const seen = new Set();
+  for (const row of rows) {
+    if (!row.id || !Object.hasOwn(counts, row.species) || seen.has(row.id)) continue;
+    seen.add(row.id);
+    counts[row.species]++;
+  }
+  return {
+    counts,
+    allDiscovered: Object.values(counts).every((count) => count > 0),
+    species: Object.fromEntries(
+      Object.entries(counts).map(([id, count]) => [
+        id,
+        {
+          earned: BIRD_MEDALS.filter(({ threshold }) => count >= threshold),
+          next: BIRD_MEDALS.find(({ threshold }) => count < threshold) || null,
+        },
+      ]),
+    ),
+  };
+}
+
+// Japan has a fixed UTC+09:00 offset. A week is Monday 04:00 JST to the next
+// Monday 04:00 JST, including weeks that span a month or calendar year.
+const DAY_MS = 86400000;
+const JST_OFFSET = 9 * 60 * 60 * 1000;
+const WEEK_START_HOUR_MS = 4 * 60 * 60 * 1000;
+
+export function birdWeekStart(timestamp) {
+  const day = Math.floor((timestamp + JST_OFFSET - WEEK_START_HOUR_MS) / DAY_MS);
+  const daysSinceMonday = (((day + 3) % 7) + 7) % 7;
+  return (day - daysSinceMonday) * DAY_MS - JST_OFFSET + WEEK_START_HOUR_MS;
+}
+
+// Build historical awards from existing sightings rather than resetting or
+// incrementing a separate stored counter. This makes sync and reload idempotent.
+export function birdMedalWeeks(rows, now = Date.now()) {
+  const current = birdWeekStart(now);
+  const byId = new Map();
+  for (const row of rows) {
+    if (
+      !row.id ||
+      !Object.hasOwn(SPECIES, row.species) ||
+      !Number.isFinite(row.foundAt) ||
+      row.foundAt < 0 ||
+      row.foundAt > now
+    )
+      continue;
+    const previous = byId.get(row.id);
+    if (!previous || row.foundAt < previous.foundAt) byId.set(row.id, row);
+  }
+  const groups = new Map([[current, []]]);
+  for (const row of byId.values()) {
+    const start = birdWeekStart(row.foundAt);
+    if (!groups.has(start)) groups.set(start, []);
+    groups.get(start).push(row);
+  }
+  return [...groups.entries()]
+    .sort(([a], [b]) => b - a)
+    .map(([start, sightings]) => ({
+      start,
+      end: start + 7 * DAY_MS,
+      current: start === current,
+      ...birdMedals(sightings),
+    }));
+}
+
+// Award notification for a newly committed sighting only, at its own week and
+// deterministic event order (including simultaneous timestamps across tabs).
+export function birdWeeklyAward(rows, sightingId) {
+  const sighting = rows.find((row) => row.id === sightingId);
+  if (!sighting || !Object.hasOwn(SPECIES, sighting.species) || !Number.isFinite(sighting.foundAt))
+    return null;
+  const earlier = rows.filter(
+    (row) =>
+      row.foundAt < sighting.foundAt || (row.foundAt === sighting.foundAt && row.id <= sighting.id),
+  );
+  const week = birdMedalWeeks(earlier, sighting.foundAt)[0];
+  return BIRD_MEDALS.find(({ threshold }) => week.counts[sighting.species] === threshold) || null;
+}
