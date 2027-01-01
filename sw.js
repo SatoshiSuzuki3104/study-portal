@@ -1,5 +1,5 @@
 const CACHE =
-  'study-portal-v6.0-shared-ui-final-3-statistics-6-range-integrity-7-regression-8-clock-axis-5-startup-gallery-14-scenes105-observers-home-labo1-watercolor-logo-20261209-discovery-39-eso-gallery-planets-size-lazy-memory1-lazy-world6-axis10-etag1-restore512-backup521-restore521-mobile-layout-discovery40-audit-v91-css-air-intervals-discovery-history-utc-chart-datum-gaps-photos228-card-backup521-review-first95-study-protection-discovery-preservation-audit-collapse-finite-event-ledger-chart-details-attempt-backup-egress485-analytics-layers-observation-cards-backdrop566-observation-quality-intelligence-home-storage-startup-weather1-news-fields-nature517-home-weather-research-legacy-snapshot-origin2-direct511-dialogue545-exp615-discovery-dialogue-panel-discovery-owner-ai-origin3-home-conversation-navigation-scroll-scheduled-digest-observation-list-science-evidence-home-central1-area-all1-previous-edition-home-portraits1-welcome1-home-todo1-news-filters1-news-previews1-knowledge-discovery1-home-redesign1-gallery-focus1-chart-preview1-atlas693-coverage1-forecast-history1-precision529-wx-area1-atlas2-atlas3-atlas4-public-run-errors-exp-news-archive1-photo-filter1-paper-discovery1-paper-keywords1-paper-quality1-final03-cosmos-final04-photos3-media2-obs5-photos9-roadmap1-grove-mvp1-facilities28-journal-grove-world1-explore1-aquatic1-grove-backup859-paper860-grove-sync859-home840-cuisine818-kitchen1-landmarks30-preserve3-painted30-farm-sky-motion-horizon-abyss-backup859-integrity2-hidden-birds2-kitchen-series2-materials196-recipe-art1-depth-pedometer840-phone-today-art-migrate2-grove-review3';
+  'study-portal-v6.0-shared-ui-final-3-statistics-6-range-integrity-7-regression-8-clock-axis-5-startup-gallery-14-scenes105-observers-home-labo1-watercolor-logo-20261209-discovery-39-eso-gallery-planets-size-lazy-memory1-lazy-world6-axis10-etag1-restore512-backup521-restore521-mobile-layout-discovery40-audit-v91-css-air-intervals-discovery-history-utc-chart-datum-gaps-photos228-card-backup521-review-first95-study-protection-discovery-preservation-audit-collapse-finite-event-ledger-chart-details-attempt-backup-egress485-analytics-layers-observation-cards-backdrop566-observation-quality-intelligence-home-storage-startup-weather1-news-fields-nature517-home-weather-research-legacy-snapshot-origin2-direct511-dialogue545-exp615-discovery-dialogue-panel-discovery-owner-ai-origin3-home-conversation-navigation-scroll-scheduled-digest-observation-list-science-evidence-home-central1-area-all1-previous-edition-home-portraits1-welcome1-home-todo1-news-filters1-news-previews1-knowledge-discovery1-home-redesign1-gallery-focus1-chart-preview1-atlas693-coverage1-forecast-history1-precision529-wx-area1-atlas2-atlas3-atlas4-public-run-errors-exp-news-archive1-photo-filter1-paper-discovery1-paper-keywords1-paper-quality1-final03-cosmos-final04-photos3-media2-obs5-photos9-roadmap1-grove-mvp1-facilities28-journal-grove-world1-explore1-aquatic1-grove-backup859-paper860-grove-sync859-home840-cuisine818-kitchen1-landmarks30-preserve3-painted30-farm-sky-motion-horizon-abyss-backup859-integrity2-hidden-birds2-kitchen-series2-materials196-recipe-art1-depth-pedometer840-phone-today-art-migrate2-grove-review3-home-columns';
 const ICON_CACHE = 'nexus-world-icons-v1';
 const ENTRY = './%E6%8A%80%E8%A1%93%E8%B3%87%E6%A0%BC%20Study%20Portal%20Ver.2.6.html';
 const ASSETS = [
@@ -60,7 +60,7 @@ const ASSETS = [
   './assets/startup/observers.webp',
   './assets/startup/observatory.webp',
   './assets/paper-discovery-atlas.webp',
-  './frontend/home/observatory.css?v=12-paper-keywords',
+  './frontend/home/observatory.css?v=13-home-columns',
   './frontend/home/character-art.js?v=2',
   './frontend/home/observatory.js?v=8',
   './nexus-startup-weather.js?v=2',
@@ -152,6 +152,8 @@ const GROVE_ART_DIGESTS = {
     'f4166665c8246a5bd35a5ea9ce2b9413e9a8f4c166c5758a3e97668f486db0c8',
   'assets/grove-worlds/coral.webp':
     '7c18dae2f40f2f2cac796b84d48c53ca495fc723ecb9f0a7567688ed5675985c',
+  'assets/grove-worlds/crops.webp':
+    '6bddeb0660f153f9a706d8b4ca3a25f4dd3ac795f55b21bf12cc8215d0ee51e4',
   'assets/grove-worlds/crystal-small.webp':
     '6e26df73ed7f81e3043fab4f3b8bf7ea93514ea0685f2dd71b2125c8d46c2a1e',
   'assets/grove-worlds/crystal.webp':
@@ -246,6 +248,8 @@ const GROVE_ART_DIGESTS = {
     '187e63c875a70882a045c5f39f370d250dfb2ff635175ad2bf9426ec77686ec4',
   'assets/grove-worlds/wetland.webp':
     '2ef3859f9ae80fa6d7393d7b129bf756da7a57f8a94735c72500c3cac831d2d2',
+  'assets/grove-kitchen/ingredients.webp':
+    '2f5611a3d0a9ef3227e435c42a4451398804a4f1726ea2516cf69ed766072242',
   'assets/grove-kitchen/recipe-art-0.webp':
     '06685aa8aa48b3cce0c293bcc2a495fb5002d72b3c1579baf1fa930558c3ec5e',
   'assets/grove-kitchen/recipe-art-1.webp':
@@ -256,6 +260,8 @@ const GROVE_ART_DIGESTS = {
     '8c85087e1ef66e19aac2a096d4f3486dccbffe18f63144d3167c742b98290dde',
   'assets/grove-kitchen/recipe-art-4.webp':
     '675d2f0c30716c6ac73ca3065cc129836788c291c6d9b8987b0faa2f49b42fab',
+  'assets/grove-kitchen/recipe-art-5.webp':
+    'd086ac88632c4f74381e4f3eb309ce2194e14e5ea345cf4c6796cafabc49ecbf',
 };
 // END GENERATED GROVE ART SHA256
 const APP_ASSETS = new Map(

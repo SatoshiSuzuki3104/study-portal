@@ -88,6 +88,24 @@ const atlasIds = [
     'original-almond-cookie',
     'original-cold-soba',
   ],
+  [
+    'original-garden-pumpkin',
+    'original-garden-corn',
+    'original-garden-broccoli',
+    'original-garden-eggplant',
+    'original-garden-paprika',
+    'original-garden-okra',
+    'original-garden-mash',
+    'original-garden-lotus',
+    'original-garden-avocado',
+    'original-garden-zucchini',
+    'original-garden-ribbon',
+    'original-garden-cauliflower',
+    'original-garden-banana',
+    'original-garden-kiwi',
+    'original-garden-orange',
+    'original-garden-blueberry',
+  ],
 ];
 
 const generated = new Map(
@@ -125,13 +143,13 @@ export function renderRecipeImage(art, name) {
     const tile = document.createElement('span');
     tile.className = 'nx-recipe-generated';
     tile.setAttribute('role', 'img');
-    tile.setAttribute('aria-label', 'AI生成イメージ：' + name);
+    tile.setAttribute('aria-label', '完成イメージ：' + name);
     tile.style.backgroundImage =
       'url("' + new URL('../../' + art.image, import.meta.url).href + '")';
     tile.style.backgroundPosition = (art.column * 100) / 3 + '% ' + (art.row * 100) / 3 + '%';
     const label = document.createElement('small');
     label.className = 'nx-recipe-image-label';
-    label.textContent = 'AI生成';
+    label.textContent = 'イメージ';
     frame.append(tile, label);
   } else {
     const image = document.createElement('img');
