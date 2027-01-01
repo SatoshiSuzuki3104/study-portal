@@ -426,3 +426,11 @@ test('HOME exam dates respect JST, personal plans and estimate labels', async ()
   assert.equal(upcomingExam('fireX', '', today), null);
   assert.equal(upcomingExam('met', '', Date.parse('2028-01-01')), null);
 });
+
+test('official exam dates include telecommunications and both radio sessions', async () => {
+  const { upcomingExam } = await load();
+  const now = Date.parse('2027-01-01');
+  assert.equal(upcomingExam('telechief', '', now).days, 30);
+  assert.equal(upcomingExam('radio', '', now).date, '2027-01-19');
+  assert.equal(upcomingExam('radio', '', Date.parse('2027-01-21')).date, '2027-07-06');
+});

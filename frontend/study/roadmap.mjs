@@ -768,13 +768,16 @@ function renderCountdown() {
   const now = Date.now();
   countdownDay = jstDate(now);
   const exams = [];
-  for (const id of ledger.targets) {
+  for (const { id, name } of qualifications()) {
     const plan = ledger.plans[id];
     if (plan?.status === 'acquired') continue;
     const exam = upcomingExam(id, plan?.exam || hostPlan(id).exam, now);
-    if (exam) exams.push({ ...exam, id });
+    exams.push({ name, target: ledger.targets.includes(id), ...exam });
   }
-  exams.sort((a, b) => a.days - b.days);
+  exams.sort(
+    (a, b) =>
+      Number(!!b.date) - Number(!!a.date) || Number(b.target) - Number(a.target) || a.days - b.days,
+  );
   countdown.hidden = !exams.length;
   if (!exams.length) return;
   const more = node('details');
@@ -782,13 +785,16 @@ function renderCountdown() {
   more.append(node('summary', 'ほかの試験（' + (exams.length - 1) + '件）'));
   for (const [index, exam] of exams.entries()) {
     const row = node('div');
-    row.append(
-      node(
-        'strong',
-        nameOf(exam.id) + '試験' + (exam.days ? 'まで あと' + exam.days + '日' : 'は本日'),
-      ),
-      node('small', '　' + exam.date.replaceAll('-', '/') + '（' + exam.source + '）'),
-    );
+    const remaining = exam.days ? 'まで あと' + exam.days + '日' : 'は本日';
+    row.append(node('strong', exam.name + (exam.date ? '試験' + remaining : '　試験日未定')));
+    if (exam.date) {
+      const date = node(
+        'time',
+        '試験日 ' + exam.date.replaceAll('-', '/') + '（' + exam.source + '）',
+      );
+      date.dateTime = exam.date;
+      row.append(node('br'), date);
+    }
     (index ? more : countdown).append(row);
   }
   if (exams.length > 1) countdown.append(more);

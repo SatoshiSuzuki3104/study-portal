@@ -53,10 +53,16 @@ const ESTIMATED_EXAMS = {
 
 export function upcomingExam(id, personal, now) {
   // 第67回 https://www.jmbsc.or.jp/jp/examination/examination-3.html
-  const official = id === 'met' ? '2027-01-31' : null;
+  // https://www.dekyo.or.jp/shiken/chief/ and https://www.nichimu.or.jp/kshiken/
+  // For multi-day exams count down to the first day.
+  const official = {
+    met: ['2027-01-31'],
+    telechief: ['2027-01-31'],
+    radio: ['2027-01-19', '2027-07-06'],
+  };
   for (const [date, source] of [
     [personal, '登録日程'],
-    [official, '公式日程'],
+    ...(official[id] ?? []).map((date) => [date, '公式日程']),
     [ESTIMATED_EXAMS[id], '予測'],
   ]) {
     const days = daysUntil(date, now);
