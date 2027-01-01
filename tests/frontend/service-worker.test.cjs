@@ -127,6 +127,20 @@ function worker(
     skipped: () => skipped,
   };
 }
+test('actual install registration is inside the bounded static probe before the growing digest map', () => {
+  const probe = fs.readFileSync(
+    path.join(__dirname, '../../scripts/nexus_sre_static_probe.py'),
+    'utf8',
+  );
+  const limit = Number(/^LIMIT = (\d+)$/m.exec(probe)?.[1]);
+  assert.ok(Number.isSafeInteger(limit) && limit > 0);
+  const bytes = Buffer.from(src);
+  const registration = Buffer.from("self.addEventListener('install'");
+  assert.ok(bytes.subarray(0, limit).includes(registration));
+  assert.ok(
+    bytes.indexOf(registration) < bytes.indexOf(Buffer.from('// BEGIN GENERATED GROVE ART SHA256')),
+  );
+});
 test('install caches all declared app files and preserves compatibility entrypoints', async () => {
   const w = worker();
   await w.lifecycle('install');
@@ -508,8 +522,8 @@ test('recipe artwork is fetched when viewed, not on app install, and retained fo
     return new Response('recipe artwork');
   });
   await w.lifecycle('install');
-  for (let i = 0; i < 5; i++) {
-    const asset = 'assets/grove-kitchen/recipe-art-' + i + '.webp';
+  for (const file of ['ingredients', ...Array.from({ length: 6 }, (_, i) => 'recipe-art-' + i)]) {
+    const asset = 'assets/grove-kitchen/' + file + '.webp';
     assert.ok(fs.existsSync(path.join(__dirname, '../..', asset)));
     assert.ok(!w.config.ASSETS.includes('./' + asset));
     online = true;
@@ -524,14 +538,16 @@ const groveAssetBytes = (asset) => fs.readFileSync(path.join(__dirname, '../..',
 test('grove art digest map matches all existing lazy images, without precaching them', () => {
   const w = worker();
   const names = [
-    ...['asto', 'terra', 'meteo', 'labo', 'rio', 'infra'].map((id) => `assets/startup/${id}.webp`),
+    ...['asto', 'terra', 'meteo', 'labo', 'rio', 'infra'].flatMap((id) =>
+      ['', '-concern', '-surprise'].map((suffix) => `assets/startup/${id}${suffix}.webp`),
+    ),
     ...fs
       .readdirSync(path.join(__dirname, '../../assets/grove-worlds'))
       .filter((name) => /^[a-z]+(-(small|back))?\.webp$/.test(name))
       .map((name) => 'assets/grove-worlds/' + name),
     ...fs
       .readdirSync(path.join(__dirname, '../../assets/grove-kitchen'))
-      .filter((name) => /^recipe-art-\d+\.webp$/.test(name))
+      .filter((name) => /^(ingredients|recipe-art-\d+)\.webp$/.test(name))
       .map((name) => 'assets/grove-kitchen/' + name),
   ].sort();
   assert.deepEqual(Object.keys(w.config.GROVE_ART_DIGESTS).sort(), names);
@@ -614,4 +630,46 @@ test('portrait quota fallback uses release-verified bytes and retries migration 
     groveAssetBytes(portrait),
   );
   assert.equal((await next.fetchEvent(scope + other)).status, 0);
+});
+
+test('expression art survives 503 and quota-limited migration, rejecting changed bytes', async () => {
+  const files = Object.keys(worker().config.GROVE_ART_DIGESTS).filter((name) =>
+    /-(concern|surprise)\.webp$/.test(name),
+  );
+  assert.equal(files.length, 12);
+  let online = true;
+  const first = worker(async (request) =>
+    online
+      ? new Response(
+          groveAssetBytes(new URL(request.url).pathname.slice(new URL(scope).pathname.length)),
+        )
+      : new Response(null, { status: 503 }),
+  );
+  for (const file of files) {
+    online = true;
+    await first.fetchEvent(scope + file);
+    online = false;
+    assert.deepEqual(
+      Buffer.from(await (await first.fetchEvent(scope + file)).arrayBuffer()),
+      groveAssetBytes(file),
+    );
+  }
+  for (const failArtMigration of [true, false]) {
+    const w = worker(undefined, { failArtMigration });
+    const old = w.store('study-portal-previous');
+    for (const file of files)
+      await old.put(
+        scope + file,
+        new Response(file === files[0] ? 'old revision' : groveAssetBytes(file)),
+      );
+    await w.lifecycle('install');
+    await w.lifecycle('activate');
+    assert.equal(w.stores.has('study-portal-previous'), failArtMigration);
+    assert.equal((await w.fetchEvent(scope + files[0])).ok, false);
+    for (const file of files.slice(1))
+      assert.deepEqual(
+        Buffer.from(await (await w.fetchEvent(scope + file)).arrayBuffer()),
+        groveAssetBytes(file),
+      );
+  }
 });

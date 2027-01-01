@@ -311,7 +311,7 @@ body.home-mode .nexus-command-center #studyModes .nexus-module[aria-pressed='tru
 }
 
 #homePane .home-columns {
-  grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+  grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
   align-items: start;
 }
 
@@ -319,13 +319,24 @@ body.home-mode .nexus-command-center #studyModes .nexus-module[aria-pressed='tru
   min-width: 0;
 }
 
-#homePane .home-columns > .card {
+#homePane .home-columns > :is(.home-station, .home-activity) {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+
+#homePane .home-columns > :is(.home-station, .home-activity) > * {
+  min-width: 0;
+}
+
+#homePane .home-columns > .card,
+#homePane .home-columns > :is(.home-station, .home-activity) > .card {
   margin: 0;
 }
 
 #homeWeather .nx-startup-weather {
   max-width: none;
-  margin-bottom: 8px;
+  margin-bottom: 0;
 }
 
 #homeWeather .nx-startup-weather-head {
@@ -571,7 +582,7 @@ body.home-mode .nexus-command-center #studyModes .nexus-module[aria-pressed='tru
 
 /* HOME daily edition */
 #homePane #homeStudy {
-  margin-block: 10px;
+  margin-block: 0;
   background: linear-gradient(110deg, #174576, #087371);
   color: white;
   font-size: 1rem;
