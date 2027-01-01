@@ -137,6 +137,69 @@ function button(label, action, disabled = false) {
   return result;
 }
 
+function exhibitGuide(season) {
+  const guide = element('details', '', 'nx-grove-card');
+  const summary = element('summary', '科学博物館の展示ガイド');
+  const body = element('div', '');
+  guide.append(summary, body);
+  guide.ontoggle = async () => {
+    if (!guide.open) return;
+    body.textContent = '展示を読み込んでいます…';
+    try {
+      const { GROVE_THEMES, groveTheme, themeExhibitFact } =
+        await import('./grove-theme-catalog.mjs');
+      const themes = element('select', '');
+      themes.setAttribute('aria-label', '展示テーマ');
+      for (const theme of GROVE_THEMES) {
+        const option = element('option', theme.name);
+        option.value = theme.id;
+        themes.append(option);
+      }
+      const gardens = { 春: 'spring', 夏: 'summer', 秋: 'autumn', 冬: 'winter' };
+      themes.value = (gardens[season] || 'spring') + '-garden';
+      const objects = element('div', '', 'nx-grove-islandbar');
+      const card = element('article', '');
+      card.setAttribute('aria-live', 'polite');
+      function showTheme() {
+        const theme = groveTheme(themes.value);
+        objects.replaceChildren();
+        card.replaceChildren();
+        for (const item of theme.exhibits) {
+          const exhibit = themeExhibitFact(theme.id, item.id);
+          if (!exhibit) continue;
+          const trigger = button(exhibit.title, () => {
+            const source = element('a', '出典を開く（別タブ） · ' + exhibit.source.publisher);
+            source.href = exhibit.source.url;
+            source.target = '_blank';
+            source.rel = 'noopener noreferrer';
+            card.replaceChildren(
+              element('h4', exhibit.title),
+              element('p', exhibit.fact),
+              source,
+              button('解説を閉じる', () => {
+                card.replaceChildren();
+                trigger.focus();
+              }),
+            );
+          });
+          objects.append(trigger);
+        }
+      }
+      themes.onchange = showTheme;
+      showTheme();
+      body.replaceChildren(
+        element('p', '舞台は架空です。展示物を選ぶと、現実の科学や歴史を読めます。'),
+        themes,
+        objects,
+        card,
+      );
+    } catch {
+      body.textContent = '展示を読み込めませんでした。接続を確認し、もう一度開いてください。';
+    }
+  };
+  return guide;
+}
+
 const CLASSIC_ART = {
   version: 'classic',
   plots: PAPER_PLOTS,
@@ -280,6 +343,7 @@ export function mountPaperTrial(root, applyAction, materialName, art = CLASSIC_A
       ),
       toolbar,
       live,
+      exhibitGuide(season),
       scene,
       materials,
     );
