@@ -1,7 +1,7 @@
-// Original pixel sprites for HOME's optional, account-scoped bird sightings (#842).
+// Original pixel sprites for NEXUS's optional, account-scoped bird sightings (#842).
 import { SPECIES, chooseSpecies, drawBird, specialMotion } from './hidden-bird-art.mjs?v=1';
-const START_CHANCE = 0.35;
-const OPEN_CHANCE = 0.15;
+const START_CHANCE = 0.2;
+const OPEN_CHANCE = 0.04;
 const SIZE = 44;
 const DB_NAME = 'nexus-hidden-birds-v1';
 const SESSION_KEY = 'nexus.hiddenBirds.session.v1';
@@ -229,9 +229,6 @@ collection.addEventListener('click', async () => {
   bonus.addEventListener('click', () => {
     localStorage.setItem(bonusKey, bonusEnabled() ? '0' : '1');
     updateBonus();
-    if (!bonusEnabled()) {
-      for (const bird of flock.values()) if (bird.slot.startsWith('bonus:')) removeBird(bird);
-    }
   });
   const close = element('button', '閉じる');
   close.type = 'button';
@@ -241,7 +238,10 @@ collection.addEventListener('click', async () => {
     status,
     option,
     bonus,
-    element('p', 'ONで仲間がさらに2羽登場。タップで星を獲得し、累計5羽ごとに星が3倍！'),
+    element(
+      'p',
+      '野鳥さがし · HOMEのほか、毎日2つのツールに1羽ずつ。見出しのそばを探そう！ ごほうびONで星を獲得。累計5羽ごとに星が3倍！',
+    ),
     list,
     close,
   );
@@ -257,6 +257,16 @@ collection.addEventListener('click', async () => {
       '累計 ' +
       rows.length +
       (scope === 'guest' ? '回（この端末の観察記録）' : '回（アカウント同期対象・端末に保存）');
+    const targets = modes && !disabled() ? dailyHunt(scope) : [];
+    if (targets.length) {
+      const found = targets.filter((target) => rows.some((row) => row.id === target.id)).length;
+      list.append(
+        element(
+          'strong',
+          found === 2 ? '今日の野鳥さがし達成！ 2 / 2羽' : '今日の野鳥さがし · ' + found + ' / 2羽',
+        ),
+      );
+    }
     list.append(dailyChart(rows));
     const score = element(
       'p',
@@ -361,15 +371,18 @@ function overlaps(a, b) {
 function findFreeSpot(anchor, bird) {
   if (!anchor?.isConnected || !anchor.getClientRects().length) return null;
   const bounds = anchor.getBoundingClientRect();
+  if (bounds.bottom < 0 || bounds.top >= innerHeight) return null;
   // Only the top row, never the hero/navigation or a question's body.
+  const heading = anchor.matches('.titlebar, .answer-head, h2');
+  const margin = heading ? Math.max(0, (SIZE - bounds.height) / 2) : 0;
   const bottom = Math.min(
-    bounds.bottom,
+    bounds.bottom + margin,
     bounds.top + (anchor.matches('#homeReview, details') ? 100 : 52),
   );
   const summary = anchor.matches('details') ? anchor.querySelector(':scope > summary') : null;
   const start = summary
     ? summary.getBoundingClientRect().bottom + 4
-    : bounds.top + (anchor.matches('.theme-picker-head') ? 0 : 3);
+    : bounds.top + (heading ? -margin : anchor.matches('.theme-picker-head') ? 0 : 3);
   const top = Math.max(start, 0);
   const left = Math.max(bounds.left + 6, 0);
   const right = Math.min(bounds.right - 6, innerWidth);
@@ -412,10 +425,61 @@ function findFreeSpot(anchor, bird) {
       // A visually empty rectangle can still be covered by a sticky header or another panel.
       // Accept only an unobstructed anchor (or the bird already occupying this spot).
       const hit = document.elementFromPoint(x + SIZE / 2, y + SIZE / 2);
+      if (
+        margin &&
+        [y + 1, y + SIZE - 1].some((edge) =>
+          [x + 1, x + SIZE / 2, x + SIZE - 1].some((px) => {
+            const node = document.elementFromPoint(px, edge);
+            return (
+              node !== bird &&
+              !bird?.contains(node) &&
+              node !== anchor.parentElement &&
+              !anchor.contains(node)
+            );
+          }),
+        )
+      )
+        continue;
       if (hit && (anchor.contains(hit) || hit === bird || bird?.contains(hit))) return { x, y };
     }
   }
   return null;
+}
+
+const modes = document.getElementById('studyModes');
+function selectedTool() {
+  return modes?.querySelector('[data-module][aria-pressed="true"]')?.dataset.module;
+}
+
+// Keep the two hiding places and encounter IDs stable across reloads and tabs.
+function dailyHunt(scope) {
+  const day = Math.floor((Date.now() + 9 * 3600000) / 86400000);
+  const key = 'nexus.hiddenBirds.hunt:' + scope;
+  const tools = Array.from(
+    modes.querySelectorAll('[data-module]:not([data-module="home"])'),
+    (node) => node.dataset.module,
+  );
+  try {
+    const saved = JSON.parse(localStorage.getItem(key));
+    if (saved?.day === day && saved.birds?.length === 2) return saved.birds;
+    if (tools.length < 2) return [];
+    const birds = Array.from({ length: 2 }, () => ({
+      tool: tools.splice(Math.floor(Math.random() * tools.length), 1)[0],
+      id: crypto.randomUUID(),
+      species: chooseSpecies(Math.random()),
+    }));
+    localStorage.setItem(key, JSON.stringify({ day, birds }));
+    return birds;
+  } catch {
+    return [];
+  }
+}
+
+function toolAnchors() {
+  const heads = Array.from(
+    document.querySelectorAll('main .titlebar, main .answer-head, main .card > h2:first-child'),
+  ).filter((node) => node.getClientRects().length && !node.closest('dialog, [inert], [hidden]'));
+  return heads.length ? heads : [document.querySelector('header.nexus-command-center')];
 }
 
 function place(active) {
@@ -425,15 +489,20 @@ function place(active) {
   const dialog = Array.from(document.querySelectorAll('dialog[open]')).at(-1);
   const homeVisible = document.body.classList.contains('home-mode');
   const canShow =
-    homeVisible &&
+    (active.tool ? active.tool === selectedTool() : homeVisible) &&
     (!dialog || dialog.contains(active.anchor)) &&
     !document.hidden &&
     document.getElementById('storageStartup')?.hidden;
   let position = canShow ? findFreeSpot(active.anchor, button) : null;
-  // A start encounter may have other valid locations after a late HOME layout change.
-  if (canShow && !position && active.start) {
-    for (const get of startAnchors) {
-      const anchor = get();
+  let canRelocate = true;
+  // Once found, a perch scrolls away with its heading instead of following the player.
+  if (active.tool && active.perched && active.anchor.getClientRects().length) {
+    const bounds = active.anchor.getBoundingClientRect();
+    if (bounds.top < 0 || bounds.bottom > innerHeight) canRelocate = false;
+  }
+  if (canShow && canRelocate && !position && (active.start || active.tool)) {
+    const alternatives = active.tool ? toolAnchors() : startAnchors.map((get) => get());
+    for (const anchor of alternatives) {
       position = findFreeSpot(anchor, button);
       if (!position) continue;
       active.anchor = anchor;
@@ -443,6 +512,7 @@ function place(active) {
   }
   button.hidden = !position;
   if (position) {
+    active.perched = true;
     button.style.left = position.x + 'px';
     button.style.top = position.y + 'px';
     // The fixed layer itself must be the element receiving the tap; never cover other UI.
@@ -472,7 +542,7 @@ function schedulePlace() {
   });
 }
 
-async function encounterAt(slot, anchors, chance) {
+async function encounterAt(slot, anchors, chance, hunt) {
   const scope = currentScope();
   const token = scopeGeneration + ':' + slot;
   if (
@@ -480,10 +550,10 @@ async function encounterAt(slot, anchors, chance) {
     pending.has(token) ||
     !scope ||
     disabled() ||
-    !document.body.classList.contains('home-mode')
+    (!hunt && !document.body.classList.contains('home-mode'))
   )
     return;
-  const draw = savedDraw(scope, slot, chance);
+  const draw = hunt ? { id: hunt.id, species: hunt.species } : savedDraw(scope, slot, chance);
   if (!draw || !Object.hasOwn(SPECIES, draw.species) || !/^[A-Za-z0-9_-]{1,100}$/.test(draw.id))
     return;
   pending.add(token);
@@ -494,14 +564,18 @@ async function encounterAt(slot, anchors, chance) {
       currentScope() !== scope ||
       generation !== scopeGeneration ||
       disabled() ||
-      (slot.startsWith('bonus:') && !bonusEnabled())
+      (hunt && selectedTool() !== hunt.tool)
     )
       return;
     const viable = anchors.filter((anchor) => findFreeSpot(anchor));
-    const startSlot = slot === 'start' || slot.startsWith('bonus:');
-    if (!viable.length && !startSlot) return;
+    const startSlot = slot === 'start';
+    if (!viable.length && !startSlot && !hunt) return;
     if (slot === 'appearance' && !themePicker?.open) return;
-    const anchor = viable[Math.floor(Math.random() * viable.length)] || anchors.find(Boolean);
+    const index =
+      hunt && viable.length
+        ? draw.id.charCodeAt(0) % viable.length
+        : Math.floor(Math.random() * viable.length);
+    const anchor = viable[index] || anchors.find(Boolean);
     if (!anchor || (anchor.matches('details') && !anchor.open)) return;
     const button = element('button', '', 'nx-hidden-bird');
     button.type = 'button';
@@ -513,7 +587,15 @@ async function encounterAt(slot, anchors, chance) {
     button.append(canvas);
     (anchor.closest('dialog') || document.body).append(button);
     const layoutObserver = new ResizeObserver(schedulePlace);
-    const active = { scope, anchor, button, slot, start: startSlot, layoutObserver };
+    const active = {
+      tool: hunt?.tool,
+      scope,
+      anchor,
+      button,
+      slot,
+      start: startSlot,
+      layoutObserver,
+    };
     flock.set(slot, active);
     for (const target of [
       anchor,
@@ -602,8 +684,13 @@ function activate() {
   if (!scope || !document.getElementById('storageStartup')?.hidden) return;
   const anchors = startAnchors.map((get) => get());
   encounterAt('start', anchors, START_CHANCE);
-  if (!disabled() && bonusEnabled()) {
-    for (const slot of ['bonus:1', 'bonus:2']) encounterAt(slot, anchors, 1);
+  const tool = selectedTool();
+  if (tool && tool !== 'home' && !disabled()) {
+    const hunt = dailyHunt(scope).find((bird) => bird.tool === tool);
+    for (const bird of flock.values()) {
+      if (bird.tool && bird.slot !== hunt?.id) removeBird(bird);
+    }
+    if (hunt) encounterAt(hunt.id, toolAnchors(), 1, hunt);
   }
   schedulePlace();
 }
@@ -621,7 +708,7 @@ document.addEventListener('visibilitychange', () => {
       bird.animation = undefined;
     }
   } else {
-    schedulePlace();
+    activate();
   }
 });
 document.addEventListener(
@@ -643,6 +730,12 @@ document.addEventListener(
   },
   true,
 );
+if (modes)
+  new MutationObserver(activate).observe(modes, {
+    subtree: true,
+    attributes: true,
+    attributeFilter: ['aria-pressed'],
+  });
 const startup = document.getElementById('storageStartup');
 if (startup)
   new MutationObserver(activate).observe(startup, {
@@ -650,7 +743,7 @@ if (startup)
     attributeFilter: ['hidden'],
   });
 new MutationObserver(() => {
-  if (document.body.classList.contains('home-mode')) activate();
+  activate();
   schedulePlace();
 }).observe(document.body, {
   attributes: true,
