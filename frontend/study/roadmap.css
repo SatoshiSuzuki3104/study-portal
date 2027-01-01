@@ -1614,7 +1614,7 @@
     grid-template-columns: 335px minmax(0, 1fr);
     align-items: start;
   }
-  .nx-workshop .nx-grove-card:has(> .nx-menu) > :is(h3, .nx-grove-plate, small) {
+  .nx-workshop .nx-grove-card:has(> .nx-menu) > :is(h3, p, .nx-grove-plate, small) {
     grid-column: 1/-1;
   }
 }

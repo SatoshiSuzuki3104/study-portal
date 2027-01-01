@@ -34,6 +34,27 @@ def run_browser(browser, width):
     launch.wait_for(timeout=30000)
     launch.click()
     dialog = page.locator("#nx-roadmap-dialog")
+    dialog.get_by_role("button", name="MEMO", exact=True).click()
+    dialog.get_by_label("メモ内容").fill("復習ノート")
+    dialog.get_by_role("button", name="メモを追加", exact=True).click()
+    dialog.get_by_text("復習ノート").wait_for()
+    home = page.locator("#homeMemos")
+    for days in (4, 3, 0):
+        due = page.evaluate(
+            "d => new Date(Date.now()+d*86400000+32400000).toISOString().slice(0,10)", days
+        )
+        dialog.get_by_label("いつまでに").fill(due)
+        dialog.get_by_label("何をする").fill(f"課題{days}")
+        dialog.get_by_role("button", name="期日付きメモを追加").click()
+        dialog.get_by_text(f"課題{days}").wait_for()
+    page.reload(wait_until="domcontentloaded")
+    home.get_by_text("課題3").wait_for(state="attached")
+    assert "課題0" in home.text_content()
+    assert "課題4" not in home.text_content() and "復習ノート" not in home.text_content()
+    launch.click()
+    dialog.get_by_role("button", name="MEMO", exact=True).click()
+    dialog.get_by_text("復習ノート").wait_for()
+    dialog.get_by_role("button", name="タイマー", exact=True).click()
     picker = dialog.get_by_role("group", name="学習する資格")
     labels = picker.get_by_role("button").all_text_contents()
     assert len(labels) == len(set(labels)) and all(1 <= len(label) <= 3 for label in labels)
@@ -758,6 +779,20 @@ def run_grove(browser, width):
     assert dialog.get_by_text("✓ 加工可能", exact=True).is_visible()
     assert dialog.locator(".nx-stock .nx-material-icon").first.is_visible()
     assert dialog.get_by_text("トマト × 3", exact=True).is_visible()
+    assert dialog.get_by_text("加工レシピ 50種", exact=False).is_visible()
+    recipe_search = dialog.get_by_role("searchbox", name="素材・加工品を検索")
+    recipe_picker = dialog.get_by_role("combobox", name="加工レシピを選択")
+    recipe_search.fill("ピザソース")
+    assert recipe_picker.input_value() == "pizza-sauce"
+    assert dialog.get_by_role("button", name="ピザソースを作る", exact=True).is_disabled()
+    recipe_search.fill("トマト")
+    recipe_picker.select_option("tomato-puree")
+    assert dialog.get_by_role("button", name="トマトピューレを作る", exact=True).is_enabled()
+    dialog.get_by_role("combobox", name="加工可能条件").select_option("ready")
+    assert recipe_picker.locator("option[value='tomato-sauce']").count() == 0
+    dialog.get_by_role("combobox", name="加工可能条件").select_option("")
+    recipe_search.fill("")
+    recipe_picker.select_option("tomato-ketchup")
     dialog.get_by_role("button", name="ケチャップを作る", exact=True).click()
     assert dialog.get_by_text("ケチャップ × 1", exact=True).is_visible()
     assert dialog.get_by_role("button", name="ケチャップを作る", exact=True).is_disabled()
@@ -960,7 +995,32 @@ def run_kitchen(browser, width):
     dialog = page.locator("#nx-roadmap-dialog")
     dialog.get_by_role("button", name="ひびの森で遊ぶ・試遊", exact=True).click()
     dialog.get_by_role("button", name="試遊の森", exact=True).click()
+    dialog.get_by_role("button", name="幻想料理", exact=True).click()
+    assert dialog.get_by_role("heading", name="幻想料理", exact=True).is_visible()
+    recipes = dialog.get_by_label("作りたい料理", exact=True)
+    assert recipes.locator("option").count() == 1
+    assert recipes.input_value() == "fantasy-nebula-parfait"
+    assert dialog.get_by_role("heading", name="星雲パフェ", exact=True).is_visible()
+    assert dialog.get_by_text("現実の食材・調理とは無関係です。", exact=False).is_visible()
+    assert dialog.locator(".nx-kitchen").count() == 0
+    assert dialog.locator(".nx-grove-ingredient").count() == 3
+    assert dialog.get_by_role("button", name="料理を完成", exact=True).is_disabled()
+    image = dialog.locator(".nx-recipe-preview .nx-recipe-generated")
+    assert image.is_visible()
+    assert image.evaluate("""async element => {
+      const image = new Image();
+      image.src = getComputedStyle(element).backgroundImage.slice(5,-2);
+      await image.decode();
+      return image.naturalWidth === 640 && image.naturalHeight === 640
+        && getComputedStyle(element).backgroundSize === '100% 100%';
+    }""")
     dialog.get_by_role("button", name="森の料理", exact=True).click()
+    assert (
+        dialog.get_by_label("作りたい料理", exact=True)
+        .locator('option[value="fantasy-nebula-parfait"]')
+        .count()
+        == 0
+    )
     kitchen = dialog.locator(".nx-kitchen")
     kitchen.get_by_role("combobox", name="料理シリーズ").select_option("main")
     kitchen.get_by_role("combobox", name="食材から探す").select_option("mince")

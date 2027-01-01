@@ -4,6 +4,7 @@ import {
   createLedgerRepository,
   dateMs,
   daysUntil,
+  upcomingExam,
   emptyLedger,
   finishSession,
   forecast,
@@ -423,6 +424,8 @@ function cycleInfo(active) {
   return { label, detail: round + 1 + 'セット目　' + label + '　集中累計 ' + net };
 }
 function renderTick() {
+  if (memoDay !== jstDate(Date.now())) renderHomeMemos();
+  if (scope && countdownDay !== jstDate(Date.now())) renderCountdown();
   const active = ledger.active;
   const label = active ? timeLabel(Date.now() - active.start) : '◷';
   launch.textContent = label;
@@ -752,6 +755,153 @@ async function openMiniTimer() {
     miniOpening = false;
   }
 }
+const homeMemos = node('section', '', 'card');
+homeMemos.id = 'homeMemos';
+homeMemos.hidden = true;
+document.getElementById('homeStudy')?.before(homeMemos);
+let memoDay = '';
+
+function memoText(item) {
+  const line = node('p', item.text);
+  line.style.whiteSpace = 'pre-wrap';
+  line.style.overflowWrap = 'anywhere';
+  if (item.due) line.prepend(node('strong', item.due + ' まで　'));
+  return line;
+}
+
+function renderHomeMemos() {
+  const now = Date.now();
+  memoDay = jstDate(now);
+  const limit = jstDate(now + 3 * 86400000);
+  const upcoming = (ledger.memos || []).filter((item) => item.due >= memoDay && item.due <= limit);
+  homeMemos.hidden = !scope || scope !== hostScope() || !upcoming.length;
+  homeMemos.replaceChildren();
+  if (homeMemos.hidden) return;
+  upcoming.sort((a, b) => a.due.localeCompare(b.due));
+  homeMemos.append(
+    node('h3', '期日が近いメモ'),
+    ...upcoming.map(memoText),
+    button('MEMOを開く', () => openPanel('memo')),
+  );
+}
+
+function renderMemos() {
+  heading.textContent = 'MEMO';
+  body.append(
+    node(
+      'small',
+      'このブラウザに保存します。期日付きメモは3日前から当日までHOMEにも表示します（日本時間）。',
+    ),
+  );
+  for (const dated of [false, true]) {
+    const section = node('section', '', 'card');
+    const text = node('textarea');
+    text.rows = 2;
+    text.style.width = '100%';
+    const due = input('date');
+    const list = node('div');
+    function refresh() {
+      list.replaceChildren();
+      for (const item of ledger.memos || []) {
+        if (Boolean(item.due) !== dated) continue;
+        const line = memoText(item);
+        line.append(
+          button('削除', async () => {
+            if (!confirm('このメモを削除しますか？')) return;
+            if (
+              await change(
+                (saved) => {
+                  saved.memos = saved.memos.filter((row) => row.id !== item.id);
+                },
+                '削除しました',
+                false,
+              )
+            )
+              refresh();
+          }),
+        );
+        list.append(line);
+      }
+    }
+    section.append(node('h3', dated ? '期日付きメモ' : '自由メモ'));
+    if (dated) section.append(field('いつまでに', due));
+    section.append(
+      field(dated ? '何をする' : 'メモ内容', text),
+      button(
+        dated ? '期日付きメモを追加' : 'メモを追加',
+        async () => {
+          const item = { id: crypto.randomUUID(), text: text.value.trim(), due: due.value };
+          if (!item.text) return feedback('内容を入力してください');
+          if (dated && !item.due) return feedback('期日を入力してください');
+          if (
+            await change(
+              (saved) => {
+                saved.memos ??= [];
+                saved.memos.unshift(item);
+              },
+              '追加しました',
+              false,
+            )
+          ) {
+            if (text.value.trim() === item.text) text.value = '';
+            if (due.value === item.due) due.value = '';
+            refresh();
+          }
+        },
+        'primary',
+      ),
+      list,
+    );
+    refresh();
+    body.append(section);
+  }
+}
+const countdown = node('section', '', 'card');
+countdown.id = 'homeExamCountdown';
+countdown.hidden = true;
+document.getElementById('homePane')?.prepend(countdown);
+let countdownDay = '';
+
+function renderCountdown() {
+  const expanded = countdown.querySelector('details')?.open ?? false;
+  countdown.replaceChildren();
+  countdown.hidden = !scope || scope !== hostScope();
+  if (countdown.hidden) return;
+  const now = Date.now();
+  countdownDay = jstDate(now);
+  const exams = [];
+  for (const { id, name } of qualifications()) {
+    const plan = ledger.plans[id];
+    if (plan?.status === 'acquired') continue;
+    const exam = upcomingExam(id, plan?.exam || hostPlan(id).exam, now);
+    exams.push({ name, target: ledger.targets.includes(id), ...exam });
+  }
+  exams.sort(
+    (a, b) =>
+      Number(!!b.date) - Number(!!a.date) || Number(b.target) - Number(a.target) || a.days - b.days,
+  );
+  countdown.hidden = !exams.length;
+  if (!exams.length) return;
+  const more = node('details');
+  more.open = expanded;
+  more.append(node('summary', 'ほかの試験（' + (exams.length - 1) + '件）'));
+  for (const [index, exam] of exams.entries()) {
+    const row = node('div');
+    const remaining = exam.days ? 'まで あと' + exam.days + '日' : 'は本日';
+    row.append(node('strong', exam.name + (exam.date ? '試験' + remaining : '　試験日未定')));
+    if (exam.date) {
+      const date = node(
+        'time',
+        '試験日 ' + exam.date.replaceAll('-', '/') + '（' + exam.source + '）',
+      );
+      date.dateTime = exam.date;
+      row.append(node('br'), date);
+    }
+    (index ? more : countdown).append(row);
+  }
+  if (exams.length > 1) countdown.append(more);
+}
+
 const homeHarvest = node('section', '', 'card');
 homeHarvest.id = 'homeGroveHarvest';
 homeHarvest.hidden = true;
@@ -837,6 +987,8 @@ async function collectAtHome(target, snapshot) {
 function updateState(next) {
   if (ledger.active && ledger.active.id !== next.active?.id) studyAudio.pause();
   ledger = next;
+  renderHomeMemos();
+  renderCountdown();
   renderHomeHarvest();
   updateJournal();
   syncResults();
@@ -1215,6 +1367,7 @@ function renderPanel() {
   const nav = node('div', '', 'nx-roadmap-tabs');
   for (const [key, label] of [
     ['timer', 'タイマー'],
+    ['memo', 'MEMO'],
     ['grove', '森で遊ぶ'],
     ['roadmap', 'ロードマップ'],
     ['history', '学習履歴'],
@@ -1226,6 +1379,7 @@ function renderPanel() {
   }
   body.append(nav);
   if (panel === 'timer') renderTimer();
+  if (panel === 'memo') renderMemos();
   if (panel === 'collection') renderCollection();
   if (panel === 'exercise') renderExercise();
   if (panel === 'journal') {

@@ -200,6 +200,53 @@ const positions = new Map(
   ].map((id, index) => [id, index]),
 );
 
+// Preserve every existing tile when new processing recipes are added.
+const processed = new Map(
+  [
+    'tomato-puree',
+    'tomato-sauce',
+    'dried-tomato',
+    'tomato-juice',
+    'pizza-sauce',
+    'apple-juice',
+    'apple-jam',
+    'apple-compote',
+    'banana-chips',
+    'banana-puree',
+    'carrot-juice',
+    'carrot-puree',
+    'mashed-potato',
+    'cucumber-pickle',
+    'pickled-cabbage',
+    'fried-onion',
+    'onion-paste',
+    'garlic-paste',
+    'ginger-paste',
+    'chili-oil',
+    'garlic-oil',
+    'ground-sesame',
+    'cream',
+    'cheese',
+    'condensed-milk',
+    'milk-powder',
+    'rice-flour',
+    'bread-crumbs',
+    'toast',
+    'egg-mayo',
+    'mayonnaise',
+    'sesame-dressing',
+    'teriyaki-sauce',
+    'sweet-vinegar',
+    'miso-sauce',
+    'honey-butter',
+    'cinnamon-sugar',
+    'dried-wakame',
+    'chestnut-paste',
+    'fruit-mix-juice',
+    'fruit-yogurt',
+  ].map((id, index) => ['ingredient-' + id, index]),
+);
+
 const kitchenIcons = [
   'pumpkin',
   'corn',
@@ -261,7 +308,8 @@ const kitchenIcons = [
 
 export function withMaterialIcon(label, id, ingredientId = id) {
   const food = ingredientId ? kitchenIcons.indexOf(ingredientId) : -1;
-  const index = food >= 0 ? food : positions.get(id);
+  const jar = processed.get(id);
+  const index = jar ?? (food >= 0 ? food : positions.get(id));
   if (index === undefined) return label;
   const icon = document.createElement('span');
   icon.className = 'nx-material-icon';
@@ -269,18 +317,20 @@ export function withMaterialIcon(label, id, ingredientId = id) {
   const sheet = Math.floor(index / 28);
   // The lower two rows share a sheet with the eight corresponding dishes.
   const url =
-    food >= 16
-      ? new URL(
-          '../../assets/grove-kitchen/recipe-art-' + (6 + Math.floor((food - 16) / 8)) + '.webp',
-          import.meta.url,
-        )
-      : food >= 0
-        ? new URL('../../assets/grove-kitchen/ingredients.webp', import.meta.url)
-        : new URL('../../assets/grove/materials-' + sheet + '.webp', import.meta.url);
+    jar !== undefined
+      ? new URL('../../assets/grove/processed-' + sheet + '.svg', import.meta.url)
+      : food >= 16
+        ? new URL(
+            '../../assets/grove-kitchen/recipe-art-' + (6 + Math.floor((food - 16) / 8)) + '.webp',
+            import.meta.url,
+          )
+        : food >= 0
+          ? new URL('../../assets/grove-kitchen/ingredients.webp', import.meta.url)
+          : new URL('../../assets/grove/materials-' + sheet + '.webp', import.meta.url);
   icon.style.backgroundImage = 'url("' + url.href + '")';
   icon.style.backgroundPosition =
     ((index % 7) * 100) / 6 + '% ' + ((Math.floor(index / 7) % 4) * 100) / 3 + '%';
-  if (food >= 0) {
+  if (jar === undefined && food >= 0) {
     icon.style.backgroundSize = '400% 400%';
     icon.style.backgroundPosition =
       ((food % 4) * 100) / 3 +
