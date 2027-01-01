@@ -79,3 +79,27 @@
   display: block;
   margin: 12px 0;
 }
+.nx-bird-toast .nx-bird-feather {
+  width: 32px;
+  height: 32px;
+  vertical-align: middle;
+  image-rendering: pixelated;
+  margin-right: 6px;
+}
+.nx-bird-journal .nx-bird-feather {
+  height: 44px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nx-bird-celebrate .nx-bird-feather {
+    animation: nx-bird-flourish 1.2s ease-out;
+  }
+  @keyframes nx-bird-flourish {
+    0% {
+      transform: translateY(6px) rotate(-30deg);
+    }
+    45% {
+      transform: translateY(-6px) rotate(18deg);
+      filter: drop-shadow(0 0 4px #ffd36a);
+    }
+  }
+}

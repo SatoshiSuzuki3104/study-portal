@@ -155,6 +155,46 @@ function rewards(count) {
   ].filter(([threshold]) => count >= threshold);
 }
 
+function rewardFeather(celebrate) {
+  const canvas = element('canvas', '', 'nx-bird-feather');
+  canvas.width = canvas.height = 16;
+  canvas.setAttribute('aria-hidden', 'true');
+  const ctx = canvas.getContext('2d');
+  const palette = ['#49657c', '#9abbd2', '#e6f6ff', '#ffd36a'];
+  [
+    '          0000',
+    '        002220',
+    '       0222210',
+    '      02220110',
+    '     022201110',
+    '     01201110',
+    '    02201100',
+    '    020110',
+    '    001110',
+    '    01100',
+    '   0000',
+    '  0',
+    ' 0',
+  ].forEach((row, y) => {
+    [...row].forEach((pixel, x) => {
+      if (pixel === ' ') return;
+      ctx.fillStyle = palette[pixel];
+      ctx.fillRect(x, y + 1, 1, 1);
+    });
+  });
+  if (celebrate) {
+    ctx.fillStyle = palette[3];
+    for (const [x, y] of [
+      [3, 3],
+      [12, 12],
+    ]) {
+      ctx.fillRect(x - 2, y, 5, 1);
+      ctx.fillRect(x, y - 2, 1, 5);
+    }
+  }
+  return canvas;
+}
+
 const collection = element('button', '野鳥観察記録', 'small nx-bird-collection');
 collection.type = 'button';
 document.getElementById('designStudioFooter')?.append(collection);
@@ -240,15 +280,10 @@ collection.addEventListener('click', async () => {
       );
       list.append(item);
     }
-    list.append(
-      element(
-        'p',
-        '獲得報酬：' +
-          (rewards(rows.length)
-            .map(([, name]) => name)
-            .join('、') || 'なし'),
-      ),
-    );
+    const earned = rewards(rows.length);
+    if (earned.some(([threshold]) => threshold === 20))
+      list.append(rewardFeather(rows.length >= 50));
+    list.append(element('p', '獲得報酬：' + (earned.map(([, name]) => name).join('、') || 'なし')));
   } catch {
     status.textContent = '観察記録を読み込めませんでした。';
   }
@@ -473,6 +508,8 @@ async function encounterAt(slot, anchors, chance) {
             (award ? ' · ' + award[1] + ' 獲得！' : ''),
           'nx-bird-toast',
         );
+        if (award?.[0] === 20 || award?.[0] === 50) live.prepend(rewardFeather(award[0] === 50));
+        if (award?.[0] === 50) live.classList.add('nx-bird-celebrate');
         live.setAttribute('role', 'status');
         (button.closest('dialog') || document.body).append(live);
         setTimeout(() => {
