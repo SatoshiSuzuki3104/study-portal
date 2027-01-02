@@ -412,7 +412,14 @@ function renderMedalCollection(rows) {
 const collection = element('button', '野鳥観察記録', 'small nx-bird-collection');
 collection.type = 'button';
 document.getElementById('designStudioFooter')?.append(collection);
-collection.addEventListener('click', async () => {
+const homeJournal = element('button', '野鳥観察記録', 'primary nx-home-bird-journal');
+homeJournal.type = 'button';
+homeJournal.setAttribute('aria-haspopup', 'dialog');
+document.getElementById('homePane')?.prepend(homeJournal);
+homeJournal.addEventListener('click', openBirdJournal);
+collection.addEventListener('click', openBirdJournal);
+
+async function openBirdJournal() {
   const scope = currentScope();
   if (!scope) return;
   const dialog = element('dialog', '', 'nx-bird-journal');
@@ -555,7 +562,7 @@ collection.addEventListener('click', async () => {
   } catch {
     status.textContent = '観察記録を読み込めませんでした。';
   }
-});
+}
 
 const startAnchors = [
   () => document.querySelector('header.nexus-command-center'),
