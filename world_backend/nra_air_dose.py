@@ -316,6 +316,9 @@ def collect_report(url, now, folder):
     (folder / "page1.txt").write_text(first, encoding="utf-8")
     (folder / "page2.txt").write_text(second, encoding="utf-8")
     rows = parse_report(first, second, url, now, digest)
+    from nra_independent_evidence_audit import audit_report
+
+    audit_report(raw, rows)
     (folder / "records.json").write_text(
         json.dumps(rows, ensure_ascii=False, indent=2), encoding="utf-8"
     )

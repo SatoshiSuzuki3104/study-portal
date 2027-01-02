@@ -15,6 +15,31 @@ import nra_air_dose as dose
 import sea_wave as wave
 
 
+OSAKA_AIR_SOURCE = "osaka_air_all_obs"
+OSAKA_AIR_DOCUMENT = "https://taiki.kankyo.pref.osaka.jp/report/dayreport_item/"
+OSAKA_AIR_PARAMETERS = json.loads(
+    Path(__file__).with_name("osaka_air_catalog.json").read_text(encoding="utf-8")
+)["parameters"]
+
+
+def runtime_air_metrics(canonical_ids):
+    """Derive supplemental audit IDs and units from the deployed adapter mapping."""
+    return {
+        metric: {
+            "id": metric,
+            "category": "AIR",
+            "supported": True,
+            "name": spec["label"],
+            "unit": spec["unit"],
+            "source_document": OSAKA_AIR_DOCUMENT,
+            "parameter_code": spec["code"],
+        }
+        for spec in OSAKA_AIR_PARAMETERS.values()
+        for metric in spec["metrics"]
+        if metric not in canonical_ids
+    }
+
+
 def adapter_routes():
     routes = {}
 
@@ -36,14 +61,8 @@ def adapter_routes():
     register(wave.SOURCE, "FCST", wave.METRICS.values(), wave.DOC)
     register(dose.SOURCE, "OBS", ("AIR.15",), dose.INDEX)
     # The parser uses this same mapping. Avoid loading its HTML parser in the audit.
-    air = json.loads(Path(__file__).with_name("osaka_air_catalog.json").read_text(encoding="utf-8"))
-    for spec in air["parameters"].values():
-        register(
-            "osaka_air_all_obs",
-            "OBS",
-            spec["metrics"],
-            "https://taiki.kankyo.pref.osaka.jp/report/dayreport_item/",
-        )
+    for spec in OSAKA_AIR_PARAMETERS.values():
+        register(OSAKA_AIR_SOURCE, "OBS", spec["metrics"], OSAKA_AIR_DOCUMENT)
     # Regional CAMS forecasts are separate from Osaka station observations.
     regions = json.loads(Path(__file__).with_name("air07_regions.json").read_text(encoding="utf-8"))
     register("om_air07_region", "FCST", ("AIR.07",), regions["sources"]["forecast"])
@@ -53,6 +72,7 @@ def adapter_routes():
 
 
 ADAPTER_ROUTES = adapter_routes()
+ADAPTER_METRIC_IDS = frozenset(metric for metric, _ in ADAPTER_ROUTES)
 
 # The explicit adapter gate is authoritative; do not infer a license from a display label.
 WDI_SAVE_HOLDS = frozenset(

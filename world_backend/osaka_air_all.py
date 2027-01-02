@@ -403,6 +403,8 @@ def public_batch_error_code(error):
             "readback identity mismatch": "READBACK_IDENTITY_MISMATCH",
             "readback payload absent": "READBACK_PAYLOAD_ABSENT",
             "readback payload mismatch": "READBACK_PAYLOAD_MISMATCH",
+            "readback raw hash mismatch": "READBACK_PAYLOAD_MISMATCH",
+            "readback fetch timestamp mismatch": "READBACK_PAYLOAD_MISMATCH",
             "incomplete readback": "READBACK_INCOMPLETE",
         }
         return codes.get(error.args[0], "INVALID_DATA")

@@ -15,6 +15,7 @@ from nra_air_dose import (
     REPORT,
     STATIONS,
     NoRecentReportsError,
+    collect_report,
     discover,
     main,
     parse_report,
@@ -122,11 +123,44 @@ class RadiationTest(unittest.TestCase):
         keys = ("record_id", "metric_id", "source_id", "location_id", "local_date", "data_type")
         return [{**{k: row[k] for k in keys}, "payload": deepcopy(row)} for row in rows]
 
+    def test_numeric_remark_stops_report_before_records_are_written(self):
+        from nra_independent_evidence_audit import verify_row
+
+        first, second = self.fixture()
+        # The text layout alone cannot distinguish a number in the remarks column.
+        first = first.replace(" 1 0.05", " 1             7", 1)
+
+        def check_columns(raw, rows):
+            reading = ["25", "滋賀県 [Shiga(Otsu)]", "0.01~0.09", "1", "", "7"]
+            verify_row(
+                rows[0],
+                reading,
+                ["滋賀県 [Shiga]", "大津市 Test station", "1", "35", "135"],
+                STATIONS[25],
+                rows[0]["raw_hash"],
+                dt.date(2026, 11, 26),
+                dt.date(2026, 12, 2),
+            )
+
+        with (
+            TemporaryDirectory() as folder,
+            patch("nra_air_dose.download", return_value=b"synthetic"),
+            patch("nra_air_dose.extract", return_value=(first, second)),
+            patch("nra_independent_evidence_audit.audit_report", side_effect=check_columns),
+        ):
+            with self.assertRaisesRegex(ValueError, "unreviewed remark"):
+                collect_report(REPORT, dt.datetime(2026, 12, 8, tzinfo=UTC), Path(folder))
+            self.assertFalse((Path(folder) / "records.json").exists())
+
     def test_readback_verifies_values_and_provenance(self):
         rows = self.parse(*self.fixture())
         saved = self.saved_rows(rows)
         saved[0]["payload"]["fetched_at"] = "2026-12-07T00:00:00Z"
         self.assertEqual(verify_saved_rows(rows, saved), 6)
+        retained = deepcopy(saved)
+        retained[0]["payload"]["raw_hash"] = "b" * 64
+        self.assertEqual(verify_saved_rows(rows, retained), 6)
+        saved = self.saved_rows(rows)
         for field, wrong in (
             ("value_numeric", 999),
             ("raw_hash", "b" * 64),
