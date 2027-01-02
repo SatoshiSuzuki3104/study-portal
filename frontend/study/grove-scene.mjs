@@ -18,6 +18,16 @@ import {
 } from './grove-ecosystem.mjs';
 import { jstDate } from './roadmap-core.mjs';
 import {
+  meadowArtFor,
+  meadowArtGeometry,
+  meadowImage,
+  loadMeadowArt,
+  paintMeadowArt,
+  paintMeadowThumbnail,
+  loadMeadowAnimals,
+  drawMeadowAnimal,
+} from './grove-meadow-art.mjs';
+import {
   naturalPlantingSite,
   rootClearance,
   meadowPlantFootprint,
@@ -661,7 +671,7 @@ const environments = {
   aurora: ['#487795', '#cee7ec', '#8fb8cc', '#474981'],
   dream: ['#a164a3', '#e7bceb', '#ad84d3', '#58539e'],
 };
-function atmosphere(ctx, id, t, weather) {
+function atmosphere(ctx, id, t, weather, richness = 1, night = false) {
   const deep = id === 'abyss' || id === 'vent';
   const sea = id === 'ocean' || id === 'coral';
   const desert = id === 'desert' || id === 'fossil';
@@ -680,7 +690,11 @@ function atmosphere(ctx, id, t, weather) {
   ].includes(id);
   const snow = (!sheltered && weather === 4) || id === 'glacier' || id === 'aurora';
   const rain = !sheltered && weather === 3 && !snow;
-  for (let i = 0; i < 85; i++) {
+  const count =
+    id === 'meadow' && !rain && !snow
+      ? Math.round((night ? 8 : 5) + richness * (night ? 36 : 27))
+      : 85;
+  for (let i = 0; i < count; i++) {
     const p = noise(i + 197),
       x = noise(i + 56) * W;
     if (deep) {
@@ -703,8 +717,11 @@ function atmosphere(ctx, id, t, weather) {
       const px = x + Math.sin(i + t * 0.7) * 20;
       if (rising) {
         const py = 800 - y * 0.68;
-        glow(ctx, px, py, 10, '#ffdb586c');
-        oval(ctx, px, py, 1.8, 1.8, '#ffea86');
+        const pulse = 0.48 + 0.45 * Math.sin(t * 1.1 + i * 1.6);
+        ctx.globalAlpha = pulse;
+        glow(ctx, px, py, night ? 10 : 5, night ? '#ffe36b70' : '#fff3b050');
+        oval(ctx, px, py, night ? 1.55 : 1.1, night ? 1.55 : 1.1, '#fff3a8');
+        ctx.globalAlpha = 1;
       } else oval(ctx, px, y, 4, 2, id === 'cherry' ? '#ffd6e3' : '#ffb338', t + i);
     }
     if (!deep && (snow || rain)) {
@@ -956,6 +973,27 @@ function treesFor(entries, id, light, atlas, visual) {
   return [...entries]
     .sort((a, b) => a.cell.y - b.cell.y)
     .map(({ cell, species, tree, growth }) => {
+      const painted = id === 'meadow' ? meadowArtFor(species.id, growth, tree.id) : null;
+      if (painted && meadowImage(painted.frame[0])) {
+        const after =
+          tree.id === visual.harvestId ? meadowArtFor(species.id, growth, tree.id, true) : null;
+        return {
+          y: cell.y,
+          cell,
+          tree(ctx, t, tilt, at, contact = 0) {
+            const art =
+              after && meadowImage(after.frame[0]) && !visual.reduced() && at - visual.start < 1100
+                ? after
+                : painted;
+            const wind = visual.reduced()
+              ? 0
+              : Math.sin(t * 1.6 + cell.x / 180 + cell.y / 90) +
+                0.35 * Math.sin(t * 2.1 + cell.y / 55) +
+                contact * Math.sin(t * 8) * 1.5;
+            paintMeadowArt(ctx, art, cell, light, wind * (light.weather === 3 ? 2 : 1));
+          },
+        };
+      }
       const sprite = n('canvas');
       sprite.width = 192;
       sprite.height = 208;
@@ -1044,6 +1082,33 @@ export function animalScale(id) {
   return 0.68;
 }
 
+// Route preference only: the actual collision geometry and painter ordering
+// remain independent. At high planting density give walkers occasional vistas
+// instead of choosing a perfectly clear root path hidden under every canopy.
+function meadowVisibleFraction(points, size, entries) {
+  const silhouettes = entries
+    .filter((entry) => entry.species && entry.tree)
+    .map(({ cell, species, tree, growth }) => ({
+      cell,
+      geometry: meadowArtGeometry(meadowArtFor(species.id, growth, tree.id), cell),
+    }));
+  if (!silhouettes.length) return 0.5;
+  let visible = 0;
+  for (const { x, y } of points) {
+    const bodyY = y - 40 * size;
+    const hidden = silhouettes.some(({ cell, geometry }) => {
+      if (cell.y <= y) return false;
+      return (
+        Math.abs(x - cell.x - geometry.center) < Math.max(15, geometry.width * 0.45) + 2 &&
+        bodyY > cell.y + geometry.bottom - Math.max(25, geometry.height) - 2 &&
+        bodyY < cell.y + geometry.bottom
+      );
+    });
+    if (!hidden) visible++;
+  }
+  return visible / points.length;
+}
+
 // Choose a continuous clear stretch once per visitor, including the full sprite above its feet.
 export function animalTrail(id, species, i, entries, fit = 1, trails = [], rootOnly = false) {
   const flying = species.motion === 'fly';
@@ -1075,8 +1140,17 @@ export function animalTrail(id, species, i, entries, fit = 1, trails = [], rootO
           left + 90 > other.start &&
           start < other.start + other.length + 90,
       );
+      const visibility =
+        rootOnly && !flying && length > 0
+          ? meadowVisibleFraction(
+              Array.from({ length: 7 }, (_, k) => ({ x: start + (length * k) / 6, y })),
+              size,
+              entries,
+            )
+          : 0.5;
       const score =
-        Math.min(length, 320) -
+        Math.min(length, 320) +
+        visibility * 180 -
         (overlaps ? 340 : 0) -
         Math.abs(y - target) * 0.75 +
         (start > 600 === Boolean(i % 2) ? 45 : 0);
@@ -1124,7 +1198,7 @@ export function meadowAnimalRoute(species, trail, entries) {
   };
   if (species.motion !== 'walk') return straight;
   let best = null;
-  let bestLength = 0;
+  let bestScore = -Infinity;
   for (const dy of [-96, 96, -64, 64]) {
     const nextY = y + dy;
     if (nextY < 350 || nextY > 766) continue;
@@ -1145,9 +1219,19 @@ export function meadowAnimalRoute(species, trail, entries) {
         )
           continue;
         const distance = Math.abs(first.x - x) + Math.abs(dy) + Math.abs(end.x - x);
-        if (distance > bestLength) {
+        const samples = points.slice(1).flatMap((point, index) => {
+          const a = points[index];
+          return [0, 0.25, 0.5, 0.75, 1].map((p) => ({
+            x: a.x + (point.x - a.x) * p,
+            y: a.y + (point.y - a.y) * p,
+          }));
+        });
+        const visible = meadowVisibleFraction(samples, safeSize, entries);
+        // Prefer a route with visible stretches and natural occlusion.
+        const score = distance + visible * 150 - (visible === 0 ? 150 : 0);
+        if (score > bestScore) {
           best = { points, size: safeSize };
-          bestLength = distance;
+          bestScore = score;
         }
       }
     }
@@ -1190,6 +1274,33 @@ function wander(a, art, species, appearance, id, i, entries, trails, rootOnly = 
   const route = rootOnly ? meadowAnimalRoute(species, trail, entries) : null;
   const size = route?.size ?? trail.size;
   const sample = route ? routeSampler(route.points) : null;
+  // With reduced motion, freeze in an exposed part of the root-safe route.
+  // Otherwise an animal could remain permanently behind a foreground crop.
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let stationaryLocation = sample
+    ? Array.from({ length: 41 }, (_, k) => sample(k / 40, true)).find(
+        (point) => meadowVisibleFraction([point], size, entries) === 1,
+      )
+    : null;
+  if (sample && !stationaryLocation && species.motion === 'walk') {
+    const roots = entries.map(({ cell }) => meadowPlantFootprint(cell));
+    const origin = sample(0.5, true);
+    const candidates = [];
+    for (let cy = 350; cy <= 766; cy += 16) {
+      for (let cx = 115; cx <= 1085; cx += 24) {
+        const point = { x: cx, y: cy };
+        if (meadowSegmentClear(point, point, roots, size))
+          candidates.push({ ...point, gait: 0, direction: 1 });
+      }
+    }
+    candidates.sort(
+      (a, b) =>
+        Math.hypot(a.x - origin.x, a.y - origin.y) - Math.hypot(b.x - origin.x, b.y - origin.y),
+    );
+    stationaryLocation = candidates.find(
+      (point) => meadowVisibleFraction([point], size, entries) === 1,
+    );
+  }
   let y = trail.y;
   // Match the 80-unit swept box used by animalTrail, independent of CSS width.
   a.style.width = ((80 * (rootOnly ? size : 1)) / W) * 100 + '%';
@@ -1226,7 +1337,7 @@ function wander(a, art, species, appearance, id, i, entries, trails, rootOnly = 
       const p = elapsed * (fly ? 0.32 : 0.19);
       const progress = 0.5 + 0.49 * Math.sin(p);
       const forward = Math.cos(p) > 0;
-      const location = sample?.(progress, forward);
+      const location = (reduced.matches && stationaryLocation) || sample?.(progress, forward);
       x = location?.x ?? start + length * progress;
       y = location?.y ?? trail.y;
       if (!location || location.direction) right = location ? location.direction > 0 : forward;
@@ -1258,7 +1369,8 @@ function wander(a, art, species, appearance, id, i, entries, trails, rootOnly = 
             ? 0
             : ((location?.gait ?? (right ? x : -x)) * Math.PI) / (18 * size)
           : elapsed * 9;
-      drawAnimal(art, species, appearance, elapsed, id, light, size, gait);
+      if (id !== 'meadow' || !drawMeadowAnimal(art, species, appearance, light, gait))
+        drawAnimal(art, species, appearance, elapsed, id, light, size, gait);
     }
   }
   function paintAnimal(ctx) {
@@ -1273,12 +1385,21 @@ function wander(a, art, species, appearance, id, i, entries, trails, rootOnly = 
     paintAnimal(ctx);
   }
   move.y = y;
+  move.speciesId = species.id;
   if (rootOnly) {
     move.prepare = prepare;
     move.paintAnimal = paintAnimal;
   }
   move.contact = () => (pause > 0 ? contactCell : null);
   return move;
+}
+
+// Back-to-front foot order, recalculated from the moving actor each frame.
+// At equal depth an animal appears in front; its ground path still avoids roots.
+export function compareGroveActorDepth(a, b) {
+  return (
+    (a.move?.y ?? a.y) - (b.move?.y ?? b.y) || Number(Boolean(a.move)) - Number(Boolean(b.move))
+  );
 }
 
 // Reuse one decoded scene across harvests without retaining the entire atlas.
@@ -1332,6 +1453,12 @@ function animateGrove(
     parts,
     reflect,
     ready = false;
+  let meadowReady = id !== 'meadow';
+  let platesReady = false;
+  const richness = Math.min(
+    1,
+    entries.reduce((sum, entry) => sum + ((entry.growth?.stage ?? 5) + 1) / 6, 0) / 25,
+  );
   const loader = stage === canvas ? null : n('div', '森を読み込んでいます…', 'nx-grove-loader');
   if (loader) {
     loader.setAttribute('role', 'status');
@@ -1417,12 +1544,7 @@ function animateGrove(
     const effect = player?.update(time, reduced.matches);
     const tilt = effect ? (x) => player.treeTilt(effect, x) : null;
     for (const visitor of visitors) visitor.prepare?.(t, light);
-    if (visitors.some((visitor) => visitor.prepare))
-      actors.sort(
-        (a, b) =>
-          (a.move?.y ?? a.y) - (b.move?.y ?? b.y) ||
-          Number(Boolean(a.move)) - Number(Boolean(b.move)),
-      );
+    if (visitors.some((visitor) => visitor.prepare)) actors.sort(compareGroveActorDepth);
     for (const actor of actors) {
       if (actor.tree) {
         const contact =
@@ -1433,7 +1555,7 @@ function animateGrove(
     }
     if (effect) player.paint(ctx, effect);
     planes.front(ctx);
-    if (id !== 'volcano') atmosphere(ctx, id, t, weather);
+    if (id !== 'volcano') atmosphere(ctx, id, t, weather, richness, light.night);
   }
   // Only the active, visible dialog needs a frame loop.
 
@@ -1450,6 +1572,8 @@ function animateGrove(
   // The atlas loads small plates only. A cached thumbnail also works offline
   // when a full-size scene has never been visited.
   function reveal() {
+    platesReady = true;
+    if (!meadowReady) return;
     ready = true;
     canvas.dataset.motion = parts ? 'layers' : 'base';
     paint(stillAt ?? performance.now());
@@ -1499,6 +1623,19 @@ function animateGrove(
         if (visual.harvestId) visual.start = performance.now();
         paint(stillAt ?? performance.now());
       });
+  }
+  if (id === 'meadow') {
+    canvas.dataset.meadowArt = 'loading';
+    void Promise.all([
+      loadMeadowArt(entries, visual.harvestId),
+      loadMeadowAnimals(visitors.map((move) => move.speciesId)),
+    ]).then((results) => {
+      const complete = results.every(Boolean);
+      meadowReady = true;
+      canvas.dataset.meadowArt = complete ? 'ready' : 'fallback';
+      if (!complete && loader) loader.textContent = '一部の描画素材を読み込めませんでした';
+      if (platesReady) reveal();
+    });
   }
   if (stillAt === null && lastScene?.id === id) {
     ({ background, parts, reflect } = lastScene);
@@ -2213,19 +2350,23 @@ export function groveScene({
     const ac = art.getContext('2d');
     if (ac) {
       ac.translate(75, 124);
-      ac.scale(paper ? 1.9 : 2.65, paper ? 1.9 : 2.65);
-      const crop = cropAtlas ? cropVisualRow(biome.id, e.species.id) : null;
-      if (paper) paper.drawTree(ac, e.species, 0, 0);
-      else if (crop !== null)
-        drawCropFrame(
-          ac,
-          cropAtlas,
-          crop,
-          e.growth ? cropFrameForGrowth(e.growth.stage, e.growth.regrowing) : 3,
-          49,
-          41.5,
-        );
-      else bed(ac, e.species, biome.id, e.cell.order);
+      if (!paper && biome.id === 'meadow' && paintMeadowThumbnail(ac, e, 116)) {
+        // The painted preview has already been drawn at its root.
+      } else {
+        ac.scale(paper ? 1.9 : 2.65, paper ? 1.9 : 2.65);
+        const crop = cropAtlas ? cropVisualRow(biome.id, e.species.id) : null;
+        if (paper) paper.drawTree(ac, e.species, 0, 0);
+        else if (crop !== null)
+          drawCropFrame(
+            ac,
+            cropAtlas,
+            crop,
+            e.growth ? cropFrameForGrowth(e.growth.stage, e.growth.regrowing) : 3,
+            49,
+            41.5,
+          );
+        else bed(ac, e.species, biome.id, e.cell.order);
+      }
     }
     const material = n('div', '', 'nx-grove-material');
     const token = n('canvas');
@@ -2258,7 +2399,56 @@ export function groveScene({
     inspector.append(h);
     if (e.growth) inspector.append(n('p', growthLabel(e.growth), 'nx-grove-tip'));
     const crop = !paper ? cropVisualRow(biome.id, e.species.id) : null;
-    if (crop !== null) {
+    if (!paper && biome.id === 'meadow') {
+      const growth = button(
+        '成長を見る',
+        async () => {
+          growth.disabled = true;
+          const samples = Array.from({ length: 6 }, (_, stage) => ({
+            ...e,
+            growth: { stage, regrowing: false },
+          }));
+          const loaded = await loadMeadowArt(samples, e.tree.id);
+          if (!loaded || !art.isConnected) {
+            growth.disabled = false;
+            return;
+          }
+          const previewCtx = art.getContext('2d');
+          const labels = [
+            '芽',
+            '生育中',
+            '葉の形成',
+            '実・穂の形成',
+            '成熟間近',
+            '収穫可能',
+            '収穫後',
+          ];
+          let index = 0;
+          function step() {
+            if (!art.isConnected) return;
+            const phase = index++;
+            previewCtx.setTransform(1, 0, 0, 1, 75, 124);
+            previewCtx.clearRect(-75, -124, 150, 150);
+            paintMeadowThumbnail(previewCtx, samples[Math.min(5, phase)], 116, phase === 6);
+            growth.textContent = labels[phase] + (e.growth ? '（見本）' : '');
+            if (index <= 7) {
+              if (index === 7)
+                setTimeout(() => {
+                  if (!art.isConnected) return;
+                  previewCtx.clearRect(-75, -124, 150, 150);
+                  paintMeadowThumbnail(previewCtx, e, 116);
+                  growth.disabled = false;
+                  growth.textContent = '成長を見る';
+                }, 2500);
+              else setTimeout(step, 1100);
+            }
+          }
+          step();
+        },
+        'nx-grove-secondary',
+      );
+      inspector.append(growth);
+    } else if (crop !== null) {
       const growth = button(
         '成長を見る',
         async () => {
@@ -2357,11 +2547,15 @@ export function groveScene({
     const ac = art.getContext('2d');
     if (ac) {
       ac.translate(65, 112);
-      ac.scale(paper ? 1.7 : 2.3, paper ? 1.7 : 2.3);
-      const crop = cropAtlas ? cropVisualRow(biome.id, e.species.id) : null;
-      if (paper) paper.drawTree(ac, e.species, 0, 0);
-      else if (crop !== null) drawCropFrame(ac, cropAtlas, crop, 3, 49, 41.5);
-      else bed(ac, e.species, biome.id, e.cell.order);
+      if (!paper && biome.id === 'meadow' && paintMeadowThumbnail(ac, e, 102)) {
+        // Use the actual painted sprite for drag feedback.
+      } else {
+        ac.scale(paper ? 1.7 : 2.3, paper ? 1.7 : 2.3);
+        const crop = cropAtlas ? cropVisualRow(biome.id, e.species.id) : null;
+        if (paper) paper.drawTree(ac, e.species, 0, 0);
+        else if (crop !== null) drawCropFrame(ac, cropAtlas, crop, 3, 49, 41.5);
+        else bed(ac, e.species, biome.id, e.cell.order);
+      }
     }
     stage.append(art);
     return art;
@@ -2421,6 +2615,15 @@ export function groveScene({
     el.style.height = (paper ? Math.max(12, entry.cell.size * 28) : 11.8) + '%';
     el.style.left = x + '%';
     el.style.top = y + '%';
+    if (!paper && biome.id === 'meadow') {
+      const art = meadowArtFor(entry.species.id, entry.growth, entry.tree.id);
+      const geometry = meadowArtGeometry(art, entry.cell);
+      el.style.width = (Math.max(30, geometry.width * 0.9) / W) * 100 + '%';
+      el.style.height = (Math.max(25, geometry.height) / H) * 100 + '%';
+      el.style.left = ((entry.cell.x + geometry.center) / W) * 100 + '%';
+      el.style.top = ((entry.cell.y + geometry.bottom) / H) * 100 + '%';
+      el.style.transform = 'translate(-50%, -100%)';
+    }
     el.style.zIndex = String(
       naturalMode ? Math.round(entry.cell.y * 100) : 100 + Math.round(entry.cell.y / 10),
     );
@@ -2727,6 +2930,7 @@ export function landscapePreview(id, trees, night, sampleMs = 0, layout = null) 
     .map((tree, i) => ({
       cell: layout ? meadowCell(positions.get(tree.id), i) : cells[i],
       species: speciesById.get(tree.speciesId),
+      tree,
     }))
     .filter((e) => e.species && e.cell);
   animateGrove(canvas, canvas, id, night, entries, [], n('span'), [], sampleMs);

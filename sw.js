@@ -1,5 +1,5 @@
 const CACHE =
-  'study-portal-v6.0-shared-ui-final-3-statistics-6-range-integrity-7-regression-8-clock-axis-5-startup-gallery-14-scenes105-observers-home-labo1-watercolor-logo-20261209-discovery-39-eso-gallery-planets-size-lazy-memory1-lazy-world6-axis10-etag1-restore512-backup521-restore521-mobile-layout-discovery40-audit-v91-css-air-intervals-discovery-history-utc-chart-datum-gaps-photos228-card-backup521-review-first95-study-protection-discovery-preservation-audit-collapse-finite-event-ledger-chart-details-attempt-backup-egress485-analytics-layers-observation-cards-backdrop566-observation-quality-intelligence-home-storage-startup-weather1-news-fields-nature517-home-weather-research-legacy-snapshot-origin2-direct511-dialogue545-exp615-discovery-dialogue-panel-discovery-owner-ai-origin3-home-conversation-navigation-scroll-scheduled-digest-observation-list-science-evidence-home-central1-area-all1-previous-edition-home-portraits1-welcome1-home-todo1-news-filters1-news-previews1-knowledge-discovery1-home-redesign1-gallery-focus1-chart-preview1-atlas693-coverage1-forecast-history1-precision529-wx-area1-atlas2-atlas3-atlas4-public-run-errors-exp-news-archive1-photo-filter1-paper-discovery1-paper-keywords1-paper-quality1-final03-cosmos-final04-photos3-media2-obs5-photos9-roadmap1-grove-mvp1-facilities28-journal-grove-world1-explore1-aquatic1-grove-backup859-paper860-grove-sync859-home840-cuisine818-kitchen1-landmarks30-preserve3-painted30-farm-sky-motion-horizon-abyss-backup859-integrity2-hidden-birds2-kitchen-series2-materials196-recipe-art1-depth-pedometer840-phone-today-art-migrate2-grove-review3-home-columns-grove-archive-choice1-fantasy-cuisine1-bird-guide-media1-kitchen-diary2-study-growth1-bird-home1-counter1-bird-medals2-awards1-grove-layout967-v1';
+  'study-portal-v6.0-shared-ui-final-3-statistics-6-range-integrity-7-regression-8-clock-axis-5-startup-gallery-14-scenes105-observers-home-labo1-watercolor-logo-20261209-discovery-39-eso-gallery-planets-size-lazy-memory1-lazy-world6-axis10-etag1-restore512-backup521-restore521-mobile-layout-discovery40-audit-v91-css-air-intervals-discovery-history-utc-chart-datum-gaps-photos228-card-backup521-review-first95-study-protection-discovery-preservation-audit-collapse-finite-event-ledger-chart-details-attempt-backup-egress485-analytics-layers-observation-cards-backdrop566-observation-quality-intelligence-home-storage-startup-weather1-news-fields-nature517-home-weather-research-legacy-snapshot-origin2-direct511-dialogue545-exp615-discovery-dialogue-panel-discovery-owner-ai-origin3-home-conversation-navigation-scroll-scheduled-digest-observation-list-science-evidence-home-central1-area-all1-previous-edition-home-portraits1-welcome1-home-todo1-news-filters1-news-previews1-knowledge-discovery1-home-redesign1-gallery-focus1-chart-preview1-atlas693-coverage1-forecast-history1-precision529-wx-area1-atlas2-atlas3-atlas4-public-run-errors-exp-news-archive1-photo-filter1-paper-discovery1-paper-keywords1-paper-quality1-final03-cosmos-final04-photos3-media2-obs5-photos9-roadmap1-grove-mvp1-facilities28-journal-grove-world1-explore1-aquatic1-grove-backup859-paper860-grove-sync859-home840-cuisine818-kitchen1-landmarks30-preserve3-painted30-farm-sky-motion-horizon-abyss-backup859-integrity2-hidden-birds2-kitchen-series2-materials196-recipe-art1-depth-pedometer840-phone-today-art-migrate2-grove-review3-home-columns-grove-archive-choice1-fantasy-cuisine1-bird-guide-media1-kitchen-diary2-study-growth1-bird-home1-counter1-bird-medals2-awards1-grove-layout967-v1-meadow-painted1';
 const ICON_CACHE = 'nexus-world-icons-v1';
 const ENTRY = './%E6%8A%80%E8%A1%93%E8%B3%87%E6%A0%BC%20Study%20Portal%20Ver.2.6.html';
 const ASSETS = [
@@ -39,6 +39,8 @@ const ASSETS = [
   './frontend/study/grove-mvp.mjs',
   './frontend/study/grove-ui.mjs',
   './frontend/study/grove-scene.mjs',
+  './frontend/study/grove-meadow-art.mjs',
+  './frontend/study/grove-meadow-art-data.mjs',
   './frontend/study/grove-depth.mjs',
   './frontend/study/grove-landmarks.mjs',
   './frontend/study/grove-explore.mjs',
@@ -297,6 +299,112 @@ const GROVE_ART_DIGESTS = {
     '187e63c875a70882a045c5f39f370d250dfb2ff635175ad2bf9426ec77686ec4',
   'assets/grove-worlds/wetland.webp':
     '2ef3859f9ae80fa6d7393d7b129bf756da7a57f8a94735c72500c3cac831d2d2',
+  'assets/grove-meadow/animals/bee.webp':
+    'ee485da204e91fa6d89447e61b36f2076f325b465ea3738947a8e06c34c1d1b2',
+  'assets/grove-meadow/animals/chicken.webp':
+    '174715a6d28d0860e9d06489a9a59e596d4280edd426fd1b024855d1f0c5e6da',
+  'assets/grove-meadow/animals/cow.webp':
+    '27c973af0fad9847ba2cc7ca151906889b29d60f1ee9de9a9376fcfd2d823bb1',
+  'assets/grove-meadow/animals/pig.webp':
+    'edea17070681af5bd9d00aecc8f4f9010ff7827f69842fc9e58fa3552cc82f62',
+  'assets/grove-meadow/animals/rabbit.webp':
+    'ebd9e21135783fb0528e486552362c2d9e3140fe5162e4e4725b8a3959b1a49b',
+  'assets/grove-meadow/animals/sparrow.webp':
+    '4d7cb214921b29e13dbda3123c97cd1654b51578995db51350c50e3a73d80968',
+  'assets/grove-meadow/apple/0.webp':
+    '34c473e6449ae3d6c0f0af584c837706e3b3d3f1a2c8578d084d0c40d189a19f',
+  'assets/grove-meadow/apple/1.webp':
+    '21a2f1dd9253a12f1217227bd340341bdab341a1d2965fdb035795ce2f3f17ed',
+  'assets/grove-meadow/apple/2.webp':
+    '4287df791febaa14c402a71f8e8e1bf83c36d9f60e10c472f395236ba9615039',
+  'assets/grove-meadow/apple/3.webp':
+    '1ca34a1b54465bea849fd8b670b37aa8450c6c7cd1dd8f1792bbacfaad087b54',
+  'assets/grove-meadow/apple/4.webp':
+    '3c2d6c13d480ee5942fabe968e80d5e6e41eb3be3d6a346c88a0bd097ea833b0',
+  'assets/grove-meadow/apple/5.webp':
+    'a6f1a2ad74aa460cd5994d159d8f7e1efca95758b9b1a352dd71089029f5bc00',
+  'assets/grove-meadow/apple/6.webp':
+    'b78b6c8df6b0b183d8a1c8ff949e9639811f2cc36b0334734974f9148c609475',
+  'assets/grove-meadow/blueberries.webp':
+    'a43605d1cce7537c20c4d6a7e52f73545a796c2e28a6eb267ea4e854bd8228dd',
+  'assets/grove-meadow/curry.webp':
+    'cbd7b8a84b48e6f00d9b3db3ed05cf2697b2bfe47df3c1218b8eaf7bc14c6c90',
+  'assets/grove-meadow/dew.webp':
+    '94bf15b68ea90de379a9bc35d9f13ed1ed667d3d620ff72f870e4878394cceb5',
+  'assets/grove-meadow/eggs.webp':
+    '197ad89ea40133d43a937d27e640dfed35da42d651865574a9e3556cfbfab3e4',
+  'assets/grove-meadow/flowers.webp':
+    'c832e43eac01b48fc94cbad4fc4a541b17a4105424955c3b3d4bf32d2ee413c6',
+  'assets/grove-meadow/frost.webp':
+    '3339bfc600a5e126483b32d244d3844ed55fd0c106eee1f7ef41b80f8b1fc2ac',
+  'assets/grove-meadow/lavender.webp':
+    '84f77991f56f02d594575b4dc1feea040516298473fbf45dc8ae330ecf79aff2',
+  'assets/grove-meadow/mushrooms/0.webp':
+    'd5c66eeeffd6d3aa2a5994c659b6548ea15da9d50ae59f47b6a8beaa781f5d2b',
+  'assets/grove-meadow/mushrooms/1.webp':
+    'ffefe59d26a795646a4173d43111a32467890c78b3928c7838dd8ddc218bbc1d',
+  'assets/grove-meadow/mushrooms/2.webp':
+    '756556804d4a63d081c86682c3033a6e265f897d81a3b9cc79e903809a3b1312',
+  'assets/grove-meadow/mushrooms/3.webp':
+    'e0c87744a8651b30f011123478e42149ff04d1df0e963ab834e4dcf70204c94e',
+  'assets/grove-meadow/mushrooms/4.webp':
+    '1f34389c617f58ba64497de7877edf8155983688da5e6dfd2ebe38f825da4f06',
+  'assets/grove-meadow/mushrooms/5.webp':
+    '2288ff63b862ed02887034df30e939dc006f9efdcef1657bb36e0e5432de1782',
+  'assets/grove-meadow/mushrooms/6.webp':
+    'a91691f0b5e635441865ce59c7574ccdedd7b59afaec1dc629fb670ce684d68c',
+  'assets/grove-meadow/nest.webp':
+    '416a2d4f8747c64661f5898339f835e83c0d4810a4ba818184962d1bfc20e6f0',
+  'assets/grove-meadow/oak.webp':
+    'd08a65f2d5d3ce19bdac462911815f00c325b66a32d7d8ebb601fcf00b0cbc44',
+  'assets/grove-meadow/orange.webp':
+    '0a4272e386dad11e4619d116f1c31e6e1e4c69c0db2764f9c35c818b00637afe',
+  'assets/grove-meadow/pepper.webp':
+    '662f83214342ec5796492ed69781eb7d258190d35fbf1c47042b82923e1d00c3',
+  'assets/grove-meadow/potato.webp':
+    '0c10fb94cb9f1656a67b41e99747f3e9d9111727a4f743efe01fe51fb7f8dc33',
+  'assets/grove-meadow/rice.webp':
+    '755ac642e7652e6278b9741cf713782c96b1077f52e85d90867305f9ecd0e244',
+  'assets/grove-meadow/salt.webp':
+    'f1918cc20db39289a601c8203b1a676c011250d31f616c9b83b70906e43c3406',
+  'assets/grove-meadow/sesame.webp':
+    '2dd076f45d889a916fd344701de67e5168a2e1b35ef85e547373b9f584c940a7',
+  'assets/grove-meadow/snowflower.webp':
+    'b66367283f237ea20aaed289c6c120c350e0d1306ddadf79cd7b444249c34a9c',
+  'assets/grove-meadow/spring.webp':
+    '21a1e56030a97a86d6792be4f0c926ec804b7316cb83756b1f0ad4c62d51440b',
+  'assets/grove-meadow/tomato/0.webp':
+    'f19918cde2a3c83638635ec3c206d25a6ef99e84a026353fa82006bd26f50430',
+  'assets/grove-meadow/tomato/1.webp':
+    'b0a78faa955b35e9d2010f64520179704707c58d3ff99c1a3fa2c9ed982c5647',
+  'assets/grove-meadow/tomato/2.webp':
+    '547243acb5ed83ff852cd69903cd6f5a3bb863b944d734b53b907253dc204cdd',
+  'assets/grove-meadow/tomato/3.webp':
+    '1819e827bf50a02733e3d0a0f89a55acf865a530bf710cd448739f714c712e0c',
+  'assets/grove-meadow/tomato/4.webp':
+    'a9b3820b91028a3903a8a91c6f475e152adf56825707e632968e4a79e2019432',
+  'assets/grove-meadow/tomato/5.webp':
+    '95ce6611c249739f09cfbd4e481f8e8f3e9f6aa70bec95d21b0d00c21bb32493',
+  'assets/grove-meadow/tomato/6.webp':
+    '18a7cdf06703308eea8a292601d781e5b1085a7304f8f91e14f9b4a327213784',
+  'assets/grove-meadow/vegetables.webp':
+    '5a1393f0cf40082cf4d1e7cd2cb4742236c24692ccd9e658b2ad197a44969e1b',
+  'assets/grove-meadow/wheat/0.webp':
+    '5514f67e5cf2c3ac2984bf6d54521b73ed04ccc519f3bbc2840c6a03dc5ed76a',
+  'assets/grove-meadow/wheat/1.webp':
+    'fa3e3f9012ee83a7ad358c15193294faef96fac4fb6599276e3f1144c81621c8',
+  'assets/grove-meadow/wheat/2.webp':
+    '1bae08be2cc35185ceb7156949a62cf701dedd1145218e0f72b5d12b248bc656',
+  'assets/grove-meadow/wheat/3.webp':
+    '978ca9e9606a8fcf33cca56a709eb145dd4b804b2d9444f31011a01bb1c7b190',
+  'assets/grove-meadow/wheat/4.webp':
+    '5575d79850c4c4014bf58cf06904e04ea65ef35e3dad15560953cda665b08a1b',
+  'assets/grove-meadow/wheat/5.webp':
+    '2e657b29e124eed051527c7e26f53075464ab9f621dfd0bd84971433557aa00c',
+  'assets/grove-meadow/wheat/6.webp':
+    '830368d964af9c573ff3ebf7ec2af78ba6d7136b9cfbb0d10809fab954124519',
+  'assets/grove-meadow/yogurt.webp':
+    'beb987a7de84e42be835440a890ed35d8e1b55678293019d4d73eff892c47a96',
   'assets/grove-kitchen/ingredients.webp':
     '2f5611a3d0a9ef3227e435c42a4451398804a4f1726ea2516cf69ed766072242',
   'assets/grove-kitchen/recipe-art-0.webp':

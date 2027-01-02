@@ -375,6 +375,27 @@ const specialties = {
 export function localCrops(id) {
   return PANTRY_TREES.filter((tree) => specialties[id]?.includes(tree.id.slice('pantry-'.length)));
 }
+// A new grassland reward should form a harvest garden, not nine identical
+// oaks per 25 plots. This only affects future draws; stored species/material IDs
+// are never changed. Existing rare rates, season boundaries, and other biomes stay intact.
+const MEADOW_CROP_WEIGHTS = Object.freeze({
+  rice: 80,
+  tomato: 80,
+  flour: 90,
+  apple: 90,
+  potato: 60,
+  carrot: 55,
+  cabbage: 60,
+  cucumber: 35,
+  onion: 30,
+  honey: 35,
+  water: 20,
+  egg: 20,
+  pepper: 15,
+  curry: 15,
+  sesame: 15,
+  milk: 15,
+});
 export function treeCandidates(biomeId, season) {
   const native = TREE_SPECIES.find((tree) => tree.biomeId === biomeId);
   const seasonal = TREE_SPECIES.filter((tree) => tree.season === season);
@@ -393,6 +414,23 @@ export function treeCandidates(biomeId, season) {
     })),
     ...seasonal.map((tree) => ({ ...tree, weight: 225 / seasonal.length })),
   ];
+  if (biomeId === 'meadow') {
+    const unlisted = PANTRY_TREES.filter(
+      (tree) => !Object.hasOwn(MEADOW_CROP_WEIGHTS, tree.id.slice(7)),
+    );
+    const remaining =
+      765 - Object.values(MEADOW_CROP_WEIGHTS).reduce((total, weight) => total + weight, 0);
+    for (const row of pool) {
+      if (row.biomeId) row.weight = 95;
+      else if (row.season) row.weight = 115 / seasonal.length;
+      else if (row.id.startsWith('pantry-')) {
+        const index = unlisted.findIndex((tree) => tree.id === row.id);
+        row.weight =
+          MEADOW_CROP_WEIGHTS[row.id.slice(7)] ??
+          Math.floor(remaining / unlisted.length) + (index < remaining % unlisted.length ? 1 : 0);
+      }
+    }
+  }
   for (const [index, id] of [
     'star-tree',
     'meteor-tree',
