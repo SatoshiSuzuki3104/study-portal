@@ -415,14 +415,19 @@ document.getElementById('designStudioFooter')?.append(collection);
 const dailyButtons = element('div', '', 'nx-home-daily-buttons');
 dailyButtons.setAttribute('role', 'group');
 dailyButtons.setAttribute('aria-label', '日々の記録');
-for (const [icon, label, action] of [
+for (const [icon, label, action, existing] of [
   ['🐦', '野鳥観察記録', openBirdJournal],
-  ['🔎', '日々の発見'],
+  [null, '日々の発見', null, document.getElementById('nx-discovery-open')],
   ['🌳', 'ひびの森', () => window.dispatchEvent(new Event('nexus-open-grove'))],
   ['⏳', '人生の時間地図'],
   ['🏅', '勲章・実績'],
   ['📖', '日々の綴り', openLibraryRoom],
 ]) {
+  if (existing) {
+    existing.className = 'primary';
+    dailyButtons.append(existing);
+    continue;
+  }
   const item = element('button', label);
   item.type = 'button';
   const symbol = element('span', icon);

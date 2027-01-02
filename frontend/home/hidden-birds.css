@@ -18,6 +18,11 @@
   white-space: normal;
 }
 
+.nx-home-daily-buttons > #nx-discovery-open::before {
+  content: '🔎' / '';
+}
+
+.nx-home-daily-buttons > #nx-discovery-open::before,
 .nx-home-daily-buttons > button > span {
   font-size: 21px;
   line-height: 1.2;
