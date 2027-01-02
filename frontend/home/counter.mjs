@@ -1,4 +1,4 @@
-import { jstDate, validDay } from './pedometer.mjs?v=2';
+import { jstDate, validDay } from './pedometer.mjs?v=4-phone-delta';
 
 const DAY = 86400000;
 const PRESETS = [
