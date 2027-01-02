@@ -443,10 +443,18 @@ function renderMedalCollection(rows) {
   return panel;
 }
 
-const collection = element('button', '野鳥観察記録', 'small nx-bird-collection');
-collection.type = 'button';
-document.getElementById('designStudioFooter')?.append(collection);
 const openAwards = setupAwards(element, sightings, SPECIES);
+function openLifeCounter() {
+  const counter = document.getElementById('lifeCounter');
+  if (!counter) {
+    window.alert('人生の時間地図を読み込んでいます。少し待ってからもう一度お試しください。');
+    return;
+  }
+  counter.tabIndex = -1;
+  counter.focus({ preventScroll: true });
+  counter.scrollIntoView({ block: 'start' });
+}
+
 const dailyButtons = element('div', '', 'nx-home-daily-buttons');
 dailyButtons.setAttribute('role', 'group');
 dailyButtons.setAttribute('aria-label', '日々の記録');
@@ -454,7 +462,7 @@ for (const [icon, label, action] of [
   ['🐦', '野鳥観察記録', openBirdJournal],
   ['🔎', '日々の発見'],
   ['🌳', 'ひびの森'],
-  ['⏳', '人生の時間地図'],
+  ['⏳', '人生の時間地図', openLifeCounter],
   ['🏅', '勲章・実績', openAwards],
   ['📖', '学習の軌跡'],
 ]) {
@@ -465,7 +473,7 @@ for (const [icon, label, action] of [
   item.prepend(symbol);
   if (action) {
     item.className = action === openBirdJournal ? 'primary nx-home-bird-journal' : 'primary';
-    item.setAttribute('aria-haspopup', 'dialog');
+    if (action !== openLifeCounter) item.setAttribute('aria-haspopup', 'dialog');
     item.addEventListener('click', action);
   } else {
     item.disabled = true;
@@ -474,7 +482,6 @@ for (const [icon, label, action] of [
   dailyButtons.append(item);
 }
 document.getElementById('homePane')?.prepend(dailyButtons);
-collection.addEventListener('click', openBirdJournal);
 
 async function openBirdJournal() {
   const scope = currentScope();
