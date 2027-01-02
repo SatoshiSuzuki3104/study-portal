@@ -418,10 +418,10 @@ dailyButtons.setAttribute('aria-label', '日々の記録');
 for (const [icon, label, action] of [
   ['🐦', '野鳥観察記録', openBirdJournal],
   ['🔎', '日々の発見'],
-  ['🌳', 'ひびの森'],
+  ['🌳', 'ひびの森', () => window.dispatchEvent(new Event('nexus-open-grove'))],
   ['⏳', '人生の時間地図'],
   ['🏅', '勲章・実績'],
-  ['📖', '学習の軌跡', openLibraryRoom],
+  ['📖', '日々の綴り', openLibraryRoom],
 ]) {
   const item = element('button', label);
   item.type = 'button';
@@ -429,7 +429,7 @@ for (const [icon, label, action] of [
   symbol.setAttribute('aria-hidden', 'true');
   item.prepend(symbol);
   if (action) {
-    item.className = 'primary nx-home-bird-journal';
+    item.className = action === openBirdJournal ? 'primary nx-home-bird-journal' : 'primary';
     item.setAttribute('aria-haspopup', 'dialog');
     item.addEventListener('click', action);
   } else {
@@ -1025,7 +1025,7 @@ if (themePicker) {
 function openLibraryRoom() {
   const scope = currentScope();
   const dialog = element('dialog', '', 'nx-library-room');
-  dialog.setAttribute('aria-label', '学習の軌跡');
+  dialog.setAttribute('aria-label', '日々の綴り');
   const frame = element('iframe');
   frame.title = '木もれ日の図書館';
   const exit = (edit) => {

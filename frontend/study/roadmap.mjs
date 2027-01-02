@@ -1468,6 +1468,14 @@ async function syncContext() {
     feedback(error.message || '端末記録を読み込めません');
   }
 }
+window.addEventListener('nexus-open-grove', () => {
+  if (!scope || root.hidden || scope !== hostScope()) {
+    window.alert('森を読み込んでいます。少し待ってからもう一度お試しください。');
+    return;
+  }
+  openPanel('grove');
+});
+
 function openPanel(next) {
   if (!scope || root.hidden) return;
   hideWheel();
