@@ -1,3 +1,4 @@
+import { setupAwards } from './achievements.mjs';
 // Original pixel sprites for NEXUS's optional, account-scoped bird sightings (#842).
 import {
   SPECIES,
@@ -442,6 +443,7 @@ function renderMedalCollection(rows) {
   return panel;
 }
 
+const openAwards = setupAwards(element, sightings, SPECIES);
 function openLifeCounter() {
   const counter = document.getElementById('lifeCounter');
   if (!counter) {
@@ -461,7 +463,7 @@ for (const [icon, label, action] of [
   ['🔎', '日々の発見'],
   ['🌳', 'ひびの森'],
   ['⏳', '人生の時間地図', openLifeCounter],
-  ['🏅', '勲章・実績'],
+  ['🏅', '勲章・実績', openAwards],
   ['📖', '学習の軌跡'],
 ]) {
   const item = element('button', label);
@@ -470,11 +472,8 @@ for (const [icon, label, action] of [
   symbol.setAttribute('aria-hidden', 'true');
   item.prepend(symbol);
   if (action) {
-    item.className = 'primary';
-    if (action === openBirdJournal) {
-      item.classList.add('nx-home-bird-journal');
-      item.setAttribute('aria-haspopup', 'dialog');
-    }
+    item.className = action === openBirdJournal ? 'primary nx-home-bird-journal' : 'primary';
+    if (action !== openLifeCounter) item.setAttribute('aria-haspopup', 'dialog');
     item.addEventListener('click', action);
   } else {
     item.disabled = true;
@@ -921,7 +920,10 @@ async function encounterAt(slot, anchors, chance, hunt) {
       button.disabled = true;
       try {
         const added = await record(scope, draw);
-        if (added) void synchronizeSightings(scope);
+        if (added) {
+          window.dispatchEvent(new Event('nexus-award-check'));
+          void synchronizeSightings(scope);
+        }
         if (flock.get(slot) !== active || currentScope() !== scope) return;
         if (!added) return removeBird(active);
         clearInterval(active.animation);

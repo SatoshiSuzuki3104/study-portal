@@ -266,7 +266,9 @@ html:has(#storageStartup:not([hidden])){overflow:hidden}
   align-items: center;
   gap: 6px;
 }
-#homeReview .homeReviewSwipe, #homeReview .homeReviewHand { display: none; }
+#homeReview .homeReviewDock { display: contents; }
+#homeReview .homeReviewSwipe, #homeReview .homeReviewHand,
+#homeReview .homeReviewDockToggle { display: none; }
 #homeReview .homeReviewControls, #homeReview .homeReviewNav {
   display: flex;
   align-items: center;
@@ -277,6 +279,41 @@ html:has(#storageStartup:not([hidden])){overflow:hidden}
   #homeReview .homeReviewControls { align-items: center; }
   #homeReview .homeReviewNav { flex: 1 1 84px; }
   #homeReview .homeReviewControls button { min-height: 44px; }
+  #homeReview .homeReviewDock {
+    position: fixed;
+    z-index: 8;
+    inset-block-start: max(64px, calc(env(safe-area-inset-top) + 12px));
+    inset-inline-end: max(12px, env(safe-area-inset-right));
+    display: grid;
+    justify-items: end;
+    width: min(224px, calc(100vw - 24px));
+    gap: 4px;
+    pointer-events: none;
+  }
+  #homeReview .homeReviewDock:has(.homeReviewPad[data-hand="left"]) {
+    inset-inline-start: max(12px, env(safe-area-inset-left));
+    inset-inline-end: auto;
+    justify-items: start;
+  }
+  #homeReview .homeReviewDock .homeReviewDockToggle {
+    display: block;
+    margin: 0;
+    pointer-events: auto;
+  }
+  #homeReview .homeReviewDock .homeReviewPad {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    padding: 4px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--panel);
+    box-shadow: 0 4px 16px #0003;
+    pointer-events: auto;
+  }
+  #homeReview .homeReviewDockToggle[aria-expanded="false"] + .homeReviewPad {
+    display: none;
+  }
   #homeReview .homeReviewPad {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 76px minmax(0, 1fr);
@@ -1256,7 +1293,7 @@ function homeReviewSwipe(dx, dy, hand) {
   if (y > x * 1.4) return dy < 0 ? '今理解' : '間違えた';
   if (x > y * 1.4) {
     const inward = hand === 'right' ? dx < 0 : dx > 0;
-    return inward ? '理解してる' : '分からない';
+    return inward ? '分からない' : '理解してる';
   }
   return null;
 }
@@ -2095,6 +2132,14 @@ function setupHomeReview() {
   const face = el('div', '', 'sp32Face');
   face.setAttribute('aria-live', 'polite');
   const actions = el('div', '', 'row homeReviewControls');
+  const dock = el('div', '', 'homeReviewDock');
+  const dockToggle = answerAction('フリック操作を閉じる', () => {
+    const expanded = dockToggle.getAttribute('aria-expanded') === 'false';
+    dockToggle.setAttribute('aria-expanded', String(expanded));
+    dockToggle.textContent = expanded ? 'フリック操作を閉じる' : 'フリック操作を開く';
+  }, 'small homeReviewDockToggle');
+  dockToggle.setAttribute('aria-controls', 'homeReviewFloatingPad');
+  dockToggle.setAttribute('aria-expanded', 'true');
   const filters = el('div', '', 'row');
   filters.setAttribute('role', 'group');
   filters.setAttribute('aria-label', '難易度（複数選択可）');
@@ -2158,7 +2203,7 @@ function setupHomeReview() {
       if (pad.isConnected) toggle.click();
     };
     const directions = new Map([
-      ['今理解', 'up'], ['理解してる', 'inward'], ['分からない', 'outward'], ['間違えた', 'down']
+      ['今理解', 'up'], ['分からない', 'inward'], ['理解してる', 'outward'], ['間違えた', 'down']
     ]);
     for (const [grade, button] of ratings) {
       button.classList.add('homeReviewGrade');
@@ -2575,7 +2620,10 @@ function setupHomeReview() {
     const nav = el('div', '', 'homeReviewNav');
     nav.append(answerAction('前へ', () => move(-1)), toggle,
       answerAction('次へ', () => move(1)));
-    actions.append(nav, oneHandPad(shown, toggle, ratings));
+    const pad = oneHandPad(shown, toggle, ratings);
+    pad.id = 'homeReviewFloatingPad';
+    dock.replaceChildren(dockToggle, pad);
+    actions.append(nav, dock);
     face.append(answerAction('非表示にする', () => {
         const latest = sp32Read('cards')[id];
         if (!latest || !confirm('このカードを非表示にしますか？ 資格学習で復元できます。')) return;
@@ -2623,7 +2671,7 @@ const sp32OriginalRender=render;render=function(){if(window.portalRemoteRender){
 const answerStartBookmarkCode='javascript:('+answerStartBookmark.toString().replace(/\r?\n/g,' ')+')();void 0';
 $('answerStartBookmark').href=answerStartBookmarkCode;$('answerStartCopy').onclick=()=>copyGenreText(answerStartBookmarkCode);
 document.querySelector("main").inert=true;document.querySelector("aside").inert=true;document.querySelector("header").inert=true;document.querySelector("#cloudPanel").inert=true;
-</script><script>setTimeout(()=>{if(!document.getElementById('storageStartup').hidden)document.getElementById('startupHelp').hidden=false},12000);document.getElementById('startupRetry').onclick=()=>{if(confirm('準備中の処理を中断して再読み込みしますか？ 保存データの削除はしません。'))location.reload()};</script><script src="nexus-dialog-backdrop.js?v=1" defer></script><script src="chart-layers.js?v=3" defer></script><script src="storage.js?v=6.0" defer></script><script src="paper.js?v=6.0-paper-notes1" defer></script><script src="nexus-discovery.js?v=56-facilities28" defer></script><script src="practice-data.js?v=6.0" defer></script><script src="text417.js?v=6.0" defer></script><script src="diary418.js?v=6.0" defer></script><script src="world-loader.js?v=29-chart-preview-forecast-history1-precision529-wx-area1" defer></script><script src="portal4.js?v=6.0-shared-ui-intelligence-home-lab-navigation-scroll-science-todo1" defer></script><script src="frontend/intelligence/intelligence.js?v=13-paper-quality" defer></script><script src="memory-loader.js?v=1" defer></script><script src="cloud.js?v=6.0-compact-status-discovery-1-restore512-card-backup521-study-protection-attempt-backup-egress485-origin3-dialogue545-owner-release-config1-paper-notes1-birds2-counter1" defer></script><script src="direct414.js?v=6.0" defer></script><script id="nexus-background-gallery">
+</script><script>setTimeout(()=>{if(!document.getElementById('storageStartup').hidden)document.getElementById('startupHelp').hidden=false},12000);document.getElementById('startupRetry').onclick=()=>{if(confirm('準備中の処理を中断して再読み込みしますか？ 保存データの削除はしません。'))location.reload()};</script><script src="nexus-dialog-backdrop.js?v=1" defer></script><script src="chart-layers.js?v=3" defer></script><script src="storage.js?v=6.0" defer></script><script src="paper.js?v=6.0-paper-notes1" defer></script><script src="nexus-discovery.js?v=56-facilities28" defer></script><script src="practice-data.js?v=6.0" defer></script><script src="text417.js?v=6.0" defer></script><script src="diary418.js?v=6.0" defer></script><script src="world-loader.js?v=29-chart-preview-forecast-history1-precision529-wx-area1" defer></script><script src="portal4.js?v=6.0-shared-ui-intelligence-home-lab-navigation-scroll-science-todo1" defer></script><script src="frontend/intelligence/intelligence.js?v=13-paper-quality" defer></script><script src="memory-loader.js?v=1" defer></script><script src="cloud.js?v=6.0-compact-status-discovery-1-restore512-card-backup521-study-protection-attempt-backup-egress485-origin3-dialogue545-owner-release-config1-paper-notes1-birds2-counter1-phone-steps1" defer></script><script src="direct414.js?v=6.0" defer></script><script id="nexus-background-gallery">
 (() => {
   'use strict';
   const selector = '.official-hero[data-background]';
@@ -2717,7 +2765,7 @@ document.querySelector("main").inert=true;document.querySelector("aside").inert=
 <script type="module" src="frontend/study/roadmap.mjs?v=4"></script>
 <script type="module" src="frontend/home/conversation.mjs?v=2"></script>
 <link rel="stylesheet" href="frontend/home/pedometer.css?v=1">
-<script type="module" src="frontend/home/pedometer.mjs?v=2"></script>
+<script type="module" src="frontend/home/pedometer.mjs?v=4-phone-delta"></script>
 <script type="module" src="frontend/home/today.mjs?v=1"></script>
 <link rel="stylesheet" href="frontend/home/hidden-birds.css?v=6">
 <script type="module" src="frontend/home/hidden-birds.mjs?v=8"></script>

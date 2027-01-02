@@ -419,3 +419,177 @@ button.nx-bird-medal-slot:focus-visible {
 .nx-bird-guide-detail [role='status']:empty {
   display: none;
 }
+
+.nx-awards,
+.nx-award-toast {
+  color: #fff6da;
+  background: linear-gradient(140deg, #20374c, #101a30 70%);
+  border: 1px solid #dcb76c;
+  border-radius: 18px;
+  box-shadow: 0 14px 44px #050b2255;
+  padding: 18px;
+  line-height: 1.55;
+  box-sizing: border-box;
+}
+.nx-awards[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(900px, 95vw);
+  height: min(760px, 90dvh);
+  margin: auto;
+}
+.nx-awards::backdrop {
+  background: #081023aa;
+}
+.nx-awards header,
+.nx-award-tabs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.nx-awards header {
+  justify-content: space-between;
+  font-size: 19px;
+}
+.nx-awards button,
+.nx-award-toast button {
+  background: #283e55;
+  color: #fff6da;
+  border: 1px solid #7891a4;
+  border-radius: 20px;
+  padding: 6px 12px;
+  min-height: 36px;
+}
+.nx-awards button[aria-pressed='true'] {
+  color: #17283c;
+  background: #ffdf96;
+}
+.nx-award-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(195px, 100%), 1fr));
+  gap: 10px;
+  overflow: auto;
+  align-content: start;
+}
+.nx-award-card {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  align-content: start;
+  gap: 5px;
+  background: #ffffff0d;
+  border: 1px solid #ffffff24;
+  border-radius: 14px;
+  padding: 15px 8px;
+  font-size: 14px;
+}
+.nx-awards small,
+.nx-award-toast small {
+  color: #ffe0a1;
+  font-size: 13px;
+}
+.nx-award-card progress {
+  accent-color: #f6c761;
+  width: 80%;
+}
+.nx-medallion {
+  --metal: #ce905f;
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  border: 5px double #fff0bd;
+  background: radial-gradient(circle at 36% 28%, #fff8d8, var(--metal) 56%, #51341f);
+  box-shadow:
+    0 0 0 3px var(--metal),
+    0 6px 14px #0005;
+  font-size: 30px;
+  margin: 6px;
+}
+.nx-medallion[data-rank='1'] {
+  --metal: #a4b1bf;
+}
+.nx-medallion[data-rank='2'] {
+  --metal: #f3ae20;
+}
+.nx-medallion[data-rank='3'] {
+  --metal: #e4eaf1;
+}
+.nx-medallion[data-rank='4'] {
+  --metal: #17ae76;
+}
+.nx-medallion[data-rank='5'] {
+  --metal: #3173ff;
+}
+.nx-medallion[data-rank='6'] {
+  --metal: #e24164;
+}
+.nx-medallion[data-rank='7'] {
+  --metal: #71e3fa;
+}
+.nx-medallion[data-rank='8'] {
+  background: conic-gradient(#e87979, #ffd777, #74de99, #70caff, #b482ee, #e87979);
+}
+.nx-medallion[data-rank='9'] {
+  --metal: #ae72ff;
+  box-shadow: 0 0 18px #ffd676;
+}
+.nx-award-card.locked .nx-medallion {
+  filter: grayscale(1);
+  opacity: 0.5;
+}
+.nx-award-toast:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: fixed;
+  inset: auto 12px max(18px, env(safe-area-inset-bottom)) auto;
+  width: min(430px, calc(100vw - 24px));
+  margin: 0;
+  z-index: 10000;
+  font-size: 14px;
+  pointer-events: none;
+}
+.nx-award-toast strong {
+  display: block;
+  font-size: 17px;
+}
+.nx-award-toast button {
+  pointer-events: auto;
+  flex: none;
+  padding: 5px 9px;
+}
+.nx-award-toast .nx-medallion {
+  flex: none;
+}
+@media (max-width: 480px) {
+  .nx-awards,
+  .nx-award-toast {
+    padding: 10px;
+  }
+  .nx-award-toast .nx-medallion {
+    width: 40px;
+    height: 40px;
+    font-size: 22px;
+  }
+  .nx-award-tabs button {
+    padding: 4px 8px;
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nx-award-toast:not([hidden]) .nx-medallion {
+    animation: nx-award-arrive 0.55s ease-out;
+  }
+  @keyframes nx-award-arrive {
+    from {
+      transform: scale(0.35) rotate(-35deg);
+    }
+    70% {
+      transform: scale(1.12);
+    }
+  }
+}
