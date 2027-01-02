@@ -91,10 +91,12 @@ icons, history and a diary-copy summary.
   constellation-IV trees. It exists only in module memory; no demo operation
   enters the account-scoped ledger, real progress, diary or backups. Reset
   simply replaces the demo state. Switch demo/real from the grove panel.
-- The warehouse offers 50 game-only processing recipes (including the unchanged
-  three-tomato ketchup recipe), with 41 processed-only items. Filter by category,
+- The warehouse offers 65 game-only processing recipes (including the unchanged
+  three-tomato ketchup recipe), with 56 processed-only items. Filter by category,
   ingredient or availability; each recipe shows the exact missing quantities
-  and output. Existing materials can also be produced by alternate recipes.
+  and output. The illustrated shelf shows availability, discovery progress and
+  product uses, with links to the next process and missing ingredient recipes.
+  Existing materials can also be produced by alternate recipes.
   Multi-stage processing consumes the original tracked lots and records parent
   lots, events and discoveries using the existing transaction. New processed-only
   items do not change the tree lottery or the home-cooking ingredient registry.

@@ -872,9 +872,22 @@ def run_grove(browser, width):
     assert dialog.get_by_text("✓ 加工可能", exact=True).is_visible()
     assert dialog.locator(".nx-stock .nx-material-icon").first.is_visible()
     assert dialog.get_by_text("トマト × 3", exact=True).is_visible()
-    assert dialog.get_by_text("加工レシピ 50種", exact=False).is_visible()
+    workshop = dialog.locator(".nx-processing")
+    assert workshop.get_by_text("65種", exact=True).first.is_visible()
+    assert workshop.locator(".nx-processing-item").count() == 65
+    assert workshop.locator(".nx-processing-item .nx-material-icon").count() == 65
+    assert workshop.locator(".nx-processing-hero-art .nx-material-icon").is_visible()
+    assert workshop.get_by_role("group", name="加工品一覧").is_visible()
     recipe_search = dialog.get_by_role("searchbox", name="素材・加工品を検索")
     recipe_picker = dialog.get_by_role("combobox", name="加工レシピを選択")
+    recipe_search.fill("栗クリーム")
+    assert recipe_picker.input_value() == "chestnut-cream"
+    assert workshop.get_by_text("栗の深い甘み", exact=False).is_visible()
+    assert workshop.get_by_role("button", name="栗クリームを作る").is_disabled()
+    workshop.get_by_role("button", name="栗ペーストへ移動", exact=True).click()
+    assert recipe_picker.input_value() == "chestnut-paste"
+    workshop.get_by_role("button", name="栗クリームへ移動", exact=True).click()
+    assert recipe_picker.input_value() == "chestnut-cream"
     recipe_search.fill("ピザソース")
     assert recipe_picker.input_value() == "pizza-sauce"
     assert dialog.get_by_role("button", name="ピザソースを作る", exact=True).is_disabled()

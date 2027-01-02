@@ -458,7 +458,7 @@ test('fantasy dish backup restores and rejects forged material provenance', asyn
   await assert.rejects(backup.verifyGroveBackup(forged, scope, at, qualifications), /内容が不正/);
 });
 
-test('three-stage tomato processing survives verified backup and restores exact parent lots', async () => {
+test('three-stage tomato and new rice processing survive verified backup and restore exact parent lots', async () => {
   const { backup, core, ledger } = await processedFixture();
   const [, , , ecosystem] = await modules;
   let state = ledger.grove.ecosystem;
@@ -488,6 +488,20 @@ test('three-stage tomato processing survives verified backup and restores exact 
   assert.equal(state.inventory['ingredient-tomato-puree'], 0);
   assert.equal(state.inventory['ingredient-tomato-sauce'], 0);
   assert.ok(state.lots.at(-1).parentLots.some((row) => row.lotId === 'processed-lot:tomato-sauce'));
+  harvest('pantry-rice', 14);
+  harvest('pantry-rice', 15);
+  harvest('pantry-soy', 16);
+  for (const processingId of ['rice-flour', 'rice-cracker']) {
+    state = ecosystem.processMaterial(
+      state,
+      { id: processingId, scope, at, processingId, confirmed: true },
+      at,
+    );
+  }
+  assert.equal(state.inventory['ingredient-rice-flour'], 0);
+  assert.equal(state.inventory['ingredient-rice-cracker'], 1);
+  assert.ok(state.lots.at(-1).parentLots.some((row) => row.lotId === 'processed-lot:rice-flour'));
+
   ledger.grove.ecosystem = state;
   const file = await backup.createGroveBackup(ledger, scope, at, qualifications);
   const data = await backup.verifyGroveBackup(file, scope, at, qualifications);

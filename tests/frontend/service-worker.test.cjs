@@ -166,6 +166,8 @@ test('install caches all declared app files and preserves compatibility entrypoi
     'frontend/study/grove-tree-catalog.mjs',
     'frontend/study/grove-catalog.mjs',
     'frontend/study/grove-material-icons.mjs',
+    'assets/grove/processed-0.svg',
+    'assets/grove/processed-1.svg',
     'assets/grove/materials-0.webp',
     'assets/grove/materials-1.webp',
     'assets/grove/materials-2.webp',

@@ -832,7 +832,7 @@ test('fantasy dishes remain separate and consume the exact magical materials onc
   assert.equal(core.cookRecipe(next, event, at), next);
 });
 
-test('all 50 processing recipes have reachable materials and consume exactly once', async () => {
+test('all 65 processing recipes have reachable materials and consume exactly once', async () => {
   const core = await load();
   const { PROCESSING_RECIPES, PROCESSED_INGREDIENTS, REAL_INGREDIENTS } =
     await import('../../frontend/study/grove-cuisine-catalog.mjs');
@@ -846,9 +846,11 @@ test('all 50 processing recipes have reachable materials and consume exactly onc
     ...SPECIES.flatMap((row) => [row.materialId, row.produceId, row.meatId].filter(Boolean)),
   ]);
   const outputIds = new Set(PROCESSING_RECIPES.map((recipe) => recipe.output.materialId));
-  assert.equal(PROCESSING_RECIPES.length, 50);
-  assert.equal(new Set(PROCESSING_RECIPES.map((recipe) => recipe.id)).size, 50);
-  assert.equal(new Set(PROCESSING_RECIPES.map((recipe) => recipe.name)).size, 50);
+  assert.equal(PROCESSING_RECIPES.length, 65);
+  assert.equal(new Set(PROCESSING_RECIPES.map((recipe) => recipe.id)).size, 65);
+  assert.equal(new Set(PROCESSING_RECIPES.map((recipe) => recipe.name)).size, 65);
+  assert.equal(PROCESSED_INGREDIENTS.length, 56);
+  assert.ok(PROCESSING_RECIPES.every((recipe) => recipe.description?.trim()));
   for (const item of PROCESSED_INGREDIENTS) {
     assert.ok(outputIds.has(item.id));
     assert.ok(!reachable.has(item.id));

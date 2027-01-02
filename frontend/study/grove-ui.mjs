@@ -1100,15 +1100,33 @@ export function grovePanel({
         const available = state.inventory[input.materialId] || 0;
         return { ...input, available, missing: Math.max(0, input.units - available) };
       });
-      return { recipe, inputs, ready: inputs.every((input) => !input.missing) };
+      return {
+        recipe,
+        inputs,
+        ready: inputs.every((input) => !input.missing),
+        discovered: Object.hasOwn(state.materialDiscoveries, recipe.output.materialId),
+      };
     });
     const readyCount = choices.filter((item) => item.ready).length;
+    const outputs = new Set(choices.map(({ recipe }) => recipe.output.materialId));
+    const discoveredCount = [...outputs].filter((id) =>
+      Object.hasOwn(state.materialDiscoveries, id),
+    ).length;
     const processing = section('加工工房');
-    processing.append(
-      node('small', '加工レシピ ' + choices.length + '種 ｜ 今すぐ加工可能 ' + readyCount + '種'),
-    );
-    const menu = node('div', '', 'nx-menu');
-    const details = node('div');
+    processing.classList.add('nx-processing');
+    const summary = node('div', '', 'nx-processing-summary');
+    for (const [value, label] of [
+      [choices.length + '種', '加工レシピ'],
+      [readyCount + '種', '今すぐ加工可能'],
+      [discoveredCount + ' / ' + outputs.size, '完成品の発見'],
+    ]) {
+      const stat = node('div');
+      stat.append(node('strong', value), node('small', label));
+      summary.append(stat);
+    }
+    processing.append(summary);
+    const menu = node('div', '', 'nx-menu nx-processing-menu');
+    const details = node('div', '', 'nx-processing-detail');
     const category = select(
       '加工カテゴリ',
       [
@@ -1126,6 +1144,8 @@ export function grovePanel({
       [
         ['', 'すべてのレシピ'],
         ['ready', '今すぐ加工可能'],
+        ['undiscovered', '未発見の完成品'],
+        ['discovered', '発見済みの完成品'],
       ],
       '',
       filterRecipes,
@@ -1136,22 +1156,40 @@ export function grovePanel({
     search.setAttribute('aria-label', '素材・加工品を検索');
     search.addEventListener('input', filterRecipes);
     const results = node('strong');
+    results.setAttribute('role', 'status');
     const preferred = lastEvent?.type === 'process' ? lastEvent.processingId : choices[0].recipe.id;
     const chosen = select('加工レシピを選択', [], '', draw);
-    menu.append(category, availability, search, results, chosen);
+    const shelf = node('div', '', 'nx-processing-shelf');
+    shelf.setAttribute('role', 'group');
+    shelf.setAttribute('aria-label', '加工品一覧');
+    const cards = new Map();
+    const clear = button('絞り込み解除', () => {
+      clearFilters();
+      filterRecipes();
+    });
+    menu.append(category, availability, search, clear, results, chosen, shelf);
     processing.append(menu, details);
+
+    function clearFilters() {
+      category.value = '';
+      availability.value = '';
+      search.value = '';
+    }
 
     function filterRecipes() {
       const query = search.value.trim().toLowerCase();
-      const matches = choices.filter(({ recipe, ready }) => {
+      const matches = choices.filter(({ recipe, ready, discovered }) => {
         const names = [
           recipe.name,
           recipe.category,
+          recipe.description,
           ...recipe.inputs.map((input) => materialName(input.materialId)),
         ];
         return (
           (!category.value || recipe.category === category.value) &&
-          (!availability.value || ready) &&
+          (availability.value !== 'ready' || ready) &&
+          (availability.value !== 'undiscovered' || !discovered) &&
+          (availability.value !== 'discovered' || discovered) &&
           (!query || names.some((name) => name.toLowerCase().includes(query)))
         );
       });
@@ -1167,20 +1205,83 @@ export function grovePanel({
         ? previous
         : matches.find((item) => item.ready)?.recipe.id || matches[0]?.recipe.id || '';
       results.textContent = matches.length + '件表示';
+      cards.clear();
+      shelf.replaceChildren(
+        ...matches.map(({ recipe, ready, discovered, inputs }) => {
+          const item = button('', () => jumpRecipe(recipe.id));
+          item.className = 'nx-processing-item';
+          item.setAttribute('aria-label', recipe.name + 'の加工詳細');
+          const title = node('span', recipe.name);
+          const available = inputs.filter((input) => !input.missing).length;
+          item.append(
+            withMaterialIcon(node('span', '', 'nx-processing-art'), recipe.output.materialId),
+            title,
+            node(
+              'small',
+              ready ? '作れる' : '材料 ' + available + '/' + inputs.length,
+              ready ? 'nx-ready' : 'nx-short',
+            ),
+            node('small', discovered ? '発見済み' : '未発見'),
+          );
+          cards.set(recipe.id, item);
+          return item;
+        }),
+      );
       draw();
     }
 
+    function jumpRecipe(recipeId) {
+      if (!cards.has(recipeId)) {
+        clearFilters();
+        filterRecipes();
+      }
+      chosen.value = recipeId;
+      draw();
+      details.querySelector('h3')?.focus({ preventScroll: true });
+      details.scrollIntoView({ block: 'nearest' });
+    }
+
+    function appendRelated(title, recipes) {
+      if (!recipes.length) return;
+      const related = node('div', '', 'nx-processing-related');
+      related.append(node('strong', title));
+      for (const candidate of recipes) {
+        related.append(
+          withMaterialIcon(
+            button(candidate.name + 'へ移動', () => jumpRecipe(candidate.id)),
+            candidate.output.materialId,
+          ),
+        );
+      }
+      details.append(related);
+    }
+
     function draw() {
+      for (const [id, item] of cards)
+        item.setAttribute('aria-pressed', String(id === chosen.value));
       const selected = choices.find(({ recipe }) => recipe.id === chosen.value);
       if (!selected) {
         details.replaceChildren(node('p', '該当する加工レシピがありません。'));
         return;
       }
-      const { recipe, inputs, ready } = selected;
+      const { recipe, inputs, ready, discovered } = selected;
       const output = recipe.output;
       const ingredients = node('div', '', 'nx-stock');
+      const hero = node('div', '', 'nx-processing-hero');
+      const heading = node('h3', recipe.name);
+      heading.tabIndex = -1;
+      const intro = node('div');
+      intro.append(
+        node('small', recipe.category + ' ｜ ' + (discovered ? '発見済み' : '未発見')),
+        heading,
+        node('p', recipe.description),
+      );
+      hero.append(
+        withMaterialIcon(node('div', '', 'nx-processing-hero-art'), output.materialId),
+        intro,
+      );
       details.replaceChildren(
-        node('h3', recipe.name),
+        hero,
         node('strong', ready ? '✓ 加工可能' : '材料不足', ready ? 'nx-ready' : 'nx-short'),
         node('p', '材料 ｜ 所持数 / 必要数'),
         ingredients,
@@ -1213,15 +1314,27 @@ export function grovePanel({
         ),
         node('small', recipe.note),
       );
-      const next = PROCESSING_RECIPES.filter((candidate) =>
-        candidate.inputs.some((input) => input.materialId === output.materialId),
+      appendRelated(
+        '不足素材を加工する',
+        PROCESSING_RECIPES.filter((candidate) =>
+          inputs.some((input) => input.missing && input.materialId === candidate.output.materialId),
+        ),
       );
-      if (next.length)
-        details.append(node('p', 'さらに加工：' + next.map((item) => item.name).join('、')));
+      appendRelated(
+        'さらに加工',
+        PROCESSING_RECIPES.filter((candidate) =>
+          candidate.inputs.some((input) => input.materialId === output.materialId),
+        ),
+      );
+      const dishes = GAME_RECIPES.filter((dish) =>
+        dish.ingredients.some((ingredient) => ingredient.materialId === output.materialId),
+      );
+      if (dishes.length)
+        details.append(node('p', '森の料理で使う：' + dishes.map((dish) => dish.name).join('、')));
     }
 
     filterRecipes();
-    wrapper.append(card, processing);
+    wrapper.append(processing, card);
   } else if (view === 'cuisine' || view === 'fantasy-cuisine') {
     const fantasy = view === 'fantasy-cuisine';
     const card = section(fantasy ? '幻想料理' : '森の食材で料理を作る');
