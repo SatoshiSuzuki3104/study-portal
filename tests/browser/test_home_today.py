@@ -71,6 +71,19 @@ def run(engine_name):
         expect(photo).to_have_attribute("alt", "雪下出麦の季節イメージ")
         page.wait_for_function("document.querySelector('.nx-calendar-photo img').naturalWidth > 0")
         expect(card.locator(".nx-calendar-photo figcaption")).to_have_text("季節イメージ（AI）")
+        details = card.locator(".nx-calendar-details")
+        detail_cards = details.locator(".nx-calendar-detail-card")
+        expect(details.locator("summary")).to_have_text("暦の詳細を見る")
+        expect(detail_cards).to_have_count(9)
+        expect(details.locator(".nx-calendar-detail-grid")).to_be_hidden()
+        details.locator("summary").focus()
+        page.keyboard.press("Enter")
+        expect(details.locator("summary")).to_have_text("暦の詳細を閉じる")
+        expect(details.locator(".nx-calendar-detail-grid")).to_be_visible()
+        expect(detail_cards.filter(has_text="仏滅")).to_contain_text("ぶつめつ")
+        expect(detail_cards.filter(has_text="庚辰")).to_contain_text("かのえたつ")
+        expect(detail_cards.filter(has_text="鬼宿")).to_contain_text("きしゅく")
+        expect(detail_cards.filter(has_text="天恩日")).to_contain_text("てんおんにち")
         expect(card.locator(".nx-today-item:visible")).to_have_count(4)
         expect(card).not_to_contain_text("皇帝")
         expect(card).not_to_contain_text("誕生日")
@@ -79,7 +92,7 @@ def run(engine_name):
         expect(card.get_by_text("Wikipedia 当日ページ")).to_have_attribute(
             "href", "https://ja.wikipedia.org/w/index.php?oldid=12345"
         )
-        card.locator("summary").click()
+        card.locator(".nx-today-more summary").click()
         expect(card.locator(".nx-today-item:visible")).to_have_count(6)
         for width in (320, 390, 820, 1280):
             page.set_viewport_size({"width": width, "height": 900})
@@ -92,8 +105,13 @@ def run(engine_name):
                         picture.right <= text.left && text.width > 0;
                 }"""
             )
+        details.locator("summary").click()
+        expect(details.locator(".nx-calendar-detail-grid")).to_be_hidden()
+        details.locator("summary").click()
+        expect(details.locator(".nx-calendar-detail-grid")).to_be_visible()
         assert len(requests) == 1
         page.reload()
+        expect(details.locator(".nx-calendar-detail-grid")).to_be_hidden()
         expect(card.locator(".nx-today-item:visible")).to_have_count(4)
         assert len(requests) == 1
         page.evaluate(
@@ -109,8 +127,11 @@ def run(engine_name):
         expect(card.locator("[data-info]")).to_contain_text("以前の取得内容")
         expect(card.locator(".nx-today-item:visible")).to_have_count(1)
         assert len(requests) == 1
+        details.locator("summary").click()
+        expect(details.locator(".nx-calendar-detail-grid")).to_be_visible()
         card.get_by_role("button", name="参考情報を再取得").click()
         expect(card.locator(".nx-today-item:visible")).to_have_count(4)
+        expect(details.locator(".nx-calendar-detail-grid")).to_be_visible()
         assert len(requests) == 2
         page.evaluate(
             """() => {
@@ -122,6 +143,13 @@ def run(engine_name):
         expect(card.locator("[data-calendar]")).to_contain_text("巳の日")
         expect(card.locator("[data-calendar]")).to_contain_text("月齢 24.1")
         expect(card.locator("[data-calendar]")).to_contain_text("書き初め")
+        expect(details.locator(".nx-calendar-detail-grid")).to_be_hidden()
+        details.locator("summary").click()
+        expect(detail_cards.filter(has_text="大安")).to_contain_text("だいあん")
+        expect(detail_cards.filter(has_text="辛巳")).to_contain_text("かのとみ")
+        expect(detail_cards.filter(has_text="書き初め")).to_contain_text("初夢")
+        expect(detail_cards.filter(has_text="巳の日")).to_contain_text("弁財天")
+        expect(detail_cards.filter(has_text="月齢")).to_contain_text("24.1")
         expect(card.locator(".nx-today-item:visible")).to_have_count(4)
         page.context.set_offline(True)
         page.evaluate(
@@ -137,6 +165,9 @@ def run(engine_name):
         )
         expect(card.locator(".nx-calendar-photo")).to_be_hidden()
         expect(card.locator(".nx-calendar-explanation")).to_be_visible()
+        expect(details.locator(".nx-calendar-detail-grid")).to_be_hidden()
+        details.locator("summary").click()
+        expect(details.locator(".nx-calendar-detail-grid")).to_be_visible()
         browser.close()
 
 
