@@ -149,11 +149,11 @@ test('install caches all declared app files and preserves compatibility entrypoi
   for (const asset of [
     'assets/startup/observers.webp',
     'frontend/home/counter.mjs?v=1',
-    'frontend/home/hidden-birds.css?v=6',
-    'frontend/home/hidden-birds.mjs?v=7',
-    'frontend/home/hidden-bird-art.mjs?v=4',
-    'assets/bird-medals/reliefs.webp',
-    'assets/bird-medals/ornate.webp',
+    'frontend/home/hidden-birds.css?v=9',
+    'frontend/home/hidden-birds.mjs?v=9',
+    'frontend/home/hidden-bird-art.mjs?v=5',
+    'assets/bird-medals/medals-basic.webp?v=2',
+    'assets/bird-medals/medals-ornate.webp?v=2',
     'frontend/home/character-art.js',
     'frontend/home/observatory.css',
     'frontend/home/observatory.js',
@@ -753,3 +753,4 @@ test('wrong 200 cannot replace verified art or escape through active cache on 50
     assert.equal((await w.fetchEvent(url)).status, 503);
   }
 });
+

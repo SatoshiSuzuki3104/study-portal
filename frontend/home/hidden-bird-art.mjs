@@ -393,12 +393,26 @@ export function birdMedalWeeks(rows, now = Date.now()) {
   }
   return [...groups.entries()]
     .sort(([a], [b]) => b - a)
-    .map(([start, sightings]) => ({
-      start,
-      end: start + 7 * DAY_MS,
-      current: start === current,
-      ...birdMedals(sightings),
-    }));
+    .map(([start, sightings]) => {
+      const timestamps = Object.fromEntries(Object.keys(SPECIES).map((id) => [id, []]));
+      for (const row of sightings) timestamps[row.species].push(row.foundAt);
+      const earnedAt = Object.fromEntries(
+        Object.entries(timestamps).map(([id, times]) => {
+          times.sort((a, b) => a - b);
+          return [id, Object.fromEntries(
+            BIRD_MEDALS.filter(({ threshold }) => times.length >= threshold)
+              .map(({ threshold, style }) => [style, times[threshold - 1]]),
+          )];
+        }),
+      );
+      return {
+        start,
+        end: start + 7 * DAY_MS,
+        current: start === current,
+        ...birdMedals(sightings),
+        earnedAt,
+      };
+    });
 }
 
 // Award notification for a newly committed sighting only, at its own week and
@@ -414,3 +428,4 @@ export function birdWeeklyAward(rows, sightingId) {
   const week = birdMedalWeeks(earlier, sighting.foundAt)[0];
   return BIRD_MEDALS.find(({ threshold }) => week.counts[sighting.species] === threshold) || null;
 }
+

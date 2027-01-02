@@ -8,7 +8,7 @@ import {
   BIRD_MEDALS,
   birdMedalWeeks,
   birdWeeklyAward,
-} from './hidden-bird-art.mjs?v=4';
+} from './hidden-bird-art.mjs?v=5';
 const START_CHANCE = 0.2;
 const OPEN_CHANCE = 0.04;
 const SIZE = 44;
@@ -340,11 +340,7 @@ function medalEmblem(id, medal, earned) {
     'nx-bird-medal ' + (earned ? 'nx-medal-' + medal.style : 'nx-medal-locked'),
   );
   emblem.dataset.tier = medal.style;
-  if (earned) {
-    const relief = element('span', '', 'nx-bird-relief nx-bird-relief-' + id);
-    relief.setAttribute('aria-hidden', 'true');
-    emblem.append(relief);
-  }
+  if (earned) emblem.dataset.species = id;
   return emblem;
 }
 
@@ -359,6 +355,16 @@ function renderMedalCollection(rows) {
     year: 'numeric',
     month: 'numeric',
     day: 'numeric',
+  });
+  const periodFormat = new Intl.DateTimeFormat('ja-JP', {
+    timeZone: 'Asia/Tokyo',
+    year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  });
+  const earnedFormat = new Intl.DateTimeFormat('ja-JP', {
+    timeZone: 'Asia/Tokyo',
+    year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
   });
   for (const week of weeks) {
     const label =
@@ -415,6 +421,11 @@ function renderMedalCollection(rows) {
                 medalEmblem(id, medal, true),
                 element('strong', SPECIES[id].name + ' · ' + medal.name),
                 element('span', '週間 ' + medal.threshold + '回観察'),
+                element('span', '授与機関：NEXUS'),
+                element('span', '対象期間：' + periodFormat.format(result.start) +
+                  ' ～ ' + periodFormat.format(result.end - 1) + '（日本時間）'),
+                element('span', '獲得日時：' + earnedFormat.format(result.earnedAt[id][medal.style]) +
+                  '（日本時間）'),
               );
             }
           });
@@ -1054,3 +1065,4 @@ if (themePicker) {
     schedulePlace();
   }).observe(themePicker, { attributes: true, attributeFilter: ['open'] });
 }
+
