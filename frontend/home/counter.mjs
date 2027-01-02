@@ -51,6 +51,44 @@ export function byAge(logs) {
       return { age, weeks, mean, change };
     });
 }
+function inRange(value, max) {
+  return Number.isInteger(value) && value >= 0 && value <= max;
+}
+
+function validLogs(logs) {
+  if (!Array.isArray(logs)) return false;
+  const weeks = new Set();
+  for (const row of logs) {
+    if (
+      !validDay(row?.week) ||
+      monday(row.week) !== row.week ||
+      weeks.has(row.week) ||
+      !inRange(row.age, 130) ||
+      !inRange(row.times, 5000)
+    )
+      return false;
+    weeks.add(row.week);
+  }
+  return true;
+}
+
+export function validCounters(items) {
+  return (
+    Array.isArray(items) &&
+    items.every(
+      (item) =>
+        typeof item?.title === 'string' &&
+        validDay(item.end) &&
+        ['週', '月', '年'].includes(item.unit) &&
+        typeof item.other === 'string' &&
+        [item.minutes, item.duration].every((v) => inRange(v, 1440) && v > 0) &&
+        validLogs(item.logs) &&
+        inRange(item.rate, 5000) &&
+        inRange(item.goal, 5000),
+    )
+  );
+}
+
 function start() {
   const host = document.querySelector('#homePane .home-activity');
   if (!host) return;
@@ -285,34 +323,22 @@ function start() {
     try {
       raw = localStorage.getItem(key);
       const saved = JSON.parse(raw ?? '[]');
-      if (
-        !Array.isArray(saved) ||
-        !saved.every(
-          (item) =>
-            typeof item.title === 'string' &&
-            validDay(item.end) &&
-            ['週', '月', '年'].includes(item.unit) &&
-            typeof item.other === 'string' &&
-            [item.minutes, item.duration].every((v) => Number.isInteger(v) && v > 0 && v <= 1440) &&
-            Array.isArray(item.logs) &&
-            item.logs.every(
-              (row) =>
-                validDay(row.week) && Number.isInteger(row.age) && Number.isInteger(row.times),
-            ) &&
-            [item.rate, item.goal].every((n) => Number.isInteger(n) && n >= 0 && n <= 5000),
-        )
-      )
-        throw Error();
+      if (!validCounters(saved)) throw Error();
       items = saved;
       panel.hidden = false;
       draw();
     } catch {
+      raw = undefined;
       panel.hidden = true;
       status.textContent = '設定を読み込めません。保存内容は保持しています。';
     }
   }
   function save(next) {
     try {
+      if (raw === undefined || !validCounters(next)) {
+        status.textContent = '設定を確認してください。保存内容は保持しています。';
+        return;
+      }
       if (!scope || scope !== current() || localStorage.getItem(key) !== raw) {
         refresh();
         status.textContent = '保存先または設定が変わりました。もう一度確認してください。';
