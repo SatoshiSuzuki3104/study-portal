@@ -157,12 +157,21 @@ def check_home_touch(browser):
     answer = face.locator("p").filter(has_text="正しい")
     assert answer.inner_text() == "正しい。逆は誤りです。"
     expect(answer.locator("strong")).to_have_text(["正しい", "誤り"])
+
+    def stable_box(control):
+        # Drain pending resize/scroll events before starting a continuous pointer sequence.
+        control.evaluate("""async button => {
+            button.scrollIntoView({behavior: 'instant', block: 'center'});
+            await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        }""")
+        control.tap(trial=True)
+        return control.bounding_box()
+
     for width, height in ((320, 568), (390, 844), (844, 390), (768, 1024), (1366, 844)):
         page.set_viewport_size({"width": width, "height": height})
         for card in (page.locator("#homeReview > .sp32Face"), face):
             center = card.locator(".homeReviewSwipe")
-            center.evaluate("b => b.scrollIntoView({block:'center'})")
-            box = center.bounding_box()
+            box = stable_box(center)
             assert box["width"] == box["height"] == 58
             assert card.get_by_text("次へ", exact=True).bounding_box()["x"] < box["x"]
             assert center.inner_text() == "回答"
@@ -177,8 +186,7 @@ def check_home_touch(browser):
             page.mouse.up()
             expect(grades).to_have_count(0)
     page.set_viewport_size({"width": 390, "height": 844})
-    swipe.scroll_into_view_if_needed()
-    box = swipe.bounding_box()
+    box = stable_box(swipe)
     x, y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
     session = page.context.new_cdp_session(page)
     for kind, points in (
