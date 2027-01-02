@@ -20,6 +20,45 @@ def check_knowledge_discovery(engine, serve_portal):
     page.locator("#storageStartup").wait_for(state="hidden")
     home = page.locator("#paperHomeKnowledge")
     home.wait_for()
+    assert home.locator(".paper-knowledge-item").count() == 6
+    assert home.locator(".paper-home-knowledge-label").count() == 6
+    assert home.get_by_text("研究イメージ（生成イラスト）", exact=True).is_visible()
+    launch = page.locator("#nx-roadmap-launch")
+    dialog = page.locator("#nx-roadmap-dialog")
+    for width in (1280, 820, 390):
+        page.set_viewport_size({"width": width, "height": 844})
+        assert home.evaluate(
+            """panel => {
+              const parent = panel.parentElement.getBoundingClientRect();
+              const box = panel.getBoundingClientRect();
+              return Math.abs(parent.left - box.left) <= 1 &&
+                Math.abs(parent.right - box.right) <= 1;
+            }"""
+        )
+        columns = home.locator(".paper-knowledge-grid").evaluate(
+            "grid => getComputedStyle(grid).gridTemplateColumns.split(' ').length"
+        )
+        assert columns >= 2 if width > 600 else columns == 1
+        assert home.evaluate("panel => panel.scrollWidth <= panel.clientWidth + 1")
+        launch.click()
+        dialog.get_by_role("button", name="目次", exact=True).click()
+        group = dialog.get_by_role("group", name="ページ内の移動先")
+        target = group.get_by_role("button", name="知識探求のおすすめ", exact=True)
+        assert target.is_visible()
+        assert dialog.evaluate("node => node.scrollWidth <= node.clientWidth + 1")
+        assert group.evaluate(
+            "node => getComputedStyle(node).gridTemplateColumns.split(' ').length"
+        ) == (3 if width >= 700 else 2)
+        target.click()
+        assert not dialog.is_visible()
+        assert home.evaluate(
+            "node => node.getBoundingClientRect().top < innerHeight && node.getBoundingClientRect().bottom > 0"
+        )
+        # The TOC-specific styling must not leak to the timer tab.
+        launch.click()
+        dialog.get_by_role("button", name="タイマー", exact=True).click()
+        assert "nx-roadmap-toc" not in dialog.get_attribute("class")
+        dialog.get_by_role("button", name="閉じる", exact=True).click()
     page.evaluate("""() => {
       window.testKnowledgeOpen = '';
       window.open = (url) => { window.testKnowledgeOpen = url; };
@@ -105,6 +144,8 @@ def check_knowledge_discovery(engine, serve_portal):
     page.reload()
     page.locator("#storageStartup").wait_for(state="hidden")
     page.locator("#modeHome").click()
+    assert home.locator(".paper-knowledge-item").count() == 8
+    assert home.get_by_text("登録済みの知識", exact=True).count() == 2
     home.get_by_role("button", name="試験用技術A", exact=False).click()
     assert detail.locator("#paperCardFace").inner_text().find("1 / 2") >= 0
     assert page.evaluate("Object.values(paperData().reviews).length") == 1

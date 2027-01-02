@@ -1989,28 +1989,44 @@ function paperRenderHomeKnowledge() {
     go();
     paperOpenKnowledgePrompt(paperLatestKnowledgePrompt(todayJST()));
   };
-  const grid = el('div', '', 'paper-knowledge-grid');
-  const topics = paperKnowledgeRows();
-  const suggestions = topics
-    .slice(0, 3)
-    .map((topic) => paperKnowledgeButton(topic.term, () => go(topic.key), topic.interest));
-  for (const topic of paperDailyTopics(todayJST(), 0, 3, paperDiscoveryLearned()).slice(0, 3))
-    suggestions.push(
-      paperKnowledgeButton(
-        topic[1],
-        () => {
-          go();
-          const prompt = paperDailyPrompt(topic, 3, todayJST());
-          paperOpenKnowledgePrompt(prompt);
-        },
-        topic[3],
-      ),
-    );
-  grid.append(...suggestions);
   const all = el('button', '知識探求を開く', 'small');
   all.type = 'button';
   all.onclick = () => go();
-  panel.replaceChildren(el('h2', '知識探求のおすすめ'), latest, grid, all);
+  const intro = el('div', '', 'paper-home-knowledge-intro');
+  const controls = el('div', '', 'paper-home-knowledge-actions');
+  controls.append(latest, all);
+  intro.append(
+    el('h2', '知識探求のおすすめ'),
+    el('p', '今日の研究テーマや登録済みの知識から、気になる問いを深掘りする。'),
+    controls,
+  );
+  const visual = el('figure', '', 'paper-discovery-visual');
+  visual.dataset.visual = 'physics';
+  visual.append(el('figcaption', '研究イメージ（生成イラスト）'));
+  const header = el('div', '', 'paper-home-knowledge-header');
+  header.append(intro, visual);
+
+  const grid = el('div', '', 'paper-knowledge-grid');
+  const topics = paperKnowledgeRows();
+  for (const topic of topics.slice(0, 3)) {
+    const item = paperKnowledgeButton(topic.term, () => go(topic.key), topic.interest);
+    item.prepend(el('small', '登録済みの知識', 'paper-home-knowledge-label'));
+    grid.append(item);
+  }
+  const date = todayJST();
+  for (const topic of paperDailyTopics(date, 0, 3, paperDiscoveryLearned()).slice(0, 6)) {
+    const item = paperKnowledgeButton(
+      topic[1],
+      () => {
+        go();
+        paperOpenKnowledgePrompt(paperDailyPrompt(topic, 3, date));
+      },
+      topic[3],
+    );
+    item.prepend(el('small', topic[0] + ' ・ 今日のテーマ', 'paper-home-knowledge-label'));
+    grid.append(item);
+  }
+  panel.replaceChildren(header, grid);
 }
 
 function paperRenderDaily() {

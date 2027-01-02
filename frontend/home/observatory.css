@@ -334,6 +334,95 @@ body.home-mode .nexus-command-center #studyModes .nexus-module[aria-pressed='tru
   margin: 0;
 }
 
+/* Keep knowledge discovery at the same full width as the HOME news digest. */
+#homePane .home-columns > #paperHomeKnowledge {
+  grid-column: 1 / -1;
+}
+#paperHomeKnowledge {
+  padding: clamp(14px, 2.4vw, 28px);
+}
+.paper-home-knowledge-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(150px, 28%);
+  gap: clamp(12px, 2vw, 24px);
+  align-items: center;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+.paper-home-knowledge-intro {
+  min-width: 0;
+}
+#paperHomeKnowledge h2 {
+  margin: 0 0 8px;
+  font-size: clamp(20px, 2.4vw, 28px);
+  line-height: 1.35;
+}
+.paper-home-knowledge-intro p {
+  margin: 0 0 16px;
+  color: var(--mut);
+  line-height: 1.6;
+}
+.paper-home-knowledge-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.paper-home-knowledge-actions button {
+  max-width: 100%;
+  white-space: normal;
+}
+#paperHomeKnowledge .paper-discovery-visual {
+  aspect-ratio: 16 / 9;
+}
+#paperHomeKnowledge .paper-discovery-visual figcaption {
+  font-size: 11px;
+  padding: 18px 12px 8px;
+}
+#paperHomeKnowledge .paper-knowledge-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 12px;
+  margin: 18px 0 0;
+}
+#paperHomeKnowledge .paper-knowledge-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 136px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--accent);
+  border-radius: 12px;
+  background: var(--inset);
+  color: var(--txt);
+  line-height: 1.55;
+}
+#paperHomeKnowledge .paper-home-knowledge-label {
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 650;
+}
+#paperHomeKnowledge .paper-title {
+  font-size: 1.05rem;
+  line-height: 1.4;
+}
+#paperHomeKnowledge .paper-meta {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+#paperHomeKnowledge .paper-knowledge-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+@media (max-width: 600px) {
+  .paper-home-knowledge-header {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #paperHomeKnowledge .paper-discovery-visual {
+    aspect-ratio: 3 / 1;
+  }
+}
 #homeWeather .nx-startup-weather {
   max-width: none;
   margin-bottom: 0;
