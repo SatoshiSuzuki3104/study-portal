@@ -71,6 +71,59 @@ export function upcomingExam(id, personal, now) {
   return null;
 }
 
+function examCelebrationTime(now) {
+  return Number.isFinite(now) && new Date(now + JST_OFFSET).getUTCHours() >= 18;
+}
+
+export function examCountdownClockKey(now) {
+  return jstDate(now) + (examCelebrationTime(now) ? ':evening' : ':day');
+}
+
+export function examCountdownPhase(days, now) {
+  if (days === 0 && examCelebrationTime(now)) {
+    return {
+      key: 'celebration',
+      label: '試験お疲れ様でした！',
+      hint: 'ここまでの努力、本当にお疲れ様でした。今日はゆっくり休みましょう。',
+    };
+  }
+  if (days === 0) return { key: 'today', label: '試験当日', hint: '持ち物・会場の最終確認' };
+  if (days === 1) return { key: 'tomorrow', label: '試験前日', hint: '準備を済ませ、休息をとる' };
+  if (days <= 7) return { key: 'final', label: '直前期', hint: '要点と間違えた問題を復習' };
+  if (days <= 14) return { key: 'soon', label: '2週間以内', hint: '弱点を優先して復習' };
+  if (days <= 30) return { key: 'month', label: '1か月以内', hint: '過去問で理解度を確認' };
+  return { key: 'planned', label: '今後の予定', hint: '' };
+}
+
+export function examCountdownGroups(exams) {
+  const dated = [];
+  const undated = [];
+  for (const exam of exams) {
+    (exam.date && Number.isInteger(exam.days) && exam.days >= 0 ? dated : undated).push(exam);
+  }
+  dated.sort((a, b) => a.days - b.days || Number(b.target) - Number(a.target));
+  const near = dated.filter((exam) => exam.days <= 30);
+  const visible = near.length ? near : dated.slice(0, 1);
+  return {
+    nearCount: near.length,
+    visible,
+    later: dated.slice(visible.length),
+    undated,
+  };
+}
+
+export function examWeekday(date) {
+  const timestamp = dateMs(date);
+  if (timestamp === null) return null;
+  const day = new Date(timestamp + JST_OFFSET).getUTCDay();
+  return { day, label: '日月火水木金土'[day] };
+}
+
+export function examIllustrationUrl(id) {
+  const name = /^[a-zA-Z][a-zA-Z0-9]*$/.test(id || '') ? id : 'generic';
+  return new URL('../../assets/study/exam-icons/' + name + '.webp', import.meta.url).href;
+}
+
 export function emptyLedger() {
   return {
     schema: 1,
