@@ -644,11 +644,15 @@ def run_grove(browser, width):
         .map(c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
         .reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
       const style = getComputedStyle(button);
-      const a = luminance(style.color), b = luminance(style.backgroundColor);
+      const background = style.backgroundColor === 'rgba(0, 0, 0, 0)'
+        ? getComputedStyle(button.parentElement).backgroundColor : style.backgroundColor;
+      const a = luminance(style.color), b = luminance(background);
       return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
     }"""
     assert close_button.evaluate(contrast) >= 4.5
     # Test both normal and primary disabled labels without touching real controls.
+    original_theme = page.evaluate("document.documentElement.dataset.theme")
+    reading_themes = ("dark", "light", "green", "sepia")
     for variant in ("small", "primary"):
         sample = page.evaluate_handle(
             """variant => {
@@ -661,8 +665,11 @@ def run_grove(browser, width):
         }""",
             variant,
         )
-        assert sample.evaluate("button => getComputedStyle(button).opacity") == "1"
-        assert sample.evaluate(contrast) >= 4.5
+        for theme in reading_themes:
+            page.evaluate("t => document.documentElement.dataset.theme = t", theme)
+            assert sample.evaluate("button => getComputedStyle(button).opacity") == "1"
+            assert sample.evaluate(contrast) >= 4.5
+        page.evaluate("t => document.documentElement.dataset.theme = t", original_theme)
         sample.evaluate("button => button.remove()")
     close_button.click()
     report.wait_for(state="detached")
@@ -670,6 +677,11 @@ def run_grove(browser, width):
     dialog = page.locator("#nx-roadmap-dialog")
     dialog.get_by_role("button", name="ひびの森で遊ぶ・試遊", exact=True).click()
     dialog.get_by_role("heading", name="🌳 ひびの森", exact=True).wait_for()
+    guide = dialog.locator(".nx-grove-guide summary").first
+    for theme in reading_themes:
+        page.evaluate("t => document.documentElement.dataset.theme = t", theme)
+        assert guide.evaluate(contrast) >= 4.5
+    page.evaluate("t => document.documentElement.dataset.theme = t", original_theme)
     tools = dialog.locator(".nx-forest-tools button")
     assert tools.all_text_contents() == ["樹木図鑑", "運動ログ", "森の日記", "完全バックアップ"]
     assert tools.first.evaluate("e => getComputedStyle(e).backgroundColor !== 'rgb(255, 255, 255)'")
