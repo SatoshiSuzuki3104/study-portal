@@ -603,3 +603,39 @@ export function createLedgerRepository(indexedDB) {
   }
   return { read: (scope) => access(scope), update: (scope, update) => access(scope, update) };
 }
+
+// A read-only garden. The reward clock and inventory remain owned by grove-mvp.
+export function activityPlants({ minutes, steps, passes, answers, cards, days, birds, meals }) {
+  let longest = 0,
+    run = 0,
+    previous;
+  for (const day of [...new Set(days)].sort()) {
+    const stamp = dateMs(day);
+    run = stamp - previous === DAY_MS ? run + 1 : 1;
+    longest = Math.max(longest, run);
+    previous = stamp;
+  }
+  const plants = [
+    ['🌳', '知識の大樹', '確定タイマー', '分', minutes, [25, 100, 300, 600, 1500]],
+    ['🌾', '旅人の草', '万歩計', '歩', steps, [1000, 5000, 10000, 30000, 50000, 100000]],
+    ['🌲', '叡智の神木', '資格合格', '資格', passes, [1, 2, 3, 4, 5]],
+    ['🍎', '知恵の実', '過去問正解', '回', answers, [1, 10, 30, 60, 100]],
+    ['🌿', '記憶の草', '一問一答の理解', '枚', cards, [1, 5, 15, 30, 50]],
+    ['🌺', '炎の花', '最長連続学習', '日', longest, [1, 3, 7, 14, 30]],
+    ['🪺', '小鳥の宿り木', '野鳥観察', '種', birds, [1, 2, 3, 5, 7]],
+    ['🥕', '豊穣の野菜', '森での料理', '品', meals, [1, 3, 5, 10, 20]],
+  ];
+  return plants.map(([icon, name, source, unit, value, targets]) => {
+    const level = targets.filter((n) => value >= n).length;
+    return {
+      icon,
+      name,
+      source,
+      unit,
+      value,
+      level,
+      next: targets[level],
+      stage: ['種', '発芽', '若葉', 'つぼみ', '開花', '結実', '希少な種'][level],
+    };
+  });
+}

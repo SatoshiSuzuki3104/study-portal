@@ -1,5 +1,6 @@
 import { createGroveLocalStore, reviewGroveConflict, synchronizeGrove } from './grove-sync.mjs';
 import {
+  activityPlants,
   CHECKPOINT_MS,
   createLedgerRepository,
   dateMs,
@@ -2245,6 +2246,117 @@ function renderTimer() {
     ),
   );
 }
+function activityGarden() {
+  const target = scope;
+  const garden = node('details', '', 'nx-grove-card');
+  garden.append(node('summary', '🌱 日々の庭 · 8種類の成長を見る'));
+  const content = node('div');
+  garden.append(content);
+  let version = 0;
+  garden.addEventListener('toggle', async () => {
+    const ticket = ++version;
+    if (!garden.open || !target || target !== scope || target !== hostScope()) return;
+    content.replaceChildren(node('p', '記録を確認中…'));
+    const birds = await window.groveBirdCount?.(target).catch(() => null);
+    if (ticket !== version || !garden.isConnected || target !== scope || target !== hostScope())
+      return;
+    const now = Date.now();
+    const today = jstDate(now);
+    const passed = visibleResults().filter((row) => row.passed === true);
+    let answers = null,
+      cards = null,
+      steps = null;
+    try {
+      steps = window.groveStepTotal?.(target);
+    } catch {
+      /* Keep unreadable totals distinct from zero. */
+    }
+    if (typeof sp32Keys === 'function' && typeof sp32Attempts === 'function') {
+      answers = sp32Keys().reduce(
+        (total, key) =>
+          total +
+          sp32Attempts(key).filter((a) => a.correct && !a.cancelled && a.date <= today).length,
+        0,
+      );
+      cards = new Set(
+        Object.values(sp32Read('cardReviews'))
+          .filter(
+            (a) =>
+              a?.correct === true &&
+              !a.cancelled &&
+              typeof a.key === 'string' &&
+              a.key &&
+              sp32Date(a.date) &&
+              a.date <= today,
+          )
+          .map((a) => a.key),
+      ).size;
+    }
+    const days = timeByDay(ledger.sessions.filter((s) => !s.review && s.end <= now)).keys();
+    const plants = activityPlants({
+      minutes: Math.floor((ledger.grove?.ms ?? 0) / 60000),
+      steps,
+      passes: passed.length,
+      answers,
+      cards,
+      days,
+      birds,
+      meals: ledger.grove?.ecosystem?.meals.length ?? 0,
+    });
+    content.replaceChildren(
+      node(
+        'p',
+        '休んでも枯れません。記録の訂正は次に開くと反映されます。歩数と野鳥はこの端末の記録です。',
+        'muted',
+      ),
+    );
+    const grid = node('div');
+    grid.style.cssText =
+      'display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:8px';
+    for (const plant of plants) {
+      const { icon, name, source, unit, value, level, next, stage } = plant;
+      const tile = node('div', '', 'nx-grove-card');
+      tile.append(node('strong', icon + ' ' + name));
+      if (value == null) tile.append(node('p', source + ' · 読み込み不可'));
+      else {
+        tile.append(node('p', source + ' ' + value.toLocaleString('ja-JP') + unit));
+        const bar = node('progress');
+        bar.max = next ?? value;
+        bar.value = value;
+        bar.style.width = '100%';
+        bar.setAttribute('aria-label', name + 'の成長');
+        tile.append(
+          bar,
+          node(
+            'small',
+            ['🫘', '🌱', '🌿', '🌷', '🌸', icon, '✨'][level] +
+              ' ' +
+              stage +
+              (next ? ' · あと' + (next - value).toLocaleString('ja-JP') + unit : ' · 最大'),
+          ),
+        );
+      }
+      grid.append(tile);
+    }
+    content.append(grid);
+    if (passed.length) {
+      content.append(node('h3', '合格記念樹'));
+      for (const row of passed)
+        content.append(node('p', '🌲 ' + row.year + '年 · ' + nameOf(row.id)));
+    }
+    const [study, walk, exam, , , , bird] = plants;
+    const rare = [];
+    if (study.level >= 5 && walk.level >= 5) rare.push('文武両道の花');
+    if (bird.level >= 5 && walk.level >= 5) rare.push('風渡りの草');
+    if (exam.level && study.value >= 6000) rare.push('世界樹');
+    content.append(
+      node('p', '✨ 希少植物 ' + rare.length + '/3 · ' + (rare.join('、') || '未発見')),
+      node('small', '25時間＋5万歩 ／ 野鳥7種＋5万歩 ／ 資格合格＋100時間'),
+    );
+  });
+  return garden;
+}
+
 function renderGrove() {
   heading.textContent = '🌳 ひびの森';
   if (!groveDemo && scope !== 'guest')
@@ -2252,6 +2364,7 @@ function renderGrove() {
       Object.assign(node('small', groveStatusText()), { id: 'grove-sync-status' }),
       conflictPanel(),
     );
+  if (!groveDemo && groveView === 'forest') body.append(activityGarden());
   const groveState = groveDemo ? demoGrove : ledger.grove?.ecosystem;
   const lastEvent = groveState?.events.find(
     (row) =>

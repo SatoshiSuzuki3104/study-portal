@@ -77,6 +77,14 @@ async function sightings(scope) {
   });
 }
 
+window.groveBirdCount = async (target) => {
+  if (!target || target !== currentScope()) return null;
+  const rows = await sightings(target);
+  return target === currentScope()
+    ? new Set(rows.map((row) => row.species).filter(Boolean)).size
+    : null;
+};
+
 async function record(scope, encounter) {
   const db = await openDatabase();
   return new Promise((resolve, reject) => {
