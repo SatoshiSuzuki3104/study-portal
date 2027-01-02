@@ -71,6 +71,14 @@ test('dashboard deployment snapshot contains the exact diagnostic handler', () =
     .join('\n')
     .trim();
   assert.ok(snapshot.includes(handler));
+  const kitchen = fs.readFileSync(
+    path.join(root, 'supabase/functions/nexus-ai-insight/kitchen-photo.mjs'),
+    'utf8',
+  );
+  assert.ok(snapshot.includes(kitchen.replaceAll('export function ', 'function ').trim()));
+  for (const line of source.split('\n').filter((line) => line.includes("from 'npm:"))) {
+    assert.ok(snapshot.includes(line));
+  }
   for (const stage of [
     'quota_request',
     'quota_response',
