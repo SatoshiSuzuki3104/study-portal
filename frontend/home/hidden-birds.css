@@ -1,7 +1,38 @@
-.nx-home-bird-journal {
-  min-height: 44px;
-  max-width: 100%;
+.nx-home-daily-buttons {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
   margin-bottom: 10px;
+}
+
+.nx-home-daily-buttons > button {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 5px;
+  min-width: 0;
+  min-height: 76px;
+  padding: 8px 3px;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: normal;
+}
+
+.nx-home-daily-buttons > button > span {
+  font-size: 21px;
+  line-height: 1.2;
+}
+
+@media (max-width: 900px) {
+  .nx-home-daily-buttons {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 420px) {
+  .nx-home-daily-buttons {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .nx-hidden-bird {
@@ -202,7 +233,8 @@
   --metal-mid: #d7c7a0;
   position: relative;
   isolation: isolate;
-  width: min(100%, 76px);
+  --medal-scale: 1;
+  width: calc(100% * var(--medal-scale));
   aspect-ratio: 1;
   box-sizing: border-box;
   border-radius: 50%;
@@ -224,19 +256,56 @@
     inset 0 0 0 2px var(--metal-dark),
     0 2px 3px #0003;
 }
-button.nx-bird-medal {
+.nx-bird-medal-slot {
+  display: grid;
+  place-items: center;
+  width: min(100%, 88px);
+  aspect-ratio: 1;
+}
+button.nx-bird-medal-slot {
   min-height: 0;
   min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
   cursor: zoom-in;
 }
-button.nx-bird-medal[aria-expanded='true'] {
-  outline: 2px solid #459982;
-  outline-offset: 2px;
+button.nx-bird-medal-slot[aria-expanded='true'] {
   cursor: zoom-out;
 }
-button.nx-bird-medal:focus-visible {
+button.nx-bird-medal-slot[aria-expanded='true'] .nx-bird-medal {
   outline: 2px solid #459982;
-  outline-offset: 3px;
+  outline-offset: 2px;
+}
+button.nx-bird-medal-slot:focus-visible {
+  outline: 2px solid #459982;
+  outline-offset: 2px;
+}
+/* Keep the hit area and captions aligned while higher tiers grow visibly. */
+.nx-bird-medal[data-tier='first'] {
+  --medal-scale: 0.58;
+}
+.nx-bird-medal[data-tier='bronze'] {
+  --medal-scale: 0.64;
+}
+.nx-bird-medal[data-tier='silver'] {
+  --medal-scale: 0.71;
+}
+.nx-bird-medal[data-tier='gold'] {
+  --medal-scale: 0.77;
+}
+.nx-bird-medal[data-tier='platinum'] {
+  --medal-scale: 0.83;
+}
+.nx-bird-medal[data-tier='emerald'] {
+  --medal-scale: 0.89;
+}
+.nx-bird-medal[data-tier='sapphire'] {
+  --medal-scale: 0.95;
+}
+.nx-bird-medal[data-tier='iridescent'] {
+  --medal-scale: 1;
 }
 .nx-medal-bronze {
   --metal-light: #f7d4a8;
@@ -329,7 +398,7 @@ button.nx-bird-medal:focus-visible {
   display: none;
 }
 .nx-bird-medal-preview .nx-bird-medal {
-  width: min(100%, 184px);
+  width: min(100%, calc(184px * var(--medal-scale)));
 }
 
 .nx-bird-medal-week {

@@ -149,8 +149,8 @@ test('install caches all declared app files and preserves compatibility entrypoi
   for (const asset of [
     'assets/startup/observers.webp',
     'frontend/home/counter.mjs?v=1',
-    'frontend/home/hidden-birds.css?v=5',
-    'frontend/home/hidden-birds.mjs?v=6',
+    'frontend/home/hidden-birds.css?v=6',
+    'frontend/home/hidden-birds.mjs?v=7',
     'frontend/home/hidden-bird-art.mjs?v=4',
     'assets/bird-medals/reliefs.webp',
     'assets/bird-medals/ornate.webp',

@@ -333,12 +333,13 @@ function renderBirdGuide(id) {
 }
 
 // The medal illustrations are independent of the original encounter sprites.
-function medalEmblem(id, medal, earned, tag = 'div') {
+function medalEmblem(id, medal, earned) {
   const emblem = element(
-    tag,
+    'span',
     '',
     'nx-bird-medal ' + (earned ? 'nx-medal-' + medal.style : 'nx-medal-locked'),
   );
+  emblem.dataset.tier = medal.style;
   if (earned) {
     const relief = element('span', '', 'nx-bird-relief nx-bird-relief-' + id);
     relief.setAttribute('aria-hidden', 'true');
@@ -396,19 +397,20 @@ function renderMedalCollection(rows) {
       for (const medal of BIRD_MEDALS) {
         const earned = count >= medal.threshold;
         const figure = element('figure', '', 'nx-bird-medal-cell');
-        const emblem = medalEmblem(id, medal, earned, earned ? 'button' : 'div');
+        const slot = element(earned ? 'button' : 'div', '', 'nx-bird-medal-slot');
+        slot.append(medalEmblem(id, medal, earned));
         if (earned) {
-          emblem.type = 'button';
-          emblem.setAttribute('aria-expanded', 'false');
-          emblem.setAttribute('aria-label', SPECIES[id].name + ' ' + medal.name + 'を拡大');
-          emblem.addEventListener('click', () => {
-            const toggleOff = selected === emblem;
+          slot.type = 'button';
+          slot.setAttribute('aria-expanded', 'false');
+          slot.setAttribute('aria-label', SPECIES[id].name + ' ' + medal.name + 'を拡大');
+          slot.addEventListener('click', () => {
+            const toggleOff = selected === slot;
             selected?.setAttribute('aria-expanded', 'false');
-            selected = toggleOff ? null : emblem;
+            selected = toggleOff ? null : slot;
             preview.hidden = toggleOff;
             preview.replaceChildren();
             if (!toggleOff) {
-              emblem.setAttribute('aria-expanded', 'true');
+              slot.setAttribute('aria-expanded', 'true');
               preview.append(
                 medalEmblem(id, medal, true),
                 element('strong', SPECIES[id].name + ' · ' + medal.name),
@@ -419,7 +421,7 @@ function renderMedalCollection(rows) {
         }
         const caption = element('figcaption');
         caption.append(element('span', medal.name), element('span', medal.threshold + '回'));
-        figure.append(emblem, caption);
+        figure.append(slot, caption);
         figure.setAttribute('aria-label', medal.name + ' ' + (earned ? '獲得済み' : '未獲得'));
         medals.append(figure);
       }
@@ -443,11 +445,33 @@ function renderMedalCollection(rows) {
 const collection = element('button', '野鳥観察記録', 'small nx-bird-collection');
 collection.type = 'button';
 document.getElementById('designStudioFooter')?.append(collection);
-const homeJournal = element('button', '野鳥観察記録', 'primary nx-home-bird-journal');
-homeJournal.type = 'button';
-homeJournal.setAttribute('aria-haspopup', 'dialog');
-document.getElementById('homePane')?.prepend(homeJournal);
-homeJournal.addEventListener('click', openBirdJournal);
+const dailyButtons = element('div', '', 'nx-home-daily-buttons');
+dailyButtons.setAttribute('role', 'group');
+dailyButtons.setAttribute('aria-label', '日々の記録');
+for (const [icon, label, action] of [
+  ['🐦', '野鳥観察記録', openBirdJournal],
+  ['🔎', '日々の発見'],
+  ['🌳', 'ひびの森'],
+  ['⏳', '人生の時間地図'],
+  ['🏅', '勲章・実績'],
+  ['📖', '学習の軌跡'],
+]) {
+  const item = element('button', label);
+  item.type = 'button';
+  const symbol = element('span', icon);
+  symbol.setAttribute('aria-hidden', 'true');
+  item.prepend(symbol);
+  if (action) {
+    item.className = 'primary nx-home-bird-journal';
+    item.setAttribute('aria-haspopup', 'dialog');
+    item.addEventListener('click', action);
+  } else {
+    item.disabled = true;
+    item.title = '準備中';
+  }
+  dailyButtons.append(item);
+}
+document.getElementById('homePane')?.prepend(dailyButtons);
 collection.addEventListener('click', openBirdJournal);
 
 async function openBirdJournal() {

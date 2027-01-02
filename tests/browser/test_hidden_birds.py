@@ -64,6 +64,10 @@ def check_birds(browser, local, width, height, device):
         page.wait_for_function("document.getElementById('storageStartup').hidden")
         expect(bird).to_have_count(0)
         shortcut = page.locator("#homePane").get_by_role("button", name="野鳥観察記録", exact=True)
+        daily = page.locator(".nx-home-daily-buttons")
+        expect(daily.get_by_role("button")).to_have_count(6)
+        expect(daily.locator("button:disabled")).to_have_count(5)
+        assert daily.evaluate("el => el.scrollWidth <= el.clientWidth")
         expect(shortcut).to_be_visible()
         assert shortcut.evaluate("el => el.getBoundingClientRect().right <= innerWidth")
         shortcut.click()
@@ -132,6 +136,16 @@ def check_birds(browser, local, width, height, device):
             "background-image", re.compile(r"reliefs\.webp")
         )
         assert medals.locator(".nx-medal-locked .nx-bird-relief").count() == 0
+        # Every row uses the same increasing tier sizes (including locked placeholders).
+        # Slots keep the full tappable area even when the first medal is small.
+        sizes = (
+            medals.locator(".nx-bird-medal-row")
+            .first.locator(".nx-bird-medal-grid .nx-bird-medal")
+            .evaluate_all("nodes => nodes.map(node => node.getBoundingClientRect().width)")
+        )
+        assert len(sizes) == 8 and all(a < b for a, b in zip(sizes, sizes[1:]))
+        button_size = first_medal.bounding_box()
+        assert button_size["width"] >= 44 and button_size["height"] >= 44
         first_medal.click()
         preview = medals.locator(".nx-bird-medal-preview:visible")
         expect(preview).to_contain_text("アメリカヤマシギ · 初発見章")
@@ -216,10 +230,15 @@ def check_birds(browser, local, width, height, device):
                 ("虹彩章", "iridescent"),
             ):
                 earned = medals.get_by_role("button", name=f"シマエナガ {name}を拡大")
-                expect(earned).to_have_class(f"nx-bird-medal nx-medal-{style}")
-                expect(earned).to_have_css("background-image", re.compile(r"ornate\.webp"))
+                emblem = earned.locator(".nx-bird-medal")
+                expect(emblem).to_have_class(f"nx-bird-medal nx-medal-{style}")
+                expect(emblem).to_have_css("background-image", re.compile(r"ornate\.webp"))
+            small = medals.get_by_role("button", name="シマエナガ 初発見章を拡大")
+            small.click()
+            small_width = preview.locator(".nx-bird-medal").bounding_box()["width"]
             ornate = medals.get_by_role("button", name="シマエナガ 虹彩章を拡大")
             ornate.click()
+            assert preview.locator(".nx-bird-medal").bounding_box()["width"] > small_width
             expect(preview).to_contain_text("シマエナガ · 虹彩章")
             expect(preview.locator(".nx-bird-relief-tit")).to_be_visible()
             assert preview.evaluate("el => el.scrollWidth <= el.clientWidth")
