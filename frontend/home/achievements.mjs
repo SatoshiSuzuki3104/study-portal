@@ -1,5 +1,5 @@
 import { createLedgerRepository, jstDate, timeByDay } from '../study/roadmap-core.mjs';
-import { readSteps } from './pedometer.mjs?v=2';
+import { readSteps } from './pedometer.mjs?v=4-phone-delta';
 
 const counts = [
   1, 2, 3, 5, 7, 10, 15, 20, 25, 30, 50, 75, 100, 150, 200, 300, 500, 750, 1000, 2000,

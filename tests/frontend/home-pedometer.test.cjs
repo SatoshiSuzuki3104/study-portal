@@ -42,3 +42,79 @@ test('JST months count observed days through today, including zero and leap day'
   ]);
   assert.equal(graphSeries(records, 'month', midnight - 1).at(-1).value, 150);
 });
+
+test('cloud snapshots preserve manual, CSV and legacy phone totals; same values are idempotent', async () => {
+  const { mergeCloudTotals } = await import('../../frontend/home/pedometer.mjs');
+  const updated = '2027-01-02T00:00:00Z';
+  const existing = {
+    '2027-01-01': { steps: 20, source: 'CSV', updated },
+    '2026-12-31': { steps: 30, source: '手入力', method: 'phone-v1', updated },
+  };
+  const rows = [
+    { date: '2027-01-01', steps: 25, updated },
+    { date: '2026-12-31', steps: 35, updated },
+    { date: '2027-01-02', steps: 0, updated },
+  ];
+  const result = mergeCloudTotals(existing, rows, '2027-01-02');
+  assert.equal(result.conflicts, 2);
+  assert.equal(result.records['2027-01-01'], existing['2027-01-01']);
+  assert.equal(result.records['2026-12-31'], existing['2026-12-31']);
+  assert.equal(result.records['2027-01-02'].steps, 0);
+  assert.equal(mergeCloudTotals(result.records, rows, '2027-01-02').records, result.records);
+  const next = mergeCloudTotals(result.records, [{ ...rows[2], steps: 100 }], '2027-01-02');
+  assert.equal(next.records['2027-01-02'].steps, 100);
+  assert.equal(mergeCloudTotals(next.records, [rows[2]], '2027-01-02').records, next.records);
+  assert.throws(() => mergeCloudTotals(existing, [rows[2], rows[2]], '2027-01-02'));
+  assert.throws(() => mergeCloudTotals(existing, [{ ...rows[2], steps: -1 }], '2027-01-02'));
+  assert.throws(() =>
+    mergeCloudTotals(existing, [{ ...rows[2], date: '2027-01-03' }], '2027-01-02'),
+  );
+});
+
+test('bounded cloud cache and revision delta preserve history even when local storage has 3660 days', async () => {
+  const { applyCloudDelta, mergeCloudTotals, archiveCsv, jstDate } =
+    await import('../../frontend/home/pedometer.mjs');
+  const today = '2027-01-02';
+  const now = Date.parse(today);
+  const row = (offset, steps = 42) => ({
+    date: jstDate(now, offset),
+    steps,
+    updated: '2027-01-02T00:00:00Z',
+  });
+  const full = Array.from({ length: 124 }, (_, i) => row(-i));
+  const cache = applyCloudDelta(null, { linked: true, revision: 3661, totals: full }, today);
+  assert.equal(Object.keys(cache.records).length, 124);
+  const unchanged = applyCloudDelta(cache, { linked: true, revision: 3661, totals: [] }, today);
+  assert.deepEqual(unchanged, cache);
+  const next = applyCloudDelta(
+    cache,
+    { linked: true, revision: 3662, totals: [row(0, 99)] },
+    today,
+  );
+  assert.equal(next.records[today].steps, 99);
+  assert.equal(Object.keys(next.records).length, 124);
+  assert.equal(applyCloudDelta(next, { linked: true, revision: 3661, totals: full }, today), next);
+  assert.throws(() =>
+    applyCloudDelta(cache, { linked: true, revision: 3662, totals: [...full, row(-124)] }, today),
+  );
+  assert.throws(() =>
+    applyCloudDelta(next, { linked: true, revision: 3663, totals: [row(0, 0)] }, today),
+  );
+  const local = Object.fromEntries(
+    Array.from({ length: 3660 }, (_, i) => {
+      const r = row(-i - 1);
+      return [r.date, { steps: r.steps, source: 'CSV', updated: r.updated }];
+    }),
+  );
+  const view = mergeCloudTotals(local, [row(0, 99)], today);
+  assert.equal(Object.keys(local).length, 3660);
+  assert.equal(Object.keys(view.records).length, 3661);
+  assert.equal(view.records[today].steps, 99);
+  const rolled = applyCloudDelta(next, { linked: true, revision: 3662, totals: [] }, '2027-01-03');
+  assert.equal(Object.keys(rolled.records).length, 123);
+  assert.equal(
+    archiveCsv([row(-3660)], row(-3660).date.slice(0, 7), today),
+    'date,steps\n' + row(-3660).date + ',42',
+  );
+  assert.throws(() => archiveCsv([row(0)], '2017-01', today));
+});

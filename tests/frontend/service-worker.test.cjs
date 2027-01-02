@@ -148,10 +148,10 @@ test('install caches all declared app files and preserves compatibility entrypoi
   assert.equal(w.skipped(), true);
   for (const asset of [
     'assets/startup/observers.webp',
-    'frontend/home/counter.mjs?v=1',
+    'frontend/home/counter.mjs?v=2',
     'frontend/home/achievements.mjs',
-    'frontend/home/hidden-birds.css?v=6',
-    'frontend/home/hidden-birds.mjs?v=7',
+    'frontend/home/hidden-birds.css?v=7',
+    'frontend/home/hidden-birds.mjs?v=9',
     'frontend/home/hidden-bird-art.mjs?v=4',
     'assets/bird-medals/reliefs.webp',
     'assets/bird-medals/ornate.webp',

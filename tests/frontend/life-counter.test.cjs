@@ -76,3 +76,41 @@ test('validate weekly records before loading or overwriting counters', async () 
   }
   assert.equal(valid([null]), false);
 });
+
+test('weekly time preserves measured values, recorded duration, zero weeks and gaps', async () => {
+  const { timeByAge, validCounters } = await import('../../frontend/home/counter.mjs');
+  const item = {
+    title: '散歩',
+    end: '2035-01-01',
+    rate: 2,
+    goal: 3,
+    unit: '週',
+    other: '読書',
+    minutes: 40,
+    duration: 20,
+    logs: [
+      { age: 30, week: '2020-01-06', times: 2, totalMinutes: 90 },
+      { age: 30, week: '2020-01-13', times: 0 },
+      { age: 32, week: '2022-01-03', times: 3, sessionMinutes: 60 },
+      { age: 33, week: '2023-01-02', times: 2 },
+    ],
+  };
+  assert.ok(validCounters([item]));
+  assert.deepEqual(timeByAge(item), [
+    { age: 30, weeks: 2, minutes: 45, estimated: false, legacy: false },
+    { age: 32, weeks: 1, minutes: 180, estimated: true, legacy: false },
+    { age: 33, weeks: 1, minutes: 80, estimated: true, legacy: true },
+  ]);
+  assert.deepEqual(
+    timeByAge({ ...item, minutes: 10 }).map((v) => v.minutes),
+    [45, 180, 20],
+  );
+  for (const bad of [
+    { totalMinutes: -1 },
+    { totalMinutes: 10081 },
+    { times: 0, totalMinutes: 2 },
+    { sessionMinutes: 0 },
+  ]) {
+    assert.equal(validCounters([{ ...item, logs: [{ ...item.logs[0], ...bad }] }]), false);
+  }
+});
