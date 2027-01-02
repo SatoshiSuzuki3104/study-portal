@@ -907,21 +907,29 @@ homeHarvest.id = 'homeGroveHarvest';
 homeHarvest.hidden = true;
 document.getElementById('homeStudy')?.after(homeHarvest);
 let homeReport;
+function dismissHomeReport() {
+  homeReport?.close();
+  homeReport?.remove();
+  homeReport = null;
+}
 const startupChecked = new Set();
 const cookChoice = node('select');
 cookChoice.append(new Option('オフ', 'off'), new Option('オン', 'on'));
 cookChoice.addEventListener('change', async () => {
+  const target = scope;
   const enabled = cookChoice.value === 'on';
+  const checked = startupChecked.has(target);
+  startupChecked.add(target);
   cookChoice.disabled = true;
   const ok = await change(
     (saved) => {
       if (enabled) saved.homeAutoCook = true;
       else delete saved.homeAutoCook;
-      startupChecked.add(scope);
     },
     '',
     false,
   );
+  if (!ok && !checked) startupChecked.delete(target);
   cookChoice.disabled = false;
   if (!ok) {
     renderHomeHarvest();
@@ -998,7 +1006,7 @@ async function collectAtHome(target, snapshot) {
     (!cooking && (snapshot.homeHarvestTarget == null || !availableHarvestOrdinals(state).length))
   )
     return snapshot;
-  let events = [];
+  let events;
   const saved = await storage.update(target, (current) => {
     if (
       target !== scope ||
@@ -1016,10 +1024,12 @@ async function collectAtHome(target, snapshot) {
     if (cooking) cookAtHome(current, target, now);
     events = current.grove.ecosystem.events.slice(state.events.length);
   });
+  if (!events) return saved;
   if (events.length) grovePending = true;
   if (target === scope && target === hostScope() && !waiting && !document.hidden) {
     if (cooking) startupChecked.add(target);
     if (events.length) {
+      dismissHomeReport();
       homeReport = homeGroveReport(events);
       document.body.append(homeReport);
       homeReport.showModal();
@@ -1335,7 +1345,7 @@ async function syncContext() {
   const target = hostScope();
   const ticket = ++contextTicket;
   if (scope !== target) {
-    homeReport?.close();
+    dismissHomeReport();
     studyAudio.pause();
     closeMiniTimer();
     clearGroveReview();

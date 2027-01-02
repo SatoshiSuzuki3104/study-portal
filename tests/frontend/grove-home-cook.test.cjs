@@ -1,10 +1,10 @@
-import test from 'node:test';
-import assert from 'node:assert/strict';
-import { createEcosystem } from '../frontend/study/grove-ecosystem.mjs';
-import { GAME_RECIPES } from '../frontend/study/grove-cuisine-catalog.mjs';
-import { cookAtHome } from '../frontend/study/grove-ui.mjs';
+const test = require('node:test');
+const assert = require('node:assert/strict');
 
-test('home cooking requires consent, idle matching scope and ingredients, once per JST day', () => {
+test('home cooking requires consent, idle matching scope and ingredients, once per JST day', async () => {
+  const { createEcosystem } = await import('../../frontend/study/grove-ecosystem.mjs');
+  const { GAME_RECIPES } = await import('../../frontend/study/grove-cuisine-catalog.mjs');
+  const { cookAtHome } = await import('../../frontend/study/grove-ui.mjs');
   const now = Date.parse('2027-01-02T14:59:59Z');
   const state = createEcosystem('guest', 'synthetic');
   const saved = { grove: { ecosystem: state }, homeAutoCook: true };
