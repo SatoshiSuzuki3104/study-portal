@@ -1,3 +1,5 @@
+import { DAILY_EVENTS, DAILY_EVENT_YEAR, EVENT_THEMES } from './today-events.mjs';
+
 // Date-indexed public information. Government holidays and Wikipedia references are distinguished.
 const HOLIDAY_SOURCE = 'https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html';
 const LICENSE = 'https://creativecommons.org/licenses/by-sa/4.0/';
@@ -462,6 +464,17 @@ export function selectFacts(sections, holiday = null) {
 export function todayDate(now = Date.now()) {
   return new Date(now + 9 * 3600000).toISOString().slice(0, 10);
 }
+// 2027年の編集データを優先し、他年に移し替えない（移動祝日・行事を含む）。
+export function annualEventsFor(date) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date.slice(0, 4) !== DAILY_EVENT_YEAR) return null;
+  return DAILY_EVENTS[date.slice(5)] ?? null;
+}
+
+export function eventDatePresentation(date) {
+  const weekday = new Date(date + 'T00:00:00Z').getUTCDay();
+  return { weekday, text: dayTitle(date) + ' ' + '日月火水木金土'[weekday] + '曜日' };
+}
+
 export function holidayFor(date) {
   return HOLIDAYS[date.slice(0, 4)]?.[date.slice(5)] ?? null;
 }
@@ -762,6 +775,30 @@ const TOPIC_SYMBOL = {
 // Keep layout and icon artwork in the existing cached module so HOME/SW shared files need no edit.
 const TODAY_STYLE = `
 #homeTodayFacts { min-width: 0; overflow-wrap: anywhere; }
+#homeTodayFacts [hidden] { display:none !important; }
+#homeTodayFacts .nx-today-header { display:flex; align-items:baseline; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+#homeTodayFacts .nx-today-header h2 { margin:0; font-size:16px; }
+#homeTodayFacts .nx-today-date { font-size:12px; font-weight:600; white-space:nowrap; color:var(--mut,#526272); }
+#homeTodayFacts .nx-today-date > span { color:var(--mut,#526272); }
+#homeTodayFacts .nx-today-date[data-weekday="6"] { color:#2365ad; color:light-dark(#2365ad,#93c5fd); }
+#homeTodayFacts .nx-today-date[data-weekday="0"] { color:#bd263a; color:light-dark(#bd263a,#ffa3af); }
+#homeTodayFacts .nx-day-events { margin:0 0 12px; }
+#homeTodayFacts .nx-day-event { display:grid; grid-template-columns:clamp(68px,22vw,100px) minmax(0,1fr); gap:12px; align-items:center; padding:4px 0 12px; min-width:0; }
+#homeTodayFacts .nx-day-event-art { display:block; width:100%; aspect-ratio:1; background-size:400% 400%; background-repeat:no-repeat; background-color:var(--field,#f5f7fa); border-radius:12px; }
+#homeTodayFacts .nx-day-event-body { min-width:0; }
+#homeTodayFacts .nx-day-event-category { font-size:11px; color:var(--mut,#526272); line-height:1.4; }
+#homeTodayFacts .nx-day-event-title { display:block; font-size:16px; line-height:1.45; margin:3px 0 4px; color:var(--txt,currentColor); }
+#homeTodayFacts .nx-day-event-description { font-size:13px; line-height:1.6; margin:0; }
+#homeTodayFacts .nx-day-event-more { border-top:1px solid var(--line,#cbd3dc); }
+#homeTodayFacts .nx-day-event-more > summary { min-height:42px; padding:8px 2px; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:8px; list-style:none; font-size:12px; font-weight:700; color:var(--accent,#087b6d); }
+#homeTodayFacts .nx-day-event-more > summary::-webkit-details-marker { display:none; }
+#homeTodayFacts .nx-day-event-more > summary::after { content:'⌄'; font-size:16px; }
+#homeTodayFacts .nx-day-event-more[open] > summary::after { content:'⌃'; }
+#homeTodayFacts .nx-day-event-more .nx-day-event { grid-template-columns:54px minmax(0,1fr); padding:9px 0; border-top:1px solid var(--line,#cbd3dc); gap:10px; }
+#homeTodayFacts .nx-day-event-more .nx-day-event-art { border-radius:9px; }
+#homeTodayFacts .nx-day-event-more .nx-day-event-title { font-size:14px; }
+#homeTodayFacts .nx-day-event-note { font-size:10px; line-height:1.5; color:var(--mut,#526272); margin:6px 0 0; }
+
 #homeTodayFacts .nx-today-banner { display:flex; align-items:center; gap:12px; padding:12px; border:1px solid var(--line,#cbd3dc); border-radius:12px; background:var(--field,#f5f7fa); margin:0 0 12px; }
 #homeTodayFacts .nx-today-banner[data-special="true"] { background:color-mix(in srgb,var(--chart-warm,#d99b2e) 14%,var(--panel,#fff)); border-color:var(--chart-warm,#d99b2e); }
 #homeTodayFacts .nx-today-art { flex:0 0 52px; width:52px;height:52px;padding:6px; border-radius:12px; background:color-mix(in srgb,var(--accent,#087b6d) 12%,var(--panel,#fff)); }
@@ -904,6 +941,70 @@ function renderCalendar(output, date) {
   output.append(visual, labels, details, note);
 }
 
+function renderAnnualEvents(output, date, entries) {
+  const wasOpen = output.dataset.date === date && output.querySelector('details')?.open;
+  output.dataset.date = date;
+  output.replaceChildren();
+
+  function eventCard(entry) {
+    const [title, description, tile] = entry;
+    const item = document.createElement('article');
+    item.className = 'nx-day-event';
+    const art = document.createElement('span');
+    art.className = 'nx-day-event-art';
+    art.setAttribute('aria-hidden', 'true');
+    // Two compressed 4 × 4 theme atlases, shared across dates. No external image requests.
+    const index = tile % 16;
+    const path = '../../assets/home-koyomi/event-atlas-' + Math.floor(tile / 16) + '.webp';
+    art.style.backgroundImage = 'url("' + new URL(path, import.meta.url).href + '")';
+    art.style.backgroundPosition =
+      ((index % 4) * 100) / 3 + '% ' + (Math.floor(index / 4) * 100) / 3 + '%';
+    const body = document.createElement('div');
+    body.className = 'nx-day-event-body';
+    const category = document.createElement('div');
+    category.className = 'nx-day-event-category';
+    category.textContent = EVENT_THEMES[tile];
+    const name = document.createElement('strong');
+    name.className = 'nx-day-event-title';
+    name.textContent = title;
+    const text = document.createElement('p');
+    text.className = 'nx-day-event-description';
+    text.textContent = description;
+    body.append(category, name, text);
+    item.append(art, body);
+    return item;
+  }
+
+  output.append(eventCard(entries[0]));
+  const more = document.createElement('details');
+  more.className = 'nx-day-event-more';
+  more.open = Boolean(wasOpen);
+  const summary = document.createElement('summary');
+  function updateSummary() {
+    summary.textContent = more.open ? 'ほかの2件を閉じる' : 'ほかの2件を見る';
+  }
+  updateSummary();
+  more.addEventListener('toggle', updateSummary);
+  more.append(summary, ...entries.slice(1).map(eventCard));
+  const note = document.createElement('p');
+  note.className = 'nx-day-event-note';
+  const month = date.slice(5, 7);
+  note.append(
+    sourceLink('https://zatsuneta.com/category/anniversary' + month + '.html', '記念日一覧'),
+    ' ／ 月別一覧と照合（制定元は未確認）・テーマイメージ（AI・共用）',
+  );
+  if (date === '2027-01-02') {
+    note.append(
+      ' ／ ',
+      sourceLink(
+        'https://www.city.tatebayashi.gunma.jp/school/sho.dairoku/H29dairoku/toshoshitu/3001tosho.pdf',
+        '正月の遊び',
+      ),
+    );
+  }
+  output.append(more, note);
+}
+
 function start() {
   const station = document.querySelector('#homePane .home-station');
   if (!station || document.getElementById('homeTodayFacts')) return;
@@ -911,7 +1012,7 @@ function start() {
   card.className = 'card';
   card.id = 'homeTodayFacts';
   card.innerHTML =
-    '<h2>今日は何の日？</h2><div data-holiday class="nx-today-banner"></div><div data-calendar class="nx-calendar"></div><div data-facts></div><p data-info class="muted" role="status"></p><div class="nx-today-footer"><p data-source class="muted"></p><button data-retry type="button" class="small">参考情報を再取得</button></div>';
+    '<div class="nx-today-header"><h2>今日は何の日？</h2><time data-heading-date class="nx-today-date"></time></div><div data-events class="nx-day-events" hidden></div><div data-holiday class="nx-today-banner" hidden></div><div data-calendar class="nx-calendar"></div><div data-legacy hidden><div data-facts></div><p data-info class="muted" role="status"></p><div class="nx-today-footer"><p data-source class="muted"></p><button data-retry type="button" class="small">参考情報を再取得</button></div></div>';
   const style = document.createElement('style');
   style.textContent = TODAY_STYLE;
   card.append(style);
@@ -922,23 +1023,36 @@ function start() {
   let lastAttempt = '';
   function render(date, entry) {
     if (date !== todayDate()) return;
-    const holiday = holidayFor(date);
+    const { weekday, text } = eventDatePresentation(date);
+    const headingDate = find('heading-date');
+    headingDate.dateTime = date;
+    headingDate.dataset.weekday = String(weekday);
+    const day = document.createElement('span');
+    day.textContent = dayTitle(date);
+    headingDate.replaceChildren(day, text.slice(day.textContent.length));
+    const annual = annualEventsFor(date);
+    const events = find('events');
     const dateBox = find('holiday');
-    const weekday = new Date(date + 'T00:00:00Z').getUTCDay();
-    const weekend = weekday === 0 || weekday === 6;
-    dateBox.dataset.special = String(Boolean(holiday || weekend));
-    const dateText = document.createElement('div');
-    const day = document.createElement('small');
-    day.textContent =
-      holiday || weekend
-        ? dayTitle(date) + '（' + '日月火水木金土'[weekday] + '）'
-        : '日月火水木金土'[weekday] + '曜日';
-    const title = document.createElement('strong');
-    title.textContent = holiday || (weekend ? '週末' : dayTitle(date));
-    dateText.append(day, title);
-    if (holiday) dateText.append(sourceLink(HOLIDAY_SOURCE, '内閣府 · 祝日・休日'));
-    dateBox.replaceChildren(calendarArt(calendarIcon(holiday, date)), dateText);
+    const holiday = holidayFor(date);
+    events.hidden = !annual;
+    dateBox.hidden = Boolean(annual) || !holiday;
+    find('legacy').hidden = Boolean(annual);
     renderCalendar(find('calendar'), date);
+    if (annual) {
+      renderAnnualEvents(events, date, annual);
+      return;
+    }
+    // Keep the pre-existing reference fetch and cache as a fallback for other years.
+    events.replaceChildren();
+    dateBox.replaceChildren();
+    if (holiday) {
+      dateBox.dataset.special = 'true';
+      const title = document.createElement('strong');
+      title.textContent = holiday;
+      const dateText = document.createElement('div');
+      dateText.append(title, sourceLink(HOLIDAY_SOURCE, '内閣府 · 祝日・休日'));
+      dateBox.append(calendarArt(calendarIcon(holiday, date)), dateText);
+    }
     const output = find('facts');
     output.replaceChildren();
     const sections = entry?.sections;
@@ -968,13 +1082,13 @@ function start() {
       return list;
     }
     if (facts.length) {
-      output.append(factList(facts.slice(0, 4)));
-      if (facts.length > 4) {
+      output.append(factList(facts.slice(0, 1)));
+      if (facts.length > 1) {
         const more = document.createElement('details');
         more.className = 'nx-today-more';
         const summary = document.createElement('summary');
-        summary.textContent = 'ほかの話題を見る（' + (facts.length - 4) + '件）';
-        more.append(summary, factList(facts.slice(4)));
+        summary.textContent = 'ほかの話題を見る（' + Math.min(facts.length - 1, 2) + '件）';
+        more.append(summary, factList(facts.slice(1, 3)));
         output.append(more);
       }
     }
@@ -1017,8 +1131,9 @@ function start() {
     const date = todayDate();
     if (activeDate !== date) {
       activeDate = date;
-      render(date, read(date));
+      render(date, annualEventsFor(date) ? null : read(date));
     }
+    if (annualEventsFor(date)) return;
     let attempted = false;
     try {
       attempted = localStorage.getItem(ATTEMPT_KEY) === date;

@@ -53,6 +53,7 @@ def run(engine_name):
                 (
                     "https://fixture.invalid/frontend/home/pedometer.",
                     "https://fixture.invalid/frontend/home/today.",
+                    "https://fixture.invalid/frontend/home/today-events.mjs",
                 )
             ):
                 path = ROOT / url.removeprefix("https://fixture.invalid/")
@@ -70,6 +71,8 @@ def run(engine_name):
             else:
                 route.abort()
 
+        # Exercise Wikipedia fallback independently of the current calendar year.
+        page.clock.set_fixed_time(datetime(2026, 6, 15, 3, tzinfo=timezone.utc))
         page.route("**/*", fixture)
         page.goto("https://fixture.invalid/")
         root = page.locator("#homePedometer")
@@ -238,6 +241,14 @@ def run(engine_name):
         midnight_page.clock.install(time=datetime(2027, 1, 2, 14, 59, 30, tzinfo=timezone.utc))
         midnight_page.route("**/*", fixture)
         midnight_page.goto("https://fixture.invalid/")
+        events = midnight_page.locator("#homeTodayFacts [data-events]")
+        expect(events.get_by_text("書き初め", exact=True)).to_be_visible()
+        extra = events.locator(".nx-day-event-more .nx-day-event-title")
+        expect(extra).to_have_text(["初夢", "お正月の遊び"])
+        expect(extra.first).to_be_hidden()
+        events.get_by_text("ほかの2件を見る", exact=True).click()
+        expect(extra.first).to_be_visible()
+        expect(extra.last).to_be_visible()
         midnight_root = midnight_page.locator("#homePedometer")
         midnight_root.get_by_text("歩数を登録・取り込む", exact=True).click()
         midnight_root.locator("[data-value]").fill("5000")

@@ -1686,8 +1686,11 @@ export const KITCHEN_LOOKUP = Object.freeze(
   ].sort((a, b) => a.name.localeCompare(b.name, 'ja')),
 );
 
-export function filterKitchenRecipes({ series = '', ingredient = '', wanted = null } = {}) {
-  return KITCHEN_RECIPES.filter(
+export function filterKitchenRecipes(
+  { series = '', ingredient = '', wanted = null } = {},
+  recipes = KITCHEN_RECIPES,
+) {
+  return recipes.filter(
     (recipe) =>
       (!series || recipe.series.includes(series)) &&
       (!ingredient || recipe.ingredients.some(([id]) => kitchenIngredientKey(id) === ingredient)) &&
