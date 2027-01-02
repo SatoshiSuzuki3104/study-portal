@@ -114,3 +114,28 @@ test('weekly time preserves measured values, recorded duration, zero weeks and g
     assert.equal(validCounters([{ ...item, logs: [{ ...item.logs[0], ...bad }] }]), false);
   }
 });
+
+test('daily time distinguishes incomplete weeks, estimates, zero and missing data', async () => {
+  const { dailyTime } = await import('../../frontend/home/counter.mjs');
+  const item = {
+    title: '散歩',
+    end: '2028-01-01',
+    minutes: 30,
+    logs: [
+      { week: '2026-12-14', times: 2, sessionMinutes: 10 },
+      { week: '2026-12-21', times: 0, totalMinutes: 0 },
+    ],
+  };
+  const result = dailyTime([item], '2027-01-03');
+  assert.deepEqual(result.values, [
+    { minutes: 20, estimated: true },
+    { minutes: 0, estimated: false },
+    null,
+  ]);
+  assert.equal(dailyTime([item], '2028-01-01').item, undefined);
+  assert.equal(dailyTime([], '2027-01-03').item, undefined);
+  const week = Array.from({ length: 7 }, (_, i) => dailyTime([], '2027-01-03', i).id);
+  assert.equal(new Set(week).size, 7);
+  assert.equal(dailyTime([], '2027-01-04').id, week[1]);
+  assert.notEqual(dailyTime([], '2027-01-10').prompt, result.prompt);
+});

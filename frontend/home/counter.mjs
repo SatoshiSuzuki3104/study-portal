@@ -7,6 +7,11 @@ const PRESETS = [
   ['旅に出る', 2, 3, 30],
   ['お花見をする', 1, 2, 40],
   ['本を読む', 12, 24, 30],
+  ['資格の過去問を解く', 100, 150, 1],
+  ['野鳥を観察する', 12, 24, 10],
+  ['ゲームを楽しむ', 52, 104, 5],
+  ['家族と電話する', 12, 24, 10],
+  ['ゆっくり散歩する', 52, 104, 10],
 ];
 
 function anniversary(day, year) {
@@ -121,6 +126,10 @@ export function unpackCounters(snapshot) {
   return result;
 }
 
+function weekMinutes(log, item) {
+  return log.totalMinutes ?? log.times * (log.sessionMinutes ?? item.minutes);
+}
+
 export function timeByAge(item) {
   const estimates = new Set();
   const legacy = new Set();
@@ -131,7 +140,7 @@ export function timeByAge(item) {
     }
     return {
       age: row.age,
-      times: row.totalMinutes ?? row.times * (row.sessionMinutes ?? item.minutes),
+      times: weekMinutes(row, item),
     };
   });
   return byAge(durations).map(({ age, weeks, mean }) => ({
@@ -243,6 +252,160 @@ function renderTimeChart(host, items) {
   plot();
 }
 
+// PubMed identifiers, plain-language findings and independent reflection prompts.
+const TIME_STUDIES = [
+  [
+    '34498892',
+    '自由な時間が増えれば、ずっと幸せ？',
+    '米国の大規模調査では、自由時間が短い人も長い人も、幸福感が低い傾向がありました。全員に共通する理想の時間は決められません。',
+    '予定を入れない時間を、今日はどこに残す？',
+    '昨日の自由時間で、もう一度過ごしたいのはどの場面？',
+  ],
+  [
+    '26479070',
+    '振り返るだけで目標に近づく？',
+    '138件の実験をまとめると、進み具合を確認するよう促された人は、平均的に目標を達成しやすくなりました。',
+    '先週できたことを一つ、回数で振り返ろう。',
+    '続けたいことを、次はいつできそう？',
+  ],
+  [
+    '22972905',
+    '誰かのために使うと、時間に余裕を感じる？',
+    '4つの実験で、人のために時間を使うと、時間にゆとりがあると感じる場合がありました。実際の持ち時間が増えたわけではありません。',
+    '最近会えていない人に、ひと言送るなら誰？',
+    '誰かに教えてあげたい、小さな発見はある？',
+  ],
+  [
+    '28739889',
+    '時間を買うと、その日はどう変わる？',
+    '買い物の実験では、物を買った日より、時間を節約するサービスにお金を使った日のほうが、幸福感が高くなりました。',
+    '家事を一つ簡単にできたら、空いた時間を何に使う？',
+    'いつもの用事を一度で済ませる工夫はある？',
+  ],
+  [
+    '22886132',
+    '壮大な景色の前で、時間の感覚は変わる？',
+    '圧倒されるような感動を扱った実験では、使える時間を多く感じるという結果が報告されました。',
+    '帰り道、空や街の景色を立ち止まって眺めてみよう。',
+    '最後に時間を忘れて見入ったものは何？',
+  ],
+  [
+    '25147143',
+    '楽しみは、出かける前から始まっている？',
+    '購入後の体験を待つ時間は、品物の到着を待つ時間より楽しい傾向がありました。購入を伴う場面を調べた研究です。',
+    '次の休みに楽しみたいことを一つ決めよう。',
+    '誰かと行きたい場所を、今一つ思い浮かべてみよう。',
+  ],
+  [
+    '29800816',
+    '休み時間まで効率を気にしていない？',
+    '時間と幸福についてのレビューは、時間を大切にすることの利点と、何でも金額に換算する心理的負担を論じています。',
+    '成果を気にせず楽しみたいことは何？',
+    '今日、急がなくてもよいことを一つ選ぼう。',
+  ],
+];
+
+export function dailyTime(items, today, offset = 0) {
+  const day = Date.parse(today) / DAY;
+  const [id, title, finding, first, second] = TIME_STUDIES[(day + offset) % TIME_STUDIES.length];
+  const prompt = Math.floor(day / TIME_STUDIES.length) % 2 ? second : first;
+  const week = monday(today);
+  const active = items.filter((item) => item.end > today);
+  const item = active[(day + offset) % Math.max(1, active.length)];
+  const values = [14, 7, 0].map((back) => {
+    const key = jstDate(Date.parse(week), -back);
+    const log = item?.logs.find((row) => row.week === key);
+    return log
+      ? {
+          minutes: weekMinutes(log, item),
+          estimated: log.totalMinutes === undefined,
+        }
+      : null;
+  });
+  return { id, title, finding, prompt, item, values };
+}
+
+function showDaily(host, items, today, openLog) {
+  host.innerHTML = `<small></small><h3></h3><p data-question></p>
+  <details><summary>研究で分かったこと</summary><p></p><a target="_blank" rel="noopener noreferrer">論文の要旨を読む ↗</a></details>
+  <div data-trend><b></b><p></p><button type="button" class="small secondary">今週の記録を開く</button></div>
+  <p>毎日どれだけ時間を取れそう？</p><div data-choices></div><p aria-live="polite"></p>
+  <button type="button" class="small secondary" data-next>別の問いを見る</button>`;
+  const get = (selector) => host.querySelector(selector);
+  let offset = 0;
+  let selected = 15;
+  let activity;
+  function previewMinutes() {
+    const label =
+      '毎日' +
+      selected +
+      '分なら、7日で' +
+      durationLabel(selected * 7) +
+      '、365日で' +
+      durationLabel(selected * 365) +
+      '。';
+    get('[aria-live]').textContent = activity
+      ? label +
+        ' 1週間分を「' +
+        activity.title +
+        '」に使うと、1回' +
+        activity.minutes +
+        '分で' +
+        Math.floor((selected * 7) / activity.minutes) +
+        '回分、残り' +
+        ((selected * 7) % activity.minutes) +
+        '分。'
+      : label;
+  }
+  function update() {
+    const { id, title, finding, prompt, item, values } = dailyTime(items, today, offset);
+    activity = item;
+    previewMinutes();
+    get('small').textContent = today.slice(5).replace('-', ' / ') + '　時間の使い方';
+    get('h3').textContent = title;
+    get('[data-question]').textContent = prompt;
+    get('details p').textContent = finding;
+    get('a').href = 'https://pubmed.ncbi.nlm.nih.gov/' + id + '/';
+    get('details').open = false;
+    get('[data-trend]').hidden = !item;
+    if (item) {
+      const [older, last, current] = values;
+      const describe = (v) => (v ? (v.estimated ? '約' : '') + durationLabel(v.minutes) : '未記録');
+      get('b').textContent = item.title;
+      let label = '先週 ' + describe(last) + ' ／ 今週ここまで ' + describe(current);
+      if (older && last) {
+        const diff = last.minutes - older.minutes;
+        label +=
+          '。先週は前の週と比べて' +
+          (older.estimated || last.estimated ? '推定で' : '') +
+          (diff ? durationLabel(diff) + (diff > 0 ? '増' : '減') : '同じ');
+      }
+      get('[data-trend] p').textContent = label;
+      get('[data-trend] button').onclick = () => openLog(items.indexOf(item));
+    }
+  }
+  get('[data-next]').onclick = () => {
+    offset++;
+    update();
+  };
+  const choices = get('[data-choices]');
+  for (const minutes of [5, 15, 30, 60]) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'small secondary';
+    button.textContent = minutes + '分';
+    button.onclick = () => {
+      for (const option of choices.children)
+        option.setAttribute('aria-pressed', String(option === button));
+      selected = minutes;
+      previewMinutes();
+    };
+    choices.append(button);
+    button.setAttribute('aria-pressed', String(minutes === selected));
+  }
+  update();
+}
+
 function start() {
   const host = document.querySelector('#homePane .home-activity');
   if (!host) return;
@@ -259,6 +422,12 @@ function start() {
  #lifeCounter label{min-width:0;font-size:.92em}
  #lifeCounter .wide{grid-column:1/-1}
  #lifeCounter :is(input,select){width:100%;min-width:0;box-sizing:border-box;display:block}
+ #lifeCounter [data-daily]{padding:12px 0;border-block:1px solid #8885}
+ #lifeCounter [data-daily] h3{font-size:1.12em;margin:.45em 0}
+ #lifeCounter [data-trend]{border-inline-start:3px solid #32998b;padding-left:10px;margin-top:12px}
+ #lifeCounter [data-choices]{display:flex;gap:6px;flex-wrap:wrap}
+ #lifeCounter [data-choices] button{min-height:40px;flex:auto}
+ #lifeCounter [data-choices] [aria-pressed=true]{outline:2px solid currentColor;outline-offset:-3px}
  #lifeCounter article{padding:12px 0;border-bottom:1px solid #8885}
  #lifeCounter [data-time]{padding:14px 0;border-bottom:1px solid #8886}
  #lifeCounter .ageChoice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -274,6 +443,7 @@ function start() {
  #lifeCounter .ageRow{margin:14px 0}
  </style>
  <h2>人生の残り回数 <small>COUNTER</small></h2>
+ <section data-daily></section>
  <section data-time></section>
  <div data-list></div>
  <details><summary>期間と頻度を設定</summary>
@@ -441,7 +611,7 @@ function start() {
         log.times +
         '回 ・ ' +
         (log.totalMinutes === undefined ? '推定 ' : '') +
-        durationLabel(log.totalMinutes ?? log.times * (log.sessionMinutes ?? item.minutes)) +
+        durationLabel(weekMinutes(log, item)) +
         ' ';
       const remove = document.createElement('button');
       remove.type = 'button';
@@ -460,6 +630,12 @@ function start() {
     article.append(details);
   }
   function draw() {
+    showDaily(find('[data-daily]'), items, today, (index) => {
+      const details = list.children[index].querySelector('details');
+      details.open = true;
+      details.querySelector('summary').focus();
+      details.scrollIntoView({ block: 'center' });
+    });
     renderTimeChart(find('[data-time]'), items);
     list.replaceChildren();
     if (!items.length)
@@ -499,6 +675,7 @@ function start() {
   }
   let snapshot;
   function refresh() {
+    find('[data-daily]').replaceChildren();
     snapshot = undefined;
     find('[data-time]').replaceChildren();
     scope = current();
