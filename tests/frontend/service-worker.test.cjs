@@ -146,6 +146,9 @@ test('install caches all declared app files and preserves compatibility entrypoi
   await w.lifecycle('install');
   assert.equal(w.stores.get(w.config.CACHE).size, w.config.ASSETS.length);
   assert.equal(w.skipped(), true);
+  assert.match(w.config.CACHE, /grove-layout967-v1-meadow-painted1/);
+  assert.ok(w.config.ASSETS.includes('./frontend/study/grove-meadow-art.mjs'));
+  assert.ok(w.config.ASSETS.includes('./frontend/study/grove-meadow-art-data.mjs'));
   for (const asset of [
     'assets/startup/observers.webp',
     'frontend/home/counter.mjs?v=2',
@@ -592,6 +595,10 @@ test('grove art digest map matches all existing lazy images, without precaching 
       .readdirSync(path.join(__dirname, '../../assets/grove-worlds'))
       .filter((name) => /^[a-z]+(-(small|back))?\.webp$/.test(name))
       .map((name) => 'assets/grove-worlds/' + name),
+    ...fs
+      .readdirSync(path.join(__dirname, '../../assets/grove-meadow'), { recursive: true })
+      .filter((name) => name.endsWith('.webp'))
+      .map((name) => 'assets/grove-meadow/' + name.replaceAll('\\', '/')),
     ...fs
       .readdirSync(path.join(__dirname, '../../assets/grove-kitchen'))
       .filter((name) =>

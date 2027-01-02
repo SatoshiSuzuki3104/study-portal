@@ -736,7 +736,7 @@ test('each recipe spends the exact inventory once, including autumn chestnuts', 
   }
 });
 
-test('local crops retain every pantry ingredient within the 40 percent share', async () => {
+test('local crops retain every ingredient; meadow favors diverse edible harvests', async () => {
   const { treeCandidates, localCrops } =
     await import('../../frontend/study/grove-tree-catalog.mjs');
   const { PANTRY_TREES } = await import('../../frontend/study/grove-cuisine-catalog.mjs');
@@ -747,8 +747,15 @@ test('local crops retain every pantry ingredient within the 40 percent share', a
     assert.equal(pool.length, PANTRY_TREES.length);
     assert.equal(
       pool.reduce((n, t) => n + t.weight, 0),
-      400,
+      id === 'meadow' ? 765 : 400,
     );
+    if (id === 'meadow') {
+      const all = treeCandidates(id, 'spring');
+      assert.equal(all.find((tree) => tree.id === 'oak').weight, 95);
+      assert.equal(all.find((tree) => tree.id === 'pantry-apple').weight, 90);
+      assert.equal(all.find((tree) => tree.id === 'pantry-flour').weight, 90);
+      assert.ok(pool.every((tree) => tree.weight > 0));
+    }
     for (const crop of crops) assert.equal(pool.find((t) => t.id === crop.id).weight, 80);
   }
 });

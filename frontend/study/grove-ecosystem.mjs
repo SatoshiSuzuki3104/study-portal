@@ -2,6 +2,13 @@
 // event and persist the returned state in its existing account-scoped transaction.
 // This deliberately does not read timers, write storage or claim server-side integrity.
 import { jstDate } from './roadmap-core.mjs';
+import {
+  MEADOW_LAYOUT_VERSION,
+  latestMeadowLayout,
+  meadowPlantingMode,
+  planMeadowLayout,
+  demoMeadowLayout,
+} from './grove-planting.mjs';
 import { BIOMES, SPECIES, VARIANTS } from './grove-catalog.mjs';
 import {
   CELESTIAL_FUSIONS,
@@ -379,6 +386,72 @@ export function collectAnimalMaterial(state, event, now) {
   return next;
 }
 
+// Only the meadow terrain has approved free-placement geometry in V1.
+export function groundMeadowLayout(state, island) {
+  if (islandBiome(island).id !== 'meadow') return null;
+  const saved = latestMeadowLayout(state.events, island);
+  return (
+    saved ??
+    (state.scope === 'grove-demo'
+      ? demoMeadowLayout(activeIslandIds(state, island), state.seed)
+      : null)
+  );
+}
+
+function activeIslandIds(state, island) {
+  return state.trees
+    .filter((tree) => tree.island === island && tree.status === 'active')
+    .map((tree) => tree.id);
+}
+
+function addMeadowLayout(before, next, log, mode, target) {
+  if (islandBiome(log.island).id !== 'meadow') return;
+  log.layoutVersion = MEADOW_LAYOUT_VERSION;
+  log.layout = planMeadowLayout({
+    activeIds: activeIslandIds(next, log.island),
+    baselineIds: activeIslandIds(before, log.island),
+    previous: groundMeadowLayout(before, log.island),
+    treeId: log.treeId,
+    mode,
+    target,
+    seed: before.seed,
+  });
+}
+
+export function setMeadowPlantingMode(state, event, now) {
+  assertEvent(state, event, now);
+  if (!['auto', 'manual'].includes(event.mode)) throw Error('植栽モードが不正です');
+  if (state.events.some((row) => row.id === event.id)) return state;
+  if (meadowPlantingMode(state.events) === event.mode) return state;
+  const next = structuredClone(state);
+  next.events.push({ type: 'planting-mode', id: event.id, at: event.at, mode: event.mode });
+  return next;
+}
+
+export function placeMeadowTree(state, event, now) {
+  assertEvent(state, event, now);
+  if (state.events.some((row) => row.id === event.id)) return state;
+  if (
+    requireIsland(state, event.island).id !== 'meadow' ||
+    !['auto', 'manual'].includes(event.mode) ||
+    !activeIslandIds(state, event.island).includes(event.treeId)
+  )
+    throw Error('植栽できる個体を選んでください');
+  const next = structuredClone(state);
+  const log = {
+    type: 'plant-position',
+    id: event.id,
+    at: event.at,
+    island: event.island,
+    treeId: event.treeId,
+    mode: event.mode,
+    ...(event.mode === 'manual' ? { target: { x: event.target?.x, y: event.target?.y } } : {}),
+  };
+  addMeadowLayout(state, next, log, event.mode, log.target);
+  next.events.push(log);
+  return next;
+}
+
 // Each confirmed 25-minute threshold has an immutable ordinal. The timer adapter
 // must record confirmed lifetime progress first; an active timer cannot award trees.
 export function rewardStudyTree(state, event, now) {
@@ -422,7 +495,7 @@ export function rewardStudyTree(state, event, now) {
   }
   next.trees.push(tree);
   if (!Object.hasOwn(next.treeDiscoveries, species.id)) next.treeDiscoveries[species.id] = event.at;
-  next.events.push({
+  const log = {
     type: 'tree',
     id: event.id,
     at: event.at,
@@ -431,7 +504,14 @@ export function rewardStudyTree(state, event, now) {
     island: event.island,
     treeId: tree.id,
     ...(tree.growthStartMs === undefined ? {} : { growthStartMs: tree.growthStartMs }),
-  });
+  };
+  addMeadowLayout(
+    state,
+    next,
+    log,
+    meadowPlantingMode(state.events) === 'manual' ? 'hold' : 'auto',
+  );
+  next.events.push(log);
   return next;
 }
 
@@ -498,6 +578,12 @@ export function fuseCelestialTrees(state, event, now) {
       log.constellationId = result.id;
     }
   }
+  addMeadowLayout(
+    state,
+    next,
+    log,
+    meadowPlantingMode(state.events) === 'manual' ? 'hold' : 'auto',
+  );
   next.events.push(log);
   return next;
 }

@@ -1059,6 +1059,14 @@ def run_grove(browser, width):
     # Real elapsed wall time and reopening the screen must not mature a plant.
     growing = dialog.locator(".nx-grove-tree-hit[data-growth-stage='0']")
     assert growing.count() == 1
+    assert dialog.locator(".nx-grove-stage").get_attribute("data-placement") == "natural-b"
+    dialog.get_by_role("button", name="場所を指定", exact=True).click()
+    dialog.get_by_label("横位置（%）").fill("25")
+    dialog.get_by_label("縦位置（%）").fill("60")
+    dialog.get_by_role("button", name="この場所に植える", exact=True).click()
+    page.wait_for_function(
+        """document.querySelector('.nx-grove-tree-hit[data-growth-stage="0"]')?.style.left === '25%'"""
+    )
     growing.click()
     assert dialog.get_by_text("種・苗・あと学習 24分", exact=True).is_visible()
     assert dialog.locator(".nx-grove-harvest").is_disabled()
@@ -1071,6 +1079,7 @@ def run_grove(browser, width):
     dialog.get_by_text("学習報酬を確認しました", exact=True).wait_for()
     dialog.get_by_text("収穫権：1回", exact=True).wait_for()
     assert dialog.locator(".nx-grove-tree-hit[data-growth-stage='0']").count() == 1
+    assert growing.evaluate("(el) => [el.style.left, el.style.top]") == ["25%", "60%"]
     assert dialog.bounding_box()["width"] <= width
     page.once("dialog", lambda prompt: prompt.accept())
     dialog.get_by_role("button", name="筋トレを記録（自己申告）", exact=True).click()

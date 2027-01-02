@@ -17,6 +17,7 @@ import {
 } from './grove-cuisine-catalog.mjs';
 import { kitchenPanel } from './grove-kitchen-ui.mjs';
 import { availableHarvestOrdinals } from './grove-mvp.mjs';
+import { meadowPlantingMode } from './grove-planting.mjs';
 import {
   unlockedIslandCount,
   TREES_PER_ISLAND,
@@ -29,6 +30,9 @@ import {
   harvestTree,
   processMaterial,
   rewardExerciseAnimal,
+  groundMeadowLayout,
+  placeMeadowTree,
+  setMeadowPlantingMode,
 } from './grove-ecosystem.mjs';
 import { dateMs, jstDate } from './roadmap-core.mjs';
 
@@ -107,7 +111,13 @@ function atlas(state, island, night, onIsland, back) {
       const { trees, animals } = groups[i];
       const card = button('', () => onIsland(index), locked);
       if (!locked && index === island) card.setAttribute('aria-current', 'location');
-      const picture = landscapePreview(id, trees, night);
+      const picture = landscapePreview(
+        id,
+        trees,
+        night,
+        0,
+        !locked && state ? groundMeadowLayout(state, index) : null,
+      );
       card.append(
         picture,
         node('strong', index + 1 + '　' + name),
@@ -161,6 +171,8 @@ function timeLabel(time) {
 // through the host transaction (or the explicitly isolated demo state).
 export function applyGroveAction(state, action, now, id) {
   const event = { ...action.data, scope: state.scope, id, at: now, confirmed: true };
+  if (action.type === 'planting-mode') return setMeadowPlantingMode(state, event, now);
+  if (action.type === 'plant-position') return placeMeadowTree(state, event, now);
   if (action.type === 'harvest') return harvestTree(state, event, now);
   if (action.type === 'auto-harvest') return harvestRoom(state, event, now);
   if (action.type === 'process') return processMaterial(state, event, now);
@@ -192,6 +204,9 @@ function historyName(event) {
       (TREE_SPECIES.find((row) => row.id === event.speciesId)?.name || '木') +
       (event.type === 'fusion' ? ' 合成' : ' 植樹')
     );
+  if (event.type === 'plant-position') return '植栽位置の確定';
+  if (event.type === 'planting-mode')
+    return event.mode === 'manual' ? '手動植栽へ切替' : '自動植栽へ切替';
   if (event.type === 'islands')
     return event.count > 0 ? '島解放 +' + event.count : '学習進捗（新島なし）';
   return event.type === 'collect' ? '素材採取・HP ' + event.afterHp : event.type;
@@ -220,6 +235,8 @@ const treeName = (id) => TREE_SPECIES.find((row) => row.id === id)?.name || id;
 const kindName = (type) =>
   ({
     tree: '植樹',
+    'plant-position': '植栽位置',
+    'planting-mode': '植栽モード',
     islands: '島解放',
     exercise: '運動記録',
     harvest: '収穫',
@@ -1030,6 +1047,18 @@ export function grovePanel({
         ),
       );
 
+    if (biome.id === 'meadow')
+      bar.append(
+        select(
+          '草原の植栽モード',
+          [
+            ['auto', '自動植栽'],
+            ['manual', '手動植栽'],
+          ],
+          meadowPlantingMode(state.events),
+          (mode) => run('planting-mode', { mode }),
+        ),
+      );
     bar.append(button('全ステージを一望', () => onView('atlas')));
     if (demo) bar.append(button(nightPreview ? '昼夜自動表示' : '夜空を試す', onNight));
     bar.append(
@@ -1055,6 +1084,10 @@ export function grovePanel({
         trees: trees.filter((row) => row.island === island),
         animals: animals.filter((row) => row.island === island),
         biome,
+        placement:
+          biome.id === 'meadow'
+            ? { island, layout: groundMeadowLayout(state, island), seed: state.seed }
+            : null,
         patterns: CELESTIAL_PATTERNS.filter((p) => Object.hasOwn(state.constellations, p.id)),
         nightPreview: demo && nightPreview,
         credits,
