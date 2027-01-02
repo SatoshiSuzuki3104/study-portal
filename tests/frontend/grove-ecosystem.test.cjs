@@ -177,7 +177,7 @@ test('all biome and season pools total 1000 with 0.1% mythic seed and native exc
   const { TREE_SPECIES, treeCandidates, seasonForMonth, CELESTIAL_FUSIONS, CELESTIAL_PATTERNS } =
     await import('../../frontend/study/grove-tree-catalog.mjs');
   assert.equal(new Set(TREE_SPECIES.map((tree) => tree.id)).size, TREE_SPECIES.length);
-  assert.equal(TREE_SPECIES.length, 104);
+  assert.equal(TREE_SPECIES.length, 247);
   assert.deepEqual([2, 3, 6, 9, 12].map(seasonForMonth), [
     'winter',
     'spring',
@@ -312,8 +312,14 @@ test('real recipes have complete ingredient sources, real quantities and no fant
   ]);
   const real = new Set(REAL_INGREDIENTS.map((row) => row.id));
   const fantasy = new Set(FANTASY_FLAVOURS.map((row) => row.materialId));
-  assert.equal(PANTRY_TREES.length, 48);
-  assert.equal(PANTRY_TREES.filter((row) => row.category === 'seasoning').length, 27);
+  assert.equal(PANTRY_TREES.length, 191);
+  assert.equal(PANTRY_TREES.filter((row) => !row.id.startsWith('pantry-workshop-raw-')).length, 48);
+  assert.equal(
+    PANTRY_TREES.filter(
+      (row) => row.category === 'seasoning' && !row.id.startsWith('pantry-workshop-raw-'),
+    ).length,
+    27,
+  );
   assert.equal(RECIPES.length, 50);
   assert.equal(new Set(RECIPES.map((r) => r.id)).size, RECIPES.length);
   for (const species of SPECIES.filter((s) => s.food || s.meatId))
@@ -784,14 +790,14 @@ test('one chicken or cow can yield cooking ingredients once without processing',
 
 test('fantasy dishes remain separate and consume the exact magical materials once', async () => {
   const core = await load();
-  const { RECIPES, FANTASY_RECIPES, GAME_RECIPES, FANTASY_FLAVOURS } =
+  const { RECIPES, FANTASY_RECIPES, GAME_RECIPES, FANTASY_FLAVOURS, WORKSHOP_MEALS } =
     await import('../../frontend/study/grove-cuisine-catalog.mjs');
   const { KITCHEN_RECIPES } = await import('../../frontend/study/grove-kitchen-catalog.mjs');
   const { gameRecipeArtFor } = await import('../../frontend/study/grove-recipe-art.mjs');
   const { TREE_SPECIES } = await import('../../frontend/study/grove-tree-catalog.mjs');
   assert.equal(FANTASY_RECIPES.length, 1);
   const [recipe] = FANTASY_RECIPES;
-  assert.equal(GAME_RECIPES.length, RECIPES.length + 1);
+  assert.equal(GAME_RECIPES.length, RECIPES.length + 1 + WORKSHOP_MEALS.length);
   assert.ok(!RECIPES.some((row) => row.id === recipe.id));
   assert.ok(!KITCHEN_RECIPES.some((row) => row.id === recipe.id || row.gameRecipeId === recipe.id));
   const art = gameRecipeArtFor(recipe.id);
@@ -832,7 +838,7 @@ test('fantasy dishes remain separate and consume the exact magical materials onc
   assert.equal(core.cookRecipe(next, event, at), next);
 });
 
-test('all 65 processing recipes have reachable materials and consume exactly once', async () => {
+test('all 530 processing recipes have reachable materials and consume exactly once', async () => {
   const core = await load();
   const { PROCESSING_RECIPES, PROCESSED_INGREDIENTS, REAL_INGREDIENTS } =
     await import('../../frontend/study/grove-cuisine-catalog.mjs');
@@ -846,10 +852,24 @@ test('all 65 processing recipes have reachable materials and consume exactly onc
     ...SPECIES.flatMap((row) => [row.materialId, row.produceId, row.meatId].filter(Boolean)),
   ]);
   const outputIds = new Set(PROCESSING_RECIPES.map((recipe) => recipe.output.materialId));
-  assert.equal(PROCESSING_RECIPES.length, 65);
-  assert.equal(new Set(PROCESSING_RECIPES.map((recipe) => recipe.id)).size, 65);
-  assert.equal(new Set(PROCESSING_RECIPES.map((recipe) => recipe.name)).size, 65);
-  assert.equal(PROCESSED_INGREDIENTS.length, 56);
+  const { WORKSHOP_CANDIDATES } = await import('../../frontend/study/grove-workshop-data.mjs');
+  assert.equal(WORKSHOP_CANDIDATES.length, 500);
+  assert.equal(new Set(WORKSHOP_CANDIDATES.map(([number]) => number)).size, 500);
+  assert.equal(new Set(WORKSHOP_CANDIDATES.map((row) => row[5])).size, 498);
+  for (const [number, group, original, raw, input, output, recipeId] of WORKSHOP_CANDIDATES) {
+    assert.match(number, /^\d{3}$/);
+    assert.ok(group >= 1 && group <= 50 && original && raw);
+    assert.ok(named.has(input), input);
+    assert.equal(
+      PROCESSING_RECIPES.find((recipe) => recipe.id === recipeId)?.output.materialId,
+      output,
+    );
+  }
+
+  assert.equal(PROCESSING_RECIPES.length, 530);
+  assert.equal(new Set(PROCESSING_RECIPES.map((recipe) => recipe.id)).size, 530);
+  assert.equal(new Set(PROCESSING_RECIPES.map((recipe) => recipe.name)).size, 530);
+  assert.equal(PROCESSED_INGREDIENTS.length, 511);
   assert.ok(PROCESSING_RECIPES.every((recipe) => recipe.description?.trim()));
   for (const item of PROCESSED_INGREDIENTS) {
     assert.ok(outputIds.has(item.id));
@@ -964,4 +984,37 @@ test('confirmed learning alone advances six growth stages, harvest starts regrow
   assert.equal(state.trees.length, 3);
   assert.deepEqual(adapter.availableHarvestOrdinals(state), [2, 3]);
   assert.equal(state.lots.length, 1);
+});
+
+test('each supplied processing material has a complete game-cuisine path without altering real recipes', async () => {
+  const core = await load();
+  const { GAME_RECIPES, WORKSHOP_MEALS, REAL_INGREDIENTS, PROCESSED_INGREDIENTS } =
+    await import('../../frontend/study/grove-cuisine-catalog.mjs');
+  const { WORKSHOP_CANDIDATES } = await import('../../frontend/study/grove-workshop-data.mjs');
+  const ids = new Set([...REAL_INGREDIENTS, ...PROCESSED_INGREDIENTS].map((row) => row.id));
+  const used = new Set(
+    GAME_RECIPES.flatMap((recipe) => recipe.ingredients.map((row) => row.materialId)),
+  );
+  assert.ok(WORKSHOP_CANDIDATES.every((row) => used.has(row[5])));
+  assert.equal(new Set(GAME_RECIPES.map((recipe) => recipe.id)).size, GAME_RECIPES.length);
+  assert.equal(new Set(WORKSHOP_MEALS.map((recipe) => recipe.name)).size, WORKSHOP_MEALS.length);
+  for (const recipe of WORKSHOP_MEALS) {
+    assert.ok(recipe.ingredients.length >= 2, recipe.id);
+    assert.ok(
+      recipe.ingredients.every((row) => ids.has(row.materialId)),
+      recipe.id,
+    );
+    assert.equal(recipe.ingredients[0].materialId, recipe.workshopMaterialId);
+    const state = core.createEcosystem(scope, 'workshop-meal-test');
+    const event = { scope, id: recipe.id, at, recipeId: recipe.id, confirmed: true };
+    assert.throws(() => core.cookRecipe(state, event, at), /不足/);
+    for (const { materialId, units } of recipe.ingredients) {
+      state.inventory[materialId] = units;
+      state.lots.push({ id: materialId, materialId, quantity: units, remaining: units, at });
+    }
+    const finished = core.cookRecipe(state, event, at);
+    assert.equal(finished.meals[0].recipeId, recipe.id);
+    assert.ok(finished.lots.every((row) => row.remaining === 0));
+    assert.equal(core.cookRecipe(finished, event, at), finished);
+  }
 });

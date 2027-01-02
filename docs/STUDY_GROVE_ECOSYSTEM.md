@@ -91,15 +91,15 @@ icons, history and a diary-copy summary.
   constellation-IV trees. It exists only in module memory; no demo operation
   enters the account-scoped ledger, real progress, diary or backups. Reset
   simply replaces the demo state. Switch demo/real from the grove panel.
-- The warehouse offers 65 game-only processing recipes (including the unchanged
-  three-tomato ketchup recipe), with 56 processed-only items. Filter by category,
+- The warehouse offers 530 game-only processing recipes (including the unchanged
+  three-tomato ketchup recipe), with 511 processed-only items. Filter by category,
   ingredient or availability; each recipe shows the exact missing quantities
   and output. The illustrated shelf shows availability, discovery progress and
   product uses, with links to the next process and missing ingredient recipes.
   Existing materials can also be produced by alternate recipes.
   Multi-stage processing consumes the original tracked lots and records parent
   lots, events and discoveries using the existing transaction. New processed-only
-  items do not change the tree lottery or the home-cooking ingredient registry.
+  items are never harvestable; additional raw-material pantry trees share the existing 40% crop pool.
   The game quantities are not real food-production instructions. The omelet-rice
   recipe displays general real ingredients/steps separately from fictional decoration.
 - Keep the expanded processing registry when rolling back the UI or restoring
@@ -211,3 +211,13 @@ The existing four meadow crop art frames are mapped to the six growth stages; th
 read-only growth preview and brief harvest animation remain visual only. Other
 species still use their existing art, and new six-stage individual art and smooth
 species-specific transitions are separate visual work (#932, #938).
+
+
+### 加工工房：500候補のカタログ拡張
+
+- 提供の500候補を番号固定の `grove-workshop-data.mjs` に収録。既存の素材・加工IDと同義候補を統合し、498種類の対応素材／499種類の対応工程、既存分込みで530工程。新規工程465、新規加工限定素材455。
+- 単一の代表原材料はゲームの在庫単位。配合、食品安全、製造法、個別料理50種類以上を示すものではない。デュラムセモリナ用原材料、牛・鴨脂肪、ザーサイの生・漬物表記を区別。
+- 新規代表素材143は既存パントリー収穫・倉庫・ロット処理に追加。パントリー総抽選40%、島特産各8%、神話0.1%を維持。非特産の候補数増加に伴い個別確率は変動する（既得樹種・履歴・保存キーは維持）。現実の農業・畜産を再現する仕様ではない。
+- 工房は40件ずつ表示し、検索・選択・前後工程・発見数は全カタログ対象。既存完成料理とおうちレシピには実際の対応素材IDで連携。既存のゲーム料理14素材に加え、未対応484素材にゲーム内限定の創作料理を既存料理処理で連携。現実のレシピには混入させず、既存のHOME自動料理では消費しない。現実の料理用途は一致した41素材に限って案内。
+- 画像は25タイル単位のオリジナル生成素材アトラス、候補番号で固定参照。新規原材料143も別の6アトラスで表示。候補加工品の表示を新規画像へ更新し、既存素材画像ファイル・料理画像を保持し、サービスワーカーのキャッシュ変更を同一PRで検査。
+- ロールバックはUIのみに限定し、新規素材・木・加工・創作料理IDや検証契約は、ユーザー生成履歴の互換性を保つために保持する。

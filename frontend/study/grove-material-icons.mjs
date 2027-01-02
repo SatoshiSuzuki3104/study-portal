@@ -1,3 +1,5 @@
+import { WORKSHOP_CANDIDATES, WORKSHOP_RAW_ROWS } from './grove-workshop-data.mjs';
+
 // Fixed sprite order, independent of inventory and discovery order.
 const positions = new Map(
   [
@@ -321,7 +323,38 @@ const kitchenIcons = [
   'peas',
 ];
 
+// The atlas index is the stable source number, not the catalog enumeration order.
+// Existing stock IDs survive; candidate artwork is shared across equivalent names.
+const workshop = new Map(
+  WORKSHOP_CANDIDATES.filter((row) => row[5] !== 'ingredient-dashi')
+    .map(([number, , , , , materialId]) => [materialId, Number(number) - 1])
+    .reverse(),
+);
+
+const workshopRaw = new Map(WORKSHOP_RAW_ROWS.map(([id], index) => [id, index]));
+
 export function withMaterialIcon(label, id, ingredientId = id) {
+  const rawIndex = workshopRaw.get(id);
+  const workshopIndex = workshop.get(id) ?? rawIndex;
+  if (workshopIndex !== undefined) {
+    const icon = document.createElement('span');
+    icon.className = 'nx-material-icon';
+    icon.setAttribute('aria-hidden', 'true');
+    const tile = workshopIndex % 25;
+    const url = new URL(
+      '../../assets/grove/workshop-' +
+        (rawIndex !== undefined ? 'raw-' : '') +
+        Math.floor(workshopIndex / 25) +
+        '.webp',
+      import.meta.url,
+    );
+    icon.style.backgroundImage = 'url("' + url.href + '")';
+    icon.style.backgroundSize = '500% 500%';
+    icon.style.backgroundPosition = (tile % 5) * 25 + '% ' + Math.floor(tile / 5) * 25 + '%';
+    label.prepend(icon);
+    return label;
+  }
+
   const food = ingredientId ? kitchenIcons.indexOf(ingredientId) : -1;
   const jar = processed.get(id);
   const index = jar ?? (food >= 0 ? food : positions.get(id));

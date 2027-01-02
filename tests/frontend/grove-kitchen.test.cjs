@@ -4,7 +4,7 @@ const load = () => import('../../frontend/study/grove-real-recipes.mjs');
 
 test('57 sourced recipes preserve ingredients and reference-only image policy', async () => {
   const { REAL_RECIPES, RECIPE_INGREDIENTS, REFERENCE_PHOTOS } = await load();
-  const { RECIPES, REAL_INGREDIENTS } =
+  const { RECIPES, REAL_INGREDIENTS, PROCESSED_INGREDIENTS } =
     await import('../../frontend/study/grove-cuisine-catalog.mjs');
   assert.equal(REAL_RECIPES.length, 57);
   assert.equal(Object.keys(RECIPE_INGREDIENTS).length, 152);
@@ -39,7 +39,11 @@ test('57 sourced recipes preserve ingredients and reference-only image policy', 
   }
   for (const ingredient of Object.values(RECIPE_INGREDIENTS))
     if (ingredient.gameMaterialId)
-      assert.ok(REAL_INGREDIENTS.some((row) => row.id === ingredient.gameMaterialId));
+      assert.ok(
+        [...REAL_INGREDIENTS, ...PROCESSED_INGREDIENTS].some(
+          (row) => row.id === ingredient.gameMaterialId,
+        ),
+      );
   assert.equal(RECIPE_INGREDIENTS.venison_leg.gameMaterialId, null);
   assert.equal(RECIPE_INGREDIENTS.mackerel_fillet.gameMaterialId, null);
 });
@@ -76,7 +80,7 @@ test('kitchen expands existing recipes without duplicating game recipes or chang
     KITCHEN_LOOKUP,
     filterKitchenRecipes,
   } = catalog;
-  const { RECIPES, REAL_INGREDIENTS } =
+  const { RECIPES, REAL_INGREDIENTS, PROCESSED_INGREDIENTS } =
     await import('../../frontend/study/grove-cuisine-catalog.mjs');
   const { REAL_RECIPES } = await load();
   assert.equal(KITCHEN_RECIPES.length, 187);
@@ -102,10 +106,18 @@ test('kitchen expands existing recipes without duplicating game recipes or chang
   for (const [id] of KITCHEN_SERIES) assert.ok(filterKitchenRecipes({ series: id }).length > 0);
   for (const ingredient of Object.values(KITCHEN_INGREDIENTS)) {
     if (ingredient.gameMaterialId)
-      assert.ok(REAL_INGREDIENTS.some((row) => row.id === ingredient.gameMaterialId));
+      assert.ok(
+        [...REAL_INGREDIENTS, ...PROCESSED_INGREDIENTS].some(
+          (row) => row.id === ingredient.gameMaterialId,
+        ),
+      );
   }
   assert.equal(new Set(KITCHEN_LOOKUP.map((row) => row.key)).size, KITCHEN_LOOKUP.length);
   assert.equal(KITCHEN_LOOKUP.find((row) => row.key === 'tree-material-chestnut').group, 'nut');
+  assert.equal(KITCHEN_INGREDIENTS.macaroni.gameMaterialId, 'ingredient-workshop-024');
+  assert.ok(filterKitchenRecipes({ ingredient: 'ingredient-workshop-024' }).length > 0);
+  assert.equal(KITCHEN_INGREDIENTS.soba.gameMaterialId, null);
+
   assert.ok(KITCHEN_LOOKUP.every((row) => filterKitchenRecipes({ ingredient: row.key }).length));
   for (const [series, names] of [
     ['side', ['ゆで枝豆', 'きゅうりの酢の物', 'なすの田楽']],

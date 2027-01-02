@@ -1,6 +1,6 @@
 // Read-only view of sourced recipes and the existing game catalog. Game IDs,
 // amounts and event contracts remain owned by grove-cuisine-catalog.
-import { RECIPES, REAL_INGREDIENTS } from './grove-cuisine-catalog.mjs';
+import { RECIPES, REAL_INGREDIENTS, PROCESSED_INGREDIENTS } from './grove-cuisine-catalog.mjs';
 import { REAL_RECIPES, RECIPE_INGREDIENTS } from './grove-real-recipes.mjs';
 
 export const KITCHEN_SERIES = Object.freeze([
@@ -318,7 +318,9 @@ const seriesRows = {
   sauce: [],
 };
 
-const materials = new Map(REAL_INGREDIENTS.map((row) => [row.id, row]));
+const materials = new Map(
+  [...REAL_INGREDIENTS, ...PROCESSED_INGREDIENTS].map((row) => [row.id, row]),
+);
 const materialIngredientId = (materialId) => 'grove-' + materialId;
 const materialIngredients = Object.fromEntries(
   REAL_INGREDIENTS.map((row) => [
@@ -389,13 +391,73 @@ const extraIngredients = {
   blueberry: ['ブルーベリー', '果物'],
 };
 
+// Only exact reviewed food equivalents; no substitutions based on classification.
+const connectedIngredientIds = new Set([
+  'squid',
+  'sticky_rice',
+  'kamaboko',
+  'crumbs',
+  'mayo',
+  'pickles',
+  'worcester',
+  'grilled_tofu',
+  'napa',
+  'douban',
+  'tartar',
+  'parsley',
+  'medium',
+  'gochu',
+  'kimchi',
+  'cutlet_sauce',
+  'edamame',
+  'daikon',
+  'azuki',
+  'light_soy',
+  'aburaage',
+  'lemon',
+  'red_wine',
+  'macaroni',
+  'ham',
+  'strained_tomato',
+  'mozzarella',
+  'pizza_base',
+  'basil',
+  'rosemary',
+  'cream',
+  'bagel',
+  'bacon',
+  'raspberry',
+  'smoked_salmon',
+  'cream_cheese',
+  'dill',
+  'mango',
+  'pineapple',
+  'almond',
+  'cheese',
+  'maple',
+  'pumpkin',
+  'corn',
+  'avocado',
+  'cauliflower',
+  'orange',
+  'blueberry',
+]);
+const materialByName = new Map([...materials.values()].map((row) => [row.name, row.id]));
+function connectIngredient(id, item) {
+  if (item.gameMaterialId || !connectedIngredientIds.has(id)) return item;
+  const gameMaterialId = materialByName.get(item.name);
+  return gameMaterialId ? { ...item, gameMaterialId } : item;
+}
+
 export const KITCHEN_INGREDIENTS = Object.freeze({
-  ...RECIPE_INGREDIENTS,
+  ...Object.fromEntries(
+    Object.entries(RECIPE_INGREDIENTS).map(([id, item]) => [id, connectIngredient(id, item)]),
+  ),
   ...materialIngredients,
   ...Object.fromEntries(
     Object.entries(extraIngredients).map(([id, [name, category]]) => [
       id,
-      { name, category, gameMaterialId: null },
+      connectIngredient(id, { name, category, gameMaterialId: null }),
     ]),
   ),
 });
@@ -1690,7 +1752,10 @@ export function filterKitchenRecipes({ series = '', ingredient = '', wanted = nu
   return KITCHEN_RECIPES.filter(
     (recipe) =>
       (!series || recipe.series.includes(series)) &&
-      (!ingredient || recipe.ingredients.some(([id]) => kitchenIngredientKey(id) === ingredient)) &&
+      (!ingredient ||
+        recipe.ingredients.some(
+          ([id]) => id === ingredient || kitchenIngredientKey(id) === ingredient,
+        )) &&
       (!wanted || wanted.has(recipe.id)),
   );
 }

@@ -1,8 +1,10 @@
 """Isolated HOME pedometer browser regression; never accesses real account data."""
 
 import argparse
+from datetime import datetime, timezone
 from pathlib import Path
 import os
+import re
 from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -18,7 +20,24 @@ def run(engine_name):
         page.on("dialog", lambda dialog: dialog.accept())
         html = """
         <main id="homePane"><div class="home-station"></div></main>
-        <script>let scope = 'guest'; window.portalDiscoveryContext = () => ({scope});</script>
+        <script>
+        let scope = 'guest';
+        window.portalDiscoveryContext = () => ({scope});
+        let cloudRows = [], cloudLinked = false, cloudCalls = [], cloudRevision = 0;
+        window.portalStepsCloud = async (target, action, payload) => {
+          if (target !== scope || target === 'guest') throw Error('wrong scope');
+          cloudCalls.push({target, action, payload});
+          if (action === 'pair') {
+            cloudLinked = true;
+            return {url: 'https://fixture.invalid/rpc', key: 'fixture-public-key'};
+          }
+          if (action === 'test') return {ok: true, test: true};
+          if (action === 'revoke') cloudLinked = false;
+          return {linked: cloudLinked, lastReceived: null, revision: cloudRevision,
+            totals: payload?.p_month ? cloudRows.filter(row => row.date.startsWith(payload.p_month.slice(0, 7))) :
+              payload?.p_after === cloudRevision ? [] : cloudRows};
+        };
+        </script>
         <link rel="stylesheet" href="/frontend/home/pedometer.css">
         <script type="module" src="/frontend/home/pedometer.mjs"></script>
         <script type="module" src="/frontend/home/today.mjs"></script>
@@ -155,6 +174,89 @@ def run(engine_name):
         expect(root.locator("[data-today]")).to_have_text("8,420 歩")
         expect(root.locator("[data-chart]")).to_contain_text("3,100")
         assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+        # Dedicated cloud settings never appear in guest scope.
+        expect(root.locator("[data-cloud-panel]")).to_be_hidden()
+        page.evaluate(
+            "scope = 'cloud-account'; window.dispatchEvent(new Event('nexus-discovery-context'))"
+        )
+        expect(root.locator("[data-cloud-status]")).to_have_text("未連携 ／ 最終受信：未受信")
+        root.get_by_text("iPhone クラウド歩数連携", exact=True).click()
+        root.get_by_role("button", name="クラウド連携を発行").click()
+        expect(root.locator("[data-cloud-token]")).to_have_value(re.compile(r"^[0-9a-f]{64}$"))
+        expect(root.locator("[data-cloud-status]")).to_contain_text("連携中")
+        root.get_by_role("button", name="接続テスト（歩数を保存しない）").click()
+        expect(root.locator("[data-cloud-status]")).to_contain_text("接続テスト成功")
+        assert page.evaluate("cloudCalls.at(-1).payload.p_test === true")
+        expect(root.locator("[data-today]")).to_have_text("未取得")
+        page.evaluate(
+            """day => { cloudRevision++;
+              cloudRows = [{date: day, steps: 6543, updated: new Date().toISOString()}]; }""",
+            day,
+        )
+        root.get_by_role("button", name="今すぐ歩数同期").click()
+        expect(root.locator("[data-today]")).to_have_text("6,543 歩")
+        root.get_by_role("button", name="今すぐ歩数同期").click()
+        expect(root.locator("[data-today]")).to_have_text("6,543 歩")
+        assert page.evaluate("cloudCalls.at(-1).payload.p_after === 1")
+        assert page.evaluate("localStorage.getItem('nexus.home.steps.v1:cloud-account') === null")
+        # A full legacy store must never block the current cloud chart or be overwritten.
+        page.evaluate(
+            """day => {
+              const date = new Date(day + 'T00:00:00Z');
+              const rows = {};
+              for (let i = 1; i <= 3660; i++) {
+                const key = new Date(date.getTime()-i*86400000).toISOString().slice(0,10);
+                rows[key] = {steps: 42, source:'手入力', updated:date.toISOString()};
+              }
+              localStorage.setItem('nexus.home.steps.v1:cloud-account',JSON.stringify(rows));
+              window.dispatchEvent(new StorageEvent('storage',{key:'nexus.home.steps.v1:cloud-account'}));
+            }""",
+            day,
+        )
+        expect(root.locator("[data-today]")).to_have_text("6,543 歩")
+        page.evaluate("cloudRevision++; cloudRows[0].steps = 7000")
+        root.get_by_role("button", name="今すぐ歩数同期").click()
+        expect(root.locator("[data-today]")).to_have_text("7,000 歩")
+        assert page.evaluate(
+            "Object.keys(JSON.parse(localStorage.getItem('nexus.home.steps.v1:cloud-account'))).length === 3660"
+        )
+        root.locator("[data-cloud-month]").fill(day[:7])
+        with page.expect_download() as exported:
+            root.get_by_role("button", name="対象月のCSVを取得").click()
+        assert exported.value.suggested_filename == f"nexus-steps-{day[:7]}.csv"
+        assert exported.value.path().read_text(encoding="utf-8") == f"date,steps\n{day},7000"
+        assert page.evaluate("cloudCalls.at(-1).payload.p_month") == day[:7] + "-01"
+        root.get_by_role("button", name="クラウド連携を解除").click()
+        expect(root.locator("[data-cloud-secret]")).to_be_hidden()
+        expect(root.locator("[data-cloud-status]")).to_contain_text("未連携")
+        expect(root.locator("[data-today]")).to_have_text("7,000 歩")
+        page.evaluate("scope = 'guest'; window.dispatchEvent(new Event('nexus-discovery-context'))")
+        expect(root.locator("[data-cloud-panel]")).to_be_hidden()
+        expect(root.locator("[data-today]")).to_have_text("8,420 歩")
+        # An open HOME must not show yesterday's steps as today's after JST midnight.
+        midnight_page = browser.new_page(viewport={"width": 390, "height": 844})
+        midnight_page.clock.install(time=datetime(2027, 1, 2, 14, 59, 30, tzinfo=timezone.utc))
+        midnight_page.route("**/*", fixture)
+        midnight_page.goto("https://fixture.invalid/")
+        midnight_root = midnight_page.locator("#homePedometer")
+        midnight_root.get_by_text("歩数を登録・取り込む", exact=True).click()
+        midnight_root.locator("[data-value]").fill("5000")
+        midnight_root.get_by_role("button", name="登録", exact=True).click()
+        expect(midnight_root.locator("[data-today]")).to_have_text("5,000 歩")
+        midnight_root.locator("[data-value]").fill("")
+        midnight_page.clock.fast_forward(61_000)
+        expect(midnight_root.locator("[data-today]")).to_have_text("未取得")
+        expect(midnight_root.locator("[data-date]")).to_have_attribute("max", "2027-01-03")
+        expect(midnight_root.locator("[data-date]")).to_have_value("2027-01-03")
+        expect(midnight_root.locator("[data-chart]")).to_contain_text("5,000")
+        # Keep an in-progress entry on its selected day rather than silently moving it.
+        midnight_root.locator("[data-value]").fill("7000")
+        midnight_page.clock.fast_forward(86_400_000)
+        expect(midnight_root.locator("[data-date]")).to_have_attribute("max", "2027-01-04")
+        expect(midnight_root.locator("[data-date]")).to_have_value("2027-01-03")
+        expect(midnight_root.locator("[data-value]")).to_have_value("7000")
+        expect(midnight_root.locator("[data-today]")).to_have_text("未取得")
+        midnight_page.close()
         browser.close()
 
 

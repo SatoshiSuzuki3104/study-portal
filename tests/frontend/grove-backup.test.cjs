@@ -502,6 +502,30 @@ test('three-stage tomato and new rice processing survive verified backup and res
   assert.equal(state.inventory['ingredient-rice-cracker'], 1);
   assert.ok(state.lots.at(-1).parentLots.some((row) => row.lotId === 'processed-lot:rice-flour'));
 
+  // An added processing item from a real, confirmed harvest survives the same backup contract.
+  harvest('pantry-workshop-raw-059', 17);
+  harvest('pantry-workshop-raw-059', 18);
+  state = ecosystem.processMaterial(
+    state,
+    { id: 'workshop-grain-flour', scope, at, processingId: 'workshop-059', confirmed: true },
+    at,
+  );
+  assert.equal(state.inventory['ingredient-workshop-059'], 1);
+  assert.equal(state.lots.at(-1).materialId, 'ingredient-workshop-059');
+  assert.equal(state.lots.at(-1).parentLots.length, 2);
+  harvest('pantry-egg', 19);
+  harvest('pantry-sugar', 20);
+  state = ecosystem.cookRecipe(
+    state,
+    { id: 'workshop-meal', scope, at, recipeId: 'workshop-meal-059', confirmed: true },
+    at,
+  );
+  assert.equal(state.meals.at(-1).recipeId, 'workshop-meal-059');
+  assert.equal(state.inventory['ingredient-workshop-059'], 0);
+  assert.ok(
+    state.meals.at(-1).consumed.some((row) => row.lotId === 'processed-lot:workshop-grain-flour'),
+  );
+
   ledger.grove.ecosystem = state;
   const file = await backup.createGroveBackup(ledger, scope, at, qualifications);
   const data = await backup.verifyGroveBackup(file, scope, at, qualifications);

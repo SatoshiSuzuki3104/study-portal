@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="ja">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>木もれ日の図書館</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#231810;color:#ffefd0;font:16px Georgia,"Yu Mincho",serif;text-align:center}main,body:before,header{position:fixed;inset:0}body:before{content:"";background:center/cover url(library.jpg);transition:1.4s;transform:scale(1.15);filter:brightness(.52) blur(3px)}body.in:before{filter:none;transform:none}
+    header,main{display:flex;flex-direction:column;align-items:center;justify-content:center}header{background:linear-gradient(transparent,#25110980);transition:.65s}main{opacity:0;visibility:hidden;transition:opacity 1s .5s;background:linear-gradient(#190d07aa,transparent 30%,transparent 80%,#200e0655)}.in main{opacity:1;visibility:visible}.in header{opacity:0;visibility:hidden}
+    h1,h2{font-weight:400;letter-spacing:.18em}h1{font-size:clamp(27px,5vw,56px);text-shadow:0 3px 14px #291300;margin:24px 0 48px}small{letter-spacing:.3em}button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:1px solid #e5bd7c;border-radius:40px;padding:11px 20px;background:#2c2019e8;transition:.3s}button:hover{filter:brightness(1.32);transform:translateY(-4px)}header button{background:#203f38;padding:16px 36px;letter-spacing:.18em;box-shadow:0 0 0 4px #223831,0 0 0 5px #cfa565}
+    nav{position:absolute;top:4%;width:94%;display:flex;justify-content:space-between;align-items:center;font-size:14px}#shelf{position:absolute;bottom:24%;display:flex;gap:3vw;max-width:96vw;overflow:auto;padding:30px 14px 12px;scrollbar-width:thin;border-bottom:10px ridge #7d4726;background:linear-gradient(transparent 90%,#35170799)}
+    .volume,.cover{background:linear-gradient(90deg,#0005,transparent 5%,#0004 8%,#fff1 11%,transparent 35%,#0002),var(--tone);border-radius:5px 8px 8px 5px;outline:3px double #efc77d;outline-offset:-9px;color:#ffe5ac;box-shadow:4px 4px #d7b989,6px 6px #442317,0 8px 16px #180a05aa;display:grid;place-items:center;letter-spacing:.09em}
+    .volume{flex:none;width:min(27vw,22vh,158px);aspect-ratio:.7;padding:12px 6px;font-size:clamp(12px,2vw,18px)}.volume:hover{transform:translateY(-15px) rotate(-3deg)}b{font:2em Georgia}#hint{position:absolute;bottom:calc(24% + min(38.6vw,31.5vh,226px) + 33px);text-shadow:0 1px 5px black;background:#23150bbd;padding:9px 24px;border-radius:40px;font-size:14px}
+    svg{position:absolute;bottom:7%;width:clamp(76px,10vw,128px);animation:walk 18s infinite linear}g{animation:bob .28s infinite alternate}line{transform-origin:50px 60px;animation:step .28s alternate infinite}line+line{animation-delay:-.28s}@keyframes walk{0%,100%{left:8%}49%{left:70%;transform:scaleX(1)}50%{left:70%;transform:scaleX(-1)}99%{left:8%;transform:scaleX(-1)}}@keyframes bob{to{transform:translateY(3px)}}@keyframes step{to{transform:rotate(30deg)}from{transform:rotate(-24deg)}}
+    dialog{padding:0;border:0;background:none;color:#523622;overflow:visible;width:min(90vw,760px)}dialog::backdrop{background:#190d08aa;backdrop-filter:blur(5px)}
+    article{display:flex;background:#fff2d4;border:7px solid #64351f;border-radius:12px;box-shadow:0 12px 32px #170905;max-height:85dvh;overflow:auto}
+    section{width:50%;padding:6% 4%;background:linear-gradient(90deg,#e2c79a,transparent 10%)}section:first-child{background:linear-gradient(270deg,#ceb084,transparent 12%);align-content:center}p{white-space:pre-wrap;text-align:left;line-height:2.2;overflow-wrap:anywhere}dialog button{background:none;padding:8px 15px;border-color:#a77b4a}input,textarea{width:100%;background:none;border:none;border-bottom:1px solid #bb955e;margin-bottom:14px;padding:6px}textarea{height:23vh;line-height:1.8}
+    .cover{position:absolute;inset:0 0 0 50%;transform-origin:left;animation:open 1.2s forwards;backface-visibility:hidden;font-size:24px;pointer-events:none}@keyframes open{from{transform:perspective(1200px) rotateY(0)}to{transform:perspective(1200px) rotateY(-180deg)}}dialog[open]{animation:rise .55s}@keyframes rise{from{transform:translateY(12vh) scale(.35);opacity:0}}
+    @media(max-width:600px){article{display:block}section{width:100%;padding:18px;background:none!important}section+section{border-top:1px dashed #ba995f}.cover{left:0}h2{margin:8px}nav{font-size:12px}button{padding:10px}}
+    @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.cover{display:none}svg{left:20%}}
+    body:before{background-size:100% 100%}.in:before{filter:brightness(var(--light))!important}
+    main:before,main:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,#fffbd1,transparent 65%),linear-gradient(39deg,transparent 43%,#ffd87988 44% 47%,transparent 48% 50%,#fff6afaa 51% 61%,transparent 62%);clip-path:polygon(0 7%,14% 10%,80% 100%,42% 100%,0 54%);filter:blur(8px);opacity:var(--west);mix-blend-mode:screen}
+    main:after{transform:scaleX(-1);opacity:var(--east)}
+    #shelf{top:21%;bottom:31%;width:54%;display:grid;grid-template-columns:repeat(12,1fr);gap:0;padding:1.3vh 1vw 0;background:linear-gradient(#140904,#482314);border:1vw ridge #8d502f;box-shadow:0 6px 15px #190901;align-items:end;overflow:visible}
+    .volume{width:100%;min-width:0;height:96%;aspect-ratio:auto;border:1px solid #241109;outline-offset:-5px;outline:1px solid #deaf67;border-radius:7px;padding:0;box-shadow:inset -5px 0 9px #15090588,inset 5px 0 7px #fff3;letter-spacing:0;font-size:clamp(14px,1.5vw,26px)}
+    .volume:nth-child(3n){height:90%}.volume:nth-child(4n){height:99%}.volume:hover{transform:translateY(-7px) scale(1.045);z-index:2}
+    .volume b{font-size:1.25em}.volume small{letter-spacing:0;font-size:.65em}.volume span{border-block:3px double;padding:12px 0;writing-mode:vertical-rl;letter-spacing:.2em}
+    #hint{bottom:auto;top:12%;padding:0 10px}#hint button{border:none;background:none;font-size:19px;padding:4px 13px}#legend{position:absolute;top:71%;font-size:14px;text-shadow:0 1px 3px black;background:#271308dc;padding:7px 14px;border-radius:6px}button:disabled{opacity:.35;cursor:default}h2,h3{overflow-wrap:anywhere}
+    @media(max-aspect-ratio:6/5){#shelf{width:68%;grid-template-columns:repeat(6,1fr);grid-template-rows:1fr 1fr;row-gap:1.6vh;background:linear-gradient(#190b05,#432313 49%,#995831 49%,#492111 51%,#170903 52%,#462414)}.volume{font-size:min(4vw,2.1vh)}.volume span{padding:4px 0}.volume small{font-size:11px}}
+    @media(max-height:540px){#hint{top:2%}nav{font-size:0}.volume span{padding:0}.volume{font-size:12px}svg{bottom:0;width:60px}}
+    #place{position:absolute;right:3%;bottom:2%;border:1px solid #cbac79;border-radius:24px;background:#261812dc;color:#ffeac1;font:14px serif;padding:7px 12px}
+    main{background:radial-gradient(ellipse 9% 18% at 19% 29%,#ffb63888,transparent),radial-gradient(ellipse 9% 18% at 81% 29%,#ffb63888,transparent),linear-gradient(#190d07aa,transparent 30%,transparent 80%,#200e0655)}</style
+  ><style>
+    #shelf{display:contents}
+    .slot{position:absolute;border:0;border-radius:0;background:none;padding:0;overflow:visible}
+    .slot:hover{transform:none;filter:none}
+    .spine{position:absolute;background-size:100vw 100dvh;transition:.25s;filter:brightness(var(--light))}
+    .slot:is(:hover,:focus-visible) .spine{transform:translateY(-5%) scale(1.13);filter:brightness(1.35);box-shadow:0 4px 10px #160800}
+    .slot.taken .spine{background:#150c07!important;transform:none}
+    .slot strong{position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);background:#392115;border:1px solid #bb9359;border-radius:4px;padding:3px 9px;white-space:nowrap;font:14px serif;color:#efd9aa;box-shadow:0 3px 6px #170901}
+    .slot.full strong{background:#ffe4a8;color:#49240e}
+    #legend{top:73%}#hint{top:12%}#hint button{padding:2px 12px}
+    svg{pointer-events:none;bottom:5%}#found{position:absolute;bottom:2%;left:3%;background:#23150bcc;padding:5px 12px;border-radius:20px;font-size:13px}
+    dialog[open]{animation:none}dialog.reading::backdrop{backdrop-filter:none;animation:shade .85s}
+    @keyframes shade{from{background:transparent}}
+    .reading article{animation:reveal .55s .78s backwards;transform-origin:50% 50%}
+    @keyframes reveal{from{clip-path:inset(0 0 0 50%)}to{clip-path:inset(0)}}
+    .cover{animation:open .85s .78s forwards;display:flex;flex-direction:column;justify-content:center;gap:24px}
+    .flying{position:fixed;pointer-events:none;z-index:5;transition:none}
+    .fold{position:absolute;inset:0 0 0 50%;background:linear-gradient(90deg,#cfb68d,#fff2d4 25%,#f8e7bf);transform-origin:left;pointer-events:none;box-shadow:2px 4px 18px #43281455;border-radius:6px}
+    .fold.prev{inset:0 50% 0 0;transform-origin:right}
+    .metric{display:grid;grid-template-columns:9em 1fr 2em;align-items:center;gap:6px;font-size:14px;margin:8px 0}
+    meter{width:100%;accent-color:#527760}input[type=range]{padding:0;margin:0;accent-color:#506c55}
+    #right button{padding:8px 10px;margin:3px}#left small{letter-spacing:.06em}
+    #right p{line-height:1.9}#reader article{touch-action:pan-y}
+    @media(max-width:600px){.slot strong{font-size:12px;bottom:-6px}#legend{font-size:12px}#left,#right{padding:14px}#left h3{margin:6px}#right p{margin:5px 0}.metric{margin:5px 0}#hint{top:12%}}
+    @media(max-height:530px){#hint{top:1%}.slot strong{bottom:-4px;font-size:11px;padding:0 6px}#legend{top:72%;padding:3px}svg{bottom:1%}}
+  </style>
+
+  <style>
+    body.in::before,.spine{filter:brightness(var(--light)) hue-rotate(var(--tint,0deg))!important}
+    body.crossing::before,body.crossing main{animation:passage 1.3s ease-in-out both;transition:none}
+    @keyframes passage{
+     0%,100%{transform:none}
+     49%{transform:translateX(calc(-88vw * var(--way))) scale(1.14);opacity:0}
+     51%{transform:translateX(calc(88vw * var(--way))) scale(1.14);opacity:0}
+    }
+    #partition{position:fixed;inset:0 -6%;pointer-events:none;display:grid;place-items:center;background:repeating-linear-gradient(90deg,#22100a 0%,#532712 2%,#36190d 3%,#2f170b 9%,#1c0d06 10%);border-inline:24px ridge #63331c;box-shadow:0 0 65px black}
+    #partition span{background:#14332e;border:5px double #c29854;padding:22px 38px;letter-spacing:.18em;font-size:22px;box-shadow:0 8px 25px #140903}
+  </style>
+  <body class="in">
+    <main>
+      <nav>
+        <button id="back">‹ 戻る</button>木もれ日の図書館<button id="add">日記を開く</button>
+      </nav>
+      <div id="hint">読みたい本を一冊、選んでください</div>
+      <div id="legend"></div>
+      <div id="shelf"></div>
+      <div id="found"></div>
+      <svg viewBox="0 0 110 82" aria-label="歩くシマエナガ">
+        <ellipse cx="54" cy="75" rx="37" ry="5" fill="#35180866" />
+        <g stroke="#38241a" stroke-width="3" stroke-linecap="round">
+          <line x1="50" y1="58" x2="50" y2="74" />
+          <line x1="62" y1="58" x2="62" y2="74" />
+          <path fill="#45352e" d="M40 48L3 29Q6 41 38 59" />
+          <path fill="#fff7dc" d="M24 42Q36 4 68 9C106 15 98 69 60 67Q31 68 24 42Z" />
+          <path fill="#97765b" d="M55 36Q39 29 21 47Q48 58 55 36" />
+          <circle cx="73" cy="27" r="3" />
+          <path d="M91 30L101 34L92 36Z" />
+          <path stroke="#efae89" d="M66 36h6" />
+        </g></svg
+      ><select id="place" aria-label="日差しの基準地域"></select>
+    </main>
+    <dialog id="reader">
+      <article>
+        <section id="left"></section>
+        <section id="right"></section>
+      </article>
+    </dialog>
+    <script>
+      const el=id=>document.getElementById(id),reader=el('reader'),shelf=el('shelf')
+      let records=[],birds=null,feelings=[]
+      const cities={'端末の時刻':null,'札幌':[43.06,141.35],'仙台':[38.27,140.87],'東京':[35.68,139.76],'名古屋':[35.18,136.91],'大阪':[34.69,135.5],'広島':[34.39,132.46],'福岡':[33.59,130.4],'那覇':[26.21,127.68]}
+      const place=el('place')
+      for(const city of Object.keys(cities))place.add(new Option('☀ '+city,city))
+      place.add(new Option('現在地を使う','gps'))
+      let chosen='端末の時刻',position=null
+      try{if(Object.hasOwn(cities,localStorage.libraryCity))chosen=localStorage.libraryCity}catch{}
+      place.value=chosen
+      place.onchange=()=>{
+       if(place.value==='gps'){
+        const fail=()=>{place.value=chosen;alert('現在地を取得できませんでした。近くの都市を選んでください。')}
+        if(!navigator.geolocation)return fail()
+        navigator.geolocation.getCurrentPosition(({coords})=>{
+         if(place.value!=='gps')return
+         position=[coords.latitude,coords.longitude];chosen='gps';light()
+        },()=>{if(place.value==='gps')fail()},{timeout:10000})
+       }else{
+        chosen=place.value
+        try{localStorage.libraryCity=chosen}catch{}
+        light()
+       }
+      }
+      function lighting(d,location){
+       let angle=(d.getHours()+d.getMinutes()/60-12)*Math.PI/12,altitude=60*Math.cos(angle)
+       if(location){
+        const rad=Math.PI/180,lat=location[0]*rad
+        const days=(d.getTime()-Date.UTC(2000,0,1,12))/86400000
+        const g=(357.529+.98560028*days)*rad,L=(280.459+.98564736*days)*rad
+        const lon=L+rad*(1.915*Math.sin(g)+.02*Math.sin(2*g))
+        const tilt=(23.439-.00000036*days)*rad
+        const dec=Math.asin(Math.sin(tilt)*Math.sin(lon))
+        const ra=Math.atan2(Math.cos(tilt)*Math.sin(lon),Math.cos(lon))
+        angle=(280.46061837+360.98564736629*days+location[1])*rad-ra
+        altitude=Math.asin(Math.sin(lat)*Math.sin(dec)+Math.cos(lat)*Math.cos(dec)*Math.cos(angle))/rad
+       }
+       const sun=Math.sqrt(Math.max(0,Math.min(1,(altitude+.833)/24)))
+       const side=Math.sin(angle)
+       return {light:.34+.66*Math.sqrt(Math.max(0,Math.min(1,(altitude+6)/40))),west:sun*(.39-.37*side),east:sun*(.39+.37*side)}
+      }
+      function light(){
+       for(const [k,v] of Object.entries(lighting(new Date(),chosen==='gps'?position:cities[chosen])))document.body.style.setProperty('--'+k,v)
+      }
+      light();setInterval(light,30000);document.addEventListener('visibilitychange',light)
+      const pad=n=>String(n).padStart(2,'0')
+      const left=el('left'),right=el('right'),article=document.querySelector('article')
+      const bg=getComputedStyle(document.body,'::before').backgroundImage
+      const positions=[[477,500,217],[822,842,222],[1167,1185,214],[438,458,329],[868,890,330],[1092,1111,335],[494,513,444],[880,899,450],[1218,1240,442],[455,475,549],[827,850,541],[1063,1081,552]]
+      const motion=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches
+      let year=new Date().getFullYear(),turn=null
+      window.openLibrary=(rows,counts,labels,exit)=>{
+       records=rows;birds=counts;feelings=labels
+       year=records.length?Number(records[0][0].slice(0,4)):year
+       el('back').onclick=()=>exit(false)
+       el('add').onclick=()=>exit(true)
+       el('found').remove()
+       draw()
+      }
+      async function changeRoom(way){
+       const dest=year+way,main=document.querySelector('main')
+       if(dest<1000||dest>9999||main.inert)return
+       const swap=()=>{year=dest;draw()}
+       if(!motion()){swap();return}
+       main.inert=true
+       const wall=document.createElement('div')
+       wall.id='partition'
+       wall.innerHTML='<span>'+dest+' 年の書斎</span>'
+       document.body.style.setProperty('--way',way)
+       document.body.classList.add('crossing')
+       document.body.append(wall)
+       const slide=x=>({transform:'translateX('+x*way+'%)'})
+       const anim=wall.animate([slide(110),{...slide(0),offset:.41},{...slide(0),offset:.59},slide(-110)],{duration:1300,easing:'ease-in-out',fill:'both'})
+       await new Promise(resolve=>setTimeout(resolve,650))
+       swap()
+       await anim.finished
+       wall.remove();document.body.classList.remove('crossing');main.inert=false
+       el('hint').children[way>0?1:0].focus({preventScroll:true})
+      }
+      function draw(){
+       document.body.style.setProperty('--tint',[0,14,-13,26][(year+2)%4]+'deg')
+
+       shelf.replaceChildren()
+       el('hint').innerHTML='<button aria-label="前年">‹</button>'+year+' 年<button aria-label="翌年">›</button>'
+       el('hint').firstChild.onclick=()=>changeRoom(-1)
+       el('hint').lastChild.onclick=()=>changeRoom(1)
+       el('legend').textContent='金色の月に日記があります'
+       positions.forEach(([x,end,y],i)=>{
+        const month=i+1,key=year+'-'+pad(month),pages=records.filter(r=>r[0].startsWith(key)).sort((a,b)=>a[0].localeCompare(b[0]))
+        const col=i%3,row=Math.floor(i/3),a=[385,676,1034][col],w=[255,322,254][col],top=[201,316,428,536][row],bottom=[305,418,524,636][row]
+        const slot=document.createElement('button')
+        slot.className='slot'+(pages.length?' full':'')
+        slot.style.cssText='left:'+a/16.72+'%;top:'+top/9.41+'%;width:'+w/16.72+'%;height:'+(bottom-top)/9.41+'%'
+        slot.innerHTML='<span class="spine"></span><strong>'+month+'月</strong>'
+        slot.setAttribute('aria-label',month+'月 '+pages.length+'件')
+        const spine=slot.firstChild
+        spine.style.cssText='left:'+(x-a)/16.72+'vw;top:'+(y-top)/9.41+'dvh;width:'+(end-x)/16.72+'vw;height:'+(bottom-y)/9.41+'dvh;background-position:-'+x/16.72+'vw -'+y/9.41+'dvh'
+        spine.style.backgroundImage=bg
+        slot.onclick=()=>read(slot,key,pages)
+        shelf.append(slot)
+       })
+      }
+      function metrics(values){
+       const box=document.createElement('div')
+       feelings.forEach(([key,label])=>{
+       const v=values[key]
+       if(!Number.isInteger(v))return
+       const row=document.createElement('div')
+       row.className='metric'
+       row.innerHTML='<span></span><meter min="0" max="10"></meter><output></output>'
+       row.firstChild.textContent=label;row.children[1].value=v;row.lastChild.value=v
+       box.append(row)
+       })
+       if(!box.childElementCount)box.textContent='自己評価は未登録'
+       return box
+      }
+      function read(slot,key,pages){
+       const [yr,mo]=key.split('-').map(Number),max=new Date(yr,mo,0).getDate()
+       let day=pages.length?+pages[0][0].slice(-2):1
+       function show(){
+       const date=key+'-'+pad(day),entries=pages.filter(r=>r[0]===date)
+       left.innerHTML='<small>'+yr+'年 '+mo+'月</small><h2>'+day+' 日</h2><div>鳥を見つけた回数　'+(birds===null?'取得できません':(birds[date]||0)+' 回')+'</div>'
+       right.replaceChildren()
+       for(const [,title,mood,note,values] of entries){
+       const h=document.createElement('h3');h.textContent=mood;left.append(h)
+       if(values)left.append(metrics(values));else left.append('感情の数値は未登録')
+       const heading=document.createElement('h2'),p=document.createElement('p')
+       heading.textContent=title;p.textContent=note;right.append(heading,p)
+       }
+       if(!entries.length)right.textContent='この日の日記はまだありません。'
+       const controls=document.createElement('div')
+       controls.innerHTML='<button>‹ 前日</button><select aria-label="日付を選ぶ"></select><button>翌日 ›</button><br><button>本を戻す</button>'
+       const select=controls.children[1]
+       for(let j=1;j<=max;j++)select.add(new Option(j+'日'+(pages.some(r=>+r[0].slice(-2)===j)?' ◆':''),j,false,j===day))
+       select.onchange=()=>turn(+select.value-day)
+       controls.firstChild.disabled=day===1;controls.children[2].disabled=day===max
+       controls.firstChild.onclick=()=>turn(-1);controls.children[2].onclick=()=>turn(1)
+       controls.lastChild.onclick=()=>reader.close()
+       right.append(controls);article.scrollTop=0
+       }
+       turn=delta=>{
+       if(day+delta<1||day+delta>max||!delta)return
+       day+=delta;show()
+       if(!motion())return
+       const leaf=document.createElement('div');leaf.className='fold'+(delta<0?' prev':'')
+       reader.append(leaf)
+       leaf.animate([{transform:'perspective(1050px) rotateY(0deg)'},{transform:'perspective(1050px) rotateY('+(delta>0?-180:180)+'deg)',opacity:1,offset:.88},{opacity:0,transform:'rotateY(180deg)'}],480).onfinish=()=>leaf.remove()
+       }
+       show()
+       const spine=slot.firstChild,r=spine.getBoundingClientRect(),fly=spine.cloneNode()
+       slot.classList.add('taken');reader.className='reading';reader.showModal()
+       const cover=document.createElement('div');cover.className='cover';cover.style.setProperty('--tone',['#583729','#69322b','#304940'][mo%3]);cover.innerHTML='✧<br>'+yr+' 年<br>'+mo+' 月の記録'
+       reader.append(cover)
+       if(motion()){
+       fly.classList.add('flying');Object.assign(fly.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',transformOrigin:'left center'})
+       reader.append(fly)
+       const c=cover.getBoundingClientRect(),dx=c.left-r.left,dy=c.top+c.height/2-r.top-r.height/2
+       fly.animate([{transform:'none'},{transform:'translateY(-10px) scale(1.5)',offset:.26},{transform:'translate('+dx+'px,'+dy+'px) scale('+Math.min(4,c.height/r.height)+','+c.height/r.height+')',filter:'brightness(1.3)'}],620).onfinish=()=>fly.remove()
+       cover.animate([{opacity:0,transform:'perspective(900px) rotateY(90deg)'},{opacity:1,transform:'perspective(900px) rotateY(0deg)'}],{delay:490,duration:290,fill:'backwards'})
+       }
+       reader.onclose=()=>{slot.classList.remove('taken');reader.className='';cover.remove();fly.remove();turn=null}
+      }
+      let start
+      reader.ontouchstart=e=>start=e.touches[0]
+      reader.ontouchend=e=>{const p=e.changedTouches[0],dx=p.clientX-start.clientX;if(turn&&Math.abs(dx)>55&&Math.abs(dx)>Math.abs(p.clientY-start.clientY))turn(dx<0?1:-1)}
+      reader.onkeydown=e=>{if(turn&&e.target.tagName!=='SELECT'&&['ArrowLeft','ArrowRight'].includes(e.key))turn(e.key==='ArrowLeft'?-1:1)}
+    </script>
+  </body>
+</html>

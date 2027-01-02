@@ -638,7 +638,7 @@ def run_grove(browser, width):
     }""")
     report = page.get_by_role("dialog", name="ひびの森の自動処理結果")
     close_button = report.get_by_role("button", name="閉じる", exact=True)
-    contrast = close_button.evaluate("""button => {
+    contrast = """button => {
       const luminance = color => color.match(/[0-9.]+/g).slice(0, 3)
         .map(channel => Number(channel) / 255)
         .map(c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
@@ -646,8 +646,24 @@ def run_grove(browser, width):
       const style = getComputedStyle(button);
       const a = luminance(style.color), b = luminance(style.backgroundColor);
       return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-    }""")
-    assert contrast >= 4.5
+    }"""
+    assert close_button.evaluate(contrast) >= 4.5
+    # Test both normal and primary disabled labels without touching real controls.
+    for variant in ("small", "primary"):
+        sample = page.evaluate_handle(
+            """variant => {
+          const sample = document.createElement('button');
+          sample.disabled = true;
+          sample.className = variant;
+          sample.textContent = '復習';
+          document.body.append(sample);
+          return sample;
+        }""",
+            variant,
+        )
+        assert sample.evaluate("button => getComputedStyle(button).opacity") == "1"
+        assert sample.evaluate(contrast) >= 4.5
+        sample.evaluate("button => button.remove()")
     close_button.click()
     report.wait_for(state="detached")
     launch.click()
@@ -873,13 +889,19 @@ def run_grove(browser, width):
     assert dialog.locator(".nx-stock .nx-material-icon").first.is_visible()
     assert dialog.get_by_text("トマト × 3", exact=True).is_visible()
     workshop = dialog.locator(".nx-processing")
-    assert workshop.get_by_text("65種", exact=True).first.is_visible()
-    assert workshop.locator(".nx-processing-item").count() == 65
-    assert workshop.locator(".nx-processing-item .nx-material-icon").count() == 65
+    assert workshop.get_by_text("530種", exact=True).first.is_visible()
+    assert workshop.locator(".nx-processing-item").count() == 40
+    assert workshop.locator(".nx-processing-item .nx-material-icon").count() == 40
     assert workshop.locator(".nx-processing-hero-art .nx-material-icon").is_visible()
     assert workshop.get_by_role("group", name="加工品一覧").is_visible()
     recipe_search = dialog.get_by_role("searchbox", name="素材・加工品を検索")
     recipe_picker = dialog.get_by_role("combobox", name="加工レシピを選択")
+    workshop.get_by_role("button", name="次の40件").click()
+    assert workshop.get_by_text("41–80 / 530", exact=True).is_visible()
+    recipe_search.fill("雑穀粉")
+    assert recipe_picker.input_value() == "workshop-059"
+    assert workshop.get_by_text("工房の創作料理（ゲーム内）", exact=True).is_visible()
+    assert workshop.get_by_role("button", name="創作料理を完成").is_disabled()
     recipe_search.fill("栗クリーム")
     assert recipe_picker.input_value() == "chestnut-cream"
     assert workshop.get_by_text("栗の深い甘み", exact=False).is_visible()
@@ -1009,7 +1031,8 @@ def run_grove(browser, width):
         const image = new Image();
         image.src = url;
         await image.decode();
-        if (image.naturalWidth !== 896 || image.naturalHeight !== 512) return false;
+        const workshop = url.includes('/workshop-');
+        if (image.naturalWidth !== (workshop ? 1000 : 896) || image.naturalHeight !== (workshop ? 1000 : 512)) return false;
       }
       return positions.size === items.length;
     }""")
@@ -1141,7 +1164,9 @@ def run_kitchen(browser, width):
     assert kitchen.get_by_role("button", name="デミ風ハンバーグ", exact=True).is_visible()
     assert kitchen.locator(".nx-kitchen-detail .nx-recipe-generated").is_visible()
     kitchen.get_by_role("button", name="絞り込み解除").click()
-    kitchen.get_by_role("combobox", name="食材から探す").select_option("pumpkin")
+    kitchen.get_by_role("combobox", name="食材から探す").select_option(
+        "ingredient-workshop-raw-282"
+    )
     assert kitchen.get_by_role("button", name="かぼちゃのポタージュ", exact=True).is_visible()
     assert kitchen.locator(".nx-kitchen-ingredient .nx-material-icon").first.is_visible()
     kitchen.get_by_role("button", name="絞り込み解除").click()

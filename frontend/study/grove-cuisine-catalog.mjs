@@ -1,3 +1,12 @@
+import {
+  WORKSHOP_CANDIDATES,
+  WORKSHOP_GROUPS,
+  WORKSHOP_RAW_ROWS,
+  WORKSHOP_ADDITIONAL_REAL_ROWS,
+  WORKSHOP_PRODUCT_ROWS,
+  WORKSHOP_RECIPE_ROWS,
+} from './grove-workshop-data.mjs';
+
 // Original, general home-cooking examples for two servings. Game units are
 // independent from real-world quantities. Fantasy items are never real ingredients.
 const PANTRY_ROWS = [
@@ -52,7 +61,14 @@ const PANTRY_ROWS = [
 ];
 
 export const PANTRY_TREES = Object.freeze(
-  PANTRY_ROWS.map(([id, name, category]) =>
+  [
+    ...PANTRY_ROWS,
+    ...WORKSHOP_RAW_ROWS.map(([id, name, category]) => [
+      id.slice('ingredient-'.length),
+      name,
+      category,
+    ]),
+  ].map(([id, name, category]) =>
     Object.freeze({
       id: 'pantry-' + id,
       name: name + 'の木',
@@ -125,13 +141,17 @@ const PROCESSED_ROWS = [
 ];
 
 export const PROCESSED_INGREDIENTS = Object.freeze(
-  PROCESSED_ROWS.map(([id, name, category]) =>
-    Object.freeze({ id: 'ingredient-' + id, name, category }),
-  ),
+  [
+    ...PROCESSED_ROWS.map(([id, name, category]) => ['ingredient-' + id, name, category]),
+    ...WORKSHOP_PRODUCT_ROWS,
+  ].map(([id, name, category]) => Object.freeze({ id, name, category })),
 );
 
 export const REAL_INGREDIENTS = Object.freeze([
   Object.freeze({ id: 'tree-material-chestnut', name: '栗', category: 'food' }),
+  ...WORKSHOP_ADDITIONAL_REAL_ROWS.map(([id, name, category]) =>
+    Object.freeze({ id, name, category }),
+  ),
   ...PANTRY_TREES.map((tree) =>
     Object.freeze({ id: tree.materialId, name: tree.materialName, category: tree.category }),
   ),
@@ -699,6 +719,17 @@ export const PROCESSING_RECIPES = Object.freeze([
       note: '森のゲーム内加工です。個数・工程は実際の食品製造とは異なります。',
     });
   }),
+  ...WORKSHOP_RECIPE_ROWS.map(([id, group, name, input, output]) =>
+    Object.freeze({
+      id,
+      name,
+      category: WORKSHOP_GROUPS[group - 1],
+      description: processingNames.get(output) + '（' + WORKSHOP_GROUPS[group - 1] + '）',
+      inputs: Object.freeze([Object.freeze({ materialId: input, units: 2 })]),
+      output: Object.freeze({ materialId: output, units: 1 }),
+      note: '森のゲーム内加工：代表素材のみを消費します。実際の食品製造の原材料・配合・工程ではありません。',
+    }),
+  ),
 ]);
 
 // Ingredient rows contain pantry key (or explicit animal material), display
@@ -1582,4 +1613,93 @@ export const FANTASY_RECIPES = Object.freeze([
   }),
 ]);
 
-export const GAME_RECIPES = Object.freeze([...RECIPES, ...FANTASY_RECIPES]);
+// Explicit, game-only serving ideas for the 50 workshop families. They do not
+// describe real-food formulas or change the existing real-cuisine catalog.
+const WORKSHOP_SERVINGS = [
+  ['焼き菓子', 'egg', 'sugar'],
+  ['だし仕立て', 'dashi', 'onion'],
+  ['トマトのパスタ仕立て', 'tomato', 'olive-oil'],
+  ['香ばしい焼き物', 'butter'],
+  ['米の一皿', 'dashi'],
+  ['焼き菓子', 'egg', 'sugar'],
+  ['とろみのある煮物', 'dashi', 'carrot'],
+  ['豆の煮物', 'soy', 'dashi'],
+  ['和風野菜仕立て', 'cabbage'],
+  ['豆と野菜の一皿', 'cabbage'],
+  ['温野菜仕立て', 'potato'],
+  ['種実の焼き菓子', 'flour', 'egg'],
+  ['チーズトースト仕立て', 'bread'],
+  ['チーズの一皿', 'bread'],
+  ['ミルクデザート仕立て', 'milk', 'sugar'],
+  ['クリームの一皿', 'bread'],
+  ['肉と野菜の一皿', 'onion'],
+  ['肉と野菜の一皿', 'onion'],
+  ['野菜スープ仕立て', 'carrot', 'onion'],
+  ['香味野菜仕立て', 'potato'],
+  ['魚とご飯の一皿', 'rice'],
+  ['だし香る豆腐仕立て', 'tofu'],
+  ['魚介の煮物', 'dashi'],
+  ['魚介風味の温野菜', 'cabbage'],
+  ['海藻とご飯の一皿', 'rice'],
+  ['トマト風味のパスタ', 'pasta'],
+  ['保存野菜とご飯の一皿', 'rice'],
+  ['香味野菜のスープ', 'carrot', 'water'],
+  ['野菜のなめらか仕立て', 'milk'],
+  ['きのこ風味のご飯', 'rice'],
+  ['風味豊かな野菜ソース', 'onion'],
+  ['果実のデザート仕立て', 'yogurt'],
+  ['ジャムトースト仕立て', 'bread'],
+  ['果実の焼き菓子', 'flour', 'egg'],
+  ['甘い焼き菓子', 'flour', 'egg'],
+  ['カカオのお菓子仕立て', 'milk', 'sugar'],
+  ['香りのデザート仕立て', 'milk', 'sugar'],
+  ['香辛料香る温野菜', 'potato'],
+  ['スパイス風味の煮物', 'potato', 'onion'],
+  ['香草の温野菜', 'potato'],
+  ['ソースの温野菜仕立て', 'potato'],
+  ['辛味香る豆腐仕立て', 'tofu'],
+  ['香草ソースのパスタ', 'pasta'],
+  ['彩りサラダ仕立て', 'cabbage'],
+  ['発酵素材の野菜仕立て', 'carrot'],
+  ['果実調味の一皿', 'bread'],
+  ['カレー風味の煮物', 'potato', 'onion'],
+  ['豆・野菜のディップ仕立て', 'bread'],
+  ['デザートの素材仕立て', 'milk', 'sugar'],
+  ['製菓素材の焼き物', 'flour', 'egg', 'milk'],
+];
+const usedInOriginalCuisine = new Set(
+  [...RECIPES, ...FANTASY_RECIPES].flatMap((recipe) =>
+    recipe.ingredients.map((item) => item.materialId),
+  ),
+);
+const workshopMeals = new Map();
+for (const [number, group, , , , materialId] of WORKSHOP_CANDIDATES) {
+  if (usedInOriginalCuisine.has(materialId) || workshopMeals.has(materialId)) continue;
+  const [serving, ...pantry] = WORKSHOP_SERVINGS[group - 1];
+  const name = processingNames.get(materialId);
+  const ingredients = [...new Set([materialId, ...pantry.map((id) => 'ingredient-' + id)])];
+  workshopMeals.set(
+    materialId,
+    Object.freeze({
+      id: 'workshop-meal-' + number,
+      name: name + '・' + serving,
+      category: '工房の創作料理（ゲーム内）',
+      servings: 1,
+      workshopMaterialId: materialId,
+      ingredients: Object.freeze(
+        ingredients.map((key) =>
+          Object.freeze({
+            materialId: key,
+            units: 1,
+            amount: '1個（ゲーム内）',
+          }),
+        ),
+      ),
+      steps: Object.freeze([
+        '工房の加工品と森の素材を使うゲーム内の創作料理です。現実の調理法・配合を示すものではありません。',
+      ]),
+    }),
+  );
+}
+export const WORKSHOP_MEALS = Object.freeze([...workshopMeals.values()]);
+export const GAME_RECIPES = Object.freeze([...RECIPES, ...FANTASY_RECIPES, ...WORKSHOP_MEALS]);

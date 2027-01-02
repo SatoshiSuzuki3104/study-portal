@@ -60,12 +60,51 @@ def check_birds(browser, local, width, height, device):
         expect(page.locator(".nx-bird-toast")).to_contain_text("記念の羽根")
         expect(page.locator(".nx-bird-toast")).to_contain_text("週間初発見章 獲得！")
         expect(bird).to_have_count(0)
+        popup = page.locator(".nx-award-toast")
+        expect(popup).to_contain_text("勲章獲得！")
+        expect(popup).to_be_visible()
+        popup.get_by_role("button", name="閉じる").click()
         page.reload(wait_until="domcontentloaded")
         page.wait_for_function("document.getElementById('storageStartup').hidden")
         expect(bird).to_have_count(0)
         shortcut = page.locator("#homePane").get_by_role("button", name="野鳥観察記録", exact=True)
+        daily = page.locator(".nx-home-daily-buttons")
+        expect(daily.get_by_role("button")).to_have_count(6)
+        expect(daily.locator("button:disabled")).to_have_count(0)
+        expect(page.locator(".nexus-command-controls #nx-discovery-open")).to_have_count(0)
+        discovery = daily.get_by_role("button", name="日々の発見", exact=True)
+        for _ in range(2):
+            discovery.click()
+            reader = page.locator("#nx-discovery")
+            expect(reader).to_be_visible()
+            reader.get_by_role("button", name="閉じる", exact=True).first.click()
+            expect(reader).not_to_be_visible()
+        daily.get_by_role("button", name="ひびの森").click()
+        forest = page.locator("dialog.nx-grove-full")
+        expect(forest).to_be_visible()
+        forest.get_by_role("button", name="閉じる", exact=True).first.click()
+        expect(forest).not_to_be_visible()
+        daily.get_by_role("button", name="日々の綴り").click()
+        library = page.frame_locator(".nx-library-room iframe")
+        expect(library.locator(".slot")).to_have_count(12)
+        library.locator(".slot").first.click()
+        expect(library.locator("#reader")).to_be_visible()
+        library.get_by_text("本を戻す").click()
+        library.locator("#back").click()
+        expect(page.locator(".nx-library-room")).to_have_count(0)
+        daily.get_by_role("button", name="人生の時間地図").click()
+        counter = page.locator("#lifeCounter")
+        expect(counter).to_be_focused()
+        expect(counter).to_be_in_viewport()
+        assert daily.evaluate("el => el.scrollWidth <= el.clientWidth")
         expect(shortcut).to_be_visible()
         assert shortcut.evaluate("el => el.getBoundingClientRect().right <= innerWidth")
+        daily.get_by_role("button", name="勲章・実績").click()
+        awards = page.get_by_role("dialog", name="勲章・実績")
+        expect(awards).to_contain_text("アメリカヤマシギの友だち")
+        expect(popup).to_be_hidden()
+        assert awards.evaluate("el => el.scrollWidth <= el.clientWidth")
+        awards.get_by_role("button", name="閉じる").click()
         shortcut.click()
         direct = page.get_by_role("dialog", name="野鳥観察記録")
         expect(direct).to_contain_text("累計 1回")
@@ -93,7 +132,11 @@ def check_birds(browser, local, width, height, device):
             page.locator("#themePickerTrigger").click()
             expect(bird).to_have_count(0)
             expected_count = 2
-        page.locator(".nx-bird-collection").click()
+        expect(
+            page.locator("#themePicker").get_by_role("button", name="野鳥観察記録")
+        ).to_have_count(0)
+        page.locator("#themePickerClose").click()
+        shortcut.click()
         journal = page.locator(".nx-bird-journal")
         expect(journal).to_contain_text(f"累計 {expected_count}回")
         expect(journal).to_contain_text("アメリカヤマシギ")
@@ -121,12 +164,33 @@ def check_birds(browser, local, width, height, device):
         medals = journal.locator(".nx-bird-medals")
         expect(medals).to_be_visible()
         expect(medals.locator(".nx-medal-first")).to_have_count(expected_count)
-        expect(medals.locator(".nx-medal-locked")).to_have_count(28 - expected_count)
+        expect(medals.locator(".nx-medal-locked")).to_have_count(56 - expected_count)
         expect(medals).to_contain_text("次の勲章まであと 1回")
         expect(medals).to_contain_text("毎週月曜日 04:00")
         expect(medals).to_contain_text("翌月曜日 03:59")
         expect(medals.get_by_role("combobox", name="勲章の対象週")).to_be_visible()
         assert medals.evaluate("el => el.scrollWidth <= el.clientWidth")
+        first_medal = medals.get_by_role("button", name="アメリカヤマシギ 初発見章を拡大")
+        expect(first_medal.locator(".nx-bird-relief-woodcock")).to_have_css(
+            "background-image", re.compile(r"reliefs\.webp")
+        )
+        assert medals.locator(".nx-medal-locked .nx-bird-relief").count() == 0
+        # Every row uses the same increasing tier sizes (including locked placeholders).
+        # Slots keep the full tappable area even when the first medal is small.
+        sizes = (
+            medals.locator(".nx-bird-medal-row")
+            .first.locator(".nx-bird-medal-grid .nx-bird-medal")
+            .evaluate_all("nodes => nodes.map(node => node.getBoundingClientRect().width)")
+        )
+        assert len(sizes) == 8 and all(a < b for a, b in zip(sizes, sizes[1:]))
+        button_size = first_medal.bounding_box()
+        assert button_size["width"] >= 44 and button_size["height"] >= 44
+        first_medal.click()
+        preview = medals.locator(".nx-bird-medal-preview:visible")
+        expect(preview).to_contain_text("アメリカヤマシギ · 初発見章")
+        expect(preview.locator(".nx-bird-relief")).to_be_visible()
+        first_medal.click()
+        expect(preview).to_have_count(0)
         journal.get_by_role("button", name="勲章コレクション").click()
         expect(medals).not_to_be_visible()
         if not device:
@@ -135,7 +199,6 @@ def check_birds(browser, local, width, height, device):
             assert all(row["tool"] != "home" for row in hunt["birds"])
             journal.get_by_role("button", name="ごほうびモード").click()
             journal.get_by_role("button", name="閉じる").click()
-            page.locator("#themePickerClose").click()
             page.evaluate("""localStorage.setItem('nexus.hiddenBirds.hunt:guest', JSON.stringify({
               day:Math.floor((Date.now()+32400000)/86400000),
               birds:[{tool:'chronicle',id:'hunt-one',species:'tit'},
@@ -155,8 +218,7 @@ def check_birds(browser, local, width, height, device):
             page.locator("#modeMemory").click()
             page.locator("#modeHome").click()
             expect(bird).to_have_count(0)
-            page.locator("#themePickerTrigger").click()
-            page.locator(".nx-bird-collection").click()
+            shortcut.click()
             expect(journal).to_contain_text("今日の野鳥さがし達成！")
             expect(journal.locator(".nx-bird-week b").last).to_have_text("4")
             expect(journal).to_contain_text("★ 4")
@@ -186,7 +248,7 @@ def check_birds(browser, local, width, height, device):
               db.close();
             }"""
         )
-        page.locator(".nx-bird-collection").click()
+        shortcut.click()
         expect(journal).to_contain_text(f"累計 {current_count + 1}回")
         journal.get_by_role("button", name="勲章コレクション").click()
         week = medals.get_by_role("combobox", name="勲章の対象週")
@@ -197,11 +259,43 @@ def check_birds(browser, local, width, height, device):
         expect(medals.locator(".nx-medal-first")).to_have_count(1)
         week.select_option(index=0)
         expect(medals).to_contain_text(f"この週の観察 {current_count}回")
+        if not device:
+            for name, style in (
+                ("白金章", "platinum"),
+                ("翠玉章", "emerald"),
+                ("蒼玉章", "sapphire"),
+                ("虹彩章", "iridescent"),
+            ):
+                earned = medals.get_by_role("button", name=f"シマエナガ {name}を拡大")
+                emblem = earned.locator(".nx-bird-medal")
+                expect(emblem).to_have_class(f"nx-bird-medal nx-medal-{style}")
+                expect(emblem).to_have_css("background-image", re.compile(r"ornate\.webp"))
+            small = medals.get_by_role("button", name="シマエナガ 初発見章を拡大")
+            small.click()
+            small_width = preview.locator(".nx-bird-medal").bounding_box()["width"]
+            ornate = medals.get_by_role("button", name="シマエナガ 虹彩章を拡大")
+            ornate.click()
+            assert preview.locator(".nx-bird-medal").bounding_box()["width"] > small_width
+            expect(preview).to_contain_text("シマエナガ · 虹彩章")
+            expect(preview.locator(".nx-bird-relief-tit")).to_be_visible()
+            assert preview.evaluate("el => el.scrollWidth <= el.clientWidth")
+            assert page.evaluate(
+                """async () => {
+                    const images = await Promise.all(['reliefs', 'ornate'].map(async name => {
+                        const image = new Image();
+                        image.src = 'assets/bird-medals/' + name + '.webp';
+                        await image.decode();
+                        return [image.naturalWidth, image.naturalHeight];
+                    }));
+                    return images.every(([w, h]) => w === 768 && h === 768);
+                }"""
+            )
+            ornate.click()
+            expect(preview).to_have_count(0)
         journal.get_by_role("button", name="勲章コレクション").click()
         journal.get_by_role("checkbox").uncheck()
         expect(journal.get_by_role("checkbox")).not_to_be_checked()
         journal.get_by_role("button", name="閉じる").click()
-        page.locator("#themePickerClose").click()
         page.reload(wait_until="domcontentloaded")
         page.wait_for_function("document.getElementById('storageStartup').hidden")
         expect(bird).to_have_count(0)
@@ -217,7 +311,6 @@ def check_rewards(page, journal, bird):
         (50, "snowyOwl", "owl", "reduce"),
     ):
         journal.get_by_role("button", name="閉じる").click()
-        page.locator("#themePickerClose").click()
         page.emulate_media(reduced_motion=motion)
         page.evaluate(
             """async ([count, species, id]) => {
@@ -246,7 +339,8 @@ def check_rewards(page, journal, bird):
         if count == 5:
             expect(toast).to_contain_text("野鳥の観察者")
             expect(bird).to_have_count(0)
-            page.locator(".nx-bird-collection").click()
+            page.locator("#themePickerClose").click()
+            page.locator(".nx-home-bird-journal").click()
             expect(journal).to_contain_text("★ 7")
             continue
         feather = toast.locator(".nx-bird-feather")
@@ -260,7 +354,8 @@ def check_rewards(page, journal, bird):
             page.emulate_media(reduced_motion="no-preference")
             expect(feather).to_have_css("animation-name", "nx-bird-flourish")
         expect(bird).to_have_count(0)
-        page.locator(".nx-bird-collection").click()
+        page.locator("#themePickerClose").click()
+        page.locator(".nx-home-bird-journal").click()
         expect(journal.locator(".nx-bird-feather")).to_be_visible()
         expect(journal).to_contain_text("初発見：")
         expect(journal).to_contain_text("最終発見：")
@@ -373,15 +468,14 @@ def check_bird_sync(browser):
             page.wait_for_function(
                 "document.querySelector('#syncBadge').textContent === '同期済み'"
             )
-            page.locator("#themePickerTrigger").click()
-            page.locator(".nx-bird-collection").click()
+            page.locator("#modeHome").click()
+            page.locator(".nx-home-bird-journal").click()
             journal = page.locator(".nx-bird-journal")
             expect(journal).to_contain_text("累計 3回")
             expect(journal).to_contain_text("ヤツガシラ")
             expect(journal).to_contain_text("カワセミ")
             expect(journal).to_contain_text("ハシビロコウ")
             journal.get_by_role("button", name="閉じる").click()
-            page.locator("#themePickerClose").click()
             assert page.evaluate("portalBirdHistory('guest', [])") is None
             assert page.evaluate("portalBirdHistory('another', [])") is None
         # Existing account-local IDB entries (from the pre-sync version) migrate, while guest rows do not.
