@@ -149,6 +149,7 @@ test('install caches all declared app files and preserves compatibility entrypoi
   for (const asset of [
     'assets/startup/observers.webp',
     'frontend/home/counter.mjs?v=1',
+    'frontend/home/achievements.mjs',
     'frontend/home/character-art.js',
     'frontend/home/observatory.css',
     'frontend/home/observatory.js',

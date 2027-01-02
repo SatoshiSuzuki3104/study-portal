@@ -129,6 +129,28 @@ function element(tag, text = '', className = '') {
   return node;
 }
 
+const key = (scope) => 'nexus.home.steps.v1:' + encodeURIComponent(scope);
+export function readSteps(target) {
+  const raw = localStorage.getItem(key(target));
+  if (raw === null) return {};
+  const parsed = JSON.parse(raw);
+  if (
+    !parsed ||
+    Array.isArray(parsed) ||
+    typeof parsed !== 'object' ||
+    Object.keys(parsed).length > MAX_DAYS ||
+    Object.entries(parsed).some(
+      ([day, row]) =>
+        !validDay(day) ||
+        !validSteps(row?.steps) ||
+        !['CSV', '手入力'].includes(row.source) ||
+        !Number.isFinite(Date.parse(row.updated)),
+    )
+  )
+    throw Error('保存データを読み取れません。上書きせず停止しました。');
+  return parsed;
+}
+
 function start() {
   const station = document.querySelector('#homePane .home-station');
   if (!station || document.getElementById('homePedometer')) return;
@@ -171,7 +193,6 @@ function start() {
   station.append(root);
   const find = (name) => root.querySelector('[data-' + name + ']');
   const currentScope = () => window.portalDiscoveryContext?.()?.scope || null;
-  const key = (scope) => 'nexus.home.steps.v1:' + encodeURIComponent(scope);
   const dateInput = find('date');
   const valueInput = find('value');
   let scope = null;
@@ -236,34 +257,13 @@ function start() {
     const payload = pendingPhone;
     pendingPhone = null;
     try {
-      const previous = read(scope);
+      const previous = readSteps(scope);
       const next = acceptPhoneTotal(previous, payload, localStorage.getItem(tokenKey(scope)));
       if (next !== previous) save(scope, next);
       find('phone-status').textContent = 'スマホから歩数を取り込みました。';
     } catch (error) {
       find('phone-status').textContent = error.message;
     }
-  }
-
-  function read(target) {
-    const raw = localStorage.getItem(key(target));
-    if (raw === null) return {};
-    const parsed = JSON.parse(raw);
-    if (
-      !parsed ||
-      Array.isArray(parsed) ||
-      typeof parsed !== 'object' ||
-      Object.keys(parsed).length > MAX_DAYS ||
-      Object.entries(parsed).some(
-        ([day, row]) =>
-          !validDay(day) ||
-          !validSteps(row?.steps) ||
-          !['CSV', '手入力'].includes(row.source) ||
-          !Number.isFinite(Date.parse(row.updated)),
-      )
-    )
-      throw Error('保存データを読み取れません。上書きせず停止しました。');
-    return parsed;
   }
 
   function render() {
@@ -344,7 +344,7 @@ function start() {
     find('link').hidden = true;
     try {
       if (scope) {
-        records = read(scope);
+        records = readSteps(scope);
         available = true;
       } else find('status').textContent = '保存先を確認しています。';
     } catch (error) {
@@ -360,6 +360,7 @@ function start() {
     if (Object.keys(next).length > MAX_DAYS) throw Error('記録の保存上限に達しました。');
     localStorage.setItem(key(target), JSON.stringify(next));
     records = next;
+    window.dispatchEvent(new Event('nexus-award-check'));
     render();
   }
 
@@ -378,7 +379,7 @@ function start() {
         !validSteps(steps)
       )
         throw Error('日付と歩数を確認してください。');
-      const previous = read(target);
+      const previous = readSteps(target);
       if (
         previous[day] &&
         previous[day].steps !== steps &&
@@ -402,7 +403,7 @@ function start() {
       if (file.size > 300000) throw Error('CSVファイルが大きすぎます。');
       const totals = parseStepsCsv(await file.text());
       if (target !== currentScope()) throw Error('アカウントが切り替わりました。');
-      save(target, addTotals(read(target), totals));
+      save(target, addTotals(readSteps(target), totals));
       find('status').textContent = 'CSVを取り込みました（同一日の同一値は重複保存しません）。';
     } catch (error) {
       find('status').textContent = error.message;
