@@ -779,6 +779,7 @@ const TODAY_STYLE = `
 #homeTodayFacts .nx-today-header { display:flex; align-items:baseline; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
 #homeTodayFacts .nx-today-header h2 { margin:0; font-size:16px; }
 #homeTodayFacts .nx-today-date { font-size:12px; font-weight:600; white-space:nowrap; color:var(--mut,#526272); }
+#homeTodayFacts .nx-today-date > span { color:var(--mut,#526272); }
 #homeTodayFacts .nx-today-date[data-weekday="6"] { color:#2365ad; color:light-dark(#2365ad,#93c5fd); }
 #homeTodayFacts .nx-today-date[data-weekday="0"] { color:#bd263a; color:light-dark(#bd263a,#ffa3af); }
 #homeTodayFacts .nx-day-events { margin:0 0 12px; }
@@ -990,7 +991,7 @@ function renderAnnualEvents(output, date, entries) {
   const month = date.slice(5, 7);
   note.append(
     sourceLink('https://zatsuneta.com/category/anniversary' + month + '.html', '記念日一覧'),
-    ' ／ 参考情報（制定元未照合）・テーマイメージ（AI・共用）',
+    ' ／ 月別一覧と照合（制定元は未確認）・テーマイメージ（AI・共用）',
   );
   if (date === '2027-01-02') {
     note.append(
@@ -1026,7 +1027,9 @@ function start() {
     const headingDate = find('heading-date');
     headingDate.dateTime = date;
     headingDate.dataset.weekday = String(weekday);
-    headingDate.textContent = text;
+    const day = document.createElement('span');
+    day.textContent = dayTitle(date);
+    headingDate.replaceChildren(day, text.slice(day.textContent.length));
     const annual = annualEventsFor(date);
     const events = find('events');
     const dateBox = find('holiday');
