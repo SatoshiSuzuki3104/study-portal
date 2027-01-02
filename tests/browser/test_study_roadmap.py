@@ -888,9 +888,31 @@ def run_grove(browser, width):
     assert dialog.get_by_text("✓ 加工可能", exact=True).is_visible()
     assert dialog.locator(".nx-stock .nx-material-icon").first.is_visible()
     assert dialog.get_by_text("トマト × 3", exact=True).is_visible()
-    assert dialog.get_by_text("加工レシピ 50種", exact=False).is_visible()
+    workshop = dialog.locator(".nx-processing")
+    assert workshop.get_by_text("530種", exact=True).first.is_visible()
+    assert workshop.locator(".nx-processing-item").count() == 40
+    assert workshop.locator(".nx-processing-item .nx-material-icon").count() == 40
+    assert workshop.locator(".nx-processing-hero-art .nx-material-icon").is_visible()
+    assert workshop.get_by_role("group", name="加工品一覧").is_visible()
     recipe_search = dialog.get_by_role("searchbox", name="素材・加工品を検索")
     recipe_picker = dialog.get_by_role("combobox", name="加工レシピを選択")
+    workshop.get_by_role("button", name="次の40件").click()
+    assert workshop.get_by_text("41–80 / 530", exact=True).is_visible()
+    assert workshop.locator(".nx-processing-item").first.get_attribute("aria-pressed") == "true"
+    assert workshop.evaluate("el => el.scrollWidth <= el.clientWidth + 1")
+    assert workshop.locator(".nx-processing-shelf").evaluate("el => el.scrollTop === 0")
+    recipe_search.fill("雑穀粉")
+    assert recipe_picker.input_value() == "workshop-059"
+    assert workshop.get_by_text("工房の創作料理（ゲーム内）", exact=True).is_visible()
+    assert workshop.get_by_role("button", name="創作料理を完成").is_disabled()
+    recipe_search.fill("栗クリーム")
+    assert recipe_picker.input_value() == "chestnut-cream"
+    assert workshop.get_by_text("栗の深い甘み", exact=False).is_visible()
+    assert workshop.get_by_role("button", name="栗クリームを作る").is_disabled()
+    workshop.get_by_role("button", name="栗ペーストへ移動", exact=True).click()
+    assert recipe_picker.input_value() == "chestnut-paste"
+    workshop.get_by_role("button", name="栗クリームへ移動", exact=True).click()
+    assert recipe_picker.input_value() == "chestnut-cream"
     recipe_search.fill("ピザソース")
     assert recipe_picker.input_value() == "pizza-sauce"
     assert dialog.get_by_role("button", name="ピザソースを作る", exact=True).is_disabled()
@@ -1020,7 +1042,8 @@ def run_grove(browser, width):
         const image = new Image();
         image.src = url;
         await image.decode();
-        if (image.naturalWidth !== 896 || image.naturalHeight !== 512) return false;
+        const workshop = url.includes('/workshop-');
+        if (image.naturalWidth !== (workshop ? 1000 : 896) || image.naturalHeight !== (workshop ? 1000 : 512)) return false;
       }
       return positions.size === items.length;
     }""")
@@ -1170,7 +1193,9 @@ def run_kitchen(browser, width):
     assert kitchen.get_by_role("button", name="デミ風ハンバーグ", exact=True).is_visible()
     assert kitchen.locator(".nx-kitchen-detail .nx-recipe-generated").is_visible()
     kitchen.get_by_role("button", name="絞り込み解除").click()
-    kitchen.get_by_role("combobox", name="食材から探す").select_option("pumpkin")
+    kitchen.get_by_role("combobox", name="食材から探す").select_option(
+        "ingredient-workshop-raw-282"
+    )
     assert kitchen.get_by_role("button", name="かぼちゃのポタージュ", exact=True).is_visible()
     assert kitchen.locator(".nx-kitchen-ingredient .nx-material-icon").first.is_visible()
     kitchen.get_by_role("button", name="絞り込み解除").click()

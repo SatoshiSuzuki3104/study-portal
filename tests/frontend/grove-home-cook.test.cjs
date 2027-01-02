@@ -33,3 +33,20 @@ test('home cooking requires consent, idle matching scope and ingredients, once p
   for (const { materialId, units } of recipe.ingredients)
     assert.equal(saved.grove.ecosystem.inventory[materialId], units);
 });
+
+test('existing home auto-cooking consent never spends new workshop materials', async () => {
+  const { createEcosystem } = await import('../../frontend/study/grove-ecosystem.mjs');
+  const { WORKSHOP_MEALS } = await import('../../frontend/study/grove-cuisine-catalog.mjs');
+  const { cookAtHome } = await import('../../frontend/study/grove-ui.mjs');
+  const now = Date.parse('2027-01-02T12:00:00+09:00');
+  const state = createEcosystem('guest', 'workshop-autocook');
+  const recipe = WORKSHOP_MEALS.find((row) => row.id === 'workshop-meal-059');
+  for (const { materialId, units } of recipe.ingredients) {
+    state.inventory[materialId] = units;
+    state.lots.push({ id: materialId, materialId, quantity: units, remaining: units, at: now });
+  }
+  const saved = { grove: { ecosystem: state }, homeAutoCook: true };
+  const before = structuredClone(state);
+  cookAtHome(saved, 'guest', now);
+  assert.deepEqual(saved.grove.ecosystem, before);
+});

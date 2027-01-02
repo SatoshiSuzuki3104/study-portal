@@ -11,10 +11,13 @@ import {
 import { TREE_SPECIES, CELESTIAL_PATTERNS, CELESTIAL_FUSIONS } from './grove-tree-catalog.mjs';
 import {
   GAME_RECIPES,
+  WORKSHOP_MEALS,
   REAL_INGREDIENTS,
   PROCESSING_RECIPES,
   PROCESSED_INGREDIENTS,
 } from './grove-cuisine-catalog.mjs';
+import { WORKSHOP_CANDIDATES } from './grove-workshop-data.mjs';
+import { filterKitchenRecipes } from './grove-kitchen-catalog.mjs';
 import { kitchenPanel } from './grove-kitchen-ui.mjs';
 import { availableHarvestOrdinals } from './grove-mvp.mjs';
 import {
@@ -28,6 +31,7 @@ import {
   fuseCelestialTrees,
   harvestTree,
   processMaterial,
+  recipeChecklist,
   rewardExerciseAnimal,
 } from './grove-ecosystem.mjs';
 import { dateMs, jstDate } from './roadmap-core.mjs';
@@ -1090,20 +1094,44 @@ export function grovePanel({
     for (const [id, quantity] of entries)
       stock.append(withMaterialIcon(node('p', materialName(id) + ' × ' + quantity), id));
     if (!entries.length) card.append(node('p', '収穫した材料がここに入ります。'));
+    const aliases = new Map();
+    for (const [, , original, raw, , , recipeId] of WORKSHOP_CANDIDATES) {
+      const names = aliases.get(recipeId) || [];
+      names.push(original, raw);
+      aliases.set(recipeId, names);
+    }
     const choices = PROCESSING_RECIPES.map((recipe) => {
       const inputs = recipe.inputs.map((input) => {
         const available = state.inventory[input.materialId] || 0;
         return { ...input, available, missing: Math.max(0, input.units - available) };
       });
-      return { recipe, inputs, ready: inputs.every((input) => !input.missing) };
+      return {
+        recipe,
+        inputs,
+        ready: inputs.every((input) => !input.missing),
+        discovered: Object.hasOwn(state.materialDiscoveries, recipe.output.materialId),
+      };
     });
     const readyCount = choices.filter((item) => item.ready).length;
+    const outputs = new Set(choices.map(({ recipe }) => recipe.output.materialId));
+    const discoveredCount = [...outputs].filter((id) =>
+      Object.hasOwn(state.materialDiscoveries, id),
+    ).length;
     const processing = section('加工工房');
-    processing.append(
-      node('small', '加工レシピ ' + choices.length + '種 ｜ 今すぐ加工可能 ' + readyCount + '種'),
-    );
-    const menu = node('div', '', 'nx-menu');
-    const details = node('div');
+    processing.classList.add('nx-processing');
+    const summary = node('div', '', 'nx-processing-summary');
+    for (const [value, label] of [
+      [choices.length + '種', '加工レシピ'],
+      [readyCount + '種', '今すぐ加工可能'],
+      [discoveredCount + ' / ' + outputs.size, '完成品の発見'],
+    ]) {
+      const stat = node('div');
+      stat.append(node('strong', value), node('small', label));
+      summary.append(stat);
+    }
+    processing.append(summary);
+    const menu = node('div', '', 'nx-menu nx-processing-menu');
+    const details = node('div', '', 'nx-processing-detail');
     const category = select(
       '加工カテゴリ',
       [
@@ -1121,6 +1149,8 @@ export function grovePanel({
       [
         ['', 'すべてのレシピ'],
         ['ready', '今すぐ加工可能'],
+        ['undiscovered', '未発見の完成品'],
+        ['discovered', '発見済みの完成品'],
       ],
       '',
       filterRecipes,
@@ -1131,22 +1161,61 @@ export function grovePanel({
     search.setAttribute('aria-label', '素材・加工品を検索');
     search.addEventListener('input', filterRecipes);
     const results = node('strong');
-    const preferred = lastEvent?.type === 'process' ? lastEvent.processingId : choices[0].recipe.id;
+    results.setAttribute('role', 'status');
+    const cookedMaterial =
+      lastEvent?.type === 'cook' &&
+      WORKSHOP_MEALS.find((meal) => meal.id === lastEvent.recipeId)?.workshopMaterialId;
+    const preferred =
+      lastEvent?.type === 'process'
+        ? lastEvent.processingId
+        : (cookedMaterial &&
+            choices.find(({ recipe }) => recipe.output.materialId === cookedMaterial)?.recipe.id) ||
+          choices[0].recipe.id;
     const chosen = select('加工レシピを選択', [], '', draw);
-    menu.append(category, availability, search, results, chosen);
+    const shelf = node('div', '', 'nx-processing-shelf');
+    shelf.setAttribute('role', 'group');
+    shelf.setAttribute('aria-label', '加工品一覧');
+    const cards = new Map();
+    const pageSize = 40;
+    let page = 0;
+    let matches = [];
+    const paging = node('div', '', 'nx-processing-pagination');
+    function changePage(offset) {
+      chosen.value = matches[(page + offset) * pageSize].recipe.id;
+      draw();
+    }
+    const previousPage = button('前の40件', () => changePage(-1));
+    const nextPage = button('次の40件', () => changePage(1));
+    const pageStatus = node('small');
+    paging.append(previousPage, pageStatus, nextPage);
+    const clear = button('絞り込み解除', () => {
+      clearFilters();
+      filterRecipes();
+    });
+    menu.append(category, availability, search, clear, results, chosen, paging, shelf);
     processing.append(menu, details);
+
+    function clearFilters() {
+      category.value = '';
+      availability.value = '';
+      search.value = '';
+    }
 
     function filterRecipes() {
       const query = search.value.trim().toLowerCase();
-      const matches = choices.filter(({ recipe, ready }) => {
+      matches = choices.filter(({ recipe, ready, discovered }) => {
         const names = [
           recipe.name,
           recipe.category,
+          recipe.description,
+          ...(aliases.get(recipe.id) || []),
           ...recipe.inputs.map((input) => materialName(input.materialId)),
         ];
         return (
           (!category.value || recipe.category === category.value) &&
-          (!availability.value || ready) &&
+          (availability.value !== 'ready' || ready) &&
+          (availability.value !== 'undiscovered' || !discovered) &&
+          (availability.value !== 'discovered' || discovered) &&
           (!query || names.some((name) => name.toLowerCase().includes(query)))
         );
       });
@@ -1162,20 +1231,105 @@ export function grovePanel({
         ? previous
         : matches.find((item) => item.ready)?.recipe.id || matches[0]?.recipe.id || '';
       results.textContent = matches.length + '件表示';
+      page = Math.max(
+        0,
+        Math.floor(matches.findIndex(({ recipe }) => recipe.id === chosen.value) / pageSize),
+      );
+      paintShelf();
       draw();
     }
 
+    function paintShelf() {
+      const start = page * pageSize;
+      previousPage.disabled = page === 0;
+      nextPage.disabled = start + pageSize >= matches.length;
+      pageStatus.textContent = matches.length
+        ? start + 1 + '–' + Math.min(start + pageSize, matches.length) + ' / ' + matches.length
+        : '0件';
+      shelf.scrollTop = 0;
+      cards.clear();
+      shelf.replaceChildren(
+        ...matches.slice(start, start + pageSize).map(({ recipe, ready, discovered, inputs }) => {
+          const item = button('', () => jumpRecipe(recipe.id));
+          item.className = 'nx-processing-item';
+          item.setAttribute('aria-label', recipe.name + 'の加工詳細');
+          const title = node('span', recipe.name);
+          const available = inputs.filter((input) => !input.missing).length;
+          item.append(
+            withMaterialIcon(node('span', '', 'nx-processing-art'), recipe.output.materialId),
+            title,
+            node(
+              'small',
+              ready ? '作れる' : '材料 ' + available + '/' + inputs.length,
+              ready ? 'nx-ready' : 'nx-short',
+            ),
+            node('small', discovered ? '発見済み' : '未発見'),
+          );
+          cards.set(recipe.id, item);
+          return item;
+        }),
+      );
+      for (const [id, item] of cards)
+        item.setAttribute('aria-pressed', String(id === chosen.value));
+    }
+
+    function jumpRecipe(recipeId) {
+      if (!matches.some(({ recipe }) => recipe.id === recipeId)) {
+        clearFilters();
+        filterRecipes();
+      }
+      chosen.value = recipeId;
+      draw();
+      details.querySelector('h3')?.focus({ preventScroll: true });
+      details.scrollIntoView({ block: 'start' });
+    }
+
+    function appendRelated(title, recipes) {
+      if (!recipes.length) return;
+      const related = node('div', '', 'nx-processing-related');
+      related.append(node('strong', title));
+      for (const candidate of recipes) {
+        related.append(
+          withMaterialIcon(
+            button(candidate.name + 'へ移動', () => jumpRecipe(candidate.id)),
+            candidate.output.materialId,
+          ),
+        );
+      }
+      details.append(related);
+    }
+
     function draw() {
+      const index = matches.findIndex(({ recipe }) => recipe.id === chosen.value);
+      if (index >= 0 && Math.floor(index / pageSize) !== page) {
+        page = Math.floor(index / pageSize);
+        paintShelf();
+      }
+      for (const [id, item] of cards)
+        item.setAttribute('aria-pressed', String(id === chosen.value));
       const selected = choices.find(({ recipe }) => recipe.id === chosen.value);
       if (!selected) {
         details.replaceChildren(node('p', '該当する加工レシピがありません。'));
         return;
       }
-      const { recipe, inputs, ready } = selected;
+      const { recipe, inputs, ready, discovered } = selected;
       const output = recipe.output;
       const ingredients = node('div', '', 'nx-stock');
+      const hero = node('div', '', 'nx-processing-hero');
+      const heading = node('h3', recipe.name);
+      heading.tabIndex = -1;
+      const intro = node('div');
+      intro.append(
+        node('small', recipe.category + ' ｜ ' + (discovered ? '発見済み' : '未発見')),
+        heading,
+        node('p', recipe.description),
+      );
+      hero.append(
+        withMaterialIcon(node('div', '', 'nx-processing-hero-art'), output.materialId),
+        intro,
+      );
       details.replaceChildren(
-        node('h3', recipe.name),
+        hero,
         node('strong', ready ? '✓ 加工可能' : '材料不足', ready ? 'nx-ready' : 'nx-short'),
         node('p', '材料 ｜ 所持数 / 必要数'),
         ingredients,
@@ -1208,15 +1362,68 @@ export function grovePanel({
         ),
         node('small', recipe.note),
       );
-      const next = PROCESSING_RECIPES.filter((candidate) =>
-        candidate.inputs.some((input) => input.materialId === output.materialId),
+      appendRelated(
+        '不足素材を加工する',
+        PROCESSING_RECIPES.filter((candidate) =>
+          inputs.some((input) => input.missing && input.materialId === candidate.output.materialId),
+        ),
       );
-      if (next.length)
-        details.append(node('p', 'さらに加工：' + next.map((item) => item.name).join('、')));
+      appendRelated(
+        'さらに加工',
+        PROCESSING_RECIPES.filter((candidate) =>
+          candidate.inputs.some((input) => input.materialId === output.materialId),
+        ),
+      );
+      const dishes = GAME_RECIPES.filter(
+        (dish) =>
+          !dish.workshopMaterialId &&
+          dish.ingredients.some((ingredient) => ingredient.materialId === output.materialId),
+      );
+      if (dishes.length)
+        details.append(
+          node('p', '森の料理で使う：' + dishes.map((dish) => dish.name).join('、')),
+          button('森の料理を開く', () => onView('cuisine')),
+        );
+      const kitchenDishes = filterKitchenRecipes({ ingredient: output.materialId });
+      if (kitchenDishes.length)
+        details.append(
+          node('p', 'おうちレシピの対応食材：' + kitchenDishes.map((dish) => dish.name).join('、')),
+          button('おうちレシピを開く', () => onView('kitchen')),
+        );
+      const meal = WORKSHOP_MEALS.find((dish) => dish.workshopMaterialId === output.materialId);
+      if (meal) {
+        const checklist = recipeChecklist(state, meal.id);
+        const mealMaterials = node('div', '', 'nx-stock');
+        for (const input of checklist) {
+          mealMaterials.append(
+            withMaterialIcon(
+              node(
+                'p',
+                materialName(input.materialId) + ' ' + input.available + ' / ' + input.units,
+                input.ready ? 'nx-ready' : 'nx-short',
+              ),
+              input.materialId,
+            ),
+          );
+        }
+        const card = node('div', '', 'nx-processing-related');
+        card.append(
+          node('strong', '工房の創作料理（ゲーム内）'),
+          node('p', meal.name),
+          mealMaterials,
+          node('small', 'ゲーム内の完成料理です。現実の調理法ではありません。'),
+          button(
+            '創作料理を完成',
+            () => run('cook', { recipeId: meal.id }),
+            checklist.some((input) => !input.ready),
+          ),
+        );
+        details.append(card);
+      }
     }
 
     filterRecipes();
-    wrapper.append(card, processing);
+    wrapper.append(processing, card);
   } else if (view === 'fusion') {
     const card = section('樹木の合成');
     const options = trees.map((tree) => [
@@ -1317,8 +1524,10 @@ export function cookAtHome(saved, scope, now) {
     state.events.some((event) => event.at > now || event.id === id)
   )
     return;
-  const recipe = GAME_RECIPES.find((item) =>
-    item.ingredients.every((row) => state.inventory[row.materialId] >= row.units),
+  const recipe = GAME_RECIPES.find(
+    (item) =>
+      !item.workshopMaterialId &&
+      item.ingredients.every((row) => state.inventory[row.materialId] >= row.units),
   );
   if (!recipe) return;
   saved.grove.ecosystem = cookRecipe(

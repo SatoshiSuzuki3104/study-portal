@@ -1,3 +1,12 @@
+import {
+  WORKSHOP_CANDIDATES,
+  WORKSHOP_GROUPS,
+  WORKSHOP_RAW_ROWS,
+  WORKSHOP_ADDITIONAL_REAL_ROWS,
+  WORKSHOP_PRODUCT_ROWS,
+  WORKSHOP_RECIPE_ROWS,
+} from './grove-workshop-data.mjs';
+
 // Original, general home-cooking examples for two servings. Game units are
 // independent from real-world quantities. Fantasy items are never real ingredients.
 const PANTRY_ROWS = [
@@ -52,7 +61,14 @@ const PANTRY_ROWS = [
 ];
 
 export const PANTRY_TREES = Object.freeze(
-  PANTRY_ROWS.map(([id, name, category]) =>
+  [
+    ...PANTRY_ROWS,
+    ...WORKSHOP_RAW_ROWS.map(([id, name, category]) => [
+      id.slice('ingredient-'.length),
+      name,
+      category,
+    ]),
+  ].map(([id, name, category]) =>
     Object.freeze({
       id: 'pantry-' + id,
       name: name + 'の木',
@@ -107,16 +123,35 @@ const PROCESSED_ROWS = [
   ['chestnut-paste', '栗ペースト', 'food'],
   ['fruit-mix-juice', 'ミックスジュース', 'food'],
   ['fruit-yogurt', 'フルーツヨーグルト', 'food'],
+  ['dried-apple', 'ドライりんご', 'food'],
+  ['apple-syrup', 'りんごシロップ', 'seasoning'],
+  ['apple-cinnamon-jam', 'りんごシナモンジャム', 'food'],
+  ['banana-milk', 'バナナミルク', 'food'],
+  ['carrot-apple-juice', 'にんじんりんごジュース', 'food'],
+  ['tomato-onion-sauce', 'トマトオニオンソース', 'seasoning'],
+  ['tomato-dressing', 'トマトドレッシング', 'seasoning'],
+  ['onion-dressing', '玉ねぎドレッシング', 'seasoning'],
+  ['ginger-syrup', 'しょうがシロップ', 'seasoning'],
+  ['ginger-soy-sauce', 'しょうが醤油だれ', 'seasoning'],
+  ['garlic-butter', 'ガーリックバター', 'seasoning'],
+  ['cheese-sauce', 'チーズソース', 'seasoning'],
+  ['yogurt-sauce', 'ヨーグルトソース', 'seasoning'],
+  ['rice-cracker', '米粉せんべい', 'staple'],
+  ['chestnut-cream', '栗クリーム', 'food'],
 ];
 
 export const PROCESSED_INGREDIENTS = Object.freeze(
-  PROCESSED_ROWS.map(([id, name, category]) =>
-    Object.freeze({ id: 'ingredient-' + id, name, category }),
-  ),
+  [
+    ...PROCESSED_ROWS.map(([id, name, category]) => ['ingredient-' + id, name, category]),
+    ...WORKSHOP_PRODUCT_ROWS,
+  ].map(([id, name, category]) => Object.freeze({ id, name, category })),
 );
 
 export const REAL_INGREDIENTS = Object.freeze([
   Object.freeze({ id: 'tree-material-chestnut', name: '栗', category: 'food' }),
+  ...WORKSHOP_ADDITIONAL_REAL_ROWS.map(([id, name, category]) =>
+    Object.freeze({ id, name, category }),
+  ),
   ...PANTRY_TREES.map((tree) =>
     Object.freeze({ id: tree.materialId, name: tree.materialName, category: tree.category }),
   ),
@@ -436,17 +471,231 @@ const PROCESSING_ROWS = [
     'fruit-yogurt',
     1,
   ],
+  ['dried-apple', '保存加工', [['apple', 2]], 'dried-apple', 1],
+  [
+    'apple-syrup',
+    '保存加工',
+    [
+      ['apple-juice', 1],
+      ['sugar', 1],
+    ],
+    'apple-syrup',
+    1,
+  ],
+  [
+    'apple-cinnamon-jam',
+    '保存加工',
+    [
+      ['apple-jam', 1],
+      ['cinnamon-sugar', 1],
+    ],
+    'apple-cinnamon-jam',
+    1,
+  ],
+  [
+    'banana-milk',
+    '乳製品',
+    [
+      ['banana-puree', 1],
+      ['milk', 1],
+    ],
+    'banana-milk',
+    1,
+  ],
+  [
+    'carrot-apple-juice',
+    '野菜・果物',
+    [
+      ['carrot-juice', 1],
+      ['apple-juice', 1],
+    ],
+    'carrot-apple-juice',
+    1,
+  ],
+  [
+    'tomato-onion-sauce',
+    '調味料・だし',
+    [
+      ['tomato-sauce', 1],
+      ['onion-paste', 1],
+    ],
+    'tomato-onion-sauce',
+    1,
+  ],
+  [
+    'tomato-dressing',
+    '調味料・だし',
+    [
+      ['tomato-juice', 1],
+      ['olive-oil', 1],
+      ['vinegar', 1],
+    ],
+    'tomato-dressing',
+    1,
+  ],
+  [
+    'onion-dressing',
+    '調味料・だし',
+    [
+      ['onion-paste', 1],
+      ['vinegar', 1],
+      ['soy', 1],
+    ],
+    'onion-dressing',
+    1,
+  ],
+  [
+    'ginger-syrup',
+    '保存加工',
+    [
+      ['ginger-paste', 1],
+      ['sugar', 1],
+      ['water', 1],
+    ],
+    'ginger-syrup',
+    1,
+  ],
+  [
+    'ginger-soy-sauce',
+    '調味料・だし',
+    [
+      ['ginger-paste', 1],
+      ['soy', 1],
+    ],
+    'ginger-soy-sauce',
+    1,
+  ],
+  [
+    'garlic-butter',
+    '乳製品',
+    [
+      ['garlic-paste', 1],
+      ['butter', 1],
+    ],
+    'garlic-butter',
+    1,
+  ],
+  [
+    'cheese-sauce',
+    '乳製品',
+    [
+      ['cheese', 1],
+      ['cream', 1],
+    ],
+    'cheese-sauce',
+    1,
+  ],
+  [
+    'yogurt-sauce',
+    '乳製品',
+    [
+      ['yogurt', 1],
+      ['honey', 1],
+    ],
+    'yogurt-sauce',
+    1,
+  ],
+  [
+    'rice-cracker',
+    '穀物・粉類',
+    [
+      ['rice-flour', 1],
+      ['soy', 1],
+    ],
+    'rice-cracker',
+    1,
+  ],
+  [
+    'chestnut-cream',
+    '乳製品',
+    [
+      ['chestnut-paste', 1],
+      ['cream', 1],
+    ],
+    'chestnut-cream',
+    1,
+  ],
 ];
 
 const processingNames = new Map(
   [...REAL_INGREDIENTS, ...PROCESSED_INGREDIENTS].map((row) => [row.id, row.name]),
 );
 
+// Product uses are descriptive only, not real-world manufacturing instructions.
+const PROCESSING_DESCRIPTIONS = {
+  'tomato-ketchup': '甘酸っぱい濃厚なトマトの調味料。オムライスやナポリタンに。',
+  'tomato-puree': 'トマトをなめらかにした素材。スープやソースの土台に。',
+  'tomato-sauce': 'トマトのうまみと酸味が広がるソース。パスタや煮込み料理に。',
+  'dried-tomato': '水分が抜けてうまみが凝縮したトマト。パンやサラダのアクセントに。',
+  'tomato-juice': 'トマトの爽やかな酸味と赤い色を楽しむジュース。',
+  'pizza-sauce': 'トマトとにんにくの香りが広がるピザの土台。',
+  'apple-juice': 'りんごの香りと甘酸っぱさを楽しむ果汁。',
+  'apple-jam': '果肉の甘酸っぱさを閉じ込めたジャム。パンやヨーグルトに。',
+  'apple-compote': 'りんごのやさしい甘みと果肉感を楽しむデザート素材。',
+  'banana-chips': 'バナナの風味を楽しむ薄切りのおやつ。',
+  'banana-puree': 'バナナをなめらかにした素材。ジュースやお菓子に。',
+  'carrot-juice': 'にんじんの鮮やかな橙色と風味を楽しむジュース。',
+  'carrot-puree': 'にんじんをなめらかにしたピューレ。スープやソースの彩りに。',
+  'mashed-potato': 'じゃがいものほくほく感とミルクのまろやかさ。料理の付け合わせに。',
+  'potato-starch': 'じゃがいも由来のでんぷん。料理のとろみ付けや衣に。',
+  'cucumber-pickle': 'きゅうりの歯ごたえと酸味が特徴の加工品。サンドイッチにも。',
+  'pickled-cabbage': 'キャベツの歯ごたえが残るさっぱりした浅漬け。',
+  'fried-onion': '香ばしい玉ねぎ。スープやサラダのトッピングに。',
+  'onion-paste': '玉ねぎの甘みを生かしたペースト。ソースの土台に。',
+  'garlic-paste': 'にんにくの香りをすぐに使えるペースト状の素材。',
+  'ginger-paste': 'しょうがの爽やかな香りを生かしたペースト。',
+  'chili-oil': '唐辛子の香りと辛みが特徴の調味油。',
+  'garlic-oil': 'にんにくの香りをまとった調味油。パスタの風味付けに。',
+  'ground-sesame': 'ごまの香ばしさが広がる調味素材。和え物などに。',
+  'sesame-oil': 'ごま特有の香ばしさが特徴の油。炒め物や和え物に。',
+  'kombu-dashi': '昆布由来のうまみが特徴のだし。汁物や煮物の土台に。',
+  'bonito-dashi': 'かつお節の香りとうまみを楽しむだし。',
+  cream: '乳のまろやかなコクが特徴。お菓子やクリームソースに。',
+  butter: '乳の風味豊かな固形の油脂。パンや焼き菓子に。',
+  yogurt: '爽やかな酸味の発酵乳。果物やソースのお供に。',
+  cheese: '乳のうまみが詰まった素材。グラタンやサンドイッチに。',
+  'condensed-milk': '牛乳の風味と濃厚な甘みを持つ乳製品。お菓子のアクセントに。',
+  'milk-powder': '乳を粉末状に加工した素材。パンや焼き菓子に。',
+  'rice-flour': '米を粉状にした素材。米粉のお菓子や衣の材料に。',
+  pasta: '小麦粉の生地から作る麺類。ソースに合わせる主食。',
+  bread: '小麦の香りが広がる食パン。朝食やサンドイッチに。',
+  'bread-crumbs': 'パンを細かくした素材。フライの衣などに。',
+  toast: '表面が香ばしく焼けたパン。ジャムやバターと相性がよい。',
+  mayonnaise: '卵と油、酢を使うまろやかなソース。サラダやサンドイッチに。',
+  'egg-mayo': '卵のコクとマヨネーズの風味。サンドイッチの具に。',
+  'sesame-dressing': 'ごまの豊かな香りと酸味が特徴のドレッシング。',
+  'teriyaki-sauce': 'しょうゆのうまみと甘みが重なる照り焼きのたれ。',
+  'sweet-vinegar': '甘みと酸味を合わせた調味料。和え物などに。',
+  'miso-sauce': '味噌のコクを生かしたたれ。野菜や焼き物に。',
+  'honey-butter': 'はちみつの甘い香りとバターのコク。パンに添えて。',
+  'cinnamon-sugar': 'シナモンの香りをまとった砂糖。トーストやお菓子に。',
+  'dried-wakame': '海藻の風味を楽しむ乾燥素材。汁物や和え物に。',
+  'chestnut-paste': '栗のほっくりした甘みを生かした素材。お菓子に。',
+  'fruit-mix-juice': 'りんごとバナナの風味を重ねたミックスジュース。',
+  'fruit-yogurt': '果物の甘酸っぱさとヨーグルトの爽やかさ。',
+  'dried-apple': '甘みと香りが凝縮された薄切りの果実。おやつやシリアルの彩りに。',
+  'apple-syrup': 'りんごの香りを閉じ込めた琥珀色のシロップ。飲み物やデザートに。',
+  'apple-cinnamon-jam': 'りんごの甘酸っぱさにシナモンが香る、トーストに合うジャム。',
+  'banana-milk': 'バナナとミルクのまろやかな口当たり。朝の一杯に。',
+  'carrot-apple-juice': 'にんじんの鮮やかな色にりんごの自然な甘みを重ねたジュース。',
+  'tomato-onion-sauce': 'トマトの酸味と玉ねぎの甘み。煮込み料理やパスタに合うソース。',
+  'tomato-dressing': 'トマトの爽やかさを生かした赤いドレッシング。サラダの彩りに。',
+  'onion-dressing': '玉ねぎの甘みとしょうゆの風味が重なるドレッシング。',
+  'ginger-syrup': 'しょうがの香りと甘みを合わせたシロップ。温かい飲み物にも。',
+  'ginger-soy-sauce': 'しょうがの香りを加えた醤油だれ。豆腐や焼き物の風味付けに。',
+  'garlic-butter': 'にんにくの香ばしい風味が広がるバター。パンや野菜に。',
+  'cheese-sauce': 'チーズのコクを生かしたクリーミーなソース。温野菜やグラタンに。',
+  'yogurt-sauce': 'ヨーグルトの酸味とはちみつの甘み。果物やお菓子のお供に。',
+  'rice-cracker': '米粉を使った香ばしい焼き菓子。しょうゆの風味が特徴。',
+  'chestnut-cream': '栗の深い甘みとクリームのなめらかさ。モンブランを思わせる素材。',
+};
+
 export const PROCESSING_RECIPES = Object.freeze([
   Object.freeze({
     id: 'tomato-ketchup',
     name: 'ケチャップ',
     category: '調味料・だし',
+    description: PROCESSING_DESCRIPTIONS['tomato-ketchup'],
     inputs: Object.freeze([Object.freeze({ materialId: 'ingredient-tomato', units: 3 })]),
     output: Object.freeze({ materialId: 'ingredient-ketchup', units: 1 }),
     note: 'ゲーム内加工：トマト3個でケチャップ1個。実際のケチャップには酢・糖・塩なども使います。',
@@ -457,6 +706,7 @@ export const PROCESSING_RECIPES = Object.freeze([
       id,
       name: label || processingNames.get(materialId),
       category,
+      description: PROCESSING_DESCRIPTIONS[id],
       inputs: Object.freeze(
         inputs.map(([key, count]) =>
           Object.freeze({
@@ -469,6 +719,17 @@ export const PROCESSING_RECIPES = Object.freeze([
       note: '森のゲーム内加工です。個数・工程は実際の食品製造とは異なります。',
     });
   }),
+  ...WORKSHOP_RECIPE_ROWS.map(([id, group, name, input, output]) =>
+    Object.freeze({
+      id,
+      name,
+      category: WORKSHOP_GROUPS[group - 1],
+      description: processingNames.get(output) + '（' + WORKSHOP_GROUPS[group - 1] + '）',
+      inputs: Object.freeze([Object.freeze({ materialId: input, units: 2 })]),
+      output: Object.freeze({ materialId: output, units: 1 }),
+      note: '森のゲーム内加工：代表素材のみを消費します。実際の食品製造の原材料・配合・工程ではありません。',
+    }),
+  ),
 ]);
 
 // Ingredient rows contain pantry key (or explicit animal material), display
@@ -1352,4 +1613,93 @@ export const FANTASY_RECIPES = Object.freeze([
   }),
 ]);
 
-export const GAME_RECIPES = Object.freeze([...RECIPES, ...FANTASY_RECIPES]);
+// Explicit, game-only serving ideas for the 50 workshop families. They do not
+// describe real-food formulas or change the existing real-cuisine catalog.
+const WORKSHOP_SERVINGS = [
+  ['焼き菓子', 'egg', 'sugar'],
+  ['だし仕立て', 'dashi', 'onion'],
+  ['トマトのパスタ仕立て', 'tomato', 'olive-oil'],
+  ['香ばしい焼き物', 'butter'],
+  ['米の一皿', 'dashi'],
+  ['焼き菓子', 'egg', 'sugar'],
+  ['とろみのある煮物', 'dashi', 'carrot'],
+  ['豆の煮物', 'soy', 'dashi'],
+  ['和風野菜仕立て', 'cabbage'],
+  ['豆と野菜の一皿', 'cabbage'],
+  ['温野菜仕立て', 'potato'],
+  ['種実の焼き菓子', 'flour', 'egg'],
+  ['チーズトースト仕立て', 'bread'],
+  ['チーズの一皿', 'bread'],
+  ['ミルクデザート仕立て', 'milk', 'sugar'],
+  ['クリームの一皿', 'bread'],
+  ['肉と野菜の一皿', 'onion'],
+  ['肉と野菜の一皿', 'onion'],
+  ['野菜スープ仕立て', 'carrot', 'onion'],
+  ['香味野菜仕立て', 'potato'],
+  ['魚とご飯の一皿', 'rice'],
+  ['だし香る豆腐仕立て', 'tofu'],
+  ['魚介の煮物', 'dashi'],
+  ['魚介風味の温野菜', 'cabbage'],
+  ['海藻とご飯の一皿', 'rice'],
+  ['トマト風味のパスタ', 'pasta'],
+  ['保存野菜とご飯の一皿', 'rice'],
+  ['香味野菜のスープ', 'carrot', 'water'],
+  ['野菜のなめらか仕立て', 'milk'],
+  ['きのこ風味のご飯', 'rice'],
+  ['風味豊かな野菜ソース', 'onion'],
+  ['果実のデザート仕立て', 'yogurt'],
+  ['ジャムトースト仕立て', 'bread'],
+  ['果実の焼き菓子', 'flour', 'egg'],
+  ['甘い焼き菓子', 'flour', 'egg'],
+  ['カカオのお菓子仕立て', 'milk', 'sugar'],
+  ['香りのデザート仕立て', 'milk', 'sugar'],
+  ['香辛料香る温野菜', 'potato'],
+  ['スパイス風味の煮物', 'potato', 'onion'],
+  ['香草の温野菜', 'potato'],
+  ['ソースの温野菜仕立て', 'potato'],
+  ['辛味香る豆腐仕立て', 'tofu'],
+  ['香草ソースのパスタ', 'pasta'],
+  ['彩りサラダ仕立て', 'cabbage'],
+  ['発酵素材の野菜仕立て', 'carrot'],
+  ['果実調味の一皿', 'bread'],
+  ['カレー風味の煮物', 'potato', 'onion'],
+  ['豆・野菜のディップ仕立て', 'bread'],
+  ['デザートの素材仕立て', 'milk', 'sugar'],
+  ['製菓素材の焼き物', 'flour', 'egg', 'milk'],
+];
+const usedInOriginalCuisine = new Set(
+  [...RECIPES, ...FANTASY_RECIPES].flatMap((recipe) =>
+    recipe.ingredients.map((item) => item.materialId),
+  ),
+);
+const workshopMeals = new Map();
+for (const [number, group, , , , materialId] of WORKSHOP_CANDIDATES) {
+  if (usedInOriginalCuisine.has(materialId) || workshopMeals.has(materialId)) continue;
+  const [serving, ...pantry] = WORKSHOP_SERVINGS[group - 1];
+  const name = processingNames.get(materialId);
+  const ingredients = [...new Set([materialId, ...pantry.map((id) => 'ingredient-' + id)])];
+  workshopMeals.set(
+    materialId,
+    Object.freeze({
+      id: 'workshop-meal-' + number,
+      name: name + '・' + serving,
+      category: '工房の創作料理（ゲーム内）',
+      servings: 1,
+      workshopMaterialId: materialId,
+      ingredients: Object.freeze(
+        ingredients.map((key) =>
+          Object.freeze({
+            materialId: key,
+            units: 1,
+            amount: '1個（ゲーム内）',
+          }),
+        ),
+      ),
+      steps: Object.freeze([
+        '工房の加工品と森の素材を使うゲーム内の創作料理です。現実の調理法・配合を示すものではありません。',
+      ]),
+    }),
+  );
+}
+export const WORKSHOP_MEALS = Object.freeze([...workshopMeals.values()]);
+export const GAME_RECIPES = Object.freeze([...RECIPES, ...FANTASY_RECIPES, ...WORKSHOP_MEALS]);

@@ -13,6 +13,7 @@ import {
 import {
   GAME_RECIPES,
   REAL_INGREDIENTS,
+  PROCESSED_INGREDIENTS,
   FANTASY_FLAVOURS,
   PROCESSING_RECIPES,
 } from './grove-cuisine-catalog.mjs';
@@ -565,6 +566,7 @@ export function recipeChecklist(state, recipeId) {
       ...ingredient,
       name:
         REAL_INGREDIENTS.find((row) => row.id === ingredient.materialId)?.name ??
+        PROCESSED_INGREDIENTS.find((row) => row.id === ingredient.materialId)?.name ??
         FANTASY_FLAVOURS.find((row) => row.materialId === ingredient.materialId)?.name ??
         ingredient.materialId,
       available,
