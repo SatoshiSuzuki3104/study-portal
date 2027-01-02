@@ -219,3 +219,44 @@ test('expandable calendar guide covers every supported daily value without addit
     }
   }
 });
+
+test('the 2027 edition covers exactly 365 dates with three editorial entries and valid local artwork', async () => {
+  const { annualEventsFor, eventDatePresentation } = await import('../../frontend/home/today.mjs');
+  const { DAILY_EVENTS, EVENT_THEMES } = await import('../../frontend/home/today-events.mjs');
+  const fs = require('node:fs');
+  const path = require('node:path');
+  assert.equal(Object.keys(DAILY_EVENTS).length, 365);
+  const themes = new Set();
+  let count = 0;
+  for (let stamp = Date.UTC(2027, 0, 1); stamp < Date.UTC(2028, 0, 1); stamp += 86400000) {
+    const date = new Date(stamp).toISOString().slice(0, 10);
+    const entries = annualEventsFor(date);
+    assert.equal(entries?.length, 3, date);
+    assert.equal(new Set(entries.map(([title]) => title)).size, 3, date);
+    for (const [title, description, tile] of entries) {
+      assert.ok(title.length > 0 && description.length > 0, date);
+      assert.ok(Number.isInteger(tile) && EVENT_THEMES[tile], date);
+      themes.add(tile);
+      count += 1;
+    }
+  }
+  assert.equal(count, 1095);
+  assert.equal(EVENT_THEMES.length, 32);
+  assert.equal(themes.size, 32);
+  for (const index of [0, 1]) {
+    const asset = fs.readFileSync(
+      path.resolve(__dirname, '../../assets/home-koyomi/event-atlas-' + index + '.webp'),
+    );
+    assert.equal(asset.subarray(0, 4).toString(), 'RIFF');
+    assert.equal(asset.subarray(8, 12).toString(), 'WEBP');
+    assert.ok(asset.length < 350000);
+  }
+  assert.deepEqual(
+    annualEventsFor('2027-01-02').map(([title]) => title),
+    ['書き初め', '初夢', 'お正月の遊び'],
+  );
+  assert.equal(annualEventsFor('2027-02-29'), null);
+  assert.equal(annualEventsFor('2028-01-01'), null);
+  assert.deepEqual(eventDatePresentation('2027-01-02'), { weekday: 6, text: '1月2日 土曜日' });
+  assert.deepEqual(eventDatePresentation('2027-01-03'), { weekday: 0, text: '1月3日 日曜日' });
+});

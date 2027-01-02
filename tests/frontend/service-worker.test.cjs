@@ -151,10 +151,10 @@ test('install caches all declared app files and preserves compatibility entrypoi
   assert.ok(w.config.ASSETS.includes('./frontend/study/grove-meadow-art-data.mjs'));
   for (const asset of [
     'assets/startup/observers.webp',
-    'frontend/home/counter.mjs?v=1',
+    'frontend/home/counter.mjs?v=2',
     'frontend/home/achievements.mjs',
-    'frontend/home/hidden-birds.css?v=6',
-    'frontend/home/hidden-birds.mjs?v=7',
+    'frontend/home/hidden-birds.css?v=7',
+    'frontend/home/hidden-birds.mjs?v=9',
     'frontend/home/hidden-bird-art.mjs?v=4',
     'assets/bird-medals/reliefs.webp',
     'assets/bird-medals/ornate.webp',
@@ -759,5 +759,19 @@ test('wrong 200 cannot replace verified art or escape through active cache on 50
     }
     await cache.put(url, new Response(bad));
     assert.equal((await w.fetchEvent(url)).status, 503);
+  }
+});
+
+test('the daily edition and both theme atlases are precached with the HOME module', async () => {
+  const w = worker();
+  await w.lifecycle('install');
+  for (const asset of [
+    'frontend/home/today.mjs?v=2',
+    'frontend/home/today-events.mjs',
+    'assets/home-koyomi/event-atlas-0.webp',
+    'assets/home-koyomi/event-atlas-1.webp',
+  ]) {
+    assert.ok(w.config.ASSETS.includes('./' + asset), asset);
+    assert.equal(await (await w.fetchEvent(scope + asset)).text(), 'app', asset);
   }
 });
