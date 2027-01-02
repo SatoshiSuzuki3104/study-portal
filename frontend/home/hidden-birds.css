@@ -614,3 +614,398 @@ dialog.nx-library-room {
   height: 100%;
   border: 0;
 }
+
+/* The exhibition uses the existing medal art and an original NEXUS display case. */
+.nx-awards .nx-award-heading {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #14263d;
+  color: #fff6da;
+  gap: 10px;
+  flex: none;
+}
+.nx-award-heading h2 {
+  font-size: 19px;
+  margin: 0;
+  color: inherit;
+}
+.nx-award-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.nx-award-actions button:first-child {
+  background: #eac781;
+  border-color: #ffedb4;
+  color: #18243a;
+}
+.nx-award-list-total {
+  margin: 0;
+  font-weight: 700;
+  color: #ffe0a1;
+  font-variant-numeric: tabular-nums;
+}
+.nx-award-grid {
+  container-type: inline-size;
+  flex: 1;
+  min-height: 0;
+}
+.nx-awards button.nx-award-card {
+  padding: 14px 8px;
+  border-radius: 14px;
+  background: #ffffff0d;
+  border: 1px solid #ffffff35;
+  color: #fff6da;
+  font-size: 14px;
+  line-height: 1.5;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.nx-awards .nx-award-card:focus-visible,
+.nx-awards .nx-exhibit-tile:focus-visible,
+.nx-awards .nx-exhibit-cell:focus-visible {
+  outline: 2px solid #fff1af;
+  outline-offset: -3px;
+}
+.nx-award-card .nx-medallion[data-rank='4'],
+.nx-award-card .nx-medallion[data-rank='5'],
+.nx-award-card .nx-medallion[data-rank='6'] {
+  width: 70px;
+  height: 70px;
+  font-size: 34px;
+}
+.nx-award-card .nx-medallion[data-rank='7'],
+.nx-award-card .nx-medallion[data-rank='8'] {
+  width: 82px;
+  height: 82px;
+  font-size: 39px;
+}
+.nx-awards .nx-award-card:is([data-rank='9'], [data-rank='10']) {
+  padding-block: 22px;
+  border: 2px solid #eac781;
+  background: radial-gradient(ellipse at top, #543976, #1c233e 78%);
+  box-shadow:
+    inset 0 0 0 3px #1c233e,
+    inset 0 0 0 4px #eac78170;
+}
+.nx-award-card .nx-medallion[data-rank='9'] {
+  width: 106px;
+  height: 106px;
+  font-size: 48px;
+}
+.nx-awards .nx-award-card[data-rank='10'] {
+  background: radial-gradient(ellipse at top, #986324, #28203e 82%);
+  border-color: #ffdf8a;
+}
+.nx-medallion[data-rank='10'] {
+  --metal: #eb9a20;
+  border-color: #fff0b0;
+  background: conic-gradient(from 35deg, #fbcf74, #fff7cd, #bc70f4, #7edafe, #ffe18c, #fbcf74);
+  box-shadow:
+    0 0 6px #fff5aa,
+    0 0 20px #efb668;
+}
+.nx-award-card .nx-medallion[data-rank='10'] {
+  width: 122px;
+  height: 122px;
+  font-size: 55px;
+}
+@container (min-width: 400px) {
+  .nx-award-card:is([data-rank='9'], [data-rank='10']) {
+    grid-column: span 2;
+  }
+}
+@container (min-width: 605px) {
+  .nx-award-card[data-rank='10'] {
+    grid-column: span 3;
+  }
+}
+.nx-awards.nx-award-detail[open] {
+  width: min(500px, 94vw);
+  height: auto;
+  max-height: 88dvh;
+  overflow: auto;
+  align-items: center;
+  text-align: center;
+}
+.nx-award-detail .nx-award-heading {
+  align-self: stretch;
+}
+.nx-award-detail .nx-medallion {
+  width: min(220px, 60vw);
+  height: auto;
+  aspect-ratio: 1;
+  font-size: clamp(65px, 21vw, 104px);
+  border-width: 10px;
+  flex: none;
+}
+.nx-award-detail.locked .nx-medallion {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+.nx-award-detail p {
+  margin: 0;
+  font-size: 14px;
+}
+.nx-award-conditions {
+  width: 100%;
+  display: grid;
+  gap: 8px;
+}
+.nx-award-condition {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px;
+  text-align: left;
+  padding: 8px 10px;
+  background: #ffffff0d;
+  border-radius: 8px;
+}
+.nx-award-condition progress {
+  width: 100%;
+  accent-color: #eac781;
+}
+.nx-awards .nx-exhibit-body {
+  display: grid;
+  gap: 12px;
+  overflow: auto;
+  min-height: 0;
+}
+.nx-exhibit-hall {
+  --hall-light: #91734d;
+  position: relative;
+  width: 100%;
+  max-width: 660px;
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: clamp(6px, 2vw, 18px);
+  border: 5px double #e6bc71;
+  border-radius: 14px;
+  background: radial-gradient(ellipse at top, #37584e, #122923 72%);
+  box-shadow:
+    inset 0 0 16px #000a,
+    0 0 20px #090f18;
+  isolation: isolate;
+}
+.nx-exhibit-hall[data-glow='1'] {
+  --hall-light: #e6bc71;
+}
+.nx-exhibit-hall[data-glow='2'] {
+  --hall-light: #81eede;
+}
+.nx-exhibit-hall[data-glow='3'] {
+  --hall-light: #ffe4a1;
+  background: radial-gradient(ellipse at top, #5e6547, #163c34 55%, #202343);
+}
+.nx-exhibit-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: #081917cc;
+  border: 1px solid #c7aa68;
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin-bottom: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.nx-exhibit-score,
+.nx-exhibit-count {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.nx-exhibit-score strong {
+  color: #ffe6a4;
+  font-size: clamp(22px, 5vw, 34px);
+  line-height: 1.2;
+}
+.nx-exhibit-count {
+  font-size: 12px;
+  text-align: right;
+}
+.nx-exhibit-board {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-rows: repeat(6, minmax(0, 1fr));
+  width: 100%;
+  aspect-ratio: 8 / 6;
+  box-sizing: border-box;
+  gap: clamp(2px, 0.65vw, 7px);
+  padding: clamp(4px, 1vw, 10px);
+  border: 2px solid #b49458;
+  border-radius: 8px;
+  background: #091a17;
+  box-shadow: inset 0 0 20px #0009;
+}
+.nx-awards .nx-exhibit-cell,
+.nx-awards .nx-exhibit-tile {
+  border-radius: 5px;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+}
+.nx-awards .nx-exhibit-cell {
+  background: #253e33;
+  border: 1px solid #68795740;
+}
+.nx-awards .nx-exhibit-cell.available {
+  background: #49704f;
+  border: 2px solid #f6d47d;
+  cursor: pointer;
+}
+.nx-awards .nx-exhibit-cell:disabled {
+  opacity: 0.6;
+}
+.nx-awards .nx-exhibit-tile {
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse, #445447, #223128);
+  border: 1px solid #b59d6b;
+  position: relative;
+}
+.nx-exhibit-tile .nx-medallion {
+  width: auto;
+  height: 80%;
+  max-width: 86%;
+  aspect-ratio: 1;
+  margin: 0;
+  box-sizing: border-box;
+  border-width: clamp(2px, 0.5vw, 5px);
+  font-size: clamp(13px, 4.1cqi, 28px);
+}
+.nx-exhibit-tile:is([data-rank='7'], [data-rank='8'], [data-rank='9'], [data-rank='10']) {
+  background: radial-gradient(ellipse, #5d5843, #263a35);
+  border-color: #ebcc82;
+}
+.nx-exhibit-tile:is([data-rank='7'], [data-rank='8'], [data-rank='9'], [data-rank='10'])
+  .nx-medallion {
+  font-size: clamp(21px, 8cqi, 58px);
+}
+.nx-exhibit-tile[data-rank='10'] .nx-medallion {
+  font-size: clamp(30px, 12cqi, 78px);
+}
+.nx-exhibit-controls {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.nx-exhibit-controls select {
+  flex: 1 1 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: 8px;
+  border: 1px solid #c7aa68;
+  border-radius: 8px;
+  color: #fff6da;
+  background: #14263d;
+  font-size: 14px;
+}
+.nx-exhibit-controls small {
+  flex: 1 1 100%;
+}
+.nx-exhibit-status {
+  margin: 0;
+  color: #ffe6a4;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nx-award-card:not(.locked):is([data-rank='7'], [data-rank='8']) .nx-medallion,
+  .nx-exhibit-tile:is([data-rank='7'], [data-rank='8']) .nx-medallion {
+    animation: nx-medal-glow 5s ease-in-out infinite;
+  }
+  .nx-award-card:not(.locked):is([data-rank='9'], [data-rank='10']) .nx-medallion,
+  .nx-exhibit-tile:is([data-rank='9'], [data-rank='10']) .nx-medallion,
+  .nx-award-detail:not(.locked):is([data-rank='9'], [data-rank='10']) .nx-medallion {
+    animation: nx-medal-glow 3.5s ease-in-out infinite;
+  }
+  .nx-exhibit-hall:is([data-glow='1'], [data-glow='2'], [data-glow='3']) {
+    animation: nx-exhibit-glow 6s ease-in-out infinite;
+  }
+  .nx-exhibit-hall[data-glow='2'] {
+    animation-duration: 4.5s;
+  }
+  .nx-exhibit-hall[data-glow='3'] {
+    animation-duration: 3.5s;
+  }
+  @keyframes nx-medal-glow {
+    0%,
+    100% {
+      filter: brightness(1);
+    }
+    50% {
+      filter: brightness(1.26) drop-shadow(0 0 8px #ffe49b);
+    }
+  }
+  @keyframes nx-exhibit-glow {
+    0%,
+    100% {
+      box-shadow:
+        inset 0 0 16px #000a,
+        0 0 8px var(--hall-light);
+    }
+    50% {
+      box-shadow:
+        inset 0 0 12px var(--hall-light),
+        0 0 24px var(--hall-light);
+    }
+  }
+}
+@media (max-width: 480px) {
+  .nx-awards .nx-award-heading {
+    padding: 7px 8px;
+  }
+  .nx-award-heading strong {
+    font-size: 16px;
+  }
+  .nx-award-actions button {
+    font-size: 12px;
+    padding-inline: 8px;
+  }
+  .nx-exhibit-hall {
+    border-width: 3px;
+  }
+  .nx-exhibit-stats {
+    padding: 6px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nx-exhibit-hall[data-glow='2']::after,
+  .nx-exhibit-hall[data-glow='3']::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 3% 18%, #fffad7 0, transparent 7px),
+      radial-gradient(circle at 97% 44%, #fffad7 0, transparent 8px),
+      radial-gradient(circle at 8% 96%, #ffd995 0, transparent 6px),
+      radial-gradient(circle at 91% 4%, #fffad7 0, transparent 7px);
+    animation: nx-exhibit-sparkle 5s ease-in-out infinite;
+  }
+  .nx-exhibit-hall[data-glow='3']::after {
+    animation-duration: 3.5s;
+    background:
+      radial-gradient(circle at 3% 18%, #fffad7 0, transparent 8px),
+      radial-gradient(circle at 97% 44%, #fffad7 0, transparent 9px),
+      radial-gradient(circle at 8% 96%, #ffd995 0, transparent 8px),
+      radial-gradient(circle at 91% 4%, #fffad7 0, transparent 8px),
+      radial-gradient(circle at 97% 88%, #a3fff4 0, transparent 7px),
+      radial-gradient(circle at 51% 98%, #fffad7 0, transparent 7px);
+  }
+  @keyframes nx-exhibit-sparkle {
+    0%,
+    100% {
+      opacity: 0.25;
+    }
+    50% {
+      opacity: 0.95;
+    }
+  }
+}
