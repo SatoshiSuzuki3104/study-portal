@@ -604,12 +604,15 @@ test('scoped stage layout migration only adds metadata, preserving legacy reward
   const migrated = adapter.claimGroveStudy(ledger, scope, 'unused-seed', at);
   assert.deepEqual(migrated.ecosystem.stageLayout, { version: 1, scope });
   assert.deepEqual(
-    { ...migrated.ecosystem, stageLayout: undefined },
+    { ...migrated.ecosystem, stageLayout: undefined, growthClockMs: undefined },
     {
       ...before.ecosystem,
       stageLayout: undefined,
+      growthClockMs: undefined,
     },
   );
+  assert.equal(migrated.ecosystem.growthClockMs, 25 * 60_000);
+  assert.equal(core.treeGrowth(migrated.ecosystem, ecosystem.trees[0]).mature, true);
   assert.equal(adapter.availableHarvestOrdinals(migrated.ecosystem).length, 1);
   assert.deepEqual(adapter.claimGroveStudy(ledger, scope, 'unused-seed', at), migrated);
   assert.deepEqual(JSON.parse(JSON.stringify(migrated)), migrated);
@@ -777,4 +780,186 @@ test('one chicken or cow can yield cooking ingredients once without processing',
       /採取済み/,
     );
   }
+});
+
+test('fantasy dishes remain separate and consume the exact magical materials once', async () => {
+  const core = await load();
+  const { RECIPES, FANTASY_RECIPES, GAME_RECIPES, FANTASY_FLAVOURS } =
+    await import('../../frontend/study/grove-cuisine-catalog.mjs');
+  const { KITCHEN_RECIPES } = await import('../../frontend/study/grove-kitchen-catalog.mjs');
+  const { gameRecipeArtFor } = await import('../../frontend/study/grove-recipe-art.mjs');
+  const { TREE_SPECIES } = await import('../../frontend/study/grove-tree-catalog.mjs');
+  assert.equal(FANTASY_RECIPES.length, 1);
+  const [recipe] = FANTASY_RECIPES;
+  assert.equal(GAME_RECIPES.length, RECIPES.length + 1);
+  assert.ok(!RECIPES.some((row) => row.id === recipe.id));
+  assert.ok(!KITCHEN_RECIPES.some((row) => row.id === recipe.id || row.gameRecipeId === recipe.id));
+  const art = gameRecipeArtFor(recipe.id);
+  assert.equal(art.image, recipe.illustration);
+  assert.ok(art.generated && art.standalone);
+  const initial = core.createEcosystem(scope, 'seed');
+  const event = { id: 'fantasy-meal', scope, at, recipeId: recipe.id, confirmed: true };
+  assert.throws(() => core.cookRecipe(initial, event, at), /不足/);
+  for (const row of recipe.ingredients) {
+    assert.ok(FANTASY_FLAVOURS.some((flavour) => flavour.materialId === row.materialId));
+    assert.ok(TREE_SPECIES.some((tree) => tree.materialId === row.materialId));
+    initial.inventory[row.materialId] = row.units;
+    initial.lots.push({
+      id: 'lot-' + row.materialId,
+      materialId: row.materialId,
+      at,
+      quantity: row.units,
+      remaining: row.units,
+      sourceType: 'tree',
+      sourceId: 'fixture',
+      island: 0,
+    });
+  }
+  const before = structuredClone(initial);
+  const checklist = core.recipeChecklist(initial, recipe.id);
+  assert.deepEqual(
+    checklist.map((row) => row.name),
+    ['星糖', '月光蜜', '青光の実'],
+  );
+  assert.ok(checklist.every((row) => row.ready));
+  const next = core.cookRecipe(initial, event, at);
+  assert.deepEqual(initial, before);
+  assert.equal(next.meals[0].recipeId, recipe.id);
+  assert.equal(next.recipeDiscoveries[recipe.id], at);
+  assert.equal(next.meals[0].fantasyFlavour, null);
+  assert.ok(recipe.ingredients.every((row) => next.inventory[row.materialId] === 0));
+  assert.equal(next.meals[0].consumed.length, 3);
+  assert.equal(core.cookRecipe(next, event, at), next);
+});
+
+test('all 50 processing recipes have reachable materials and consume exactly once', async () => {
+  const core = await load();
+  const { PROCESSING_RECIPES, PROCESSED_INGREDIENTS, REAL_INGREDIENTS } =
+    await import('../../frontend/study/grove-cuisine-catalog.mjs');
+  const { TREE_SPECIES } = await import('../../frontend/study/grove-tree-catalog.mjs');
+  const { SPECIES } = await catalog();
+  const items = [...REAL_INGREDIENTS, ...PROCESSED_INGREDIENTS];
+  assert.equal(new Set(items.map((row) => row.id)).size, items.length);
+  const named = new Set(items.map((row) => row.id));
+  const reachable = new Set([
+    ...TREE_SPECIES.map((row) => row.materialId),
+    ...SPECIES.flatMap((row) => [row.materialId, row.produceId, row.meatId].filter(Boolean)),
+  ]);
+  const outputIds = new Set(PROCESSING_RECIPES.map((recipe) => recipe.output.materialId));
+  assert.equal(PROCESSING_RECIPES.length, 50);
+  assert.equal(new Set(PROCESSING_RECIPES.map((recipe) => recipe.id)).size, 50);
+  assert.equal(new Set(PROCESSING_RECIPES.map((recipe) => recipe.name)).size, 50);
+  for (const item of PROCESSED_INGREDIENTS) {
+    assert.ok(outputIds.has(item.id));
+    assert.ok(!reachable.has(item.id));
+  }
+  // Fixed point: any new intermediate must be obtainable from existing harvests.
+  for (const recipe of PROCESSING_RECIPES) {
+    assert.ok(
+      recipe.inputs.every((input) => reachable.has(input.materialId)),
+      recipe.id,
+    );
+    reachable.add(recipe.output.materialId);
+  }
+  for (const recipe of PROCESSING_RECIPES) {
+    assert.ok(named.has(recipe.output.materialId));
+    assert.ok(Number.isSafeInteger(recipe.output.units) && recipe.output.units > 0);
+    assert.equal(new Set(recipe.inputs.map((row) => row.materialId)).size, recipe.inputs.length);
+    assert.ok(recipe.inputs.length);
+    assert.ok(!recipe.inputs.some((input) => input.materialId === recipe.output.materialId));
+    const state = core.createEcosystem(scope, 'processing-test');
+    const event = { scope, id: recipe.id, at, processingId: recipe.id, confirmed: true };
+    assert.throws(() => core.processMaterial(state, event, at), /不足/);
+    for (const { materialId, units } of recipe.inputs) {
+      assert.ok(named.has(materialId));
+      assert.ok(Number.isSafeInteger(units) && units > 0);
+      state.inventory[materialId] = units;
+      state.lots.push({ id: materialId, materialId, quantity: units, remaining: units, at });
+    }
+    const insufficient = structuredClone(state);
+    // Fail on the last ingredient, after earlier ones could have been consumed.
+    insufficient.inventory[recipe.inputs.at(-1).materialId]--;
+    const beforeFailure = structuredClone(insufficient);
+    assert.throws(() => core.processMaterial(insufficient, event, at), /不足/);
+    assert.deepEqual(insufficient, beforeFailure);
+    const before = structuredClone(state);
+    assert.throws(() => core.processMaterial(state, { ...event, confirmed: false }, at), /確認/);
+    const done = core.processMaterial(state, event, at);
+    assert.deepEqual(state, before);
+    assert.ok(recipe.inputs.every((input) => done.inventory[input.materialId] === 0));
+    assert.equal(done.inventory[recipe.output.materialId], recipe.output.units);
+    assert.equal(done.materialDiscoveries[recipe.output.materialId], at);
+    const lot = done.lots.at(-1);
+    assert.equal(lot.processingId, recipe.id);
+    assert.deepEqual(
+      lot.parentLots,
+      recipe.inputs.map((input) => ({
+        lotId: input.materialId,
+        materialId: input.materialId,
+        quantity: input.units,
+      })),
+    );
+    assert.equal(core.processMaterial(done, event, at), done);
+  }
+});
+
+test('confirmed learning alone advances six growth stages, harvest starts regrowth, credits stay exact', async () => {
+  const core = await load();
+  const adapter = await import('../../frontend/study/grove-mvp.mjs');
+  const { harvestRoom, harvestFromHome } = await import('../../frontend/study/grove-explore.mjs');
+  const { emptyLedger } = await import('../../frontend/study/roadmap-core.mjs');
+  const ledger = emptyLedger();
+  let now = at - 120 * 60000;
+  let index = 0;
+  function study(minutes) {
+    const id = 'growth-' + ++index;
+    const start = now;
+    now += minutes * 60000;
+    ledger.sessions.push({ id, start, end: now, mode: 'nexus', review: false });
+    assert.equal(adapter.enqueueGroveStudy(ledger, id), true);
+    return adapter.claimGroveStudy(ledger, scope, 'growth-seed', now).ecosystem;
+  }
+  let state = study(25);
+  const id = state.trees[0].id;
+  const first = () => state.trees.find((tree) => tree.id === id);
+  const growth = () => core.treeGrowth(state, first());
+  // Weather / elapsed time / preview and repeated claim cannot mature the seed.
+  assert.equal(growth().stage, 0);
+  const unchanged = structuredClone(state);
+  state = adapter.claimGroveStudy(ledger, scope, 'growth-seed', now + 600000).ecosystem;
+  assert.deepEqual(state, unchanged);
+  ledger.homeHarvestTarget = 'all';
+  assert.equal(harvestFromHome(ledger, scope, now), 0);
+  assert.throws(
+    () => core.harvestTree(state, { id: 'early', scope, treeId: id, at: now, ordinal: 1 }, now),
+    /成長中/,
+  );
+  assert.equal(
+    harvestRoom(state, { id: 'auto-early', scope, at: now, island: 0, confirmed: true }, now),
+    state,
+  );
+  assert.deepEqual(adapter.availableHarvestOrdinals(state), [1]);
+  for (let stage = 1; stage <= 5; stage++) {
+    state = study(5);
+    assert.equal(growth().stage, stage);
+    assert.equal(growth().remainingMs, (5 - stage) * 5 * 60000);
+  }
+  assert.equal(state.trees.length, 2);
+  assert.equal(core.treeGrowth(state, state.trees[1]).stage, 0);
+  const event = { id: 'growth-harvest', scope, treeId: id, at: now, ordinal: 1 };
+  state = core.harvestTree(state, event, now);
+  assert.equal(growth().stage, 0);
+  assert.equal(state.lots.length, 1);
+  assert.equal(core.harvestTree(state, event, now), state);
+  assert.throws(
+    () => core.harvestTree(state, { ...event, id: 'early-second', ordinal: 2 }, now),
+    /成長中/,
+  );
+  ledger.grove.ecosystem = state;
+  state = study(25);
+  assert.equal(growth().mature, true);
+  assert.equal(core.treeGrowth(state, state.trees[1]).mature, true);
+  assert.equal(state.trees.length, 3);
+  assert.deepEqual(adapter.availableHarvestOrdinals(state), [2, 3]);
+  assert.equal(state.lots.length, 1);
 });

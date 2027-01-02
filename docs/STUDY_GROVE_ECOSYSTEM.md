@@ -91,9 +91,18 @@ icons, history and a diary-copy summary.
   constellation-IV trees. It exists only in module memory; no demo operation
   enters the account-scoped ledger, real progress, diary or backups. Reset
   simply replaces the demo state. Switch demo/real from the grove panel.
-- Tomato processing consumes three tracked tomato units and creates a
-  ketchup lot with its parent input lots. The omelet-rice recipe displays
-  general real ingredients/steps separately from fictional decoration.
+- The warehouse offers 50 game-only processing recipes (including the unchanged
+  three-tomato ketchup recipe), with 41 processed-only items. Filter by category,
+  ingredient or availability; each recipe shows the exact missing quantities
+  and output. Existing materials can also be produced by alternate recipes.
+  Multi-stage processing consumes the original tracked lots and records parent
+  lots, events and discoveries using the existing transaction. New processed-only
+  items do not change the tree lottery or the home-cooking ingredient registry.
+  The game quantities are not real food-production instructions. The omelet-rice
+  recipe displays general real ingredients/steps separately from fictional decoration.
+- Keep the expanded processing registry when rolling back the UI or restoring
+  backups created after this update: older validators do not recognize the new
+  processing event IDs. Do not delete those events or downgrade a saved forest.
 - Optional fields `groveStudyQueue` and `grove` are introduced in the existing
   account-scoped IDB ledger object (no DB/object-store name, root schema,
   timer-session shape or other storage key changes). Explicit live timer
@@ -155,9 +164,48 @@ through the existing state reducer, and persisted by the existing host
 transaction. This is not an unattended background farming mode.
 
 ### Aquatic terrain
+
 The sea forest uses a continuous water surface and visible ripples around
 tree roots rather than a floating land tile. The abyss uses a continuous
 sediment basin, rock formations, aquatic plants, subtle particles and
 bioluminescent trees; it has no sky, sun, moon or floating platform. Logical
 positions, hit targets and harvesting rules are unchanged. The astronomical
 background is shown in sky-bearing locations rather than underwater.
+
+## Confirmed-study growth (2027-01-02)
+
+The growth rule is independent of elapsed wall time and animation. Existing confirmed
+25-minute reward ordinals and harvest credits are unchanged. The real adapter mirrors
+its confirmed cumulative study milliseconds into the optional ecosystem field
+`growthClockMs`. A newly awarded plant carries `growthStartMs` equal to its milestone
+position (ordinal × 25 minutes); newly earned plants no longer begin mature.
+A successfully harvested plant keeps its ID and starts a new 25-minute cycle at the
+current confirmed clock. Growth proceeds simultaneously across all islands after
+confirmed sessions, at 0/5/10/15/20/25-minute stages. The clock never advances from
+rendering, preview, an active timer, clock changes, or manual/imported sessions.
+
+Plants without a growth start, including legacy saves and the isolated sample garden,
+are mature. The upgrade adds optional metadata only and does not reroll or replace
+old trees, discard credits or touch already acquired materials. A successful new
+harvest records its start on both the plant and append-only event. Manual harvesting,
+room collection and HOME collection all require mature plants in addition to the
+existing credit/season rules; HOME cannot repeatedly pick the same immature plant.
+Fusion continues to produce a mature result, but requires mature parent trees.
+
+Complete backup validation checks the growth clock against the existing confirmed
+study total, the marked plant/harvest events against the growth metadata, and
+successive marked harvests against 25-minute growth. Older unmarked events remain
+historical records; do not rewrite their lots or spent credits. Sync rejects a
+regressed growth clock along with existing append-only history protections. No
+new storage key, database schema, server request, or reward source is introduced.
+An older installed PWA may not enforce the new growth rule until updated; its
+previously committed harvests must be retained. The central integration must verify
+current PWA/cache, complete backup and cross-device behavior before production.
+Rollback reverts runtime code only and preserves optional growth metadata in saved
+state; do not export an older backup over a grown forest.
+
+The initial UI exposes the current stage and remaining confirmed study minutes.
+The existing four meadow crop art frames are mapped to the six growth stages; the
+read-only growth preview and brief harvest animation remain visual only. Other
+species still use their existing art, and new six-stage individual art and smooth
+species-specific transitions are separate visual work (#932, #938).

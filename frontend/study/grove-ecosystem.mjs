@@ -11,13 +11,37 @@ import {
   TREE_SPECIES,
 } from './grove-tree-catalog.mjs';
 import {
-  RECIPES,
+  GAME_RECIPES,
   REAL_INGREDIENTS,
   FANTASY_FLAVOURS,
   PROCESSING_RECIPES,
 } from './grove-cuisine-catalog.mjs';
 
 export const TREES_PER_ISLAND = 25;
+export const TREE_REWARD_MS = 25 * 60_000;
+export const GROWTH_STEP_MS = 5 * 60_000;
+export const GROWTH_DURATION_MS = 5 * GROWTH_STEP_MS;
+export const GROWTH_STAGES = Object.freeze(['種・苗', '発芽', '生育', '開花', '結実', '成熟']);
+
+// Legacy records and the isolated demo are mature until a new growth cycle is
+// explicitly recorded. Only the confirmed-study adapter advances this clock.
+export function treeGrowth(state, tree) {
+  const start = tree.growthStartMs;
+  const clock = state.growthClockMs;
+  const elapsed =
+    start === undefined
+      ? GROWTH_DURATION_MS
+      : Number.isSafeInteger(start) && start >= 0 && Number.isSafeInteger(clock) && clock >= start
+        ? Math.min(GROWTH_DURATION_MS, clock - start)
+        : 0;
+  return {
+    stage: Math.floor(elapsed / GROWTH_STEP_MS),
+    elapsedMs: elapsed,
+    remainingMs: GROWTH_DURATION_MS - elapsed,
+    mature: elapsed >= GROWTH_DURATION_MS,
+  };
+}
+
 export const DAILY_ANIMAL_LIMIT = 3;
 export const MATERIAL_COLLECTION_STEP = 10;
 export const MINIMUM_FOOD_POPULATION = 5;
@@ -388,6 +412,14 @@ export function rewardStudyTree(state, event, now) {
     obtainedAt: event.at,
     status: 'active',
   };
+  // The milestone's position on the confirmed clock is authoritative, even
+  // if one finalized session crosses several milestones at once.
+  if (Number.isSafeInteger(next.growthClockMs)) {
+    const start = event.ordinal * TREE_REWARD_MS;
+    if (!Number.isSafeInteger(start) || start > next.growthClockMs)
+      throw Error('成長に必要な確定学習時間を確認してください');
+    tree.growthStartMs = start;
+  }
   next.trees.push(tree);
   if (!Object.hasOwn(next.treeDiscoveries, species.id)) next.treeDiscoveries[species.id] = event.at;
   next.events.push({
@@ -398,6 +430,7 @@ export function rewardStudyTree(state, event, now) {
     speciesId: species.id,
     island: event.island,
     treeId: tree.id,
+    ...(tree.growthStartMs === undefined ? {} : { growthStartMs: tree.growthStartMs }),
   });
   return next;
 }
@@ -411,7 +444,15 @@ export function fuseCelestialTrees(state, event, now) {
   const parents = [event.leftId, event.rightId].map((id) =>
     state.trees.find((tree) => tree.id === id),
   );
-  if (parents.some((tree) => !tree || tree.status !== 'active' || tree.obtainedAt > event.at))
+  if (
+    parents.some(
+      (tree) =>
+        !tree ||
+        tree.status !== 'active' ||
+        tree.obtainedAt > event.at ||
+        !treeGrowth(state, tree).mature,
+    )
+  )
     throw Error('合成できる成木がありません');
   const [left, right] = parents.map((tree) => tree.speciesId).sort();
   const recipe = CELESTIAL_FUSIONS.find(([a, b]) => [a, b].sort().join(':') === left + ':' + right);
@@ -481,11 +522,15 @@ export function harvestTree(state, event, now) {
   const tree = state.trees.find((row) => row.id === event.treeId);
   if (!tree || tree.status !== 'active' || tree.obtainedAt > event.at)
     throw Error('収穫できる木がありません');
+  if (!treeGrowth(state, tree).mature) throw Error('まだ成長中です。学習を続けてください');
   const species = TREE_SPECIES.find((row) => row.id === tree.speciesId);
   if (!species) throw Error('樹種が不明です');
   const season = seasonForMonth(Number(jstDate(event.at).slice(5, 7)));
   if (species.season && species.season !== season) throw Error('収穫できる季節ではありません');
   const next = structuredClone(state);
+  const growthStartMs = next.growthClockMs;
+  if (Number.isSafeInteger(growthStartMs))
+    next.trees.find((row) => row.id === tree.id).growthStartMs = growthStartMs;
   const lotId = 'tree-lot:' + event.id;
   addMaterial(next, species.materialId, 1, {
     id: lotId,
@@ -506,18 +551,22 @@ export function harvestTree(state, event, now) {
     materialId: species.materialId,
     quantity: 1,
     lotId,
+    ...(Number.isSafeInteger(growthStartMs) ? { growthStartMs } : {}),
   });
   return next;
 }
 
 export function recipeChecklist(state, recipeId) {
-  const recipe = RECIPES.find((row) => row.id === recipeId);
+  const recipe = GAME_RECIPES.find((row) => row.id === recipeId);
   if (!recipe) throw Error('料理レシピが不明です');
   return recipe.ingredients.map((ingredient) => {
     const available = state.inventory[ingredient.materialId] ?? 0;
     return {
       ...ingredient,
-      name: REAL_INGREDIENTS.find((row) => row.id === ingredient.materialId).name,
+      name:
+        REAL_INGREDIENTS.find((row) => row.id === ingredient.materialId)?.name ??
+        FANTASY_FLAVOURS.find((row) => row.materialId === ingredient.materialId)?.name ??
+        ingredient.materialId,
       available,
       ready: available >= ingredient.units,
     };

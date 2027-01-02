@@ -779,6 +779,20 @@ def run_grove(browser, width):
     assert dialog.get_by_text("✓ 加工可能", exact=True).is_visible()
     assert dialog.locator(".nx-stock .nx-material-icon").first.is_visible()
     assert dialog.get_by_text("トマト × 3", exact=True).is_visible()
+    assert dialog.get_by_text("加工レシピ 50種", exact=False).is_visible()
+    recipe_search = dialog.get_by_role("searchbox", name="素材・加工品を検索")
+    recipe_picker = dialog.get_by_role("combobox", name="加工レシピを選択")
+    recipe_search.fill("ピザソース")
+    assert recipe_picker.input_value() == "pizza-sauce"
+    assert dialog.get_by_role("button", name="ピザソースを作る", exact=True).is_disabled()
+    recipe_search.fill("トマト")
+    recipe_picker.select_option("tomato-puree")
+    assert dialog.get_by_role("button", name="トマトピューレを作る", exact=True).is_enabled()
+    dialog.get_by_role("combobox", name="加工可能条件").select_option("ready")
+    assert recipe_picker.locator("option[value='tomato-sauce']").count() == 0
+    dialog.get_by_role("combobox", name="加工可能条件").select_option("")
+    recipe_search.fill("")
+    recipe_picker.select_option("tomato-ketchup")
     dialog.get_by_role("button", name="ケチャップを作る", exact=True).click()
     assert dialog.get_by_text("ケチャップ × 1", exact=True).is_visible()
     assert dialog.get_by_role("button", name="ケチャップを作る", exact=True).is_disabled()
@@ -924,6 +938,13 @@ def run_grove(browser, width):
     dialog.get_by_role("button", name="森で遊ぶ", exact=True).click()
     dialog.get_by_role("button", name="確定した学習報酬を確認", exact=True).click()
     dialog.get_by_text("収穫権：1回", exact=True).wait_for()
+    # Only one minute has accrued after the first 25-minute milestone.
+    # Real elapsed wall time and reopening the screen must not mature a plant.
+    growing = dialog.locator(".nx-grove-tree-hit[data-growth-stage='0']")
+    assert growing.count() == 1
+    growing.click()
+    assert dialog.get_by_text("種・苗・あと学習 24分", exact=True).is_visible()
+    assert dialog.locator(".nx-grove-harvest").is_disabled()
     page.reload(wait_until="domcontentloaded")
     launch.wait_for(timeout=30000)
     launch.click()
@@ -932,6 +953,7 @@ def run_grove(browser, width):
     dialog.get_by_role("button", name="確定した学習報酬を確認", exact=True).click()
     dialog.get_by_text("学習報酬を確認しました", exact=True).wait_for()
     dialog.get_by_text("収穫権：1回", exact=True).wait_for()
+    assert dialog.locator(".nx-grove-tree-hit[data-growth-stage='0']").count() == 1
     assert dialog.bounding_box()["width"] <= width
     page.once("dialog", lambda prompt: prompt.accept())
     dialog.get_by_role("button", name="筋トレを記録（自己申告）", exact=True).click()
@@ -981,13 +1003,43 @@ def run_kitchen(browser, width):
     dialog = page.locator("#nx-roadmap-dialog")
     dialog.get_by_role("button", name="ひびの森で遊ぶ・試遊", exact=True).click()
     dialog.get_by_role("button", name="試遊の森", exact=True).click()
+    dialog.get_by_role("button", name="幻想料理", exact=True).click()
+    assert dialog.get_by_role("heading", name="幻想料理", exact=True).is_visible()
+    recipes = dialog.get_by_label("作りたい料理", exact=True)
+    assert recipes.locator("option").count() == 1
+    assert recipes.input_value() == "fantasy-nebula-parfait"
+    assert dialog.get_by_role("heading", name="星雲パフェ", exact=True).is_visible()
+    assert dialog.get_by_text("現実の食材・調理とは無関係です。", exact=False).is_visible()
+    assert dialog.locator(".nx-kitchen").count() == 0
+    assert dialog.locator(".nx-grove-ingredient").count() == 3
+    assert dialog.get_by_role("button", name="料理を完成", exact=True).is_disabled()
+    image = dialog.locator(".nx-recipe-preview .nx-recipe-generated")
+    assert image.is_visible()
+    assert image.evaluate("""async element => {
+      const image = new Image();
+      image.src = getComputedStyle(element).backgroundImage.slice(5,-2);
+      await image.decode();
+      return image.naturalWidth === 640 && image.naturalHeight === 640
+        && getComputedStyle(element).backgroundSize === '100% 100%';
+    }""")
     dialog.get_by_role("button", name="森の料理", exact=True).click()
+    assert (
+        dialog.get_by_label("作りたい料理", exact=True)
+        .locator('option[value="fantasy-nebula-parfait"]')
+        .count()
+        == 0
+    )
     kitchen = dialog.locator(".nx-kitchen")
+    kitchen.get_by_role("combobox", name="料理シリーズ").select_option("main")
+    kitchen.get_by_role("combobox", name="食材から探す").select_option("mince")
+    assert kitchen.get_by_role("button", name="デミ風ハンバーグ", exact=True).is_visible()
+    assert kitchen.locator(".nx-kitchen-detail .nx-recipe-generated").is_visible()
+    kitchen.get_by_role("button", name="絞り込み解除").click()
     kitchen.get_by_role("combobox", name="食材から探す").select_option("pumpkin")
     assert kitchen.get_by_role("button", name="かぼちゃのポタージュ", exact=True).is_visible()
     assert kitchen.locator(".nx-kitchen-ingredient .nx-material-icon").first.is_visible()
     kitchen.get_by_role("button", name="絞り込み解除").click()
-    assert kitchen.get_by_text("90件", exact=False).first.is_visible()
+    assert kitchen.get_by_text("130件", exact=False).first.is_visible()
     assert kitchen.locator(".nx-kitchen-recipe img").count() == 0
     kitchen.get_by_role("button", name="ケチャップオムライス", exact=True).click()
     generated = kitchen.locator(".nx-kitchen-detail .nx-recipe-generated")
@@ -998,18 +1050,63 @@ def run_kitchen(browser, width):
       await image.decode();
       return image.naturalWidth > 0;
     }""")
-    assert kitchen.get_by_text("完成イメージ（実際の調理結果ではありません）").is_visible()
+    assert kitchen.get_by_text(
+        "創作料理の完成イメージ（実際の調理結果ではありません）", exact=True
+    ).is_visible()
+    assert kitchen.get_by_text("画像は創作イメージです。").is_visible()
     kitchen.get_by_role("combobox", name="食材から探す").select_option("tree-material-chestnut")
     assert kitchen.get_by_role("button", name="栗ご飯", exact=True).is_visible()
     assert kitchen.locator(".nx-kitchen-recipe").count() == 1
     kitchen.get_by_role("button", name="絞り込み解除").click()
     dialog.get_by_role("button", name="おうちレシピ", exact=True).click()
     kitchen = dialog.locator(".nx-kitchen")
-    assert kitchen.locator(".nx-kitchen-recipe").count() == 10
-    assert kitchen.get_by_text("10件", exact=False).first.is_visible()
+    assert kitchen.locator(".nx-kitchen-recipe").count() == 18
+    assert kitchen.get_by_text("57件", exact=False).first.is_visible()
     assert kitchen.locator(".nx-kitchen-recipe.is-selected").count() == 1
-    assert kitchen.locator(".nx-kitchen-recipe img").count() == 10
+    assert kitchen.locator(".nx-kitchen-recipe img").count() == 18
     assert kitchen.locator(".nx-kitchen-recipe .nx-recipe-generated").count() == 0
+    kitchen.get_by_role("combobox", name="料理シリーズ").select_option("main")
+    assert kitchen.get_by_text("44件", exact=False).first.is_visible()
+    assert kitchen.locator(".nx-kitchen-recipe").count() == 18
+    kitchen.get_by_role("button", name="次のページ").click()
+    assert kitchen.locator(".nx-kitchen-recipe").count() == 18
+    kitchen.get_by_role("button", name="回鍋肉", exact=True).click()
+    detail = kitchen.locator(".nx-kitchen-detail")
+    detail.locator("img").evaluate("image => image.decode()")
+    assert detail.locator("img").get_attribute("src").endswith("recipe_033.jpg")
+    assert (
+        detail.get_by_role("link", name="原典の完成写真", exact=False).get_attribute("href")
+        == "https://park.ajinomoto.co.jp/recipe/card/704735/"
+    )
+    kitchen.get_by_role("button", name="次のページ").click()
+    assert kitchen.locator(".nx-kitchen-recipe").count() == 8
+    kitchen.get_by_role("button", name="白身魚のアクアパッツァ", exact=True).click()
+    detail.locator("img").evaluate("image => image.decode()")
+    assert detail.locator("img").get_attribute("src").endswith("recipe_056.jpg")
+    assert (
+        detail.get_by_role("link", name="原典の完成写真", exact=False)
+        .get_attribute("href")
+        .startswith("https://park.ajinomoto.co.jp/recipe/card/")
+    )
+    for _ in range(2):
+        kitchen.get_by_role("button", name="前のページ").click()
+    kitchen.get_by_role("button", name="豚の角煮", exact=True).click()
+    kitchen.locator(".nx-kitchen-detail img").evaluate("image => image.decode()")
+    assert kitchen.locator(".nx-recipe-generated").count() == 0
+    kitchen.get_by_role("button", name="絞り込み解除").click()
+    kitchen.get_by_role("button", name="大学芋", exact=True).click()
+    detail = kitchen.locator(".nx-kitchen-detail")
+    detail.locator("img").evaluate("image => image.decode()")
+    assert (
+        detail.get_by_role("link", name="Ocdp")
+        .get_attribute("href")
+        .endswith("Daigaku-imo_002.jpg")
+    )
+    assert (
+        detail.get_by_role("link", name="原典の完成写真", exact=False)
+        .get_attribute("href")
+        .endswith("/recipe/daigakuimo/")
+    )
     kitchen.get_by_role("button", name="サバの味噌煮", exact=True).click()
     kitchen.locator("img").first.scroll_into_view_if_needed()
     kitchen.locator("img").first.evaluate("image => image.decode()")
@@ -1021,7 +1118,7 @@ def run_kitchen(browser, width):
     )
     assert kitchen.evaluate("e => e.scrollWidth <= e.clientWidth + 1")
     kitchen.get_by_role("combobox", name="料理シリーズ").select_option("fish")
-    assert kitchen.locator(".nx-kitchen-recipe").count() == 3
+    assert kitchen.locator(".nx-kitchen-recipe").count() == 7
     assert kitchen.get_by_role("button", name="サバの味噌煮", exact=True).is_visible()
     kitchen.get_by_role("combobox", name="食材から探す").select_option("salmon_fillet")
     assert kitchen.locator(".nx-kitchen-recipe").count() == 1
@@ -1056,6 +1153,97 @@ def run_kitchen(browser, width):
     context.close()
 
 
+def run_kitchen_diary(browser, width):
+    # Actual IndexedDB and resized JPEG; provider is a deterministic fixture.
+    context = browser.new_context(viewport={"width": width, "height": 850}, service_workers="block")
+    context.route("**/*", serve_local)
+    page = context.new_page()
+    page.route(
+        ORIGIN + "/diary-test",
+        lambda route: route.fulfill(content_type="text/html", body='<main id="app"></main>'),
+    )
+    page.goto(ORIGIN + "/diary-test")
+    page.evaluate("""async () => {
+      const { kitchenDiary } = await import('/frontend/study/grove-kitchen-diary.mjs');
+      let scope = 'account-a';
+      window.portalDiscoveryContext = () => ({ scope });
+      window.calls = 0;
+      window.portalAskDiscovery = async (requestedScope, payload) => {
+        if (requestedScope !== scope || payload.profile !== 'kitchen_photo' ||
+            !payload.image.startsWith('/9j/') || payload.image.length > 480000) throw Error('invalid fixture request');
+        window.calls++;
+        return {profile: 'kitchen_photo', recipeId: payload.recipeId, answer: {
+          suitable: true, scores: {recipe:25,presentation:25,appetite:25,photography:23},
+          impression:'彩りが良い', advice:'光を工夫'
+        }};
+      };
+      const node = (tag, value='', style='') => {
+        const el = document.createElement(tag); el.textContent = value; el.className = style; return el;
+      };
+      const button = (value, action, disabled=false) => {
+        const el=node('button',value); el.disabled=disabled; el.onclick=action; return el;
+      };
+      window.renderDiary = (nextScope) => {
+        scope=nextScope;
+        const root=document.querySelector('#app');
+        const summary=node('p'); summary.id='progress';
+        root.replaceChildren(summary,kitchenDiary({scope,demo:false,recipe:{id:'recipe_001',name:'料理'},
+          recipeIds:['recipe_001','recipe_002'],node,button,summary}));
+      };
+      renderDiary(scope);
+    }""")
+    page.get_by_text("料理写真登録 0/2", exact=False).wait_for()
+    page.get_by_label("料理写真").set_input_files(str(ROOT / "assets/grove-kitchen/recipe_001.jpg"))
+    page.get_by_role("button", name="写真を登録", exact=True).click()
+    page.get_by_role("button", name="AIに写真を評価してもらう").wait_for()
+    assert page.evaluate("calls") == 0
+    assert "1/2（50%）" in page.locator("#progress").inner_text()
+    page.once("dialog", lambda prompt: prompt.accept())
+    page.get_by_role("button", name="AIに写真を評価してもらう").click()
+    page.get_by_text("SSS ｜ 98/100点", exact=True).wait_for()
+    assert page.evaluate("calls") == 1
+    assert page.locator("#progress").inner_text().count("1/2（50%）") == 2
+    assert page.get_by_role("button", name="もう一度AI評価").is_enabled()
+    page.evaluate("renderDiary('account-b')")
+    page.get_by_text("まだ写真がありません。").wait_for()
+    assert "0/2（0%）" in page.locator("#progress").inner_text()
+    page.evaluate("renderDiary('account-a')")
+    page.get_by_text("SSS ｜ 98/100点", exact=True).wait_for()
+    assert page.locator("img").evaluate(
+        "async image => { await image.decode(); return image.naturalWidth > 0; }"
+    )
+    assert page.evaluate("calls") == 1
+    page.once("dialog", lambda prompt: prompt.accept())
+    page.get_by_role("button", name="もう一度AI評価").click()
+    page.get_by_text("この料理の最高得点 98点（SSS）").wait_for()
+    page.get_by_text("SSS ｜ 98/100点", exact=True).nth(1).wait_for()
+    page.locator("summary").click()
+    password = page.get_by_label("バックアップ用パスワード")
+    password.fill("synthetic-test-key")
+    with page.expect_download() as download:
+        page.get_by_text("暗号化して保存").click()
+    archive = download.value.path()
+    assert b"data:image" not in archive.read_bytes()
+    page.once("dialog", lambda prompt: prompt.accept())
+    page.get_by_role("button", name="この記録を削除").click()
+    page.get_by_text("まだ写真がありません。").wait_for()
+    assert "0/2（0%）" in page.locator("#progress").inner_text()
+    password.fill("synthetic-test-key")
+    page.get_by_label("復元ファイル").set_input_files(archive)
+    page.once("dialog", lambda prompt: prompt.accept())
+    page.get_by_text("不足分を復元").click()
+    page.get_by_text("SSS ｜ 98/100点", exact=True).nth(1).wait_for()
+    assert page.evaluate("calls") == 2
+    page.evaluate("renderDiary('account-b')")
+    page.locator("summary").click()
+    password.fill("synthetic-test-key")
+    page.get_by_label("復元ファイル").set_input_files(archive)
+    page.get_by_text("不足分を復元").click()
+    page.get_by_text("処理できません。", exact=False).wait_for()
+    assert page.locator("img").count() == 0
+    context.close()
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--engine", choices=("chromium", "webkit"), default="chromium")
@@ -1068,6 +1256,7 @@ if __name__ == "__main__":
             run_mini_timer(browser, viewport_width)
             run_grove(browser, viewport_width)
             run_kitchen(browser, viewport_width)
+            run_kitchen_diary(browser, viewport_width)
             print(
                 f"{args.engine} {viewport_width}px: roadmap, timer, reload, gesture, grove demo, processing and persistence passed"
             )

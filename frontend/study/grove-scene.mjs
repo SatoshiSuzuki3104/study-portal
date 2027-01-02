@@ -10,7 +10,12 @@ import {
   seasonForMonth,
 } from './grove-tree-catalog.mjs';
 import { SPECIES, variantAppearance } from './grove-catalog.mjs';
-import { MINIMUM_FOOD_POPULATION, MATERIAL_COLLECTION_STEP } from './grove-ecosystem.mjs';
+import {
+  MINIMUM_FOOD_POPULATION,
+  MATERIAL_COLLECTION_STEP,
+  treeGrowth,
+  GROWTH_STAGES,
+} from './grove-ecosystem.mjs';
 import { jstDate } from './roadmap-core.mjs';
 
 const W = 1200;
@@ -43,6 +48,20 @@ export function cropVisualFrame(ageMs, harvestAgeMs = null) {
     return 2;
   }
   return Number.isFinite(ageMs) ? Math.min(3, Math.floor(Math.max(0, ageMs) / 1500)) : 3;
+}
+
+// The first release reuses the existing four pre-harvest art frames. With
+// additional art, each of the six biological stages can have its own frame.
+export function cropFrameForGrowth(stage, regrowing = false) {
+  return (regrowing ? [4, 4, 4, 2, 2, 3] : [0, 0, 1, 2, 2, 3])[stage] ?? 3;
+}
+function growthLabel(growth) {
+  return growth.mature
+    ? '成熟'
+    : (growth.regrowing && growth.stage < 3 ? '再生育' : GROWTH_STAGES[growth.stage]) +
+        '・あと学習 ' +
+        Math.ceil(growth.remainingMs / 60000) +
+        '分';
 }
 
 function loadCropAtlas() {
@@ -902,7 +921,7 @@ function bed(ctx, species, id, seed) {
 function treesFor(entries, id, light, atlas, visual) {
   return [...entries]
     .sort((a, b) => a.cell.y - b.cell.y)
-    .map(({ cell, species, tree }) => {
+    .map(({ cell, species, tree, growth }) => {
       const sprite = n('canvas');
       sprite.width = 192;
       sprite.height = 208;
@@ -922,7 +941,7 @@ function treesFor(entries, id, light, atlas, visual) {
         lighting(g, id, light, cell.size);
         frame = next;
       }
-      repaint(3);
+      repaint(growth ? cropFrameForGrowth(growth.stage, growth.regrowing) : 3);
       return {
         y: cell.y,
         tree(ctx, t, tilt, at) {
@@ -931,9 +950,13 @@ function treesFor(entries, id, light, atlas, visual) {
             const age = Number.isFinite(tree?.obtainedAt)
               ? visual.openedAt - tree.obtainedAt + elapsed
               : Infinity;
-            const next = visual.reduced()
-              ? 3
-              : cropVisualFrame(age, tree?.id === visual.harvestId ? elapsed : null);
+            const next = growth
+              ? !visual.reduced() && tree?.id === visual.harvestId && elapsed < 1100
+                ? 4
+                : cropFrameForGrowth(growth.stage, growth.regrowing)
+              : visual.reduced()
+                ? 3
+                : cropVisualFrame(age, tree?.id === visual.harvestId ? elapsed : null);
             if (next !== frame) repaint(next);
           }
           ctx.save();
@@ -1548,7 +1571,14 @@ function drawAnimal(canvas, species, appearance, t, id, light, size, gait) {
 function projection(cell) {
   return [(cell.x / W) * 100, (cell.y / H) * 100];
 }
-export function fusionResult(left, right) {
+export function fusionResult(left, right, growthClockMs) {
+  if (
+    !left ||
+    !right ||
+    !treeGrowth({ growthClockMs }, left).mature ||
+    !treeGrowth({ growthClockMs }, right).mature
+  )
+    return null;
   const recipe = CELESTIAL_FUSIONS.find(
     ([a, b]) =>
       (a === left.speciesId && b === right.speciesId) ||
@@ -1610,6 +1640,8 @@ export function groveScene({
   nightPreview,
   credits,
   inventory,
+  growthClockMs,
+  regrowingIds,
   demo,
   run,
   lastEvent,
@@ -1641,6 +1673,13 @@ export function groveScene({
       tree,
       cell: paper ? cells.find((cell) => cell.i === paper.positions[tree.id]) : cells[i],
       species: speciesById.get(tree.speciesId),
+      growth:
+        !demo && !paper
+          ? {
+              ...treeGrowth({ growthClockMs }, tree),
+              regrowing: regrowingIds?.has(tree.id) === true,
+            }
+          : null,
     }))
     .filter((e) => e.species && e.cell);
   const visitors = [];
@@ -1719,6 +1758,7 @@ export function groveScene({
   function allowed(e) {
     return (
       credits.length > 0 &&
+      (!e.growth || e.growth.mature) &&
       (!e.species.season ||
         e.species.season === seasonForMonth(Number(jstDate(Date.now()).slice(5, 7))))
     );
@@ -1729,7 +1769,7 @@ export function groveScene({
   }
   function fusion(a, b) {
     if (!a || !b || a === b) return;
-    const result = fusionResult(a.tree, b.tree);
+    const result = fusionResult(a.tree, b.tree, growthClockMs);
     if (!result) return;
     if (
       demo ||
@@ -1745,7 +1785,9 @@ export function groveScene({
       el.classList.toggle('is-target', candidate === entry);
       el.classList.toggle(
         'is-compatible',
-        !!selected && entry !== selected && !!fusionResult(selected.tree, entry.tree),
+        !!selected &&
+          entry !== selected &&
+          !!fusionResult(selected.tree, entry.tree, growthClockMs),
       );
       el.setAttribute('aria-pressed', String(selected === entry));
     }
@@ -1760,7 +1802,11 @@ export function groveScene({
       '　→　' +
       e.species.materialName +
       ' ×1' +
-      (allowed(e) ? '' : '（現在は収穫不可）');
+      (e.growth && !e.growth.mature
+        ? '（' + growthLabel(e.growth) + '）'
+        : allowed(e)
+          ? ''
+          : '（現在は収穫不可）');
   }
   function show(e, target = null) {
     inspector.replaceChildren();
@@ -1790,7 +1836,15 @@ export function groveScene({
       ac.scale(paper ? 1.9 : 2.65, paper ? 1.9 : 2.65);
       const crop = cropAtlas ? cropVisualRow(biome.id, e.species.id) : null;
       if (paper) paper.drawTree(ac, e.species, 0, 0);
-      else if (crop !== null) drawCropFrame(ac, cropAtlas, crop, 3, 49, 41.5);
+      else if (crop !== null)
+        drawCropFrame(
+          ac,
+          cropAtlas,
+          crop,
+          e.growth ? cropFrameForGrowth(e.growth.stage, e.growth.regrowing) : 3,
+          49,
+          41.5,
+        );
       else bed(ac, e.species, biome.id, e.cell.order);
     }
     const material = n('div', '', 'nx-grove-material');
@@ -1822,6 +1876,7 @@ export function groveScene({
     const h = button(e.species.name + 'を収穫', () => harvest(e), 'nx-grove-harvest');
     h.disabled = !allowed(e);
     inspector.append(h);
+    if (e.growth) inspector.append(n('p', growthLabel(e.growth), 'nx-grove-tip'));
     const crop = !paper ? cropVisualRow(biome.id, e.species.id) : null;
     if (crop !== null) {
       const growth = button(
@@ -1834,8 +1889,23 @@ export function groveScene({
             return;
           }
           const previewCtx = art.getContext('2d');
-          const phases = [0, 1, 2, 3, 4, 3];
-          const names = ['芽', '生育中', '実・穂の形成', '収穫可能', '収穫後'];
+          const phases = [
+            0,
+            1,
+            2,
+            3,
+            4,
+            e.growth ? cropFrameForGrowth(e.growth.stage, e.growth.regrowing) : 3,
+          ];
+          const names = e.growth
+            ? [
+                '芽（見本）',
+                '生育中（見本）',
+                '実・穂の形成（見本）',
+                '成熟（見本）',
+                '収穫後（見本）',
+              ]
+            : ['芽', '生育中', '実・穂の形成', '収穫可能', '収穫後'];
           let index = 0;
           function step() {
             if (!art.isConnected) return;
@@ -1856,7 +1926,7 @@ export function groveScene({
       );
       inspector.append(growth);
     }
-    const result = target && fusionResult(e.tree, target.tree);
+    const result = target && fusionResult(e.tree, target.tree, growthClockMs);
     if (target) {
       const box = n('div', '', 'nx-grove-fusion-preview');
       box.append(
@@ -1963,6 +2033,10 @@ export function groveScene({
     );
     el.setAttribute('aria-label', entry.species.name + 'を選択');
     el.dataset.treeId = entry.tree.id;
+    if (entry.growth) {
+      el.dataset.growthStage = String(entry.growth.stage);
+      el.title = growthLabel(entry.growth);
+    }
     el.style.width = (paper ? Math.max(7, entry.cell.size * 17) : 7.6) + '%';
     el.style.height = (paper ? Math.max(12, entry.cell.size * 28) : 11.8) + '%';
     el.style.left = x + '%';

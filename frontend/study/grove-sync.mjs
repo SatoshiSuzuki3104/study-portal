@@ -86,6 +86,8 @@ function retainsHistory(previous, next) {
     if (
       !next.grove ||
       next.grove.ms < previous.grove.ms ||
+      (previous.grove.ecosystem.growthClockMs !== undefined &&
+        !(next.grove.ecosystem.growthClockMs >= previous.grove.ecosystem.growthClockMs)) ||
       previous.grove.ecosystem.seed !== next.grove.ecosystem.seed ||
       !prefix(previous.grove.claimed, next.grove.claimed) ||
       !prefix(previous.grove.ecosystem.events, next.grove.ecosystem.events)
