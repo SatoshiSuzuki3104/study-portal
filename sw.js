@@ -58,7 +58,7 @@ const ASSETS = [
   './frontend/home/hidden-birds.css?v=4',
   './frontend/home/hidden-birds.mjs?v=5',
   './frontend/home/hidden-bird-art.mjs?v=3',
-  './cloud.js?v=6.0-compact-status-discovery-1-restore512-card-backup521-study-protection-attempt-backup-egress485-origin3-dialogue545-owner-release-config1-paper-notes1-birds2',
+  './cloud.js?v=6.0-compact-status-discovery-1-restore512-card-backup521-study-protection-attempt-backup-egress485-origin3-dialogue545-owner-release-config1-paper-notes1-birds2-counter1',
   './storage.js',
   './nexus-startup-art.js?v=16-character-gallery',
   './assets/startup/observers.webp',

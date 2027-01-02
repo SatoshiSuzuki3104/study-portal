@@ -44,6 +44,17 @@ test('validate weekly records before loading or overwriting counters', async () 
   assert.equal(valid([second], '2027-01-02'), false);
   assert.equal(valid([first, second], jstDate(midnight - 1)), false);
   assert.ok(valid([first, second], jstDate(midnight)));
+  const { packCounters, unpackCounters } = await import('../../frontend/home/counter.mjs');
+  const entry = {
+    ...item,
+    id: 'counter:00000000-0000-4000-8000-000000000001',
+    logs: [{ ...first, week: '2020-01-06' }],
+  };
+  const packed = packCounters([entry]);
+  assert.deepEqual(unpackCounters(packed), [entry]);
+  assert.throws(() => packCounters([entry, entry]));
+  packed[entry.id].weeks['2020-01-06'].week = '2020-01-13';
+  assert.throws(() => unpackCounters(packed));
   assert.ok(valid([first, second]));
   assert.ok(valid([]));
   for (const bad of [

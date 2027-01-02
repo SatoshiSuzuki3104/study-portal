@@ -401,3 +401,24 @@ test('forest transport preserves unrelated state and binds CAS to the authentica
   await assert.rejects(store.cas('A', write), /保存対象/);
   assert.equal(calls.length, 3);
 });
+
+test('counter weeks merge independently and competing edits require a choice', () => {
+  const state = (weeks) => ({ lifeCounters: { example: { weeks } } });
+  const first = { '2020-01-06': { age: 30, times: 0 } };
+  const second = { '2020-01-13': { age: 30, times: 2 } };
+  const conflicts = [];
+  const result = merge(state({}), state(first), state(second), [], conflicts);
+  assert.deepEqual(JSON.parse(JSON.stringify(result.lifeCounters.example.weeks)), {
+    ...first,
+    ...second,
+  });
+  assert.equal(conflicts.length, 0);
+  merge(
+    state(first),
+    state({ '2020-01-06': { age: 31, times: 0 } }),
+    state({ '2020-01-06': { age: 30, times: 1 } }),
+    [],
+    conflicts,
+  );
+  assert.equal(conflicts.length, 1);
+});
