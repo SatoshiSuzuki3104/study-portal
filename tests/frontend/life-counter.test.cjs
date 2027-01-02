@@ -37,11 +37,18 @@ test('validate weekly records before loading or overwriting counters', async () 
   };
   const first = { week: '2026-12-28', age: 0, times: 0 };
   const second = { week: '2027-01-04', age: 130, times: 5000 };
-  const valid = (logs) => validCounters([{ ...item, logs }]);
+  const { jstDate } = await import('../../frontend/home/pedometer.mjs');
+  const valid = (logs, day = '2027-01-04') => validCounters([{ ...item, logs }], day);
+  const midnight = Date.parse('2027-01-03T15:00:00Z');
+  assert.ok(valid([first], '2027-01-02'));
+  assert.equal(valid([second], '2027-01-02'), false);
+  assert.equal(valid([first, second], jstDate(midnight - 1)), false);
+  assert.ok(valid([first, second], jstDate(midnight)));
   assert.ok(valid([first, second]));
   assert.ok(valid([]));
   for (const bad of [
     { week: first.week },
+    { week: '2027-01-11' },
     { week: '2027-01-03' },
     { week: '2027-02-29' },
     { age: -1 },

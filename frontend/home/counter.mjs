@@ -55,12 +55,13 @@ function inRange(value, max) {
   return Number.isInteger(value) && value >= 0 && value <= max;
 }
 
-function validLogs(logs) {
+function validLogs(logs, today) {
   if (!Array.isArray(logs)) return false;
   const weeks = new Set();
   for (const row of logs) {
     if (
       !validDay(row?.week) ||
+      row.week > today ||
       monday(row.week) !== row.week ||
       weeks.has(row.week) ||
       !inRange(row.age, 130) ||
@@ -72,8 +73,9 @@ function validLogs(logs) {
   return true;
 }
 
-export function validCounters(items) {
+export function validCounters(items, today = jstDate()) {
   return (
+    validDay(today) &&
     Array.isArray(items) &&
     items.every(
       (item) =>
@@ -82,7 +84,7 @@ export function validCounters(items) {
         ['週', '月', '年'].includes(item.unit) &&
         typeof item.other === 'string' &&
         [item.minutes, item.duration].every((v) => inRange(v, 1440) && v > 0) &&
-        validLogs(item.logs) &&
+        validLogs(item.logs, today) &&
         inRange(item.rate, 5000) &&
         inRange(item.goal, 5000),
     )
