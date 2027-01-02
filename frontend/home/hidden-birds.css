@@ -455,6 +455,10 @@ button.nx-bird-medal-slot:focus-visible {
   gap: 6px;
 }
 .nx-awards header {
+  padding: 8px 12px;
+  background: #14263d;
+  color: #fff6da;
+  border-radius: 12px;
   justify-content: space-between;
   font-size: 19px;
 }
@@ -472,6 +476,7 @@ button.nx-bird-medal-slot:focus-visible {
   background: #ffdf96;
 }
 .nx-award-grid {
+  container-type: inline-size;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(195px, 100%), 1fr));
   gap: 10px;
@@ -541,6 +546,25 @@ button.nx-bird-medal-slot:focus-visible {
 .nx-medallion[data-rank='9'] {
   --metal: #ae72ff;
   box-shadow: 0 0 18px #ffd676;
+}
+.nx-award-card:has(.nx-medallion[data-rank='9']) {
+  padding-block: 24px;
+  border: 2px solid #eac781;
+  background: radial-gradient(ellipse at top, #543976, #1c233e 78%);
+  box-shadow:
+    inset 0 0 0 4px #1c233e,
+    inset 0 0 0 5px #eac78170;
+  font-size: 16px;
+}
+.nx-award-card .nx-medallion[data-rank='9'] {
+  width: 92px;
+  height: 92px;
+  font-size: 44px;
+}
+@container (min-width: 400px) {
+  .nx-award-card:has(.nx-medallion[data-rank='9']) {
+    grid-column: span 2;
+  }
 }
 .nx-award-card.locked .nx-medallion {
   filter: grayscale(1);
