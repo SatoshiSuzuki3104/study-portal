@@ -35,3 +35,15 @@ test('five visual phases advance without changing the harvest contract', async (
   assert.equal(availableHarvestOrdinals(demo).length, 20);
   assert.deepEqual(demo, before);
 });
+
+test('confirmed six growth stages map to existing art without using wall time', async () => {
+  const { cropFrameForGrowth } = await import('../../frontend/study/grove-scene.mjs');
+  assert.deepEqual(
+    [0, 1, 2, 3, 4, 5].map((stage) => cropFrameForGrowth(stage)),
+    [0, 0, 1, 2, 2, 3],
+  );
+  assert.deepEqual(
+    [0, 1, 2, 3, 4, 5].map((stage) => cropFrameForGrowth(stage, true)),
+    [4, 4, 4, 2, 2, 3],
+  );
+});

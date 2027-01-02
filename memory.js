@@ -859,7 +859,7 @@ async function nexusVoiceGrade(question, criteria, answer, signal) {
                 ? 'マイク終了中'
                 : 'マイクOFF';
     };
-    if (label) label.style.color = state === 'on' ? '#087f5b' : 'inherit';
+    if (label) label.style.color = state === 'on' ? 'var(--accent, #087f5b)' : 'inherit';
     if (startButton) {
       startButton.disabled = state !== 'off';
       startButton.textContent = state === 'on' ? 'マイク入力中' : 'マイク入力';

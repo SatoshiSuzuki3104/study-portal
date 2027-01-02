@@ -148,6 +148,7 @@ test('install caches all declared app files and preserves compatibility entrypoi
   assert.equal(w.skipped(), true);
   for (const asset of [
     'assets/startup/observers.webp',
+    'frontend/home/counter.mjs?v=1',
     'frontend/home/character-art.js',
     'frontend/home/observatory.css',
     'frontend/home/observatory.js',
@@ -157,6 +158,11 @@ test('install caches all declared app files and preserves compatibility entrypoi
     'frontend/study/grove-paper-art.mjs',
     'frontend/study/grove-paper-trial.mjs',
     'frontend/study/grove-ecosystem.mjs',
+    'frontend/study/grove-mvp.mjs',
+    'frontend/study/grove-ui.mjs',
+    'frontend/study/grove-scene.mjs',
+    'frontend/study/grove-explore.mjs',
+    'frontend/study/grove-sync.mjs',
     'frontend/study/grove-tree-catalog.mjs',
     'frontend/study/grove-catalog.mjs',
     'frontend/study/grove-material-icons.mjs',
@@ -172,6 +178,7 @@ test('install caches all declared app files and preserves compatibility entrypoi
     'frontend/study/grove-kitchen-ui.mjs',
     'frontend/study/grove-kitchen-catalog.mjs',
     'frontend/study/grove-recipe-art.mjs',
+    'frontend/study/grove-kitchen-diary.mjs',
     'assets/grove-kitchen/recipe_001.jpg',
     'assets/grove-kitchen/recipe_002.jpg',
     'assets/grove-kitchen/recipe_003.jpg',
@@ -647,6 +654,8 @@ test('portrait quota fallback uses release-verified bytes and retries migration 
   const old = w.store('study-portal-old');
   const portrait = 'assets/startup/labo.webp';
   const other = 'assets/startup/asto.webp';
+  const script = scope + 'portal4.js';
+  await old.put(script, new Response('obsolete'));
   await old.put(scope + portrait, new Response(groveAssetBytes(portrait)));
   await old.put(scope + other, new Response('wrong portrait'));
   await w.lifecycle('install');
@@ -657,6 +666,7 @@ test('portrait quota fallback uses release-verified bytes and retries migration 
     groveAssetBytes(portrait),
   );
   assert.equal((await w.fetchEvent(scope + other)).status, 0);
+  assert.notEqual(await (await w.fetchEvent(script)).text(), 'obsolete');
   const next = worker();
   const retry = next.store('study-portal-old');
   await retry.put(scope + portrait, await old.match(scope + portrait));

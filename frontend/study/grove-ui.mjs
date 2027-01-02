@@ -1059,6 +1059,12 @@ export function grovePanel({
         nightPreview: demo && nightPreview,
         credits,
         inventory: state.inventory,
+        growthClockMs: state.growthClockMs,
+        regrowingIds: new Set(
+          state.events
+            .filter((event) => event.type === 'harvest' && event.growthStartMs !== undefined)
+            .map((event) => event.treeId),
+        ),
         demo,
         run,
         lastEvent,
@@ -1229,7 +1235,8 @@ export function grovePanel({
     function updateFusion() {
       const parents = [left, right].map((field) => trees.find((tree) => tree.id === field.value));
       const [first, second] = parents;
-      const result = first && second && first !== second && fusionResult(first, second);
+      const result =
+        first && second && first !== second && fusionResult(first, second, state.growthClockMs);
       const full =
         trees.filter((tree) => tree.island === island && !parents.includes(tree)).length >=
         TREES_PER_ISLAND;
@@ -1296,4 +1303,78 @@ export function grovePanel({
     wrapper.append(collectionPanel(state, demo));
   }
   return wrapper;
+}
+
+export function cookAtHome(saved, scope, now) {
+  const state = saved.grove?.ecosystem;
+  const id = 'home-cook:' + jstDate(now);
+  if (
+    saved.homeAutoCook !== true ||
+    saved.active ||
+    scope === 'grove-demo' ||
+    !state ||
+    state.scope !== scope ||
+    state.events.some((event) => event.at > now || event.id === id)
+  )
+    return;
+  const recipe = GAME_RECIPES.find((item) =>
+    item.ingredients.every((row) => state.inventory[row.materialId] >= row.units),
+  );
+  if (!recipe) return;
+  saved.grove.ecosystem = cookRecipe(
+    state,
+    { scope, id, at: now, recipeId: recipe.id, confirmed: true },
+    now,
+  );
+}
+
+export function homeGroveReport(events) {
+  const report = node('dialog');
+  report.setAttribute('aria-label', 'ひびの森の自動処理結果');
+  report.style.cssText =
+    'box-sizing:border-box;width:min(92vw,420px);max-height:80dvh;overflow:auto;border:0;border-radius:20px;padding:24px;background:var(--card,#fff);color:var(--text,#173b34);box-shadow:0 16px 64px #102d3655';
+  const heading = node('h2', '🌳 ひびの森からのお届け');
+  heading.tabIndex = -1;
+  heading.autofocus = true;
+  heading.style.outline = 'none';
+  report.append(heading);
+  const totals = new Map();
+  for (const event of events)
+    if (event.type === 'harvest')
+      totals.set(event.materialId, (totals.get(event.materialId) ?? 0) + event.quantity);
+  for (const [id, amount] of totals) {
+    const row = withMaterialIcon(
+      node('p', materialName(id) + 'を' + amount + '個獲得しました。'),
+      id,
+    );
+    row.style.cssText = 'display:flex;align-items:center;gap:12px';
+    if (row.firstElementChild) {
+      const icon = row.firstElementChild.style;
+      icon.cssText += ';display:inline-block;width:56px;height:56px;flex:none';
+      icon.backgroundSize ||= '700% 400%';
+    }
+    report.append(row);
+  }
+  const meal = events.find((event) => event.type === 'cook');
+  if (meal) {
+    const recipe = GAME_RECIPES.find((item) => item.id === meal.recipeId);
+    const art = gameRecipeArtFor(recipe.id);
+    const picture = renderRecipeImage(art, recipe.name);
+    report.append(node('h3', recipe.name + 'を作りました。'));
+    if (picture) {
+      picture.style.cssText = 'display:block;width:100%;max-width:280px;margin:auto';
+      const tile = picture.firstElementChild;
+      tile.style.cssText += ';display:block;width:100%;aspect-ratio:1;object-fit:cover';
+      if (art.generated && !art.standalone) tile.style.backgroundSize = '400% 400%';
+      report.append(picture);
+      if (!art.generated) report.append(renderRecipeCredit(art));
+    }
+    const used = recipe.ingredients.map((row) => materialName(row.materialId) + ' × ' + row.units);
+    report.append(node('p', '使った材料　' + used.join('、')));
+  }
+  const closeButton = button('閉じる', () => report.close());
+  closeButton.className = 'primary';
+  report.append(closeButton);
+  report.addEventListener('close', () => report.remove(), { once: true });
+  return report;
 }

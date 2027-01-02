@@ -7,11 +7,12 @@ import {
   rewardStudyTree,
   rewardExerciseAnimal,
   TREES_PER_ISLAND,
+  TREE_REWARD_MS,
 } from './grove-ecosystem.mjs';
 import { TREE_SPECIES, seasonForMonth, treeCandidates } from './grove-tree-catalog.mjs';
 import { SPECIES, variantAppearance } from './grove-catalog.mjs';
 
-export const TREE_MS = 25 * 60000;
+export const TREE_MS = TREE_REWARD_MS;
 export const EXERCISES = [
   'ウォーキング',
   'ランニング',

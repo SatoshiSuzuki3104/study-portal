@@ -25,6 +25,79 @@ def serve_local(route):
         route.abort()
 
 
+def run_exam_countdown(browser, width):
+    context = browser.new_context(viewport={"width": width, "height": 850}, service_workers="block")
+    context.route("**/*", serve_local)
+    page = context.new_page()
+    page.goto(ORIGIN, wait_until="domcontentloaded")
+    page.locator("#nx-roadmap-launch").wait_for(timeout=30000)
+    page.evaluate("""() => {
+      window.portalDiscoveryContext = () => ({scope: 'exam-countdown-fixture'});
+      window.testClock = Date.parse('2027-01-02T08:00:00+09:00');
+      Date.now = () => window.testClock;
+      window.dispatchEvent(new Event('nexus-discovery-context'));
+    }""")
+    card = page.locator("#homeExamCountdown")
+    radio = card.locator('[data-qualification="radio"]')
+    radio.wait_for(state="attached")
+    assert card.locator(".nx-exam-count").inner_text() == "30日以内 3件"
+    assert card.locator(":scope > .nx-exam-grid > article").evaluate_all(
+        "items => items.map(item => item.dataset.qualification)"
+    ) == ["radio", "met", "telechief"]
+    assert radio.locator("time").inner_text() == "2027/01/19（火）"
+    assert radio.locator(".nx-exam-remaining strong").inner_text() == "17"
+    art = radio.locator(".nx-exam-art")
+    art.scroll_into_view_if_needed()
+    assert art.get_attribute("src").endswith("/exam-icons/radio.webp")
+    assert art.get_attribute("alt") == ""
+    art.evaluate("image => image.decode()")
+    assert art.evaluate("image => image.naturalWidth") == 196
+    assert (
+        card.locator('[data-qualification="met"] img')
+        .get_attribute("src")
+        .endswith("/exam-icons/met.webp")
+    )
+    more = card.locator("details")
+    assert more.get_attribute("open") is None
+    more.locator("summary").evaluate("summary => summary.click()")
+    saturday = card.locator('[data-qualification="den"] [data-weekday="6"]')
+    sunday = card.locator('[data-qualification="met"] [data-weekday="0"]')
+    assert saturday.inner_text() == "（土）"
+    assert sunday.inner_text() == "（日）"
+    assert saturday.evaluate("el => getComputedStyle(el).color") != sunday.evaluate(
+        "el => getComputedStyle(el).color"
+    )
+    assert card.evaluate("el => el.scrollWidth <= el.clientWidth + 1")
+    for date, phase, remaining in (
+        ("2027-01-05", "soon", "14"),
+        ("2027-01-12", "final", "7"),
+        ("2027-01-18", "tomorrow", "1"),
+        ("2027-01-19", "today", "本日"),
+    ):
+        page.evaluate("date => { window.testClock = Date.parse(date + 'T08:00:00+09:00'); }", date)
+        card.locator(f'[data-qualification="radio"][data-phase="{phase}"]').wait_for(
+            state="attached"
+        )
+        assert radio.locator(".nx-exam-remaining strong").inner_text() == remaining
+        assert more.get_attribute("open") is not None
+    page.evaluate("window.testClock = Date.parse('2027-01-19T17:59:59+09:00')")
+    assert radio.get_attribute("data-phase") == "today"
+    page.evaluate("window.testClock += 1000")
+    card.locator('[data-qualification="radio"][data-phase="celebration"]').wait_for(
+        state="attached"
+    )
+    assert radio.get_by_text("試験お疲れ様でした！", exact=True).is_visible()
+    assert radio.locator(".nx-exam-art").get_attribute("src").endswith("/exam-icons/radio.webp")
+    assert more.get_attribute("open") is not None
+    page.evaluate("window.testClock = Date.parse('2027-01-20T08:00:00+09:00')")
+    card.locator('details [data-qualification="radio"][data-phase="planned"]').wait_for(
+        state="attached"
+    )
+    assert radio.locator("time").inner_text() == "2027/07/06（火）"
+    assert card.locator(".nx-exam-count").inner_text() == "30日以内 2件"
+    context.close()
+
+
 def run_browser(browser, width):
     context = browser.new_context(viewport={"width": width, "height": 850}, service_workers="block")
     context.route("**/*", serve_local)
@@ -557,6 +630,42 @@ def run_grove(browser, width):
     page.goto(ORIGIN, wait_until="domcontentloaded")
     launch = page.locator("#nx-roadmap-launch")
     launch.wait_for(timeout=30000)
+    page.evaluate("""async () => {
+      const {homeGroveReport} = await import('/frontend/study/grove-ui.mjs');
+      const report = homeGroveReport([{type: 'harvest', materialId: 'ingredient-tomato', quantity: 1}]);
+      document.body.append(report);
+      report.showModal();
+    }""")
+    report = page.get_by_role("dialog", name="ひびの森の自動処理結果")
+    close_button = report.get_by_role("button", name="閉じる", exact=True)
+    contrast = """button => {
+      const luminance = color => color.match(/[0-9.]+/g).slice(0, 3)
+        .map(channel => Number(channel) / 255)
+        .map(c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
+        .reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
+      const style = getComputedStyle(button);
+      const a = luminance(style.color), b = luminance(style.backgroundColor);
+      return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    }"""
+    assert close_button.evaluate(contrast) >= 4.5
+    # Test both normal and primary disabled labels without touching real controls.
+    for variant in ("small", "primary"):
+        sample = page.evaluate_handle(
+            """variant => {
+          const sample = document.createElement('button');
+          sample.disabled = true;
+          sample.className = variant;
+          sample.textContent = '復習';
+          document.body.append(sample);
+          return sample;
+        }""",
+            variant,
+        )
+        assert sample.evaluate("button => getComputedStyle(button).opacity") == "1"
+        assert sample.evaluate(contrast) >= 4.5
+        sample.evaluate("button => button.remove()")
+    close_button.click()
+    report.wait_for(state="detached")
     launch.click()
     dialog = page.locator("#nx-roadmap-dialog")
     dialog.get_by_role("button", name="ひびの森で遊ぶ・試遊", exact=True).click()
@@ -946,6 +1055,13 @@ def run_grove(browser, width):
     dialog.get_by_role("button", name="森で遊ぶ", exact=True).click()
     dialog.get_by_role("button", name="確定した学習報酬を確認", exact=True).click()
     dialog.get_by_text("収穫権：1回", exact=True).wait_for()
+    # Only one minute has accrued after the first 25-minute milestone.
+    # Real elapsed wall time and reopening the screen must not mature a plant.
+    growing = dialog.locator(".nx-grove-tree-hit[data-growth-stage='0']")
+    assert growing.count() == 1
+    growing.click()
+    assert dialog.get_by_text("種・苗・あと学習 24分", exact=True).is_visible()
+    assert dialog.locator(".nx-grove-harvest").is_disabled()
     page.reload(wait_until="domcontentloaded")
     launch.wait_for(timeout=30000)
     launch.click()
@@ -954,6 +1070,7 @@ def run_grove(browser, width):
     dialog.get_by_role("button", name="確定した学習報酬を確認", exact=True).click()
     dialog.get_by_text("学習報酬を確認しました", exact=True).wait_for()
     dialog.get_by_text("収穫権：1回", exact=True).wait_for()
+    assert dialog.locator(".nx-grove-tree-hit[data-growth-stage='0']").count() == 1
     assert dialog.bounding_box()["width"] <= width
     page.once("dialog", lambda prompt: prompt.accept())
     dialog.get_by_role("button", name="筋トレを記録（自己申告）", exact=True).click()
@@ -1007,6 +1124,10 @@ def run_kitchen(browser, width):
     assert dialog.get_by_role("heading", name="幻想料理", exact=True).is_visible()
     kitchen = dialog.locator(".nx-kitchen")
     assert kitchen.count() == 1
+    assert kitchen.get_by_text(
+        "幻想料理の収集率（森で調理できる料理） 0/1", exact=False
+    ).is_visible()
+    assert kitchen.locator(".nx-kitchen-diary").count() == 0
     assert kitchen.locator(".nx-kitchen-recipe").count() == 1
     assert (
         kitchen.get_by_role("button", name="星雲パフェ", exact=True).get_attribute("aria-pressed")
@@ -1035,6 +1156,10 @@ def run_kitchen(browser, width):
     dialog.get_by_role("button", name="森の料理", exact=True).click()
     kitchen = dialog.locator(".nx-kitchen")
     assert kitchen.count() == 1
+    assert kitchen.get_by_text(
+        "森の料理の収集率（森で調理できる料理） 0/48", exact=False
+    ).is_visible()
+    assert kitchen.locator(".nx-kitchen-diary").count() == 0
     assert (
         kitchen.locator('.nx-kitchen-recipe[data-game-recipe-id="fantasy-nebula-parfait"]').count()
         == 0
@@ -1077,6 +1202,8 @@ def run_kitchen(browser, width):
     dialog.get_by_role("button", name="おうちレシピ", exact=True).click()
     kitchen = dialog.locator(".nx-kitchen")
     assert kitchen.locator(".nx-kitchen-recipe").count() == 18
+    assert kitchen.locator(".nx-kitchen-diary").count() == 1
+    assert kitchen.get_by_text("試遊中は写真登録・AI評価を行いません。").is_visible()
     assert kitchen.locator(".nx-kitchen-detail .nx-kitchen-materials").first.is_visible()
     assert kitchen.locator(".nx-kitchen-detail .nx-kitchen-steps").first.is_visible()
     assert (
@@ -1199,6 +1326,97 @@ def run_cuisine_tablet(browser):
     context.close()
 
 
+def run_kitchen_diary(browser, width):
+    # Actual IndexedDB and resized JPEG; provider is a deterministic fixture.
+    context = browser.new_context(viewport={"width": width, "height": 850}, service_workers="block")
+    context.route("**/*", serve_local)
+    page = context.new_page()
+    page.route(
+        ORIGIN + "/diary-test",
+        lambda route: route.fulfill(content_type="text/html", body='<main id="app"></main>'),
+    )
+    page.goto(ORIGIN + "/diary-test")
+    page.evaluate("""async () => {
+      const { kitchenDiary } = await import('/frontend/study/grove-kitchen-diary.mjs');
+      let scope = 'account-a';
+      window.portalDiscoveryContext = () => ({ scope });
+      window.calls = 0;
+      window.portalAskDiscovery = async (requestedScope, payload) => {
+        if (requestedScope !== scope || payload.profile !== 'kitchen_photo' ||
+            !payload.image.startsWith('/9j/') || payload.image.length > 480000) throw Error('invalid fixture request');
+        window.calls++;
+        return {profile: 'kitchen_photo', recipeId: payload.recipeId, answer: {
+          suitable: true, scores: {recipe:25,presentation:25,appetite:25,photography:23},
+          impression:'彩りが良い', advice:'光を工夫'
+        }};
+      };
+      const node = (tag, value='', style='') => {
+        const el = document.createElement(tag); el.textContent = value; el.className = style; return el;
+      };
+      const button = (value, action, disabled=false) => {
+        const el=node('button',value); el.disabled=disabled; el.onclick=action; return el;
+      };
+      window.renderDiary = (nextScope) => {
+        scope=nextScope;
+        const root=document.querySelector('#app');
+        const summary=node('p'); summary.id='progress';
+        root.replaceChildren(summary,kitchenDiary({scope,demo:false,recipe:{id:'recipe_001',name:'料理'},
+          recipeIds:['recipe_001','recipe_002'],node,button,summary}));
+      };
+      renderDiary(scope);
+    }""")
+    page.get_by_text("料理写真登録 0/2", exact=False).wait_for()
+    page.get_by_label("料理写真").set_input_files(str(ROOT / "assets/grove-kitchen/recipe_001.jpg"))
+    page.get_by_role("button", name="写真を登録", exact=True).click()
+    page.get_by_role("button", name="AIに写真を評価してもらう").wait_for()
+    assert page.evaluate("calls") == 0
+    assert "1/2（50%）" in page.locator("#progress").inner_text()
+    page.once("dialog", lambda prompt: prompt.accept())
+    page.get_by_role("button", name="AIに写真を評価してもらう").click()
+    page.get_by_text("SSS ｜ 98/100点", exact=True).wait_for()
+    assert page.evaluate("calls") == 1
+    assert page.locator("#progress").inner_text().count("1/2（50%）") == 2
+    assert page.get_by_role("button", name="もう一度AI評価").is_enabled()
+    page.evaluate("renderDiary('account-b')")
+    page.get_by_text("まだ写真がありません。").wait_for()
+    assert "0/2（0%）" in page.locator("#progress").inner_text()
+    page.evaluate("renderDiary('account-a')")
+    page.get_by_text("SSS ｜ 98/100点", exact=True).wait_for()
+    assert page.locator("img").evaluate(
+        "async image => { await image.decode(); return image.naturalWidth > 0; }"
+    )
+    assert page.evaluate("calls") == 1
+    page.once("dialog", lambda prompt: prompt.accept())
+    page.get_by_role("button", name="もう一度AI評価").click()
+    page.get_by_text("この料理の最高得点 98点（SSS）").wait_for()
+    page.get_by_text("SSS ｜ 98/100点", exact=True).nth(1).wait_for()
+    page.locator("summary").click()
+    password = page.get_by_label("バックアップ用パスワード")
+    password.fill("synthetic-test-key")
+    with page.expect_download() as download:
+        page.get_by_text("暗号化して保存").click()
+    archive = download.value.path()
+    assert b"data:image" not in archive.read_bytes()
+    page.once("dialog", lambda prompt: prompt.accept())
+    page.get_by_role("button", name="この記録を削除").click()
+    page.get_by_text("まだ写真がありません。").wait_for()
+    assert "0/2（0%）" in page.locator("#progress").inner_text()
+    password.fill("synthetic-test-key")
+    page.get_by_label("復元ファイル").set_input_files(archive)
+    page.once("dialog", lambda prompt: prompt.accept())
+    page.get_by_text("不足分を復元").click()
+    page.get_by_text("SSS ｜ 98/100点", exact=True).nth(1).wait_for()
+    assert page.evaluate("calls") == 2
+    page.evaluate("renderDiary('account-b')")
+    page.locator("summary").click()
+    password.fill("synthetic-test-key")
+    page.get_by_label("復元ファイル").set_input_files(archive)
+    page.get_by_text("不足分を復元").click()
+    page.get_by_text("処理できません。", exact=False).wait_for()
+    assert page.locator("img").count() == 0
+    context.close()
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--engine", choices=("chromium", "webkit"), default="chromium")
@@ -1207,10 +1425,12 @@ if __name__ == "__main__":
     with sync_playwright() as playwright:
         browser = getattr(playwright, args.engine).launch(executable_path=args.executable_path)
         for viewport_width in (390, 1280):
+            run_exam_countdown(browser, viewport_width)
             run_browser(browser, viewport_width)
             run_mini_timer(browser, viewport_width)
             run_grove(browser, viewport_width)
             run_kitchen(browser, viewport_width)
+            run_kitchen_diary(browser, viewport_width)
             print(
                 f"{args.engine} {viewport_width}px: roadmap, timer, reload, gesture, grove demo, processing and persistence passed"
             )

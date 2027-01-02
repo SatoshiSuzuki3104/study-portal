@@ -1,5 +1,6 @@
 """Hidden bird sightings on the real HOME, with synthetic rolls and blocked external network."""
 
+import re
 from playwright.sync_api import expect
 
 from urllib.parse import quote
@@ -57,10 +58,23 @@ def check_birds(browser, local, width, height, device):
             page.keyboard.press("Enter")
         expect(page.locator(".nx-bird-toast")).to_contain_text("累計 1回")
         expect(page.locator(".nx-bird-toast")).to_contain_text("記念の羽根")
+        expect(page.locator(".nx-bird-toast")).to_contain_text("週間初発見章 獲得！")
         expect(bird).to_have_count(0)
         page.reload(wait_until="domcontentloaded")
         page.wait_for_function("document.getElementById('storageStartup').hidden")
         expect(bird).to_have_count(0)
+        shortcut = page.locator("#homePane").get_by_role("button", name="野鳥観察記録", exact=True)
+        daily = page.locator(".nx-home-daily-buttons")
+        expect(daily.get_by_role("button")).to_have_count(6)
+        expect(daily.locator("button:disabled")).to_have_count(5)
+        assert daily.evaluate("el => el.scrollWidth <= el.clientWidth")
+        expect(shortcut).to_be_visible()
+        assert shortcut.evaluate("el => el.getBoundingClientRect().right <= innerWidth")
+        shortcut.click()
+        direct = page.get_by_role("dialog", name="野鳥観察記録")
+        expect(direct).to_contain_text("累計 1回")
+        direct.get_by_role("button", name="閉じる").click()
+        expect(direct).to_have_count(0)
         expected_count = 1
         if not device:
             page.evaluate("""sessionStorage.setItem('nexus.hiddenBirds.session.v1:guest:appearance',
@@ -89,6 +103,36 @@ def check_birds(browser, local, width, height, device):
         expect(journal).to_contain_text("アメリカヤマシギ")
         expect(journal).to_contain_text("未発見" if device else "シマエナガ")
         expect(journal.locator(".nx-bird-week b")).to_have_text(["0"] * 6 + [str(expected_count)])
+        guide = journal.get_by_role("button", name="アメリカヤマシギの詳しい解説")
+        guide.click()
+        detail = journal.locator(".nx-bird-guide-detail").first
+        expect(detail).to_be_visible()
+        expect(detail).to_contain_text("Scolopax minor")
+        expect(detail).to_contain_text("NEXUSに採用した理由")
+        expect(detail.get_by_role("link", name="元映像を見る（外部）")).to_be_visible()
+        expect(detail).to_contain_text("Rhododendrites")
+        expect(detail.locator(".nx-bird-gif")).to_have_count(0)
+        detail.get_by_role("button", name="実写GIFを見る").click()
+        gif = detail.locator(".nx-bird-gif")
+        expect(gif).to_be_visible()
+        page.wait_for_function("document.querySelector('.nx-bird-gif')?.naturalWidth > 0")
+        expect(gif).to_have_attribute("src", re.compile(r"/assets/bird-footage/woodcock\.gif$"))
+        detail.get_by_role("button", name="停止").click()
+        expect(gif).to_have_count(0)
+        guide.click()
+        expect(detail).not_to_be_visible()
+        journal.get_by_role("button", name="勲章コレクション").click()
+        medals = journal.locator(".nx-bird-medals")
+        expect(medals).to_be_visible()
+        expect(medals.locator(".nx-medal-first")).to_have_count(expected_count)
+        expect(medals.locator(".nx-medal-locked")).to_have_count(28 - expected_count)
+        expect(medals).to_contain_text("次の勲章まであと 1回")
+        expect(medals).to_contain_text("毎週月曜日 04:00")
+        expect(medals).to_contain_text("翌月曜日 03:59")
+        expect(medals.get_by_role("combobox", name="勲章の対象週")).to_be_visible()
+        assert medals.evaluate("el => el.scrollWidth <= el.clientWidth")
+        journal.get_by_role("button", name="勲章コレクション").click()
+        expect(medals).not_to_be_visible()
         if not device:
             hunt = page.evaluate("JSON.parse(localStorage.getItem('nexus.hiddenBirds.hunt:guest'))")
             assert len({row["tool"] for row in hunt["birds"]}) == 2
@@ -124,6 +168,40 @@ def check_birds(browser, local, width, height, device):
         expect(journal.locator(".nx-bird-feather")).to_have_count(0)
         if not device:
             check_rewards(page, journal, bird)
+        current_count = 50 if not device else expected_count
+        journal.get_by_role("button", name="閉じる").click()
+        # Add a synthetic observation seven days earlier in the same isolated guest scope.
+        page.evaluate(
+            """async () => {
+              const db = await new Promise((resolve, reject) => {
+                const req = indexedDB.open('nexus-hidden-birds-v1');
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+              });
+              await new Promise((resolve, reject) => {
+                const tx = db.transaction('sightings', 'readwrite');
+                tx.objectStore('sightings').add({
+                  scope:'guest', id:'synthetic-previous-week', species:'woodcock',
+                  foundAt: Date.now() - 7 * 86400000
+                });
+                tx.oncomplete = resolve;
+                tx.onabort = () => reject(tx.error);
+              });
+              db.close();
+            }"""
+        )
+        page.locator(".nx-bird-collection").click()
+        expect(journal).to_contain_text(f"累計 {current_count + 1}回")
+        journal.get_by_role("button", name="勲章コレクション").click()
+        week = medals.get_by_role("combobox", name="勲章の対象週")
+        expect(week.locator("option")).to_have_count(2)
+        expect(medals).to_contain_text(f"この週の観察 {current_count}回")
+        week.select_option(index=1)
+        expect(medals).to_contain_text("この週の観察 1回")
+        expect(medals.locator(".nx-medal-first")).to_have_count(1)
+        week.select_option(index=0)
+        expect(medals).to_contain_text(f"この週の観察 {current_count}回")
+        journal.get_by_role("button", name="勲章コレクション").click()
         journal.get_by_role("checkbox").uncheck()
         expect(journal.get_by_role("checkbox")).not_to_be_checked()
         journal.get_by_role("button", name="閉じる").click()

@@ -12,6 +12,7 @@ import {
 import { recipeChecklist } from './grove-ecosystem.mjs';
 import { withMaterialIcon } from './grove-material-icons.mjs';
 import { gameRecipeArtFor, recipeArtFor, renderRecipeImage } from './grove-recipe-art.mjs';
+import { kitchenDiary } from './grove-kitchen-diary.mjs';
 
 // This list records user intentions only. No game reward, inventory, event or
 // learning record is changed by a real-world checkbox or favourite.
@@ -149,6 +150,17 @@ export function kitchenPanel({
   const pageSize = 18;
   const result = node('p', '', 'nx-kitchen-results');
   result.setAttribute('role', 'status');
+  const homeIds = KITCHEN_RECIPES.filter(
+    (row) => row.sourceUrl && !recipeArtFor(row.id)?.generated,
+  ).map((row) => row.id);
+  const collectionIds = new Set(
+    recipes.filter((row) => row.gameRecipeId).map((row) => row.gameRecipeId),
+  );
+  const collected = [...collectionIds].filter((id) =>
+    Object.hasOwn(state.recipeDiscoveries, id),
+  ).length;
+  const diarySummary = node('p', '料理写真登録・AI評価の進捗を読み込み中', 'nx-kitchen-results');
+  diarySummary.setAttribute('role', 'status');
   const pages = node('div', '', 'nx-grove-line nx-kitchen-pages');
   const list = node('div', '', 'nx-kitchen-grid');
   const details = node('div', '', 'nx-kitchen-detail');
@@ -290,9 +302,11 @@ export function kitchenPanel({
     const recipe = filteredRecipes().find((row) => row.id === selected);
     details.replaceChildren();
     if (!recipe) {
+      diarySummary.hidden = true;
       details.append(node('p', '料理を選択すると詳細が表示されます。'));
       return;
     }
+    diarySummary.hidden = !homeIds.includes(recipe.id);
     const top = node('div', '', 'nx-grove-line');
     const favourite = button(favourites.has(recipe.id) ? '作りたい ✓' : '＋ 作りたい', () => {
       if (favourites.has(recipe.id)) favourites.delete(recipe.id);
@@ -337,6 +351,19 @@ export function kitchenPanel({
           node('small', 'この実レシピの森版は未登録。現実の買い物・料理チェックは利用できます。'),
         );
       }
+    }
+    if (homeIds.includes(recipe.id)) {
+      details.append(
+        kitchenDiary({
+          scope: state.scope,
+          demo,
+          recipe,
+          recipeIds: homeIds,
+          node,
+          button,
+          summary: diarySummary,
+        }),
+      );
     }
     top.append(button('森で素材を探す', () => onView('forest')));
     details.append(top);
@@ -605,6 +632,23 @@ export function kitchenPanel({
           : '出典と参考写真のあるレシピを食材から探せます。',
     ),
     filters,
+    ...(gameMode
+      ? [
+          node(
+            'small',
+            (fantasy ? '幻想料理' : '森の料理') +
+              'の収集率（森で調理できる料理） ' +
+              collected +
+              '/' +
+              collectionIds.size +
+              '（' +
+              (collectionIds.size ? Math.floor((100 * collected) / collectionIds.size) : 0) +
+              '%）。おうちレシピの写真進捗には含みません。',
+          ),
+        ]
+      : demo
+        ? []
+        : [diarySummary]),
     layout,
     notice,
   );

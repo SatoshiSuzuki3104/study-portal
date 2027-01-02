@@ -164,6 +164,91 @@
   outline: 2px solid var(--roadmap-accent);
   outline-offset: -2px;
 }
+/* The table of contents is a destination picker, not a timer form. */
+.nx-roadmap-dialog.nx-roadmap-toc {
+  box-sizing: border-box;
+  width: min(850px, calc(100vw - 24px));
+}
+.nx-roadmap-toc .nx-roadmap-tabs {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.nx-roadmap-toc .nx-roadmap-tabs button {
+  font-size: 0.9rem;
+  font-weight: 600;
+  min-height: 44px;
+}
+.nx-roadmap-toc .nx-roadmap-tabs button[aria-pressed='true'] {
+  background: var(--roadmap-accent);
+  color: #fff;
+}
+.nx-roadmap-toc .nx-roadmap-body {
+  gap: 14px;
+  padding: clamp(12px, 2vw, 24px);
+}
+.nx-roadmap-toc .nx-roadmap-body h3 {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--mut, inherit);
+}
+.nx-roadmap-toc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.nx-roadmap-toc .nx-roadmap-toc-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+  min-height: 58px;
+  padding: 12px 16px;
+  background: var(--card, transparent);
+  color: var(--txt, inherit);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-size: 0.95rem;
+  font-weight: 650;
+  line-height: 1.45;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.nx-roadmap-toc-link::after {
+  content: '';
+  flex: 0 0 8px;
+  width: 8px;
+  height: 8px;
+  border-top: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+.nx-roadmap-toc .nx-roadmap-toc-module {
+  background: var(--roadmap-accent);
+  color: #fff;
+  border-color: var(--roadmap-accent);
+}
+.nx-roadmap-toc .nx-roadmap-toc-link:focus-visible {
+  outline: 2px solid var(--roadmap-accent);
+  outline-offset: 2px;
+}
+@media (max-width: 480px) {
+  .nx-roadmap-toc .nx-roadmap-toc-link {
+    padding: 10px;
+    font-size: 0.9rem;
+  }
+}
+@media (min-width: 700px) {
+  .nx-roadmap-toc-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .nx-roadmap-toc .nx-roadmap-tabs {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
 .nx-roadmap-clock {
   text-align: center;
   font-size: clamp(32px, 9vw, 50px);
@@ -1801,6 +1886,30 @@ ol.nx-kitchen-steps {
   color: #183c31;
   font-weight: 700;
 }
+.nx-kitchen-diary {
+  display: grid;
+  gap: 8px;
+  border-top: 1px solid currentColor;
+  padding-top: 12px;
+}
+.nx-kitchen-diary-entry {
+  display: grid;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid #729487;
+  border-radius: 12px;
+  margin-block: 8px;
+}
+.nx-kitchen-diary-entry img {
+  width: 100%;
+  max-width: 360px;
+  max-height: 260px;
+  object-fit: contain;
+  border-radius: 8px;
+}
+.nx-kitchen-diary input {
+  max-width: 100%;
+}
 
 .nx-roadmap-body .nx-study-subject[hidden] {
   display: none;
@@ -1873,4 +1982,208 @@ ol.nx-kitchen-steps {
 }
 .nx-grove-islandbar:has([aria-pressed='true']) > [inert] {
   display: none;
+}
+
+/* HOME: exam schedule uses the same theme tokens as the surrounding cards. */
+#homeExamCountdown .nx-exam-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-bottom: 12px;
+}
+#homeExamCountdown .nx-exam-heading h2 {
+  margin: 0;
+}
+.nx-exam-count {
+  color: var(--mut);
+  font-size: 12px;
+}
+.nx-exam-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 8px;
+}
+.nx-exam-row {
+  --exam-tone: var(--mut);
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 10px;
+  min-width: 0;
+  padding: 12px;
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--exam-tone);
+  border-radius: 10px;
+}
+.nx-exam-row[data-phase='month'] {
+  --exam-tone: var(--accent);
+  background: color-mix(in srgb, var(--field) 95%, var(--exam-tone));
+}
+.nx-exam-row[data-phase='soon'] {
+  --exam-tone: var(--warning-ink);
+  background: color-mix(in srgb, var(--field) 94%, var(--exam-tone));
+}
+.nx-exam-row:is([data-phase='final'], [data-phase='tomorrow'], [data-phase='today']) {
+  --exam-tone: var(--danger-ink);
+  background: color-mix(in srgb, var(--field) 94%, var(--exam-tone));
+}
+.nx-exam-row:is([data-phase='tomorrow'], [data-phase='today']) {
+  background: color-mix(in srgb, var(--panel) 90%, var(--danger-ink));
+}
+.nx-exam-row[data-phase='celebration'] {
+  --exam-tone: var(--chart-good);
+  background: color-mix(in srgb, var(--panel) 88%, var(--exam-tone));
+  border-color: color-mix(in srgb, var(--line) 60%, var(--exam-tone));
+  border-inline-start-color: var(--exam-tone);
+}
+.nx-exam-art {
+  grid-row: 1 / span 2;
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.nx-exam-art[hidden] {
+  display: none;
+}
+.nx-exam-row.is-art-missing {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.nx-exam-row[data-phase='unknown'] .nx-exam-art {
+  grid-row: 1;
+}
+.nx-exam-row[data-phase='celebration'] .nx-exam-status b {
+  font-size: 15px;
+}
+.nx-exam-row[data-phase='celebration'] .nx-exam-status > span {
+  flex-basis: 100%;
+}
+.nx-exam-info {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+.nx-exam-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 6px;
+  margin-top: 4px;
+  color: var(--mut);
+  font-size: 12px;
+}
+.nx-exam-meta time {
+  white-space: nowrap;
+}
+.nx-exam-meta [data-weekday='6'] {
+  color: var(--blue);
+  color: light-dark(#185ba6, #86baff);
+  font-weight: 700;
+}
+.nx-exam-meta [data-weekday='0'] {
+  color: var(--danger-ink);
+  font-weight: 700;
+}
+.nx-exam-source {
+  padding: 1px 5px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.nx-exam-remaining {
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+  color: var(--exam-tone);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.nx-exam-remaining strong {
+  font-size: 26px;
+  line-height: 1.1;
+}
+.nx-exam-status {
+  grid-column: 2 / -1;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  color: var(--exam-tone);
+  font-size: 12px;
+}
+.nx-exam-row[data-phase='unknown'] .nx-exam-status {
+  grid-column: 3;
+}
+.nx-exam-row.is-art-missing .nx-exam-status {
+  grid-column: 1 / -1;
+}
+.nx-exam-row.is-art-missing[data-phase='unknown'] .nx-exam-status {
+  grid-column: 2;
+}
+@media (max-width: 420px) {
+  .nx-exam-row:not(.is-art-missing) {
+    grid-template-columns: 52px minmax(0, 1fr) auto;
+    gap: 6px 8px;
+  }
+  .nx-exam-art {
+    width: 52px;
+    height: 52px;
+  }
+}
+.nx-exam-more {
+  margin-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.nx-exam-more > summary {
+  padding-block: 10px 2px;
+}
+.nx-exam-more h3 {
+  margin: 12px 0 8px;
+}
+
+/* Recovery controls sit outside .nx-grove, including the system file picker. */
+.nx-grove-full #grove-sync-status,
+.nx-grove-full #grove-conflict .nx-grove-card {
+  color: #effaf0;
+  background: #1c3837;
+  border-radius: 10px;
+  padding: 0.75rem;
+  overflow-wrap: anywhere;
+}
+.nx-grove-full #grove-conflict :is(label, p, small, strong) {
+  color: #effaf0;
+}
+.nx-grove-full #grove-conflict :is(button, input) {
+  color-scheme: dark;
+  color: #effaf0;
+  background: #254848;
+  border: 1px solid #a7cfc0;
+  border-radius: 9px;
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+  white-space: normal;
+  padding: 0.6rem;
+}
+.nx-grove-full #grove-conflict input::file-selector-button {
+  color: #123536;
+  background: #d7e8b0;
+  border: none;
+  border-radius: 5px;
+  padding: 0.45rem;
+}
+.nx-grove-full #grove-conflict :is(button, input):focus {
+  outline: 3px solid #ffe58b;
+  outline-offset: 2px;
+}
+.nx-grove-full #grove-conflict :is(button, input):disabled {
+  opacity: 1;
+  color: #d2e1de;
+  -webkit-text-fill-color: currentColor;
+  background: #304341;
+  border-style: dashed;
+  cursor: not-allowed;
 }

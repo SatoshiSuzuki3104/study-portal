@@ -51,6 +51,8 @@ def run(engine_name):
                 route.fulfill(content_type="text/html", body=html)
             elif url == "https://fixture.invalid/frontend/home/today.mjs":
                 route.fulfill(path=ROOT / "frontend/home/today.mjs")
+            elif url == "https://fixture.invalid/assets/home-koyomi/season-00.webp":
+                route.fulfill(path=ROOT / "assets/home-koyomi/season-00.webp")
             elif url.startswith("https://ja.wikipedia.org/w/api.php?"):
                 requests.append(url)
                 route.fulfill(json={"parse": {"revid": 12345, "wikitext": WIKITEXT}})
@@ -62,6 +64,26 @@ def run(engine_name):
         card = page.locator("#homeTodayFacts")
         expect(card.locator("[data-holiday]")).to_contain_text("元日")
         expect(card.locator("[data-holiday] svg")).to_be_visible()
+        expect(card.locator("[data-calendar]")).to_contain_text("雪下出麦")
+        expect(card.locator("[data-calendar]")).to_contain_text("雪の下で麦が芽を出し")
+        photo = card.locator(".nx-calendar-photo img")
+        expect(photo).to_be_visible()
+        expect(photo).to_have_attribute("alt", "雪下出麦の季節イメージ")
+        page.wait_for_function("document.querySelector('.nx-calendar-photo img').naturalWidth > 0")
+        expect(card.locator(".nx-calendar-photo figcaption")).to_have_text("季節イメージ（AI）")
+        details = card.locator(".nx-calendar-details")
+        detail_cards = details.locator(".nx-calendar-detail-card")
+        expect(details.locator("summary")).to_have_text("暦の詳細を見る")
+        expect(detail_cards).to_have_count(9)
+        expect(details.locator(".nx-calendar-detail-grid")).to_be_hidden()
+        details.locator("summary").focus()
+        page.keyboard.press("Enter")
+        expect(details.locator("summary")).to_have_text("暦の詳細を閉じる")
+        expect(details.locator(".nx-calendar-detail-grid")).to_be_visible()
+        expect(detail_cards.filter(has_text="仏滅")).to_contain_text("ぶつめつ")
+        expect(detail_cards.filter(has_text="庚辰")).to_contain_text("かのえたつ")
+        expect(detail_cards.filter(has_text="鬼宿")).to_contain_text("きしゅく")
+        expect(detail_cards.filter(has_text="天恩日")).to_contain_text("てんおんにち")
         expect(card.locator(".nx-today-item:visible")).to_have_count(4)
         expect(card).not_to_contain_text("皇帝")
         expect(card).not_to_contain_text("誕生日")
@@ -70,13 +92,26 @@ def run(engine_name):
         expect(card.get_by_text("Wikipedia 当日ページ")).to_have_attribute(
             "href", "https://ja.wikipedia.org/w/index.php?oldid=12345"
         )
-        card.locator("summary").click()
+        card.locator(".nx-today-more summary").click()
         expect(card.locator(".nx-today-item:visible")).to_have_count(6)
         for width in (320, 390, 820, 1280):
             page.set_viewport_size({"width": width, "height": 900})
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            assert page.evaluate(
+                """() => {
+                    const picture = document.querySelector('.nx-calendar-photo img').getBoundingClientRect();
+                    const text = document.querySelector('.nx-calendar-explanation').getBoundingClientRect();
+                    return picture.width > 0 && Math.abs(picture.width - picture.height) < 2 &&
+                        picture.right <= text.left && text.width > 0;
+                }"""
+            )
+        details.locator("summary").click()
+        expect(details.locator(".nx-calendar-detail-grid")).to_be_hidden()
+        details.locator("summary").click()
+        expect(details.locator(".nx-calendar-detail-grid")).to_be_visible()
         assert len(requests) == 1
         page.reload()
+        expect(details.locator(".nx-calendar-detail-grid")).to_be_hidden()
         expect(card.locator(".nx-today-item:visible")).to_have_count(4)
         assert len(requests) == 1
         page.evaluate(
@@ -92,9 +127,47 @@ def run(engine_name):
         expect(card.locator("[data-info]")).to_contain_text("以前の取得内容")
         expect(card.locator(".nx-today-item:visible")).to_have_count(1)
         assert len(requests) == 1
+        details.locator("summary").click()
+        expect(details.locator(".nx-calendar-detail-grid")).to_be_visible()
         card.get_by_role("button", name="参考情報を再取得").click()
         expect(card.locator(".nx-today-item:visible")).to_have_count(4)
+        expect(details.locator(".nx-calendar-detail-grid")).to_be_visible()
         assert len(requests) == 2
+        page.evaluate(
+            """() => {
+                Date.now = () => Date.parse('2027-01-02T01:00:00Z');
+                document.dispatchEvent(new Event('visibilitychange'));
+            }"""
+        )
+        expect(card.locator("[data-calendar]")).to_contain_text("大安")
+        expect(card.locator("[data-calendar]")).to_contain_text("巳の日")
+        expect(card.locator("[data-calendar]")).to_contain_text("月齢 24.1")
+        expect(card.locator("[data-calendar]")).to_contain_text("書き初め")
+        expect(details.locator(".nx-calendar-detail-grid")).to_be_hidden()
+        details.locator("summary").click()
+        expect(detail_cards.filter(has_text="大安")).to_contain_text("だいあん")
+        expect(detail_cards.filter(has_text="辛巳")).to_contain_text("かのとみ")
+        expect(detail_cards.filter(has_text="書き初め")).to_contain_text("初夢")
+        expect(detail_cards.filter(has_text="巳の日")).to_contain_text("弁財天")
+        expect(detail_cards.filter(has_text="月齢")).to_contain_text("24.1")
+        expect(card.locator(".nx-today-item:visible")).to_have_count(4)
+        page.context.set_offline(True)
+        page.evaluate(
+            """() => {
+                Date.now = () => Date.parse('2027-01-05T01:00:00Z');
+                document.dispatchEvent(new Event('visibilitychange'));
+            }"""
+        )
+        expect(card.locator("[data-calendar]")).to_contain_text("芹乃栄")
+        expect(card.locator("[data-calendar]")).not_to_contain_text("雪下出麦")
+        expect(card.locator(".nx-calendar-photo img")).to_have_attribute(
+            "src", "https://fixture.invalid/assets/home-koyomi/season-01.webp"
+        )
+        expect(card.locator(".nx-calendar-photo")).to_be_hidden()
+        expect(card.locator(".nx-calendar-explanation")).to_be_visible()
+        expect(details.locator(".nx-calendar-detail-grid")).to_be_hidden()
+        details.locator("summary").click()
+        expect(details.locator(".nx-calendar-detail-grid")).to_be_visible()
         browser.close()
 
 

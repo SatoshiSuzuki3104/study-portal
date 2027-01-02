@@ -5,6 +5,11 @@ import {
   dateMs,
   daysUntil,
   upcomingExam,
+  examCountdownPhase,
+  examCountdownClockKey,
+  examIllustrationUrl,
+  examCountdownGroups,
+  examWeekday,
   emptyLedger,
   finishSession,
   forecast,
@@ -33,7 +38,7 @@ import {
   restoreVerifiedGroveBackup,
   GROVE_BACKUP_LIMIT,
 } from './grove-backup.mjs';
-import { grovePanel, applyGroveAction } from './grove-ui.mjs';
+import { grovePanel, applyGroveAction, cookAtHome, homeGroveReport } from './grove-ui.mjs';
 import { islandCells } from './grove-scene.mjs';
 
 import {
@@ -425,7 +430,7 @@ function cycleInfo(active) {
 }
 function renderTick() {
   if (memoDay !== jstDate(Date.now())) renderHomeMemos();
-  if (scope && countdownDay !== jstDate(Date.now())) renderCountdown();
+  if (scope && countdownClockKey !== examCountdownClockKey(Date.now())) renderCountdown();
   const active = ledger.active;
   const label = active ? timeLabel(Date.now() - active.start) : '◷';
   launch.textContent = label;
@@ -860,52 +865,144 @@ const countdown = node('section', '', 'card');
 countdown.id = 'homeExamCountdown';
 countdown.hidden = true;
 document.getElementById('homePane')?.prepend(countdown);
-let countdownDay = '';
+let countdownClockKey = '';
+
+function examCountdownRow(exam, now) {
+  const row = node('article', '', 'nx-exam-row');
+  row.dataset.qualification = exam.id;
+  const art = node('img', '', 'nx-exam-art');
+  art.alt = '';
+  art.loading = 'lazy';
+  art.decoding = 'async';
+  art.width = 196;
+  art.height = 196;
+  const generic = examIllustrationUrl('generic');
+  art.addEventListener('error', () => {
+    if (art.src !== generic) {
+      art.src = generic;
+    } else {
+      art.hidden = true;
+      row.classList.add('is-art-missing');
+    }
+  });
+  art.src = examIllustrationUrl(exam.id);
+  const info = node('div', '', 'nx-exam-info');
+  info.append(node('strong', exam.name));
+  row.append(art, info);
+  if (!exam.date) {
+    row.dataset.phase = 'unknown';
+    row.append(node('span', '日程未定', 'nx-exam-status'));
+    return row;
+  }
+  const phase = examCountdownPhase(exam.days, now);
+  row.dataset.phase = phase.key;
+  const meta = node('div', '', 'nx-exam-meta');
+  const date = node('time', exam.date.replaceAll('-', '/'));
+  date.dateTime = exam.date;
+  const weekday = examWeekday(exam.date);
+  if (weekday) {
+    const label = node('span', '（' + weekday.label + '）');
+    label.dataset.weekday = String(weekday.day);
+    date.append(label);
+  }
+  meta.append(date, node('span', exam.source, 'nx-exam-source'));
+  info.append(meta);
+  const remaining = node('div', '', 'nx-exam-remaining');
+  if (exam.days > 0) {
+    remaining.append(node('span', 'あと'), node('strong', String(exam.days)), node('span', '日'));
+  } else if (phase.key === 'celebration') {
+    remaining.append(node('strong', '🎉'));
+    remaining.setAttribute('aria-hidden', 'true');
+  } else {
+    remaining.append(node('strong', '本日'));
+  }
+  row.append(remaining);
+  const status = node('div', '', 'nx-exam-status');
+  status.append(node('b', phase.label));
+  if (phase.hint) status.append(node('span', phase.hint, 'muted'));
+  row.append(status);
+  return row;
+}
 
 function renderCountdown() {
   const expanded = countdown.querySelector('details')?.open ?? false;
-  countdown.replaceChildren();
   countdown.hidden = !scope || scope !== hostScope();
+  countdown.replaceChildren();
   if (countdown.hidden) return;
   const now = Date.now();
-  countdownDay = jstDate(now);
+  countdownClockKey = examCountdownClockKey(now);
   const exams = [];
   for (const { id, name } of qualifications()) {
     const plan = ledger.plans[id];
     if (plan?.status === 'acquired') continue;
     const exam = upcomingExam(id, plan?.exam || hostPlan(id).exam, now);
-    exams.push({ name, target: ledger.targets.includes(id), ...exam });
+    exams.push({ id, name, target: ledger.targets.includes(id), ...exam });
   }
-  exams.sort(
-    (a, b) =>
-      Number(!!b.date) - Number(!!a.date) || Number(b.target) - Number(a.target) || a.days - b.days,
-  );
   countdown.hidden = !exams.length;
   if (!exams.length) return;
-  const more = node('details');
-  more.open = expanded;
-  more.append(node('summary', 'ほかの試験（' + (exams.length - 1) + '件）'));
-  for (const [index, exam] of exams.entries()) {
-    const row = node('div');
-    const remaining = exam.days ? 'まで あと' + exam.days + '日' : 'は本日';
-    row.append(node('strong', exam.name + (exam.date ? '試験' + remaining : '　試験日未定')));
-    if (exam.date) {
-      const date = node(
-        'time',
-        '試験日 ' + exam.date.replaceAll('-', '/') + '（' + exam.source + '）',
-      );
-      date.dateTime = exam.date;
-      row.append(node('br'), date);
-    }
-    (index ? more : countdown).append(row);
+  const { nearCount, visible, later, undated } = examCountdownGroups(exams);
+  const heading = node('div', '', 'nx-exam-heading');
+  heading.append(node('h2', '試験カウントダウン'));
+  heading.append(node('span', '30日以内 ' + nearCount + '件', 'nx-exam-count'));
+  countdown.append(heading);
+  if (visible.length) {
+    const grid = node('div', '', 'nx-exam-grid');
+    grid.append(...visible.map((exam) => examCountdownRow(exam, now)));
+    countdown.append(grid);
+  } else {
+    countdown.append(node('p', '日程が登録・公表されている試験はありません。', 'muted'));
   }
-  if (exams.length > 1) countdown.append(more);
+  if (later.length || undated.length) {
+    const more = node('details', '', 'nx-exam-more');
+    more.open = expanded;
+    more.append(node('summary', 'ほかの試験（' + (later.length + undated.length) + '件）'));
+    for (const [label, items] of [
+      ['今後の試験', later],
+      ['日程未定', undated],
+    ]) {
+      if (!items.length) continue;
+      const list = node('div', '', 'nx-exam-grid');
+      list.append(...items.map((exam) => examCountdownRow(exam, now)));
+      more.append(node('h3', label + '（' + items.length + '件）'), list);
+    }
+    countdown.append(more);
+  }
 }
 
 const homeHarvest = node('section', '', 'card');
 homeHarvest.id = 'homeGroveHarvest';
 homeHarvest.hidden = true;
 document.getElementById('homeStudy')?.after(homeHarvest);
+let homeReport;
+function dismissHomeReport() {
+  homeReport?.close();
+  homeReport?.remove();
+  homeReport = null;
+}
+const startupChecked = new Set();
+const cookChoice = node('select');
+cookChoice.append(new Option('オフ', 'off'), new Option('オン', 'on'));
+cookChoice.addEventListener('change', async () => {
+  const target = scope;
+  const enabled = cookChoice.value === 'on';
+  const checked = startupChecked.has(target);
+  startupChecked.add(target);
+  cookChoice.disabled = true;
+  const ok = await change(
+    (saved) => {
+      if (enabled) saved.homeAutoCook = true;
+      else delete saved.homeAutoCook;
+    },
+    '',
+    false,
+  );
+  if (!ok && !checked) startupChecked.delete(target);
+  cookChoice.disabled = false;
+  if (!ok) {
+    renderHomeHarvest();
+    harvestInfo.textContent = '自動料理の設定を保存できませんでした。';
+  }
+});
 const harvestChoice = node('select');
 const harvestInfo = node('p', '', 'muted');
 harvestInfo.setAttribute('role', 'status');
@@ -915,6 +1012,12 @@ homeHarvest.append(
   node(
     'small',
     'オンにすると未使用の収穫権も使い、旬の木から倉庫に届けます。手動で採取する場合はオフにしてください。',
+  ),
+  node('br'),
+  field('自動料理（この端末）', cookChoice),
+  node(
+    'small',
+    '次回起動時、採取後の倉庫から材料を使い、作れる最初の料理を日本時間で1日1品作ります。',
   ),
   harvestInfo,
 );
@@ -948,6 +1051,7 @@ function renderHomeHarvest() {
     for (let i = 0; i < count; i++)
       harvestChoice.add(new Option(i + 1 + '｜' + islandBiome(i).name, String(i)));
   }
+  cookChoice.value = ledger.homeAutoCook === true ? 'on' : 'off';
   harvestChoice.value = String(ledger.homeHarvestTarget ?? 'off');
   const remaining = game ? availableHarvestOrdinals(game).length : 0;
   const collected =
@@ -962,26 +1066,42 @@ function renderHomeHarvest() {
     (ledger.homeHarvestTarget != null && scope !== 'guest' ? '（同期確認後に採取）' : '');
 }
 async function collectAtHome(target, snapshot) {
+  const state = snapshot.grove?.ecosystem;
+  const cooking = snapshot.homeAutoCook === true && !startupChecked.has(target);
   if (
-    snapshot.homeHarvestTarget == null ||
-    !snapshot.grove ||
-    !availableHarvestOrdinals(snapshot.grove.ecosystem).length
+    !state ||
+    (!cooking && (snapshot.homeHarvestTarget == null || !availableHarvestOrdinals(state).length))
   )
     return snapshot;
-  let collected = 0;
+  let events;
   const saved = await storage.update(target, (current) => {
     if (
       target !== scope ||
       target !== hostScope() ||
       waiting ||
       document.hidden ||
+      current.active ||
+      current.homeAutoCook !== snapshot.homeAutoCook ||
       current.homeHarvestTarget !== snapshot.homeHarvestTarget ||
       JSON.stringify(current.grove) !== JSON.stringify(snapshot.grove)
     )
       return;
-    collected = harvestFromHome(current, target, Date.now());
+    const now = Date.now();
+    harvestFromHome(current, target, now);
+    if (cooking) cookAtHome(current, target, now);
+    events = current.grove.ecosystem.events.slice(state.events.length);
   });
-  if (collected) grovePending = true;
+  if (!events) return saved;
+  if (events.length) grovePending = true;
+  if (target === scope && target === hostScope() && !waiting && !document.hidden) {
+    if (cooking) startupChecked.add(target);
+    if (events.length) {
+      dismissHomeReport();
+      homeReport = homeGroveReport(events);
+      document.body.append(homeReport);
+      homeReport.showModal();
+    }
+  }
   return saved;
 }
 function updateState(next) {
@@ -1189,13 +1309,13 @@ async function runGroveSync() {
   const target = scope;
   if (!target || target !== hostScope() || waiting || document.hidden) return;
   if (target === 'guest') {
-    if (ledger.homeHarvestTarget == null || ledger.active) return;
+    if ((ledger.homeHarvestTarget == null && !ledger.homeAutoCook) || ledger.active) return;
     groveBusy = true;
     try {
       const saved = await collectAtHome(target, ledger);
       if (target === scope && target === hostScope() && !waiting) updateState(saved);
     } catch {
-      if (target === scope) harvestInfo.textContent = '自動採取を保留しました。';
+      if (target === scope) harvestInfo.textContent = '森の自動処理を保留しました。';
     } finally {
       groveBusy = false;
       if (grovePending) queueMicrotask(queueGroveSync);
@@ -1292,6 +1412,7 @@ async function syncContext() {
   const target = hostScope();
   const ticket = ++contextTicket;
   if (scope !== target) {
+    dismissHomeReport();
     studyAudio.pause();
     closeMiniTimer();
     clearGroveReview();
@@ -1362,6 +1483,7 @@ function renderPanel() {
   refreshTime = null;
   historyDirty = false;
   dialog.classList.toggle('nx-grove-full', panel === 'grove');
+  dialog.classList.toggle('nx-roadmap-toc', panel === 'sections');
   body.replaceChildren();
   notice.textContent = message;
   const nav = node('div', '', 'nx-roadmap-tabs');
@@ -3176,23 +3298,34 @@ function renderHistory() {
 }
 function renderSections() {
   heading.textContent = '目次・タグへ移動';
-  body.append(
-    button('モジュール選択', () => {
+  const moduleLink = button(
+    'モジュール選択',
+    () => {
       dialog.close();
       document.getElementById('studyModes')?.scrollIntoView({ block: 'start' });
-    }),
+    },
+    'nx-roadmap-toc-module nx-roadmap-toc-link',
   );
+  const links = node('div', '', 'nx-roadmap-toc-grid');
+  links.setAttribute('role', 'group');
+  links.setAttribute('aria-label', 'ページ内の移動先');
   for (const section of document.querySelectorAll('main section[id], main .card[id]')) {
     if (!section.getClientRects().length) continue;
     const title = section.querySelector('h2,summary');
     if (title?.textContent.trim())
-      body.append(
-        button(title.textContent.trim().slice(0, 70), () => {
-          dialog.close();
-          section.scrollIntoView({ block: 'start' });
-        }),
+      links.append(
+        button(
+          title.textContent.trim().slice(0, 70),
+          () => {
+            dialog.close();
+            section.scrollIntoView({ block: 'start' });
+          },
+          'nx-roadmap-toc-link',
+        ),
       );
   }
+  body.append(moduleLink);
+  if (links.children.length) body.append(node('h3', 'ページ内の目次'), links);
 }
 
 let moving = false;

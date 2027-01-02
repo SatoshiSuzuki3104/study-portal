@@ -33,9 +33,9 @@ test('HOME opt-in spends only confirmed remaining credits once and survives a co
   ledger.active = { id: 'running' };
   assert.equal(harvestFromHome(ledger, scope, now), 0);
   delete ledger.active;
-  assert.equal(harvestFromHome(ledger, scope, now), 3);
+  assert.equal(harvestFromHome(ledger, scope, now), 2);
   const state = ledger.grove.ecosystem;
-  assert.equal(adapter.availableHarvestOrdinals(state).length, 0);
+  assert.equal(adapter.availableHarvestOrdinals(state).length, 1);
   assert.equal(harvestFromHome(ledger, scope, now), 0);
   assert.equal(
     harvestRoom(state, { id: 'manual', scope, at: now, island: 0, confirmed: true }, now),
@@ -51,12 +51,17 @@ test('HOME catches up in bounded batches, respects target and ignores a running 
   ledger.homeHarvestTarget = 2;
   assert.equal(harvestFromHome(ledger, scope, now), 0);
   ledger.homeHarvestTarget = 1;
+  assert.equal(harvestFromHome(ledger, scope, now), 0); // latest plant is not mature
+  ledger.homeHarvestTarget = 'all';
   assert.equal(harvestFromHome(ledger, scope, now), 25);
   assert.ok(
-    ledger.grove.ecosystem.events.filter((e) => e.type === 'harvest').every((e) => e.island === 1),
+    ledger.grove.ecosystem.events.filter((e) => e.type === 'harvest').every((e) => e.island === 0),
   );
-  ledger.homeHarvestTarget = 'all';
-  assert.equal(harvestFromHome(ledger, scope, now), 1);
+  assert.equal(
+    new Set(ledger.grove.ecosystem.events.filter((e) => e.type === 'harvest').map((e) => e.treeId))
+      .size,
+    25,
+  );
   assert.equal(harvestFromHome(ledger, scope, now), 0);
   const short = (await setup(24)).ledger;
   short.homeHarvestTarget = 'all';

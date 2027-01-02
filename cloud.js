@@ -544,6 +544,18 @@
   };
   // Immutable bird sightings use the existing account payload and normal sync schedule.
   // Device-local guest sightings are never published automatically.
+  // Counter edits join the existing account outbox and revision checks.
+  window.portalCounterState = (scope, expected, next) => {
+    if (!canSyncStudy(scope)) return null;
+    const current = state.lifeCounters === undefined ? {} : state.lifeCounters;
+    if (!plain(current)) throw Error('カウンターの保存形式を確認してください');
+    if (next === undefined) return clone(current);
+    if (!plain(next) || !eq(current, expected)) return null;
+    store({ ...state, lifeCounters: next });
+    state.lifeCounters = next;
+    if (!busy) label('同期待ち', '人生の残り回数を端末に保存しました。');
+    return true;
+  };
   window.portalBirdHistory = (scope, rows) => {
     if (!scope || scope !== accountKey || !expOwner() || restoreInFlight || rendering || busy)
       return null;
@@ -1166,6 +1178,9 @@
       return clone([...m.values()].slice(0, 15));
     }
     const atomicRecord =
+      (path[0] === 'lifeCounters' &&
+        ((path.length === 4 && path[2] === 'weeks') ||
+          (path.length === 3 && path[2] === 'settings'))) ||
       (path.length === 2 && path[0] === 'timerHistory') ||
       (path.length === 3 &&
         ((path[0] === 'practiceStudy' && path[1] === 'expCheckpoints') ||

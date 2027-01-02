@@ -434,3 +434,80 @@ test('official exam dates include telecommunications and both radio sessions', a
   assert.equal(upcomingExam('radio', '', now).date, '2027-01-19');
   assert.equal(upcomingExam('radio', '', Date.parse('2027-01-21')).date, '2027-07-06');
 });
+
+test('HOME countdown sorts dates and separates unknown exams', async () => {
+  const { upcomingExam, examCountdownGroups } = await load();
+  const now = Date.parse('2027-01-02T08:00:00+09:00');
+  const exams = ['arch', 'met', 'telechief', 'radio', 'fireX'].map((id) => ({
+    id,
+    target: ['arch', 'met'].includes(id),
+    ...upcomingExam(id, '', now),
+  }));
+  const groups = examCountdownGroups(exams);
+  assert.equal(groups.nearCount, 3);
+  const visibleIds = groups.visible.map((exam) => exam.id);
+  const laterIds = groups.later.map((exam) => exam.id);
+  const undatedIds = groups.undated.map((exam) => exam.id);
+  assert.deepEqual(visibleIds, ['radio', 'met', 'telechief']);
+  assert.deepEqual(laterIds, ['arch']);
+  assert.deepEqual(undatedIds, ['fireX']);
+  assert.deepEqual(examCountdownGroups([exams[0]]).visible, [exams[0]]);
+  assert.deepEqual(examCountdownGroups([exams[4]]).visible, []);
+});
+
+test('HOME countdown phases and Japanese weekdays use the JST calendar date', async () => {
+  const { examCountdownPhase, examWeekday, upcomingExam } = await load();
+  const boundaries = [
+    [31, 'planned'],
+    [30, 'month'],
+    [15, 'month'],
+    [14, 'soon'],
+    [8, 'soon'],
+    [7, 'final'],
+    [2, 'final'],
+    [1, 'tomorrow'],
+    [0, 'today'],
+  ];
+  for (const [days, key] of boundaries) assert.equal(examCountdownPhase(days).key, key);
+  assert.deepEqual(examWeekday('2027-01-02'), { day: 6, label: '土' });
+  assert.deepEqual(examWeekday('2027-01-31'), { day: 0, label: '日' });
+  assert.deepEqual(examWeekday('2027-01-19'), { day: 2, label: '火' });
+  assert.equal(examWeekday('2027-02-30'), null);
+  const before = Date.parse('2027-01-18T23:59:59+09:00');
+  assert.equal(upcomingExam('radio', '', before).days, 1);
+  assert.equal(upcomingExam('radio', '', before + 1000).days, 0);
+  assert.equal(upcomingExam('radio', '', before + 86401000).date, '2027-07-06');
+});
+
+test('HOME exam celebration starts exactly at 18:00 JST and resets at midnight', async () => {
+  const { examCountdownPhase, examCountdownClockKey, upcomingExam } = await load();
+  const evening = Date.parse('2027-01-31T18:00:00+09:00');
+  assert.equal(examCountdownPhase(0, evening - 1).key, 'today');
+  assert.equal(examCountdownPhase(0, evening).key, 'celebration');
+  assert.equal(examCountdownPhase(0, evening).label, '試験お疲れ様でした！');
+  assert.equal(examCountdownPhase(1, evening).key, 'tomorrow');
+  assert.notEqual(examCountdownClockKey(evening - 1), examCountdownClockKey(evening));
+  const midnight = Date.parse('2027-02-01T00:00:00+09:00');
+  assert.notEqual(examCountdownClockKey(midnight - 1), examCountdownClockKey(midnight));
+  assert.equal(examCountdownPhase(0, midnight).key, 'today');
+  assert.equal(upcomingExam('met', '', midnight).date, '2027-08-29');
+});
+
+test('HOME art covers every displayed qualification', async () => {
+  const { examIllustrationUrl } = await load();
+  const { readFileSync } = require('node:fs');
+  const { resolve } = require('node:path');
+  const html = readFileSync(resolve(__dirname, '../../技術資格 Study Portal Ver.2.6.html'), 'utf8');
+  const entries = [...html.matchAll(/\bQ\(['"]([^'"]+)['"],['"][^'"]+['"]/g)];
+  const ids = entries.map((match) => match[1]).filter((id) => id !== 'gasC');
+  ids.push('design2', 'generic');
+  assert.equal(ids.length, new Set(ids).size);
+  assert.ok(ids.includes('met') && ids.includes('radio') && ids.includes('pe2'));
+  for (const id of ids) {
+    const file = readFileSync(new URL(examIllustrationUrl(id)));
+    assert.equal(file.toString('ascii', 0, 4), 'RIFF');
+    assert.equal(file.toString('ascii', 8, 12), 'WEBP');
+    assert.ok(file.length < 20_000, id + ' artwork exceeds size budget');
+  }
+  assert.ok(examIllustrationUrl('../invalid').endsWith('/generic.webp'));
+});
