@@ -132,10 +132,12 @@ def check_birds(browser, local, width, height, device):
         expect(medals.get_by_role("combobox", name="勲章の対象週")).to_be_visible()
         assert medals.evaluate("el => el.scrollWidth <= el.clientWidth")
         first_medal = medals.get_by_role("button", name="アメリカヤマシギ 初発見章を拡大")
-        relief = first_medal.locator(".nx-bird-relief-woodcock")
-        expect(relief).to_have_css("background-image", re.compile(r"minted-reliefs\.webp"))
-        expect(relief).to_have_css("mix-blend-mode", "hard-light")
-        assert medals.locator(".nx-medal-locked .nx-bird-relief").count() == 0
+        coin = first_medal.locator(".nx-bird-medal")
+        expect(coin).to_have_attribute("data-species", "woodcock")
+        expect(coin).to_have_css("background-image", re.compile(r"medals-basic\.webp"))
+        expect(coin).to_have_css("background-size", "400% 700%")
+        assert coin.locator("*").count() == 0
+        assert medals.locator(".nx-medal-locked[data-species]").count() == 0
         # Every row uses the same increasing tier sizes (including locked placeholders).
         # Slots keep the full tappable area even when the first medal is small.
         sizes = (
@@ -149,7 +151,7 @@ def check_birds(browser, local, width, height, device):
         first_medal.click()
         preview = medals.locator(".nx-bird-medal-preview:visible")
         expect(preview).to_contain_text("アメリカヤマシギ · 初発見章")
-        expect(preview.locator(".nx-bird-relief")).to_be_visible()
+        expect(preview.locator(".nx-bird-medal[data-species='woodcock']")).to_be_visible()
         first_medal.click()
         expect(preview).to_have_count(0)
         journal.get_by_role("button", name="勲章コレクション").click()
@@ -232,7 +234,8 @@ def check_birds(browser, local, width, height, device):
                 earned = medals.get_by_role("button", name=f"シマエナガ {name}を拡大")
                 emblem = earned.locator(".nx-bird-medal")
                 expect(emblem).to_have_class(f"nx-bird-medal nx-medal-{style}")
-                expect(emblem).to_have_css("background-image", re.compile(r"minted-rims\.webp"))
+                expect(emblem).to_have_css("background-image", re.compile(r"medals-ornate\.webp"))
+                expect(emblem).to_have_attribute("data-species", "tit")
             small = medals.get_by_role("button", name="シマエナガ 初発見章を拡大")
             small.click()
             small_width = preview.locator(".nx-bird-medal").bounding_box()["width"]
@@ -240,19 +243,51 @@ def check_birds(browser, local, width, height, device):
             ornate.click()
             assert preview.locator(".nx-bird-medal").bounding_box()["width"] > small_width
             expect(preview).to_contain_text("シマエナガ · 虹彩章")
-            minted_relief = preview.locator(".nx-bird-relief-tit")
-            expect(minted_relief).to_be_visible()
-            expect(minted_relief).to_have_css("mix-blend-mode", "hard-light")
+            completed_coin = preview.locator(".nx-bird-medal[data-species='tit']")
+            expect(completed_coin).to_be_visible()
+            expect(completed_coin).to_have_css("background-image", re.compile(r"medals-ornate\.webp"))
+            assert completed_coin.locator("*").count() == 0
             assert preview.evaluate("el => el.scrollWidth <= el.clientWidth")
             assert page.evaluate(
                 """async () => {
-                    const images = await Promise.all(['minted-reliefs', 'minted-rims'].map(async name => {
+                    const images = await Promise.all(['medals-basic', 'medals-ornate'].map(async name => {
                         const image = new Image();
                         image.src = 'assets/bird-medals/' + name + '.webp';
                         await image.decode();
                         return [image.naturalWidth, image.naturalHeight];
                     }));
-                    return images.every(([w, h]) => w === 768 && h === 768);
+                    return images.every(([w, h]) => w === 1024 && h === 1792);
+                }"""
+            )
+            assert page.evaluate(
+                """() => {
+                    const species = ['woodcock', 'tit', 'kingfisher', 'hoopoe',
+                        'ptarmigan', 'snowyOwl', 'shoebill'];
+                    const tiers = ['first', 'bronze', 'silver', 'gold', 'platinum',
+                        'emerald', 'sapphire', 'iridescent'];
+                    const seen = new Set();
+                    for (const [row, bird] of species.entries()) {
+                        for (const [col, tier] of tiers.entries()) {
+                            const coin = document.createElement('span');
+                            coin.className = 'nx-bird-medal nx-medal-' + tier;
+                            coin.dataset.species = bird;
+                            coin.dataset.tier = tier;
+                            document.body.append(coin);
+                            const style = getComputedStyle(coin);
+                            const atlas = col < 4 ? 'medals-basic.webp' : 'medals-ornate.webp';
+                            const position = style.backgroundPosition.split(' ').map(parseFloat);
+                            const expectedX = (col % 4) * 100 / 3;
+                            const expectedY = row * 100 / 6;
+                            const valid = style.backgroundImage.includes(atlas)
+                                && style.backgroundSize === '400% 700%'
+                                && Math.abs(position[0] - expectedX) < 0.01
+                                && Math.abs(position[1] - expectedY) < 0.01;
+                            coin.remove();
+                            if (!valid) return false;
+                            seen.add(atlas + ':' + position.join(','));
+                        }
+                    }
+                    return seen.size === 56;
                 }"""
             )
             ornate.click()

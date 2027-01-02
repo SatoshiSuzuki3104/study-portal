@@ -340,11 +340,7 @@ function medalEmblem(id, medal, earned) {
     'nx-bird-medal ' + (earned ? 'nx-medal-' + medal.style : 'nx-medal-locked'),
   );
   emblem.dataset.tier = medal.style;
-  if (earned) {
-    const relief = element('span', '', 'nx-bird-relief nx-bird-relief-' + id);
-    relief.setAttribute('aria-hidden', 'true');
-    emblem.append(relief);
-  }
+  if (earned) emblem.dataset.species = id;
   return emblem;
 }
 

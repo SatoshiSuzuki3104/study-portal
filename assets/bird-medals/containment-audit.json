@@ -1,0 +1,514 @@
+{
+  "tile_size": 256,
+  "scope": "pre-WebP pixel comparison of finished medal and blank rim; safe disk from tile center",
+  "assets": {
+    "medals-basic.webp": "3eda5d20075c3ad013c1845dec568291f381bf2c",
+    "medals-ornate.webp": "9f73357368a3ab4f7c8b772eb7b33e2e3c90e296"
+  },
+  "cells": [
+    {
+      "tier": 0,
+      "bird": 0,
+      "reliefRadius": 72.88,
+      "safeRadius": 82,
+      "changedPixels": 20290,
+      "outsidePixels": 0,
+      "farthestModifiedPixel": 81.97
+    },
+    {
+      "tier": 1,
+      "bird": 0,
+      "reliefRadius": 72.88,
+      "safeRadius": 82,
+      "changedPixels": 20633,
+      "outsidePixels": 0,
+      "farthestModifiedPixel": 81.97
+    },
+    {
+      "tier": 2,
+      "bird": 0,
+      "reliefRadius": 72.88,
+      "safeRadius": 82,
+      "changedPixels": 20091,
+      "outsidePixels": 0,
+      "farthestModifiedPixel": 81.97
+    },
+    {
+      "tier": 3,
+      "bird": 0,
+      "reliefRadius": 72.88,
+      "safeRadius": 82,
+      "changedPixels": 20494,
+      "outsidePixels": 0,
+      "farthestModifiedPixel": 81.97
+    },
+    {
+      "tier": 0,
+      "bird": 1,
+      "reliefRadius": 72.56,
+      "safeRadius": 82,
+      "changedPixels": 20060,
+      "outsidePixels": 0,
+      "farthestModifiedPixel": 81.97
+    },
+    {
+      "tier": 1,
+      "bird": 1,
+      "reliefRadius": 72.56,
+      "safeRadius": 82,
+      "changedPixels": 20227,
+      "outsidePixels": 0,
+      "farthestModifiedPixel": 81.97
+    },
+    {
+      "tier": 2,
+      "bird": 1,
+      "reliefRadius": 72.56,
+      "safeRadius": 82,
+      "changedPixels": 19976,
+      "outsidePixels": 0,
+      "farthestModifiedPixel": 81.97
+    },
+    {
+      "tier": 3,
+      "bird": 1,
+      "reliefRadius": 72.56,
+      "safeRadius": 82,
+      "changedPixels": 20152,
+      "outsidePixels": 0,
+      "farthestModifiedPixel": 81.97
+    },
+    {
+      "tier": 0,
+      "bird": 2,
+      "reliefRadius": 72.86,
+      "safeRadius": 82,
+      "changedPixels": 19590,
+      "outsidePixels": 0,
+      "farthestModifiedPixel": 81.97
+    },
+    {
+      "tier": 1,
+      "bird": 2,
+      "reliefRadius": 72.86,
+      "safeRadius": 82,
+      "changedPixels": 19780,
+      "outsidePixels": 0,
+      "farthestModifiedPixel": 81.97
+    },
+    {
+      "tier": 2,
+      "bird": 2,
+      "reliefRadius": 72.86,
+      "safeRadius": 82,
+      "changedPixels": 19471,
+      "outsidePixels": 0,
+      "farthestModifiedPixel": 81.97
+    },
+    {
+      "tier": 3,
+      "bird": 2,
+      "reliefRadius": 72.86,
+      "safeRadius": 82,
+      "changedPixels": 19690,
+      "outsidePixels": 0,
+      "farthestModifiedPixel": 81.97
+    },
+    {
+      "tier": 0,
+      "bird": 3,
+      "reliefRadius": 72.74,
+      "safeRadius": 82,
+      "changedPixels": 17222,
+      "outsidePixels": 0,
+      "farthestModifiedPixel": 81.97
+    },
+    {
+      "tier": 1,
+      "bird": 3,
+      "reliefRadius": 72.74,
+      "safeRadius": 82,
+      "changedPixels": 17340,
+      "outsidePixels": 0,
+      "farthestModifiedPixel": 81.97
+    },
+    {
+      "tier": 2,
+      "bird": 3,
+      "reliefRadius": 72.74,
+      "safeRadius": 82,
+      "changedPixels": 17138,
+      "outsidePixels": 0,
+      "farthestModifiedPixel": 81.97
+    },
+    {
+      "tier": 3,
+      "bird": 3,
+      "reliefRadius": 72.74,
+      "safeRadius": 82,
+      "changedPixels": 17294,
+      "outsidePixels": 0,
+      "farthestModifiedPixel": 81.97
+    },
+    {
+      "tier": 0,
+      "bird": 4,
+      "reliefRadius": 73.37,
+      "safeRadius": 82,
+      "changedPixels": 19105,
+      "outsidePixels": 0,
+      "farthestModifiedPixel": 81.97
+    },
+    {
+      "tier": 1,
+      "bird": 4,
+      "reliefRadius": 73.37,
+      "safeRadius": 82,
+      "changedPixels": 19285,
+      "outsidePixels": 0,
+      "farthestModifiedPixel": 81.97
+    },
+    {
+      "tier": 2,
+      "bird": 4,
+      "reliefRadius": 73.37,
+      "safeRadius": 82,
+      "changedPixels": 18999,
+      "outsidePixels": 0,
+      "farthestModifiedPixel": 81.97
+    },
+    {
+      "tier": 3,
+      "bird": 4,
+      "reliefRadius": 73.37,
+      "safeRadius": 82,
+      "changedPixels": 19241,
+      "outsidePixels": 0,
+      "farthestModifiedPixel": 81.97
+    },
+    {
+      "tier": 0,
+      "bird": 5,
+      "reliefRadius": 73.2,
+      "safeRadius": 82,
+      "changedPixels": 19460,
+      "outsidePixels": 0,
+      "farthestModifiedPixel": 81.97
+    },
+    {
+      "tier": 1,
+      "bird": 5,
+      "reliefRadius": 73.2,
+      "safeRadius": 82,
+      "changedPixels": 19585,
+      "outsidePixels": 0,
+      "farthestModifiedPixel": 81.97
+    },
+    {
+      "tier": 2,
+      "bird": 5,
+      "reliefRadius": 73.2,
+      "safeRadius": 82,
+      "changedPixels": 19377,
+      "outsidePixels": 0,
+      "farthestModifiedPixel": 81.97
+    },
+    {
+      "tier": 3,
+      "bird": 5,
+      "reliefRadius": 73.2,
+      "safeRadius": 82,
+      "changedPixels": 19530,
+      "outsidePixels": 0,
+      "farthestModifiedPixel": 81.97
+    },
+    {
+      "tier": 0,
+      "bird": 6,
+      "reliefRadius": 72.58,
+      "safeRadius": 82,
+      "changedPixels": 20020,
+      "outsidePixels": 0,
+      "farthestModifiedPixel": 81.97
+    },
+    {
+      "tier": 1,
+      "bird": 6,
+      "reliefRadius": 72.58,
+      "safeRadius": 82,
+      "changedPixels": 20195,
+      "outsidePixels": 0,
+      "farthestModifiedPixel": 81.97
+    },
+    {
+      "tier": 2,
+      "bird": 6,
+      "reliefRadius": 72.58,
+      "safeRadius": 82,
+      "changedPixels": 19935,
+      "outsidePixels": 0,
+      "farthestModifiedPixel": 81.97
+    },
+    {
+      "tier": 3,
+      "bird": 6,
+      "reliefRadius": 72.58,
+      "safeRadius": 82,
+      "changedPixels": 20131,
+      "outsidePixels": 0,
+      "farthestModifiedPixel": 81.97
+    },
+    {
+      "tier": 4,
+      "bird": 0,
+      "reliefRadius": 54.8,
+      "safeRadius": 64,
+      "changedPixels": 12130,
+      "outsidePixels": 0,
+      "farthestModifiedPixel": 63.96
+    },
+    {
+      "tier": 5,
+      "bird": 0,
+      "reliefRadius": 54.8,
+      "safeRadius": 64,
+      "changedPixels": 12291,
+      "outsidePixels": 0,
+      "farthestModifiedPixel": 63.96
+    },
+    {
+      "tier": 6,
+      "bird": 0,
+      "reliefRadius": 54.8,
+      "safeRadius": 64,
+      "changedPixels": 12220,
+      "outsidePixels": 0,
+      "farthestModifiedPixel": 63.96
+    },
+    {
+      "tier": 7,
+      "bird": 0,
+      "reliefRadius": 54.8,
+      "safeRadius": 64,
+      "changedPixels": 12017,
+      "outsidePixels": 0,
+      "farthestModifiedPixel": 63.96
+    },
+    {
+      "tier": 4,
+      "bird": 1,
+      "reliefRadius": 54.59,
+      "safeRadius": 64,
+      "changedPixels": 11849,
+      "outsidePixels": 0,
+      "farthestModifiedPixel": 63.96
+    },
+    {
+      "tier": 5,
+      "bird": 1,
+      "reliefRadius": 54.59,
+      "safeRadius": 64,
+      "changedPixels": 11922,
+      "outsidePixels": 0,
+      "farthestModifiedPixel": 63.96
+    },
+    {
+      "tier": 6,
+      "bird": 1,
+      "reliefRadius": 54.59,
+      "safeRadius": 64,
+      "changedPixels": 11888,
+      "outsidePixels": 0,
+      "farthestModifiedPixel": 63.96
+    },
+    {
+      "tier": 7,
+      "bird": 1,
+      "reliefRadius": 54.59,
+      "safeRadius": 64,
+      "changedPixels": 11777,
+      "outsidePixels": 0,
+      "farthestModifiedPixel": 63.96
+    },
+    {
+      "tier": 4,
+      "bird": 2,
+      "reliefRadius": 54.58,
+      "safeRadius": 64,
+      "changedPixels": 11435,
+      "outsidePixels": 0,
+      "farthestModifiedPixel": 63.96
+    },
+    {
+      "tier": 5,
+      "bird": 2,
+      "reliefRadius": 54.58,
+      "safeRadius": 64,
+      "changedPixels": 11551,
+      "outsidePixels": 0,
+      "farthestModifiedPixel": 63.96
+    },
+    {
+      "tier": 6,
+      "bird": 2,
+      "reliefRadius": 54.58,
+      "safeRadius": 64,
+      "changedPixels": 11506,
+      "outsidePixels": 0,
+      "farthestModifiedPixel": 63.96
+    },
+    {
+      "tier": 7,
+      "bird": 2,
+      "reliefRadius": 54.58,
+      "safeRadius": 64,
+      "changedPixels": 11375,
+      "outsidePixels": 0,
+      "farthestModifiedPixel": 63.96
+    },
+    {
+      "tier": 4,
+      "bird": 3,
+      "reliefRadius": 54.94,
+      "safeRadius": 64,
+      "changedPixels": 9952,
+      "outsidePixels": 0,
+      "farthestModifiedPixel": 63.96
+    },
+    {
+      "tier": 5,
+      "bird": 3,
+      "reliefRadius": 54.94,
+      "safeRadius": 64,
+      "changedPixels": 10007,
+      "outsidePixels": 0,
+      "farthestModifiedPixel": 63.96
+    },
+    {
+      "tier": 6,
+      "bird": 3,
+      "reliefRadius": 54.94,
+      "safeRadius": 64,
+      "changedPixels": 9992,
+      "outsidePixels": 0,
+      "farthestModifiedPixel": 63.96
+    },
+    {
+      "tier": 7,
+      "bird": 3,
+      "reliefRadius": 54.94,
+      "safeRadius": 64,
+      "changedPixels": 9903,
+      "outsidePixels": 0,
+      "farthestModifiedPixel": 63.96
+    },
+    {
+      "tier": 4,
+      "bird": 4,
+      "reliefRadius": 55.01,
+      "safeRadius": 64,
+      "changedPixels": 11080,
+      "outsidePixels": 0,
+      "farthestModifiedPixel": 63.96
+    },
+    {
+      "tier": 5,
+      "bird": 4,
+      "reliefRadius": 55.01,
+      "safeRadius": 64,
+      "changedPixels": 11184,
+      "outsidePixels": 0,
+      "farthestModifiedPixel": 63.96
+    },
+    {
+      "tier": 6,
+      "bird": 4,
+      "reliefRadius": 55.01,
+      "safeRadius": 64,
+      "changedPixels": 11138,
+      "outsidePixels": 0,
+      "farthestModifiedPixel": 63.96
+    },
+    {
+      "tier": 7,
+      "bird": 4,
+      "reliefRadius": 55.01,
+      "safeRadius": 64,
+      "changedPixels": 10988,
+      "outsidePixels": 0,
+      "farthestModifiedPixel": 63.96
+    },
+    {
+      "tier": 4,
+      "bird": 5,
+      "reliefRadius": 54.18,
+      "safeRadius": 64,
+      "changedPixels": 11345,
+      "outsidePixels": 0,
+      "farthestModifiedPixel": 63.96
+    },
+    {
+      "tier": 5,
+      "bird": 5,
+      "reliefRadius": 54.18,
+      "safeRadius": 64,
+      "changedPixels": 11415,
+      "outsidePixels": 0,
+      "farthestModifiedPixel": 63.96
+    },
+    {
+      "tier": 6,
+      "bird": 5,
+      "reliefRadius": 54.18,
+      "safeRadius": 64,
+      "changedPixels": 11386,
+      "outsidePixels": 0,
+      "farthestModifiedPixel": 63.96
+    },
+    {
+      "tier": 7,
+      "bird": 5,
+      "reliefRadius": 54.18,
+      "safeRadius": 64,
+      "changedPixels": 11243,
+      "outsidePixels": 0,
+      "farthestModifiedPixel": 63.96
+    },
+    {
+      "tier": 4,
+      "bird": 6,
+      "reliefRadius": 55.02,
+      "safeRadius": 64,
+      "changedPixels": 11759,
+      "outsidePixels": 0,
+      "farthestModifiedPixel": 63.96
+    },
+    {
+      "tier": 5,
+      "bird": 6,
+      "reliefRadius": 55.02,
+      "safeRadius": 64,
+      "changedPixels": 11848,
+      "outsidePixels": 0,
+      "farthestModifiedPixel": 63.96
+    },
+    {
+      "tier": 6,
+      "bird": 6,
+      "reliefRadius": 55.02,
+      "safeRadius": 64,
+      "changedPixels": 11821,
+      "outsidePixels": 0,
+      "farthestModifiedPixel": 63.96
+    },
+    {
+      "tier": 7,
+      "bird": 6,
+      "reliefRadius": 55.02,
+      "safeRadius": 64,
+      "changedPixels": 11685,
+      "outsidePixels": 0,
+      "farthestModifiedPixel": 63.96
+    }
+  ]
+}
