@@ -121,12 +121,23 @@ def check_birds(browser, local, width, height, device):
         medals = journal.locator(".nx-bird-medals")
         expect(medals).to_be_visible()
         expect(medals.locator(".nx-medal-first")).to_have_count(expected_count)
-        expect(medals.locator(".nx-medal-locked")).to_have_count(28 - expected_count)
+        expect(medals.locator(".nx-medal-locked")).to_have_count(56 - expected_count)
         expect(medals).to_contain_text("次の勲章まであと 1回")
         expect(medals).to_contain_text("毎週月曜日 04:00")
         expect(medals).to_contain_text("翌月曜日 03:59")
         expect(medals.get_by_role("combobox", name="勲章の対象週")).to_be_visible()
         assert medals.evaluate("el => el.scrollWidth <= el.clientWidth")
+        first_medal = medals.get_by_role("button", name="アメリカヤマシギ 初発見章を拡大")
+        expect(first_medal.locator(".nx-bird-relief-woodcock")).to_have_css(
+            "background-image", re.compile(r"reliefs\.webp")
+        )
+        assert medals.locator(".nx-medal-locked .nx-bird-relief").count() == 0
+        first_medal.click()
+        preview = medals.locator(".nx-bird-medal-preview:visible")
+        expect(preview).to_contain_text("アメリカヤマシギ · 初発見章")
+        expect(preview.locator(".nx-bird-relief")).to_be_visible()
+        first_medal.click()
+        expect(preview).to_have_count(0)
         journal.get_by_role("button", name="勲章コレクション").click()
         expect(medals).not_to_be_visible()
         if not device:
@@ -197,6 +208,34 @@ def check_birds(browser, local, width, height, device):
         expect(medals.locator(".nx-medal-first")).to_have_count(1)
         week.select_option(index=0)
         expect(medals).to_contain_text(f"この週の観察 {current_count}回")
+        if not device:
+            for name, style in (
+                ("白金章", "platinum"),
+                ("翠玉章", "emerald"),
+                ("蒼玉章", "sapphire"),
+                ("虹彩章", "iridescent"),
+            ):
+                earned = medals.get_by_role("button", name=f"シマエナガ {name}を拡大")
+                expect(earned).to_have_class(f"nx-bird-medal nx-medal-{style}")
+                expect(earned).to_have_css("background-image", re.compile(r"ornate\.webp"))
+            ornate = medals.get_by_role("button", name="シマエナガ 虹彩章を拡大")
+            ornate.click()
+            expect(preview).to_contain_text("シマエナガ · 虹彩章")
+            expect(preview.locator(".nx-bird-relief-tit")).to_be_visible()
+            assert preview.evaluate("el => el.scrollWidth <= el.clientWidth")
+            assert page.evaluate(
+                """async () => {
+                    const images = await Promise.all(['reliefs', 'ornate'].map(async name => {
+                        const image = new Image();
+                        image.src = 'assets/bird-medals/' + name + '.webp';
+                        await image.decode();
+                        return [image.naturalWidth, image.naturalHeight];
+                    }));
+                    return images.every(([w, h]) => w === 768 && h === 768);
+                }"""
+            )
+            ornate.click()
+            expect(preview).to_have_count(0)
         journal.get_by_role("button", name="勲章コレクション").click()
         journal.get_by_role("checkbox").uncheck()
         expect(journal.get_by_role("checkbox")).not_to_be_checked()
