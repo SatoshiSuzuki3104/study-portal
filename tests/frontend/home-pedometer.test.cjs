@@ -118,3 +118,22 @@ test('bounded cloud cache and revision delta preserve history even when local st
   );
   assert.throws(() => archiveCsv([row(0)], '2017-01', today));
 });
+
+test('JST daily stacks preserve zero, reject incorrect totals and respect local conflicts', async () => {
+  const { applyCloudDelta, graphSeries, mergeCloudTotals } =
+    await import('../../frontend/home/pedometer.mjs');
+  const date = '2027-01-03',
+    updated = '2027-01-02T15:15:00Z';
+  const row = { date, updated, steps: 300, periods: [100, 200, 0] };
+  const cache = applyCloudDelta(null, { revision: 1, linked: true, totals: [row] }, date);
+  assert.deepEqual(
+    graphSeries(cache.records, 'day', Date.parse(updated)).at(-1).periods,
+    row.periods,
+  );
+  assert.throws(() => mergeCloudTotals({}, [{ ...row, periods: [100, 200, 1] }], date));
+  assert.equal(mergeCloudTotals({ [date]: { steps: 299 } }, [row], date).conflicts, 1);
+  assert.deepEqual(
+    mergeCloudTotals({ [date]: { steps: 300 } }, [row], date).records[date].periods,
+    row.periods,
+  );
+});

@@ -104,7 +104,17 @@ function cloudRows(totals, first, last) {
       Object.hasOwn(next, row.date)
     )
       throw Error('クラウド歩数が無効です。');
+    const parts = row.periods;
+    if (
+      parts != null &&
+      (!Array.isArray(parts) ||
+        parts.length !== 3 ||
+        !parts.every(validSteps) ||
+        parts[0] + parts[1] + parts[2] !== row.steps)
+    )
+      throw Error('時間帯別の歩数が無効です。');
     next[row.date] = {
+      ...(parts ? { periods: parts } : {}),
       steps: row.steps,
       source: '手入力',
       method: 'phone-cloud-v1',
@@ -144,7 +154,13 @@ function combineCloudRecords(existing, incoming) {
   let changed = false;
   for (const [date, row] of Object.entries(incoming)) {
     const old = next[date];
-    if (old?.steps === row.steps) continue;
+    if (old?.steps === row.steps) {
+      if (row.periods) {
+        next[date] = { ...old, periods: row.periods };
+        changed = true;
+      }
+      continue;
+    }
     if (old && (old.method !== 'phone-cloud-v1' || old.steps > row.steps)) {
       conflicts++;
       continue;
@@ -171,6 +187,7 @@ export function graphSeries(records, mode, now = Date.now()) {
       const date = jstDate(now, index - 6);
       return {
         label: date.slice(5),
+        ...(records[date]?.periods ? { periods: records[date].periods } : {}),
         value: records[date]?.steps ?? null,
         count: records[date] ? 1 : 0,
         total: 1,
@@ -281,7 +298,8 @@ function start() {
         <label>専用送信トークン（他人に共有しない）<input data-cloud-token readonly autocomplete="off"></label>
         <button type="button" data-cloud-test class="small">接続テスト（歩数を保存しない）</button>
       </div>
-      <p class="muted">ショートカットの「URLの内容を取得」: POST、JSON本文 p_token（専用トークン）、p_test（false）、p_date（JST yyyy-MM-dd）、p_steps（日別整数）。ヘッダー apikey を設定。テスト時は p_test=true と p_token のみ。未取得時は送信しないでください。発行し直すと古いトークンは無効です。</p>
+      <p>時間帯別：同じURL・apikeyで、JSONの p_token と p_date に加え、p_morning（0–12時）、p_afternoon（12–18時）、p_night（18–24時）を各区間の整数で送信。日本時間。p_steps と p_test は省略。合計は自動計算します。</p>
+      <p class="muted">合計のみ：ショートカットの「URLの内容を取得」: POST、JSON本文 p_token（専用トークン）、p_test（false）、p_date（JST yyyy-MM-dd）、p_steps（日別整数）。ヘッダー apikey を設定。テスト時は p_test=true と p_token のみ。未取得時は送信しないでください。発行し直すと古いトークンは無効です。</p>
     </details>
     <p data-status role="status" class="muted"></p>
     </div>`;
@@ -328,7 +346,12 @@ function start() {
       const first = jstDate(Date.now(), 1 - CLOUD_WINDOW);
       const totals = Object.entries(raw.records)
         .filter(([day]) => day >= first && day <= today)
-        .map(([date, row]) => ({ date, steps: row.steps, updated: row.updated }));
+        .map(([date, row]) => ({
+          date,
+          steps: row.steps,
+          updated: row.updated,
+          periods: row.periods,
+        }));
       return {
         revision: raw.revision,
         linked: raw.linked,
@@ -566,6 +589,26 @@ function start() {
     plot.append(line);
     const labels = element('div', '', 'nx-steps-labels');
     labels.style.gridTemplateColumns = plot.style.gridTemplateColumns;
+    const daily = find('mode').value === 'day';
+    const periods = ['朝', '昼', '夜'];
+    const breakdown = element('p', '', 'nx-steps-breakdown');
+    breakdown.setAttribute('aria-live', 'polite');
+    const describe = (item) =>
+      item.label +
+      '　' +
+      (item.value === null
+        ? '未取得'
+        : item.value.toLocaleString('ja-JP') +
+          '歩' +
+          (item.periods
+            ? '　' +
+              item.periods
+                .map((v, i) => periods[i] + ' ' + v.toLocaleString('ja-JP') + '歩')
+                .join('　')
+            : '（内訳なし）'));
+    const show = (item) => {
+      breakdown.textContent = describe(item);
+    };
     for (const item of series) {
       const column = element('div', '', 'nx-steps-column');
       const bar = element('div', '', 'nx-steps-bar');
@@ -573,7 +616,26 @@ function start() {
       else column.classList.add('nx-steps-missing');
       const value = element('span', item.value === null ? '—' : item.value.toLocaleString('ja-JP'));
       column.append(bar, value);
-      column.setAttribute('aria-hidden', 'true');
+      if (daily) {
+        bar.classList.add('nx-steps-daily');
+        if (item.periods) {
+          item.periods.forEach((steps, i) => {
+            const part = element('i', '', 'nx-steps-part-' + i);
+            part.style.height = (item.value ? (100 * steps) / item.value : 0) + '%';
+            bar.append(part);
+          });
+        }
+        column.tabIndex = 0;
+        column.setAttribute('role', 'button');
+        column.setAttribute('aria-label', describe(item));
+        column.addEventListener('click', () => show(item));
+        column.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            show(item);
+          }
+        });
+      } else column.setAttribute('aria-hidden', 'true');
       plot.append(column);
       labels.append(
         element(
@@ -591,7 +653,16 @@ function start() {
         .join('、'),
       'nx-steps-sr',
     );
-    chart.replaceChildren(legend, plot, labels, accessible);
+    if (daily) {
+      const key = element('p', '', 'nx-steps-key');
+      ['朝 0–12時', '昼 12–18時', '夜 18–24時', '合計のみ'].forEach((name, i) => {
+        const entry = element('span', name);
+        entry.prepend(element('i', '', 'nx-steps-part-' + i));
+        key.append(entry);
+      });
+      show(series.at(-1));
+      chart.replaceChildren(key, plot, labels, breakdown, legend);
+    } else chart.replaceChildren(legend, plot, labels, accessible);
     for (const control of content.querySelectorAll('input, button')) control.disabled = !available;
   }
 
