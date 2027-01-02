@@ -226,3 +226,29 @@ test('both menus share one duplicate check for names, preparation, sources and i
       .digest('hex'),
   );
 });
+
+test('unified cuisine browser keeps all three catalogs distinct and filters game ingredients', async () => {
+  const { cuisineCards } = await import('../../frontend/study/grove-kitchen-ui.mjs');
+  const { filterKitchenRecipes } = await import('../../frontend/study/grove-kitchen-catalog.mjs');
+  const forest = cuisineCards('cuisine');
+  const home = cuisineCards('kitchen');
+  const fantasy = cuisineCards('fantasy-cuisine');
+  assert.deepEqual([forest.length, home.length, fantasy.length], [130, 57, 1]);
+  assert.equal(new Set([...forest, ...home, ...fantasy].map((row) => row.id)).size, 188);
+  assert.equal(forest.filter((row) => row.gameRecipeId).length, 48);
+  assert.equal(home.filter((row) => row.gameRecipeId).length, 2);
+  assert.deepEqual(
+    filterKitchenRecipes({ ingredient: 'tree-material-star-tree', series: 'fantasy' }, fantasy).map(
+      (row) => row.gameRecipeId,
+    ),
+    ['fantasy-nebula-parfait'],
+  );
+  assert.equal(filterKitchenRecipes({ ingredient: 'ingredient-rice' }, fantasy).length, 0);
+  assert.equal(filterKitchenRecipes({ ingredient: 'tree-material-star-tree' }, forest).length, 0);
+  assert.deepEqual(
+    filterKitchenRecipes({ ingredient: 'tree-material-chestnut' }, forest).map(
+      (row) => row.gameRecipeId,
+    ),
+    ['chestnut-rice'],
+  );
+});

@@ -1,4 +1,4 @@
-import { jstDate, validDay } from './pedometer.mjs?v=2';
+import { jstDate, validDay } from './pedometer.mjs?v=4-phone-delta';
 
 const DAY = 86400000;
 const PRESETS = [
@@ -65,7 +65,11 @@ function validLogs(logs, today) {
       monday(row.week) !== row.week ||
       weeks.has(row.week) ||
       !inRange(row.age, 130) ||
-      !inRange(row.times, 5000)
+      !inRange(row.times, 5000) ||
+      (row.totalMinutes !== undefined &&
+        (!inRange(row.totalMinutes, 10080) || (row.times === 0 && row.totalMinutes !== 0))) ||
+      (row.sessionMinutes !== undefined &&
+        (!inRange(row.sessionMinutes, 1440) || row.sessionMinutes === 0))
     )
       return false;
     weeks.add(row.week);
@@ -117,6 +121,128 @@ export function unpackCounters(snapshot) {
   return result;
 }
 
+export function timeByAge(item) {
+  const estimates = new Set();
+  const legacy = new Set();
+  const durations = item.logs.map((row) => {
+    if (row.totalMinutes === undefined && row.times) {
+      estimates.add(row.age);
+      if (row.sessionMinutes === undefined) legacy.add(row.age);
+    }
+    return {
+      age: row.age,
+      times: row.totalMinutes ?? row.times * (row.sessionMinutes ?? item.minutes),
+    };
+  });
+  return byAge(durations).map(({ age, weeks, mean }) => ({
+    age,
+    weeks,
+    minutes: mean,
+    estimated: estimates.has(age),
+    legacy: legacy.has(age),
+  }));
+}
+
+function durationLabel(minutes) {
+  const absolute = Math.abs(minutes);
+  if (absolute > 0 && absolute < 1) return '1分未満';
+  const rounded = Math.round(absolute);
+  const hours = Math.floor(rounded / 60);
+  const remainder = rounded % 60;
+  return (hours ? hours + '時間' : '') + (remainder || !hours ? remainder + '分' : '');
+}
+
+function renderTimeChart(host, items) {
+  const series = items.map((item) => ({ title: item.title, values: timeByAge(item) }));
+  const ages = [...new Set(series.flatMap((row) => row.values.map((v) => v.age)))].sort(
+    (a, b) => a - b,
+  );
+  host.innerHTML = `<h3>年齢別の時間の使い方</h3><div class="ageChoice"></div><div class="ageBars" aria-live="polite"></div>`;
+  const bars = host.querySelector('.ageBars');
+  const add = (parent, tag, value, cls = '') => {
+    const node = document.createElement(tag);
+    node.textContent = value;
+    node.className = cls;
+    parent.append(node);
+    return node;
+  };
+  if (!ages.length) {
+    add(
+      bars,
+      'p',
+      '「週の実績を記録」から年齢と回数を入力すると、活動ごとの週平均時間がここに表示されます。',
+    );
+    return;
+  }
+  const choice = host.querySelector('.ageChoice');
+  function picker(label, index) {
+    const select = add(add(choice, 'label', label), 'select', '');
+    for (const age of ages) select.add(new Option(age + '歳', String(age)));
+    select.selectedIndex = index;
+    select.onchange = plot;
+    return select;
+  }
+  const from = picker('比較元', Math.max(0, ages.length - 2));
+  const to = picker('比較先', ages.length - 1);
+  function plot() {
+    bars.replaceChildren();
+    const single = from.value === to.value;
+    const rows = series
+      .map(({ title, values }) => {
+        const a = values.find((v) => v.age === Number(from.value));
+        const b = values.find((v) => v.age === Number(to.value));
+        const delta = a && b ? b.minutes - a.minutes : null;
+        return { title, a, b, delta, value: single ? (b?.minutes ?? null) : delta };
+      })
+      .filter((row) => row.a || row.b)
+      .sort((x, y) => Math.abs(y.value ?? 0) - Math.abs(x.value ?? 0));
+    const max = Math.max(...rows.map((row) => Math.abs(row.value ?? 0)), 1);
+    add(
+      bars,
+      'p',
+      single
+        ? '週平均時間' + (ages.length === 1 ? ' ・ 別の年齢も記録すると増減を比較できます。' : '')
+        : '週平均の変化　← 減少　｜　増加 →',
+    );
+    const detail = (point) =>
+      point
+        ? (point.estimated ? '約' : '') + durationLabel(point.minutes) + '（' + point.weeks + '週）'
+        : '記録なし';
+    for (const { title, a, b, value } of rows) {
+      const line = add(bars, 'div', '', 'ageRow');
+      const key = add(line, 'div', '', 'ageKey');
+      add(key, 'b', title);
+      const prefix = single ? '' : value > 0 ? '＋' : value < 0 ? '−' : '';
+      add(
+        key,
+        'b',
+        value === null
+          ? '比較不可'
+          : !single && value === 0
+            ? '変化なし'
+            : prefix + durationLabel(value),
+      );
+      const track = add(line, 'div', '', single ? 'ageTrack solo' : 'ageTrack');
+      track.setAttribute('aria-hidden', 'true');
+      if (value) {
+        const bar = add(track, 'span', '', value < 0 ? 'less' : 'more');
+        bar.style.width = (Math.abs(value) / max) * (single ? 100 : 50) + '%';
+      }
+      add(line, 'div', single ? detail(b) : detail(a) + ' → ' + detail(b), 'ageCaption');
+    }
+    add(
+      bars,
+      'p',
+      '記録した週だけで計算。0回の週は含みます。「約」は回数からの推定を含む値です。' +
+        (rows.some((row) => row.a?.legacy || row.b?.legacy)
+          ? '旧記録は現在の1回分の設定で換算しています。'
+          : ''),
+      'ageCaption',
+    );
+  }
+  plot();
+}
+
 function start() {
   const host = document.querySelector('#homePane .home-activity');
   if (!host) return;
@@ -134,8 +260,21 @@ function start() {
  #lifeCounter .wide{grid-column:1/-1}
  #lifeCounter :is(input,select){width:100%;min-width:0;box-sizing:border-box;display:block}
  #lifeCounter article{padding:12px 0;border-bottom:1px solid #8885}
+ #lifeCounter [data-time]{padding:14px 0;border-bottom:1px solid #8886}
+ #lifeCounter .ageChoice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ #lifeCounter .ageKey{display:flex;gap:8px;justify-content:space-between;align-items:baseline}
+ #lifeCounter .ageKey b:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+ #lifeCounter .ageTrack{height:12px;position:relative;background:#8596a42e;border-radius:4px;margin:6px 0}
+ #lifeCounter .ageTrack:not(.solo)::after{content:'';position:absolute;left:50%;top:-2px;height:16px;border-left:1px solid currentColor}
+ #lifeCounter .ageTrack span{position:absolute;height:100%;min-width:2px;border-radius:3px}
+ #lifeCounter .more{left:50%;background:#149c88}
+ #lifeCounter .less{right:50%;background:#df8036}
+ #lifeCounter .solo .more{left:0}
+ #lifeCounter .ageCaption{font-size:.88em;line-height:1.6;color:inherit}
+ #lifeCounter .ageRow{margin:14px 0}
  </style>
  <h2>人生の残り回数 <small>COUNTER</small></h2>
+ <section data-time></section>
  <div data-list></div>
  <details><summary>期間と頻度を設定</summary>
  <form>
@@ -244,17 +383,28 @@ function start() {
  <form><label class="wide">記録する週の任意の日（月曜始まり）<input type="date" name="day" required></label>
  <label>当時の年齢<input name="age" type="number" min="0" max="130" required></label>
  <label>週の実際の回数<input name="times" type="number" min="0" max="5000" required></label>
+ <label class="wide">実際の合計時間（分・任意）<input name="total" type="number" min="0" max="10080" placeholder="空欄なら回数 × 1回の分数で推定"></label>
  <button class="wide secondary">この週を記録</button></form>
  <p>記録した週のみの平均。差は前の記録年齢との比較です。</p>`;
     const entry = details.querySelector('form');
     const inputs = entry.elements;
     inputs.day.max = inputs.day.value = today;
     const logs = item.logs;
+    const clearError = () => inputs.total.setCustomValidity('');
+    entry.oninput = clearError;
     entry.onsubmit = (event) => {
       event.preventDefault();
       const day = inputs.day.value;
       const week = monday(day);
       const record = { week, age: inputs.age.valueAsNumber, times: inputs.times.valueAsNumber };
+      if (inputs.total.value !== '') {
+        record.totalMinutes = inputs.total.valueAsNumber;
+        if (record.times === 0 && record.totalMinutes > 0) {
+          inputs.total.setCustomValidity('時間がある場合は回数を1回以上にしてください。');
+          inputs.total.reportValidity();
+          return;
+        }
+      } else record.sessionMinutes = item.minutes;
       if (logs.some((log) => log.week === week) && !confirm('この週の実績を更新しますか？')) return;
       const next = items.slice();
       next[index] = {
@@ -283,7 +433,16 @@ function start() {
     records.innerHTML = '<summary>記録した週の一覧</summary>';
     for (const log of logs.slice().reverse()) {
       const p = document.createElement('p');
-      p.textContent = log.week + '〜 ' + log.age + '歳 ' + log.times + '回 ';
+      p.textContent =
+        log.week +
+        '〜 ' +
+        log.age +
+        '歳 ' +
+        log.times +
+        '回 ・ ' +
+        (log.totalMinutes === undefined ? '推定 ' : '') +
+        durationLabel(log.totalMinutes ?? log.times * (log.sessionMinutes ?? item.minutes)) +
+        ' ';
       const remove = document.createElement('button');
       remove.type = 'button';
       remove.className = 'small secondary';
@@ -301,6 +460,7 @@ function start() {
     article.append(details);
   }
   function draw() {
+    renderTimeChart(find('[data-time]'), items);
     list.replaceChildren();
     if (!items.length)
       list.textContent = 'たとえば、家族と年3回、あと20年食卓を囲むなら約60回。年6回なら約120回。';
@@ -340,6 +500,7 @@ function start() {
   let snapshot;
   function refresh() {
     snapshot = undefined;
+    find('[data-time]').replaceChildren();
     scope = current();
     root.hidden = !scope;
     list.replaceChildren();

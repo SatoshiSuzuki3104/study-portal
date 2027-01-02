@@ -898,6 +898,9 @@ def run_grove(browser, width):
     recipe_picker = dialog.get_by_role("combobox", name="加工レシピを選択")
     workshop.get_by_role("button", name="次の40件").click()
     assert workshop.get_by_text("41–80 / 530", exact=True).is_visible()
+    assert workshop.locator(".nx-processing-item").first.get_attribute("aria-pressed") == "true"
+    assert workshop.evaluate("el => el.scrollWidth <= el.clientWidth + 1")
+    assert workshop.locator(".nx-processing-shelf").evaluate("el => el.scrollTop === 0")
     recipe_search.fill("雑穀粉")
     assert recipe_picker.input_value() == "workshop-059"
     assert workshop.get_by_text("工房の創作料理（ゲーム内）", exact=True).is_visible()
@@ -925,17 +928,25 @@ def run_grove(browser, width):
     assert dialog.get_by_text("ケチャップ × 1", exact=True).is_visible()
     assert dialog.get_by_role("button", name="ケチャップを作る", exact=True).is_disabled()
     dialog.get_by_role("button", name="森の料理", exact=True).click()
-    recipes = dialog.get_by_label("作りたい料理", exact=True)
-    omelet = recipes.locator('option[value="omurice"]')
+    kitchen = dialog.locator(".nx-kitchen")
+    assert kitchen.count() == 1
+    assert kitchen.get_by_text("130件", exact=False).first.is_visible()
+    omelet = kitchen.get_by_role("button", name="ケチャップオムライス", exact=True)
     assert "作成可能" in omelet.inner_text()
-    assert recipes.locator('option[value="bamboo-rice"]').count() == 0
-    assert recipes.locator("option").count() == 48
-    ingredient = dialog.get_by_label("食材から料理を探す", exact=True)
+    kitchen.get_by_role("button", name="作成可能（", exact=False).click()
+    assert omelet.is_visible()
+    assert kitchen.locator('.nx-kitchen-recipe[data-game-recipe-id="bamboo-rice"]').count() == 0
+    kitchen.get_by_role("button", name="絞り込み解除").click()
+    ingredient = kitchen.get_by_role("combobox", name="食材から探す")
     ingredient.select_option("tree-material-chestnut")
-    assert recipes.input_value() == "chestnut-rice"
+    assert (
+        kitchen.get_by_role("button", name="栗ご飯", exact=True).get_attribute("aria-pressed")
+        == "true"
+    )
     assert dialog.locator(".nx-grove-ingredient .nx-material-icon").first.is_visible()
     assert dialog.get_by_role("button", name="料理を完成", exact=True).is_disabled()
     ingredient.select_option("")
+    omelet.click()
     dialog.get_by_label("幻想の隠し味・装飾（ゲーム内）").select_option("tree-material-star-tree")
     dialog.get_by_role("button", name="料理を完成", exact=True).click()
     assert "材料不足" in omelet.inner_text()
@@ -1134,15 +1145,29 @@ def run_kitchen(browser, width):
     dialog.get_by_role("button", name="試遊の森", exact=True).click()
     dialog.get_by_role("button", name="幻想料理", exact=True).click()
     assert dialog.get_by_role("heading", name="幻想料理", exact=True).is_visible()
-    recipes = dialog.get_by_label("作りたい料理", exact=True)
-    assert recipes.locator("option").count() == 1
-    assert recipes.input_value() == "fantasy-nebula-parfait"
-    assert dialog.get_by_role("heading", name="星雲パフェ", exact=True).is_visible()
+    kitchen = dialog.locator(".nx-kitchen")
+    assert kitchen.count() == 1
+    assert kitchen.get_by_text(
+        "幻想料理の収集率（森で調理できる料理） 0/1", exact=False
+    ).is_visible()
+    assert kitchen.locator(".nx-kitchen-diary").count() == 0
+    assert kitchen.locator(".nx-kitchen-recipe").count() == 1
+    assert (
+        kitchen.get_by_role("button", name="星雲パフェ", exact=True).get_attribute("aria-pressed")
+        == "true"
+    )
+    assert (
+        kitchen.locator('.nx-kitchen-recipe[data-game-recipe-id="fantasy-nebula-parfait"]').count()
+        == 1
+    )
+    assert kitchen.get_by_role("combobox", name="料理シリーズ").is_visible()
+    kitchen.get_by_role("combobox", name="食材から探す").select_option("tree-material-star-tree")
+    assert kitchen.locator(".nx-kitchen-recipe").count() == 1
+    assert kitchen.get_by_role("heading", name="星雲パフェ", exact=True).is_visible()
     assert dialog.get_by_text("現実の食材・調理とは無関係です。", exact=False).is_visible()
-    assert dialog.locator(".nx-kitchen").count() == 0
     assert dialog.locator(".nx-grove-ingredient").count() == 3
     assert dialog.get_by_role("button", name="料理を完成", exact=True).is_disabled()
-    image = dialog.locator(".nx-recipe-preview .nx-recipe-generated")
+    image = kitchen.locator(".nx-kitchen-detail .nx-recipe-preview .nx-recipe-generated")
     assert image.is_visible()
     assert image.evaluate("""async element => {
       const image = new Image();
@@ -1152,13 +1177,17 @@ def run_kitchen(browser, width):
         && getComputedStyle(element).backgroundSize === '100% 100%';
     }""")
     dialog.get_by_role("button", name="森の料理", exact=True).click()
+    kitchen = dialog.locator(".nx-kitchen")
+    assert kitchen.count() == 1
+    assert kitchen.get_by_text(
+        "森の料理の収集率（森で調理できる料理） 0/48", exact=False
+    ).is_visible()
+    assert kitchen.locator(".nx-kitchen-diary").count() == 0
     assert (
-        dialog.get_by_label("作りたい料理", exact=True)
-        .locator('option[value="fantasy-nebula-parfait"]')
-        .count()
+        kitchen.locator('.nx-kitchen-recipe[data-game-recipe-id="fantasy-nebula-parfait"]').count()
         == 0
     )
-    kitchen = dialog.locator(".nx-kitchen")
+    assert kitchen.locator(".nx-kitchen-grid").count() == 1
     kitchen.get_by_role("combobox", name="料理シリーズ").select_option("main")
     kitchen.get_by_role("combobox", name="食材から探す").select_option("mince")
     assert kitchen.get_by_role("button", name="デミ風ハンバーグ", exact=True).is_visible()
@@ -1185,6 +1214,12 @@ def run_kitchen(browser, width):
         "創作料理の完成イメージ（実際の調理結果ではありません）", exact=True
     ).is_visible()
     assert kitchen.get_by_text("画像は創作イメージです。").is_visible()
+    assert kitchen.locator(".nx-kitchen-detail .nx-grove-ingredient").count() == 6
+    assert kitchen.locator(".nx-kitchen-detail ol.nx-kitchen-steps li").count() == 3
+    real_check = kitchen.locator(".nx-kitchen-real-check")
+    real_check.locator("summary").click()
+    real_check.get_by_role("checkbox").first.check()
+    assert real_check.get_by_text("手持ち確認 1/6", exact=False).is_visible()
     kitchen.get_by_role("combobox", name="食材から探す").select_option("tree-material-chestnut")
     assert kitchen.get_by_role("button", name="栗ご飯", exact=True).is_visible()
     assert kitchen.locator(".nx-kitchen-recipe").count() == 1
@@ -1192,6 +1227,14 @@ def run_kitchen(browser, width):
     dialog.get_by_role("button", name="おうちレシピ", exact=True).click()
     kitchen = dialog.locator(".nx-kitchen")
     assert kitchen.locator(".nx-kitchen-recipe").count() == 18
+    assert kitchen.locator(".nx-kitchen-diary").count() == 1
+    assert kitchen.get_by_text("試遊中は写真登録・AI評価を行いません。").is_visible()
+    assert kitchen.locator(".nx-kitchen-detail .nx-kitchen-materials").first.is_visible()
+    assert kitchen.locator(".nx-kitchen-detail .nx-kitchen-steps").first.is_visible()
+    assert (
+        kitchen.locator('.nx-kitchen-recipe[data-game-recipe-id="fantasy-nebula-parfait"]').count()
+        == 0
+    )
     assert kitchen.get_by_text("57件", exact=False).first.is_visible()
     assert kitchen.locator(".nx-kitchen-recipe.is-selected").count() == 1
     assert kitchen.locator(".nx-kitchen-recipe img").count() == 18
@@ -1281,6 +1324,30 @@ def run_kitchen(browser, width):
     assert page.evaluate(
         "Object.keys(localStorage).every(k => !k.startsWith('nexus-grove-real-kitchen:'))"
     )
+    context.close()
+
+
+def run_cuisine_tablet(browser):
+    context = browser.new_context(
+        viewport={"width": 820, "height": 1180}, service_workers="block", has_touch=True
+    )
+    context.route("**/*", serve_local)
+    page = context.new_page()
+    page.goto(ORIGIN, wait_until="domcontentloaded")
+    page.locator("#nx-roadmap-launch").click(timeout=30000)
+    dialog = page.locator("#nx-roadmap-dialog")
+    dialog.get_by_role("button", name="ひびの森で遊ぶ・試遊", exact=True).click()
+    dialog.get_by_role("button", name="試遊の森", exact=True).click()
+    for name in ("森の料理", "おうちレシピ", "幻想料理"):
+        dialog.get_by_role("button", name=name, exact=True).click()
+        kitchen = dialog.locator(".nx-kitchen")
+        detail = kitchen.locator(".nx-kitchen-detail")
+        assert kitchen.locator(".nx-kitchen-layout").count() == 1
+        assert kitchen.locator(".nx-kitchen-grid").count() == 1
+        assert detail.locator(".nx-kitchen-materials").first.is_visible()
+        assert detail.locator(".nx-kitchen-steps").first.is_visible()
+        assert kitchen.evaluate("e => e.scrollWidth <= e.clientWidth + 1")
+        assert detail.evaluate("e => e.scrollWidth <= e.clientWidth + 1")
     context.close()
 
 
@@ -1392,6 +1459,7 @@ if __name__ == "__main__":
             print(
                 f"{args.engine} {viewport_width}px: roadmap, timer, reload, gesture, grove demo, processing and persistence passed"
             )
+        run_cuisine_tablet(browser)
         if args.engine == "chromium":
             run_hls_timer(browser)
             run_ipad_timer(browser)
