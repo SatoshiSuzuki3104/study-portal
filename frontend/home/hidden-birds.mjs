@@ -1,3 +1,4 @@
+import { setupAwards } from './achievements.mjs';
 // Original pixel sprites for NEXUS's optional, account-scoped bird sightings (#842).
 import {
   SPECIES,
@@ -8,7 +9,7 @@ import {
   BIRD_MEDALS,
   birdMedalWeeks,
   birdWeeklyAward,
-} from './hidden-bird-art.mjs?v=3';
+} from './hidden-bird-art.mjs?v=4';
 const START_CHANCE = 0.2;
 const OPEN_CHANCE = 0.04;
 const SIZE = 44;
@@ -332,6 +333,22 @@ function renderBirdGuide(id) {
   return { detail, stopGif };
 }
 
+// The medal illustrations are independent of the original encounter sprites.
+function medalEmblem(id, medal, earned) {
+  const emblem = element(
+    'span',
+    '',
+    'nx-bird-medal ' + (earned ? 'nx-medal-' + medal.style : 'nx-medal-locked'),
+  );
+  emblem.dataset.tier = medal.style;
+  if (earned) {
+    const relief = element('span', '', 'nx-bird-relief nx-bird-relief-' + id);
+    relief.setAttribute('aria-hidden', 'true');
+    emblem.append(relief);
+  }
+  return emblem;
+}
+
 function renderMedalCollection(rows) {
   const weeks = birdMedalWeeks(rows);
   const known = new Set(rows.map((row) => row.species));
@@ -375,27 +392,44 @@ function renderMedalCollection(rows) {
         element('h4', known.has(id) ? SPECIES[id].name + ' · ' + count + '回' : '？？？ 未発見'),
       );
       const medals = element('div', '', 'nx-bird-medal-grid');
+      const preview = element('div', '', 'nx-bird-medal-preview');
+      preview.hidden = true;
+      let selected = null;
       for (const medal of BIRD_MEDALS) {
         const earned = count >= medal.threshold;
         const figure = element('figure', '', 'nx-bird-medal-cell');
-        const emblem = element(
-          'div',
-          '',
-          'nx-bird-medal ' + (earned ? 'nx-medal-' + medal.style : 'nx-medal-locked'),
-        );
-        const canvas = element('canvas');
-        canvas.width = 32;
-        canvas.height = 28;
-        canvas.setAttribute('aria-hidden', 'true');
-        if (earned) drawBird(canvas, id);
-        emblem.append(canvas);
-        figure.append(emblem, element('figcaption', medal.name + ' ' + medal.threshold + '回'));
+        const slot = element(earned ? 'button' : 'div', '', 'nx-bird-medal-slot');
+        slot.append(medalEmblem(id, medal, earned));
+        if (earned) {
+          slot.type = 'button';
+          slot.setAttribute('aria-expanded', 'false');
+          slot.setAttribute('aria-label', SPECIES[id].name + ' ' + medal.name + 'を拡大');
+          slot.addEventListener('click', () => {
+            const toggleOff = selected === slot;
+            selected?.setAttribute('aria-expanded', 'false');
+            selected = toggleOff ? null : slot;
+            preview.hidden = toggleOff;
+            preview.replaceChildren();
+            if (!toggleOff) {
+              slot.setAttribute('aria-expanded', 'true');
+              preview.append(
+                medalEmblem(id, medal, true),
+                element('strong', SPECIES[id].name + ' · ' + medal.name),
+                element('span', '週間 ' + medal.threshold + '回観察'),
+              );
+            }
+          });
+        }
+        const caption = element('figcaption');
+        caption.append(element('span', medal.name), element('span', medal.threshold + '回'));
+        figure.append(slot, caption);
         figure.setAttribute('aria-label', medal.name + ' ' + (earned ? '獲得済み' : '未獲得'));
         medals.append(figure);
       }
       const next = result.species[id].next;
       row.append(
         medals,
+        preview,
         element(
           'p',
           next ? '次の勲章まであと ' + (next.threshold - count) + '回' : '全勲章獲得済み',
@@ -409,9 +443,18 @@ function renderMedalCollection(rows) {
   return panel;
 }
 
-const collection = element('button', '野鳥観察記録', 'small nx-bird-collection');
-collection.type = 'button';
-document.getElementById('designStudioFooter')?.append(collection);
+const openAwards = setupAwards(element, sightings, SPECIES);
+function openLifeCounter() {
+  const counter = document.getElementById('lifeCounter');
+  if (!counter) {
+    window.alert('人生の時間地図を読み込んでいます。少し待ってからもう一度お試しください。');
+    return;
+  }
+  counter.tabIndex = -1;
+  counter.focus({ preventScroll: true });
+  counter.scrollIntoView({ block: 'start' });
+}
+
 const dailyButtons = element('div', '', 'nx-home-daily-buttons');
 dailyButtons.setAttribute('role', 'group');
 dailyButtons.setAttribute('aria-label', '日々の記録');
@@ -419,12 +462,13 @@ for (const [icon, label, action, existing] of [
   ['🐦', '野鳥観察記録', openBirdJournal],
   [null, '日々の発見', null, document.getElementById('nx-discovery-open')],
   ['🌳', 'ひびの森', () => window.dispatchEvent(new Event('nexus-open-grove'))],
-  ['⏳', '人生の時間地図'],
-  ['🏅', '勲章・実績'],
+  ['⏳', '人生の時間地図', openLifeCounter],
+  ['🏅', '勲章・実績', openAwards],
   ['📖', '日々の綴り', openLibraryRoom],
 ]) {
   if (existing) {
     existing.className = 'primary';
+    existing.setAttribute('aria-label', label);
     dailyButtons.append(existing);
     continue;
   }
@@ -435,7 +479,7 @@ for (const [icon, label, action, existing] of [
   item.prepend(symbol);
   if (action) {
     item.className = action === openBirdJournal ? 'primary nx-home-bird-journal' : 'primary';
-    item.setAttribute('aria-haspopup', 'dialog');
+    if (action !== openLifeCounter) item.setAttribute('aria-haspopup', 'dialog');
     item.addEventListener('click', action);
   } else {
     item.disabled = true;
@@ -444,7 +488,6 @@ for (const [icon, label, action, existing] of [
   dailyButtons.append(item);
 }
 document.getElementById('homePane')?.prepend(dailyButtons);
-collection.addEventListener('click', openBirdJournal);
 
 async function openBirdJournal() {
   const scope = currentScope();
@@ -883,7 +926,10 @@ async function encounterAt(slot, anchors, chance, hunt) {
       button.disabled = true;
       try {
         const added = await record(scope, draw);
-        if (added) void synchronizeSightings(scope);
+        if (added) {
+          window.dispatchEvent(new Event('nexus-award-check'));
+          void synchronizeSightings(scope);
+        }
         if (flock.get(slot) !== active || currentScope() !== scope) return;
         if (!added) return removeBird(active);
         clearInterval(active.animation);

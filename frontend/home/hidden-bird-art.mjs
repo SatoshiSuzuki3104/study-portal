@@ -326,6 +326,10 @@ export const BIRD_MEDALS = [
   { threshold: 2, name: '銅章', style: 'bronze' },
   { threshold: 3, name: '銀章', style: 'silver' },
   { threshold: 5, name: '金章', style: 'gold' },
+  { threshold: 6, name: '白金章', style: 'platinum' },
+  { threshold: 8, name: '翠玉章', style: 'emerald' },
+  { threshold: 10, name: '蒼玉章', style: 'sapphire' },
+  { threshold: 15, name: '虹彩章', style: 'iridescent' },
 ];
 
 // Counts are derived from the existing scope-scoped, unique sighting records.

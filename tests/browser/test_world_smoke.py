@@ -411,7 +411,7 @@ def check_home_review(browser, document):
     if exam_pad.count():
         expect(exam_pad).to_have_attribute("data-hand", "left")
     question = page.locator("#homeReview > .sp32Face h3").inner_text()
-    flick(ai_pad, 60, 0, real=True)
+    flick(ai_pad, -60, 0, real=True)
     assert page.evaluate("Object.values(db.cardReviews).at(-1).result") == "理解してる"
     assert page.evaluate("Object.keys(db.cardReviews).length") == before + 1
     expect(page.locator("#homeReview > .sp32Face h3")).not_to_have_text(question)
@@ -439,7 +439,7 @@ def check_home_review(browser, document):
             break
         face.get_by_role("button", name="次の過去問", exact=True).click()
     exam_pad.locator(".homeReviewSwipe").tap()
-    flick(exam_pad, -60, 0, real=True)
+    flick(exam_pad, 60, 0, real=True)
     assert page.evaluate("Object.values(db.cardReviews).at(-1).result") == "分からない"
     diary = (ROOT / "diary418.js").read_text()
     page.add_script_tag(

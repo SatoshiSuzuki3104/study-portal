@@ -65,9 +65,9 @@ test('field guide covers every bird and medal tiers derive from distinct existin
   }
   assert.deepEqual(
     BIRD_MEDALS.map((medal) => medal.threshold),
-    [1, 2, 3, 5],
+    [1, 2, 3, 5, 6, 8, 10, 15],
   );
-  for (const count of [0, 1, 2, 3, 4, 5, 6, 50]) {
+  for (const count of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 14, 15, 16, 50]) {
     const rows = Array.from({ length: count }, (_, i) => ({
       id: 'bird-' + i,
       species: 'woodcock',
@@ -137,6 +137,29 @@ test('weekly bird medals reset at Monday 04:00 JST and preserve earlier weeks', 
   assert.equal(birdWeeklyAward(cleanRows, 'mon').name, '初発見章');
   assert.equal(birdWeeklyAward(cleanRows, 'mon2').name, '銅章');
   assert.equal(birdWeeklyAward(cleanRows, 'missing'), null);
+});
+
+test('ornate weekly medals trigger at their exact thresholds, including historical sightings', async () => {
+  const { BIRD_MEDALS, birdMedalWeeks, birdWeeklyAward } =
+    await import('../../frontend/home/hidden-bird-art.mjs');
+  const monday = Date.parse('2027-01-03T19:00:00Z');
+  const rows = Array.from({ length: 16 }, (_, index) => ({
+    id: 'ornate-' + index,
+    species: 'tit',
+    foundAt: monday + index,
+  }));
+  for (const [index, row] of rows.entries()) {
+    assert.deepEqual(
+      birdWeeklyAward(rows, row.id),
+      BIRD_MEDALS.find((medal) => medal.threshold === index + 1) ?? null,
+    );
+  }
+  const nextWeek = birdMedalWeeks(rows, monday + 7 * 86400000);
+  assert.equal(nextWeek[0].counts.tit, 0);
+  assert.equal(nextWeek[0].species.tit.earned.length, 0);
+  assert.deepEqual(nextWeek[1].species.tit.earned, BIRD_MEDALS);
+  assert.equal(nextWeek[1].species.tit.next, null);
+  assert.equal(birdMedalWeeks([...rows, rows[5]], monday + 1000)[0].counts.tit, 16);
 });
 
 test('licensed wildlife GIFs remain authentic local animated assets with matching digests', async () => {
