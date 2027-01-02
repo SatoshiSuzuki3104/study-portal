@@ -999,6 +999,49 @@
       return request(path, { ...opt, token: await token(true) });
     }
   }
+  // Narrow, account-bound access for the separate phone steps RPCs.
+  window.portalStepsCloud = async (scope, action, payload = {}) => {
+    const target = restoreScope();
+    const check = () => {
+      if (
+        !target.user ||
+        scope !== target.key ||
+        window.portalDiscoveryContext()?.scope !== scope ||
+        !sameRestoreScope(target)
+      )
+        throw Error('歩数連携には同じアカウントでのログインが必要です。');
+    };
+    const paths = {
+      pair: 'nexus_phone_steps_pair',
+      revoke: 'nexus_phone_steps_revoke',
+      read: 'nexus_phone_steps_read',
+      test: 'nexus_phone_steps_receive',
+    };
+    if (!Object.hasOwn(paths, action)) throw Error('歩数連携の操作が無効です。');
+    if (
+      action === 'test' &&
+      (payload.p_test !== true ||
+        Object.keys(payload).some((key) => !['p_token', 'p_test'].includes(key)))
+    )
+      throw Error('接続テストでは歩数を送信できません。');
+    check();
+    const access = action === 'test' ? null : await token();
+    check();
+    const result = await request('/rest/v1/rpc/' + paths[action], {
+      method: 'POST',
+      body: payload,
+      token: access,
+      auth: action === 'test',
+      redirect: 'error',
+    });
+    check();
+    return action === 'pair'
+      ? {
+          url: config.url + '/rest/v1/rpc/nexus_phone_steps_receive',
+          key: config.key,
+        }
+      : result;
+  };
   // Three-way merge. Missing key = deletion. Arrays are atomic except recency list.
   function epoch(x) {
     return typeof x?.historyEpoch === 'string' && /^\d{16}-[A-Za-z0-9-]+$/.test(x.historyEpoch)
