@@ -1,7 +1,38 @@
-.nx-home-bird-journal {
-  min-height: 44px;
-  max-width: 100%;
+.nx-home-daily-buttons {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
   margin-bottom: 10px;
+}
+
+.nx-home-daily-buttons > button {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 5px;
+  min-width: 0;
+  min-height: 76px;
+  padding: 8px 3px;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: normal;
+}
+
+.nx-home-daily-buttons > button > span {
+  font-size: 21px;
+  line-height: 1.2;
+}
+
+@media (max-width: 900px) {
+  .nx-home-daily-buttons {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 420px) {
+  .nx-home-daily-buttons {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .nx-hidden-bird {
@@ -180,48 +211,194 @@
 .nx-bird-medal-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 4px;
+  gap: 10px 4px;
 }
 .nx-bird-medal-cell {
   margin: 0;
+  min-width: 0;
   display: grid;
   justify-items: center;
   align-content: start;
+  gap: 4px;
   text-align: center;
-  font-size: 12px;
+  font-size: clamp(10px, 2.9vw, 12px);
+}
+.nx-bird-medal-cell figcaption {
+  display: grid;
+  line-height: 1.3;
 }
 .nx-bird-medal {
-  width: min(100%, 62px);
+  --metal-light: #fff6d7;
+  --metal-dark: #96825b;
+  --metal-mid: #d7c7a0;
+  position: relative;
+  isolation: isolate;
+  --medal-scale: 1;
+  width: calc(100% * var(--medal-scale));
   aspect-ratio: 1;
+  box-sizing: border-box;
   border-radius: 50%;
-  border: 4px double #8f7142;
+  border: 0;
+  padding: 0;
   display: grid;
   place-items: center;
-  box-shadow: inset 0 0 5px #0005;
+  background:
+    radial-gradient(
+      circle,
+      var(--metal-light) 48%,
+      var(--metal-dark) 51%,
+      var(--metal-light) 53%,
+      var(--metal-mid) 56%,
+      transparent 57%
+    ),
+    repeating-conic-gradient(var(--metal-light) 0deg 3deg, var(--metal-dark) 3deg 6deg);
+  box-shadow:
+    inset 0 0 0 2px var(--metal-dark),
+    0 2px 3px #0003;
 }
-.nx-medal-first {
-  background: radial-gradient(circle at 40% 25%, #f5e9c9, #b3a07b);
+.nx-bird-medal-slot {
+  display: grid;
+  place-items: center;
+  width: min(100%, 88px);
+  aspect-ratio: 1;
+}
+button.nx-bird-medal-slot {
+  min-height: 0;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: zoom-in;
+}
+button.nx-bird-medal-slot[aria-expanded='true'] {
+  cursor: zoom-out;
+}
+button.nx-bird-medal-slot[aria-expanded='true'] .nx-bird-medal {
+  outline: 2px solid #459982;
+  outline-offset: 2px;
+}
+button.nx-bird-medal-slot:focus-visible {
+  outline: 2px solid #459982;
+  outline-offset: 2px;
+}
+/* Keep the hit area and captions aligned while higher tiers grow visibly. */
+.nx-bird-medal[data-tier='first'] {
+  --medal-scale: 0.58;
+}
+.nx-bird-medal[data-tier='bronze'] {
+  --medal-scale: 0.64;
+}
+.nx-bird-medal[data-tier='silver'] {
+  --medal-scale: 0.71;
+}
+.nx-bird-medal[data-tier='gold'] {
+  --medal-scale: 0.77;
+}
+.nx-bird-medal[data-tier='platinum'] {
+  --medal-scale: 0.83;
+}
+.nx-bird-medal[data-tier='emerald'] {
+  --medal-scale: 0.89;
+}
+.nx-bird-medal[data-tier='sapphire'] {
+  --medal-scale: 0.95;
+}
+.nx-bird-medal[data-tier='iridescent'] {
+  --medal-scale: 1;
 }
 .nx-medal-bronze {
-  background: radial-gradient(circle at 40% 25%, #f7d4a8, #b57846);
-  border-color: #945927;
+  --metal-light: #f7d4a8;
+  --metal-mid: #c38c5a;
+  --metal-dark: #945927;
 }
 .nx-medal-silver {
-  background: radial-gradient(circle at 40% 25%, #f4f8fd, #a7b6c0);
-  border-color: #7c8c9d;
+  --metal-light: #f0f5f9;
+  --metal-mid: #a7b6c0;
+  --metal-dark: #7c8c9d;
 }
 .nx-medal-gold {
-  background: radial-gradient(circle at 40% 25%, #fff3b1, #c69732);
-  border-color: #be8a22;
+  --metal-light: #fff1a8;
+  --metal-mid: #e2bc57;
+  --metal-dark: #a67515;
+}
+.nx-medal-platinum,
+.nx-medal-emerald,
+.nx-medal-sapphire,
+.nx-medal-iridescent {
+  background-image: url('../../assets/bird-medals/ornate.webp');
+  background-size: 200% 200%;
+  box-shadow: 0 2px 3px #0003;
+}
+.nx-medal-platinum {
+  background-position: 0 0;
+}
+.nx-medal-emerald {
+  background-position: 100% 0;
+}
+.nx-medal-sapphire {
+  background-position: 0 100%;
+}
+.nx-medal-iridescent {
+  background-position: 100% 100%;
 }
 .nx-medal-locked {
   background: transparent;
   border: 2px dashed var(--line);
   box-shadow: none;
 }
-.nx-bird-medal canvas {
-  width: min(100%, 44px);
-  height: auto;
+.nx-bird-relief {
+  width: 76%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background-image: url('../../assets/bird-medals/reliefs.webp');
+  background-size: 300% 300%;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+.nx-medal-platinum .nx-bird-relief,
+.nx-medal-emerald .nx-bird-relief,
+.nx-medal-sapphire .nx-bird-relief,
+.nx-medal-iridescent .nx-bird-relief {
+  width: 68%;
+}
+.nx-bird-relief-woodcock {
+  background-position: 0 0;
+}
+.nx-bird-relief-tit {
+  background-position: 50% 0;
+}
+.nx-bird-relief-kingfisher {
+  background-position: 100% 0;
+}
+.nx-bird-relief-hoopoe {
+  background-position: 0 50%;
+}
+.nx-bird-relief-ptarmigan {
+  background-position: 50% 50%;
+}
+.nx-bird-relief-snowyOwl {
+  background-position: 100% 50%;
+}
+.nx-bird-relief-shoebill {
+  background-position: 0 100%;
+}
+.nx-bird-medal-preview {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  text-align: center;
+}
+.nx-bird-medal-preview[hidden] {
+  display: none;
+}
+.nx-bird-medal-preview .nx-bird-medal {
+  width: min(100%, calc(184px * var(--medal-scale)));
 }
 
 .nx-bird-medal-week {

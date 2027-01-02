@@ -178,6 +178,7 @@ function start() {
   let records = {};
   let available = false;
   let pendingPhone = null;
+  let renderedDay = null;
   const tokenKey = (target) => 'nexus.home.steps.phone.v1:' + encodeURIComponent(target);
   const hiddenKey = 'nexus.home.steps.hidden:guest';
   const toggle = find('visibility');
@@ -267,6 +268,14 @@ function start() {
 
   function render() {
     const today = jstDate();
+    if (
+      renderedDay &&
+      renderedDay !== today &&
+      dateInput.value === renderedDay &&
+      !valueInput.value
+    )
+      dateInput.value = today;
+    renderedDay = today;
     dateInput.max = today;
     const row = records[today];
     find('today').textContent = row ? row.steps.toLocaleString('ja-JP') + ' 歩' : '未取得';
@@ -447,7 +456,14 @@ function start() {
       refresh();
     }
   });
-  window.addEventListener('pageshow', updateVisibility);
+  window.addEventListener('pageshow', () => {
+    updateVisibility();
+    if (renderedDay !== jstDate()) render();
+  });
+  // Like the daily calendar, refresh local dates while HOME remains open across JST midnight.
+  window.setInterval(() => {
+    if (!document.hidden && renderedDay !== jstDate()) render();
+  }, 60000);
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) {
       refresh();

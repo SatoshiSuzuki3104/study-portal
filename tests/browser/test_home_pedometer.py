@@ -1,6 +1,7 @@
 """Isolated HOME pedometer browser regression; never accesses real account data."""
 
 import argparse
+from datetime import datetime, timezone
 from pathlib import Path
 import os
 from playwright.sync_api import expect, sync_playwright
@@ -155,6 +156,30 @@ def run(engine_name):
         expect(root.locator("[data-today]")).to_have_text("8,420 歩")
         expect(root.locator("[data-chart]")).to_contain_text("3,100")
         assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+        # An open HOME must not show yesterday's steps as today's after JST midnight.
+        midnight_page = browser.new_page(viewport={"width": 390, "height": 844})
+        midnight_page.clock.install(time=datetime(2027, 1, 2, 14, 59, 30, tzinfo=timezone.utc))
+        midnight_page.route("**/*", fixture)
+        midnight_page.goto("https://fixture.invalid/")
+        midnight_root = midnight_page.locator("#homePedometer")
+        midnight_root.get_by_text("歩数を登録・取り込む", exact=True).click()
+        midnight_root.locator("[data-value]").fill("5000")
+        midnight_root.get_by_role("button", name="登録", exact=True).click()
+        expect(midnight_root.locator("[data-today]")).to_have_text("5,000 歩")
+        midnight_root.locator("[data-value]").fill("")
+        midnight_page.clock.fast_forward(61_000)
+        expect(midnight_root.locator("[data-today]")).to_have_text("未取得")
+        expect(midnight_root.locator("[data-date]")).to_have_attribute("max", "2027-01-03")
+        expect(midnight_root.locator("[data-date]")).to_have_value("2027-01-03")
+        expect(midnight_root.locator("[data-chart]")).to_contain_text("5,000")
+        # Keep an in-progress entry on its selected day rather than silently moving it.
+        midnight_root.locator("[data-value]").fill("7000")
+        midnight_page.clock.fast_forward(86_400_000)
+        expect(midnight_root.locator("[data-date]")).to_have_attribute("max", "2027-01-04")
+        expect(midnight_root.locator("[data-date]")).to_have_value("2027-01-03")
+        expect(midnight_root.locator("[data-value]")).to_have_value("7000")
+        expect(midnight_root.locator("[data-today]")).to_have_text("未取得")
+        midnight_page.close()
         browser.close()
 
 
