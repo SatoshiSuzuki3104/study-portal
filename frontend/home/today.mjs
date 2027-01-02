@@ -404,6 +404,12 @@ function calendarDay(date) {
 function modulo(value, period) {
   return ((value % period) + period) % period;
 }
+// Stable atlas tile numbering follows the 72 traditional names, not the current date.
+// The final files are individual square WebP thumbnails so only today's tile is loaded.
+export function seasonArtFor(name) {
+  const index = SEASON_TERMS.findIndex(([term]) => term === name);
+  return index < 0 ? null : 'assets/home-koyomi/season-' + String(index).padStart(2, '0') + '.webp';
+}
 export function calendarFor(date) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
   const year = Number(date.slice(0, 4));
@@ -622,6 +628,12 @@ const TODAY_STYLE = `
 #homeTodayFacts .nx-today-banner strong { display:block;font-size:19px;line-height:1.4; }
 #homeTodayFacts .nx-today-banner small { display:block;font-size:12px; }
 #homeTodayFacts .nx-calendar { margin:0 0 12px; padding:10px 12px; background:var(--field,#f5f7fa); border:1px solid var(--line,#cbd3dc); border-radius:10px; }
+#homeTodayFacts .nx-calendar-visual { display:flex; align-items:flex-start; gap:10px; margin:0 0 8px; }
+#homeTodayFacts .nx-calendar-photo { margin:0; flex:0 0 clamp(78px,24vw,112px); min-width:0; }
+#homeTodayFacts .nx-calendar-photo[hidden] { display:none; }
+#homeTodayFacts .nx-calendar-photo img { display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:8px;background:var(--panel,#fff); }
+#homeTodayFacts .nx-calendar-photo figcaption { text-align:center;font-size:10px;line-height:1.4;margin-top:3px; }
+#homeTodayFacts .nx-calendar-explanation { flex:1; min-width:0; }
 #homeTodayFacts .nx-calendar-name { font-size:17px; line-height:1.5; font-weight:700; }
 #homeTodayFacts .nx-calendar-reading { display:block; font-size:12px; }
 #homeTodayFacts .nx-calendar-description { margin:5px 0 8px; font-size:13px; line-height:1.6; }
@@ -660,6 +672,29 @@ function renderCalendar(output, date) {
   const name = element('div', 'nx-calendar-name', calendar.name);
   const reading = element('span', 'nx-calendar-reading muted', calendar.reading);
   const description = element('p', 'nx-calendar-description', calendar.description);
+  const visual = element('div', 'nx-calendar-visual', '');
+  const path = seasonArtFor(calendar.name);
+  if (path) {
+    const figure = element('figure', 'nx-calendar-photo', '');
+    const image = document.createElement('img');
+    image.alt = calendar.name + 'の季節イメージ';
+    image.width = 256;
+    image.height = 256;
+    image.decoding = 'async';
+    image.addEventListener(
+      'error',
+      () => {
+        figure.hidden = true;
+      },
+      { once: true },
+    );
+    image.src = new URL('../../' + path, import.meta.url).href;
+    figure.append(image, element('figcaption', 'muted', '季節イメージ（AI）'));
+    visual.append(figure);
+  }
+  const explanation = element('div', 'nx-calendar-explanation', '');
+  explanation.append(season, name, reading, description);
+  visual.append(explanation);
   const labels = element('div', 'nx-calendar-labels', '');
   for (const value of [
     '六曜 ' + calendar.rokuyo,
@@ -685,7 +720,7 @@ function renderCalendar(output, date) {
     ' ／ ',
     sourceLink(SEASON_SOURCE, '七十二候'),
   );
-  output.append(season, name, reading, description, labels, note);
+  output.append(visual, labels, note);
 }
 
 function start() {

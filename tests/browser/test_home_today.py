@@ -51,6 +51,8 @@ def run(engine_name):
                 route.fulfill(content_type="text/html", body=html)
             elif url == "https://fixture.invalid/frontend/home/today.mjs":
                 route.fulfill(path=ROOT / "frontend/home/today.mjs")
+            elif url == "https://fixture.invalid/assets/home-koyomi/season-00.webp":
+                route.fulfill(path=ROOT / "assets/home-koyomi/season-00.webp")
             elif url.startswith("https://ja.wikipedia.org/w/api.php?"):
                 requests.append(url)
                 route.fulfill(json={"parse": {"revid": 12345, "wikitext": WIKITEXT}})
@@ -64,6 +66,11 @@ def run(engine_name):
         expect(card.locator("[data-holiday] svg")).to_be_visible()
         expect(card.locator("[data-calendar]")).to_contain_text("雪下出麦")
         expect(card.locator("[data-calendar]")).to_contain_text("雪の下で麦が芽を出し")
+        photo = card.locator(".nx-calendar-photo img")
+        expect(photo).to_be_visible()
+        expect(photo).to_have_attribute("alt", "雪下出麦の季節イメージ")
+        page.wait_for_function("document.querySelector('.nx-calendar-photo img').naturalWidth > 0")
+        expect(card.locator(".nx-calendar-photo figcaption")).to_have_text("季節イメージ（AI）")
         expect(card.locator(".nx-today-item:visible")).to_have_count(4)
         expect(card).not_to_contain_text("皇帝")
         expect(card).not_to_contain_text("誕生日")
@@ -77,6 +84,14 @@ def run(engine_name):
         for width in (320, 390, 820, 1280):
             page.set_viewport_size({"width": width, "height": 900})
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            assert page.evaluate(
+                """() => {
+                    const picture = document.querySelector('.nx-calendar-photo img').getBoundingClientRect();
+                    const text = document.querySelector('.nx-calendar-explanation').getBoundingClientRect();
+                    return picture.width > 0 && Math.abs(picture.width - picture.height) < 2 &&
+                        picture.right <= text.left && text.width > 0;
+                }"""
+            )
         assert len(requests) == 1
         page.reload()
         expect(card.locator(".nx-today-item:visible")).to_have_count(4)
@@ -117,6 +132,11 @@ def run(engine_name):
         )
         expect(card.locator("[data-calendar]")).to_contain_text("芹乃栄")
         expect(card.locator("[data-calendar]")).not_to_contain_text("雪下出麦")
+        expect(card.locator(".nx-calendar-photo img")).to_have_attribute(
+            "src", "https://fixture.invalid/assets/home-koyomi/season-01.webp"
+        )
+        expect(card.locator(".nx-calendar-photo")).to_be_hidden()
+        expect(card.locator(".nx-calendar-explanation")).to_be_visible()
         browser.close()
 
 
