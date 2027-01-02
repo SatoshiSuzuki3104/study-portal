@@ -1541,7 +1541,9 @@ export function homeGroveReport(events) {
     const used = recipe.ingredients.map((row) => materialName(row.materialId) + ' × ' + row.units);
     report.append(node('p', '使った材料　' + used.join('、')));
   }
-  report.append(button('閉じる', () => report.close()));
+  const closeButton = button('閉じる', () => report.close());
+  closeButton.className = 'primary';
+  report.append(closeButton);
   report.addEventListener('close', () => report.remove(), { once: true });
   return report;
 }
