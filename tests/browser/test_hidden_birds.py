@@ -132,9 +132,9 @@ def check_birds(browser, local, width, height, device):
         expect(medals.get_by_role("combobox", name="勲章の対象週")).to_be_visible()
         assert medals.evaluate("el => el.scrollWidth <= el.clientWidth")
         first_medal = medals.get_by_role("button", name="アメリカヤマシギ 初発見章を拡大")
-        expect(first_medal.locator(".nx-bird-relief-woodcock")).to_have_css(
-            "background-image", re.compile(r"reliefs\.webp")
-        )
+        relief = first_medal.locator(".nx-bird-relief-woodcock")
+        expect(relief).to_have_css("background-image", re.compile(r"minted-reliefs\.webp"))
+        expect(relief).to_have_css("mix-blend-mode", "hard-light")
         assert medals.locator(".nx-medal-locked .nx-bird-relief").count() == 0
         # Every row uses the same increasing tier sizes (including locked placeholders).
         # Slots keep the full tappable area even when the first medal is small.
@@ -232,7 +232,7 @@ def check_birds(browser, local, width, height, device):
                 earned = medals.get_by_role("button", name=f"シマエナガ {name}を拡大")
                 emblem = earned.locator(".nx-bird-medal")
                 expect(emblem).to_have_class(f"nx-bird-medal nx-medal-{style}")
-                expect(emblem).to_have_css("background-image", re.compile(r"ornate\.webp"))
+                expect(emblem).to_have_css("background-image", re.compile(r"minted-rims\.webp"))
             small = medals.get_by_role("button", name="シマエナガ 初発見章を拡大")
             small.click()
             small_width = preview.locator(".nx-bird-medal").bounding_box()["width"]
@@ -240,11 +240,13 @@ def check_birds(browser, local, width, height, device):
             ornate.click()
             assert preview.locator(".nx-bird-medal").bounding_box()["width"] > small_width
             expect(preview).to_contain_text("シマエナガ · 虹彩章")
-            expect(preview.locator(".nx-bird-relief-tit")).to_be_visible()
+            minted_relief = preview.locator(".nx-bird-relief-tit")
+            expect(minted_relief).to_be_visible()
+            expect(minted_relief).to_have_css("mix-blend-mode", "hard-light")
             assert preview.evaluate("el => el.scrollWidth <= el.clientWidth")
             assert page.evaluate(
                 """async () => {
-                    const images = await Promise.all(['reliefs', 'ornate'].map(async name => {
+                    const images = await Promise.all(['minted-reliefs', 'minted-rims'].map(async name => {
                         const image = new Image();
                         image.src = 'assets/bird-medals/' + name + '.webp';
                         await image.decode();

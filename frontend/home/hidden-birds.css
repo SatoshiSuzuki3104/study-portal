@@ -244,16 +244,32 @@
   place-items: center;
   background:
     radial-gradient(
-      circle,
-      var(--metal-light) 48%,
-      var(--metal-dark) 51%,
-      var(--metal-light) 53%,
-      var(--metal-mid) 56%,
-      transparent 57%
+      circle closest-side,
+      transparent 91%,
+      var(--metal-dark) 93%,
+      var(--metal-light) 95%,
+      var(--metal-mid) 98%,
+      var(--metal-dark) 100%
     ),
-    repeating-conic-gradient(var(--metal-light) 0deg 3deg, var(--metal-dark) 3deg 6deg);
+    radial-gradient(
+      circle closest-side,
+      var(--metal-light) 58%,
+      var(--metal-mid) 71%,
+      var(--metal-dark) 73%,
+      var(--metal-light) 76%,
+      var(--metal-mid) 79%,
+      transparent 81%
+    ),
+    repeating-conic-gradient(
+      from -2deg,
+      var(--metal-dark) 0deg 1deg,
+      var(--metal-light) 1deg 3deg,
+      var(--metal-mid) 3deg 5deg,
+      var(--metal-dark) 5deg 6deg
+    );
   box-shadow:
-    inset 0 0 0 2px var(--metal-dark),
+    inset 0 1px 1px #fff9,
+    inset 0 -2px 2px #0005,
     0 2px 3px #0003;
 }
 .nx-bird-medal-slot {
@@ -326,7 +342,7 @@ button.nx-bird-medal-slot:focus-visible {
 .nx-medal-emerald,
 .nx-medal-sapphire,
 .nx-medal-iridescent {
-  background-image: url('../../assets/bird-medals/ornate.webp');
+  background-image: url('../../assets/bird-medals/minted-rims.webp');
   background-size: 200% 200%;
   box-shadow: 0 2px 3px #0003;
 }
@@ -351,9 +367,13 @@ button.nx-bird-medal-slot:focus-visible {
   width: 76%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background-image: url('../../assets/bird-medals/reliefs.webp');
+  background-image: url('../../assets/bird-medals/minted-reliefs.webp');
   background-size: 300% 300%;
-  mix-blend-mode: multiply;
+  /* Neutral gray disappears into the metal; raised highlights and recessed shadows remain. */
+  filter: brightness(0.9);
+  -webkit-mask-image: radial-gradient(circle closest-side, #000 83%, transparent 100%);
+  mask-image: radial-gradient(circle closest-side, #000 83%, transparent 100%);
+  mix-blend-mode: hard-light;
   pointer-events: none;
 }
 .nx-medal-platinum .nx-bird-relief,
