@@ -421,7 +421,7 @@ for (const [icon, label, action] of [
   ['🌳', 'ひびの森'],
   ['⏳', '人生の時間地図'],
   ['🏅', '勲章・実績'],
-  ['📖', '学習の軌跡'],
+  ['📖', '学習の軌跡', openLibraryRoom],
 ]) {
   const item = element('button', label);
   item.type = 'button';
@@ -1020,4 +1020,59 @@ if (themePicker) {
     else if (flock.has('appearance')) removeBird(flock.get('appearance'));
     schedulePlace();
   }).observe(themePicker, { attributes: true, attributeFilter: ['open'] });
+}
+
+function openLibraryRoom() {
+  const scope = currentScope();
+  const dialog = element('dialog', '', 'nx-library-room');
+  dialog.setAttribute('aria-label', '学習の軌跡');
+  const frame = element('iframe');
+  frame.title = '木もれ日の図書館';
+  const exit = (edit) => {
+    dialog.close();
+    if (edit) document.getElementById('modeDiary')?.click();
+  };
+  const guard = setInterval(() => {
+    if (currentScope() !== scope) exit(false);
+  }, 400);
+  dialog.onclose = () => {
+    clearInterval(guard);
+    dialog.remove();
+  };
+  frame.onload = async () => {
+    const counts = scope
+      ? await sightings(scope)
+          .then((rows) => {
+            const days = {};
+            for (const row of rows) {
+              const date = diary418Today(new Date(row.foundAt));
+              days[date] = (days[date] || 0) + 1;
+            }
+            return days;
+          })
+          .catch(() => null)
+      : null;
+    if (!dialog.open || currentScope() !== scope) return exit(false);
+    if (!frame.contentWindow.openLibrary) return exit(true);
+    const entries = Object.values(diary418Data().items)
+      .filter((row) => !row.deleted)
+      .sort((a, b) => b.date.localeCompare(a.date))
+      .map((row) => [
+        row.date,
+        row.summary?.one || '日記',
+        '自己評価（10段階）',
+        row.summary?.full || row.summary?.ten?.join('\n') || '',
+        row.self || {},
+      ]);
+    frame.contentWindow.openLibrary(
+      entries,
+      counts,
+      Object.entries(diary418Metrics).map(([key, [label]]) => [key, label]),
+      exit,
+    );
+  };
+  frame.src = new URL('./library.html', import.meta.url).href;
+  dialog.append(frame);
+  document.body.append(dialog);
+  dialog.showModal();
 }
