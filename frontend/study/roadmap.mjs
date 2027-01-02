@@ -1107,6 +1107,7 @@ async function collectAtHome(target, snapshot) {
 function updateState(next) {
   if (ledger.active && ledger.active.id !== next.active?.id) studyAudio.pause();
   ledger = next;
+  window.dispatchEvent(new Event('nexus-award-check'));
   renderHomeMemos();
   renderCountdown();
   renderHomeHarvest();

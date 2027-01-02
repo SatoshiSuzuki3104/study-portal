@@ -207,6 +207,28 @@ function element(tag, text = '', className = '') {
   return node;
 }
 
+const key = (scope) => 'nexus.home.steps.v1:' + encodeURIComponent(scope);
+export function readSteps(target) {
+  const raw = localStorage.getItem(key(target));
+  if (raw === null) return {};
+  const parsed = JSON.parse(raw);
+  if (
+    !parsed ||
+    Array.isArray(parsed) ||
+    typeof parsed !== 'object' ||
+    Object.keys(parsed).length > MAX_DAYS ||
+    Object.entries(parsed).some(
+      ([day, row]) =>
+        !validDay(day) ||
+        !validSteps(row?.steps) ||
+        !['CSV', '手入力'].includes(row.source) ||
+        !Number.isFinite(Date.parse(row.updated)),
+    )
+  )
+    throw Error('保存データを読み取れません。上書きせず停止しました。');
+  return parsed;
+}
+
 function start() {
   const station = document.querySelector('#homePane .home-station');
   if (!station || document.getElementById('homePedometer')) return;
@@ -266,7 +288,6 @@ function start() {
   station.append(root);
   const find = (name) => root.querySelector('[data-' + name + ']');
   const currentScope = () => window.portalDiscoveryContext?.()?.scope || null;
-  const key = (scope) => 'nexus.home.steps.v1:' + encodeURIComponent(scope);
   const dateInput = find('date');
   const valueInput = find('value');
   let scope = null;
@@ -329,7 +350,7 @@ function start() {
     if (localStorage.getItem(cacheKey(target)) !== encoded)
       localStorage.setItem(cacheKey(target), encoded);
     cloudCache = next;
-    const local = read(target);
+    const local = readSteps(target);
     records = displayRecords(local);
     render();
     return combineCloudRecords(local, next.records).conflicts;
@@ -499,7 +520,7 @@ function start() {
     const payload = pendingPhone;
     pendingPhone = null;
     try {
-      const previous = read(scope);
+      const previous = readSteps(scope);
       const visible = displayRecords(previous)[payload.date];
       if (!previous[payload.date] && visible && visible.steps !== payload.steps)
         throw Error('クラウド歩数と競合しました。手動で確認してください。');
@@ -509,27 +530,6 @@ function start() {
     } catch (error) {
       find('phone-status').textContent = error.message;
     }
-  }
-
-  function read(target) {
-    const raw = localStorage.getItem(key(target));
-    if (raw === null) return {};
-    const parsed = JSON.parse(raw);
-    if (
-      !parsed ||
-      Array.isArray(parsed) ||
-      typeof parsed !== 'object' ||
-      Object.keys(parsed).length > MAX_DAYS ||
-      Object.entries(parsed).some(
-        ([day, row]) =>
-          !validDay(day) ||
-          !validSteps(row?.steps) ||
-          !['CSV', '手入力'].includes(row.source) ||
-          !Number.isFinite(Date.parse(row.updated)),
-      )
-    )
-      throw Error('保存データを読み取れません。上書きせず停止しました。');
-    return parsed;
   }
 
   function render() {
@@ -626,7 +626,7 @@ function start() {
     try {
       if (scope) {
         cloudCache = scope === 'guest' ? null : readCloudCache(scope);
-        records = displayRecords(read(scope));
+        records = displayRecords(readSteps(scope));
         available = true;
       } else find('status').textContent = '保存先を確認しています。';
     } catch (error) {
@@ -644,6 +644,7 @@ function start() {
     if (Object.keys(next).length > MAX_DAYS) throw Error('記録の保存上限に達しました。');
     localStorage.setItem(key(target), JSON.stringify(next));
     records = displayRecords(next);
+    window.dispatchEvent(new Event('nexus-award-check'));
     render();
   }
 
@@ -662,7 +663,7 @@ function start() {
         !validSteps(steps)
       )
         throw Error('日付と歩数を確認してください。');
-      const previous = read(target);
+      const previous = readSteps(target);
       const displayed = displayRecords(previous);
       if (
         displayed[day] &&
@@ -687,7 +688,7 @@ function start() {
       if (file.size > 300000) throw Error('CSVファイルが大きすぎます。');
       const totals = parseStepsCsv(await file.text());
       if (target !== currentScope()) throw Error('アカウントが切り替わりました。');
-      const previous = read(target);
+      const previous = readSteps(target);
       const displayed = displayRecords(previous);
       for (const [day, steps] of Object.entries(totals)) {
         const existing = displayed[day];

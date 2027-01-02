@@ -134,6 +134,20 @@ def check_home_touch(browser):
     question = page.locator("#homeReview > .sp32Face h3")
     expect(question).to_have_text("onehand-b")
     assert page.evaluate("state.homeReviewProgress") == saved
+    dock = page.locator(".homeReviewDock")
+    launch = page.locator("#nx-roadmap-launch")
+    launch.press("Enter")
+    wheel = page.locator(".nx-roadmap-wheel")
+    expect(wheel).to_be_visible()
+    assert dock.bounding_box()["y"] + dock.bounding_box()["height"] < wheel.bounding_box()["y"]
+    dock_top = dock.bounding_box()["y"]
+    question.scroll_into_view_if_needed()
+    assert dock.bounding_box()["y"] == dock_top
+    expect(wheel).to_be_visible()
+    launch.press("Escape")
+    dock.get_by_role("button", name="フリック操作を閉じる").tap()
+    expect(dock.locator(".homeReviewPad")).to_be_hidden()
+    dock.get_by_role("button", name="フリック操作を開く").tap()
     page.locator("#homeReview > .homeReviewControls .homeReviewSwipe").tap()
     expect(page.locator("#homeReview > .sp32Face strong")).to_have_text("確認解答")
     page.evaluate("portalDB.flush()")
@@ -151,7 +165,7 @@ def check_home_touch(browser):
     answer = face.locator("p").filter(has_text="正しい")
     assert answer.inner_text() == "正しい。逆は誤りです。"
     expect(answer.locator("strong")).to_have_text(["正しい", "誤り"])
-    # The same compact control sits above both questions on phone and tablet.
+    # Flashcard ratings float while past-exam ratings stay with their question.
     for width in (320, 390, 430, 768, 1024, 1366):
         page.set_viewport_size({"width": width, "height": 844})
         for pad in (
@@ -168,6 +182,9 @@ def check_home_touch(browser):
             assert center.inner_text() == "フリック"
             grades = pad.locator(".homeReviewGrade")
             expect(grades).to_have_count(4)
+            expect(pad.get_by_role("button", name="分からない", exact=True)).to_have_attribute(
+                "data-direction", "inward"
+            )
             for grade in grades.all():
                 label = grade.get_attribute("data-direction")
                 target = grade.bounding_box()
@@ -181,12 +198,8 @@ def check_home_touch(browser):
                     assert target["x"] + target["width"] <= box["x"]
                 else:
                     assert target["x"] >= box["x"] + box["width"]
-            question = (
-                face.locator("h3")
-                if pad.locator("xpath=ancestor::*[@id='pastExamFace']").count()
-                else page.locator("#homeReview > .sp32Face h3")
-            )
-            assert box["y"] + box["height"] <= question.bounding_box()["y"]
+            if pad.locator("xpath=ancestor::*[@id='pastExamFace']").count():
+                assert box["y"] + box["height"] <= face.locator("h3").bounding_box()["y"]
     expect(face.get_by_role("button", name="理解してる", exact=True)).to_be_enabled()
     page.set_viewport_size({"width": 390, "height": 844})
     swipe.scroll_into_view_if_needed()
@@ -195,7 +208,7 @@ def check_home_touch(browser):
     session = page.context.new_cdp_session(page)
     for kind, points in (
         ("touchStart", [{"x": x, "y": y}]),
-        ("touchMove", [{"x": x - 60, "y": y}]),
+        ("touchMove", [{"x": x + 60, "y": y}]),
         ("touchEnd", []),
     ):
         session.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": points})
