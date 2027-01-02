@@ -121,6 +121,8 @@ test('weekly bird medals reset at Monday 04:00 JST and preserve earlier weeks', 
   assert.equal(snapshot[0].end, next);
   assert.equal(snapshot[0].counts.woodcock, 2);
   assert.equal(snapshot[0].species.woodcock.earned.length, 2);
+  assert.deepEqual(snapshot[0].earnedAt.woodcock, { first: monday, bronze: monday + 1 });
+  assert.deepEqual(snapshot[1].earnedAt.woodcock, { first: monday - 1 });
   assert.equal(snapshot[0].allDiscovered, true);
   assert.equal(snapshot[1].counts.woodcock, 1);
   assert.equal(snapshot[1].allDiscovered, false);
@@ -158,6 +160,10 @@ test('ornate weekly medals trigger at their exact thresholds, including historic
   assert.equal(nextWeek[0].counts.tit, 0);
   assert.equal(nextWeek[0].species.tit.earned.length, 0);
   assert.deepEqual(nextWeek[1].species.tit.earned, BIRD_MEDALS);
+  assert.deepEqual(nextWeek[0].earnedAt.tit, {});
+  assert.deepEqual(nextWeek[1].earnedAt.tit, Object.fromEntries(
+    BIRD_MEDALS.map(({ style, threshold }) => [style, monday + threshold - 1]),
+  ));
   assert.equal(nextWeek[1].species.tit.next, null);
   assert.equal(birdMedalWeeks([...rows, rows[5]], monday + 1000)[0].counts.tit, 16);
 });
@@ -185,3 +191,4 @@ test('licensed wildlife GIFs remain authentic local animated assets with matchin
     assert.ok(bytes.length < 900000);
   }
 });
+

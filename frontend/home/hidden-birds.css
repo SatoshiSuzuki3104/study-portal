@@ -240,7 +240,7 @@
 }
 /* Each sprite cell is one finished coin; there are no runtime relief or rim layers. */
 .nx-bird-medal[data-species] {
-  background-image: url('../../assets/bird-medals/medals-basic.webp');
+  background-image: url('../../assets/bird-medals/medals-basic.webp?v=2');
   background-size: 400% 700%;
   background-position: var(--medal-column) var(--medal-row);
   background-repeat: no-repeat;
@@ -309,7 +309,7 @@ button.nx-bird-medal-slot:focus-visible {
 .nx-bird-medal.nx-medal-emerald,
 .nx-bird-medal.nx-medal-sapphire,
 .nx-bird-medal.nx-medal-iridescent {
-  background-image: url('../../assets/bird-medals/medals-ornate.webp');
+  background-image: url('../../assets/bird-medals/medals-ornate.webp?v=2');
 }
 .nx-medal-locked {
   background: transparent;
@@ -352,7 +352,7 @@ button.nx-bird-medal-slot:focus-visible {
   display: none;
 }
 .nx-bird-medal-preview .nx-bird-medal {
-  width: min(100%, calc(184px * var(--medal-scale)));
+  width: min(100%, calc(280px * var(--medal-scale)));
 }
 
 .nx-bird-medal-week {
@@ -373,3 +373,4 @@ button.nx-bird-medal-slot:focus-visible {
 .nx-bird-guide-detail [role='status']:empty {
   display: none;
 }
+

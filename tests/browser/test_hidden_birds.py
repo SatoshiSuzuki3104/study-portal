@@ -151,6 +151,9 @@ def check_birds(browser, local, width, height, device):
         first_medal.click()
         preview = medals.locator(".nx-bird-medal-preview:visible")
         expect(preview).to_contain_text("アメリカヤマシギ · 初発見章")
+        expect(preview).to_contain_text("授与機関：NEXUS")
+        expect(preview).to_contain_text(re.compile(r"対象期間：.*04:00.*03:59"))
+        expect(preview).to_contain_text(re.compile(r"獲得日時：.*[0-9]{2}:[0-9]{2}:[0-9]{2}（日本時間）"))
         expect(preview.locator(".nx-bird-medal[data-species='woodcock']")).to_be_visible()
         first_medal.click()
         expect(preview).to_have_count(0)
@@ -252,11 +255,11 @@ def check_birds(browser, local, width, height, device):
                 """async () => {
                     const images = await Promise.all(['medals-basic', 'medals-ornate'].map(async name => {
                         const image = new Image();
-                        image.src = 'assets/bird-medals/' + name + '.webp';
+                        image.src = 'assets/bird-medals/' + name + '.webp?v=2';
                         await image.decode();
                         return [image.naturalWidth, image.naturalHeight];
                     }));
-                    return images.every(([w, h]) => w === 1024 && h === 1792);
+                    return images.every(([w, h]) => w === 1280 && h === 2240);
                 }"""
             )
             assert page.evaluate(
@@ -521,3 +524,4 @@ def check_bird_sync(browser):
         tablet_context.close()
         phone_context.close()
         desktop_context.close()
+
