@@ -104,6 +104,17 @@ def check_birds(browser, local, width, height, device):
         expect(awards).to_contain_text("アメリカヤマシギの友だち")
         expect(popup).to_be_hidden()
         assert awards.evaluate("el => el.scrollWidth <= el.clientWidth")
+        awards.get_by_role("button", name="森", exact=True).click()
+        grid = awards.locator(".nx-award-grid")
+        myth = grid.locator(".nx-medallion[data-rank='9']").first
+        regular = grid.locator(".nx-medallion[data-rank='8']").first
+        expect(myth).to_be_visible()
+        assert myth.bounding_box()["width"] > regular.bounding_box()["width"]
+        assert grid.evaluate("el => el.scrollWidth <= el.clientWidth")
+        if grid.evaluate("el => el.clientWidth >= 400"):
+            assert myth.evaluate("el => el.parentElement.offsetWidth") > regular.evaluate(
+                "el => el.parentElement.offsetWidth"
+            )
         awards.get_by_role("button", name="閉じる").click()
         shortcut.click()
         direct = page.get_by_role("dialog", name="野鳥観察記録")
