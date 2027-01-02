@@ -630,6 +630,26 @@ def run_grove(browser, width):
     page.goto(ORIGIN, wait_until="domcontentloaded")
     launch = page.locator("#nx-roadmap-launch")
     launch.wait_for(timeout=30000)
+    page.evaluate("""async () => {
+      const {homeGroveReport} = await import('/frontend/study/grove-ui.mjs');
+      const report = homeGroveReport([{type: 'harvest', materialId: 'ingredient-tomato', quantity: 1}]);
+      document.body.append(report);
+      report.showModal();
+    }""")
+    report = page.get_by_role("dialog", name="ひびの森の自動処理結果")
+    close_button = report.get_by_role("button", name="閉じる", exact=True)
+    contrast = close_button.evaluate("""button => {
+      const luminance = color => color.match(/[0-9.]+/g).slice(0, 3)
+        .map(channel => Number(channel) / 255)
+        .map(c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
+        .reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
+      const style = getComputedStyle(button);
+      const a = luminance(style.color), b = luminance(style.backgroundColor);
+      return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    }""")
+    assert contrast >= 4.5
+    close_button.click()
+    report.wait_for(state="detached")
     launch.click()
     dialog = page.locator("#nx-roadmap-dialog")
     dialog.get_by_role("button", name="ひびの森で遊ぶ・試遊", exact=True).click()

@@ -160,3 +160,24 @@ test('each supported date has correct coverage and every year has all 72 seasona
     assert.equal(solar.size, 24);
   }
 });
+
+test('every seasonal term has one distinct local generated thumbnail', async () => {
+  const { calendarFor, seasonArtFor } = await import('../../frontend/home/today.mjs');
+  const { readFileSync } = require('node:fs');
+  const { resolve } = require('node:path');
+  const files = new Set();
+  for (let day = Date.UTC(2027, 0, 1); day < Date.UTC(2028, 0, 1); day += 86400000) {
+    const date = new Date(day).toISOString().slice(0, 10);
+    const path = seasonArtFor(calendarFor(date).name);
+    assert.match(path, /^assets\/home-koyomi\/season-\d\d\.webp$/);
+    if (files.has(path)) continue;
+    files.add(path);
+    const data = readFileSync(resolve(__dirname, '../..', path));
+    assert.equal(data.subarray(0, 4).toString(), 'RIFF');
+    assert.equal(data.subarray(8, 12).toString(), 'WEBP');
+  }
+  assert.equal(files.size, 72);
+  assert.equal(seasonArtFor('雪下出麦'), 'assets/home-koyomi/season-00.webp');
+  assert.equal(seasonArtFor('芹乃栄'), 'assets/home-koyomi/season-01.webp');
+  assert.equal(seasonArtFor('unknown'), null);
+});
