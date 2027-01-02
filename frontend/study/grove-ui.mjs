@@ -1501,8 +1501,12 @@ export function homeGroveReport(events) {
   const report = node('dialog');
   report.setAttribute('aria-label', 'ひびの森の自動処理結果');
   report.style.cssText =
-    'width:min(90vw,420px);max-height:80dvh;overflow:auto;border:0;border-radius:20px;padding:24px;background:var(--card,#fff);color:var(--text,#173b34);box-shadow:0 16px 64px #102d3655';
-  report.append(node('h2', '🌳 ひびの森からのお届け'));
+    'box-sizing:border-box;width:min(92vw,420px);max-height:80dvh;overflow:auto;border:0;border-radius:20px;padding:24px;background:var(--card,#fff);color:var(--text,#173b34);box-shadow:0 16px 64px #102d3655';
+  const heading = node('h2', '🌳 ひびの森からのお届け');
+  heading.tabIndex = -1;
+  heading.autofocus = true;
+  heading.style.outline = 'none';
+  report.append(heading);
   const totals = new Map();
   for (const event of events)
     if (event.type === 'harvest')
