@@ -33,7 +33,7 @@ import {
   restoreVerifiedGroveBackup,
   GROVE_BACKUP_LIMIT,
 } from './grove-backup.mjs';
-import { grovePanel, applyGroveAction } from './grove-ui.mjs';
+import { grovePanel, applyGroveAction, cookAtHome, homeGroveReport } from './grove-ui.mjs';
 import { islandCells } from './grove-scene.mjs';
 
 import {
@@ -906,6 +906,28 @@ const homeHarvest = node('section', '', 'card');
 homeHarvest.id = 'homeGroveHarvest';
 homeHarvest.hidden = true;
 document.getElementById('homeStudy')?.after(homeHarvest);
+let homeReport;
+const startupChecked = new Set();
+const cookChoice = node('select');
+cookChoice.append(new Option('オフ', 'off'), new Option('オン', 'on'));
+cookChoice.addEventListener('change', async () => {
+  const enabled = cookChoice.value === 'on';
+  cookChoice.disabled = true;
+  const ok = await change(
+    (saved) => {
+      if (enabled) saved.homeAutoCook = true;
+      else delete saved.homeAutoCook;
+      startupChecked.add(scope);
+    },
+    '',
+    false,
+  );
+  cookChoice.disabled = false;
+  if (!ok) {
+    renderHomeHarvest();
+    harvestInfo.textContent = '自動料理の設定を保存できませんでした。';
+  }
+});
 const harvestChoice = node('select');
 const harvestInfo = node('p', '', 'muted');
 harvestInfo.setAttribute('role', 'status');
@@ -915,6 +937,12 @@ homeHarvest.append(
   node(
     'small',
     'オンにすると未使用の収穫権も使い、旬の木から倉庫に届けます。手動で採取する場合はオフにしてください。',
+  ),
+  node('br'),
+  field('自動料理（この端末）', cookChoice),
+  node(
+    'small',
+    '次回起動時、採取後の倉庫から材料を使い、作れる最初の料理を日本時間で1日1品作ります。',
   ),
   harvestInfo,
 );
@@ -948,6 +976,7 @@ function renderHomeHarvest() {
     for (let i = 0; i < count; i++)
       harvestChoice.add(new Option(i + 1 + '｜' + islandBiome(i).name, String(i)));
   }
+  cookChoice.value = ledger.homeAutoCook === true ? 'on' : 'off';
   harvestChoice.value = String(ledger.homeHarvestTarget ?? 'off');
   const remaining = game ? availableHarvestOrdinals(game).length : 0;
   const collected =
@@ -962,26 +991,40 @@ function renderHomeHarvest() {
     (ledger.homeHarvestTarget != null && scope !== 'guest' ? '（同期確認後に採取）' : '');
 }
 async function collectAtHome(target, snapshot) {
+  const state = snapshot.grove?.ecosystem;
+  const cooking = snapshot.homeAutoCook === true && !startupChecked.has(target);
   if (
-    snapshot.homeHarvestTarget == null ||
-    !snapshot.grove ||
-    !availableHarvestOrdinals(snapshot.grove.ecosystem).length
+    !state ||
+    (!cooking && (snapshot.homeHarvestTarget == null || !availableHarvestOrdinals(state).length))
   )
     return snapshot;
-  let collected = 0;
+  let events = [];
   const saved = await storage.update(target, (current) => {
     if (
       target !== scope ||
       target !== hostScope() ||
       waiting ||
       document.hidden ||
+      current.active ||
+      current.homeAutoCook !== snapshot.homeAutoCook ||
       current.homeHarvestTarget !== snapshot.homeHarvestTarget ||
       JSON.stringify(current.grove) !== JSON.stringify(snapshot.grove)
     )
       return;
-    collected = harvestFromHome(current, target, Date.now());
+    const now = Date.now();
+    harvestFromHome(current, target, now);
+    if (cooking) cookAtHome(current, target, now);
+    events = current.grove.ecosystem.events.slice(state.events.length);
   });
-  if (collected) grovePending = true;
+  if (events.length) grovePending = true;
+  if (target === scope && target === hostScope() && !waiting && !document.hidden) {
+    if (cooking) startupChecked.add(target);
+    if (events.length) {
+      homeReport = homeGroveReport(events);
+      document.body.append(homeReport);
+      homeReport.showModal();
+    }
+  }
   return saved;
 }
 function updateState(next) {
@@ -1189,13 +1232,13 @@ async function runGroveSync() {
   const target = scope;
   if (!target || target !== hostScope() || waiting || document.hidden) return;
   if (target === 'guest') {
-    if (ledger.homeHarvestTarget == null || ledger.active) return;
+    if ((ledger.homeHarvestTarget == null && !ledger.homeAutoCook) || ledger.active) return;
     groveBusy = true;
     try {
       const saved = await collectAtHome(target, ledger);
       if (target === scope && target === hostScope() && !waiting) updateState(saved);
     } catch {
-      if (target === scope) harvestInfo.textContent = '自動採取を保留しました。';
+      if (target === scope) harvestInfo.textContent = '森の自動処理を保留しました。';
     } finally {
       groveBusy = false;
       if (grovePending) queueMicrotask(queueGroveSync);
@@ -1292,6 +1335,7 @@ async function syncContext() {
   const target = hostScope();
   const ticket = ++contextTicket;
   if (scope !== target) {
+    homeReport?.close();
     studyAudio.pause();
     closeMiniTimer();
     clearGroveReview();
