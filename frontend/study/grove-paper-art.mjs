@@ -753,7 +753,16 @@ export function paperVisitor(button, canvas, species) {
   };
 }
 
-export function animatePaper({ stage, canvas, entries, visitors, title, nightPreview, newTreeId }) {
+export function animatePaper({
+  stage,
+  canvas,
+  entries,
+  visitors,
+  title,
+  nightPreview,
+  newTreeId,
+  photo,
+}) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   const surface = document.createElement('canvas');
@@ -770,6 +779,7 @@ export function animatePaper({ stage, canvas, entries, visitors, title, nightPre
   function paint(now) {
     const time = reduced.matches ? 0 : (now - start) / 1000;
     ctx.drawImage(surface, 0, 0);
+    const windTime = time + (photo?.active ? photo.wind : 0);
     for (const { cell, species, tree } of ordered) {
       const unfolding =
         tree.id === newTreeId && !reduced.matches ? Math.min(1, time * 1.6 + 0.12) : 1;
@@ -777,11 +787,12 @@ export function animatePaper({ stage, canvas, entries, visitors, title, nightPre
       ctx.translate(cell.x, cell.y);
       ctx.scale(SCALE * cell.size, SCALE * cell.size);
       // The crease moves subtly but the root stays fixed at its anchor.
-      ctx.transform(1, 0, Math.sin(time * 1.1 + cell.x / 170) * 0.025, 1, 0, 0);
+      ctx.transform(1, 0, Math.sin(windTime * 1.1 + cell.x / 170) * 0.025, 1, 0, 0);
       drawPaperTree(ctx, species, 0, 0, 1, unfolding);
       ctx.restore();
     }
-    for (const visitor of visitors) visitor(time);
+    const visitorTime = time + (photo?.active ? photo.pose * 2.7 : 0);
+    for (const visitor of visitors) visitor(visitorTime);
     if (!reduced.matches) {
       for (let i = 0; i < 20; i++) {
         const x = (i * 131 + time * (9 + (i % 3) * 3)) % WIDTH;
@@ -802,10 +813,12 @@ export function animatePaper({ stage, canvas, entries, visitors, title, nightPre
         ctx.restore();
       }
     }
+    return true;
   }
+  if (photo) photo.repaint = () => paint(photo.active ? photo.time : performance.now());
   function frame(now) {
     if (!stage.isConnected || !stage.closest('dialog[open]')) return;
-    if (!document.hidden && !stage.hidden) paint(now);
+    if (!document.hidden && !stage.hidden && !photo?.active) paint(now);
     if (!reduced.matches) setTimeout(() => requestAnimationFrame(frame), 60);
   }
   paint(start);

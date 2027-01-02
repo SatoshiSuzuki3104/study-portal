@@ -978,9 +978,15 @@ function treesFor(entries, id, light, atlas, visual) {
             }
           }
           if (tilt) ctx.rotate(tilt(cell.x));
-          const wind = Math.sin(t * 1.45 + cell.x / 230) + 0.42 * Math.sin(t * 2.8 + cell.y / 42);
+          const windTime = t + (visual.photo?.active ? visual.photo.wind : 0);
+          const wind =
+            Math.sin(windTime * 1.45 + cell.x / 230) +
+            0.42 * Math.sin(windTime * 2.8 + cell.y / 42);
           if (crop !== null) {
-            const sway = visual.reduced() ? 0 : wind * (light.weather === 3 ? 7 : 4);
+            const sway =
+              visual.reduced() && !(visual.photo?.active && visual.photo.wind)
+                ? 0
+                : wind * (light.weather === 3 ? 7 : 4);
             drawCropWind(ctx, sprite, sway);
           } else {
             ctx.transform(1, 0, wind * (light.weather === 3 ? 0.055 : 0.032), 1, 0, 0);
@@ -1068,22 +1074,24 @@ function wander(a, art, species, appearance, id, i, entries, trails) {
   art.style.opacity = '0';
   let x = start,
     right = true;
-  function move(t, light, ctx) {
-    const dt = Math.min(0.16, Math.max(0, t - previous));
+  function move(t, light, ctx, photo) {
+    const posing = photo?.active === true;
+    const dt = posing ? 0 : Math.min(0.16, Math.max(0, t - previous));
     previous = t;
-    if (!ready || !(held || a.matches(':hover,:focus-visible'))) {
-      ready = true;
+    if (posing || !ready || !(held || a.matches(':hover,:focus-visible'))) {
+      ready = !posing;
       elapsed += dt;
+      const poseTime = elapsed + (posing ? photo.pose * 5.7 : 0);
       const fly = species.motion === 'fly';
-      const p = elapsed * (fly ? 0.32 : 0.19);
+      const p = poseTime * (fly ? 0.32 : 0.19);
       x = start + length * (0.5 + 0.49 * Math.sin(p));
       right = Math.cos(p) > 0;
       a.style.left = (x / W) * 100 + '%';
       a.style.top = ((y - 40 * size) / H) * 100 + '%';
 
       const gait =
-        species.motion === 'walk' ? ((right ? x : -x) * Math.PI) / (18 * size) : elapsed * 9;
-      drawAnimal(art, species, appearance, elapsed, id, light, size, gait);
+        species.motion === 'walk' ? ((right ? x : -x) * Math.PI) / (18 * size) : poseTime * 9;
+      drawAnimal(art, species, appearance, poseTime, id, light, size, gait);
     }
     ctx.save();
     ctx.translate(x, y - 40 * size);
@@ -1109,6 +1117,7 @@ function animateGrove(
   stillAt = null,
   trial,
   lastEvent,
+  photo,
 ) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
@@ -1122,6 +1131,7 @@ function animateGrove(
     still: stillAt !== null,
     reduced: () => reduced.matches,
     harvestId: lastEvent?.type === 'harvest' ? lastEvent.treeId : null,
+    photo,
   };
   const layer = () => {
     const surface = document.createElement('canvas');
@@ -1163,9 +1173,10 @@ function animateGrove(
     checked = -Infinity;
   function paint(time) {
     if (!ready) return;
+    const wallTime = photo?.active ? photo.wallTime : Date.now();
     if (time - checked >= 10000) {
       checked = time;
-      light = groveLight(Date.now(), document.getElementById('startupWeather')?.dataset, preview);
+      light = groveLight(wallTime, document.getElementById('startupWeather')?.dataset, preview);
     }
     const { night, phase, weather } = light;
     const t = reduced.matches ? 0 : time / 1000;
@@ -1223,7 +1234,7 @@ function animateGrove(
     planes.field(ctx);
     ctx.save();
     ctx.globalAlpha = 1 - light.dusk * 0.36;
-    parts?.draw(ctx, t, osakaSeconds(Date.now()));
+    parts?.draw(ctx, t, osakaSeconds(wallTime));
     reflect?.(ctx, t);
     ctx.restore();
     animateLandscape(ctx, id, light, t, reduced.matches ? null : tap, brush);
@@ -1232,17 +1243,19 @@ function animateGrove(
     const tilt = effect ? (x) => player.treeTilt(effect, x) : null;
     for (const actor of actors) {
       if (actor.tree) actor.tree(ctx, t, tilt, time);
-      else actor.move(t, light, ctx);
+      else if (!photo?.active || photo.showAnimals) actor.move(t, light, ctx, photo);
     }
     if (effect) player.paint(ctx, effect);
     planes.front(ctx);
     if (id !== 'volcano') atmosphere(ctx, id, t, weather);
+    return true;
   }
+  if (photo) photo.repaint = () => paint(photo.active ? photo.time : performance.now());
   // Only the active, visible dialog needs a frame loop.
 
   function frame() {
     if (!stage.isConnected || !stage.closest('dialog[open]')) return;
-    if (!document.hidden && !stage.hidden) paint(performance.now());
+    if (!document.hidden && !stage.hidden && !photo?.active) paint(performance.now());
     setTimeout(() => requestAnimationFrame(frame), reduced.matches ? 10000 : 55);
   }
   if (trial)
@@ -1632,6 +1645,147 @@ function harvestGuide(biome, entries, animals) {
     guide.append(n('strong', '名産の食材を使う料理'), n('p', [...new Set(dishes)].join('・')));
   return guide;
 }
+// One frozen preview is both the displayed composition and the PNG source.
+function gardenPhotography(stage, canvas, biome, paper, photo) {
+  const panel = n('section', '', 'nx-grove-photo');
+  const viewer = n('dialog', '', 'nx-grove-photo-dialog');
+  viewer.setAttribute('aria-label', '庭園の撮影モード');
+  const controls = n('div', '', 'nx-grove-photo-controls');
+  const notice = n('p');
+  const status = n('p');
+  notice.setAttribute('role', 'status');
+  status.setAttribute('role', 'status');
+  let preview;
+  let saving = false;
+
+  function snapshot() {
+    if (!photo.repaint?.()) return false;
+    const ctx = preview.getContext('2d');
+    if (!ctx) return false;
+    ctx.clearRect(0, 0, preview.width, preview.height);
+    ctx.drawImage(canvas, 0, 0);
+    // In the paper worlds only, the animal sprites are separate DOM canvases.
+    // Their actual screen rectangles reflect the established trails and CSS scales.
+    if (paper && photo.showAnimals) {
+      const bounds = canvas.getBoundingClientRect();
+      if (!bounds.width || !bounds.height) return false;
+      for (const art of stage.querySelectorAll('.nx-grove-animal-hit canvas')) {
+        const rect = art.getBoundingClientRect();
+        if (!rect.width || !rect.height) continue;
+        const x = ((rect.left - bounds.left) * preview.width) / bounds.width;
+        const y = ((rect.top - bounds.top) * preview.height) / bounds.height;
+        const w = (rect.width * preview.width) / bounds.width;
+        const h = (rect.height * preview.height) / bounds.height;
+        ctx.save();
+        ctx.translate(x + w / 2, y + h / 2);
+        if (art.style.transform === 'scaleX(-1)') ctx.scale(-1, 1);
+        ctx.drawImage(art, -w / 2, -h / 2, w, h);
+        ctx.restore();
+      }
+    }
+    return true;
+  }
+  function update() {
+    status.textContent = snapshot() ? '' : '構図を更新できませんでした。';
+  }
+
+  const toggle = button('📷 撮影モード', () => {
+    if (
+      stage.getAttribute('aria-busy') === 'true' ||
+      canvas.dataset.cropArt === 'loading' ||
+      !photo.repaint
+    ) {
+      notice.textContent = '庭園の読み込みが終わってから撮影してください。';
+      return;
+    }
+    preview = n('canvas', '', 'nx-grove-photo-preview');
+    preview.width = canvas.width;
+    preview.height = canvas.height;
+    preview.setAttribute('role', 'img');
+    preview.setAttribute('aria-label', '保存する庭園の写真');
+    photo.active = true;
+    photo.time = performance.now();
+    photo.wallTime = Date.now();
+    photo.showAnimals = true;
+    photo.pose = 0;
+    photo.wind = 0;
+    if (!snapshot()) {
+      photo.active = false;
+      preview = null;
+      notice.textContent = '庭園を撮影できませんでした。もう一度お試しください。';
+      return;
+    }
+    notice.textContent = '';
+    status.textContent = '';
+    viewer.prepend(preview);
+    refreshControls();
+    viewer.showModal();
+  });
+  toggle.setAttribute('aria-haspopup', 'dialog');
+  const animals = button('動物を非表示', () => {
+    photo.showAnimals = !photo.showAnimals;
+    refreshControls();
+    update();
+  });
+  const arrange = button('動物を再配置', () => {
+    photo.pose++;
+    update();
+  });
+  const wind = button('植物の揺れを変える', () => {
+    photo.wind = (Math.round(photo.wind / 1.3 + 1) % 6) * 1.3;
+    update();
+  });
+  const save = button('PNG画像を保存', () => {
+    if (!preview || saving) return;
+    saving = true;
+    save.disabled = true;
+    const done = (message) => {
+      saving = false;
+      save.disabled = false;
+      status.textContent = message;
+    };
+    try {
+      preview.toBlob((blob) => {
+        if (!blob) {
+          done('画像を作成できませんでした。もう一度お試しください。');
+          return;
+        }
+        const url = URL.createObjectURL(blob);
+        const link = n('a');
+        link.href = url;
+        link.download =
+          'garden-' + biome.id + '-' + new Date().toISOString().replace(/[:.]/g, '-') + '.png';
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+        done('PNG画像を作成しました。端末のダウンロードをご確認ください。');
+      }, 'image/png');
+    } catch {
+      done('画像を作成できませんでした。もう一度お試しください。');
+    }
+  });
+  const close = button('撮影モードを終了', () => viewer.close());
+  viewer.addEventListener('close', () => {
+    photo.active = false;
+    preview?.remove();
+    preview = null;
+    photo.repaint?.();
+    toggle.focus();
+  });
+  function refreshControls() {
+    animals.textContent = photo.showAnimals ? '動物を非表示' : '動物を表示';
+    animals.setAttribute('aria-pressed', String(!photo.showAnimals));
+    const hasAnimals = Boolean(stage.querySelector('.nx-grove-animal-hit'));
+    animals.disabled = !hasAnimals;
+    arrange.disabled = !photo.showAnimals || !hasAnimals;
+  }
+  controls.append(animals, arrange, wind, save, close);
+  viewer.append(controls, status);
+  panel.append(toggle, notice, viewer);
+  return panel;
+}
+
 export function groveScene({
   trees,
   animals,
@@ -1683,6 +1837,7 @@ export function groveScene({
     }))
     .filter((e) => e.species && e.cell);
   const visitors = [];
+  const photo = { active: false, showAnimals: true, pose: 0, wind: 0 };
   stage.append(canvas);
   if (patterns.length && skyWindows[biome.id]) {
     const stars = n('span', '', 'nx-grove-sr');
@@ -2255,6 +2410,7 @@ export function groveScene({
       newTreeId: paper.newTreeId,
       season: paper.season,
       harvestId: paper.harvestId,
+      photo,
     });
   else
     animateGrove(
@@ -2269,6 +2425,7 @@ export function groveScene({
       null,
       trial,
       lastEvent,
+      photo,
     );
   if (lastEvent?.type === 'harvest') {
     const e = entries.find((e) => e.tree.id === lastEvent.treeId);
@@ -2296,6 +2453,7 @@ export function groveScene({
   show(selected);
   mark();
   const side = n('div', '', 'nx-grove-side');
+  side.append(gardenPhotography(stage, canvas, biome, paper, photo));
   if (map) side.append(map);
   if (trial) {
     import('./grove-phenomena.mjs')

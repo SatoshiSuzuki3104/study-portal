@@ -2134,3 +2134,45 @@
   border-style: dashed;
   cursor: not-allowed;
 }
+
+/* Garden photography: the clean, frozen preview is the exact PNG canvas. */
+.nx-grove-photo {
+  display: grid;
+  gap: 6px;
+}
+.nx-grove-photo-dialog {
+  box-sizing: border-box;
+  width: min(96vw, 1080px);
+  max-height: 95dvh;
+  padding: 12px;
+  border: 1px solid #77a79585;
+  border-radius: 14px;
+  color: #eaf4dc;
+  background: #193a3c;
+  overflow: auto;
+}
+.nx-grove-photo-dialog::backdrop {
+  background: #071e24d9;
+}
+.nx-grove-photo-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  margin-top: 10px;
+}
+.nx-grove-photo p {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: #eaf4dc;
+  overflow-wrap: anywhere;
+}
+.nx-grove-photo p:empty {
+  display: none;
+}
+.nx-grove-photo-preview {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}

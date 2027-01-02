@@ -185,6 +185,7 @@ def check_asset_payload_traffic(browser, validators=False):
         "grove-backup.mjs",
         "grove-planting.mjs",
         "grove-paper-art.mjs",
+        "grove-paper-premium.mjs",
         "grove-paper-trial.mjs",
     ):
         assert "./frontend/study/" + asset in urls, asset
@@ -607,6 +608,7 @@ def main(executable_path=None):
                 "frontend/study/roadmap.mjs?v=4",
                 "frontend/study/grove-planting.mjs",
                 "frontend/study/grove-paper-art.mjs",
+                "frontend/study/grove-paper-premium.mjs",
                 "frontend/study/grove-paper-trial.mjs",
                 "memory-loader.js?v=1",
                 "memory.js?v=6.0-voice11",
