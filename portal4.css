@@ -3520,3 +3520,16 @@ body.home-mode main > :not(#homePane),
 #paperKnowledgeDetail #paperReviewBox > .row[hidden] {
   display: none;
 }
+
+/* Keep disabled labels readable without changing heatmap intensity or forest controls. */
+:root[data-theme='dark']
+  button:disabled:where(
+    :not(:empty, .g40heatgrid *, .nx-grove *, .nx-hidden-bird, [data-intensity])
+  ),
+:root[data-theme='dark'] #homeReview .homeReviewGrade:disabled,
+:root[data-theme='dark'] #nx-launch-gallery button:disabled {
+  opacity: 1;
+  border-style: dashed;
+  border-color: currentColor;
+  cursor: not-allowed;
+}
