@@ -3529,8 +3529,7 @@ body.home-mode main > :not(#homePane),
 :root[data-theme='dark'] #homeReview .homeReviewGrade:disabled,
 :root[data-theme='dark'] #nx-launch-gallery button:disabled {
   opacity: 1;
-  color: var(--mut);
-  background: var(--inset);
-  border: 1px dashed var(--line);
+  border-style: dashed;
+  border-color: currentColor;
   cursor: not-allowed;
 }
