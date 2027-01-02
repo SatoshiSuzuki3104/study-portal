@@ -91,6 +91,32 @@ export function validCounters(items, today = jstDate()) {
   );
 }
 
+// Stable keys let the account merger reconcile different counters and weeks independently.
+export function packCounters(items) {
+  if (!validCounters(items)) throw Error();
+  const result = {};
+  for (const { id, logs, ...settings } of items) {
+    if (!/^counter:[a-f0-9-]{36}$/.test(id) || Object.hasOwn(result, id)) throw Error();
+    result[id] = { settings, weeks: Object.fromEntries(logs.map((row) => [row.week, row])) };
+  }
+  return result;
+}
+
+export function unpackCounters(snapshot) {
+  const result = Object.entries(snapshot).map(([id, { settings, weeks }]) => {
+    if (!weeks || typeof weeks !== 'object' || Array.isArray(weeks)) throw Error();
+    const logs = Object.keys(weeks)
+      .sort()
+      .map((week) => {
+        if (weeks[week]?.week !== week) throw Error();
+        return weeks[week];
+      });
+    return { ...settings, id, logs };
+  });
+  packCounters(result);
+  return result;
+}
+
 function start() {
   const host = document.querySelector('#homePane .home-activity');
   if (!host) return;
@@ -125,7 +151,7 @@ function start() {
  <output class="wide" aria-live="polite"></output>
  <button class="primary">保存</button><button type="reset" class="secondary">入力を戻す</button>
  </form>
- <p>残り期間 × 頻度（週は7日、月は年の1/12）の概算（端数切り捨て）。日本時間の毎日0時に更新。例の期間・頻度は仮定です。設定はこのブラウザに保存します。</p></details>
+ <p>残り期間 × 頻度（週は7日、月は年の1/12）の概算（端数切り捨て）。日本時間の毎日0時に更新。例の期間・頻度は仮定です。ログイン中はアカウントに同期します。ゲストの記録はこのブラウザだけに残ります。</p></details>
  <div role="status"></div>`;
   host.firstElementChild?.after(root);
   const find = (selector) => root.querySelector(selector);
@@ -148,6 +174,7 @@ function start() {
       minutes: fields.minutes.valueAsNumber,
       other: fields.other.value.trim(),
       duration: fields.duration.valueAsNumber,
+      ...(items[editing]?.id ? { id: items[editing].id } : {}),
       logs: items[editing]?.logs ?? [],
       title: fields.title.value.trim(),
       end: fields.end.value,
@@ -310,7 +337,9 @@ function start() {
       list.append(article);
     });
   }
+  let snapshot;
   function refresh() {
+    snapshot = undefined;
     scope = current();
     root.hidden = !scope;
     list.replaceChildren();
@@ -323,8 +352,17 @@ function start() {
     if (!scope) return;
     key = 'nexus.home.counter.v1:' + encodeURIComponent(scope);
     try {
-      raw = localStorage.getItem(key);
-      const saved = JSON.parse(raw ?? '[]');
+      let saved;
+      if (scope === 'guest') {
+        raw = localStorage.getItem(key);
+        saved = JSON.parse(raw ?? '[]');
+      } else {
+        snapshot = window.portalCounterState?.(scope);
+        if (!snapshot) throw Error();
+        saved = unpackCounters(snapshot);
+        raw = JSON.stringify(snapshot);
+        status.textContent = 'アカウント保存 ・ 同期状況は画面の同期表示で確認できます。';
+      }
       if (!validCounters(saved)) throw Error();
       items = saved;
       panel.hidden = false;
@@ -341,14 +379,31 @@ function start() {
         status.textContent = '設定を確認してください。保存内容は保持しています。';
         return;
       }
-      if (!scope || scope !== current() || localStorage.getItem(key) !== raw) {
+      if (
+        !scope ||
+        scope !== current() ||
+        (scope === 'guest' && localStorage.getItem(key) !== raw)
+      ) {
         refresh();
         status.textContent = '保存先または設定が変わりました。もう一度確認してください。';
         return;
       }
-      localStorage.setItem(key, JSON.stringify(next));
+      if (scope === 'guest') localStorage.setItem(key, JSON.stringify(next));
+      else {
+        const packed = packCounters(
+          next.map((item) => (item.id ? item : { ...item, id: 'counter:' + crypto.randomUUID() })),
+        );
+        if (!window.portalCounterState(scope, snapshot, packed)) {
+          refresh();
+          status.textContent = '同期中または別の変更があります。内容を確認して再度お試しください。';
+          return;
+        }
+      }
       refresh();
-      status.textContent = 'このブラウザに保存しました。';
+      status.textContent =
+        scope === 'guest'
+          ? 'このブラウザに保存しました。'
+          : '端末に保存しました。クラウドへの反映は同期表示をご確認ください。';
     } catch {
       status.textContent = '保存できません。ブラウザの設定や空き容量を確認してください。';
     }
@@ -384,7 +439,18 @@ function start() {
     draw();
     preview();
   }
-  window.addEventListener('nexus-discovery-context', refresh);
+  function checkAccount() {
+    if (scope !== current()) return refresh();
+    if (scope && scope !== 'guest') {
+      try {
+        const data = window.portalCounterState?.(scope);
+        if (data && JSON.stringify(data) !== raw) refresh();
+      } catch {
+        refresh();
+      }
+    }
+  }
+  window.addEventListener('nexus-discovery-context', checkAccount);
   window.addEventListener('pageshow', refresh);
   window.addEventListener('storage', (event) => {
     if (event.key === key || event.key === null) refresh();
