@@ -1,6 +1,11 @@
 // Exact state transfer is distinct from the historical, additive import.
 // The digest detects damaged files; it is not a server signature or an anti-cheat proof.
-import { createEcosystem, TREES_PER_ISLAND, MATERIAL_COLLECTION_STEP } from './grove-ecosystem.mjs';
+import {
+  createEcosystem,
+  TREES_PER_ISLAND,
+  MATERIAL_COLLECTION_STEP,
+  GROWTH_DURATION_MS,
+} from './grove-ecosystem.mjs';
 import { SPECIES, VARIANTS } from './grove-catalog.mjs';
 import { TREE_SPECIES, CELESTIAL_FUSIONS, CELESTIAL_PATTERNS } from './grove-tree-catalog.mjs';
 import { GAME_RECIPES, PROCESSING_RECIPES, FANTASY_FLAVOURS } from './grove-cuisine-catalog.mjs';
@@ -67,6 +72,21 @@ function validateEcosystem(game, scope, now, eligible) {
   const lots = indexed(game.lots);
   const meals = indexed(game.meals);
   unique(game.events, (event) => event.id);
+  // Growth markers are optional for records created by the previous client.
+  // Audit start positions against the confirmed clock and append-only events.
+  const growthStarts = new Map();
+  let lastHarvestGrowth = 0;
+  const growthMarker = (event) => {
+    const value = event.growthStartMs;
+    if (value !== undefined)
+      requireValid(
+        Number.isSafeInteger(value) &&
+          value >= 0 &&
+          Number.isSafeInteger(game.growthClockMs) &&
+          value <= game.growthClockMs,
+      );
+    return value;
+  };
   const treeStates = new Map(),
     animalStates = new Map(),
     remaining = new Map();
@@ -186,6 +206,11 @@ function validateEcosystem(game, scope, now, eligible) {
           event.island === Math.floor((ordinal - 1) / TREES_PER_ISLAND),
       );
       addTree(event, 'tree:milestone:' + ordinal);
+      const start = growthMarker(event);
+      if (start !== undefined) {
+        requireValid(start === ordinal * TREE_MS);
+        growthStarts.set(event.treeId, start);
+      }
     } else if (event.type === 'fusion') {
       requireValid(
         Array.isArray(event.parentIds) &&
@@ -253,6 +278,19 @@ function validateEcosystem(game, scope, now, eligible) {
           treeCatalog.get(tree.speciesId)?.materialId === event.materialId &&
           event.quantity === 1,
       );
+      const start = growthMarker(event);
+      if (start !== undefined) {
+        const previous = growthStarts.get(tree.id);
+        requireValid(
+          start >= lastHarvestGrowth &&
+            start >= ordinal * TREE_MS &&
+            (previous === undefined || start - previous >= GROWTH_DURATION_MS),
+        );
+        lastHarvestGrowth = start;
+        growthStarts.set(tree.id, start);
+      }
+      // Historical unmarked harvest events remain valid; old clients never
+      // emitted growth markers. Do not rewrite legitimately spent rights.
       harvests.add(event.ordinal);
       const lot = addLot(event, 'tree-lot:' + event.id, 'tree', tree.id);
       requireValid(lot.island === tree.island && lot.speciesId === tree.speciesId);
@@ -333,7 +371,8 @@ function validateEcosystem(game, scope, now, eligible) {
       mealIds.size === meals.size &&
       remaining.size === lots.size,
   );
-  for (const [id, tree] of trees) requireValid(treeStates.get(id) === tree.status);
+  for (const [id, tree] of trees)
+    requireValid(treeStates.get(id) === tree.status && tree.growthStartMs === growthStarts.get(id));
   for (const [id, animal] of animals) {
     const state = animalStates.get(id);
     requireValid(state.hp === animal.hp && state.status === animal.status);
@@ -410,6 +449,11 @@ function validateData(data, scope, now, qualificationIds) {
     }
     requireValid(
       game.ms <= maximum && game.ecosystem?.earnedTrees === Math.floor(game.ms / TREE_MS),
+    );
+    const growthClock = game.ecosystem?.growthClockMs;
+    requireValid(
+      growthClock === undefined ||
+        (Number.isSafeInteger(growthClock) && growthClock >= 0 && growthClock <= game.ms),
     );
     // Complete transfers only contain settled queue entries.
     requireValid(queue.every((entry) => claimed.has(entry.id)));

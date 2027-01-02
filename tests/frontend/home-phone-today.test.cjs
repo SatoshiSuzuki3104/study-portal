@@ -110,3 +110,53 @@ test('daily shortlist limits overflow and prioritizes multiple subjects', async 
   assert.ok(facts.slice(0, 4).some((item) => item.label === '医学・医療'));
   assert.ok(facts.slice(0, 4).some((item) => item.label === '電気・エネルギー'));
 });
+
+test('traditional calendar matches JST Jan 2, lunar reset and seasonal boundaries', async () => {
+  const { calendarFor } = await import('../../frontend/home/today.mjs');
+  const jan2 = calendarFor('2027-01-02');
+  assert.equal(jan2.solar, '冬至');
+  assert.equal(jan2.part, '末候');
+  assert.equal(jan2.name, '雪下出麦');
+  assert.equal(jan2.reading, 'ゆきくだりてむぎのびる');
+  assert.match(jan2.description, /雪の下で麦が芽を出し/);
+  assert.equal(jan2.rokuyo, '大安');
+  assert.equal(jan2.lunar, '11月25日');
+  assert.equal(jan2.zodiac, '辛巳');
+  assert.equal(jan2.choku, '執');
+  assert.equal(jan2.mansion, '柳宿');
+  assert.equal(jan2.moon, '月齢 24.1');
+  assert.ok(jan2.customs.includes('巳の日'));
+  assert.ok(jan2.customs.includes('天恩日'));
+  assert.ok(jan2.observances[0].includes('書き初め'));
+  assert.equal(calendarFor('2027-01-04').name, '雪下出麦');
+  assert.equal(calendarFor('2027-01-05').name, '芹乃栄');
+  assert.equal(calendarFor('2027-02-06').lunar, '12月30日');
+  assert.equal(calendarFor('2027-02-07').lunar, '1月1日');
+  assert.equal(calendarFor('2027-02-07').rokuyo, '先勝');
+  assert.equal(calendarFor('2027-02-07').moon, '新月 · 月齢 0.5');
+  assert.equal(calendarFor('2027-01-22').moon.split(' · ')[0], '満月');
+  assert.equal(calendarFor('2026-08-07').solar, '立秋');
+  assert.equal(calendarFor('2027-08-07').solar, '大暑');
+  assert.equal(calendarFor('2027-08-08').solar, '立秋');
+  assert.equal(calendarFor('2028-01-01'), null);
+  assert.equal(calendarFor('2027-02-30'), null);
+});
+
+test('each supported date has correct coverage and every year has all 72 seasonal names', async () => {
+  const { calendarFor } = await import('../../frontend/home/today.mjs');
+  for (const year of [2026, 2027]) {
+    const names = new Set();
+    const solar = new Set();
+    for (let stamp = Date.UTC(year, 0, 1); stamp < Date.UTC(year + 1, 0, 1); stamp += 86400000) {
+      const date = new Date(stamp).toISOString().slice(0, 10);
+      const entry = calendarFor(date);
+      assert.ok(entry?.reading && entry.description, date);
+      names.add(entry.name);
+      solar.add(entry.solar);
+      assert.match(entry.lunar, /^(1[0-2]|[1-9])月(30|[12][0-9]|[1-9])日$/);
+      assert.match(entry.moon, /月齢 \d{1,2}\.\d$/);
+    }
+    assert.equal(names.size, 72);
+    assert.equal(solar.size, 24);
+  }
+});

@@ -1362,6 +1362,7 @@ function renderPanel() {
   refreshTime = null;
   historyDirty = false;
   dialog.classList.toggle('nx-grove-full', panel === 'grove');
+  dialog.classList.toggle('nx-roadmap-toc', panel === 'sections');
   body.replaceChildren();
   notice.textContent = message;
   const nav = node('div', '', 'nx-roadmap-tabs');
@@ -3176,23 +3177,34 @@ function renderHistory() {
 }
 function renderSections() {
   heading.textContent = '目次・タグへ移動';
-  body.append(
-    button('モジュール選択', () => {
+  const moduleLink = button(
+    'モジュール選択',
+    () => {
       dialog.close();
       document.getElementById('studyModes')?.scrollIntoView({ block: 'start' });
-    }),
+    },
+    'nx-roadmap-toc-module nx-roadmap-toc-link',
   );
+  const links = node('div', '', 'nx-roadmap-toc-grid');
+  links.setAttribute('role', 'group');
+  links.setAttribute('aria-label', 'ページ内の移動先');
   for (const section of document.querySelectorAll('main section[id], main .card[id]')) {
     if (!section.getClientRects().length) continue;
     const title = section.querySelector('h2,summary');
     if (title?.textContent.trim())
-      body.append(
-        button(title.textContent.trim().slice(0, 70), () => {
-          dialog.close();
-          section.scrollIntoView({ block: 'start' });
-        }),
+      links.append(
+        button(
+          title.textContent.trim().slice(0, 70),
+          () => {
+            dialog.close();
+            section.scrollIntoView({ block: 'start' });
+          },
+          'nx-roadmap-toc-link',
+        ),
       );
   }
+  body.append(moduleLink);
+  if (links.children.length) body.append(node('h3', 'ページ内の目次'), links);
 }
 
 let moving = false;
