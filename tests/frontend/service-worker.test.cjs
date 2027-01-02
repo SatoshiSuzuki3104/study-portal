@@ -753,3 +753,17 @@ test('wrong 200 cannot replace verified art or escape through active cache on 50
     assert.equal((await w.fetchEvent(url)).status, 503);
   }
 });
+
+test('the daily edition and both theme atlases are precached with the HOME module', async () => {
+  const w = worker();
+  await w.lifecycle('install');
+  for (const asset of [
+    'frontend/home/today.mjs?v=2',
+    'frontend/home/today-events.mjs',
+    'assets/home-koyomi/event-atlas-0.webp',
+    'assets/home-koyomi/event-atlas-1.webp',
+  ]) {
+    assert.ok(w.config.ASSETS.includes('./' + asset), asset);
+    assert.equal(await (await w.fetchEvent(scope + asset)).text(), 'app', asset);
+  }
+});
