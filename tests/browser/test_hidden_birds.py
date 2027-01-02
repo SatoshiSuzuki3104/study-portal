@@ -63,6 +63,14 @@ def check_birds(browser, local, width, height, device):
         page.reload(wait_until="domcontentloaded")
         page.wait_for_function("document.getElementById('storageStartup').hidden")
         expect(bird).to_have_count(0)
+        shortcut = page.locator("#homePane").get_by_role("button", name="野鳥観察記録", exact=True)
+        expect(shortcut).to_be_visible()
+        assert shortcut.evaluate("el => el.getBoundingClientRect().right <= innerWidth")
+        shortcut.click()
+        direct = page.get_by_role("dialog", name="野鳥観察記録")
+        expect(direct).to_contain_text("累計 1回")
+        direct.get_by_role("button", name="閉じる").click()
+        expect(direct).to_have_count(0)
         expected_count = 1
         if not device:
             page.evaluate("""sessionStorage.setItem('nexus.hiddenBirds.session.v1:guest:appearance',
