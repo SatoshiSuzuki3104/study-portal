@@ -8,6 +8,85 @@ from urllib.parse import quote
 ENTRY = quote("技術資格 Study Portal Ver.2.6.html")
 
 
+def check_award_exhibit(page, daily):
+    # Synthetic saved awards exercise the highest ranks without years of test activity.
+    original = page.evaluate(
+        """() => {
+          const key = 'nexus.achievements.v1:guest';
+          const raw = localStorage.getItem(key);
+          const awards = JSON.parse(raw || '{}');
+          awards['challenge-time-10'] = 1700000000000;
+          awards['minutes-600000'] = 1700000000000;
+          localStorage.setItem(key, JSON.stringify(awards));
+          return raw;
+        }"""
+    )
+    daily.get_by_role("button", name="勲章・実績").click()
+    awards = page.get_by_role("dialog", name="勲章・実績")
+    legend = awards.locator(".nx-award-card[data-rank='10']").first
+    expect(legend).to_be_visible()
+    normal_size = legend.locator(".nx-medallion").bounding_box()["width"]
+    legend.click()
+    detail = page.get_by_role("dialog", name="勲章の詳細")
+    expect(detail).to_contain_text("獲得確認日時")
+    expect(detail).to_contain_text("2023")
+    assert detail.locator(".nx-medallion").bounding_box()["width"] > normal_size
+    assert detail.evaluate("el => el.scrollWidth <= el.clientWidth")
+    detail.get_by_role("button", name="閉じる").click()
+
+    awards.get_by_role("button", name="勲章展示室").click()
+    exhibit = page.get_by_role("dialog", name="勲章展示室")
+    expect(exhibit).to_contain_text("展示 TOTAL")
+    board = exhibit.locator(".nx-exhibit-board")
+    assert board.evaluate("el => el.scrollWidth <= el.clientWidth")
+    tile = board.locator(".nx-exhibit-tile[data-rank='10']")
+    expect(tile).to_be_visible()
+    tile.click()
+    expect(detail).to_contain_text("伝説")
+    detail.get_by_role("button", name="閉じる").click()
+    assert exhibit.locator(".nx-exhibit-hall").evaluate(
+        "el => getComputedStyle(el).animationName === 'none'"
+    )
+
+    exhibit.get_by_role("button", name="配置を編集").click()
+    picker = exhibit.get_by_role("combobox", name="配置する獲得済み勲章")
+    picker.select_option("challenge-time-10")
+    target = exhibit.get_by_role("button", name="4行 6列に配置", exact=True)
+    expect(target).to_be_enabled()
+    target.click()
+    expect(exhibit).to_contain_text("配置を保存しました")
+    assert page.evaluate(
+        """() => JSON.parse(localStorage.getItem('nexus.achievements.exhibit.v1:guest'))
+          .some(row => row.id === 'challenge-time-10' && row.x === 5 && row.y === 3)"""
+    )
+    picker.select_option("challenge-time-10")
+    exhibit.get_by_role("button", name="展示から外す").click()
+    expect(tile).to_have_count(0)
+    assert (
+        page.evaluate(
+            """JSON.parse(localStorage.getItem('nexus.achievements.v1:guest'))['challenge-time-10']"""
+        )
+        == 1700000000000
+    )
+    exhibit.get_by_role("button", name="配置を終了").click()
+    exhibit.get_by_role("button", name="閉じる").click()
+    daily.get_by_role("button", name="勲章・実績").click()
+    awards.get_by_role("button", name="勲章展示室").click()
+    expect(tile).to_have_count(0)
+    exhibit.get_by_role("button", name="一覧に戻る").click()
+    expect(legend).to_be_visible()
+    awards.get_by_role("button", name="閉じる").click()
+    page.evaluate(
+        """raw => {
+          const key = 'nexus.achievements.v1:guest';
+          if (raw === null) localStorage.removeItem(key);
+          else localStorage.setItem(key, raw);
+          localStorage.removeItem('nexus.achievements.exhibit.v1:guest');
+        }""",
+        original,
+    )
+
+
 def check_birds(browser, local, width, height, device):
     context = browser.new_context(
         viewport={"width": width, "height": height},
@@ -110,6 +189,7 @@ def check_birds(browser, local, width, height, device):
         expect(direct).to_contain_text("累計 1回")
         direct.get_by_role("button", name="閉じる").click()
         expect(direct).to_have_count(0)
+        check_award_exhibit(page, daily)
         expected_count = 1
         if not device:
             page.evaluate("""sessionStorage.setItem('nexus.hiddenBirds.session.v1:guest:appearance',
