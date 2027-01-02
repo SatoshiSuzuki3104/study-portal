@@ -134,21 +134,13 @@ def check_home_touch(browser):
     question = page.locator("#homeReview > .sp32Face h3")
     expect(question).to_have_text("onehand-b")
     assert page.evaluate("state.homeReviewProgress") == saved
-    dock = page.locator(".homeReviewDock")
     launch = page.locator("#nx-roadmap-launch")
     launch.press("Enter")
-    wheel = page.locator(".nx-roadmap-wheel")
-    expect(wheel).to_be_visible()
-    assert dock.bounding_box()["y"] + dock.bounding_box()["height"] < wheel.bounding_box()["y"]
-    dock_top = dock.bounding_box()["y"]
-    question.scroll_into_view_if_needed()
-    assert dock.bounding_box()["y"] == dock_top
-    expect(wheel).to_be_visible()
+    expect(page.locator(".nx-roadmap-wheel")).to_be_visible()
     launch.press("Escape")
-    dock.get_by_role("button", name="フリック操作を閉じる").tap()
-    expect(dock.locator(".homeReviewPad")).to_be_hidden()
-    dock.get_by_role("button", name="フリック操作を開く").tap()
-    page.locator("#homeReview > .homeReviewControls .homeReviewSwipe").tap()
+    question.scroll_into_view_if_needed()
+    expect(page.locator(".homeReviewDock, .homeReviewGrade")).to_have_count(0)
+    page.locator("#homeReview > .sp32Face .homeReviewControls .homeReviewSwipe").tap()
     expect(page.locator("#homeReview > .sp32Face strong")).to_have_text("確認解答")
     page.evaluate("portalDB.flush()")
     page.reload()
@@ -165,52 +157,45 @@ def check_home_touch(browser):
     answer = face.locator("p").filter(has_text="正しい")
     assert answer.inner_text() == "正しい。逆は誤りです。"
     expect(answer.locator("strong")).to_have_text(["正しい", "誤り"])
-    # Flashcard ratings float while past-exam ratings stay with their question.
-    for width in (320, 390, 430, 768, 1024, 1366):
-        page.set_viewport_size({"width": width, "height": 844})
-        for pad in (
-            page.locator("#homeReview > .homeReviewControls .homeReviewPad"),
-            face.locator(".homeReviewPad"),
-        ):
-            center = pad.locator(".homeReviewSwipe")
-            center.scroll_into_view_if_needed()
-            box = center.bounding_box()
-            assert box and box["width"] >= 76 and box["height"] >= 76
-            assert box["x"] >= 0 and box["x"] + box["width"] <= width
-            assert box["y"] >= 0 and box["y"] + box["height"] <= 844
-            assert center.evaluate("e => getComputedStyle(e).borderRadius") == "50%"
-            assert center.inner_text() == "フリック"
-            grades = pad.locator(".homeReviewGrade")
+
+    def stable_box(control):
+        # Drain pending resize/scroll events before starting a continuous pointer sequence.
+        control.evaluate("""async button => {
+            button.scrollIntoView({behavior: 'instant', block: 'center'});
+            await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        }""")
+        control.tap(trial=True)
+        return control.bounding_box()
+
+    for width, height in ((320, 568), (390, 844), (844, 390), (768, 1024), (1366, 844)):
+        page.set_viewport_size({"width": width, "height": height})
+        for card in (page.locator("#homeReview > .sp32Face"), face):
+            center = card.locator(".homeReviewSwipe")
+            box = stable_box(center)
+            assert box["width"] == box["height"] == 58
+            assert card.get_by_text("次へ", exact=True).bounding_box()["x"] < box["x"]
+            assert center.inner_text() == "回答"
+            page.mouse.move(box["x"] + 29, box["y"] + 29)
+            page.mouse.down()
+            grades = page.locator(".homeReviewGrade")
             expect(grades).to_have_count(4)
-            expect(pad.get_by_role("button", name="分からない", exact=True)).to_have_attribute(
-                "data-direction", "inward"
-            )
             for grade in grades.all():
-                label = grade.get_attribute("data-direction")
                 target = grade.bounding_box()
-                assert target and target["height"] >= 44
-                assert target["x"] >= 0 and target["x"] + target["width"] <= width
-                if label == "up":
-                    assert target["y"] + target["height"] <= box["y"]
-                elif label == "down":
-                    assert target["y"] >= box["y"] + box["height"]
-                elif label == "inward":
-                    assert target["x"] + target["width"] <= box["x"]
-                else:
-                    assert target["x"] >= box["x"] + box["width"]
-            if pad.locator("xpath=ancestor::*[@id='pastExamFace']").count():
-                assert box["y"] + box["height"] <= face.locator("h3").bounding_box()["y"]
-    expect(face.get_by_role("button", name="理解してる", exact=True)).to_be_enabled()
+                assert 0 <= target["x"] <= width - target["width"]
+                assert 0 <= target["y"] <= height - target["height"]
+            page.mouse.up()
+            expect(grades).to_have_count(0)
     page.set_viewport_size({"width": 390, "height": 844})
-    swipe.scroll_into_view_if_needed()
-    box = swipe.bounding_box()
+    box = stable_box(swipe)
     x, y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
     session = page.context.new_cdp_session(page)
     for kind, points in (
         ("touchStart", [{"x": x, "y": y}]),
-        ("touchMove", [{"x": x + 60, "y": y}]),
+        ("touchMove", [{"x": x, "y": y + 40}]),
         ("touchEnd", []),
     ):
+        if kind == "touchMove":
+            expect(page.locator(".homeReviewGrade")).to_have_count(4)
         session.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": points})
     session.detach()
     expect(face).to_contain_text("期限が来た過去問はありません")
@@ -220,6 +205,11 @@ def check_home_touch(browser):
         page.evaluate("sp32CardSchedule(Object.values(sp32Read('cardReviews'))[0].key, {}).due")
         == "2027-01-04"
     )
+    question.evaluate("q => { q.textContent = '長文問題'.repeat(800); q.scrollIntoView() }")
+    page.evaluate("window.scrollBy(0, 400)")
+    control = page.locator("#homeReview > .sp32Face .homeReviewSwipe")
+    expect(control).to_be_in_viewport()
+    assert control.bounding_box()["y"] + 58 < launch.bounding_box()["y"]
     page.context.close()
 
 
@@ -1403,7 +1393,7 @@ def check_review_navigation(desktop, phone):
         if home.locator("h3").last.inner_text() != "Other":
             button(page, "次へ").click()
         expect(home.get_by_text("Other", exact=True)).to_be_visible()
-        button(page, "答えを表示").click()
+        button(page, "回答").click()
         button(page, "元の問題へ").click()
         expect(page.locator("#questions .current")).to_have_attribute("aria-current", "true")
         expect(page.locator("#questions .current")).to_be_in_viewport()
@@ -1448,19 +1438,15 @@ def check_review_resume(desktop, phone):
     sync_device(phone)
     sync_device(desktop)
     assert current(desktop) == order[3]
-    click(desktop, "答えを表示")
+    click(desktop, "回答")
     sync_device(desktop)
     sync_device(phone)
     expect(phone.locator("#homeReview .sp32Face strong")).to_have_text("Answer")
-    click(phone, "答えを隠す")
-    sync_device(phone)
-    sync_device(desktop)
-    expect(desktop.locator("#homeReview .sp32Face strong")).to_have_count(0)
-    click(phone, "答えを表示")
+    click(phone, "回答")
     sync_device(phone)
     sync_device(desktop)
     expect(desktop.locator("#homeReview .sp32Face strong")).to_have_text("Answer")
-    click(desktop, "理解してる")
+    desktop.locator("#homeReview > .sp32Face .homeReviewSwipe").press("4")
     assert current(desktop) == order[4]
     sync_device(desktop)
     sync_device(phone)
