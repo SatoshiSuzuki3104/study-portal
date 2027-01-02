@@ -648,6 +648,8 @@ test('portrait quota fallback uses release-verified bytes and retries migration 
   const old = w.store('study-portal-old');
   const portrait = 'assets/startup/labo.webp';
   const other = 'assets/startup/asto.webp';
+  const script = scope + 'portal4.js';
+  await old.put(script, new Response('obsolete'));
   await old.put(scope + portrait, new Response(groveAssetBytes(portrait)));
   await old.put(scope + other, new Response('wrong portrait'));
   await w.lifecycle('install');
@@ -658,6 +660,7 @@ test('portrait quota fallback uses release-verified bytes and retries migration 
     groveAssetBytes(portrait),
   );
   assert.equal((await w.fetchEvent(scope + other)).status, 0);
+  assert.notEqual(await (await w.fetchEvent(script)).text(), 'obsolete');
   const next = worker();
   const retry = next.store('study-portal-old');
   await retry.put(scope + portrait, await old.match(scope + portrait));
