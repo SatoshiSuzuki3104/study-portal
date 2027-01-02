@@ -571,6 +571,8 @@ def main(executable_path=None):
                     *BIRD_ASSETS,
                     "assets/startup/observatory.webp",
                     "assets/paper-discovery-atlas.webp",
+                    "frontend/ui/sakuga-vfx.mjs?v=1",
+                    "frontend/vendor/sakuga-vfx/core.js",
                 ],
             )
             study_content = page.evaluate(

@@ -107,6 +107,10 @@ jobs:
         run: |
           python tests/browser/test_study_gallery.py --engine chromium
           python tests/browser/test_study_gallery.py --engine webkit
+      - name: Optional Sakuga VFX interactions (isolated browser)
+        run: |
+          python tests/browser/test_sakuga_vfx.py --engine chromium
+          python tests/browser/test_sakuga_vfx.py --engine webkit
       - name: Study roadmap and timer (isolated browser)
         run: |
           python tests/browser/test_study_roadmap.py --engine chromium
