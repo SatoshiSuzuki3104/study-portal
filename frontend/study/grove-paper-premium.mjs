@@ -675,7 +675,17 @@ function visitorRenderer(models, season) {
 }
 
 function sceneRenderer(garden, drawTree, season) {
-  return ({ stage, canvas, entries, visitors, title, nightPreview, newTreeId, harvestId }) => {
+  return ({
+    stage,
+    canvas,
+    entries,
+    visitors,
+    title,
+    nightPreview,
+    newTreeId,
+    harvestId,
+    photo,
+  }) => {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     const surface = document.createElement('canvas');
@@ -717,6 +727,8 @@ function sceneRenderer(garden, drawTree, season) {
       const wind = Math.sin(time * 0.72) + 0.38 * Math.sin(time * 1.7);
       scenery(ctx, surface, season, time, wind);
       if (season === '春') streamPetals(ctx, time, nightPreview);
+      const windTime = time + (photo?.active ? photo.wind : 0);
+      const treeWind = Math.sin(windTime * 0.72) + 0.38 * Math.sin(windTime * 1.7);
       for (const { cell, species, tree } of ordered) {
         const progress =
           tree.id === newTreeId && !reduced.matches ? Math.min(1, time * 1.25 + 0.12) : 1;
@@ -724,18 +736,21 @@ function sceneRenderer(garden, drawTree, season) {
         ctx.save();
         ctx.translate(cell.x, cell.y);
         ctx.scale(SCALE * cell.size, SCALE * cell.size);
-        ctx.transform(1, 0, (wind + Math.sin(time * 0.85 + cell.x / 220)) * 0.031, 1, 0, 0);
+        ctx.transform(1, 0, (treeWind + Math.sin(windTime * 0.85 + cell.x / 220)) * 0.031, 1, 0, 0);
         drawTree(ctx, species, 0, 0, 1, unfolding, nightPreview, cell.i % 2 === 1);
         if (!reduced.matches && time < 1 && (tree.id === harvestId || tree.id === newTreeId))
           scatter(ctx, time, tree.id === harvestId ? '#ffde83' : fleck);
         ctx.restore();
       }
-      for (const visitor of visitors) visitor(time, nightPreview);
+      const visitorTime = time + (photo?.active ? photo.pose * 2.7 : 0);
+      for (const visitor of visitors) visitor(visitorTime, nightPreview);
       if (!reduced.matches) weather(ctx, time, season, nightPreview, wind);
+      return true;
     }
+    if (photo) photo.repaint = () => paint(photo.active ? photo.time : performance.now());
     function frame(now) {
       if (!stage.isConnected || !stage.closest('dialog[open]')) return;
-      if (!document.hidden && !stage.hidden) paint(now);
+      if (!document.hidden && !stage.hidden && !photo?.active) paint(now);
       if (!reduced.matches) setTimeout(() => requestAnimationFrame(frame), 60);
     }
     paint(start);

@@ -3,7 +3,9 @@
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 import argparse
+import base64
 import json
+import struct
 
 from playwright.sync_api import sync_playwright
 
@@ -621,6 +623,56 @@ def run_context_regression(browser):
     context.close()
 
 
+def check_garden_photo(page, dialog, stage):
+    stage.locator("canvas.nx-grove-landscape").wait_for()
+    page.wait_for_function(
+        """() => {
+          const stage = document.querySelector('.nx-grove-stage');
+          return stage?.getAttribute('aria-busy') !== 'true' &&
+            stage?.querySelector('.nx-grove-landscape')?.dataset.cropArt !== 'loading';
+        }"""
+    )
+    button = dialog.get_by_role("button", name="撮影モード", exact=False).first
+    button.click()
+    viewer = page.get_by_role("dialog", name="庭園の撮影モード")
+    viewer.wait_for()
+    preview = viewer.locator(".nx-grove-photo-preview")
+
+    def pixels():
+        return preview.evaluate("canvas => canvas.toDataURL('image/png')")
+
+    original = pixels()
+    # Time no longer changes the displayed composition until an explicit adjustment.
+    page.wait_for_timeout(250)
+    assert pixels() == original
+    viewer.get_by_role("button", name="動物を非表示").click()
+    without_animals = pixels()
+    assert without_animals != original
+    assert viewer.get_by_role("button", name="動物を再配置").is_disabled()
+    viewer.get_by_role("button", name="動物を表示", exact=True).click()
+    assert pixels() == original
+    viewer.get_by_role("button", name="動物を再配置").click()
+    rearranged = pixels()
+    assert rearranged != original
+    viewer.get_by_role("button", name="植物の揺れを変える").click()
+    composed = pixels()
+    assert composed != rearranged
+    with page.expect_download() as pending:
+        viewer.get_by_role("button", name="PNG画像を保存").click()
+    download = pending.value
+    assert download.suggested_filename.startswith("garden-")
+    assert download.suggested_filename.endswith(".png")
+    image = download.path().read_bytes()
+    assert image[:8] == b"\x89PNG\r\n\x1a\n"
+    assert struct.unpack(">II", image[16:24]) == (1200, 800)
+    assert image == base64.b64decode(composed.split(",", 1)[1])
+    viewer.get_by_role("button", name="撮影モードを終了").click()
+    viewer.wait_for(state="hidden")
+    assert stage.locator("canvas.nx-grove-landscape").is_visible()
+    assert stage.locator(".nx-grove-tree-hit").count() > 0
+    assert stage.locator(".nx-grove-animal-hit").count() > 0
+
+
 def run_grove(browser, width):
     context = browser.new_context(
         viewport={"width": width, "height": 850}, service_workers="block", has_touch=width == 390
@@ -678,6 +730,7 @@ def run_grove(browser, width):
     stage.locator("canvas.nx-grove-landscape").wait_for()
     assert stage.is_visible() and stage.locator("canvas.nx-grove-landscape").is_visible()
     assert stage.locator(".nx-grove-tree-hit").count() == 11
+    check_garden_photo(page, dialog, stage)
     guide = dialog.locator(".nx-grove-guide")
     guide.locator("summary").click()
     assert "ニワトリ　1匹 → 卵・鶏肉" in guide.inner_text()
@@ -715,6 +768,7 @@ def run_grove(browser, width):
     )
     assert paper.locator(".nx-grove-tree-hit").count() == 6
     assert paper.locator(".nx-grove-animal-hit").count() == 3
+    check_garden_photo(page, dialog, paper)
     assert paper.get_by_text("収穫権：6回", exact=True).is_visible()
     dialog.get_by_label("植樹する空き地").select_option("3")
     dialog.get_by_role("button", name="選択した空き地に植樹", exact=True).click()
@@ -765,6 +819,7 @@ def run_grove(browser, width):
     dialog.get_by_role("button", name="旧版へ切替", exact=True).click()
     dialog.locator('[data-art-version="classic"]').wait_for()
     assert seasons.count() == 0
+    check_garden_photo(page, dialog, paper)
     assert paper.locator(".nx-grove-tree-hit").count() == 6
     assert paper.get_by_text("収穫権：6回", exact=True).is_visible()
     dialog.get_by_role("button", name="新版へ切替", exact=True).click()

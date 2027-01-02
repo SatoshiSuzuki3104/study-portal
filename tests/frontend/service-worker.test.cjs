@@ -156,6 +156,7 @@ test('install caches all declared app files and preserves compatibility entrypoi
     'frontend/study/grove-backup.mjs',
     'frontend/study/grove-planting.mjs',
     'frontend/study/grove-paper-art.mjs',
+    'frontend/study/grove-paper-premium.mjs',
     'frontend/study/grove-paper-trial.mjs',
     'frontend/study/grove-ecosystem.mjs',
     'frontend/study/grove-mvp.mjs',
