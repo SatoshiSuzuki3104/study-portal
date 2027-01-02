@@ -5,6 +5,7 @@ import { landscapePreview } from './grove-scene.mjs';
 import {
   DAILY_ANIMAL_LIMIT,
   harvestTree,
+  treeGrowth,
   islandBiome,
   unlockedIslandCount,
 } from './grove-ecosystem.mjs';
@@ -38,6 +39,7 @@ export function harvestableRoomTrees(state, island, now) {
       tree.island === island &&
       tree.status === 'active' &&
       tree.obtainedAt <= now &&
+      treeGrowth(state, tree).mature &&
       species &&
       (!species.season || species.season === season)
     );
@@ -275,7 +277,7 @@ export function explorationMap(state, island, onIsland) {
 export function harvestFromHome(saved, scope, now) {
   const target = saved.homeHarvestTarget;
   const game = saved.grove;
-  const state = game?.ecosystem;
+  let state = game?.ecosystem;
   if (
     !state ||
     state.scope !== scope ||
@@ -285,6 +287,16 @@ export function harvestFromHome(saved, scope, now) {
       (!Number.isSafeInteger(target) || target < 0 || target >= unlockedIslandCount(state)))
   )
     return 0;
+  if (Number.isSafeInteger(game.ms) && game.ms > 0) {
+    if (
+      state.growthClockMs !== undefined &&
+      (!Number.isSafeInteger(state.growthClockMs) ||
+        state.growthClockMs < 0 ||
+        state.growthClockMs > game.ms)
+    )
+      return 0;
+    state = { ...state, growthClockMs: game.ms };
+  }
   const credits = availableHarvestOrdinals(state);
   if (!credits.length || state.events.some((row) => row.at > now)) return 0;
   const islands =
@@ -292,9 +304,12 @@ export function harvestFromHome(saved, scope, now) {
   const trees = islands.flatMap((i) => harvestableRoomTrees(state, i, now));
   if (!trees.length) return 0;
   let next = state;
-  const count = Math.min(credits.length, 25);
-  for (const ordinal of credits.slice(0, count)) {
-    const tree = trees[(ordinal - 1) % trees.length];
+  // Growth-aware plants can be harvested only once before regrowing.
+  // Legacy snapshots keep their old behavior until the adapter migrates them.
+  const growing = Number.isSafeInteger(state.growthClockMs);
+  const count = Math.min(credits.length, 25, growing ? trees.length : Infinity);
+  for (const [index, ordinal] of credits.slice(0, count).entries()) {
+    const tree = trees[growing ? index : (ordinal - 1) % trees.length];
     next = harvestTree(
       next,
       { scope, at: now, confirmed: true, ordinal, id: 'home-harvest:' + ordinal, treeId: tree.id },

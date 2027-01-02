@@ -1064,6 +1064,12 @@ export function grovePanel({
         nightPreview: demo && nightPreview,
         credits,
         inventory: state.inventory,
+        growthClockMs: state.growthClockMs,
+        regrowingIds: new Set(
+          state.events
+            .filter((event) => event.type === 'harvest' && event.growthStartMs !== undefined)
+            .map((event) => event.treeId),
+        ),
         demo,
         run,
         lastEvent,
@@ -1398,7 +1404,8 @@ export function grovePanel({
     function updateFusion() {
       const parents = [left, right].map((field) => trees.find((tree) => tree.id === field.value));
       const [first, second] = parents;
-      const result = first && second && first !== second && fusionResult(first, second);
+      const result =
+        first && second && first !== second && fusionResult(first, second, state.growthClockMs);
       const full =
         trees.filter((tree) => tree.island === island && !parents.includes(tree)).length >=
         TREES_PER_ISLAND;

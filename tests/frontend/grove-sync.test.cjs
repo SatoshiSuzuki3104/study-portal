@@ -315,7 +315,7 @@ test('HOME cannot reissue credits after offline edits or a stale nonempty snapsh
   const offline = await save(changed('offline', 1));
   phone.edit(offline);
   initial.homeHarvestTarget = 'all';
-  assert.equal(harvestFromHome(initial, scope, now + 1), 3);
+  assert.equal(harvestFromHome(initial, scope, now + 1), 2);
   const spent = await save(initial);
   pc.edit(spent);
   assert.equal((await run(pc)).action, 'synced');
