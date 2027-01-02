@@ -3522,14 +3522,40 @@ body.home-mode main > :not(#homePane),
 }
 
 /* Keep disabled labels readable without changing heatmap intensity or forest controls. */
-:root[data-theme='dark']
+:root[data-theme]
   button:disabled:where(
     :not(:empty, .g40heatgrid *, .nx-grove *, .nx-hidden-bird, [data-intensity])
   ),
-:root[data-theme='dark'] #homeReview .homeReviewGrade:disabled,
-:root[data-theme='dark'] #nx-launch-gallery button:disabled {
+:root[data-theme] #homeReview .homeReviewGrade:disabled,
+:root[data-theme] #nx-launch-gallery button:disabled {
   opacity: 1;
   border-style: dashed;
   border-color: currentColor;
   cursor: not-allowed;
+}
+
+/* The forest keeps a dark surface even in the three reading themes. */
+.nx-study-forest :is(small, summary) {
+  color: inherit;
+}
+.nx-study-forest > div:not(.nx-grove-links) > button {
+  color: var(--txt);
+}
+.nx-grove-full :is(summary, small) {
+  --mut: var(--grove-muted);
+}
+:root:is([data-theme='light'], [data-theme='green'], [data-theme='sepia'])
+  :is(#homeReview, #pastExamReview)
+  > details
+  > summary {
+  opacity: 1;
+}
+:root:is([data-theme='light'], [data-theme='green'], [data-theme='sepia']) .world-metric-kind,
+:root:is([data-theme='light'], [data-theme='sepia']) .ojt408stage[aria-pressed='true'] strong {
+  color: var(--txt);
+}
+:root:is([data-theme='light'], [data-theme='green'], [data-theme='sepia'])
+  #nx-discovery
+  .nx-discovery-art {
+  color: #fff;
 }
