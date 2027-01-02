@@ -2,6 +2,7 @@
 export const MALE_AVERAGES = { adult: 7763, thirties: 8880, workingAge: 8564 };
 const SOURCE = 'https://www.mhlw.go.jp/content/001742495.pdf#page=52';
 const MAX_DAYS = 3660;
+const CLOUD_WINDOW = 124;
 const DAY = 86400000;
 
 export function jstDate(now = Date.now(), offset = 0) {
@@ -87,40 +88,81 @@ export function acceptPhoneTotal(existing, payload, token, now = new Date().toIS
   };
 }
 
-// Remote snapshots are independent of local manual/CSV/legacy phone records.
-export function mergeCloudTotals(existing, totals, today = jstDate()) {
-  if (!Array.isArray(totals) || totals.length > MAX_DAYS) throw Error('クラウド歩数が無効です。');
-  const next = { ...existing };
-  const seen = new Set();
-  let conflicts = 0;
-  let changed = false;
+// Automatic cloud storage is a bounded, reproducible display cache, not the archive.
+function cloudRows(totals, first, last) {
+  if (!Array.isArray(totals) || totals.length > CLOUD_WINDOW)
+    throw Error('クラウド歩数が無効です。');
+  const next = {};
   for (const row of totals) {
     if (
       !row ||
       !validDay(row.date) ||
-      row.date > today ||
+      row.date < first ||
+      row.date > last ||
       !validSteps(row.steps) ||
       !Number.isFinite(Date.parse(row.updated)) ||
-      seen.has(row.date)
+      Object.hasOwn(next, row.date)
     )
       throw Error('クラウド歩数が無効です。');
-    seen.add(row.date);
-    const old = next[row.date];
-    if (old?.steps === row.steps) continue;
-    if (old && (old.method !== 'phone-cloud-v1' || old.steps > row.steps)) {
-      conflicts++;
-      continue;
-    }
     next[row.date] = {
       steps: row.steps,
       source: '手入力',
       method: 'phone-cloud-v1',
       updated: row.updated,
     };
+  }
+  return next;
+}
+
+export function applyCloudDelta(cache, response, today = jstDate()) {
+  const revision = response?.revision;
+  if (!Number.isSafeInteger(revision) || revision < 0 || typeof response.linked !== 'boolean')
+    throw Error('クラウド応答が無効です。');
+  const first = jstDate(Date.parse(today), 1 - CLOUD_WINDOW);
+  const incoming = cloudRows(response.totals, first, today);
+  if (cache && revision < cache.revision) return cache;
+  const records = Object.fromEntries(
+    Object.entries(cache?.records || {}).filter(([day]) => day >= first && day <= today),
+  );
+  for (const [day, row] of Object.entries(incoming)) {
+    if (records[day]?.steps > row.steps) throw Error('クラウド歩数が減少しました。');
+    records[day] = row;
+  }
+  return { revision, records, linked: response.linked };
+}
+
+// Local records are authoritative for conflicts. This combined view is never written to
+// the legacy 3660-entry key, so full manual/CSV/legacy histories remain intact.
+export function mergeCloudTotals(existing, totals, today = jstDate()) {
+  const incoming = cloudRows(totals, jstDate(Date.parse(today), 1 - CLOUD_WINDOW), today);
+  return combineCloudRecords(existing, incoming);
+}
+
+function combineCloudRecords(existing, incoming) {
+  const next = { ...existing };
+  let conflicts = 0;
+  let changed = false;
+  for (const [date, row] of Object.entries(incoming)) {
+    const old = next[date];
+    if (old?.steps === row.steps) continue;
+    if (old && (old.method !== 'phone-cloud-v1' || old.steps > row.steps)) {
+      conflicts++;
+      continue;
+    }
+    next[date] = row;
     changed = true;
   }
-  if (Object.keys(next).length > MAX_DAYS) throw Error('記録の保存上限に達しました。');
   return { records: changed ? next : existing, conflicts };
+}
+
+export function archiveCsv(totals, month, today = jstDate()) {
+  const first = month + '-01';
+  if (!validDay(first) || first > today) throw Error('対象月が無効です。');
+  const last = month === today.slice(0, 7) ? today : month + '-31';
+  const rows = cloudRows(totals, first, last);
+  return ['date,steps', ...Object.entries(rows).map(([date, row]) => date + ',' + row.steps)].join(
+    '\n',
+  );
 }
 
 export function graphSeries(records, mode, now = Date.now()) {
@@ -208,6 +250,9 @@ function start() {
       <button type="button" data-cloud-pair class="small">クラウド連携を発行</button>
       <button type="button" data-cloud-revoke class="small">クラウド連携を解除</button>
       <button type="button" data-cloud-pull class="small">今すぐ歩数同期</button>
+      <label>過去のクラウド歩数（月別CSV）<input type="month" data-cloud-month></label>
+      <button type="button" data-cloud-archive class="small">対象月のCSVを取得</button>
+      <p class="muted">通常同期は直近124日の変更分のみ。古い日別歩数はサーバーに保持し、月別CSVで取得できます。</p>
       <div data-cloud-secret hidden>
         <label>送信URL<input data-cloud-url readonly autocomplete="off"></label>
         <label>apikey（公開キー）<input data-cloud-key readonly autocomplete="off"></label>
@@ -233,6 +278,9 @@ function start() {
   let cloudBusy = false;
   let cloudToken = '';
   let cloudNextPoll = 0;
+  let cloudCache = null;
+  const cacheKey = (target) => 'nexus.home.steps.cloud.v1:' + encodeURIComponent(target);
+  const cloudMonth = find('cloud-month');
   const cloudReady = () =>
     available && scope && scope !== 'guest' && typeof window.portalStepsCloud === 'function';
 
@@ -240,6 +288,51 @@ function start() {
     cloudToken = '';
     for (const field of ['url', 'key', 'token']) find('cloud-' + field).value = '';
     find('cloud-secret').hidden = true;
+  }
+
+  function readCloudCache(target) {
+    try {
+      const raw = JSON.parse(localStorage.getItem(cacheKey(target)) || 'null');
+      if (
+        !raw ||
+        !Number.isSafeInteger(raw.revision) ||
+        raw.revision < 0 ||
+        typeof raw.linked !== 'boolean' ||
+        !raw.records ||
+        Array.isArray(raw.records) ||
+        Object.keys(raw.records).length > CLOUD_WINDOW
+      )
+        return null;
+      const today = jstDate();
+      const first = jstDate(Date.now(), 1 - CLOUD_WINDOW);
+      const totals = Object.entries(raw.records)
+        .filter(([day]) => day >= first && day <= today)
+        .map(([date, row]) => ({ date, steps: row.steps, updated: row.updated }));
+      return {
+        revision: raw.revision,
+        linked: raw.linked,
+        records: cloudRows(totals, first, today),
+      };
+    } catch {
+      // This cache is reconstructible from the owner's server archive.
+      return null;
+    }
+  }
+
+  function displayRecords(local) {
+    return combineCloudRecords(local, cloudCache?.records || {}).records;
+  }
+
+  function saveCloudCache(target, next) {
+    // The revision advances only together with its cache; a failed save retries safely.
+    const encoded = JSON.stringify(next);
+    if (localStorage.getItem(cacheKey(target)) !== encoded)
+      localStorage.setItem(cacheKey(target), encoded);
+    cloudCache = next;
+    const local = read(target);
+    records = displayRecords(local);
+    render();
+    return combineCloudRecords(local, next.records).conflicts;
   }
 
   async function cloudAction(action) {
@@ -286,6 +379,23 @@ function start() {
         await window.portalStepsCloud(target, 'revoke');
         check();
         clearCloudSecret();
+      } else if (action === 'archive') {
+        const month = cloudMonth.value;
+        if (!validDay(month + '-01') || month > jstDate().slice(0, 7))
+          throw Error('対象月を選択してください。');
+        const result = await window.portalStepsCloud(target, 'read', { p_month: month + '-01' });
+        check();
+        const csv = archiveCsv(result.totals, month);
+        const link = element('a');
+        const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+        link.href = url;
+        link.download = 'nexus-steps-' + month + '.csv';
+        document.body.append(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+        find('cloud-status').textContent = month + ' のクラウド記録を出力しました。';
+        return;
       } else if (action === 'test') {
         if (!cloudToken) return;
         const result = await window.portalStepsCloud(target, 'test', {
@@ -297,21 +407,24 @@ function start() {
         find('cloud-status').textContent = '接続テスト成功（歩数は保存していません）。';
         return;
       }
-      const result = await window.portalStepsCloud(target, 'read');
+      const cached = readCloudCache(target);
+      const result = await window.portalStepsCloud(
+        target,
+        'read',
+        cached ? { p_after: cached.revision } : {},
+      );
       check();
-      if (typeof result?.linked !== 'boolean') throw Error('クラウド応答が無効です。');
-      const previous = read(target);
-      const merged = mergeCloudTotals(previous, result.totals);
-      if (merged.records !== previous) save(target, merged.records);
+      // A concurrent tab may have committed a newer revision while this request was in flight.
+      const latest = readCloudCache(target);
+      const merged = applyCloudDelta(latest || cached, result);
+      const conflicts = saveCloudCache(target, merged);
       find('cloud-status').textContent =
-        (result.linked ? '連携中' : '未連携') +
+        (merged.linked ? '連携中' : '未連携') +
         ' ／ 最終受信：' +
         (result.lastReceived
           ? new Date(result.lastReceived).toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo' })
           : '未受信') +
-        (merged.conflicts
-          ? ' ／ 既存記録との競合 ' + merged.conflicts + '日（上書きせず保持）'
-          : '');
+        (conflicts ? ' ／ 既存記録との競合 ' + conflicts + '日（上書きせず保持）' : '');
     } catch {
       if (generation === cloudGeneration && target === scope && target === currentScope())
         find('cloud-status').textContent =
@@ -324,7 +437,7 @@ function start() {
     }
   }
 
-  for (const action of ['pair', 'revoke', 'pull', 'test'])
+  for (const action of ['pair', 'revoke', 'pull', 'test', 'archive'])
     find('cloud-' + action).addEventListener('click', () =>
       cloudAction(action === 'pull' ? 'read' : action),
     );
@@ -387,6 +500,9 @@ function start() {
     pendingPhone = null;
     try {
       const previous = read(scope);
+      const visible = displayRecords(previous)[payload.date];
+      if (!previous[payload.date] && visible && visible.steps !== payload.steps)
+        throw Error('クラウド歩数と競合しました。手動で確認してください。');
       const next = acceptPhoneTotal(previous, payload, localStorage.getItem(tokenKey(scope)));
       if (next !== previous) save(scope, next);
       find('phone-status').textContent = 'スマホから歩数を取り込みました。';
@@ -492,6 +608,9 @@ function start() {
       cloudBusy = false;
       clearCloudSecret();
       cloudNextPoll = 0;
+      cloudCache = null;
+      cloudMonth.value = jstDate().slice(0, 7);
+      cloudMonth.max = cloudMonth.value;
       find('cloud-status').textContent = '未確認';
     }
     updateVisibility();
@@ -506,7 +625,8 @@ function start() {
     find('link').hidden = true;
     try {
       if (scope) {
-        records = read(scope);
+        cloudCache = scope === 'guest' ? null : readCloudCache(scope);
+        records = displayRecords(read(scope));
         available = true;
       } else find('status').textContent = '保存先を確認しています。';
     } catch (error) {
@@ -523,7 +643,7 @@ function start() {
       throw Error('アカウントが切り替わりました。再度操作してください。');
     if (Object.keys(next).length > MAX_DAYS) throw Error('記録の保存上限に達しました。');
     localStorage.setItem(key(target), JSON.stringify(next));
-    records = next;
+    records = displayRecords(next);
     render();
   }
 
@@ -543,9 +663,10 @@ function start() {
       )
         throw Error('日付と歩数を確認してください。');
       const previous = read(target);
+      const displayed = displayRecords(previous);
       if (
-        previous[day] &&
-        previous[day].steps !== steps &&
+        displayed[day] &&
+        displayed[day].steps !== steps &&
         !window.confirm(day + ' の歩数を修正しますか？')
       )
         return;
@@ -566,7 +687,14 @@ function start() {
       if (file.size > 300000) throw Error('CSVファイルが大きすぎます。');
       const totals = parseStepsCsv(await file.text());
       if (target !== currentScope()) throw Error('アカウントが切り替わりました。');
-      save(target, addTotals(read(target), totals));
+      const previous = read(target);
+      const displayed = displayRecords(previous);
+      for (const [day, steps] of Object.entries(totals)) {
+        const existing = displayed[day];
+        if (existing && existing.steps !== steps)
+          throw Error(day + ' の記録が異なります。手動で修正してから取り込んでください。');
+      }
+      save(target, addTotals(previous, totals));
       find('status').textContent = 'CSVを取り込みました（同一日の同一値は重複保存しません）。';
     } catch (error) {
       find('status').textContent = error.message;
@@ -615,7 +743,7 @@ function start() {
   window.addEventListener('nexus-discovery-context', refresh);
   window.addEventListener('storage', (event) => {
     if (event.key === hiddenKey && scope === 'guest') updateVisibility();
-    if (scope && event.key === key(scope)) {
+    if (scope && (event.key === key(scope) || event.key === cacheKey(scope))) {
       available = false;
       refresh();
     }
@@ -631,6 +759,7 @@ function start() {
       !document.hidden &&
       !station.closest('#homePane')?.hidden &&
       cloudReady() &&
+      (cloudCache === null || cloudCache.linked) &&
       Date.now() >= cloudNextPoll
     )
       cloudAction('read');
@@ -640,7 +769,8 @@ function start() {
       refresh();
       updateVisibility();
       render();
-      if (cloudReady() && Date.now() >= cloudNextPoll) cloudAction('read');
+      if (cloudReady() && (cloudCache === null || cloudCache.linked) && Date.now() >= cloudNextPoll)
+        cloudAction('read');
     }
   });
   refresh();

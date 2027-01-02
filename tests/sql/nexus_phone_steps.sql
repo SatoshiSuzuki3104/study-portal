@@ -12,7 +12,7 @@ set local role anon;
 do $$
 declare today date := (now() at time zone 'Asia/Tokyo')::date;
 begin
-  if has_function_privilege('public.nexus_phone_steps_read()', 'EXECUTE') or
+  if has_function_privilege('public.nexus_phone_steps_read(bigint,date)', 'EXECUTE') or
      has_table_privilege('public.nexus_phone_step_totals', 'SELECT') then
     raise exception 'anonymous read access';
   end if;
@@ -51,6 +51,45 @@ begin
   if jsonb_array_length(result->'totals') <> 1 or
      (result->'totals'->0->>'steps')::integer <> 100 then
     raise exception 'duplicate or decrease corrupted daily total';
+  end if;
+end;
+$$;
+-- Seed more than ten years of synthetic historical rows as the disposable DB admin.
+reset role;
+insert into public.nexus_phone_step_totals(owner_id, day, steps, revision)
+select '00000000-0000-4000-8000-0000000000a1', (now() at time zone 'Asia/Tokyo')::date - i, 42, i + 2
+from generate_series(1, 3660) as i;
+update public.nexus_phone_step_links set revision = 3662
+  where owner_id = '00000000-0000-4000-8000-0000000000a1';
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-0000000000a1', true);
+do $$
+declare result jsonb := public.nexus_phone_steps_read();
+old_month date := date_trunc('month', (now() at time zone 'Asia/Tokyo')::date - 3659)::date;
+begin
+  if jsonb_array_length(result->'totals') <> 124 or (result->>'revision')::bigint <> 3662 then
+    raise exception 'snapshot exceeds bounded window';
+  end if;
+  if jsonb_array_length(public.nexus_phone_steps_read(3662)->'totals') <> 0 then
+    raise exception 'unchanged delta returned data';
+  end if;
+  if jsonb_array_length(public.nexus_phone_steps_read(null, old_month)->'totals') not between 1 and 31 then
+    raise exception 'archive month inaccessible or unbounded';
+  end if;
+end;
+$$;
+reset role;
+set local role anon;
+select public.nexus_phone_steps_receive(repeat('a',64), false, (now() at time zone 'Asia/Tokyo')::date, 101);
+select public.nexus_phone_steps_receive(repeat('a',64), false, (now() at time zone 'Asia/Tokyo')::date, 101);
+reset role;
+set local role authenticated;
+do $$
+declare result jsonb := public.nexus_phone_steps_read(3662);
+begin
+  if jsonb_array_length(result->'totals') <> 1 or (result->>'revision')::bigint <> 3663
+    or (result->'totals'->0->>'steps')::integer <> 101 then
+    raise exception 'delta missing change or duplicate incremented revision';
   end if;
 end;
 $$;

@@ -23,7 +23,7 @@ def run(engine_name):
         <script>
         let scope = 'guest';
         window.portalDiscoveryContext = () => ({scope});
-        let cloudRows = [], cloudLinked = false, cloudCalls = [];
+        let cloudRows = [], cloudLinked = false, cloudCalls = [], cloudRevision = 0;
         window.portalStepsCloud = async (target, action, payload) => {
           if (target !== scope || target === 'guest') throw Error('wrong scope');
           cloudCalls.push({target, action, payload});
@@ -33,7 +33,9 @@ def run(engine_name):
           }
           if (action === 'test') return {ok: true, test: true};
           if (action === 'revoke') cloudLinked = false;
-          return {linked: cloudLinked, lastReceived: null, totals: cloudRows};
+          return {linked: cloudLinked, lastReceived: null, revision: cloudRevision,
+            totals: payload?.p_month ? cloudRows.filter(row => row.date.startsWith(payload.p_month.slice(0, 7))) :
+              payload?.p_after === cloudRevision ? [] : cloudRows};
         };
         </script>
         <link rel="stylesheet" href="/frontend/home/pedometer.css">
@@ -187,16 +189,47 @@ def run(engine_name):
         assert page.evaluate("cloudCalls.at(-1).payload.p_test === true")
         expect(root.locator("[data-today]")).to_have_text("未取得")
         page.evaluate(
-            "day => cloudRows = [{date: day, steps: 6543, updated: new Date().toISOString()}]", day
+            """day => { cloudRevision++;
+              cloudRows = [{date: day, steps: 6543, updated: new Date().toISOString()}]; }""",
+            day,
         )
         root.get_by_role("button", name="今すぐ歩数同期").click()
         expect(root.locator("[data-today]")).to_have_text("6,543 歩")
         root.get_by_role("button", name="今すぐ歩数同期").click()
         expect(root.locator("[data-today]")).to_have_text("6,543 歩")
+        assert page.evaluate("cloudCalls.at(-1).payload.p_after === 1")
+        assert page.evaluate("localStorage.getItem('nexus.home.steps.v1:cloud-account') === null")
+        # A full legacy store must never block the current cloud chart or be overwritten.
+        page.evaluate(
+            """day => {
+              const date = new Date(day + 'T00:00:00Z');
+              const rows = {};
+              for (let i = 1; i <= 3660; i++) {
+                const key = new Date(date.getTime()-i*86400000).toISOString().slice(0,10);
+                rows[key] = {steps: 42, source:'手入力', updated:date.toISOString()};
+              }
+              localStorage.setItem('nexus.home.steps.v1:cloud-account',JSON.stringify(rows));
+              window.dispatchEvent(new StorageEvent('storage',{key:'nexus.home.steps.v1:cloud-account'}));
+            }""",
+            day,
+        )
+        expect(root.locator("[data-today]")).to_have_text("6,543 歩")
+        page.evaluate("cloudRevision++; cloudRows[0].steps = 7000")
+        root.get_by_role("button", name="今すぐ歩数同期").click()
+        expect(root.locator("[data-today]")).to_have_text("7,000 歩")
+        assert page.evaluate(
+            "Object.keys(JSON.parse(localStorage.getItem('nexus.home.steps.v1:cloud-account'))).length === 3660"
+        )
+        root.locator("[data-cloud-month]").fill(day[:7])
+        with page.expect_download() as exported:
+            root.get_by_role("button", name="対象月のCSVを取得").click()
+        assert exported.value.suggested_filename == f"nexus-steps-{day[:7]}.csv"
+        assert exported.value.path().read_text(encoding="utf-8") == f"date,steps\n{day},7000"
+        assert page.evaluate("cloudCalls.at(-1).payload.p_month") == day[:7] + "-01"
         root.get_by_role("button", name="クラウド連携を解除").click()
         expect(root.locator("[data-cloud-secret]")).to_be_hidden()
         expect(root.locator("[data-cloud-status]")).to_contain_text("未連携")
-        expect(root.locator("[data-today]")).to_have_text("6,543 歩")
+        expect(root.locator("[data-today]")).to_have_text("7,000 歩")
         page.evaluate("scope = 'guest'; window.dispatchEvent(new Event('nexus-discovery-context'))")
         expect(root.locator("[data-cloud-panel]")).to_be_hidden()
         expect(root.locator("[data-today]")).to_have_text("8,420 歩")

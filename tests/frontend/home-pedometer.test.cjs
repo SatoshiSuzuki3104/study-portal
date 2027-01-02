@@ -70,3 +70,51 @@ test('cloud snapshots preserve manual, CSV and legacy phone totals; same values 
     mergeCloudTotals(existing, [{ ...rows[2], date: '2027-01-03' }], '2027-01-02'),
   );
 });
+
+test('bounded cloud cache and revision delta preserve history even when local storage has 3660 days', async () => {
+  const { applyCloudDelta, mergeCloudTotals, archiveCsv, jstDate } =
+    await import('../../frontend/home/pedometer.mjs');
+  const today = '2027-01-02';
+  const now = Date.parse(today);
+  const row = (offset, steps = 42) => ({
+    date: jstDate(now, offset),
+    steps,
+    updated: '2027-01-02T00:00:00Z',
+  });
+  const full = Array.from({ length: 124 }, (_, i) => row(-i));
+  const cache = applyCloudDelta(null, { linked: true, revision: 3661, totals: full }, today);
+  assert.equal(Object.keys(cache.records).length, 124);
+  const unchanged = applyCloudDelta(cache, { linked: true, revision: 3661, totals: [] }, today);
+  assert.deepEqual(unchanged, cache);
+  const next = applyCloudDelta(
+    cache,
+    { linked: true, revision: 3662, totals: [row(0, 99)] },
+    today,
+  );
+  assert.equal(next.records[today].steps, 99);
+  assert.equal(Object.keys(next.records).length, 124);
+  assert.equal(applyCloudDelta(next, { linked: true, revision: 3661, totals: full }, today), next);
+  assert.throws(() =>
+    applyCloudDelta(cache, { linked: true, revision: 3662, totals: [...full, row(-124)] }, today),
+  );
+  assert.throws(() =>
+    applyCloudDelta(next, { linked: true, revision: 3663, totals: [row(0, 0)] }, today),
+  );
+  const local = Object.fromEntries(
+    Array.from({ length: 3660 }, (_, i) => {
+      const r = row(-i - 1);
+      return [r.date, { steps: r.steps, source: 'CSV', updated: r.updated }];
+    }),
+  );
+  const view = mergeCloudTotals(local, [row(0, 99)], today);
+  assert.equal(Object.keys(local).length, 3660);
+  assert.equal(Object.keys(view.records).length, 3661);
+  assert.equal(view.records[today].steps, 99);
+  const rolled = applyCloudDelta(next, { linked: true, revision: 3662, totals: [] }, '2027-01-03');
+  assert.equal(Object.keys(rolled.records).length, 123);
+  assert.equal(
+    archiveCsv([row(-3660)], row(-3660).date.slice(0, 7), today),
+    'date,steps\n' + row(-3660).date + ',42',
+  );
+  assert.throws(() => archiveCsv([row(0)], '2017-01', today));
+});
