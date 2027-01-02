@@ -148,6 +148,8 @@ test('install caches all declared app files and preserves compatibility entrypoi
   assert.equal(w.skipped(), true);
   for (const asset of [
     'assets/startup/observers.webp',
+    'frontend/ui/sakuga-vfx.mjs?v=1',
+    'frontend/vendor/sakuga-vfx/core.js',
     'frontend/home/counter.mjs?v=2',
     'frontend/home/achievements.mjs',
     'frontend/home/hidden-birds.css?v=7',
