@@ -318,26 +318,21 @@ test('card retries shorten the previous interval once per day and recover on the
   }
 });
 
-test('one-handed swipe uses four cardinal directions and mirrors both horizontal grades', () => {
+test('long press uses only the left semicircle with a dead zone and hysteresis', () => {
   const html = fs.readFileSync('技術資格 Study Portal Ver.2.6.html', 'utf8');
   const start = html.indexOf('function homeReviewCorrect');
   const end = html.indexOf('function recordCardReview', start);
   const { swipe, correct } = vm.runInNewContext(
     html.slice(start, end) + '\n({swipe: homeReviewSwipe, correct: homeReviewCorrect})',
   );
-  for (const hand of ['right', 'left']) {
-    assert.equal(swipe(4, -60, hand), '今理解');
-    assert.equal(swipe(4, 60, hand), '間違えた');
-    assert.equal(swipe(10, 10, hand), null);
-    const inward = hand === 'right' ? -60 : 60;
-    assert.equal(swipe(inward, 0, hand), '分からない');
-    assert.equal(swipe(inward, -35, hand), '分からない');
-    assert.equal(swipe(-inward, 0, hand), '理解してる');
-    assert.equal(swipe(-inward, 35, hand), '理解してる');
-    assert.equal(swipe(inward, 60, hand), null);
-    assert.equal(swipe(27, 0, hand), null);
-    assert.equal(swipe(28, 0, hand), hand === 'right' ? '理解してる' : '分からない');
-  }
+  assert.equal(swipe(0, -15), '今理解');
+  assert.equal(swipe(-20, -20), '分からない');
+  assert.equal(swipe(-20, 20), '間違えた');
+  assert.equal(swipe(0, 15), '理解してる');
+  assert.equal(swipe(1, -60), null);
+  assert.equal(swipe(0, 14), null);
+  assert.equal(swipe(-40, 1, '分からない'), '分からない');
+  assert.equal(swipe(-40, 4, '分からない'), '間違えた');
   for (const result of ['理解できた', '理解してる', '今理解']) assert.equal(correct(result), true);
   for (const result of ['分からない', '間違えた']) assert.equal(correct(result), false);
 });
