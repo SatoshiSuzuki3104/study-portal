@@ -90,3 +90,44 @@
 .nx-steps input[type='file'] {
   max-width: 100%;
 }
+.nx-steps-daily {
+  display: flex;
+  flex-direction: column-reverse;
+  overflow: hidden;
+  background: #8993a4;
+}
+.nx-steps-column[role='button'] {
+  cursor: pointer;
+}
+.nx-steps-column[role='button']:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+.nx-steps-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.nx-steps-key i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  margin-right: 4px;
+}
+.nx-steps-part-0 {
+  background: #f28b24;
+}
+.nx-steps-part-1 {
+  background: #22965a;
+}
+.nx-steps-part-2 {
+  background: #8853d3;
+}
+.nx-steps-part-3 {
+  background: #8993a4;
+}
+.nx-steps-breakdown {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}

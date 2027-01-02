@@ -193,7 +193,7 @@ def run(engine_name):
         expect(root.locator("[data-today]")).to_have_text("未取得")
         page.evaluate(
             """day => { cloudRevision++;
-              cloudRows = [{date: day, steps: 6543, updated: new Date().toISOString()}]; }""",
+              cloudRows = [{date: day, steps: 6543, periods:[1234,2309,3000], updated: new Date().toISOString()}]; }""",
             day,
         )
         root.get_by_role("button", name="今すぐ歩数同期").click()
@@ -202,6 +202,16 @@ def run(engine_name):
         expect(root.locator("[data-today]")).to_have_text("6,543 歩")
         assert page.evaluate("cloudCalls.at(-1).payload.p_after === 1")
         assert page.evaluate("localStorage.getItem('nexus.home.steps.v1:cloud-account') === null")
+        root.locator("[data-mode]").select_option("day")
+        stack = root.locator(".nx-steps-daily").last
+        expect(stack.locator("i")).to_have_count(3)
+        stack.click()
+        expect(root.locator(".nx-steps-breakdown")).to_contain_text("朝 1,234歩")
+        expect(root.locator(".nx-steps-breakdown")).to_contain_text("昼 2,309歩")
+        expect(root.locator(".nx-steps-breakdown")).to_contain_text("夜 3,000歩")
+        assert stack.evaluate(
+            "el => el.children[0].offsetTop > el.children[1].offsetTop && el.children[1].offsetTop > el.children[2].offsetTop"
+        )
         # A full legacy store must never block the current cloud chart or be overwritten.
         page.evaluate(
             """day => {
@@ -217,7 +227,7 @@ def run(engine_name):
             day,
         )
         expect(root.locator("[data-today]")).to_have_text("6,543 歩")
-        page.evaluate("cloudRevision++; cloudRows[0].steps = 7000")
+        page.evaluate("cloudRevision++; cloudRows[0].steps = 7000; cloudRows[0].periods = null")
         root.get_by_role("button", name="今すぐ歩数同期").click()
         expect(root.locator("[data-today]")).to_have_text("7,000 歩")
         assert page.evaluate(
