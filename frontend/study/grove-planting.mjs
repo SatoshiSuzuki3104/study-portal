@@ -170,3 +170,164 @@ export function rootClearance(root, y, radiusX, radiusY) {
 export function meadowPlantFootprint(cell) {
   return { x: cell.x, y: cell.y, rx: 48 * cell.size, ry: 18 * cell.size };
 }
+
+// Versioned, normalized persisted positions. V1 is replayed by backup validation;
+// do not change its geometry or random sequence without a new version.
+export const MEADOW_LAYOUT_VERSION = 1;
+const MEADOW_WIDTH = 1200;
+const MEADOW_HEIGHT = 800;
+const POSITION_UNITS = 10000;
+const SIZE_UNITS = 1000000;
+const MEADOW_BOUNDS = { left: 93, right: 1107, top: 330, bottom: 740 };
+const MEADOW_OPENINGS = [
+  { x: 620, y: 537, rx: 46, ry: 55 },
+  { x: 557, y: 655, rx: 46, ry: 64 },
+];
+const meadowSize = (y) => 0.45 + ((y - 324) / 410) * 0.204;
+
+export function meadowPosition(x, y) {
+  return {
+    x: Math.round((x / MEADOW_WIDTH) * POSITION_UNITS),
+    y: Math.round((y / MEADOW_HEIGHT) * POSITION_UNITS),
+  };
+}
+
+function storedPosition(x, y, size) {
+  return { ...meadowPosition(x, y), size: Math.round(size * SIZE_UNITS) };
+}
+
+export function meadowCell(position, order) {
+  if (position === null || position === undefined) return null;
+  return {
+    i: order,
+    order,
+    x: (position.x / POSITION_UNITS) * MEADOW_WIDTH,
+    y: (position.y / POSITION_UNITS) * MEADOW_HEIGHT,
+    size: position.size / SIZE_UNITS,
+  };
+}
+
+// Exact old meadow order/size, rounded to a fraction of a scene pixel.
+// Only the first explicit layout snapshots these anchors, so legacy saves are
+// not rewritten or rearranged. Source and target islands retain independent IDs.
+function legacyMeadowLayout(ids) {
+  const slots = [
+    11, 1, 23, 5, 14, 3, 21, 8, 17, 10, 2, 19, 7, 24, 0, 12, 16, 4, 22, 6, 18, 9, 15, 13, 20,
+  ];
+  const legacyNoise = (i) => {
+    const value = Math.sin(i * 78.233 + 4.17) * 43758.5453;
+    return value - Math.floor(value);
+  };
+  return ids.map((treeId, order) => {
+    const slot = slots[order];
+    const row = Math.floor(slot / 5);
+    const column = slot % 5;
+    const x = 116 + column * 214 + [0, 108, 4, 112, 8][row] + (legacyNoise(slot + 35) - 0.5) * 8;
+    const y = 324 + row * 91 + legacyNoise(slot + 15) * 11;
+    return { treeId, position: storedPosition(x, y, 0.45 + row * 0.051) };
+  });
+}
+
+export function latestMeadowLayout(events, island) {
+  for (let i = events.length - 1; i >= 0; i--) {
+    const event = events[i];
+    if (event.island === island && event.layoutVersion === MEADOW_LAYOUT_VERSION)
+      return event.layout;
+  }
+  return null;
+}
+
+export function meadowPlantingMode(events) {
+  for (let i = events.length - 1; i >= 0; i--) {
+    if (events[i].type === 'planting-mode') return events[i].mode;
+  }
+  return 'auto';
+}
+
+function layoutFootprint(cell) {
+  return { x: cell.x, y: cell.y, rx: 78 * cell.size, ry: 40 * cell.size };
+}
+
+// A complete island snapshot belongs to the immutable award/fusion/placement
+// event. Unplaced rewards are represented by null, not by deleting a tree.
+// A failed manual proposal throws; an auto proposal with no space preserves the
+// existing position (or leaves the newly earned tree available for later planting).
+export function planMeadowLayout({ activeIds, baselineIds, previous, treeId, mode, target, seed }) {
+  const validIds = (ids) =>
+    Array.isArray(ids) &&
+    ids.length <= 25 &&
+    ids.every((id) => typeof id === 'string' && id.length > 0) &&
+    new Set(ids).size === ids.length;
+  if (
+    !validIds(activeIds) ||
+    !validIds(baselineIds) ||
+    !activeIds.includes(treeId) ||
+    !['auto', 'manual', 'hold'].includes(mode)
+  )
+    throw Error('植栽記録が不正です');
+  const base = previous ?? legacyMeadowLayout(baselineIds);
+  const positions = new Map(base.map((row) => [row.treeId, row.position]));
+  const prior = positions.get(treeId) ?? null;
+  const occupied = activeIds
+    .filter((id) => id !== treeId)
+    .map((id, order) => meadowCell(positions.get(id), order))
+    .filter(Boolean)
+    .map(layoutFootprint);
+  const footprint = ({ y }) => ({ rx: 78 * meadowSize(y), ry: 40 * meadowSize(y) });
+  const options = {
+    bounds: MEADOW_BOUNDS,
+    occupied,
+    blocked: MEADOW_OPENINGS,
+    footprint,
+    seed: String(seed) + ':meadow-v1:' + treeId,
+  };
+  let position = prior;
+  if (mode === 'hold') {
+    if (prior !== null) throw Error('植栽済み個体を保留にできません');
+  } else {
+    if (
+      mode === 'manual' &&
+      (!target ||
+        !Number.isSafeInteger(target.x) ||
+        !Number.isSafeInteger(target.y) ||
+        target.x < 0 ||
+        target.x > POSITION_UNITS ||
+        target.y < 0 ||
+        target.y > POSITION_UNITS)
+    )
+      throw Error('植栽座標が不正です');
+    const point =
+      mode === 'manual'
+        ? {
+            x: (target.x / POSITION_UNITS) * MEADOW_WIDTH,
+            y: (target.y / POSITION_UNITS) * MEADOW_HEIGHT,
+          }
+        : undefined;
+    const site = naturalPlantingSite({ ...options, mode, target: point });
+    if (site) {
+      const rounded = storedPosition(site.x, site.y, meadowSize(site.y));
+      const cell = meadowCell(rounded, 0);
+      // Validate the actually saved coordinate, not just the unrounded candidate.
+      if (naturalPlantingSite({ ...options, mode: 'manual', target: cell })) position = rounded;
+      else if (mode === 'manual') throw Error('この位置には植えられません');
+    } else if (mode === 'manual') throw Error('この位置には植えられません');
+  }
+  return activeIds.map((id) => ({
+    treeId: id,
+    position: id === treeId ? position : (positions.get(id) ?? null),
+  }));
+}
+
+export function demoMeadowLayout(ids, seed) {
+  let previous = [];
+  for (const [index, treeId] of ids.entries())
+    previous = planMeadowLayout({
+      activeIds: ids.slice(0, index + 1),
+      baselineIds: [],
+      previous,
+      treeId,
+      mode: 'auto',
+      seed,
+    });
+  return previous;
+}

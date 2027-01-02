@@ -518,3 +518,109 @@ test('growth clock and harvest start markers survive exact transfer and reject i
     await assert.rejects(backup.createGroveBackup(invalid, scope, at, qualifications));
   }
 });
+
+test('meadow placements: legacy anchors, automatic awards, manual holding and backup audit', async () => {
+  const [backup, core, adapter, ecosystem, log] = await modules;
+  const { meadowCell, meadowPlantingMode, planMeadowLayout } =
+    await import('../../frontend/study/grove-planting.mjs');
+  const { forestPlots } = await import('../../frontend/study/grove-scene.mjs');
+  const ledger = core.emptyLedger();
+  const award = (id, minutes, end) => {
+    ledger.sessions.push({
+      id,
+      qualification: qualifications[0],
+      subject: '',
+      mode: 'nexus',
+      review: false,
+      start: end - minutes * 60_000,
+      end,
+    });
+    adapter.enqueueGroveStudy(ledger, id);
+    adapter.claimGroveStudy(ledger, scope, 'layout-fixture', end);
+    log.syncTrees(ledger, scope, end);
+  };
+  award('legacy-layout', 25, at);
+  // Simulated backup from before v1 (no coordinate fields on the original event).
+  for (const event of ledger.grove.ecosystem.events) {
+    delete event.layout;
+    delete event.layoutVersion;
+  }
+  const legacy = await backup.createGroveBackup(ledger, scope, at, qualifications);
+  const firstId = ledger.grove.ecosystem.trees[0].id;
+  assert.equal(ecosystem.groundMeadowLayout(ledger.grove.ecosystem, 0), null);
+  award('auto-layout', 25, at + 25 * 60_000);
+  const auto = ecosystem.groundMeadowLayout(ledger.grove.ecosystem, 0);
+  assert.equal(auto.length, 2);
+  assert.ok(auto.every((row) => row.position));
+  const legacyCell = meadowCell(auto[0].position, 0);
+  const oldCell = forestPlots('meadow')[0];
+  assert.ok(Math.abs(legacyCell.x - oldCell.x) < 0.07);
+  assert.ok(Math.abs(legacyCell.y - oldCell.y) < 0.05);
+  assert.equal(legacyCell.size, oldCell.size);
+  const changeAt = at + 26 * 60_000;
+  ledger.grove.ecosystem = ecosystem.setMeadowPlantingMode(
+    ledger.grove.ecosystem,
+    { id: 'manual-mode', scope, at: changeAt, mode: 'manual' },
+    changeAt,
+  );
+  assert.equal(meadowPlantingMode(ledger.grove.ecosystem.events), 'manual');
+  award('manual-layout', 25, at + 51 * 60_000);
+  const held = ecosystem.groundMeadowLayout(ledger.grove.ecosystem, 0);
+  assert.deepEqual(held.slice(0, 2), auto);
+  assert.equal(held[2].position, null);
+  assert.equal(ledger.grove.ecosystem.earnedTrees, 3);
+  assert.deepEqual(adapter.availableHarvestOrdinals(ledger.grove.ecosystem), [1, 2, 3]);
+  const ids = ledger.grove.ecosystem.trees.map((tree) => tree.id);
+  let target;
+  for (let x = 2000; x <= 8000 && !target; x += 1000) {
+    try {
+      planMeadowLayout({
+        activeIds: ids,
+        baselineIds: ids,
+        previous: held,
+        treeId: held[2].treeId,
+        mode: 'manual',
+        target: { x, y: 6000 },
+        seed: ledger.grove.ecosystem.seed,
+      });
+      target = { x, y: 6000 };
+    } catch {
+      // The fixture deliberately contains a prior auto-positioned tree.
+    }
+  }
+  assert.ok(target);
+  const event = {
+    id: 'manual-coordinate',
+    scope,
+    island: 0,
+    treeId: held[2].treeId,
+    mode: 'manual',
+    target,
+    at: at + 52 * 60_000,
+  };
+  const before = structuredClone(ledger.grove.ecosystem);
+  assert.throws(() =>
+    ecosystem.placeMeadowTree(before, { ...event, target: { x: 0, y: 0 } }, event.at),
+  );
+  ledger.grove.ecosystem = ecosystem.placeMeadowTree(before, event, event.at);
+  const placed = ecosystem.groundMeadowLayout(ledger.grove.ecosystem, 0);
+  assert.deepEqual(placed.slice(0, 2), auto);
+  assert.deepEqual({ x: placed[2].position.x, y: placed[2].position.y }, event.target);
+  assert.deepEqual(ledger.grove.ecosystem.trees, before.trees);
+  assert.deepEqual(ledger.grove.ecosystem.inventory, before.inventory);
+  assert.equal(
+    ecosystem.placeMeadowTree(ledger.grove.ecosystem, event, event.at),
+    ledger.grove.ecosystem,
+  );
+  const file = await backup.createGroveBackup(ledger, scope, event.at, qualifications);
+  const data = await backup.verifyGroveBackup(file, scope, event.at, qualifications);
+  assert.deepEqual(ecosystem.groundMeadowLayout(data.grove.ecosystem, 0), placed);
+  assert.equal(data.grove.ecosystem.trees[0].id, firstId);
+  const altered = structuredClone(ledger);
+  altered.grove.ecosystem.events.at(-1).layout[0].position.x += 1;
+  await assert.rejects(backup.createGroveBackup(altered, scope, event.at, qualifications));
+  const invented = structuredClone(ledger);
+  invented.grove.ecosystem.events.at(-1).layout[2].treeId = 'not-earned';
+  await assert.rejects(backup.createGroveBackup(invented, scope, event.at, qualifications));
+  assert.ok(await backup.verifyGroveBackup(legacy, scope, event.at, qualifications));
+});

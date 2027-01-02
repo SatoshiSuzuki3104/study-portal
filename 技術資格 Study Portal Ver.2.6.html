@@ -266,7 +266,9 @@ html:has(#storageStartup:not([hidden])){overflow:hidden}
   align-items: center;
   gap: 6px;
 }
-#homeReview .homeReviewSwipe, #homeReview .homeReviewHand { display: none; }
+#homeReview .homeReviewDock { display: contents; }
+#homeReview .homeReviewSwipe, #homeReview .homeReviewHand,
+#homeReview .homeReviewDockToggle { display: none; }
 #homeReview .homeReviewControls, #homeReview .homeReviewNav {
   display: flex;
   align-items: center;
@@ -277,6 +279,41 @@ html:has(#storageStartup:not([hidden])){overflow:hidden}
   #homeReview .homeReviewControls { align-items: center; }
   #homeReview .homeReviewNav { flex: 1 1 84px; }
   #homeReview .homeReviewControls button { min-height: 44px; }
+  #homeReview .homeReviewDock {
+    position: fixed;
+    z-index: 8;
+    inset-block-start: max(64px, calc(env(safe-area-inset-top) + 12px));
+    inset-inline-end: max(12px, env(safe-area-inset-right));
+    display: grid;
+    justify-items: end;
+    width: min(224px, calc(100vw - 24px));
+    gap: 4px;
+    pointer-events: none;
+  }
+  #homeReview .homeReviewDock:has(.homeReviewPad[data-hand="left"]) {
+    inset-inline-start: max(12px, env(safe-area-inset-left));
+    inset-inline-end: auto;
+    justify-items: start;
+  }
+  #homeReview .homeReviewDock .homeReviewDockToggle {
+    display: block;
+    margin: 0;
+    pointer-events: auto;
+  }
+  #homeReview .homeReviewDock .homeReviewPad {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    padding: 4px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--panel);
+    box-shadow: 0 4px 16px #0003;
+    pointer-events: auto;
+  }
+  #homeReview .homeReviewDockToggle[aria-expanded="false"] + .homeReviewPad {
+    display: none;
+  }
   #homeReview .homeReviewPad {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 76px minmax(0, 1fr);
@@ -1256,7 +1293,7 @@ function homeReviewSwipe(dx, dy, hand) {
   if (y > x * 1.4) return dy < 0 ? '今理解' : '間違えた';
   if (x > y * 1.4) {
     const inward = hand === 'right' ? dx < 0 : dx > 0;
-    return inward ? '理解してる' : '分からない';
+    return inward ? '分からない' : '理解してる';
   }
   return null;
 }
@@ -2095,6 +2132,14 @@ function setupHomeReview() {
   const face = el('div', '', 'sp32Face');
   face.setAttribute('aria-live', 'polite');
   const actions = el('div', '', 'row homeReviewControls');
+  const dock = el('div', '', 'homeReviewDock');
+  const dockToggle = answerAction('フリック操作を閉じる', () => {
+    const expanded = dockToggle.getAttribute('aria-expanded') === 'false';
+    dockToggle.setAttribute('aria-expanded', String(expanded));
+    dockToggle.textContent = expanded ? 'フリック操作を閉じる' : 'フリック操作を開く';
+  }, 'small homeReviewDockToggle');
+  dockToggle.setAttribute('aria-controls', 'homeReviewFloatingPad');
+  dockToggle.setAttribute('aria-expanded', 'true');
   const filters = el('div', '', 'row');
   filters.setAttribute('role', 'group');
   filters.setAttribute('aria-label', '難易度（複数選択可）');
@@ -2158,7 +2203,7 @@ function setupHomeReview() {
       if (pad.isConnected) toggle.click();
     };
     const directions = new Map([
-      ['今理解', 'up'], ['理解してる', 'inward'], ['分からない', 'outward'], ['間違えた', 'down']
+      ['今理解', 'up'], ['分からない', 'inward'], ['理解してる', 'outward'], ['間違えた', 'down']
     ]);
     for (const [grade, button] of ratings) {
       button.classList.add('homeReviewGrade');
@@ -2575,7 +2620,10 @@ function setupHomeReview() {
     const nav = el('div', '', 'homeReviewNav');
     nav.append(answerAction('前へ', () => move(-1)), toggle,
       answerAction('次へ', () => move(1)));
-    actions.append(nav, oneHandPad(shown, toggle, ratings));
+    const pad = oneHandPad(shown, toggle, ratings);
+    pad.id = 'homeReviewFloatingPad';
+    dock.replaceChildren(dockToggle, pad);
+    actions.append(nav, dock);
     face.append(answerAction('非表示にする', () => {
         const latest = sp32Read('cards')[id];
         if (!latest || !confirm('このカードを非表示にしますか？ 資格学習で復元できます。')) return;

@@ -119,7 +119,9 @@ test('B ground actors respect roots at full occupancy without treating the canop
   assert.deepEqual(rootClearance(root, 500, 20, 8), [452, 548]);
   const plants = naturalMeadowPlots(Array.from({ length: 25 }, (_, i) => ({ id: 'plant:' + i })));
   let canopyCrossings = 0;
-  for (const species of SPECIES.filter((row) => row.biomeId === 'meadow' && row.motion === 'walk')) {
+  for (const species of SPECIES.filter(
+    (row) => row.biomeId === 'meadow' && row.motion === 'walk',
+  )) {
     const entries = plants.map((cell) => ({ cell }));
     const route = animalTrail('meadow', species, 0, entries, 1, [], true);
     assert.ok(route, species.id);
@@ -146,4 +148,31 @@ test('B ground actors respect roots at full occupancy without treating the canop
     }
   }
   assert.ok(canopyCrossings > 0);
+});
+
+test('meadow walk routes avoid roots across depth changes at full occupancy', async () => {
+  const { animalTrail, meadowAnimalRoute, meadowSegmentClear } =
+    await import('../../frontend/study/grove-scene.mjs');
+  const { demoMeadowLayout, meadowCell, meadowPlantFootprint } =
+    await import('../../frontend/study/grove-planting.mjs');
+  const { SPECIES } = await import('../../frontend/study/grove-catalog.mjs');
+  const species = SPECIES.filter((row) => row.biomeId === 'meadow' && row.motion === 'walk');
+  let turns = 0;
+  for (let seed = 0; seed < 12; seed++) {
+    const ids = Array.from({ length: 25 }, (_, i) => 'route:' + seed + ':' + i);
+    const layout = demoMeadowLayout(ids, 'route-seed');
+    assert.ok(layout.every((row) => row.position));
+    const entries = layout.map((row, i) => ({ cell: meadowCell(row.position, i) }));
+    const roots = entries.map(({ cell }) => meadowPlantFootprint(cell));
+    for (const animal of species) {
+      const trail = animalTrail('meadow', animal, 0, entries, 1, [], true);
+      assert.ok(trail);
+      const route = meadowAnimalRoute(animal, trail, entries);
+      assert.ok(route.size >= trail.size);
+      for (let i = 1; i < route.points.length; i++)
+        assert.ok(meadowSegmentClear(route.points[i - 1], route.points[i], roots, route.size));
+      if (route.points.some((point) => point.y !== trail.y)) turns++;
+    }
+  }
+  assert.ok(turns >= 12);
 });

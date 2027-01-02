@@ -466,3 +466,55 @@ test('asymmetric conflict can adopt shared only after both exact archives withou
   );
   assert.deepEqual(nonempty, remote.backup.data);
 });
+
+test('meadow coordinates synchronize exactly; concurrent placement choices remain conflicts', async () => {
+  const { plan, initial, local, base, save } = await fixture();
+  const [, , , , ecosystem] = await modules;
+  const { planMeadowLayout } = await import('../../frontend/study/grove-planting.mjs');
+  const state = initial.grove.ecosystem;
+  const previous = ecosystem.groundMeadowLayout(state, 0);
+  const ids = state.trees.map((tree) => tree.id);
+  const candidates = [];
+  for (let y = 4500; y <= 8500; y += 500) {
+    for (let x = 1500; x <= 8500; x += 1000) {
+      const target = { x, y };
+      try {
+        planMeadowLayout({
+          activeIds: ids,
+          baselineIds: ids,
+          previous,
+          treeId: ids[0],
+          mode: 'manual',
+          target,
+          seed: state.seed,
+        });
+        candidates.push(target);
+      } catch {
+        // Rejected terrain or another plant's mature footprint.
+      }
+    }
+  }
+  assert.ok(candidates.length >= 2);
+  const moved = (id, target) => {
+    const copy = structuredClone(initial);
+    copy.grove.ecosystem = ecosystem.placeMeadowTree(
+      copy.grove.ecosystem,
+      { scope, id, island: 0, treeId: ids[0], mode: 'manual', target, at: now + 1 },
+      now + 1,
+    );
+    return copy;
+  };
+  const phone = await save(moved('phone-place', candidates[0]));
+  const pc = await save(moved('pc-place', candidates[1]));
+  assert.equal((await plan(phone, { revision: 1, backup: local }, base)).action, 'push');
+  assert.equal((await plan(local, { revision: 2, backup: phone }, base)).action, 'pull');
+  const result = await plan(phone, { revision: 2, backup: pc }, base);
+  assert.equal(result.action, 'conflict');
+  assert.equal(result.reason, 'concurrent-changes');
+  const position = ecosystem.groundMeadowLayout(phone.data.grove.ecosystem, 0)[0].position;
+  assert.deepEqual({ x: position.x, y: position.y }, candidates[0]);
+  assert.deepEqual(
+    ecosystem.groundMeadowLayout(phone.data.grove.ecosystem, 0).slice(1),
+    previous.slice(1),
+  );
+});

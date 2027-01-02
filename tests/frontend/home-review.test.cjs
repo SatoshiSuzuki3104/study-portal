@@ -330,13 +330,13 @@ test('one-handed swipe uses four cardinal directions and mirrors both horizontal
     assert.equal(swipe(4, 60, hand), '間違えた');
     assert.equal(swipe(10, 10, hand), null);
     const inward = hand === 'right' ? -60 : 60;
-    assert.equal(swipe(inward, 0, hand), '理解してる');
-    assert.equal(swipe(inward, -35, hand), '理解してる');
-    assert.equal(swipe(-inward, 0, hand), '分からない');
-    assert.equal(swipe(-inward, 35, hand), '分からない');
+    assert.equal(swipe(inward, 0, hand), '分からない');
+    assert.equal(swipe(inward, -35, hand), '分からない');
+    assert.equal(swipe(-inward, 0, hand), '理解してる');
+    assert.equal(swipe(-inward, 35, hand), '理解してる');
     assert.equal(swipe(inward, 60, hand), null);
     assert.equal(swipe(27, 0, hand), null);
-    assert.equal(swipe(28, 0, hand), hand === 'right' ? '分からない' : '理解してる');
+    assert.equal(swipe(28, 0, hand), hand === 'right' ? '理解してる' : '分からない');
   }
   for (const result of ['理解できた', '理解してる', '今理解']) assert.equal(correct(result), true);
   for (const result of ['分からない', '間違えた']) assert.equal(correct(result), false);

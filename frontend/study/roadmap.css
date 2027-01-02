@@ -2134,3 +2134,44 @@
   border-style: dashed;
   cursor: not-allowed;
 }
+
+.nx-grove-placement {
+  display: grid;
+  gap: 6px;
+}
+.nx-grove-placement-controls:not([hidden]) {
+  display: grid;
+  gap: 6px;
+}
+.nx-grove-placement-controls label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.nx-grove-placement-controls input {
+  width: 6em;
+}
+.nx-grove-placement-marker {
+  position: absolute;
+  z-index: 190;
+  width: 7%;
+  height: 5%;
+  border: 2px dashed #ffd3d3;
+  background: #ea5e5444;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.nx-grove-placement-marker[data-valid='true'] {
+  border-color: #e1ffc8;
+  background: #6acb6c44;
+}
+.nx-grove-actor-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+}
+.nx-grove-actor-layer > button {
+  pointer-events: auto;
+}

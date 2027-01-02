@@ -2,6 +2,7 @@
 // The digest detects damaged files; it is not a server signature or an anti-cheat proof.
 import {
   createEcosystem,
+  islandBiome,
   TREES_PER_ISLAND,
   MATERIAL_COLLECTION_STEP,
   GROWTH_DURATION_MS,
@@ -11,6 +12,7 @@ import { TREE_SPECIES, CELESTIAL_FUSIONS, CELESTIAL_PATTERNS } from './grove-tre
 import { GAME_RECIPES, PROCESSING_RECIPES, FANTASY_FLAVOURS } from './grove-cuisine-catalog.mjs';
 import { emptyLedger, mergeBackup } from './roadmap-core.mjs';
 import { emptyGrove, restoreGrove, TREE_MS } from './grove-log.mjs';
+import { MEADOW_LAYOUT_VERSION, planMeadowLayout } from './grove-planting.mjs';
 
 const FORMAT = 'nexus-grove-backup';
 const VERSION = 1;
@@ -176,10 +178,45 @@ function validateEcosystem(game, scope, now, eligible) {
     if (flavour) expected.set(flavour.materialId, (expected.get(flavour.materialId) ?? 0) + 1);
     requireValid(same(Object.fromEntries(used), Object.fromEntries(expected)));
   };
+  // Coordinates are audited as immutable event snapshots. Replay from the
+  // visible legacy order, then preserve every non-target position. This also
+  // makes a shifted/removed position a normal divergent-history conflict.
+  const layouts = new Map();
+  let plantingMode = 'auto';
+  const activeIslandIds = (island) =>
+    game.trees
+      .filter((tree) => tree.island === island && treeStates.get(tree.id) === 'active')
+      .map((tree) => tree.id);
+  const auditLayout = (event, baselineIds, mode, required = false) => {
+    if (event.layoutVersion === undefined && event.layout === undefined) {
+      requireValid(!required);
+      return;
+    }
+    requireValid(
+      event.layoutVersion === MEADOW_LAYOUT_VERSION &&
+        Array.isArray(event.layout) &&
+        validIsland(event.island) &&
+        islandBiome(event.island).id === 'meadow',
+    );
+    const expected = planMeadowLayout({
+      activeIds: activeIslandIds(event.island),
+      baselineIds,
+      previous: layouts.get(event.island) ?? null,
+      treeId: event.treeId,
+      mode,
+      target: event.target,
+      seed: game.seed,
+    });
+    requireValid(same(event.layout, expected));
+    layouts.set(event.island, expected);
+  };
   let ordinal = 0,
     planned = 0;
   for (const [index, event] of game.events.entries()) {
     requireValid(timestamp(event.at, now));
+    const hasLayout = ['tree', 'fusion', 'plant-position'].includes(event.type);
+    requireValid(hasLayout || (event.layout === undefined && event.layoutVersion === undefined));
+    const baselineIds = hasLayout ? activeIslandIds(event.island) : [];
     if (event.type === 'islands') {
       requireValid(
         planned === ordinal &&
@@ -206,6 +243,7 @@ function validateEcosystem(game, scope, now, eligible) {
           event.island === Math.floor((ordinal - 1) / TREES_PER_ISLAND),
       );
       addTree(event, 'tree:milestone:' + ordinal);
+      auditLayout(event, baselineIds, plantingMode === 'manual' ? 'hold' : 'auto');
       const start = growthMarker(event);
       if (start !== undefined) {
         requireValid(start === ordinal * TREE_MS);
@@ -228,6 +266,7 @@ function validateEcosystem(game, scope, now, eligible) {
       );
       for (const id of event.parentIds) treeStates.set(id, 'fused');
       addTree(event, 'tree:fusion:' + event.id);
+      auditLayout(event, baselineIds, plantingMode === 'manual' ? 'hold' : 'auto');
       if (event.constellationId !== undefined) {
         requireValid(
           event.speciesId === 'constellation-v' &&
@@ -236,6 +275,18 @@ function validateEcosystem(game, scope, now, eligible) {
         );
         constellations.set(event.constellationId, event.at);
       }
+    } else if (event.type === 'planting-mode') {
+      requireValid(['auto', 'manual'].includes(event.mode) && event.mode !== plantingMode);
+      plantingMode = event.mode;
+    } else if (event.type === 'plant-position') {
+      requireValid(
+        ['auto', 'manual'].includes(event.mode) &&
+          validIsland(event.island) &&
+          treeStates.get(event.treeId) === 'active' &&
+          trees.get(event.treeId).island === event.island &&
+          trees.get(event.treeId).obtainedAt <= event.at,
+      );
+      auditLayout(event, baselineIds, event.mode, true);
     } else if (event.type === 'exercise') {
       requireValid(
         typeof event.sourceId === 'string' &&
