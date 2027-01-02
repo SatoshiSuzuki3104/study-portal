@@ -638,7 +638,7 @@ def run_grove(browser, width):
     }""")
     report = page.get_by_role("dialog", name="ひびの森の自動処理結果")
     close_button = report.get_by_role("button", name="閉じる", exact=True)
-    contrast = close_button.evaluate("""button => {
+    contrast = """button => {
       const luminance = color => color.match(/[0-9.]+/g).slice(0, 3)
         .map(channel => Number(channel) / 255)
         .map(c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
@@ -646,8 +646,24 @@ def run_grove(browser, width):
       const style = getComputedStyle(button);
       const a = luminance(style.color), b = luminance(style.backgroundColor);
       return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-    }""")
-    assert contrast >= 4.5
+    }"""
+    assert close_button.evaluate(contrast) >= 4.5
+    # Test both normal and primary disabled labels without touching real controls.
+    for variant in ("small", "primary"):
+        sample = page.evaluate_handle(
+            """variant => {
+          const sample = document.createElement('button');
+          sample.disabled = true;
+          sample.className = variant;
+          sample.textContent = '復習';
+          document.body.append(sample);
+          return sample;
+        }""",
+            variant,
+        )
+        assert sample.evaluate("button => getComputedStyle(button).opacity") == "1"
+        assert sample.evaluate(contrast) >= 4.5
+        sample.evaluate("button => button.remove()")
     close_button.click()
     report.wait_for(state="detached")
     launch.click()
