@@ -1,4 +1,4 @@
-// Generated dashboard-only deployment snapshot. Source: nexus-ai/cloud-prompt-contract.v1.json and supabase/functions/nexus-ai-insight/{contract.mjs,index.ts}. No credentials.
+// Generated dashboard-only deployment snapshot. Source: nexus-ai/cloud-prompt-contract.v1.json and supabase/functions/nexus-ai-insight/{contract.mjs,kitchen-photo.mjs,index.ts}. No credentials.
 // Update from the reviewed source, never edit credentials into this file.
 import { decode } from 'npm:jpeg-js@0.4.4';
 const contract = {
@@ -416,9 +416,9 @@ const fail = () => {
   throw Error('Invalid kitchen photo contract');
 };
 // Bound the frame before decoding. The diary scales both sides to at most 960 px.
-function checkFrame(bytes) {
+function checkFrame(bytes: Uint8Array) {
   if (bytes.at(-2) !== 0xff || bytes.at(-1) !== 0xd9) fail();
-  const word = (i) => (bytes[i] << 8) | bytes[i + 1];
+  const word = (i: number) => (bytes[i] << 8) | bytes[i + 1];
   let frame = false;
   for (let pos = 2; pos < bytes.length - 4;) {
     if (bytes[pos++] !== 0xff) fail();
@@ -449,7 +449,7 @@ function checkFrame(bytes) {
   fail();
 }
 
-function validateKitchenPhotoInput(body, decode) {
+function validateKitchenPhotoInput(body: Record<string, unknown>, decodePhoto: typeof decode) {
   if (
     body?.profile !== 'kitchen_photo' ||
     typeof body.recipeId !== 'string' ||
@@ -462,11 +462,11 @@ function validateKitchenPhotoInput(body, decode) {
     body.image.length % 4 !== 0 ||
     !/^\/9j\/[A-Za-z0-9+/]*={0,2}$/.test(body.image)
   )
-    fail();
+    return fail();
   const bytes = Uint8Array.from(atob(body.image), (c) => c.charCodeAt(0));
   checkFrame(bytes);
   // The Edge handler supplies the pinned decoder. Never reserve for an unreadable scan.
-  decode(bytes, {
+  decodePhoto(bytes, {
     useTArray: true,
     tolerantDecoding: false,
     maxResolutionInMP: 1,

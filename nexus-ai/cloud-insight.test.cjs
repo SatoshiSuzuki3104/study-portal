@@ -75,7 +75,15 @@ test('dashboard deployment snapshot contains the exact diagnostic handler', () =
     path.join(root, 'supabase/functions/nexus-ai-insight/kitchen-photo.mjs'),
     'utf8',
   );
-  assert.ok(snapshot.includes(kitchen.replaceAll('export function ', 'function ').trim()));
+  const typedKitchen = kitchen
+    .replaceAll('export function ', 'function ')
+    .replace('checkFrame(bytes)', 'checkFrame(bytes: Uint8Array)')
+    .replace('word = (i)', 'word = (i: number)')
+    .replace(
+      'Input(body, decodePhoto)',
+      'Input(body: Record<string, unknown>, decodePhoto: typeof decode)',
+    );
+  assert.ok(snapshot.includes(typedKitchen.trim()));
   for (const line of source.split('\n').filter((line) => line.includes("from 'npm:"))) {
     assert.ok(snapshot.includes(line));
   }

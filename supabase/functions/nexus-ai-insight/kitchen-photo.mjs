@@ -36,7 +36,7 @@ function checkFrame(bytes) {
   fail();
 }
 
-export function validateKitchenPhotoInput(body, decode) {
+export function validateKitchenPhotoInput(body, decodePhoto) {
   if (
     body?.profile !== 'kitchen_photo' ||
     typeof body.recipeId !== 'string' ||
@@ -49,11 +49,11 @@ export function validateKitchenPhotoInput(body, decode) {
     body.image.length % 4 !== 0 ||
     !/^\/9j\/[A-Za-z0-9+/]*={0,2}$/.test(body.image)
   )
-    fail();
+    return fail();
   const bytes = Uint8Array.from(atob(body.image), (c) => c.charCodeAt(0));
   checkFrame(bytes);
   // The Edge handler supplies the pinned decoder. Never reserve for an unreadable scan.
-  decode(bytes, {
+  decodePhoto(bytes, {
     useTArray: true,
     tolerantDecoding: false,
     maxResolutionInMP: 1,
