@@ -244,6 +244,15 @@ function start() {
     }
   }
 
+  window.groveStepTotal = (target) => {
+    if (!target || target !== currentScope()) return null;
+    const today = jstDate();
+    return Object.entries(read(target)).reduce(
+      (sum, [day, row]) => (day <= today ? sum + row.steps : sum),
+      0,
+    );
+  };
+
   function read(target) {
     const raw = localStorage.getItem(key(target));
     if (raw === null) return {};

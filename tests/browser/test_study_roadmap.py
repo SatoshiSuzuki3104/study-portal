@@ -584,7 +584,18 @@ def run_grove(browser, width):
     tools = dialog.locator(".nx-forest-tools button")
     assert tools.all_text_contents() == ["樹木図鑑", "運動ログ", "森の日記", "完全バックアップ"]
     assert tools.first.evaluate("e => getComputedStyle(e).backgroundColor !== 'rgb(255, 255, 255)'")
+    page.evaluate("""localStorage.setItem('nexus.home.steps.v1:guest', JSON.stringify({
+        '2025-01-01':{steps:50000,updated:'2025-01-01',source:'CSV'}
+    }))""")
+    garden = dialog.locator("details").filter(has_text="日々の庭")
+    garden.locator("summary").click()
+    garden.locator("progress").first.wait_for()
+    assert garden.locator("progress").count() == 8
+    assert "50,000歩" in garden.inner_text()
+    assert garden.evaluate("e => e.scrollWidth <= e.clientWidth")
+    garden.locator("summary").click()
     dialog.get_by_role("button", name="試遊の森", exact=True).click()
+    assert garden.count() == 0
     stage = dialog.locator(".nx-grove-stage")
     stage.locator("canvas.nx-grove-landscape").wait_for()
     assert stage.is_visible() and stage.locator("canvas.nx-grove-landscape").is_visible()
