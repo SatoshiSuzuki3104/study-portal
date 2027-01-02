@@ -4,6 +4,7 @@ import argparse
 from datetime import datetime, timezone
 from pathlib import Path
 import os
+import re
 from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -19,7 +20,22 @@ def run(engine_name):
         page.on("dialog", lambda dialog: dialog.accept())
         html = """
         <main id="homePane"><div class="home-station"></div></main>
-        <script>let scope = 'guest'; window.portalDiscoveryContext = () => ({scope});</script>
+        <script>
+        let scope = 'guest';
+        window.portalDiscoveryContext = () => ({scope});
+        let cloudRows = [], cloudLinked = false, cloudCalls = [];
+        window.portalStepsCloud = async (target, action, payload) => {
+          if (target !== scope || target === 'guest') throw Error('wrong scope');
+          cloudCalls.push({target, action, payload});
+          if (action === 'pair') {
+            cloudLinked = true;
+            return {url: 'https://fixture.invalid/rpc', key: 'fixture-public-key'};
+          }
+          if (action === 'test') return {ok: true, test: true};
+          if (action === 'revoke') cloudLinked = false;
+          return {linked: cloudLinked, lastReceived: null, totals: cloudRows};
+        };
+        </script>
         <link rel="stylesheet" href="/frontend/home/pedometer.css">
         <script type="module" src="/frontend/home/pedometer.mjs"></script>
         <script type="module" src="/frontend/home/today.mjs"></script>
@@ -156,6 +172,34 @@ def run(engine_name):
         expect(root.locator("[data-today]")).to_have_text("8,420 歩")
         expect(root.locator("[data-chart]")).to_contain_text("3,100")
         assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+        # Dedicated cloud settings never appear in guest scope.
+        expect(root.locator("[data-cloud-panel]")).to_be_hidden()
+        page.evaluate(
+            "scope = 'cloud-account'; window.dispatchEvent(new Event('nexus-discovery-context'))"
+        )
+        expect(root.locator("[data-cloud-status]")).to_have_text("未連携 ／ 最終受信：未受信")
+        root.get_by_text("iPhone クラウド歩数連携", exact=True).click()
+        root.get_by_role("button", name="クラウド連携を発行").click()
+        expect(root.locator("[data-cloud-token]")).to_have_value(re.compile(r"^[0-9a-f]{64}$"))
+        expect(root.locator("[data-cloud-status]")).to_contain_text("連携中")
+        root.get_by_role("button", name="接続テスト（歩数を保存しない）").click()
+        expect(root.locator("[data-cloud-status]")).to_contain_text("接続テスト成功")
+        assert page.evaluate("cloudCalls.at(-1).payload.p_test === true")
+        expect(root.locator("[data-today]")).to_have_text("未取得")
+        page.evaluate(
+            "day => cloudRows = [{date: day, steps: 6543, updated: new Date().toISOString()}]", day
+        )
+        root.get_by_role("button", name="今すぐ歩数同期").click()
+        expect(root.locator("[data-today]")).to_have_text("6,543 歩")
+        root.get_by_role("button", name="今すぐ歩数同期").click()
+        expect(root.locator("[data-today]")).to_have_text("6,543 歩")
+        root.get_by_role("button", name="クラウド連携を解除").click()
+        expect(root.locator("[data-cloud-secret]")).to_be_hidden()
+        expect(root.locator("[data-cloud-status]")).to_contain_text("未連携")
+        expect(root.locator("[data-today]")).to_have_text("6,543 歩")
+        page.evaluate("scope = 'guest'; window.dispatchEvent(new Event('nexus-discovery-context'))")
+        expect(root.locator("[data-cloud-panel]")).to_be_hidden()
+        expect(root.locator("[data-today]")).to_have_text("8,420 歩")
         # An open HOME must not show yesterday's steps as today's after JST midnight.
         midnight_page = browser.new_page(viewport={"width": 390, "height": 844})
         midnight_page.clock.install(time=datetime(2027, 1, 2, 14, 59, 30, tzinfo=timezone.utc))

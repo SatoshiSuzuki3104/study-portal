@@ -87,6 +87,42 @@ export function acceptPhoneTotal(existing, payload, token, now = new Date().toIS
   };
 }
 
+// Remote snapshots are independent of local manual/CSV/legacy phone records.
+export function mergeCloudTotals(existing, totals, today = jstDate()) {
+  if (!Array.isArray(totals) || totals.length > MAX_DAYS) throw Error('クラウド歩数が無効です。');
+  const next = { ...existing };
+  const seen = new Set();
+  let conflicts = 0;
+  let changed = false;
+  for (const row of totals) {
+    if (
+      !row ||
+      !validDay(row.date) ||
+      row.date > today ||
+      !validSteps(row.steps) ||
+      !Number.isFinite(Date.parse(row.updated)) ||
+      seen.has(row.date)
+    )
+      throw Error('クラウド歩数が無効です。');
+    seen.add(row.date);
+    const old = next[row.date];
+    if (old?.steps === row.steps) continue;
+    if (old && (old.method !== 'phone-cloud-v1' || old.steps > row.steps)) {
+      conflicts++;
+      continue;
+    }
+    next[row.date] = {
+      steps: row.steps,
+      source: '手入力',
+      method: 'phone-cloud-v1',
+      updated: row.updated,
+    };
+    changed = true;
+  }
+  if (Object.keys(next).length > MAX_DAYS) throw Error('記録の保存上限に達しました。');
+  return { records: changed ? next : existing, conflicts };
+}
+
 export function graphSeries(records, mode, now = Date.now()) {
   if (mode === 'day') {
     return Array.from({ length: 7 }, (_, index) => {
@@ -166,6 +202,20 @@ function start() {
       <p data-phone-status class="muted" role="status"></p>
       <p class="muted">ショートカットで重複のない単一ソースの日別合計を求め、URL内の DATE と STEPS を日付（yyyy-MM-dd）と整数に置き換えて開きます。未取得時は送らないでください。別ブラウザ・ロック中・PWA間の動作はOSに依存します。</p>
     </details>
+    <details data-cloud-panel hidden><summary>iPhone クラウド歩数連携</summary>
+      <p class="muted">同じNEXUSアカウントの端末に日別合計だけを同期します。iPhoneのショートカットからHTTPSで送信します。学習記録は送信しません。</p>
+      <p data-cloud-status role="status">未確認</p>
+      <button type="button" data-cloud-pair class="small">クラウド連携を発行</button>
+      <button type="button" data-cloud-revoke class="small">クラウド連携を解除</button>
+      <button type="button" data-cloud-pull class="small">今すぐ歩数同期</button>
+      <div data-cloud-secret hidden>
+        <label>送信URL<input data-cloud-url readonly autocomplete="off"></label>
+        <label>apikey（公開キー）<input data-cloud-key readonly autocomplete="off"></label>
+        <label>専用送信トークン（他人に共有しない）<input data-cloud-token readonly autocomplete="off"></label>
+        <button type="button" data-cloud-test class="small">接続テスト（歩数を保存しない）</button>
+      </div>
+      <p class="muted">ショートカットの「URLの内容を取得」: POST、JSON本文 p_token（専用トークン）、p_test（false）、p_date（JST yyyy-MM-dd）、p_steps（日別整数）。ヘッダー apikey を設定。テスト時は p_test=true と p_token のみ。未取得時は送信しないでください。発行し直すと古いトークンは無効です。</p>
+    </details>
     <p data-status role="status" class="muted"></p>
     </div>`;
   station.append(root);
@@ -179,6 +229,106 @@ function start() {
   let available = false;
   let pendingPhone = null;
   let renderedDay = null;
+  let cloudGeneration = 0;
+  let cloudBusy = false;
+  let cloudToken = '';
+  let cloudNextPoll = 0;
+  const cloudReady = () =>
+    available && scope && scope !== 'guest' && typeof window.portalStepsCloud === 'function';
+
+  function clearCloudSecret() {
+    cloudToken = '';
+    for (const field of ['url', 'key', 'token']) find('cloud-' + field).value = '';
+    find('cloud-secret').hidden = true;
+  }
+
+  async function cloudAction(action) {
+    if (!cloudReady() || cloudBusy) return;
+    const target = scope;
+    const generation = cloudGeneration;
+    cloudBusy = true;
+    const check = () => {
+      if (
+        generation !== cloudGeneration ||
+        target !== scope ||
+        target !== currentScope() ||
+        !available
+      )
+        throw Error('アカウントが切り替わりました。');
+    };
+    try {
+      if (action === 'pair') {
+        if (
+          !window.confirm(
+            '日別歩数のクラウド送信を許可しますか？ 古い送信トークンは無効になります。',
+          )
+        )
+          return;
+        clearCloudSecret();
+        const secret = Array.from(crypto.getRandomValues(new Uint8Array(32)), (byte) =>
+          byte.toString(16).padStart(2, '0'),
+        ).join('');
+        const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(secret));
+        check();
+        const hash = Array.from(new Uint8Array(digest), (byte) =>
+          byte.toString(16).padStart(2, '0'),
+        ).join('');
+        const result = await window.portalStepsCloud(target, 'pair', { p_token_hash: hash });
+        check();
+        cloudToken = secret;
+        find('cloud-url').value = result.url;
+        find('cloud-key').value = result.key;
+        find('cloud-token').value = secret;
+        find('cloud-secret').hidden = false;
+      } else if (action === 'revoke') {
+        if (!window.confirm('クラウド歩数の送信を停止しますか？ 過去の歩数は保持されます。'))
+          return;
+        await window.portalStepsCloud(target, 'revoke');
+        check();
+        clearCloudSecret();
+      } else if (action === 'test') {
+        if (!cloudToken) return;
+        const result = await window.portalStepsCloud(target, 'test', {
+          p_token: cloudToken,
+          p_test: true,
+        });
+        check();
+        if (result?.ok !== true || result.test !== true) throw Error('接続応答が無効です。');
+        find('cloud-status').textContent = '接続テスト成功（歩数は保存していません）。';
+        return;
+      }
+      const result = await window.portalStepsCloud(target, 'read');
+      check();
+      if (typeof result?.linked !== 'boolean') throw Error('クラウド応答が無効です。');
+      const previous = read(target);
+      const merged = mergeCloudTotals(previous, result.totals);
+      if (merged.records !== previous) save(target, merged.records);
+      find('cloud-status').textContent =
+        (result.linked ? '連携中' : '未連携') +
+        ' ／ 最終受信：' +
+        (result.lastReceived
+          ? new Date(result.lastReceived).toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo' })
+          : '未受信') +
+        (merged.conflicts
+          ? ' ／ 既存記録との競合 ' + merged.conflicts + '日（上書きせず保持）'
+          : '');
+    } catch {
+      if (generation === cloudGeneration && target === scope && target === currentScope())
+        find('cloud-status').textContent =
+          'クラウド歩数の操作に失敗しました。接続・ログイン・API設定を確認してください。既存記録は保持します。';
+    } finally {
+      if (generation === cloudGeneration) {
+        cloudBusy = false;
+        cloudNextPoll = Date.now() + 5 * 60000;
+      }
+    }
+  }
+
+  for (const action of ['pair', 'revoke', 'pull', 'test'])
+    find('cloud-' + action).addEventListener('click', () =>
+      cloudAction(action === 'pull' ? 'read' : action),
+    );
+
   const tokenKey = (target) => 'nexus.home.steps.phone.v1:' + encodeURIComponent(target);
   const hiddenKey = 'nexus.home.steps.hidden:guest';
   const toggle = find('visibility');
@@ -280,7 +430,11 @@ function start() {
     const row = records[today];
     find('today').textContent = row ? row.steps.toLocaleString('ja-JP') + ' 歩' : '未取得';
     find('source').textContent = row
-      ? (row.method === 'phone-v1' ? 'スマホ連携' : row.source) +
+      ? (row.method === 'phone-cloud-v1'
+          ? 'iPhoneクラウド連携'
+          : row.method === 'phone-v1'
+            ? 'スマホ連携'
+            : row.source) +
         '・登録 ' +
         new Date(row.updated).toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo' })
       : '本日の記録なし';
@@ -331,7 +485,15 @@ function start() {
       importPhone();
       return;
     }
+    const changedScope = scope !== target;
     scope = target;
+    if (changedScope) {
+      cloudGeneration++;
+      cloudBusy = false;
+      clearCloudSecret();
+      cloudNextPoll = 0;
+      find('cloud-status').textContent = '未確認';
+    }
     updateVisibility();
     records = {};
     available = false;
@@ -352,6 +514,8 @@ function start() {
     }
     render();
     importPhone();
+    find('cloud-panel').hidden = !cloudReady();
+    if (changedScope && cloudReady()) cloudAction('read');
   }
 
   function save(target, next) {
@@ -463,12 +627,20 @@ function start() {
   // Like the daily calendar, refresh local dates while HOME remains open across JST midnight.
   window.setInterval(() => {
     if (!document.hidden && renderedDay !== jstDate()) render();
+    if (
+      !document.hidden &&
+      !station.closest('#homePane')?.hidden &&
+      cloudReady() &&
+      Date.now() >= cloudNextPoll
+    )
+      cloudAction('read');
   }, 60000);
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) {
       refresh();
       updateVisibility();
       render();
+      if (cloudReady() && Date.now() >= cloudNextPoll) cloudAction('read');
     }
   });
   refresh();

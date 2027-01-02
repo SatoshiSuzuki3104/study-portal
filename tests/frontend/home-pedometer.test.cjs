@@ -42,3 +42,31 @@ test('JST months count observed days through today, including zero and leap day'
   ]);
   assert.equal(graphSeries(records, 'month', midnight - 1).at(-1).value, 150);
 });
+
+test('cloud snapshots preserve manual, CSV and legacy phone totals; same values are idempotent', async () => {
+  const { mergeCloudTotals } = await import('../../frontend/home/pedometer.mjs');
+  const updated = '2027-01-02T00:00:00Z';
+  const existing = {
+    '2027-01-01': { steps: 20, source: 'CSV', updated },
+    '2026-12-31': { steps: 30, source: '手入力', method: 'phone-v1', updated },
+  };
+  const rows = [
+    { date: '2027-01-01', steps: 25, updated },
+    { date: '2026-12-31', steps: 35, updated },
+    { date: '2027-01-02', steps: 0, updated },
+  ];
+  const result = mergeCloudTotals(existing, rows, '2027-01-02');
+  assert.equal(result.conflicts, 2);
+  assert.equal(result.records['2027-01-01'], existing['2027-01-01']);
+  assert.equal(result.records['2026-12-31'], existing['2026-12-31']);
+  assert.equal(result.records['2027-01-02'].steps, 0);
+  assert.equal(mergeCloudTotals(result.records, rows, '2027-01-02').records, result.records);
+  const next = mergeCloudTotals(result.records, [{ ...rows[2], steps: 100 }], '2027-01-02');
+  assert.equal(next.records['2027-01-02'].steps, 100);
+  assert.equal(mergeCloudTotals(next.records, [rows[2]], '2027-01-02').records, next.records);
+  assert.throws(() => mergeCloudTotals(existing, [rows[2], rows[2]], '2027-01-02'));
+  assert.throws(() => mergeCloudTotals(existing, [{ ...rows[2], steps: -1 }], '2027-01-02'));
+  assert.throws(() =>
+    mergeCloudTotals(existing, [{ ...rows[2], date: '2027-01-03' }], '2027-01-02'),
+  );
+});
