@@ -35,21 +35,46 @@ test('photo scoring has deterministic rare SSS and counts unique evaluated recip
 test('vision contract rejects oversized and malformed input and never invents a score', async () => {
   const { validateKitchenPhotoInput, validateKitchenPhotoOutput, makeKitchenPhotoGeminiBody } =
     await import('../../supabase/functions/nexus-ai-insight/kitchen-photo.mjs');
+  const photo = require('node:fs').readFileSync(
+    require('node:path').join(__dirname, '../../assets/grove-kitchen/recipe_001.jpg'),
+  );
   const input = {
     profile: 'kitchen_photo',
     recipeId: 'recipe_001',
     recipeName: '料理',
-    image: '/9j/AAAA',
+    image: photo.toString('base64'),
   };
-  const valid = validateKitchenPhotoInput(input);
+  let decoded = 0;
+  const validate = (body) =>
+    validateKitchenPhotoInput(body, (bytes, opts) => {
+      decoded++;
+      assert.deepEqual(Buffer.from(bytes), photo);
+      assert.equal(opts.tolerantDecoding, false);
+    });
+  const valid = validate(input);
+  const frame = photo.findIndex((byte, i) => byte === 255 && [192, 194].includes(photo[i + 1]));
+  assert.ok(frame > 0);
+  const wide = Buffer.from(photo);
+  wide.writeUInt16BE(961, frame + 7);
+  const empty = Buffer.from(photo);
+  empty.writeUInt16BE(0, frame + 5);
+  const broken = Buffer.from(photo);
+  broken.writeUInt16BE(1, frame + 2);
+  for (const image of [
+    '/9j/AAAA',
+    ...[photo.subarray(0, -2), wide, empty, broken, Buffer.from([255, 216, 255, 217])].map((b) =>
+      b.toString('base64'),
+    ),
+  ]) {
+    assert.throws(() => validate({ ...input, image }));
+  }
   assert.deepEqual(makeKitchenPhotoGeminiBody(valid).contents[0].parts[1].inlineData, {
     mimeType: 'image/jpeg',
     data: input.image,
   });
-  assert.throws(() =>
-    validateKitchenPhotoInput({ ...input, image: 'data:image/svg+xml;base64,AAAA' }),
-  );
-  assert.throws(() => validateKitchenPhotoInput({ ...input, image: '/9j/' + 'A'.repeat(480000) }));
+  assert.throws(() => validate({ ...input, image: 'data:image/svg+xml;base64,AAAA' }));
+  assert.throws(() => validate({ ...input, image: '/9j/' + 'A'.repeat(480000) }));
+  assert.equal(decoded, 1);
   assert.throws(() =>
     validateKitchenPhotoOutput({
       suitable: false,

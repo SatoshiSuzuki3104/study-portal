@@ -2,7 +2,41 @@ const MAX_IMAGE = 480000;
 const fail = () => {
   throw Error('Invalid kitchen photo contract');
 };
-export function validateKitchenPhotoInput(body) {
+// Bound the frame before decoding. The diary scales both sides to at most 960 px.
+function checkFrame(bytes) {
+  if (bytes.at(-2) !== 0xff || bytes.at(-1) !== 0xd9) fail();
+  const word = (i) => (bytes[i] << 8) | bytes[i + 1];
+  let frame = false;
+  for (let pos = 2; pos < bytes.length - 4;) {
+    if (bytes[pos++] !== 0xff) fail();
+    while (bytes[pos] === 0xff) pos++;
+    const marker = bytes[pos++];
+    const size = word(pos);
+    if (size < 2 || pos + size >= bytes.length - 2) fail();
+    if (marker === 0xc0 || marker === 0xc2) {
+      const components = bytes[pos + 7];
+      if (
+        frame ||
+        bytes[pos + 2] !== 8 ||
+        ![1, 3].includes(components) ||
+        size !== 8 + 3 * components
+      )
+        fail();
+      for (const side of [word(pos + 3), word(pos + 5)]) {
+        if (!side || side > 960) fail();
+      }
+      frame = true;
+    } else if (marker === 0xda) {
+      if (!frame || size !== 6 + 2 * bytes[pos + 2] || size < 8) fail();
+      return;
+    } else if (!(marker >= 0xe0 && marker <= 0xef) && ![0xc4, 0xdb, 0xdd, 0xfe].includes(marker))
+      fail();
+    pos += size;
+  }
+  fail();
+}
+
+export function validateKitchenPhotoInput(body, decode) {
   if (
     body?.profile !== 'kitchen_photo' ||
     typeof body.recipeId !== 'string' ||
@@ -16,6 +50,15 @@ export function validateKitchenPhotoInput(body) {
     !/^\/9j\/[A-Za-z0-9+/]*={0,2}$/.test(body.image)
   )
     fail();
+  const bytes = Uint8Array.from(atob(body.image), (c) => c.charCodeAt(0));
+  checkFrame(bytes);
+  // The Edge handler supplies the pinned decoder. Never reserve for an unreadable scan.
+  decode(bytes, {
+    useTArray: true,
+    tolerantDecoding: false,
+    maxResolutionInMP: 1,
+    maxMemoryUsageInMB: 32,
+  });
   return {
     profile: 'kitchen_photo',
     recipeId: body.recipeId,

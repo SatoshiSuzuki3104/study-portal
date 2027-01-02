@@ -1,6 +1,7 @@
 import contract from '../../../nexus-ai/cloud-prompt-contract.v1.json' with { type: 'json' };
 import { validateInput, validateOutput, makeGeminiBody, outputContractReason, validateDiscoveryInput, validateDiscoveryOutput, makeDiscoveryGeminiBody } from './contract.mjs';
 
+import { decode } from 'npm:jpeg-js@0.4.4';
 import { validateKitchenPhotoInput, validateKitchenPhotoOutput, makeKitchenPhotoGeminiBody } from './kitchen-photo.mjs';
 
 const ORIGIN = 'https://satoshisuzuki3104.github.io';
@@ -43,7 +44,7 @@ Deno.serve(async (req) => {
     for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.length; }
     try {
       const body = JSON.parse(new TextDecoder().decode(bytes));
-      if (body?.profile === 'kitchen_photo') input = validateKitchenPhotoInput(body);
+      if (body?.profile === 'kitchen_photo') input = validateKitchenPhotoInput(body, decode);
       else if (size > 32768) return reply(413, { error: 'too_large' });
       else if (body?.profile === 'discovery_dialogue') input = validateDiscoveryInput(body);
       else if (body?.profile === undefined) input = validateInput(body);
